@@ -1,12 +1,16 @@
 // How the feature check's step ends (build-line.ts): it has nothing to prove
 // when the branch changes nothing from main, and its "done" stands only when
-// its Result proves every promise (not-proven.ts).
+// its Result proves every promise (not-proven.ts). A check that has no way to
+// look (no device, the app will not open) never leaves the card stuck: the
+// card goes to Review marked as not proven (limited-check.ts).
 
-import type { PullRequests } from "../../../code-host.ts";
+import type { CodeHost, PullRequests } from "../../../code-host.ts";
 import type { BoardCard } from "./decide.ts";
 import { changedFiles } from "./checks.ts";
+import { noteUnchecked } from "./limited-check.ts";
 import { proofProblemOf, provenOrStop } from "./not-proven.ts";
 import { proofFormatPrompt } from "./prompts.ts";
+import { stripMarker } from "./protocol.ts";
 import type { Outcome } from "./walk.ts";
 
 type CheckTools = {
@@ -30,6 +34,22 @@ export async function nothingToCheck(tools: CheckTools): Promise<boolean> {
   const nothing = (await changedFiles(copy, base)).length === 0;
   if (nothing) tools.onActivity("Nothing was built, so nothing to prove");
   return nothing;
+}
+
+export async function uncheckedOr(
+  tools: CheckTools & {
+    codeHost: Pick<CodeHost, "originProblem">;
+  },
+  outcome: Outcome,
+): Promise<Outcome> {
+  if (outcome.kind !== "stop" || outcome.note !== "setup-failed")
+    return outcome;
+  const copy = (await tools.at.build()).path;
+  // Not a missing way to look: the copy cannot be pushed from.
+  if (await tools.codeHost.originProblem(copy)) return outcome;
+  tools.onActivity("No way to check: to Review, marked not proven");
+  noteUnchecked(copy, tools.card.number, stripMarker(outcome.text));
+  return { kind: "pass" };
 }
 
 // A check that passed stands only when its Result proves every promise;

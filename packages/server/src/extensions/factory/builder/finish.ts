@@ -22,6 +22,9 @@ export type FinishInput = {
   failed?: string;
   tried?: string;
   instead?: string;
+  kobble_title?: string;
+  kobble_what?: string;
+  kobble_expected?: string;
   missing?: string;
 };
 
@@ -62,7 +65,16 @@ function missingOf(input: FinishInput, result: Finish["result"]): string[] {
     .filter(([field]) => !has(record[field]))
     .map(([field, what]) => `\`${field}\`: ${what}`);
   if (result === "needs_you") lacking.push(...answersProblems(input));
+  if (result === "factory_problem") lacking.push(...kobbleProblems(input));
   return lacking;
+}
+
+// A problem with Kobble itself has a title and what Kobble did, or neither.
+function kobbleProblems(input: FinishInput): string[] {
+  if (has(input.kobble_title) === has(input.kobble_what)) return [];
+  return [
+    "`kobble_title` and `kobble_what`: both, for a problem with Kobble itself; neither for the project's own",
+  ];
 }
 
 function answersProblems(input: FinishInput): string[] {
@@ -86,6 +98,23 @@ function answersProblems(input: FinishInput): string[] {
   return problems;
 }
 
+const t = (value: string | undefined) => (value ?? "").trim();
+
+function problemOf(input: FinishInput): Finish {
+  const kobble = {
+    title: t(input.kobble_title),
+    what: t(input.kobble_what),
+    expected: t(input.kobble_expected),
+  };
+  return {
+    result: "factory_problem",
+    failed: t(input.failed),
+    tried: t(input.tried),
+    instead: t(input.instead),
+    ...(kobble.title ? { kobble } : {}),
+  };
+}
+
 // The finish, or a refusal saying what is missing.
 export function checkFinish(input: FinishInput): Finish {
   const result = FINISH_RESULTS.find((one) => one === input.result);
@@ -100,7 +129,6 @@ export function checkFinish(input: FinishInput): Finish {
       `Not finished: a \`${result}\` finish needs these, in plain words:\n${list}\nCall finish again with them.`,
     );
   }
-  const t = (value: string | undefined) => (value ?? "").trim();
   switch (result) {
     case "done":
       return {
@@ -126,12 +154,7 @@ export function checkFinish(input: FinishInput): Finish {
         finished: t(input.finished),
       };
     case "factory_problem":
-      return {
-        result,
-        failed: t(input.failed),
-        tried: t(input.tried),
-        instead: t(input.instead),
-      };
+      return problemOf(input);
     case "gave_up":
       return {
         result,

@@ -44,9 +44,16 @@ the result needs are there
 | `gave_up`         | done, missing, why                                                   |
 
 The finish is kept in the card's comment as a hidden block, which the page
-reads the kind and fields from. Every factory problem (that result, or an
-install or access the build line finds failing) is also reported in the
-project's Signals. A session that ends without a finish is sent back once; then the card
+reads the kind and fields from. A factory problem of the project's or this
+computer's (a missing program, or an install or access the build line finds
+failing) is also reported in the project's Signals. One with Kobble itself
+(the builder then gives `kobble_title`, `kobble_what` and `kobble_expected`,
+in general words) goes to Kobble's public
+[feedback board](feedback-board.md) instead, with the team's words and
+secrets taken out, only while sending Kobble's problems is switched on
+([decision 0092](../../decisions/0092-kobbles-own-problems-go-to-kobbles-repo-never-a-signal.md)).
+The card says "Already reported to Kobble" only when the post was made. A
+missing way to check is no stop at all: [a limited check](limited-feature-check.md). A session that ends without a finish is sent back once; then the card
 is Could not finish with "It ended without saying why". The other steps of the
 build line still end with a `STATUS` line.
 

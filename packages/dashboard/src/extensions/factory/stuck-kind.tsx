@@ -2,7 +2,7 @@
 // in the same colour, and a coloured stripe down the card's left edge. A
 // Paused card is neutral grey (it did not fail), and only a card that really
 // gave up is red. Below the title, the lines the builder's finish gave:
-// what is finished, or done and missing, or that the factory already knows.
+// what is finished, or done and missing, or that Kobble already knows.
 
 import {
   CircleX,
@@ -17,7 +17,7 @@ import {
 import { useTranslation } from "react-i18next";
 
 import { Markdown } from "@/components/markdown";
-import type { Stuck, StuckKind } from "@/lib/stuck-view";
+import { reported, type Stuck, type StuckKind } from "@/lib/stuck-view";
 
 export const KIND = {
   "needs-you": {
@@ -110,7 +110,9 @@ export function FinishLines({
         {finish?.result === "factory_problem" && (
           <Line label={t("builder.stuck.tried")} text={finish.tried} />
         )}
-        <p className="text-xs leading-snug">{t("builder.stuck.reported")}</p>
+        {reported(one) && (
+          <p className="text-xs leading-snug">{t("builder.stuck.reported")}</p>
+        )}
       </>
     );
   if (finish?.result === "needs_you")

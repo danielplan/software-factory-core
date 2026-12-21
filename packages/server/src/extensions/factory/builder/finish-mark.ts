@@ -46,6 +46,19 @@ export function withoutFinish(text: string): string {
 const text = (value: unknown): string =>
   typeof value === "string" ? value.trim() : "";
 
+function kobbleOf(value: unknown) {
+  if (typeof value !== "object" || value === null) return {};
+  const { title, what, expected } = value as Record<string, unknown>;
+  if (!text(title) || !text(what)) return {};
+  return {
+    kobble: {
+      title: text(title),
+      what: text(what),
+      expected: text(expected),
+    },
+  };
+}
+
 // The finish a comment carries; none without one, or one that is not whole.
 export function readFinish(body: string): Finish | null {
   const json = where(body)?.json;
@@ -86,6 +99,8 @@ export function readFinish(body: string): Finish | null {
           failed: text(read.failed),
           tried: text(read.tried),
           instead: text(read.instead),
+          ...kobbleOf(read.kobble),
+          ...(text(read.sent) ? { sent: text(read.sent) } : {}),
         };
       case "gave_up":
         return {

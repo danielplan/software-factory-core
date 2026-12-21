@@ -35,6 +35,11 @@ export function kindOf(stuck: Stuck): StuckKind {
   return "gave-up";
 }
 
+// Whether this stop's problem went to Kobble: only then does the card say so.
+export function reported({ finish }: Stuck): boolean {
+  return finish?.result === "factory_problem" && Boolean(finish.sent);
+}
+
 // The count under the list's heading: a paused card did not fail, so it is
 // counted apart from the cards the builder could not finish.
 export function tallyOf(shown: Stuck[]) {

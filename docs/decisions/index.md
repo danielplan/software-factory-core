@@ -63,3 +63,4 @@ one choice each, with the options considered and the reasons.
 - [0103: A sketch is a collage, and a new thing fits the real ones](0103-a-sketch-is-a-collage-and-a-new-thing-fits-the-real-ones.md)
 - [0104: The Expert asks before it checks](0104-the-expert-asks-before-it-checks.md)
 - [0105: The builder ends a build with a typed finish](0105-the-builder-ends-with-a-typed-finish.md)
+- [0106: A card that cannot be checked goes to Review](0106-a-card-that-cannot-be-checked-goes-to-review.md)

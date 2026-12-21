@@ -35,6 +35,11 @@ board, and gives a 👍 to an open post whose title says the same
 (`report.ts`) instead of making a second one. Where the team switched
 sending off on the Retrospectives page, Sprocket asks first.
 
+**The builder** sends one too, when a build stops on a problem with Kobble
+itself ([stuck cards](stuck-cards.md#how-a-build-session-ends)): the same
+words check and 👍, only while the switch is on (`sender.ts`, read through
+the `kobbleSending` plug Retrospectives offers).
+
 A post is an issue whose last line is `Sent with Kobble feedback · bug` (or
 `· wish`). GitHub drops the labels of someone who may not change the
 repository, so that line carries the kind, and it is how the board tells
@@ -55,11 +60,11 @@ signals in the one list, with no extras of their own.
 
 ## Where it lives
 
-| Part             | Where                                                                                                                                                                 |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The server       | `packages/server/src/feedback/`: `board.ts`, `routes.ts`, `report.ts` (what Sprocket sends), `team-words.ts`, `arrivals.ts` (posts as signals, through Signals' plug) |
-| The window       | `packages/dashboard/src/features/support/`: `tell-kobold.ts`, `factory-errors.ts`                                                                                     |
-| The page's reads | `packages/dashboard/src/api/feedback-board.ts`                                                                                                                        |
+| Part             | Where                                                                                                                                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The server       | `packages/server/src/feedback/`: `board.ts`, `routes.ts`, `report.ts` (what Sprocket and the builder send), `sender.ts`, `team-words.ts`, `arrivals.ts` (posts as signals, through Signals' plug) |
+| The window       | `packages/dashboard/src/features/support/`: `tell-kobold.ts`, `factory-errors.ts`                                                                                                                 |
+| The page's reads | `packages/dashboard/src/api/feedback-board.ts`                                                                                                                                                    |
 
 The routes: `GET /api/feedback`, `POST /api/feedback/send`,
 `POST /api/feedback/thumb`, `POST /api/feedback/report`, `POST /api/feedback/persona`.

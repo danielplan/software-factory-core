@@ -95,6 +95,32 @@ test("each result becomes the status the build line knows, with the finish kept 
   );
 });
 
+test("Kobble's own factory problem carries its public words, both or none", () => {
+  const whole = {
+    result: "factory_problem",
+    failed: "The tool refused.",
+    tried: "Twice.",
+    instead: "Ended.",
+  };
+  assert.throws(
+    () => checkFinish({ ...whole, kobble_title: "The tool refuses" }),
+    /`kobble_what`/,
+  );
+  const made = finishAnswer(
+    checkFinish({
+      ...whole,
+      kobble_title: "The tool refuses",
+      kobble_what: "It refused a whole call.",
+    }),
+  );
+  const read = readFinish(made.text);
+  assert.deepEqual(read?.result === "factory_problem" && read.kobble, {
+    title: "The tool refuses",
+    what: "It refused a whole call.",
+    expected: "",
+  });
+});
+
 test("a finish whose words hold --> cannot close its comment early", () => {
   const made = finishAnswer(
     checkFinish({ result: "gave_up", done: "a --> b", missing: "c", why: "d" }),

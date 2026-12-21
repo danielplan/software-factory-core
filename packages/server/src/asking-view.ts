@@ -53,6 +53,10 @@ export type Finish =
       failed: string;
       tried: string;
       instead: string;
+      // Only for a problem with Kobble itself: its words for Kobble's
+      // public board, in general words, and where the post is once sent.
+      kobble?: { title: string; what: string; expected: string };
+      sent?: string;
     }
   | { result: "gave_up"; done: string; missing: string; why: string };
 

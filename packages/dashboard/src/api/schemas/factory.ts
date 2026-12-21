@@ -108,6 +108,10 @@ const finishSchema = z.discriminatedUnion("result", [
     failed: z.string(),
     tried: z.string(),
     instead: z.string(),
+    kobble: z
+      .object({ title: z.string(), what: z.string(), expected: z.string() })
+      .optional(),
+    sent: z.string().optional(),
   }),
   z.object({
     result: z.literal("gave_up"),

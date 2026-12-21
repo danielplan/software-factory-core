@@ -28,6 +28,7 @@ Try only twice per failure: the supported fix, then one other supported tool.
 If the same failure comes back, or the access you have cannot provide the capability, stop at once with a \`factory_problem\` finish (STATUS: setup in a step that ends with a status line) instead of trying more.
 Respect tool access rules and keep proof pending when it cannot be gathered.
 If a capability is still missing, say what failed, what you tried, and what remains, then end the same way.
+A missing way to check (no device or emulator, the app will not open) is never such a stop: carry on and mark what you could not see as not proven.
 Use a \`needs_you\` finish (STATUS: blocked in a step that ends with a status line) for decisions that change the agreed outcome or authority only the owner can grant.
 Write the focused structured question with the consequences of the options or the exact authority required.
 Use your judgment for reversible implementation choices and missing run notes.`;

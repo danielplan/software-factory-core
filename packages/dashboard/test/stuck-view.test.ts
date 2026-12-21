@@ -5,6 +5,7 @@ import type { WorkView } from "../src/api/client.ts";
 import {
   kindOf,
   reasonOf,
+  reported,
   type Stuck,
   stuckFor,
   tallyOf,
@@ -172,6 +173,20 @@ test("the explanation line comes from the finish, in plain words", () => {
       }),
     ),
     "Two data sources, could not pick one.",
+  );
+});
+
+test("a card says it was reported only when it was sent", () => {
+  const problem = {
+    result: "factory_problem" as const,
+    failed: "x",
+    tried: "y",
+    instead: "z",
+  };
+  assert.equal(reported(stuck({ finish: problem })), false);
+  assert.equal(
+    reported(stuck({ finish: { ...problem, sent: "https://board/1" } })),
+    true,
   );
 });
 

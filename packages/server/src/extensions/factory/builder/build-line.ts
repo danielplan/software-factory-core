@@ -32,7 +32,8 @@ import { startCard } from "./claim.ts";
 import { handOver } from "./hand-over.ts";
 import { type CodeHostCall, codeHostCall } from "./code-host-calls.ts";
 import { ALREADY_DONE, beforeTaking, doneAlready } from "./take-guards.ts";
-import { nothingToCheck, provenOr } from "./check-ends.ts";
+import { nothingToCheck, provenOr, uncheckedOr } from "./check-ends.ts";
+import { forgetUnchecked } from "./limited-check.ts";
 import { readNote } from "./protocol.ts";
 import { upgradeDoneAlready } from "./upgrade-card.ts";
 import { waitForRoom } from "./disk-pause.ts";
@@ -123,6 +124,12 @@ export class BuildLine {
     if (step.id === "check-feature" && (await nothingToCheck(this.tools)))
       return passed();
     this.passedBefore.clear();
+    const checking = step.id === "check-feature";
+    if (checking)
+      forgetUnchecked(
+        (await this.tools.at.build()).path,
+        this.tools.card.number,
+      );
     const conversation = this.own.get(step.id) ?? {
       id: randomUUID(),
       resume: false,
@@ -130,11 +137,17 @@ export class BuildLine {
     const turn = await ownStepTurn(this.tools, step, input, conversation);
     // The products did not start: the agent did not run, and the card says
     // why (the launcher's words and the products' last output).
-    if ("stopped" in turn) return setupStop(turn.stopped, "proof-tooling");
+    if ("stopped" in turn) {
+      const stopped = setupStop(turn.stopped, "proof-tooling");
+      return checking ? await uncheckedOr(this.tools, stopped) : stopped;
+    }
     this.own.set(step.id, { ...conversation, resume: true });
     const outcome = outcomeOf(turn.answer, "proof-tooling");
-    return step.id === "check-feature"
-      ? await provenOr(this.tools, outcome, conversation)
+    return checking
+      ? await uncheckedOr(
+          this.tools,
+          await provenOr(this.tools, outcome, conversation),
+        )
       : outcome;
   }
 

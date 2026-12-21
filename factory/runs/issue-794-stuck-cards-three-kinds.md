@@ -178,3 +178,21 @@ The owner answered "A, make both true" on the card. Neither is built yet: there 
    - Evidence: card #913 stopped as a Factory problem with only Retry (promise 13, `issue-794-check-913.png`).
 
 With each: tests, and the docs (decision 0105, `docs/reference/features/stuck-cards.md`).
+
+## The change list, built
+
+All three items, test first. The next check settles them on screen.
+
+1. A `factory_problem` with `kobble_title` and `kobble_what` is Kobble's own: posted to the
+   board (`feedback/sender.ts`, team words and secrets taken out), only while Retrospectives'
+   switch is on (the `kobbleSending` plug), never as a signal. Others stay signals.
+2. The stop keeps the post's address (`sent`); the card says "Already reported" only then.
+   Demo #54 was never sent, so it no longer says it.
+3. A check that ends asking for a setup, or whose products do not start, writes
+   "Feature check limited" itself (`limited-check.ts`): Review, not proven, Merge asks first.
+   Its next check removes that section. The check's skill says the same. Decision 0106.
+
+Not tried: a real post to the public board (it would publish), and a live build of #913.
+Ran: type check, lint on changed files, docs checks, the server, page, skills and core tests
+near the change. `no-company.test.ts` fails in this copy on a leftover file of card 662
+(`factory/scratch/small662.sparseimage`, too large to read), not on this change.

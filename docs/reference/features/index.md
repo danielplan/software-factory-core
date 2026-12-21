@@ -20,7 +20,7 @@ Feature behavior, implementation, and checks. Server test names refer to `packag
 | [Merging](merging.md)                                            | Merge, Merge all, Merge by itself, a clash settled by the builder                            | Factory        | `/build`            |
 | [Review answer](review-answer.md)                                | Next step                                                                                    | Factory        | `/build`            |
 | [The builder's checks](factory-checks.md)                        | How a card's checks run, again after a fix, and what a refused push says                     | Factory        | `/build`            |
-| [The feature check](feature-check.md)                            | A checker uses the product like a person: journeys, errors, stand-ins, couldn't test         | Factory        | `/build`            |
+| [The feature check](feature-check.md)                            | A checker uses the product like a person: journeys, errors, stand-ins, untestable            | Factory        | `/build`            |
 | [A copy's own settings](copy-settings.md)                        | A copy's settings, and what the builder is told without an example                           | Factory        | `/build`            |
 | [Explorations](explorations.md)                                  | Doodle, the whiteboard, the hand-off card                                                    | Explorations   | `/explore`          |
 | [Quick questions in an exploration](exploration-questions.md)    | Doodle's quick questions, one at a time                                                      | Explorations   | `/explore/<id>`     |

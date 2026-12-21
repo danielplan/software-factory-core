@@ -274,10 +274,19 @@ export class Jobs {
     walked: Exclude<Walked, { kind: "done" } | { kind: "left" }>,
   ): Promise<void> {
     if (walked.kind === "stop") {
-      reportFactoryProblem(this.options.signals, card, walked, this.now());
+      const { signals, toKobble } = this.options;
+      const text = await reportFactoryProblem(
+        {
+          ...(signals ? { signals } : {}),
+          ...(toKobble ? { toKobble } : {}),
+        },
+        card,
+        walked,
+        this.now(),
+      );
       if (walked.note === "blocked")
-        await this.stuck(card.number, walked.text, "blocked");
-      else await this.giveUp(card, at, walked.text, walked.note, null);
+        await this.stuck(card.number, text, "blocked");
+      else await this.giveUp(card, at, text, walked.note, null);
       return;
     }
     const failed = whyFailed(walked);

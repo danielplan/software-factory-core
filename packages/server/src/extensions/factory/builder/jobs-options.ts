@@ -11,6 +11,7 @@ import type { Browser, BrowserWish } from "../../../kobble/browser.ts";
 import type { Cards } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import type { NewSignal } from "../../../plugs/signals.ts";
+import type { ToKobble } from "../../../feedback/sender.ts";
 import type { Shell } from "./checks.ts";
 import type { BuildCopy } from "./turn.ts";
 
@@ -42,6 +43,9 @@ export type JobsOptions = {
   mergeOnGreen?: () => boolean;
   // Signals' report, when it is installed (merge on green's failures).
   signals?: () => { report: (signals: NewSignal[]) => KobbleSignal[] } | null;
+  // Sends a problem with Kobble itself to its board (feedback/sender.ts);
+  // none: nothing is sent.
+  toKobble?: ToKobble;
   // The build line the card walks, read for each job: the installed
   // extensions' line, or a team's line its labels choose (lines.ts); none:
   // Factory's own.
@@ -63,3 +67,14 @@ export type JobsOptions = {
   // fails for a moment); none: a real one. Tests give theirs.
   wait?: (ms: number) => Promise<void>;
 };
+
+// Where the builder reports what stopped it, as they were given.
+export function reportersOf({
+  signals,
+  toKobble,
+}: Pick<JobsOptions, "signals" | "toKobble">) {
+  return {
+    ...(signals ? { signals } : {}),
+    ...(toKobble ? { toKobble } : {}),
+  };
+}

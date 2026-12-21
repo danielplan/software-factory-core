@@ -27,6 +27,8 @@ const DESCRIPTION = [
   "continue: part of the scope is built and nothing is wrong (a session ran long): done, next.",
   `needs_you: only the owner can decide: question, why you cannot decide it, ${String(ANSWERS.min)} to ${String(ANSWERS.max)} answers each with what it means in practice, suggested (the letter A, B, … of the one you recommend), finished.`,
   "factory_problem: something in the factory or this computer failed (not the card's own work): failed, tried, instead (what you did instead). A missing way to check is never a stop: take the next-best way and say so in the description.",
+  "When the problem is Kobble's own (the factory's steps, pages, tools or guides did something wrong), not the project's or this computer's (a missing program, a failed install, access), also give kobble_title, kobble_what and kobble_expected.",
+  "They go to Kobble's public board, so write only what Kobble did and what was expected, in general words, with no names of the company, its products, customers or people, no product data, keys, code or paths.",
   "gave_up: you really cannot go on: done, missing, why.",
 ].join(" ");
 
@@ -57,6 +59,15 @@ export async function startFinish(): Promise<FinishTool> {
           failed: field("factory_problem: what failed."),
           tried: field("factory_problem: what you tried."),
           instead: field("factory_problem: what you did instead."),
+          kobble_title: field(
+            "factory_problem, Kobble's own only: a public title, in general words.",
+          ),
+          kobble_what: field(
+            "factory_problem, Kobble's own only: what Kobble did, in general words.",
+          ),
+          kobble_expected: field(
+            "factory_problem, Kobble's own only: what it should have done.",
+          ),
           missing: field("gave_up: what is missing."),
         },
       },
