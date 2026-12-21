@@ -99,3 +99,8 @@ terminal shows.
 
 - **Answer:** Ready to merge
 - **Say:** Running one test file now ends by itself, also when the test is broken. All 6 points were seen working.
+
+## Later
+
+- Suggestion for the kits: a product's command for running one test file should have the same time
+  limit as its full run and end even when a test leaves something open.
