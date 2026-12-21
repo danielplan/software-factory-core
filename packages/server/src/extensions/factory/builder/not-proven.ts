@@ -298,7 +298,7 @@ export function provenOrStop(copy: string, card: number): Outcome | null {
     return stopped(
       problem?.kind === "unreadable"
         ? `its Proof could not be read: ${problem.why}`
-        : "its Result has no Proof (a `### Proof` with a block for each promise of the card, each with a `**Verdict:**` line), so nothing says what was seen",
+        : "its Result has no Proof, so nothing says what was seen: it does not list the promises of the card with a verdict for each (a `### Proof` section, one block per promise with a `**Verdict:**` line)",
     );
   }
   if (leftToTheOwner(copy, card)) return null;
