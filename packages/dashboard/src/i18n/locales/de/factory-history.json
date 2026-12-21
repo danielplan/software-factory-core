@@ -11,11 +11,6 @@
   "older": "Ältere",
   "summary": "{{reason}} · {{runs}} Läufe · {{cards}} Karten",
   "recovered": "Wieder erfolgreich: {{steps}}",
-  "resumed": {
-    "owner-answer": "Nach einer Antwort erneut versucht",
-    "retry-requested": "Auf Anfrage erneut versucht",
-    "automatic": "Automatisch erneut versucht"
-  },
   "response": {
     "owner-answer": "Antwort erhalten um {{at}}",
     "retry-requested": "Erneuter Versuch angefragt um {{at}}"
@@ -27,7 +22,7 @@
     "stopped": "Gestoppt"
   },
   "reason": {
-    "owner-decision": "Entscheidung erforderlich",
+    "owner-decision": "Wartet auf dich",
     "environment": "Werkzeug oder Umgebung",
     "proof": "Nachweis fehlt",
     "check-failed": "Prüfung fehlgeschlagen",
@@ -39,5 +34,15 @@
     "unknown": "Unbekannt",
     "proof-tooling": "Prüfwerkzeuge"
   },
-  "title": "Verlauf"
+  "title": "Verlauf",
+  "attempt": "Versuch {{n}}",
+  "waited": "Früherer Versuch: {{reason}}.",
+  "earlier": "Früheren Versuch ansehen",
+  "proceeded": {
+    "owner-answer": "Nach deiner Antwort fortgesetzt.",
+    "retry-requested": "Nach einer angeforderten Wiederholung fortgesetzt.",
+    "pause-ended": "Fortgesetzt, als die Pause endete.",
+    "capability-recovered": "Fortgesetzt, als das fehlende Werkzeug wieder funktionierte.",
+    "automatic-retry": "Mit einer automatischen Wiederholung fortgesetzt."
+  }
 }

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 
 import {
   type HistoryRun,
+  type HistorySummary,
   historySchema,
   reasonSchema,
 } from "./run-history-schema";
@@ -39,21 +40,23 @@ export function RunHistory({ card }: Readonly<{ card: number | null }>) {
   };
   return (
     <section className="grid max-h-[64vh] gap-3 overflow-auto px-1 pb-1">
-      <HistoryFilters card={card} onSubmit={filter} />
+      <HistoryFilters
+        key={chosen.toString()}
+        chosen={chosen}
+        onSubmit={filter}
+      />
       {problem && <p className="text-sm text-destructive">{problem}</p>}
       {data && (
         <>
-          <ul className="flex flex-wrap gap-2 text-xs">
-            {data.reasons.map((row) => (
-              <li key={row.reason} className="rounded-md bg-wash px-2 py-1">
-                {t("factory.history.summary", {
-                  reason: t(`factory.history.reason.${row.reason}`),
-                  runs: row.runs,
-                  cards: row.cards,
-                })}
-              </li>
-            ))}
-          </ul>
+          <ReasonSummary
+            rows={data.reasons}
+            onPick={(reason) => {
+              const next = new URLSearchParams(chosen);
+              next.set("reason", reason);
+              choose(next);
+              setOffset(0);
+            }}
+          />
           {data.count === 0 && (
             <p className="text-sm text-muted-foreground">
               {t("factory.history.empty")}
@@ -98,10 +101,10 @@ const FILTER_FIELDS = [
 ] as const;
 
 function HistoryFilters({
-  card,
+  chosen,
   onSubmit,
 }: Readonly<{
-  card: number | null;
+  chosen: URLSearchParams;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
 }>) {
   const t = useTranslation().t;
@@ -115,13 +118,17 @@ function HistoryFilters({
             name={name}
             type={type}
             min={name === "card" ? 1 : undefined}
-            defaultValue={name === "card" ? (card ?? "") : undefined}
+            defaultValue={chosen.get(name) ?? ""}
           />
         </label>
       ))}
       <label className="grid gap-1 text-xs">
         {t("factory.history.reasonLabel")}
-        <select className={field} name="reason">
+        <select
+          className={field}
+          name="reason"
+          defaultValue={chosen.get("reason") ?? ""}
+        >
           <option value="">{t("factory.history.all")}</option>
           {reasonSchema.options.map((reason) => (
             <option key={reason} value={reason}>
@@ -145,12 +152,22 @@ function RunEntry({ run }: Readonly<{ run: HistoryRun }>) {
       id={"run-" + run.id}
     >
       <p className="font-medium">
-        #{run.card} · {dateOf(run.started)}
+        #{run.card} · {t("factory.history.attempt", { n: run.attempt })} ·{" "}
+        {dateOf(run.started)}
         {run.worker ? " · " + run.worker : ""}
       </p>
       {run.retryOf && (
         <p className="text-xs text-muted-foreground">
-          {t(`factory.history.resumed.${run.resumedBy ?? "automatic"}`)}
+          {run.waitedFor &&
+            t("factory.history.waited", {
+              reason: t(`factory.history.reason.${run.waitedFor}`),
+            }) + " "}
+          {t(
+            `factory.history.proceeded.${run.proceededBy ?? "automatic-retry"}`,
+          )}{" "}
+          <a className="underline" href={"#run-" + run.retryOf}>
+            {t("factory.history.earlier")}
+          </a>
         </p>
       )}
       {run.responded && (
@@ -179,5 +196,36 @@ function RunEntry({ run }: Readonly<{ run: HistoryRun }>) {
         ))}
       </ul>
     </article>
+  );
+}
+
+function ReasonSummary({
+  rows,
+  onPick,
+}: Readonly<{
+  rows: HistorySummary[];
+  onPick: (reason: string) => void;
+}>) {
+  const t = useTranslation().t;
+  return (
+    <ul className="flex flex-wrap gap-2 text-xs">
+      {rows.map((row) => (
+        <li key={row.reason}>
+          <button
+            type="button"
+            className="rounded-md bg-wash px-2 py-1 hover:underline"
+            onClick={() => {
+              onPick(row.reason);
+            }}
+          >
+            {t("factory.history.summary", {
+              reason: t(`factory.history.reason.${row.reason}`),
+              runs: row.runs,
+              cards: row.cards,
+            })}
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }

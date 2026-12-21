@@ -11,11 +11,6 @@
   "older": "Meno recenti",
   "summary": "{{reason}} · {{runs}} esecuzioni · {{cards}} schede",
   "recovered": "Ripristinato: {{steps}}",
-  "resumed": {
-    "owner-answer": "Riprovato dopo una risposta",
-    "retry-requested": "Riprovato su richiesta",
-    "automatic": "Riprovato automaticamente"
-  },
   "response": {
     "owner-answer": "Risposta ricevuta alle {{at}}",
     "retry-requested": "Nuovo tentativo richiesto alle {{at}}"
@@ -27,7 +22,7 @@
     "stopped": "Interrotto"
   },
   "reason": {
-    "owner-decision": "Decisione del titolare",
+    "owner-decision": "In attesa di te",
     "environment": "Strumento o ambiente",
     "proof": "Prova mancante",
     "check-failed": "Verifica fallita",
@@ -39,5 +34,15 @@
     "unknown": "Sconosciuto",
     "proof-tooling": "Strumenti di verifica"
   },
-  "title": "Cronologia"
+  "title": "Cronologia",
+  "attempt": "Tentativo {{n}}",
+  "waited": "Tentativo precedente: {{reason}}.",
+  "earlier": "Vedi il tentativo precedente",
+  "proceeded": {
+    "owner-answer": "Ripreso dopo la risposta del proprietario.",
+    "retry-requested": "Ripreso dopo una richiesta di nuovo tentativo.",
+    "pause-ended": "Ripreso alla fine della pausa.",
+    "capability-recovered": "Ripreso quando lo strumento mancante ha funzionato di nuovo.",
+    "automatic-retry": "Ripreso con un nuovo tentativo automatico."
+  }
 }

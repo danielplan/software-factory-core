@@ -25,6 +25,17 @@ With the local owner token, the same records are available through the project-s
 `GET /api/kobble/factory/history` endpoint with `card`, `step`, `reason`,
 `since`, `until` (exclusive), `limit`, and `offset` query parameters.
 
+Each run shows its attempt number. A retry says why the attempt before it
+waited or stopped (`waitedFor`) and what let it go on (`proceededBy`: the owner's
+answer, a requested retry, a pause that ended, a tool that works again, or an
+automatic retry). Only the reason `owner-decision` is labelled **Waiting for
+you**. A reason in the summary opens the matching runs. The answer's text is
+never kept in the history.
+
+The same history, as JSON with the same filters, is
+`npx software-factory kobble history [--card <n>] [--step <name>] [--reason <code>] [--since <date>] [--until <date>]`,
+for the owner's assistant.
+
 A product using the Other code kit can declare a local HTTP readiness path
 in `product.json` as `health`. The launcher waits for that path to answer
 before a check continues, including after a scoped restart.

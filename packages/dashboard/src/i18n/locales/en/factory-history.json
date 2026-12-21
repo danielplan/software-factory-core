@@ -11,11 +11,6 @@
   "older": "Older",
   "summary": "{{reason}} · {{runs}} runs · {{cards}} cards",
   "recovered": "Recovered: {{steps}}",
-  "resumed": {
-    "owner-answer": "Retried after an owner answer",
-    "retry-requested": "Retried on request",
-    "automatic": "Retried automatically"
-  },
   "response": {
     "owner-answer": "Owner answered at {{at}}",
     "retry-requested": "Retry requested at {{at}}"
@@ -27,7 +22,7 @@
     "stopped": "Stopped"
   },
   "reason": {
-    "owner-decision": "Owner decision",
+    "owner-decision": "Waiting for you",
     "environment": "Tool or environment",
     "proof": "Proof missing",
     "check-failed": "Check failed",
@@ -39,5 +34,15 @@
     "unknown": "Unknown",
     "proof-tooling": "Verification tooling"
   },
-  "title": "History"
+  "title": "History",
+  "attempt": "Attempt {{n}}",
+  "waited": "Earlier attempt: {{reason}}.",
+  "earlier": "See the earlier attempt",
+  "proceeded": {
+    "owner-answer": "Went on after the owner's answer.",
+    "retry-requested": "Went on after a retry was requested.",
+    "pause-ended": "Went on when the pause ended.",
+    "capability-recovered": "Went on once the missing tool worked again.",
+    "automatic-retry": "Went on with an automatic retry."
+  }
 }
