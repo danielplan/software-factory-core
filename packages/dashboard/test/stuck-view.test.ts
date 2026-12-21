@@ -23,6 +23,10 @@ test("a stuck card says why in one plain line", () => {
   );
   assert.equal(
     reasonOf(stuck({ note: "failed", text: "The build stopped: x" })),
+    "The build stopped: x",
+  );
+  assert.equal(
+    reasonOf(stuck({ note: "failed", text: "" })),
     "The builder could not finish it.",
   );
   assert.equal(
