@@ -130,6 +130,6 @@ test("a project with no factory yet is left alone by the timed look", (t) => {
     { mode: {} as PrototypeMode, choose: () => [] },
     { expert: {} as never },
   );
-  t.mock.timers.tick(5 * 60_000);
+  assert.doesNotThrow(() => t.mock.timers.tick(5 * 60_000));
   worked.close();
 });
