@@ -30,7 +30,6 @@ import {
 } from "./chat-pictures";
 import { ExpertChip } from "./expert/expert-chip";
 import { ReplyToExpert } from "./expert/reply-to-expert";
-import { TalkToExpert } from "./expert/talk-to-expert";
 import { toTheExpert } from "./expert/to-the-expert";
 import { Messages } from "./talk-messages";
 import { useKoboldCall } from "./kobold-call";
@@ -56,11 +55,11 @@ export function ChatTab({
   // The box to type in, where "Own words…" and "Change it" put the cursor.
   const box = useRef<HTMLTextAreaElement>(null);
   const call = useKoboldCall(page, attached, onSent);
-  // Whether what is typed goes to the Expert (until switched off); a Reply
-  // under what it said switches it on and puts the cursor in the box.
-  const [direct, setDirect] = useState(false);
+  // What is typed; a Reply under what the Expert said starts it with
+  // @Expert and puts the cursor in the box.
+  const [text, setText] = useState("");
   const reply = () => {
-    setDirect(true);
+    setText(toTheExpert);
     box.current?.focus();
   };
   return (
@@ -87,8 +86,8 @@ export function ChatTab({
             call={call}
             attached={attached}
             box={box}
-            direct={direct}
-            onDirect={setDirect}
+            text={text}
+            onText={setText}
             onSent={onSent}
             onRefused={onRefused}
           />
@@ -105,8 +104,8 @@ function TalkBox({
   call,
   attached,
   box,
-  direct,
-  onDirect,
+  text,
+  onText,
   onSent,
   onRefused,
 }: Readonly<{
@@ -114,13 +113,11 @@ function TalkBox({
   call: VoiceCall;
   attached: string[];
   box: RefObject<HTMLTextAreaElement | null>;
-  // Whether what is typed goes to the Expert, and the switch for it.
-  direct: boolean;
-  onDirect: (direct: boolean) => void;
+  text: string;
+  onText: (text: string) => void;
   onSent: () => void;
   onRefused: (problem: string | null) => void;
 }>) {
-  const [text, setText] = useState("");
   const pictures = useChatPictures(onRefused);
   const talking = showsVoice(useVoiceCall(call));
   const busy = page.talk.writing !== null;
@@ -147,12 +144,12 @@ function TalkBox({
     onRefused(null);
     post("/api/kobble/explorations/say", {
       id: page.exploration.id,
-      text: toTheExpert(text, direct),
+      text,
       attached,
       ...(pictures.pictures.length > 0 ? { pictures: pictures.pictures } : {}),
     }).then(
       () => {
-        setText("");
+        onText("");
         pictures.clear();
         onSent();
       },
@@ -166,7 +163,7 @@ function TalkBox({
       box={box}
       fresh={!page.exploration.idea}
       text={text}
-      onText={setText}
+      onText={onText}
       busy={busy}
       onSend={send}
       onStop={stop}
@@ -174,8 +171,6 @@ function TalkBox({
         call.start();
       }}
       expert={page.expert.jumpsIn}
-      direct={direct}
-      onDirect={onDirect}
       pictures={pictures}
     />
   );
@@ -196,8 +191,6 @@ function TypeBox({
   onStop,
   onTalk,
   expert,
-  direct,
-  onDirect,
   pictures,
 }: Readonly<{
   box: RefObject<HTMLTextAreaElement | null>;
@@ -211,9 +204,6 @@ function TypeBox({
   onTalk: () => void;
   // Whether the Expert speaks up by itself (its chip next to the microphone).
   expert: boolean;
-  // Whether what is typed goes to the Expert, and the switch for it.
-  direct: boolean;
-  onDirect: (direct: boolean) => void;
   // Pictures sent with the words (pasted, dropped or chosen).
   pictures: ChatPictures;
 }>) {
@@ -221,7 +211,6 @@ function TypeBox({
   const ready = text.trim() !== "" || pictures.pictures.length > 0;
   let placeholder = t("explore.talk.placeholder");
   if (fresh) placeholder = t("explore.talk.yourIdea");
-  if (direct) placeholder = t("explore.talk.toExpertPlaceholder");
   return (
     <PromptInput
       className={cn(
@@ -247,7 +236,6 @@ function TypeBox({
       />
       <PromptInputFooter>
         <PictureButton pictures={pictures} />
-        <TalkToExpert on={direct} onChange={onDirect} />
         <ExpertChip on={expert} />
         <TalkButton onTalk={onTalk} label={t("explore.talk.outLoud")} />
         <ChatSend busy={busy} typed={ready} onStop={onStop} />

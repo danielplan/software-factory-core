@@ -1,6 +1,6 @@
 // Replying to the Expert: a small button under what it said. Pressing it
-// switches the box to talking to the Expert (what is typed goes to it) and
-// puts the cursor there, so the team answers in the chat as in any other
+// starts what is in the box with @Expert (what is sent goes to it) and puts
+// the cursor there, so the team answers in the chat as in any other
 // conversation. The chat provides what the button does (talk-panel.tsx).
 
 import { Reply } from "lucide-react";
