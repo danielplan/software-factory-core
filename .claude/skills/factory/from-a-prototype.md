@@ -11,6 +11,9 @@ its code, not from the card's words.
 - Replace only its stand-ins: the made-up data (the real data instead), the
   variant switch and the other variants, words written into the screen (into
   the catalogue), shortcuts; then add the tests and checks.
+- **Leave out what only served the prototype or its pictures**: motion turned
+  off, a page held still, a redirect skipped, a style that changes parts the
+  card does not. Copying it would change the product for everyone.
 - **The prototype shows the whole page it changes**, so build the whole page,
   not only the changed part.
 - **Its states are the full list, not a start.** Each is a moment of the
