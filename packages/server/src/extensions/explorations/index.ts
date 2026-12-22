@@ -56,6 +56,7 @@ export function serve(host: Host): Served {
     root: host.factory,
     claude: host.claude,
     store: host.store,
+    records: host.records,
     cards: host.cards,
     pastBuilds: async () => (await host.plug("work")?.pastBuilds()) ?? [],
     personas,

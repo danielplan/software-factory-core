@@ -53,6 +53,8 @@ export type ExplorationsOptions = {
   root: string;
   claude: Claude;
   store: () => KobbleStore;
+  // The same, none while the project has no factory yet: for timers.
+  records: () => KobbleStore | null;
   cards: () => Cards;
   // The last cards the builder built (the Factory's plug), to estimate a
   // hand-off by.
