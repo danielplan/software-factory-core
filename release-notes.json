@@ -1,6 +1,63 @@
 {
   "releases": [
     {
+      "version": "0.16.4",
+      "date": "2026-12-22",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "The \"Ask the Expert\" switch is gone from the chat box.",
+            "text": "In an exploration's chat, write @Expert in your message to ask the Expert. Reply, under the Expert's answers and opened points, now puts @Expert at the start of the chat box for you."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Pictures of moving pages are now taken with motion held still.",
+            "text": "Animations no longer get in the way when the factory takes pictures of your product. Kobolds are also told not to change your product just to make a check pass."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Projects still being set up no longer log a repeated error.",
+            "text": "An error saying there is no factory yet appeared every minute for these projects. It no longer does."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "L'interruttore per chiedere all'Expert non è più nella casella della chat.",
+            "text": "Nella chat di un'esplorazione, scrivi @Expert nel messaggio per chiedere all'Expert. Rispondi, sotto le risposte dell'Expert e i punti che ha aperto, ora inserisce @Expert per te all'inizio della casella."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le immagini delle pagine in movimento ora vengono scattate con il movimento fermo.",
+            "text": "Le animazioni non disturbano più quando la factory scatta immagini del tuo prodotto. Ai coboldi viene anche detto di non modificare il prodotto solo per far passare un controllo."
+          },
+          {
+            "kind": "Fixed",
+            "title": "I progetti ancora in preparazione non registrano più un errore ripetuto.",
+            "text": "Per questi progetti compariva ogni minuto un errore che diceva che non c'era ancora una factory. Ora non succede più."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Der Schalter zum Fragen des Experts ist nicht mehr im Chatfeld.",
+            "text": "Schreib im Chat einer Erkundung @Expert in deine Nachricht, um den Expert zu fragen. Antworten unter den Antworten und eröffneten Punkten des Experts setzt jetzt @Expert für dich an den Anfang des Chatfelds."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Bilder von bewegten Seiten werden jetzt ohne Bewegung aufgenommen.",
+            "text": "Animationen stören nicht mehr, wenn die Factory Bilder von deinem Produkt aufnimmt. Die Kobolde werden außerdem angewiesen, dein Produkt nicht nur deshalb zu ändern, damit eine Prüfung besteht."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Projekte in der Einrichtung protokollieren keinen wiederholten Fehler mehr.",
+            "text": "Bei diesen Projekten erschien jede Minute ein Fehler, dass es noch keine Factory gibt. Das passiert nicht mehr."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.16.3",
       "date": "2026-12-21",
       "notes": {

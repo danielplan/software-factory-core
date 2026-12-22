@@ -24,6 +24,12 @@ are the prototype's frame, one row, "State".
 - **You build the way in**, in the prototype only: read `?state=`, skip a
   redirect, set the look, open the menu, fill in an answer. It is throwaway
   code and never goes to the builder as product code.
+- **Never change the product to make a check pass.** The factory takes its
+  pictures with motion held still (reduced motion, CSS animations off), so a
+  page that moves needs nothing from you. Do not turn off animations or
+  change styles or behaviour to steady your own testing either: the builder
+  starts from the prototype's code. Anything you tried only to check
+  something is taken out again before you answer.
 - **Every screen the plan names has a state, or a reason.** Give `screens`:
   each screen of the plan's UI/UX lines, in its words. Each has a moment that
   shows it (`screen` on the moment) or an entry in `leftOut` (`screen`, `why`,
