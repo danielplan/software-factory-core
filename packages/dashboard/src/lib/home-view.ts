@@ -77,7 +77,7 @@ export function waitingOf(
             id: "sort",
             kind: "Sort",
             title: m("home.newSignals", { count: input.fresh }),
-            about: input.signals[0]?.text ?? "",
+            about: input.signals[0]?.text.split("\n")[0] ?? "",
             number: null,
             href: "/signals",
             outside: false,
@@ -189,7 +189,9 @@ function countedStages(input: HomeInput, m: Words, pages: TFunction): Stage[] {
       name: pages("shell.pages.signals"),
       count: input.fresh,
       says: m("home.stages.newSignals"),
-      items: two(input.signals.map((signal) => signal.text)),
+      items: two(
+        input.signals.map((signal) => signal.text.split("\n")[0] ?? ""),
+      ),
       href: "/signals",
     },
     {

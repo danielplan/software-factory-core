@@ -3,7 +3,8 @@
 
 import { useState } from "react";
 
-import { messageOf, post } from "@/api/client";
+import { messageOf } from "@/api/client";
+import { prototypeAct } from "@/api/prototype-signals";
 
 import { handOffAll } from "./hand-off-ready";
 
@@ -14,9 +15,9 @@ export function useHandOffAll(
   const [busy, setBusy] = useState(false);
   const go = () => {
     setBusy(true);
-    handOffAll(ids, (id) =>
-      post("/api/kobble/signals/group/handoff", { group: id }),
-    ).then(
+    handOffAll(ids, async (id) => {
+      prototypeAct(id, "handoff");
+    }).then(
       () => {
         setBusy(false);
       },

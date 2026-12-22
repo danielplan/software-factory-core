@@ -1,8 +1,10 @@
-// The new signals and the sync's state, read again whenever Kobble's files
-// change; the Signals page and the sidebar's count use them.
+// The new signals and the sync's state. PROTOTYPE: made-up ones kept in the
+// page (prototype-signals.ts), not read from the server.
 
-import { useRead } from "@/api/query";
-import { signalsViewSchema } from "@/api/schemas/signals";
+import { usePrototypeSignals } from "@/api/prototype-signals";
+import type { SignalsView } from "@/api/schemas/signals";
 
-export const useSignals = () =>
-  useRead("/api/kobble/signals", signalsViewSchema);
+export const useSignals = (): {
+  data: SignalsView | null;
+  problem: string | null;
+} => ({ data: usePrototypeSignals(), problem: null });

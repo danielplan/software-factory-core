@@ -26,7 +26,7 @@ export function SignalsBlock({
             to="/signals"
             className="block truncate border-t border-line-soft px-4 py-2.5 text-[13px] first:border-t-0 hover:bg-surface"
           >
-            <Markdown text={signal.text} inline />
+            <Markdown text={signal.text.split("\n")[0] ?? ""} inline />
           </Link>
         ))
       )}

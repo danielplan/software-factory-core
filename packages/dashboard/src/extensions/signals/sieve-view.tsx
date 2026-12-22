@@ -6,15 +6,10 @@
 // stack above the topics, and Sieve goes through only those when asked,
 // adding them among the signals. No counts above the filters.
 
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-import {
-  messageOf,
-  post,
-  type SignalRow,
-  type SignalsView,
-} from "@/api/client";
+import type { SignalsView } from "@/api/client";
 import { ProblemBox } from "@/components/layout/problem-box";
 
 import { AddButton } from "./add-button";
@@ -22,9 +17,7 @@ import { HandOffAll } from "./hand-off-all";
 import { bugsOf } from "./hand-off-ready";
 import { InterviewRows } from "./interview-rows";
 import { NewStack } from "./new-stack";
-import { SourceChips } from "./source-chips";
-import { Things } from "./sieve-things";
-import { onlyFrom } from "./thing-groups";
+import { StartHere } from "./start-here";
 import { useHandOffAll } from "./use-hand-off-all";
 
 // Whether what Sieve made of them is there to show: gone through once,
@@ -62,17 +55,11 @@ export function SieveView({
 }>) {
   const t = useTranslation().t;
   const { sorting } = data;
-  const [source, setSource] = useState<SignalRow["source"] | null>(null);
   const sorted = hasThings(sorting);
-  const go = () => {
-    post("/api/kobble/signals/sort", {}).catch((error: unknown) => {
-      onSaid(messageOf(error));
-    });
-  };
   // The stack: every new signal before the first time, after it only the
   // ones that came in since.
   const byId = new Map(data.signals.map((one) => [one.id, one]));
-  const bugs = bugsOf(onlyFrom(sorting.groups, byId, source), sorting.planning);
+  const bugs = bugsOf(sorting.groups, sorting.planning);
   const handAll = useHandOffAll(
     bugs.map((group) => group.id),
     onSaid,
@@ -92,25 +79,20 @@ export function SieveView({
           </>
         }
       />
-      <SourceChips
-        signals={sorted ? data.signals : []}
-        source={source}
-        onPick={setSource}
-      />
       {sorting.problem && (
         <ProblemBox title={t("signals.sieve.failed")} text={sorting.problem} />
       )}
       <InterviewRows interviews={data.interviews} />
-      {news.length > 0 && (
-        <NewStack signals={news} reading={sorting.sorting} onGo={go} />
+      {/* PROTOTYPE: Sieve reads by itself, so there is no button to press. */}
+      {sorting.sorting && news.length > 0 && (
+        <NewStack signals={news} reading onGo={() => undefined} />
       )}
       {sorted && (
-        <Things
+        <StartHere
           sorting={sorting}
           byId={byId}
-          waiting={news.length > 0}
+          signals={data.signals}
           handingOff={handAll.busy ? bugs.map((group) => group.id) : []}
-          source={source}
           onSaid={onSaid}
         />
       )}

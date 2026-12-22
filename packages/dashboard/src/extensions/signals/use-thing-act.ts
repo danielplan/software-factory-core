@@ -7,9 +7,8 @@
 
 import { useState } from "react";
 
-import { messageOf, post } from "@/api/client";
-import { joinExploration } from "@/lib/join-exploration";
-import type { SortDone, SortGroup } from "@/api/schemas/signals";
+import { prototypeAct } from "@/api/prototype-signals";
+import type { SortGroup } from "@/api/schemas/signals";
 
 const GOES = new Set(["handoff", "explore", "dismiss"]);
 
@@ -18,24 +17,18 @@ export type ThingActing = ReturnType<typeof useThingAct>;
 export function useThingAct(group: SortGroup, onSaid: (said: string) => void) {
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  const act = (route: string, body: Record<string, unknown> = {}) => {
+  const act = (route: string, _body: Record<string, unknown> = {}) => {
+    // PROTOTYPE: nothing is sent; the made-up signal leaves.
     setBusy(true);
     setLeaving(GOES.has(route));
-    post<{ done?: SortDone }>(`/api/kobble/signals/group/${route}`, {
-      group: group.id,
-      ...body,
-    }).then(
-      (said) => {
-        setBusy(false);
-        const to = said.done?.did === "exploration" ? said.done.id : null;
-        if (to) joinExploration(to);
-      },
-      (error: unknown) => {
-        setBusy(false);
-        setLeaving(false);
-        onSaid(messageOf(error));
-      },
-    );
+    setTimeout(() => {
+      setBusy(false);
+      if (!GOES.has(route)) {
+        onSaid("In this prototype, Sieve does not try bugs out.");
+        return;
+      }
+      prototypeAct(group.id, route);
+    }, 300);
   };
   const answer = (proposal: string, yes: boolean) => {
     act("proposal", { proposal, yes });

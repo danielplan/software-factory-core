@@ -21,7 +21,12 @@ import { useThingAct } from "./use-thing-act";
 function ThingWords({
   group,
   planning,
-}: Readonly<{ group: SortGroup; planning: boolean }>) {
+  line,
+}: Readonly<{
+  group: SortGroup;
+  planning: boolean;
+  line?: string | undefined;
+}>) {
   const { t, i18n } = useTranslation();
   return (
     <span className="min-w-0 flex-1">
@@ -39,7 +44,7 @@ function ThingWords({
       <span className="block text-[13px] break-words text-muted-foreground">
         {planning && group.type === "bug"
           ? t("signals.sieve.planning")
-          : group.about || group.why}
+          : (line ?? (group.about || group.why))}
       </span>
       {group.again && (
         <span className="block text-[12.5px] font-medium text-[#9a6b00]">
@@ -61,8 +66,10 @@ export function ThingRow({
   signals,
   planning,
   leaving = false,
+  line,
   onSaid,
 }: Readonly<{
+  line?: string;
   group: SortGroup;
   signals: SignalRow[];
   planning: boolean;
@@ -93,7 +100,7 @@ export function ThingRow({
           <span className="mt-0.5 flex-none">
             <TypeIcon type={group.type} />
           </span>
-          <ThingWords group={group} planning={planning} />
+          <ThingWords group={group} planning={planning} line={line} />
         </button>
         <QuickActions
           group={group}
