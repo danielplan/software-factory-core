@@ -62,3 +62,8 @@
 .animate-stack-back-b {
   animation: none !important;
 }
+
+/* PROTOTYPE: the working kobold holds still too. */
+[class*="animate-breathe"] {
+  animation: none !important;
+}
