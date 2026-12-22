@@ -17,9 +17,9 @@ test("handing off an exploration makes its card on Acme's board and keeps what w
       id: "X-1",
     });
     assert.equal(handed.status, 200, JSON.stringify(handed.body));
-    assert.equal(handed.body.issue, 54);
+    assert.equal(handed.body.issue, 57);
 
-    const card = env.store.get("cards", "54");
+    const card = env.store.get("cards", "57");
     assert.ok(card);
     assert.equal(card.stage, "todo");
     assert.match(card.body, /How does the basket wait until they pay\?/);
@@ -28,16 +28,16 @@ test("handing off an exploration makes its card on Acme's board and keeps what w
 
     const x1 = env.store.get("explorations", "X-1");
     assert.equal(x1?.status, "handed-off");
-    assert.equal(x1.work, 54);
+    assert.equal(x1.work, 57);
     assert.match(
       readFileSync(
         join(env.store.root, "explorations", "X-1", "handoff.md"),
         "utf8",
       ),
-      /Handed off as #54\./,
+      /Handed off as #57\./,
     );
     const shown = await env.read<{ title: string; column: string }>(
-      "/api/kobble/factory/card?number=54",
+      "/api/kobble/factory/card?number=57",
     );
     assert.equal(shown.column, "To do");
   } finally {

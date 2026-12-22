@@ -66,6 +66,9 @@ changes it.
   first that opens another way the second time is refused, naming it; Doodle
   is sent back with it as its next turn, twice at most, and then the prototype
   says on its card what is not right. With no browser, nothing is refused.
+  The pictures are taken with motion held still (reduced motion, CSS
+  animations off, `usage-pictures.ts`), so nobody changes a page for them; the
+  guides keep check-only changes out of the prototype and the build.
 - **Each screen the plan names has a state or a reason**: Doodle gives
   `screens` and each has a moment (`screen`) or an entry in `leftOut` (`screen`
   and `why`, shown under the State row). The `states` action is refused, naming

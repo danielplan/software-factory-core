@@ -1,6 +1,6 @@
 // The usage log's pictures: when a prototype is opened, a picture of it as
 // it runs, at a computer's and a phone's width, kept with the exploration
-// in the log's folder. Taken with Playwright's own command (the computer's
+// in the log's folder. Taken with Playwright (the computer's
 // Chrome, else Playwright's browser); when it cannot
 // (no browser installed, the prototype did not start), nothing is kept and
 // nobody is stopped.
@@ -8,10 +8,6 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import { run } from "@software-factory/core";
-import { resolveCommand } from "@software-factory/launcher";
-
-import { NPX } from "../programs.ts";
 import type { UsageLog } from "./usage-log.ts";
 
 const SIZES = [
@@ -27,38 +23,45 @@ export type Photograph = (
   full?: boolean,
 ) => Promise<void>;
 
-// Playwright's own command, at a fixed version, so it does not change under
-// the factory; with the computer's Chrome first (no browser to download),
-// else with Playwright's own browser when it is installed.
-const PLAYWRIGHT = "playwright@1.57.0";
+// How long a page has to load, then to settle before its picture.
+const LOAD_MS = 60_000;
+const SETTLE_MS = 3000;
 
+// With the computer's Chrome first (no browser to download), else with
+// Playwright's own browser when it is installed. The page is held still
+// (reduced motion asked for, CSS animations and transitions off), so a page
+// that moves looks the same every time and nobody changes it for a picture.
 export const playwrightPhotograph: Photograph = async (
   url,
   file,
   size,
-  full,
+  full = false,
 ) => {
-  // Through Node's own npx script: on Windows npx is npx.cmd, which Node
-  // starts only through a shell.
-  const take = (browser: string[]) => {
-    const command = resolveCommand([
-      NPX,
-      "--yes",
-      PLAYWRIGHT,
-      "screenshot",
-      ...browser,
-      `--viewport-size=${size}`,
-      ...(full ? ["--full-page"] : []),
-      "--wait-for-timeout=3000",
-      url,
-      file,
-    ]);
-    return run(command.file, command.args);
+  // Loaded when the first picture is taken, not with the server.
+  const { chromium } = await import("playwright-core");
+  const [width = 0, height = 0] = size.split(",").map(Number);
+  const take = async (channel?: "chrome") => {
+    const browser = await chromium.launch(channel ? { channel } : {});
+    try {
+      const page = await browser.newPage({
+        viewport: { width, height },
+        reducedMotion: "reduce",
+      });
+      await page.goto(url, { timeout: LOAD_MS });
+      await page.waitForTimeout(SETTLE_MS);
+      await page.screenshot({
+        path: file,
+        fullPage: full,
+        animations: "disabled",
+      });
+    } finally {
+      await browser.close();
+    }
   };
   try {
-    await take(["--channel=chrome"]);
+    await take("chrome");
   } catch {
-    await take([]);
+    await take();
   }
 };
 

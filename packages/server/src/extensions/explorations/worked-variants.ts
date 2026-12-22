@@ -43,7 +43,8 @@ export function variantToKeep(made: Made, now: number): string | null {
 }
 
 export type WorkedOptions = {
-  store: () => KobbleStore;
+  // None while the project has no factory yet (the hub serves those too).
+  records: () => KobbleStore | null;
   mode: PrototypeMode;
   // Keeps the variant as the baseline (the others go), as Choose this one.
   keep: (exploration: string, key: string, variant: string) => void;
@@ -79,7 +80,8 @@ export class WorkedVariants {
   // Each open exploration's prototype whose worked-on variant is due, and
   // that nobody is making or testing now.
   look(): void {
-    const store = this.options.store();
+    const store = this.options.records();
+    if (!store) return;
     const now = this.options.now?.() ?? Date.now();
     for (const one of store.all("explorations")) {
       if (!OPEN.has(one.status)) continue;
@@ -110,12 +112,16 @@ export class WorkedVariants {
 // Started with the explorations: a variant kept this way is chosen by the
 // factory, and Doodle hears why the others went.
 export function keepWorkedVariants(
-  on: { store: () => KobbleStore; onChange: () => void },
+  on: {
+    store: () => KobbleStore;
+    records: () => KobbleStore | null;
+    onChange: () => void;
+  },
   prototypes: Pick<ExplorationPrototypes, "choose" | "mode">,
   talks: Pick<ExplorationTalks, "expert">,
 ): WorkedVariants {
   const worked = new WorkedVariants({
-    store: on.store,
+    records: on.records,
     mode: prototypes.mode,
     keep: (id, key, variant) => {
       const exploration = explorationOf(on.store(), id);

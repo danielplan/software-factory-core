@@ -138,7 +138,7 @@ person, `by: "person"`), so it survives a reload and Doodle reads it:
   lets itself be shown in a frame (its `X-Frame-Options` and the
   `frame-ancestors` rule of its `Content-Security-Policy`; the answer is
   kept on the link as `framed`), and takes a **photo of the page** at a
-  computer's width (1440 × 900) with Playwright's own command, as the
+  computer's width (1440 × 900) with Playwright, as the
   prototypes' pictures are taken, one page at a time, within a minute. The
   photo is kept in the exploration's `pictures/` folder and Doodle is told
   its path. A page that may be framed is shown **live** on the card (a

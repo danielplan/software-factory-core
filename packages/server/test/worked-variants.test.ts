@@ -8,6 +8,7 @@ import { wayPrototype } from "../src/extensions/explorations/one-way.ts";
 import type { Made } from "../src/extensions/explorations/versions.ts";
 import { withVariant } from "../src/extensions/explorations/versions.ts";
 import {
+  keepWorkedVariants,
   QUIET_MS,
   variantToKeep,
   WorkedVariants,
@@ -77,7 +78,7 @@ test("the look keeps due variants of open explorations, not while Doodle makes t
   } as unknown as PrototypeMode;
   const kept: string[] = [];
   const worked = new WorkedVariants({
-    store: () => store,
+    records: () => store,
     mode,
     now: () => LATER,
     keep: (id, key, variant) => kept.push(`${id}/${key}/${variant}`),
@@ -104,12 +105,33 @@ test("a board that does not fit is skipped; the other explorations are still loo
   } as unknown as KobbleStore;
   const kept: string[] = [];
   const worked = new WorkedVariants({
-    store: () => store,
+    records: () => store,
     mode: { runOf: () => ({ making: false }) } as unknown as PrototypeMode,
     now: () => LATER,
     keep: (id, key, variant) => kept.push(`${id}/${key}/${variant}`),
   });
   worked.look();
   assert.deepEqual(kept, ["X-2/A/B"]);
+  worked.close();
+});
+
+// The hub serves projects still in setup: their explorations are served,
+// but their records do not exist yet and asking for them is refused.
+test("a project with no factory yet is left alone by the timed look", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  const worked = keepWorkedVariants(
+    {
+      store: () => {
+        throw new Error("There is no factory yet: its records come with it.");
+      },
+      records: () => null,
+      onChange: () => undefined,
+    },
+    { mode: {} as PrototypeMode, choose: () => [] },
+    { expert: {} as never },
+  );
+  assert.doesNotThrow(() => {
+    t.mock.timers.tick(5 * 60_000);
+  });
   worked.close();
 });
