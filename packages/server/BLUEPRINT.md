@@ -90,6 +90,7 @@ and `tests` to Personas. Everyone else goes through its plug and copes with
 | A theme's colours and its CSS    | **culori** (`culori`), **PostCSS** (`postcss`)        | reading colours and contrast, and parsing CSS            |
 | The core, kits and their checks  | the repository's own packages (`@software-factory/*`) | the factory's core, shared with every company            |
 | A QR code for the page's address | **uqr** (`uqr`)                                       | small, no dependencies, draws the code as plain data     |
+| Pictures of a running page       | **Playwright** (`playwright-core`)                    | holds motion still; downloads no browser of its own      |
 
 ## Where it still differs
 
