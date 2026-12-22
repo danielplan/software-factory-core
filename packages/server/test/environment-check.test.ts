@@ -48,10 +48,9 @@ test("a record that does not hold, a stage with no card, and a lost prototype se
     join(folder, "factory", "kobble", "signals", "S-0002.json"),
     "{ not json",
   );
-  rmSync(join(folder, "factory", "kobble", "cards", "53.json"));
-  rmSync(join(folder, "factory", "kobble", "cards", "52.json"));
-  rmSync(join(folder, "factory", "kobble", "cards", "51.json"));
-  rmSync(join(folder, "factory", "kobble", "cards", "50.json"));
+  // Every card in Acme's backlog.
+  for (const number of [50, 51, 52, 53, 54, 55, 56])
+    rmSync(join(folder, "factory", "kobble", "cards", `${String(number)}.json`));
   writeFileSync(
     join(folder, "factory", "factory.json"),
     JSON.stringify({

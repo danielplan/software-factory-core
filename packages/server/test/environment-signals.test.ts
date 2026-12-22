@@ -69,7 +69,7 @@ test("signals go through Sieve and a hand-off makes a card on Acme's board", asy
 
     // The card is on the board that was there, in To do, after Acme's own.
     const card = await env.read<{ title: string; column: string }>(
-      "/api/kobble/factory/card?number=54",
+      "/api/kobble/factory/card?number=57",
     );
     assert.equal(card.title, "The basket is kept for the customer");
     assert.equal(card.column, "To do");
@@ -78,12 +78,12 @@ test("signals go through Sieve and a hand-off makes a card on Acme's board", asy
         .all("cards")
         .filter((one) => one.stage === "todo")
         .map((one) => one.number),
-      [48, 49, 54],
+      [48, 49, 57],
     );
     // The signals say where they went.
     for (const id of ["S-0002", "S-0004"]) {
       const signal = env.store.get("signals", id);
-      assert.equal(signal?.to, "#54", id);
+      assert.equal(signal?.to, "#57", id);
       assert.equal(signal.status, "fixed", id);
     }
   } finally {
