@@ -15,7 +15,14 @@ import type { ToKobble } from "../../../feedback/sender.ts";
 import type { Shell } from "./checks.ts";
 import type { BuildCopy } from "./turn.ts";
 
-export type ReadCopy = { path: string; prepareReadOnly: () => Promise<void> };
+// One card, one owner (card-copies.ts): takes the card, or says which
+// computer has it; whether another took it over since; and saves its work
+// when its build stops.
+export type Owning = {
+  take: (number: number, building: boolean) => Promise<string | null>;
+  takenBy: (number: number) => Promise<string | null>;
+  save: (number: number) => Promise<void>;
+};
 
 export type JobsOptions = {
   cards: Cards;
@@ -23,12 +30,10 @@ export type JobsOptions = {
   codeHost: CodeHost;
   claude: Claude;
   available: Available;
-  // The working copies of each lane; place 1 is "chat" and "build", the
-  // others "chat-2", "build-2" … (cards at once, each in a copy of its own).
-  copies: {
-    chat: (place: number) => Promise<ReadCopy>;
-    build: (place: number) => Promise<BuildCopy>;
-  };
+  // Each card's own working copy ("card-7").
+  copies: { build: (number: number) => Promise<BuildCopy> };
+  // None: every card is this factory's, and nothing is saved.
+  owning?: Owning;
   shell?: Shell;
   project?: string;
   // Looks at the disk before a card's copy is made or its packages are
@@ -63,8 +68,7 @@ export type JobsOptions = {
   // This computer's name, shown on the cards it builds (the status the
   // builder keeps on a card, status-keeper.ts); none: "This computer".
   computer?: () => string;
-  // How a wait is made (the start's settling, the tries again when GitHub
-  // fails for a moment); none: a real one. Tests give theirs.
+  // How a wait is made (the tries again when GitHub fails for a moment); none: a real one. Tests give theirs.
   wait?: (ms: number) => Promise<void>;
 };
 

@@ -24,8 +24,8 @@ coloured chip, icon and left stripe name its kind:
 
 Sending posts the answer and moves the card to To do. At the foot of each
 card are the button on the left and small icon buttons on the right (Ask
-Sprocket, Take it back, Close card). Unfinished work stays on the branch in
-the factory's copy. A plan that still leaves a decision to the owner puts its
+Sprocket, Take it back, Close card). Unfinished work is saved
+([the builder's working copies](build-copies.md)). A plan that still leaves a decision to the owner puts its
 card here before the builder takes it: [ready cards](ready-cards.md).
 
 ## How a step ends

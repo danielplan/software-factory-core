@@ -11,10 +11,8 @@ import { githubAddOn } from "../src/extensions/github/index.ts";
 import { runChecks } from "../src/extensions/factory/builder/checks.ts";
 import { shownOutput } from "../src/extensions/factory/builder/check-report.ts";
 import { realShell } from "../src/extensions/factory/builder/shell.ts";
-import {
-  ConnectedWork,
-  workFor,
-} from "../src/extensions/factory/builder/connect-work.ts";
+import { ConnectedWork } from "../src/extensions/factory/builder/connect-work.ts";
+import { workFor } from "../src/extensions/factory/builder/work-for.ts";
 import type { BoardCard } from "../src/extensions/factory/builder/decide.ts";
 import { readNote } from "../src/extensions/factory/builder/protocol.ts";
 import {

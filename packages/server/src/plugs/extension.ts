@@ -122,9 +122,11 @@ export type Host = {
   available: Available;
   // The factory opening (again, when its files change) and closing; the
   // watcher hears the factory open now at once. Answers how to stop.
+  // `closing`: Kobble is about to end, waited for (a few seconds at most).
   watch: (watcher: {
     opened: (root: string) => void;
     closed: () => void;
+    closing?: () => Promise<void>;
   }) => () => void;
   // Work is tracked with this extension from now on: its entry in the
   // factory's board.json, and its secrets in its settings group (the one

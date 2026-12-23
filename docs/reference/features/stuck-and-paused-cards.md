@@ -10,7 +10,7 @@
 next safe point, never in the middle of a check: before its next step, or,
 while an agent is at work, by ending that session at once, after which the
 turn commits what it left as any turn does (`builder/holds.ts`). The card's
-copy and its branch stay as they are, its job ends, so it no longer counts
+work is saved ([the builder's working copies](build-copies.md)), its job ends, so it no longer counts
 toward Cards at once, and it waits in Building with a note saying where it
 stopped ("Paused at **Implement**"); the panel says "Paused: resume it, or
 put it back in To do". **Resume** writes the owner's word on the card and

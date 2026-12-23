@@ -48,12 +48,14 @@ export type CloseWhy = keyof typeof CLOSED;
 type Board = { refresh(): Promise<void>; wait: { clear(): void } };
 type Thread = readonly { body: string }[];
 
-// This factory, for Build here: its name on the board (the claim's), the
-// account it works as, and whether a card's branch is on the code host.
+// This factory, for Build here: its name on the board, the account it works
+// as, how it takes the card's claim over (claims.ts), and whether the code
+// host has work on the card already.
 export type Self = {
   me?: string;
   account?: () => Promise<string | null>;
-  pushed?: (branch: string) => Promise<boolean>;
+  takeOver?: (number: number) => Promise<boolean>;
+  begun?: (number: number) => Promise<boolean>;
 };
 
 export class CardControls {
@@ -126,8 +128,9 @@ export class CardControls {
     this.changed();
   }
 
-  // Back to To do: in line again, under Cards at once. The note lets go of
-  // the card (claim.ts): the next factory to start it has it.
+  // Back to To do: in line again, under Cards at once. The factory that had
+  // the card lets go of it as it reads the board (card-copies.ts): the next
+  // one to take it has it.
   async backToTodo(number: number): Promise<void> {
     await this.pausedOrRefuse(number);
     await this.cards.comment(number, markComment(BACK_ASK, "moved-back"));
@@ -136,9 +139,9 @@ export class CardControls {
   }
 
   // Build here: a card another computer's factory holds (it is paused, or
-  // switched off) is taken over. The note lets go of the card, so no start
-  // comes before this factory's, and the card goes to To do, where this
-  // factory builds it next. What the other factory pushed is built on.
+  // switched off) is taken over: its claim moves to this factory, and the card
+  // goes to To do, where this factory builds it next. What the other factory
+  // pushed or saved is built on.
   async buildHere(number: number): Promise<void> {
     const card = await this.cards.show(number);
     const by = whoBuilds(
@@ -147,6 +150,10 @@ export class CardControls {
     );
     if (by === null || by.here)
       throw new Refused(`#${String(number)} is not held by another factory.`);
+    if ((await this.self.takeOver?.(number)) === false)
+      throw new Refused(
+        `#${String(number)} just changed hands: look at the board and try again.`,
+      );
     await this.cards.comment(
       number,
       markComment(await this.takenOverText(number, by.who), "moved-back"),
@@ -157,12 +164,11 @@ export class CardControls {
 
   private async takenOverText(number: number, from: string): Promise<string> {
     const account = (await this.self.account?.().catch(() => null)) ?? null;
-    const branch = branchOf(number);
-    const pushed = await this.self.pushed?.(branch).catch(() => false);
+    const begun = await this.self.begun?.(number).catch(() => false);
     const taker = account ? `${account}'s` : "this computer's";
     const text = `Taken over by ${taker} factory, from ${from}'s.`;
-    return pushed
-      ? `${text} Its branch \`${branch}\` has work already: the build carries on from it.`
+    return begun
+      ? `${text} Its branch \`${branchOf(number)}\` has work already: the build carries on from it.`
       : text;
   }
 
