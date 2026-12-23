@@ -6,7 +6,7 @@
 // picked, or to "answered in your own words" once they wrote something
 // else. It cannot be answered twice.
 
-import { Check } from "lucide-react";
+import { Check, Pencil } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -174,6 +174,7 @@ function ReadyAsk({
           disabled={sending}
           onClick={onOwnWords}
         >
+          <Pencil aria-hidden />
           {t("chat.ask.changeSomething")}
         </ConfirmationAction>
       </ConfirmationActions>

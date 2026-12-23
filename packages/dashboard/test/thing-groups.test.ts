@@ -93,7 +93,7 @@ test("where a quote came from: a persona's test and its step, the backlog issue,
   assert.equal(placeOf(signal("a", { source: "errors" }), t), "Errors");
   assert.equal(
     placeOf(signal("a", { source: "backlog", issue: { number: 41 } }), t),
-    "Backlog · #41",
+    "Backlog #41",
   );
   assert.equal(whenOf(signal("a"), "en"), "Dec 3");
 });

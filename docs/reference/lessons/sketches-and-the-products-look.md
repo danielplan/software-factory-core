@@ -2,7 +2,7 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Lessons](index.md)
 
-**Type:** Reference · Answers: what must whatever reads a product's look, and whatever shows a tool's step, take care of so that a sketch is drawn and the chat says the truth?
+**Type:** Reference · Answers: what must whatever reads a product's look, lays a sketch out or shows a tool's step take care of so that a sketch is drawn readably and the chat says the truth?
 
 - **Whatever hands a look to a drawing goes through one gate.** The board
   refuses a drawing whose look tokens hold quote marks, a backslash, a long
@@ -23,17 +23,32 @@
   (`TOOL_FAILED`), and the step before it is kept as failed
   ("Couldn't draw the sketch"); only the draw tool is shown so far
   ([card 514](../../../runs/issue-514-sketches-with-quoted-fonts.md)).
-- **A sketch's frame never scrolls; one too wide is zoomed down.** A sketch with
-  fixed pixel widths overflowed its frame sideways, and the height taken from
-  the body's box missed the overflow, so both scrollbars showed. Keep: the
-  frame's page hides overflow, and `HtmlDrawing` measures the page's width as
-  drawn, zooms the body by `fitScale` (never above 1) and takes the frame's
-  height from the zoomed body, again whenever the body's size changes. The
-  Node tests have no layout, so only `fitScale` and the hidden overflow are
-  tested; what a wide sketch really looks like is seen on the board
-  ([card 532](../../../runs/issue-532-sketches-full-width.md)). Uncertain:
-  content placed outside the body's box (absolute, below it) is still not in
-  the height.
+- **A sketch's frame never scrolls, and its card grows first.** The frame's
+  page hides overflow. `HtmlDrawing` measures what the sketch needs at the
+  starting width, so a card that grew is measured the same way again; one wider
+  than the widest card is zoomed down by `fitScale`. The picture's script
+  (`PICTURE_FIT`) repeats the width rule, and a browser test holds the two
+  together (`sketch-fit-browser.test.ts`)
+  ([card 846](../../../factory/runs/issue-846-sketch-cards-grow.md)). Uncertain:
+  content placed outside the body's box is still not in the height.
+- **A word breaks when a box may shrink to nothing, and a long run never
+  breaks in a row.** `overflow-wrap:anywhere` and a sketch's own `min-width:0`
+  split words; with `break-word` an address in a flex row instead makes the
+  whole sketch shrink. Keep: the zeros are undone as `revert-layer`, a marked
+  box's width sits in `@layer marks` so any width the sketch sets wins, and a
+  run of 40 letters or more gets zero-width spaces.
+- **A label drawn outside the layout gets covered or cut.** An absolute
+  `::after` takes no room: it ran off the right edge, lay over its neighbour,
+  and over the row above a table cell, which takes no margin. Keep: the marked
+  box is as wide as its label, a cell or row holds it inside
+  (`drawing-marks.ts`); a cell's `::before` cannot read its row's attribute, so
+  each label gets its own rule. Try a mark in a narrow box, at the edge, beside
+  another and in a table.
+- **A test page keeps the first document's script policy.** `setContent` on a
+  reused page blocked the next document's nonced script, so the picture's fit
+  silently did not run. Keep: a new page for each document.
+- **A wide picture can push a grid's text off the side.** A `grid` with no
+  column set grows to its widest child; the card's panel needed `grid-cols-1`.
 - **A click in a sketch is heard by the page, and the frame's nodes are not
   ours.** A spot with `data-say` says its words when clicked, with the frame
   still without scripts. Keep: `watchSays` (`drawing-frame.ts`) listens on the

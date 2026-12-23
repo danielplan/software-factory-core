@@ -9,7 +9,7 @@
   "empty": "No runs match these filters.",
   "newer": "Newer",
   "older": "Older",
-  "summary": "{{reason}} · {{runs}} · {{cards}}",
+  "summary": "{{reason}}: {{runs}}, {{cards}}",
   "runs_one": "{{count}} run",
   "runs_other": "{{count}} runs",
   "cards_one": "{{count}} card",

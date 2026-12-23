@@ -31,7 +31,7 @@ export const clock = (iso: string | null): string =>
 // comment uses. A pause written before the reason was kept has none.
 export type PauseReason = NonNullable<BuildSign["reason"]>;
 
-// "Paused: <reason> · carries on by itself at about 17:45", or without the
+// "Paused: <reason>. Carries on by itself at about 17:45", or without the
 // reason when the pause did not keep one.
 export function pauseLine(
   pause: { reason: PauseReason | null; until: string | null },
@@ -52,7 +52,7 @@ export type SignWords = {
   tint: Tint;
   // The few words on the card: "Checks", "Stuck" …
   label: string;
-  // Where it is built: "This computer", or "Michele's Mac · SebastianoDruda".
+  // Where it is built: "This computer", or "Michele's Mac, SebastianoDruda".
   where: string;
   // The whole sentence, for the hover.
   why: string;

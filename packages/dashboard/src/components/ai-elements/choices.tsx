@@ -6,7 +6,7 @@
 // is not writing; the numbers show on hover. The same parts serve every
 // chat: Doodle's questions, Sprocket's replies.
 
-import { Loader2, PenLine } from "lucide-react";
+import { Loader2, PenLine, Send, X } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -280,6 +280,7 @@ function SeveralFoot({
             onNone(t("chat.ask.none"));
           }}
         >
+          <X aria-hidden />
           {t("chat.ask.none")}
         </button>
       )}
@@ -289,6 +290,7 @@ function SeveralFoot({
         disabled={disabled || ticked.length === 0}
         onClick={onSend}
       >
+        <Send aria-hidden />
         {t("chat.ask.send", { count: ticked.length })}
       </button>
     </div>

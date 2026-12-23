@@ -23,7 +23,7 @@
   "openOn": "Auf {{site}} öffnen",
   "builder": {
     "on": "Nimmt Karten aus Zu erledigen",
-    "off": "{{name}} arbeitet nicht · Karten in Zu erledigen warten",
+    "off": "{{name}} arbeitet nicht, deshalb warten die Karten in Zu erledigen",
     "zz": "zz",
     "switch": "{{name}} arbeitet an Karten",
     "building_one": "Baut {{count}} Karte",
@@ -190,12 +190,12 @@
       "hand-over": "Übergeben"
     },
     "legend": {
-      "agent": "Agent · Claude Code mit einem Skill",
-      "runner": "Runner · der eigene Code der Fabrik",
+      "agent": "Agent: Claude Code mit einem Skill",
+      "runner": "Runner: der eigene Code der Fabrik",
       "asks": "Kann anhalten und dich fragen"
     },
-    "agent": "Agent · Claude Code",
-    "runner": "Runner · der eigene Code der Fabrik",
+    "agent": "Agent: Claude Code",
+    "runner": "Runner: der eigene Code der Fabrik",
     "addedBy": "Von {{extension}} hinzugefügt",
     "addedInstead": "Von {{extension}} hinzugefügt, statt {{step}}",
     "canAsk": "Kann anhalten und dich fragen",

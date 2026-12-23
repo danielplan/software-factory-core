@@ -6,7 +6,7 @@
 // changes). Under any choice: the part of the plan it decides and the pages
 // its facts came from, with the day they were read.
 
-import { ArrowDown, ArrowUp, Check, ExternalLink } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ExternalLink, Send } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -74,7 +74,7 @@ export function ChoiceAnswer({
         disabled={!answeredYet(thing) || told === given}
         onClick={submit}
       >
-        {told === given && <Check aria-hidden />}
+        {told === given ? <Check aria-hidden /> : <Send aria-hidden />}
         {t(told === given ? "explore.board.submitted" : "explore.board.submit")}
       </Button>
     </div>

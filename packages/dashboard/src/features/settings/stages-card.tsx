@@ -2,7 +2,7 @@
 // suggest and what the team moved. When two stages both fit one place, the
 // team is asked which comes first.
 
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, Check } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -110,6 +110,7 @@ function Clash({
             size="pill"
             onClick={() => onAnswer(answer.ids)}
           >
+            <Check aria-hidden />
             {answer.label}
           </Button>
         ))}

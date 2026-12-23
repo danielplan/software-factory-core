@@ -35,10 +35,10 @@
     "close": "Close card"
   },
   "tag": {
-    "testerQueued": "Waiting its turn to be {{persona}} · nothing to do, what they run into shows below",
-    "testerRunning": "Living day {{day}} of {{days}} as {{persona}} · nothing to do, what they run into shows below",
-    "testerDone_one": "Lived {{count}} day as {{persona}} · nothing to do, what they ran into shows below",
-    "testerDone_other": "Lived {{count}} days as {{persona}} · nothing to do, what they ran into shows below"
+    "testerQueued": "Waiting its turn to be {{persona}}. Nothing to do: what they run into shows below",
+    "testerRunning": "Living day {{day}} of {{days}} as {{persona}}. Nothing to do: what they run into shows below",
+    "testerDone_one": "Lived {{count}} day as {{persona}}. Nothing to do: what they ran into shows below",
+    "testerDone_other": "Lived {{count}} days as {{persona}}. Nothing to do: what they ran into shows below"
   },
   "now": {
     "sorter_one": "Sorting {{count}} new signal",
@@ -60,7 +60,7 @@
     "builderCard": "Building a card",
     "tester": "Testing with a persona",
     "sorter": "Sorting signals",
-    "says": "{{name}} · {{job}}",
+    "says": "{{name}}: {{job}}",
     "atWork_one": "{{count}} at work",
     "atWork_other": "{{count}} at work",
     "allResting": "All resting"

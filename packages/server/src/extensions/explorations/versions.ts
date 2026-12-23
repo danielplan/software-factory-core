@@ -205,7 +205,7 @@ export function choicePrototype(
     ...(opens ? { opens } : {}),
   };
   return {
-    board: linked(withThing(board, made), choice, id, letters.join(" · ")),
+    board: linked(withThing(board, made), choice, id, letters.join(", ")),
     key,
   };
 }
@@ -263,7 +263,7 @@ function newQuestion(
       withThing(board, made),
       choice,
       ongoing.id,
-      letters.join(" · "),
+      letters.join(", "),
     ),
     key: ongoing.key,
     change: `The team moved on to a new question: “${question}”. ${kept}, and make the variants ${letters.join(", ")} for it on top of that.`,

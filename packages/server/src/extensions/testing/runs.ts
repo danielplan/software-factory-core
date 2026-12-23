@@ -298,7 +298,7 @@ export class TestRuns {
           const now = stepNow(text);
           if (now && now !== doing) {
             doing = now;
-            this.update(test.id, { doing: `Day ${String(number)} · ${now}` });
+            this.update(test.id, { doing: `Day ${String(number)}, ${now}` });
           }
         },
       },

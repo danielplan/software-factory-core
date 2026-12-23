@@ -38,7 +38,7 @@ export function Task({
 }
 
 // One step: an icon for its kind, what it did, and what it was about in
-// quieter words ("Drew a sketch · The thank-you page"); the one under way
+// quieter words ("Drew a sketch", then "The thank-you page"); the one under way
 // shimmers.
 export function TaskItem({
   icon,

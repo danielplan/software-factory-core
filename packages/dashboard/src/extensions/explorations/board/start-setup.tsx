@@ -3,7 +3,7 @@
 // in plain words with one way on, Try again, which runs the starting steps
 // once more. No person is asked for anything.
 
-import { Info } from "lucide-react";
+import { Info, RotateCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { VersionRun } from "@/api/client";
@@ -65,6 +65,7 @@ export function CouldNot({
         </p>
         <div>
           <Button size="pill-sm" variant="ring" onClick={retry}>
+            <RotateCw aria-hidden className="size-3.5" />
             {t("explore.board.tryAgain")}
           </Button>
         </div>

@@ -5,7 +5,7 @@
 // the notes drafted. After Prepare and after Release the page reads the
 // releases again, so it never shows a number of a release already made.
 
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle, Play, Rocket } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -191,6 +191,7 @@ function ReleaseButton({
         onClick={at.prepare}
       >
         {at.working && spinner}
+        <Play aria-hidden />
         {at.working ? t("releases.preparing") : t("releases.prepare")}
       </Button>
     );
@@ -202,6 +203,7 @@ function ReleaseButton({
       onClick={at.release}
     >
       {at.working && spinner}
+      <Rocket aria-hidden />
       {at.working
         ? t("releases.releasing")
         : t("releases.releaseNow", { number: at.number })}

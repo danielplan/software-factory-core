@@ -36,7 +36,10 @@ function Table({ choice }: Readonly<{ choice: Choice }>) {
                   tint(option.key),
                 )}
               >
-                {option.key} · {option.name}
+                <span className="mr-1.5 font-normal opacity-70">
+                  {option.key}
+                </span>
+                {option.name}
               </th>
             ))}
           </tr>

@@ -14,7 +14,8 @@ kobolds, never the app's own mascot or assistant), its own layout and its
 own name.
 
 The page is built once and themed through CSS variables, the ones in
-[the design values](../design-values.md). `factory/theme.css` changes them:
+`packages/dashboard/src/index.css` (Inter, bundled with the page, is the
+typeface). `factory/theme.css` changes them:
 the server gives it to the page, which loads it after its own styles. It
 sets the variables (colours, `--font-body`, `--radius`, shadows) and may use
 the project's own files, such as its fonts, as

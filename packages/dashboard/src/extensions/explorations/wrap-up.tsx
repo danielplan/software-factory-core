@@ -6,6 +6,7 @@
 // send it to be built, as the top bar's Hand off does (first: the way
 // forward).
 
+import { FileText, Send, Smartphone } from "lucide-react";
 import { use, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -53,6 +54,7 @@ export function WrapUp({
               pressHandOff(top.press, t);
             }}
           >
+            <Send aria-hidden className="size-3.5" />
             {t("explore.wrap.build")}
           </Button>
         )}
@@ -65,6 +67,7 @@ export function WrapUp({
               show(prototype.id);
             }}
           >
+            <Smartphone aria-hidden className="size-3.5" />
             {t("explore.wrap.phone")}
           </Button>
         )}
@@ -76,6 +79,7 @@ export function WrapUp({
             setPlan(true);
           }}
         >
+          <FileText aria-hidden className="size-3.5" />
           {t("explore.wrap.plan")}
         </Button>
       </div>

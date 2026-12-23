@@ -4,7 +4,7 @@
 // after it goes. The stub lists the folded ones. Names and changes are
 // shared with the live ideas (lane-boxes.tsx).
 
-import { History, Layers } from "lucide-react";
+import { History, Layers, Undo2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
@@ -57,7 +57,7 @@ export function ideaName(box: LaneBox, made: Made): string {
     ? newestOf(idea).version.variants?.find((one) => one.key === idea.key)
     : made.variants?.find((one) => one.key === box.variant);
   const words = named?.name ?? (idea ? idea.rows[0].version.what : made.name);
-  return box.variant ? `${box.variant} · ${words}` : words;
+  return box.variant ? `${box.variant}: ${words}` : words;
 }
 
 // "3 changes": the idea's changes, newest first, each to go back to.
@@ -117,6 +117,7 @@ export function FrozenBox({
             acts.onGoBack(commit);
           }}
         >
+          <Undo2 aria-hidden />
           {t("explore.board.ideas.goBack")}
         </Button>
       )}

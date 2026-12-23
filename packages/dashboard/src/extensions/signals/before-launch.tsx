@@ -85,7 +85,10 @@ function InTests({ tests }: Readonly<{ tests: TestNow[] }>) {
           <PersonaFace face={test.face} size={26} />
           <span className="font-semibold">{test.name}</span>
           <span aria-live="polite" className="truncate text-muted-foreground">
-            {t("signals.before.inTest")} · {testWords(test, t)}
+            <span className="mr-2 font-medium">
+              {t("signals.before.inTest")}
+            </span>
+            {testWords(test, t)}
           </span>
         </Link>
       ))}

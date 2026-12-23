@@ -20,8 +20,8 @@ export function SignalLine({
       <span className="grid min-w-0 flex-1">
         <Markdown text={signal.text} inline />
         <span className="text-[12.5px] text-muted-foreground">
-          {where ?? t(`words.sources.${signal.source}`)} ·{" "}
-          {agoOf(signal.at, new Date(), t)} · {statusWords(signal, t)}
+          {where ?? t(`words.sources.${signal.source}`)},{" "}
+          {agoOf(signal.at, new Date(), t)}, {statusWords(signal, t)}
         </span>
       </span>
       <TypeChip type={signal.type} />
