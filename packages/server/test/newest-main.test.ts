@@ -30,6 +30,7 @@ function copyThatClashes(clashes: string[]) {
   const copy: BuildCopy = {
     path: "/copy",
     prepareSharedBranch: () => Promise.resolve(),
+    workOnMain: () => Promise.resolve(false),
     heldElsewhere: () => Promise.resolve(null),
     bringInMain: () => {
       done.push("merge");

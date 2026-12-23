@@ -2,18 +2,19 @@
 // computer: one file per main commit and check in the computer's temporary
 // folder (the same place the checks' turn is kept). The first card that needs
 // an answer claims it and runs the check; the others wait for the file
-// instead of running the same check themselves. A claim is a file holding the
-// process that makes it, taken over when that process is gone.
+// instead of running the same check themselves. A claim is a file (job-claims.ts),
+// taken over when the process that made it is gone.
 
-import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
+import { claimFile } from "./job-claims.ts";
 
 // The tests keep theirs in a folder of their own (KOBBLE_MAIN_CHECKS).
 const folderOf = () =>
   process.env.KOBBLE_MAIN_CHECKS ?? join(tmpdir(), "kobble-main-checks");
 const POLL_MS = 1_000;
-const EMPTY_STALE_MS = 30_000;
 
 // What main said to one check, as much as the cards need.
 export type MainResult = {
@@ -44,13 +45,14 @@ export async function mainResultOf(
   for (;;) {
     const kept = await read(`${stem}.json`);
     if (kept) return kept;
-    if (await claim(`${stem}.claim`)) {
+    const claim = claimFile(`${stem}.claim`);
+    if (claim) {
       try {
         const made = await make();
         await writeFile(`${stem}.json`, JSON.stringify(made));
         return made;
       } finally {
-        await rm(`${stem}.claim`, { force: true });
+        claim.release();
       }
     }
     if (!waited) wait.onWait?.();
@@ -68,38 +70,5 @@ async function read(file: string): Promise<MainResult | null> {
     return JSON.parse(text) as MainResult;
   } catch {
     return null;
-  }
-}
-
-// Takes the claim when nobody alive holds it.
-async function claim(file: string): Promise<boolean> {
-  for (let tries = 0; tries < 2; tries++) {
-    try {
-      await writeFile(file, String(process.pid), { flag: "wx" });
-      return true;
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
-    }
-    if (await heldByLiveProcess(file)) return false;
-    await rm(file, { force: true });
-  }
-  return false;
-}
-
-async function heldByLiveProcess(file: string): Promise<boolean> {
-  const held = await readFile(file, "utf8").catch(() => null);
-  if (held === null) return false;
-  const pid = Number(held.trim());
-  if (!Number.isInteger(pid)) {
-    // Still empty: its holder is between making and writing it, unless that
-    // was long ago.
-    const made = await stat(file).catch(() => null);
-    return made !== null && Date.now() - made.mtimeMs < EMPTY_STALE_MS;
-  }
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code === "EPERM";
   }
 }

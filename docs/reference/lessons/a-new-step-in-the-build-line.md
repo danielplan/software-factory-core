@@ -17,16 +17,14 @@
 - **`build-line.ts` sits at the 300-line lint limit.** A new step's work goes
   to a file of its own (`builder/main-check.ts`), and the line only routes to
   it; `outcomeOf` moved to `walk.ts` beside `Outcome` to make the room.
-- **A step that may stop a card must not stop it again.** The check of main
-  runs for a card's first start only: the take step has written "started"
-  before it, so a thread with a "started" note, or a card In progress, means
-  an earlier job passed here, and the owner's "build it anyway" goes
-  straight on. Without that, every move back to To do would spend another
-  agent turn and stop again.
+- **A step that may stop a card may stop it again.** The check of main runs
+  each time a card is taken from To do (card 694: a later change may have
+  fixed it), not on an interrupted build. The agent judges it by what the
+  owner asked last.
 - **A card has no creation date on the line.** `BoardCard` carries none, but
   pull requests and issues are numbered in one order, so "made after the card"
-  is "numbered above the card's" (`mergedSinceOf`). A card numbered below
-  that merged later is not looked at.
+  is "numbered above the card's" (`mergedSinceOf`). Older ones count only
+  for a card taken before, from its first "started" note.
 - **A stop that leaves the card open is `blocked`, not `nothing-to-change`.**
   The `nothing-to-change` note moves the card to Done; `blocked` puts it in
   Backlog, stuck, naming what the team can do

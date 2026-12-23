@@ -121,11 +121,13 @@ export function mainCheckPrompt(
 
 Follow the \`${step.skill ?? "check-main"}\` skill. You are on branch \`${branchOf(card.number)}\`, with the newest main merged in, in the same conversation as the card's earlier steps. Build nothing here.
 
-These were merged on main after the card was made, newest first:
+These were merged on main after the card was made (or after it was first taken, older pull requests too), newest first:
 
 ${list}
 
 ${cardText(card)}
+
+A card taken again is judged as it stands now: what the owner asked for last counts.
 
 ${answerSection("main")}`;
 }

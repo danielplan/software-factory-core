@@ -29,13 +29,12 @@ import { cardFlow, installedFlow } from "../../../lines.ts";
 import type { NewSignal } from "../../../plugs/signals.ts";
 import { homeOf } from "../../../prototypes/copies.ts";
 import { BoardWork } from "./board-work.ts";
-import { runsFileIn } from "./build-runs.ts";
 import { builderSwitchIn } from "./builder-switch.ts";
 import { CardControls, type Self } from "./card-controls.ts";
 import { CardCopies } from "./card-copies.ts";
 import { builderIdIn } from "./claim.ts";
 import { Jobs } from "./jobs.ts";
-import { type JobsOptions, reportersOf } from "./jobs-options.ts";
+import { type JobsOptions, keptBeside, reportersOf } from "./jobs-options.ts";
 import { sweepingAfterMerges } from "./sweep.ts";
 import { roomFor, tidyingFor } from "./tidy-copies.ts";
 
@@ -115,7 +114,7 @@ export function workFor(
     available,
     copies: cardCopies,
     ...readEachJob(root, available),
-    runs: runsFileIn(copies),
+    ...keptBeside(copies),
     ...reportersOf(settings),
     ...(browser ? { browser } : {}),
   });

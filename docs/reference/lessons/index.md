@@ -26,7 +26,7 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   results survive a save, a failure is never "works".
 - [An agent's answer](an-agents-answer.md): why it stopped.
 - [A new step in the build line](a-new-step-in-the-build-line.md): what a step
-  touches, a stop that must not repeat, "made after the card".
+  touches, when a stop may repeat, "made after the card".
 - [Links to files the factory wrote](links-to-built-files.md): why a link
   names a commit, never the branch, and which commit.
 - [Checking the core](checking-the-core.md): what `npm run verify` does not
