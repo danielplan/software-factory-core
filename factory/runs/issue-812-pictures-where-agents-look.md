@@ -125,3 +125,5 @@ Needs a real GitHub repository and `gh`.
 - **Say:** Drawings and screenshots worked on a factory kept on one computer, but
   nothing was tried on real GitHub. If that part is wrong, a card is handed off
   without its picture; look at your next hand-off.
+- Suggestion for every company: what a card shows travels with the card, and an agent
+  gets it as a file, not as an address that may need a sign-in or a merge.
