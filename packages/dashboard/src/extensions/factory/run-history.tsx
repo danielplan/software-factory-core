@@ -198,9 +198,7 @@ function RunEntry({ run }: Readonly<{ run: HistoryRun }>) {
           <li key={step.step + "-" + String(index)} className="py-1">
             <span className="mr-2 font-medium">{step.step}</span>
             {t(`factory.history.outcome.${step.outcome}`)}
-            {step.reason && (
-              <>, {t(`factory.history.reason.${step.reason}`)}</>
-            )}
+            {step.reason && <>, {t(`factory.history.reason.${step.reason}`)}</>}
             {step.note && (
               <p className="break-words text-muted-foreground">{step.note}</p>
             )}
