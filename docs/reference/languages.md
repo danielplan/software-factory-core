@@ -59,6 +59,10 @@ English.
   dashboard shows often (the launcher's problem titles, the updates' steps
   and reasons, a hand-off whose card is not on the board) are matched and said again in `server-texts.ts`; the rest
   stays English.
+- **The tests read the word files only.** Words or marks joined in code
+  (`.join(…)`, a template string) and the server's own words pass them: when
+  a rule about words changes, search the code too
+  ([card 840](../../factory/runs/issue-840-ui-docs-small-pages.md)).
 - **Not translated**: what people and kobolds write (signals, cards,
   explorations, answers), the names of products, add-ons and kits, and
   setting groups from the server.
