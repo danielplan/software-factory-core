@@ -1,7 +1,8 @@
 // What a card says of the try-out when a bug Sieve saw is handed off: the
 // steps, what happened, what should, the likely cause with its file, and the
 // pictures. The pictures are kept in a folder the team's git keeps
-// (kobble/tryouts/), and go to the board with the card; the signals' own folder stays on this computer.
+// (kobble/tryouts/), and go to the board with the card; the signals' own
+// folder stays on this computer.
 
 import { copyFileSync, mkdirSync } from "node:fs";
 import { join, relative } from "node:path";
