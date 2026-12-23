@@ -20,6 +20,16 @@ The card's text is the plan. In short:
 
 The exploration X-44 the card names is not in this copy; the card's text and drawing labels were used.
 
+## Built
+
+All of the plan. Checked: the tests near the change, the type check, lint, and the board in a browser with made-up rules on the demo board.
+
+![A card in Review saying what it learned](issue-850-learned.png)
+
+![The same at phone width](issue-850-learned-phone.png)
+
+A copy's demo project made before this change needs `scripts/kobble-demo-board.ts` run on it again to show the made-up rules.
+
 ## Reach
 
 - Review-ready note: hand-over, the card panel's history (the note's words), the board card.

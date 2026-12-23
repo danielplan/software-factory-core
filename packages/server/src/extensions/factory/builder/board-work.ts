@@ -33,7 +33,7 @@ import { Hold } from "./hold.ts";
 import type { Jobs } from "./jobs.ts";
 import { askingIfItWorked, cardViewsOf, estimatesOf } from "./card-views.ts";
 import { withCleanCopies } from "./card-controls.ts";
-import { markComment, type NotSeenSummary } from "./protocol.ts";
+import { markComment } from "./protocol.ts";
 import type { PullRequests } from "../../../code-host.ts";
 import { KeptDetails, snapshotOf } from "./snapshot.ts";
 import { TrackerLimit } from "./tracker-limit.ts";
@@ -44,11 +44,7 @@ import {
   type Running,
   workingOf,
 } from "./running.ts";
-import {
-  reviewMarks,
-  reviewMarksIn,
-  type ReviewSays,
-} from "./review-cards.ts";
+import { reviewMarks, reviewMarksIn } from "./review-cards.ts";
 import { Unplaced } from "./unplaced.ts";
 import { SharedWait } from "./usage-limit.ts";
 import { SeenPullRequests } from "./seen-pull-requests.ts";
@@ -100,7 +96,7 @@ export class BoardWork {
   private stuck: StuckView[] = [];
   // The cards in To do handed back with the owner's hint.
   private hinted = new Set<number>();
-  private inReview = new Map<number, ReviewSays>();
+  private inReview: ReturnType<typeof reviewMarks> = new Map();
   private unplaced = new Unplaced();
   private readonly signs = new BuildSigns();
   private problem: string | null = null;
@@ -152,7 +148,8 @@ export class BoardWork {
           (this.asked.has(card.number) || this.decided.has(card.number)) &&
           waiting.has(card.number),
         hint: this.hinted.has(card.number),
-        ...this.inReview.get(card.number),
+        notSeen: this.inReview.get(card.number)?.notSeen ?? null,
+        learned: this.inReview.get(card.number)?.learned,
         waitsForHold: this.holding.keeps(card.number),
       })),
       problem: this.problem,
