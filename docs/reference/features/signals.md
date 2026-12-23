@@ -18,6 +18,11 @@ dropped on it or text pasted, and one button, **Add and let Sieve read**.
 There is no sources tab and no setting for sources: every source is brought
 in about every 30 minutes, or on **Sync now** for the live app.
 
+A signal's source is a round icon in its colour (`--source-app`,
+`--source-usage`, `--source-errors`, `--source-test`), its type a tinted pill
+(`--type-bug`, `--type-request`, `--type-feedback`), and a picked row in a list
+is `--picked` (`index.css`).
+
 Signals come from:
 
 - **The live app.** Kobble reads the app's export when the factory starts,

@@ -90,7 +90,7 @@ function lineOf(
     test.on === "main" ? t("testing.row.onMain") : t("testing.row.onPrototype"),
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
 }
 
 function TestCard({ test }: Readonly<{ test: TestRow }>) {
@@ -161,7 +161,10 @@ function NoTests({ personas }: Readonly<{ personas: TestPersona[] }>) {
       </p>
       {personas.length === 0 && (
         <Button asChild size="pill" className="mt-1.5">
-          <Link to={personaPath()}>{t("testing.addPersonas")}</Link>
+          <Link to={personaPath()}>
+            <Plus aria-hidden />
+            {t("testing.addPersonas")}
+          </Link>
         </Button>
       )}
       <div className="mt-2 flex flex-wrap justify-center gap-3">

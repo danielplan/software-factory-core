@@ -1,0 +1,62 @@
+// What a job does and writes down when its line stops or goes on to the pull
+// request (jobs.ts).
+
+import type { BuildRun, PullRequestLeft } from "./build-runs.ts";
+import { Held } from "./holds.ts";
+import { TakenOver } from "./owned.ts";
+import { type Pause, Paused } from "./usage-limit.ts";
+
+const messageOf = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error);
+
+// What the run before leaves for opening the pull request.
+export function descriptionOf(left: PullRequestLeft | null) {
+  if (left === null) return {};
+  const { description, notProven } = left;
+  return { description, ...(notProven ? { notProven } : {}) };
+}
+
+export function endStoppedStep(
+  record: BuildRun | null,
+  error: unknown,
+  caught: unknown,
+): void {
+  if (error instanceof Held)
+    record?.end("stopped", messageOf(caught), "owner-paused");
+  else if (error instanceof Paused)
+    record?.end("stopped", error.why, "transient");
+  else if (error instanceof TakenOver)
+    record?.end("stopped", error.message, "interrupted");
+  else record?.end("failed", messageOf(caught), "failed");
+}
+
+// What stopped the job when it is only a wait: another computer has the card,
+// the owner's Pause, or a limit every card waits out. Anything else is thrown
+// on.
+export async function onlyWaits(
+  error: unknown,
+  job: {
+    onActivity: (line: string) => void;
+    onPause: (pause: Pause) => void;
+    held: (at: Held["at"]) => Promise<void>;
+    comment: (text: string) => Promise<unknown>;
+  },
+): Promise<{ pause: Pause | null }> {
+  if (error instanceof TakenOver) {
+    job.onActivity(error.message);
+    return { pause: null };
+  }
+  if (error instanceof Held) {
+    await job.held(error.at);
+    return { pause: null };
+  }
+  if (!(error instanceof Paused)) throw error;
+  const pause = error.onlyThisCard
+    ? null
+    : { until: error.until, why: error.why };
+  if (pause) job.onPause(pause);
+  // Over GitHub's limit the note may not get through: the card carries on all
+  // the same once the pause ends (its last note is "started").
+  if (!error.quiet) await job.comment(error.comment()).catch(() => undefined);
+  return { pause };
+}

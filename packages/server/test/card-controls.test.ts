@@ -7,10 +7,7 @@ import { type Claude, run } from "@software-factory/core";
 
 import { PLANNED_LABEL, STUCK_LABEL, withPlan } from "../src/cards/cards.ts";
 import { CardControls } from "../src/extensions/factory/builder/card-controls.ts";
-import {
-  claimOf,
-  withBuilder,
-} from "../src/extensions/factory/builder/claim.ts";
+import { claimOf } from "../src/extensions/factory/builder/claim.ts";
 import {
   markComment,
   pausedComment,
@@ -24,7 +21,6 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
-import { finished } from "./pretend-finish.ts";
 
 const plan = withPlan("Say hello.", "Add HELLO.md."); // The board at work, with the owner's controls on its cards.
 function staged(...args: Parameters<typeof setUp>) {
@@ -69,7 +65,7 @@ test("Pause stops a building card at a safe point, keeps its branch and frees it
         });
       }
       writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
-      return finished(options, "Done.\nSTATUS: done");
+      return Promise.resolve({ ok: true, text: "Done.\nSTATUS: done" });
     },
     interrupt: (session) => {
       interrupted.push(session);
@@ -264,77 +260,6 @@ test("Carry on now refuses a card that is not paused; on a paused one it writes 
   await assert.rejects(controls.carryOn(4), /is not paused/);
 });
 
-test("Build here: a card another factory holds gets a take-over note and goes to To do; its branch is said when it was pushed", async () => {
-  const { copy } = await project();
-  const started = (who: string) => ({
-    author: "mate",
-    body: markComment(
-      withBuilder("The builder started on this card.", who),
-      "started",
-    ),
-    at: now(),
-    where: "card" as const,
-  });
-  const paused = {
-    author: "mate",
-    body: markComment("Paused.", "paused"),
-    at: now(),
-    where: "card" as const,
-  };
-  const kept = new Map<number, Kept>([
-    [
-      3,
-      {
-        title: "Theirs",
-        stage: "doing",
-        body: plan,
-        comments: [started("f-2"), paused],
-      },
-    ],
-    [
-      4,
-      { title: "Mine", stage: "doing", body: plan, comments: [started("f-1")] },
-    ],
-    [5, { title: "Todo", stage: "todo", body: plan, comments: [] }],
-    [
-      6,
-      {
-        title: "Pushed",
-        stage: "doing",
-        body: plan,
-        comments: [started("f-2")],
-      },
-    ],
-  ]);
-  const { claude } = pretendClaude(() => "Done.\nSTATUS: done");
-  const made = staged(kept, claude, copy, []);
-  const controls = new CardControls(
-    made.board.cards,
-    made.jobs.holds,
-    { refresh: () => Promise.resolve(), wait: { clear: () => undefined } },
-    {
-      me: "f-1",
-      account: () => Promise.resolve("owner"),
-      pushed: (branch) => Promise.resolve(branch === "factory/issue-6"),
-    },
-  );
-  await assert.rejects(controls.buildHere(4), /not held by another/);
-  await assert.rejects(controls.buildHere(5), /not held by another/);
-
-  await controls.buildHere(3);
-  const three = kept.get(3);
-  assert.equal(three?.stage, "todo");
-  assert.equal(readNote(lastOf(three)), "moved-back");
-  assert.match(lastOf(three), /Taken over by owner's factory/);
-  assert.doesNotMatch(lastOf(three), /branch/);
-  assert.equal(claimOf(three.comments), undefined);
-
-  await controls.buildHere(6);
-  const six = kept.get(6);
-  assert.match(lastOf(six), /factory\/issue-6/);
-  assert.match(lastOf(six), /carries on from/);
-});
-
 test("a Planned card waits in To do until Let in takes its label off; then the builder builds it", async () => {
   const { copy } = await project();
   const kept = new Map<number, Kept>([
@@ -353,7 +278,7 @@ test("a Planned card waits in To do until Let in takes its label off; then the b
   const claude: Claude = {
     run: (options) => {
       writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
-      return finished(options, "Done.\nSTATUS: done");
+      return Promise.resolve({ ok: true, text: "Done.\nSTATUS: done" });
     },
     interrupt: () => false,
   };
@@ -389,7 +314,7 @@ test("a Planned card shows its estimate on the board, with the builder off", asy
     ],
   ]);
   const claude: Claude = {
-    run: (options) => finished(options, "STATUS: done"),
+    run: () => Promise.resolve({ ok: true, text: "STATUS: done" }),
     interrupt: () => false,
   };
   const { work } = staged(kept, claude, copy, []);

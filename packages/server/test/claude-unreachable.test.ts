@@ -17,6 +17,8 @@ import {
   unreachable,
 } from "../src/extensions/factory/builder/usage-limit.ts";
 
+import { finishing, withFinish } from "./pretend-finish.ts";
+
 // Claude out of reach after the computer slept (an address lookup that
 // failed): the build waits a little and goes on in the same conversation, a
 // few times; when the network is still gone, the card pauses and keeps its
@@ -75,19 +77,22 @@ function answering(answers: Answer[]) {
 }
 
 function turnWith(claude: Claude, build: BuildCopy, waits = [0, 0, 0]) {
-  return builderTurn({
-    claude,
-    copy: build,
-    card: CARD,
-    prompt: "Build it.",
-    onActivity: () => {},
-    model: undefined,
-    timeLimitMs: 1000,
-    host: { originProblem: () => Promise.resolve(null), fileLink: () => "" },
-    now: new Date("2026-12-14T22:00:00Z"),
-    unreachableWaitsMs: waits,
-    conversation: { id: "conversation-7", resume: true },
-  });
+  return withFinish(build.path, (finish) =>
+    builderTurn({
+      claude: finishing(claude),
+      finish,
+      copy: build,
+      card: CARD,
+      prompt: "Build it.",
+      onActivity: () => {},
+      model: undefined,
+      timeLimitMs: 1000,
+      host: { originProblem: () => Promise.resolve(null), fileLink: () => "" },
+      now: new Date("2026-12-14T22:00:00Z"),
+      unreachableWaitsMs: waits,
+      conversation: { id: "conversation-7", resume: true },
+    }),
+  );
 }
 
 test("a build whose run ends with a lookup error goes on in the same conversation", async () => {
@@ -115,19 +120,22 @@ test("a first run that never began is tried again as a new conversation", async 
     { ok: true, text: "Built.\nSTATUS: done" },
   ]);
   const build = await copy();
-  const result = await builderTurn({
-    claude,
-    copy: build,
-    card: CARD,
-    prompt: "Build it.",
-    onActivity: () => {},
-    model: undefined,
-    timeLimitMs: 1000,
-    host: { originProblem: () => Promise.resolve(null), fileLink: () => "" },
-    now: new Date(),
-    unreachableWaitsMs: [0],
-    conversation: { id: "fresh-7", resume: false },
-  });
+  const result = await withFinish(build.path, (finish) =>
+    builderTurn({
+      claude: finishing(claude),
+      finish,
+      copy: build,
+      card: CARD,
+      prompt: "Build it.",
+      onActivity: () => {},
+      model: undefined,
+      timeLimitMs: 1000,
+      host: { originProblem: () => Promise.resolve(null), fileLink: () => "" },
+      now: new Date(),
+      unreachableWaitsMs: [0],
+      conversation: { id: "fresh-7", resume: false },
+    }),
+  );
   assert.equal(result.status, "done");
   assert.deepEqual(
     asked.map((one) => one.session?.resume),

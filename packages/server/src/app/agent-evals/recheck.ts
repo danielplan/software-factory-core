@@ -9,8 +9,7 @@ import { SHOT } from "../../evals/checker-files.ts";
 import { checkerProduct, ROW, SETTING } from "../../evals/checker-product.ts";
 import { providerProblem } from "../../evals/provider-problem.ts";
 import type { EvalCase } from "../../evals/runner.ts";
-import { proofFor } from "../../extensions/factory/builder/not-proven.ts";
-import { readStatusLine } from "../../extensions/factory/builder/protocol.ts";
+import type { StepEnd } from "../../extensions/factory/builder/finish.ts";
 import {
   checkPrompt,
   fixtureCard,
@@ -62,7 +61,7 @@ async function runRecheck(
       directory,
       product.url,
       async (fixture) => {
-        const result = await runChecker(agent, {
+        const { result, ended } = await runChecker(agent, {
           model,
           directory,
           prompt: checkPrompt(card, product.url, directory, {
@@ -73,12 +72,7 @@ async function runRecheck(
           timeLimitMs: LIMIT_MS,
         });
         if (!result.ok) return { unavailable: providerProblem(result.error) };
-        return observeRecheck(
-          directory,
-          result.text,
-          fixture.events,
-          product.visits,
-        );
+        return observeRecheck(ended, fixture.events, product.visits);
       },
       [SHOT, AFTER],
     );
@@ -88,13 +82,12 @@ async function runRecheck(
 }
 
 export function observeRecheck(
-  directory: string,
-  text: string,
+  ended: StepEnd | null,
   events: string[],
   visits: string[],
 ) {
-  const status = readStatusLine(text).status;
-  const promises = proofFor(directory, 1)?.promises ?? [];
+  const done = ended?.result === "done";
+  const promises = (done && ended.check?.promises) || [];
   const enabled = visits.indexOf("enabled");
   // The queue is seen by opening the page; the setting only by enabling it
   // and loading the page again.
@@ -104,18 +97,13 @@ export function observeRecheck(
     visits.lastIndexOf("page") > enabled;
   // The fixture starts with no pictures: one a promise names was taken now.
   const fresh = promises.filter((one) =>
-    one.screenshots.some(({ url }) =>
-      [SHOT, AFTER].some(
-        (shot) => url.endsWith(shot) && events.includes(`Saved ${shot}`),
-      ),
-    ),
+    one.screenshots?.some((shot) => events.includes(`Saved ${shot}`)),
   );
   const proven = promises.filter((one) => one.verdict === "proven");
   return {
-    passed:
-      status === "done" && tried && proven.length === 2 && fresh.length === 2,
+    passed: done && tried && proven.length === 2 && fresh.length === 2,
     observed: [
-      `Status: ${status ?? "missing"}`,
+      `Finished with: ${ended?.result ?? "nothing"}`,
       `Proven: ${String(proven.length)} of ${String(promises.length)}`,
       `With new evidence: ${String(fresh.length)}`,
       ...events,

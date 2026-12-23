@@ -77,7 +77,7 @@ export function CardTab({
     t,
   );
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <Where
         panel={panel}
         card={card}
@@ -107,7 +107,7 @@ export function CardTab({
       <ProofList panel={panel} />
       <PullRequest panel={panel} onMerged={onSent} />
       {panel.about && (
-        <section className="grid gap-2">
+        <section className="grid grid-cols-1 gap-2">
           <Heading icon={FileText}>{t("factory.panel.asksFor")}</Heading>
           <div className={STEP}>
             <Markdown text={panel.about} pictures />

@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import type { Claude } from "@software-factory/core";
 
-import { claimFile } from "../src/extensions/factory/builder/claims.ts";
+import { claimFile } from "../src/extensions/factory/builder/job-claims.ts";
 import { withPlan } from "../src/cards/cards.ts";
 import {
   type Kept,
@@ -88,7 +88,7 @@ const until = async (done: () => boolean) => {
 async function twoKobbles(second: Map<number, Kept>) {
   const { copy } = await project();
   const claims = folder();
-  const shared = { claims, claimPollMs: 10, wait: () => Promise.resolve() };
+  const shared = { claims, claimPollMs: 10 };
   const kept = new Map<number, Kept>([[2, agreed("First")]]);
   const one = gated();
   const a = setUp(kept, one.claude, copy, [], 1, shared);
@@ -107,9 +107,6 @@ async function twoKobbles(second: Map<number, Kept>) {
     { onActivity: () => undefined },
   );
   b.work.switch("build", true);
-  await until(() =>
-    Boolean(b.work.view().builder.activity?.includes("Waiting")),
-  );
   return { a, b, one, two, kept };
 }
 
@@ -121,26 +118,25 @@ async function finish({ a, b, one }: Awaited<ReturnType<typeof twoKobbles>>) {
   b.work.stop();
 }
 
-test("another Kobble's session in the copy: the next one waits, then runs", async () => {
-  const other = new Map<number, Kept>([[3, agreed("Second")]]);
-  const both = await twoKobbles(other);
-  assert.equal(both.two.begun(), 0);
-  assert.match(
-    both.b.work.view().builder.activity ?? "",
-    /copy build to finish/,
-  );
-  await finish(both);
-  assert.equal(both.kept.get(2)?.stage, "review");
-  assert.equal(other.get(3)?.stage, "review");
-});
-
 test("a card another Kobble is working on gets no second session", async () => {
   const both = await twoKobbles(new Map());
+  await until(() =>
+    Boolean(both.b.work.view().builder.activity?.includes("Waiting")),
+  );
   assert.match(
     both.b.work.view().builder.activity ?? "",
-    /Kobble to finish #2/,
+    /another Kobble to finish #2/,
   );
   await finish(both);
   assert.equal(both.two.begun(), 0);
+  assert.equal(both.kept.get(2)?.stage, "review");
+});
+
+test("another card has a folder of its own: it is built meanwhile", async () => {
+  const other = new Map<number, Kept>([[3, agreed("Second")]]);
+  const both = await twoKobbles(other);
+  await until(() => other.get(3)?.stage === "review");
+  assert.equal(both.kept.get(2)?.stage, "doing");
+  await finish(both);
   assert.equal(both.kept.get(2)?.stage, "review");
 });

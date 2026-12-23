@@ -68,8 +68,8 @@
   "changedLine_other": "changed {{count}} things on the board",
   "show": "Show",
   "label": {
-    "added": "Expert · added",
-    "changed": "Expert · changed",
+    "added": "Added by the Expert",
+    "changed": "Changed by the Expert",
     "point": "See the point",
     "keep": "Keep",
     "undo": "Undo"

@@ -151,8 +151,7 @@ card instead of looking for a way around it.
    walks just the runner's steps and their fixers (`catchUpFlow`,
    `onlyCatchesUp`): sync, Resolve conflicts when it clashes, the checks,
    the pull request. The copy's
-   packages follow main's lock file, cloned or installed, and a copy no card
-   used for a day is emptied ([build copies](build-copies.md)). An install that stops on
+   packages follow main's lock file, cloned or installed ([the builder's working copies](build-copies.md)). An install that stops on
    links leading round in a circle (`ELOOP`) removes the copy's
    `node_modules` folders and installs once more. An upgrade card from an
    earlier Kobble ("Upgrade Kobble to 0.15.0") whose release main already
@@ -177,8 +176,8 @@ card instead of looking for a way around it.
    like a person ([the feature check](feature-check.md)): journeys
    clicked through to the end, errors hunted. A flow needing a sign-in or
    live AI with no stand-in makes it [limited](limited-feature-check.md); one
-   it could not click through otherwise ends `STATUS: blocked`. What needs changes goes back to Implement as a change list
-   (`STATUS: back`), up to two rounds. When the factory closed on a job
+   it could not click through otherwise is limited too. What needs changes goes back to Implement as a change list
+   (`back`), up to two rounds. When the factory closed on a job
    after its check passed (a restart), the next job skips the
    check while Implement and Refactor commit nothing new
    (`build-runs.json`).
@@ -262,21 +261,19 @@ The builder keeps to its own cards: a card in In progress is its own only
 when its start is the factory's last word on it; a card a person moved there
 is left to them. A card's branch open in a copy that is not the factory's is
 left to the person working there: the builder says so once, naming the
-folder, and the card waits in Stuck; a clean copy another factory of the same
-project left in its `<project>-factory-copies` folder is not a person's, and
-is detached like the factory's own (`packages/core/src/copies/free-branch.ts`).
+folder, and the card waits in Stuck (`packages/core/src/copies/free-branch.ts`).
 
 Two factories may watch one board (the team's computer and the owner's).
-Each names itself in its start (`<!-- software-factory:builder <id> -->`,
-the id kept in `builder-id` beside its working copies), reads the card
-again a few seconds later, and only the first start since the card was last
-handed over builds; the other leaves the card, and never resumes a card
-another factory started (`packages/server/src/extensions/factory/builder/claim.ts`).
+A card is built by the one whose name is on its claim, a git ref on origin that
+only one of them can make ([taking over a card](taking-over-a-card.md)); the
+other leaves the card and writes nothing on it. The owner names itself in its
+start (`<!-- software-factory:builder <id> -->`, the id kept in `builder-id`
+beside its working copies), and no other factory resumes that card
+(`packages/server/src/extensions/factory/builder/claim.ts`).
 The factory that has the card assigns the account it runs as, so GitHub's
 board shows who builds it, and takes it off again once the card leaves In
-progress, so the assignees never pile up. The claim itself stays the
-comment, since two factories may share one account. Kobble's own board shows
-it on each card in Building, from that claim: the account's initials and
+progress, so the assignees never pile up. Kobble's own board shows
+it on each card in Building, from that start: the account's initials and
 name, or "This computer" for this factory's own, with the whole sentence
 on hover (`builder/who-builds.ts`, `factory/built-by.tsx`).
 

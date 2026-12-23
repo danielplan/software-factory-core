@@ -32,7 +32,7 @@ export function Markdown({
     </Shown>
   );
   if (inline) return <span>{shown}</span>;
-  return <div className="grid gap-2">{shown}</div>;
+  return <div className="grid grid-cols-1 gap-2">{shown}</div>;
 }
 
 const LINK =

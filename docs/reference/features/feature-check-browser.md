@@ -11,6 +11,12 @@ Each turn gets a browser of its own (Playwright's MCP server, headless).
   `file://` address. Their agent reads files anyway. The switch also lifts the
   rule that a screenshot stays inside the copy. Doodle's, the personas' and
   signal try-outs' browsers do not get it.
+- **The guides say how to show a page an agent made** (the factory skill's
+  `building-screens.md`, "A page of your own", which the check's
+  `journeys.md` points to): one file opened straight from disk, never a server
+  for it; its picture saved with the screenshot tool by full path in the run's
+  folder, since code run inside the page reads and writes no files; a page that
+  still won't show is said to be not proven, and why.
 - **Made sure of first.** Before the server starts, `usableBrowser`
   (`kobble/browser.ts`) looks for Google Chrome: when the computer has it,
   nothing changes. Otherwise it installs Playwright's Chromium once
@@ -30,4 +36,4 @@ Each turn gets a browser of its own (Playwright's MCP server, headless).
   used to fall back to the shell, take no screenshots and still end `done`
   ([card 606](../../../factory/runs/issue-606-feature-check-needs-a-browser.md)).
   The `check-feature` skill says the same to an agent whose browser tool
-  fails in the middle: `STATUS: blocked`, never `done`.
+  fails in the middle: a limited check, never "proven".

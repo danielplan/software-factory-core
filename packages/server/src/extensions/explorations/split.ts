@@ -64,7 +64,7 @@ async function handOffParts(
       estimate: part.estimate,
     };
     const card = await startedCard(store, cards, exploration, {
-      title: `${exploration.title} · ${String(index + 1)}: ${part.title}`,
+      title: `${exploration.title}, part ${String(index + 1)}: ${part.title}`,
       stage: "backlog",
       text: cardText(written, exploration, prototype),
       index,

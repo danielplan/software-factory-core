@@ -1,4 +1,4 @@
-import { RefreshCw } from "lucide-react";
+import { RefreshCw, RotateCw } from "lucide-react";
 import { useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -27,6 +27,7 @@ export function StaleNotice() {
           window.location.reload();
         }}
       >
+        <RotateCw aria-hidden />
         {t("shell.stale.reload")}
       </Button>
     </div>

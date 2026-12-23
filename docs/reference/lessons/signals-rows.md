@@ -29,7 +29,7 @@
 - **New animations go to `motion.css`, not `index.css`.** `index.css` is far
   over the size limit and may not grow; Tailwind's `@theme` block works in an
   imported file. The shared rules are on
-  [motion and quick actions](../design-motion.md).
+  [row actions](../ui/components/row-actions.md).
 - **A design chat that was never saved is not built.** Card #554 built the
   first prototype of the Signals page; about 25 more rounds of the owner's
   design lived only in the exploration's chat, which stays out of git, and

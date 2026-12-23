@@ -24,12 +24,9 @@ import { baseBranchFor } from "../../base-branch.ts";
 import { Refused } from "../../refused.ts";
 import { buildHistory } from "./builder/run-history.ts";
 import { readRuns, runsFileIn, runsView } from "./builder/build-runs.ts";
-import {
-  ConnectedWork,
-  copiesFolder,
-  copyMaker,
-} from "./builder/connect-work.ts";
-import { claimAll, claimsIn } from "./builder/claims.ts";
+import { ConnectedWork } from "./builder/connect-work.ts";
+import { copiesFolder, copyMaker } from "./builder/work-for.ts";
+import { claimAll, claimsIn } from "./builder/job-claims.ts";
 import { inCopyOfMain } from "./builder/try-copy.ts";
 import { supportCards } from "./card-look.ts";
 import { cardPictureRoute } from "./card-picture.ts";
@@ -238,6 +235,7 @@ function followed(host: Host, work: ConnectedWork) {
       opened: (root) => {
         work.connect(root);
       },
+      closing: () => work.saveAll(),
       closed: () => {
         work.stop();
       },

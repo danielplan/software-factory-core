@@ -3,8 +3,8 @@
   "syncFailed": "The last sync with the live app did not work",
   "noneNew": "No new signals.",
   "newSignals": "New signals",
-  "syncedNothing": "Synced with the live app · nothing new",
-  "syncedNew": "Synced with the live app · {{n}} new",
+  "syncedNothing": "Synced with the live app, nothing new",
+  "syncedNew": "Synced with the live app, {{n}} new",
   "syncNow": "Sync now",
   "signal": "Signal {{id}}",
   "fix": "Fix",
@@ -60,14 +60,14 @@
     "dismissed": "Dismissed",
     "allDone": "All gone through.",
     "quoteNew": "new",
-    "fromBacklog": "Backlog · #{{number}}",
+    "fromBacklog": "Backlog #{{number}}",
     "openIssue": "Open issue #{{number}}",
     "doneAt": {
       "card": "Card {{id}}",
       "added": "Added to {{id}}",
       "moved": "Moved into {{id}}",
       "exploration": "Exploration {{id}}",
-      "cardIn": "Card {{id}} · {{column}}"
+      "cardIn": "Card {{id}} in {{column}}"
     },
     "plusNew_one": "+{{count}} new",
     "plusNew_other": "+{{count}} new",
@@ -76,7 +76,7 @@
       "wish": "Wish",
       "feedback": "Feedback"
     },
-    "again": "Dismissed on {{when}} · heard again from {{count}} people",
+    "again": "Dismissed on {{when}}, heard again from {{count}} people",
     "yes": "Yes",
     "no": "No",
     "proposal": {

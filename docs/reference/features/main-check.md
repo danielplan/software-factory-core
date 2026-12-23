@@ -24,8 +24,8 @@ It has two parts:
    of the same name). The prompt lists them (the card each came from, its
    title, its commit); the agent reads the few that could cover the card,
    checks the claim against the code on the branch, and builds nothing.
-   It answers `STATUS: done` (none does, or it is not sure: Implement goes
-   on) or `STATUS: already-fixed` naming the card.
+   It finishes `done` (none does, or it is not sure: Implement goes
+   on) or `already_fixed` naming the card.
 
 ## What a match does
 
@@ -47,5 +47,5 @@ judgement on text and can wrongly flag a card.
 - **A card that only needs the newest main** (the catch-up line) does not
   get it: it walks the runner's steps only.
 
-Implement's own first look (`STATUS: already-done`) stays as the backstop for
+Implement's own first look (`done` with `already_done`) stays as the backstop for
 what this check missed.

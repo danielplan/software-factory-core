@@ -43,10 +43,10 @@
     "busy": "Kobold is {{what}}",
     "thinking": "Kobold is thinking",
     "resting": "Kobold is resting",
-    "quiet": "All quiet · {{light}}",
+    "quiet": "All quiet. {{light}}",
     "idle": "Idle",
     "answering": "Answering a question",
-    "buildingCard": "Building #{{number}} · {{title}}",
+    "buildingCard": "Building #{{number}} {{title}}",
     "working": "{{name}} is working: {{now}}"
   },
   "jobs": {

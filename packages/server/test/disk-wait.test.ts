@@ -1,16 +1,10 @@
 import assert from "node:assert/strict";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  realpathSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { type PlacedStep, run } from "@software-factory/core";
+import type { PlacedStep } from "@software-factory/core";
 
 import {
   BuildLine,
@@ -27,7 +21,6 @@ import {
 } from "../src/extensions/factory/builder/protocol.ts";
 import { roomFor } from "../src/extensions/factory/builder/tidy-copies.ts";
 import { Paused } from "../src/extensions/factory/builder/usage-limit.ts";
-import type { Cards } from "../src/cards/cards.ts";
 import type { CodeHost, Message } from "../src/code-host.ts";
 
 // A disk with too little room: the factory tidies first; when that is not
@@ -71,6 +64,7 @@ function taking(free: number | null, card = boardCard()) {
     card,
     now: () => NOW,
     byHand: () => Promise.resolve(false),
+    at: { build: () => Promise.resolve({}) },
     room: () => Promise.resolve(free),
     codeHost: { find: () => Promise.resolve(null) },
     say: (text: string) => {
@@ -161,83 +155,11 @@ test("a card that waits for room is not started again before the wait ends, and 
   );
 });
 
-const git = (...args: string[]) => run("git", args);
-
-async function project() {
-  const folder = realpathSync(mkdtempSync(join(tmpdir(), "disk-wait-")));
-  const source = join(folder, "shop");
-  const copies = join(folder, "shop-factory-copies");
-  mkdirSync(source);
-  mkdirSync(copies);
-  await git("-C", source, "init", "--quiet", "-b", "main");
-  writeFileSync(join(source, ".gitignore"), "node_modules\n");
-  writeFileSync(join(source, "README.md"), "A shop");
-  await git("-C", source, "add", "-A");
-  await git(
-    "-C",
-    source,
-    "-c",
-    "user.name=t",
-    "-c",
-    "user.email=t@t",
-    "commit",
-    "-qm",
-    "x",
-  );
-  const at = join(copies, "build");
-  await git(
-    "-C",
-    source,
-    "worktree",
-    "add",
-    "--quiet",
-    "-b",
-    "factory/issue-3",
-    at,
-  );
-  mkdirSync(join(at, "node_modules"));
-  writeFileSync(join(at, "node_modules", "big.js"), "x");
-  return { source, copies, at };
-}
-
-const nothing = { list: () => Promise.resolve([]) } as unknown as Cards;
-const host = { find: () => Promise.resolve(null) } as unknown as CodeHost;
-
-test("with too little room an idle build copy is emptied first, and the card then has room", async () => {
-  const p = await project();
-  const tidied = () => !existsSync(join(p.at, "node_modules"));
-  const room = roomFor(
-    { project: p.source, now: () => Date.now() + 3 * 3_600_000 },
-    p.copies,
-    nothing,
-    host,
-    { working: () => [] },
-  );
-  // The disk has room once the copy's packages are gone.
-  const free = () => (tidied() ? 40 * GB : 3 * GB);
-  assert.equal(await room(free), null);
-  assert.equal(tidied(), true);
-});
-
-test("when tidying gives too little room the card waits: the free space is told, and a copy in use stays", async () => {
-  const p = await project();
-  const room = roomFor(
-    { project: p.source, now: () => Date.now() + 3 * 3_600_000 },
-    p.copies,
-    nothing,
-    host,
-    { working: () => [] },
-  );
+test("too little room: the copies are tidied, and the free space is told when that was not enough", async () => {
+  const folder = mkdtempSync(join(tmpdir(), "disk-wait-"));
+  const host = { find: () => Promise.resolve(null) } as unknown as CodeHost;
+  const room = roomFor({ project: folder }, `${folder}-factory-copies`, host);
   assert.equal(await room(() => 2.9 * GB), 2.9 * GB);
-  // A copy the factory works in is not touched, room or not.
-  const p2 = await project();
-  const busy = roomFor(
-    { project: p2.source, now: () => Date.now() + 3 * 3_600_000 },
-    p2.copies,
-    nothing,
-    host,
-    { working: () => ["build"] },
-  );
-  await busy(() => 2.9 * GB);
-  assert.equal(existsSync(join(p2.at, "node_modules")), true);
+  let asked = 0;
+  assert.equal(await room(() => (asked++ === 0 ? 3 * GB : 40 * GB)), null);
 });

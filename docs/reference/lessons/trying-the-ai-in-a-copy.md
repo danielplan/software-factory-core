@@ -35,6 +35,11 @@ kobble say X-1 …`, `wait X-1`, run from the demo project's folder) got a real
   takes the installed packages and Refactor stops the card. Implement having
   passed is then still visible: the card reached Refactor
   ([card 739](../../../factory/runs/issue-739-codex-doodle.md)).
+- **A hand-off is Doodle's to make.** The button asks Doodle to check the plan,
+  and an open choice or question holds it. Answering, then writing "Hand it off
+  now. You decide everything still open", got the pictures made. A browser
+  script that waits silently for over 300 s is stopped: wait in shorter calls
+  ([card 846](../../../factory/runs/issue-846-sketch-cards-grow.md)).
 - **Restarting the copy's server makes the demo afresh.** A card made before
   the factory's restart was gone after it: restart first, then set up the try
   (same card).

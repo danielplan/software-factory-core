@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import { allKits } from "@software-factory/kits";
 
-import { makeEnvironment } from "../src/environment/make.ts";
+import { makeEnvironment } from "../src/app/environment/make.ts";
 import { libraryReport } from "../src/extensions/factory/builder/check-reports.ts";
 import { topCommand } from "../src/top-commands.ts";
 import { git, inGit } from "./git-project.ts";

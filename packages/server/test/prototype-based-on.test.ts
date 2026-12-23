@@ -132,7 +132,7 @@ test("a prototype of a choice's ways keeps its arrow and label, and gets one fro
       options: [],
     });
     assert.deepEqual(arrowsTo(factory, "prototype-a"), [
-      ["choice-1", "A · B"],
+      ["choice-1", "A, B"],
       ["sketch-2", ""],
     ]);
     await prototypes.finish(x1, { said: "Made.", problem: null });

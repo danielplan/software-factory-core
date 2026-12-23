@@ -15,6 +15,8 @@ import {
 const SORTED: [string, DoingKind][] = [
   ["Reading packages/dashboard/product.json", "read-settings"],
   ["Reading docs/reference/design-system.md", "read-design"],
+  ["Reading docs/reference/ui/components/button.md", "read-design"],
+  ["Reading docs/reference/ui/index.md", "read-design"],
   ["Reading docs/explanation/architecture.md", "read-structure"],
   ["Reading docs/index.md", "read-notes"],
   ["Reading src/features/home/page.tsx", "read-screen"],

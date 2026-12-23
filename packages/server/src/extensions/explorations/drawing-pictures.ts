@@ -17,7 +17,7 @@ import {
   type Board,
   FACTORY_FOLDER,
   frameDocument,
-  HTML_DRAWING_WIDTH,
+  HTML_FRAME_WIDTH,
   type KobbleStore,
   KOBBLE_FOLDER,
   PICTURE_FIT,
@@ -60,10 +60,11 @@ export function pictureWhere(exploration: string, file: string): string {
 // that, but a hand-off never waits for ever.
 const DRAW_MS = 60_000;
 
-// As wide as the board draws a drawing, and as short as the browser lets a
-// window be: the whole page is taken, so the picture is as tall as the
-// drawing is, not as the window.
-const SIZE = `${String(HTML_DRAWING_WIDTH)},1`;
+// As wide as the board's card starts a drawing (the document widens itself
+// for one that needs it), and as short as the browser lets a window be: the
+// whole page is taken, so the picture is as big as the drawing is, not as the
+// window.
+const SIZE = `${String(HTML_FRAME_WIDTH)},1`;
 
 // What drawing one picture needs: where it is kept, the browser, and how long
 // the browser may take.

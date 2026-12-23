@@ -2,14 +2,14 @@
 // computer: one file per main commit and check in the computer's temporary
 // folder (the same place the checks' turn is kept). The first card that needs
 // an answer claims it and runs the check; the others wait for the file
-// instead of running the same check themselves. A claim is a file (claims.ts),
+// instead of running the same check themselves. A claim is a file (job-claims.ts),
 // taken over when the process that made it is gone.
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { claimFile } from "./claims.ts";
+import { claimFile } from "./job-claims.ts";
 
 // The tests keep theirs in a folder of their own (KOBBLE_MAIN_CHECKS).
 const folderOf = () =>

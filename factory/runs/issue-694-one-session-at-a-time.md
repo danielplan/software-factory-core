@@ -134,3 +134,14 @@ origin was rebuilt with them. The builder is switched off again.
 
 - **Answer:** Ready to merge
 - **Say:** All six points were seen working: a second Kobble declines, one session works in a copy at a time, a finished card goes to Done with no session, and a card taken again is checked against main first.
+
+## Main brought in (decision 0108)
+
+Main gave every card a folder of its own and a claim on the code host, and took away the switched copies
+and the emptying of idle ones. Settled:
+
+- This card's claim moved to `builder/job-claims.ts` and claims the card only: two Kobbles on one computer
+  share the code host claim, so it is still needed. `CardCopies.settle` leaves a card claimed here alone.
+- `workOnMain` puts the card's saved work back first (`builder/card-copies.ts`), so it counts.
+- The `idle-copies.ts` change went with the file. "Another card in the same copy waits" no longer exists.
+

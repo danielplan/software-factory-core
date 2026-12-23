@@ -2,7 +2,7 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [The Factory](factory.md)
 
-**Type:** Reference · Answers: what keeps two sessions from working on the same card or in the same working copy, and when does a card end without one?
+**Type:** Reference · Answers: what keeps two sessions from working on the same card and its folder, and when does a card end without one?
 
 ## A second Kobble on a project
 
@@ -16,20 +16,22 @@ The running Kobble notes itself in `factory/settings/running.json`
 (`packages/server/src/owner/running.ts`). It counts only while its process is
 there and its port answers, so what a crash left behind holds nobody back.
 
-## One job per card and per working copy
+## One job per card on a computer
 
-Two Kobbles can still overlap, for example while an old one is closing. So a
-job first claims its card and its working copy
-(`builder/claims.ts`: a file each in `claims/`, in the copies' folder). The
-claim is held for the whole job: the branch switch, every agent session
-(the feature check too) and the checks. Trying a bug out claims its copy the
+A card has one factory, by its claim where the code lives, and a folder of its
+own ([taking over a card](taking-over-a-card.md)). Two Kobbles on one computer
+share that claim, for example while an old one is closing. So a job also
+claims its card here (`builder/job-claims.ts`: a file each in `claims/`, in
+the copies' folder), and holds it for the whole job: every agent session (the
+feature check too), the checks and saving the work. While it is held, no other
+Kobble here takes the card's folder away. Trying a bug out claims its copy the
 same way.
 
 - The next job **waits**, and its activity line says what for. Once it has
   the claim, it gives it back and the board is read again, so it starts from
   what the card says then.
 - A claim whose process is gone, or that was not touched for ten minutes, is
-  taken over. Programs still running in that copy are stopped first.
+  taken over. Programs still running in the card's folder are stopped first.
 - A Kobble older than these claims does not see them.
 
 ## A card with nothing left to build

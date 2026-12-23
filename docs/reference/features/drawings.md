@@ -12,10 +12,20 @@ that settles it, instead of a prototype of the whole idea
 ([decision 0068](../../decisions/0068-doodle-draws-first.md)). Doodle adds
 one with `draw` and changes it in place by drawing again with the same id.
 Doodle writes **HTML or SVG** (kind `html`) and the board shows it in a
-sandboxed frame sized to its content, in the product's own colours and
-type; or it writes a Mermaid diagram (`mermaid`) for how bigger parts
+sandboxed frame, in the product's own colours and type; or it writes a Mermaid diagram (`mermaid`) for how bigger parts
 connect, or a web page it reads (`page`). The older forms below still
 render on boards that have them.
+
+**Its card is as wide as the sketch needs.** A card starts at 480 pixels and
+grows to 600, 720 or 840 until the sketch fits; only a wider one is scaled
+down, and it never scrolls. Ways still open all take the widest one's width;
+on a narrow screen every card is as wide as the screen. No word is split in
+the middle (a box's `min-width:0` is undone, a real smallest width stays; only
+a run of 40 letters or more with no space, such as an address, may break). The
+labels of a new or an open spot are one line above its outline, and nothing
+covers them: a marked box is at least as wide as its label, and a marked table
+cell or row holds it inside (`drawing-marks.ts`). The hand-off's picture follows the same rule
+(`drawing-document.ts` in the core, `sketch-widths.ts` in the page).
 
 A drawing holds no script, event handler, network address, form or embedded
 page; the tool refuses otherwise with a short sentence (`drawing-html.ts`).
@@ -53,30 +63,7 @@ a price, a limit or a count matters it says in the chat where it comes from.
 
 ## Answering a drawing
 
-The board is only clicked, never typed on; words go in the chat. In the
-drawing's bar, **Looks right**: said at once ("“When reminders go” looks
-right."), then a quiet green **Agreed**. Where something is still the
-team's to decide, Doodle marks that part `data-open="…"` (an **open**, its
-question in a few words): the board shows it quietly as a dashed outline
-with the question, and Doodle asks the same question in the chat's question
-box, one at a time. When the answers are clear, the spot carries them
-(`data-choices="Morning|Evening"`): they show under the frame
-to tap, said to Doodle at once ("On “Reminder”, “Delivery time”: Morning."),
-so the question is not asked in the chat too. A real question to the team
-drawn inside the picture is a spot that says something (`data-say="We go
-with B"`): it shows it can be pressed (a pointer, a light accent tint on
-hover, a small check after its label once clicked), and a click sends exactly
-those words to Doodle as the team's own message in the chat, like a tapped
-answer. What is part of the screen drawn (its buttons, chips, rows) never
-carries `data-say`, even when it looks like options. A way still waiting for
-its pick is only shown: its spots and answers are not clickable, only **Pick
-this way** is. The server
-only takes words the drawing carries, and the frame runs no code: the page
-listens for the click on the frame's document. A sketch never holds options
-as plain boxes to read: ways that differ in how it works are drawings with
-their `way`, ways that are no picture are a `choice`. A drawing has no script, but
-HTML and CSS alone make a screen usable: tabs, switches, a flow walked by
-links. Doodle draws again with the answer.
+The board is only clicked: Looks right, open spots, tapped answers and spots that say something ([answering a drawing](drawing-answers.md)).
 
 **Ways, stacked.** Doodle proposes prototypes, not only sketches: the ways of
 an exploration are variants of a prototype (`prototype` `start`, then

@@ -31,3 +31,19 @@ Read this with [board.md](board.md) (Building).
   Never search for a browser program or write your own browser scripts; if
   the browser tools are missing or the product does not start within a
   minute or two, say what you could not look at and carry on.
+
+## A page of your own
+
+A page you make to try or show something (a trial of a look, a mock of what
+surrounds the change) is shown like this, in Implement and in the feature check:
+
+1. **One file**, its styles and scripts inside it, in your copy's scratch
+   folder. Never start a server for it.
+2. **Open it straight from disk**: `browser_navigate` to `file://` and the
+   file's full path.
+3. **Save its picture with the screenshot tool** (`browser_take_screenshot`),
+   with its full path in the run's folder as `filename`. Code run inside the
+   page (`browser_evaluate`) cannot read or write files.
+4. **If it still won't show**, carry on, and say what was not proven and why:
+   the builder under `### Not proven`, the check as a limited check
+   ([limited.md](../check-feature/limited.md)).

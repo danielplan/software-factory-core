@@ -18,8 +18,10 @@ clashes or the code host will not merge it as it is, the card goes back to
 the builder with the merge ask, to bring main in, settle the clash and merge
 once every check passes. It walks only the runner's steps (take,
 sync, the checks, the pull request) with their fixers, not the whole line
-again ([decision 0058](../../decisions/0058-resolve-only-brings-main-in.md)). The pull request's button has its
-state's colour (see [the design system](../design-system.md#pieces)).
+again ([decision 0058](../../decisions/0058-resolve-only-brings-main-in.md)). A card's pull request button has the
+colour of its state: green when it is ready for review, grey as a draft or
+closed (closed is struck through), purple once merged, red when it clashes with
+main, with **Resolve** under it (`board-card.tsx`).
 
 ## When something is not proven
 
@@ -37,7 +39,7 @@ tab with a real builder at work", and "and 2 more" when there are several).
 Its panel lists each, above the pull request (`not-seen.tsx`): what, why in a
 few words, and how to try it; what was proven is folded under it with its
 pictures (`proof-list.tsx`). Only the check's Proof decides: the builder's
-own doubts (its `### Not proven` list) are given to the check to settle, so
+own doubts (its finish's `not_proven`) are given to the check to settle, so
 one it proved is no mark; a card whose line has no feature check shows the
 builder's list instead, and a card already in Review follows the same rule
 from the proof kept on its note. It is not merged on green. **Merge** in the

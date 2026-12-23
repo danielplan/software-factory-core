@@ -4,7 +4,7 @@
 // or no (ProposedRules). The confirmed ones are in Settings, where the team
 // can say one in its own words or take it away (house-rules-card.tsx).
 
-import { Pencil, X } from "lucide-react";
+import { Check, Pencil, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -89,9 +89,11 @@ function Proposed({ rule }: Readonly<{ rule: Rule }>) {
       )}
       <div className="mt-2 flex gap-1.5">
         <Button size="sm" onClick={() => act("confirm")}>
+          <Check aria-hidden />
           {t("expert.rules.yes")}
         </Button>
         <Button size="sm" variant="outline" onClick={() => act("reject")}>
+          <X aria-hidden />
           {t("expert.rules.no")}
         </Button>
       </div>

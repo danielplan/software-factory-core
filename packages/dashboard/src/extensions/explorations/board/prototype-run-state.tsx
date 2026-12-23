@@ -5,6 +5,7 @@
 // how to start the app (start-setup.tsx says that).
 
 import type { TFunction } from "i18next";
+import { RotateCw } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -86,6 +87,7 @@ function DoesNotStart({
       )}
       <div className="flex items-center gap-2">
         <Button size="pill-sm" variant="ring" onClick={retry}>
+          <RotateCw aria-hidden className="size-3.5" />
           {t("explore.board.tryAgain")}
         </Button>
         {output.length > 0 && (

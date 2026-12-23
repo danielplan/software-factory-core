@@ -23,8 +23,7 @@
     "demo": "examples/acme"
   },
   "design": [
-    "docs/reference/design-system.md",
-    "docs/reference/design-values.md",
+    "docs/reference/ui/index.md",
     "packages/dashboard/src/index.css"
   ],
   "release": {

@@ -280,8 +280,9 @@ function stopper(
   server: Server,
   forget: () => void,
 ): () => Promise<void> {
-  return () => {
+  return async () => {
     forget();
+    await session.plugged.closing();
     // Claude Code goes even when something else would not stop cleanly: a
     // kobold left running would outlive the factory.
     try {
@@ -290,7 +291,7 @@ function stopper(
       for (const runner of runners) runner.stop?.();
     }
     server.closeAllConnections();
-    return new Promise<void>((resolve) => {
+    await new Promise<void>((resolve) => {
       server.close(() => {
         resolve();
       });

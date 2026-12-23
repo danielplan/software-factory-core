@@ -33,8 +33,8 @@
   },
   "sync": {
     "notConnected": "Non collegato all'app dal vivo",
-    "notYet": "Non ancora sincronizzato con l'app dal vivo · ogni 30 min",
-    "synced": "Sincronizzato con l'app dal vivo {{ago}} · ogni 30 min"
+    "notYet": "Non ancora sincronizzato con l'app dal vivo. Si sincronizza ogni 30 min.",
+    "synced": "Sincronizzato con l'app dal vivo {{ago}}, e di nuovo ogni 30 min"
   },
   "signalCount_one": "1 segnale",
   "signalCount_other": "{{count}} segnali",

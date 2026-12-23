@@ -8,7 +8,7 @@ import { failedChecksSection } from "./check-report.ts";
 export const HAND_BACK =
   "The card waits in **Backlog**, marked stuck: write a hint here (or on the Factory page) and move it to **To do** to let the builder try again.";
 
-// `changed`: the branch has work in the factory's copy; `report`: the failed
+// `changed`: the branch has work of its own; `report`: the failed
 // checks' report, kept with the card (none: the text has what failed).
 export function giveUpText(
   number: number,
@@ -18,7 +18,7 @@ export function giveUpText(
 ): string {
   const failed = report === null ? "" : `\n\n${failedChecksSection(report)}`;
   const kept = changed
-    ? `What it did so far stays in the factory's copy, on the branch \`${branchOf(number)}\`: it is not pushed while its checks do not pass.`
+    ? `What it did so far is saved, and the next build carries on from it, on any computer. The branch \`${branchOf(number)}\` is not pushed while its checks do not pass.`
     : "It changed nothing yet.";
   return `${text}${failed}\n\n${kept}\n\n${HAND_BACK}`;
 }

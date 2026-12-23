@@ -126,7 +126,7 @@ function Card({
         <span className="font-semibold text-foreground">
           {member.name}{" "}
           <span className="font-normal text-muted-foreground">
-            · {t(`meet.roles.${member.id}`)}
+            {t(`meet.roles.${member.id}`)}
           </span>
         </span>
         <span className="break-words text-foreground">
@@ -206,7 +206,7 @@ function Supervisor({
         >
           {member.name}{" "}
           <span className="text-[13px] font-normal text-muted-foreground no-underline">
-            · {t("meet.supervisor")}
+            {t("meet.supervisor")}
           </span>
         </span>
         {now && <Now now={now} className="mt-1" />}

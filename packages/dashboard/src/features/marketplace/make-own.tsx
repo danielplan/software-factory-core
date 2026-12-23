@@ -34,6 +34,7 @@ export function MakeOwn() {
           askSupport(t("market.makeOwn.ask"));
         }}
       >
+        <Sparkles aria-hidden />
         {t("market.makeOwn.button")}
       </Button>
     </section>

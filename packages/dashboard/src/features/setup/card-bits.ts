@@ -100,7 +100,7 @@ export function appParts(card: Card): { text: string; from: string } {
   const source = sourceOf(card);
   return {
     text: rest.endsWith(".") || rest === "" ? rest : `${rest}.`,
-    from: [folder, source && `from ${source}`].filter(Boolean).join(" · "),
+    from: [folder, source && `from ${source}`].filter(Boolean).join(", "),
   };
 }
 

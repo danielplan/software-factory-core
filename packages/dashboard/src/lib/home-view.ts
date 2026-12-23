@@ -119,7 +119,7 @@ export type Stage = {
   // Null for a stage of a team's own extension that holds no work yet: it
   // only shows where it sits.
   count: number | null;
-  // What the count is ("new", "being explored", "building · 1 to review").
+  // What the count is ("new", "being explored", "to build, 10 to review").
   says: string;
   // The latest two.
   items: string[];
@@ -232,7 +232,7 @@ export function statusLine(
   const work = building
     ? m("home.line.building", { card: building })
     : m("home.line.resting");
-  return `${productLine(product, m)} · ${work}`;
+  return `${productLine(product, m)}. ${work}`;
 }
 
 function productLine(

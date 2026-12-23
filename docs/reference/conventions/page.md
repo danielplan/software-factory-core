@@ -79,7 +79,7 @@ promises, folders, extra libraries and what still differs from the kit.
   screen (`components/layout/no-page.tsx`) with Go to Home. An old address
   with a # (`/#/explore/X-1`) is not forwarded: the browser asks for `/` and
   Home opens.
-- **The look:** the variables and pieces in [the design system](../design-system.md);
+- **The look:** the variables and pieces in [the UI docs](../ui/index.md);
   every button has an icon; every state holds.
 - **One library per job,** the one the kit's table or the blueprint names;
   `packages/kits/test/libraries.test.ts` fails on a package neither names.

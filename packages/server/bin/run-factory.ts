@@ -36,6 +36,15 @@ const OPENER: Partial<Record<NodeJS.Platform, string>> = {
 
 keepRunning();
 
+// Read once and taken away: nothing this process starts is told them.
+const toldOnce = (name: string) => {
+  const value = process.env[name];
+  Reflect.deleteProperty(process.env, name);
+  return value;
+};
+const resumeOne = (toldOnce(RESUME) ?? "").split(",").filter(Boolean);
+const resumeEach = toldOnce(RESUME_PROJECTS) ?? "{}";
+
 const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
@@ -78,7 +87,7 @@ async function startAlone(): Promise<void> {
     reach,
     headless,
     ...(only ? { only } : {}),
-    resume: (process.env[RESUME] ?? "").split(",").filter(Boolean),
+    resume: resumeOne,
     restartFactory: (resume) => again({ [RESUME]: resume.join(",") }),
   });
   if (!result.ok) {
@@ -113,11 +122,8 @@ async function startForAll(): Promise<void> {
     reach,
     open: project,
     ...(only ? { factory: { only } } : {}),
-    resume: JSON.parse(process.env[RESUME_PROJECTS] ?? "{}") as Record<
-      string,
-      string[]
-    >,
-    resumeOpening: (process.env[RESUME] ?? "").split(",").filter(Boolean),
+    resume: JSON.parse(resumeEach) as Record<string, string[]>,
+    resumeOpening: resumeOne,
     restart: (resume) => again({ [RESUME_PROJECTS]: JSON.stringify(resume) }),
     clearOld: async (listening) => {
       await stopOldKobbles(listening);

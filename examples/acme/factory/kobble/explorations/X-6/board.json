@@ -279,7 +279,7 @@
       "way": "B",
       "drawing": {
         "form": "html",
-        "html": "<div style=\"padding:12px;max-width:300px\"><h3 style=\"margin:0 0 8px\">Way B</h3><p style=\"margin:0\">Your order arrives on Thursday, 19 November, if you pay before 6 pm today; later orders arrive on Friday.</p></div>"
+        "html": "<div style=\"padding:12px;max-width:300px\"><h3 style=\"margin:0 0 8px\">Way B</h3><p style=\"margin:0\">Your order arrives on Thursday, 19 November, if you pay before 6 pm today; later orders arrive on Friday.</p></div><div style=\"display:flex;gap:8px;padding:0 12px 12px\"><div style=\"flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:var(--radius)\">Ordering</div><div style=\"flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:var(--radius)\">Confirmation</div><div style=\"flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:var(--radius)\">Preparation</div><div style=\"flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:var(--radius)\">Delivering</div><div style=\"flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:var(--radius)\">Afterwards</div></div>"
       }
     },
     {
@@ -410,6 +410,54 @@
       "by": "kobold",
       "kind": "note",
       "text": "Most people who leave a basket come back within a day, on a different device than the one they left it on, and many of them never type their address if a field asks for it before they see the price."
+    },
+    {
+      "id": "drawing-7",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "drawing",
+      "title": "A flow of six steps with long words",
+      "drawing": {
+        "form": "html",
+        "html": "<div style=\"display:flex;gap:6px;align-items:stretch\"><div style=\"flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:var(--radius)\">Recording</div><div style=\"flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:var(--radius)\">Transcription</div><div style=\"flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:var(--radius)\">Understanding</div><div style=\"flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:var(--radius)\">Suggestions</div><div style=\"flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:var(--radius)\">Confirmation</div><div style=\"flex:1;min-width:0;padding:8px;border:1px solid var(--line);border-radius:var(--radius)\">Learnings</div></div>"
+      }
+    },
+    {
+      "id": "drawing-8",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "drawing",
+      "title": "Three cards side by side, and long labels on small boxes",
+      "drawing": {
+        "form": "html",
+        "html": "<div style=\"display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px\"><div style=\"flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:var(--radius)\"><strong>Standard</strong><p style=\"margin:6px 0 0\">Tuesdays and Fridays, included</p></div><div style=\"flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:var(--radius)\"><strong>Appointment</strong><p style=\"margin:6px 0 0\">You pick the hour, confirmed by email</p></div><div style=\"flex:1;min-width:0;padding:10px;border:1px solid var(--line);border-radius:var(--radius)\"><strong>Collection</strong><p style=\"margin:6px 0 0\">Ready at the shop after noon</p></div></div><div style=\"display:flex;gap:8px\"><span>Also</span><span data-new=\"New: record the learnings\" style=\"border:1px solid var(--line)\">Note</span><span data-open=\"Which day comes first?\">Day</span></div>"
+      }
+    },
+    {
+      "id": "drawing-9",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "drawing",
+      "title": "A small thing",
+      "drawing": {
+        "form": "html",
+        "html": "<p style=\"margin:0\">Saved</p>"
+      }
+    },
+    {
+      "id": "drawing-10",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "drawing",
+      "title": "Marked pieces in tight places, and a very long address",
+      "drawing": {
+        "form": "html",
+        "html": "<div style=\"display:flex;gap:6px;align-items:stretch\"><div style=\"flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:8px\">Basket</div><div style=\"flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:8px\">Day</div><div style=\"flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:8px\">Hour</div><div style=\"flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:8px\" data-new=\"New: change the day\">Address</div><div style=\"flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:8px\">Payment</div><div style=\"flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:8px\">Packing</div><div style=\"flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:8px\">Delivery</div></div><div style=\"display:flex;gap:8px;margin-top:8px\"><div style=\"flex:1\">Delivery address and day</div><div data-new=\"New: change the delivery day\" style=\"width:34px;border:1px solid var(--line)\">Day</div></div><div style=\"display:flex;gap:8px;margin-top:8px\"><div data-new=\"New: remember the basket for a month\" style=\"width:60px\">A</div><div data-open=\"Which reminder do we send first?\" style=\"width:60px\">B</div></div><table style=\"margin-top:8px\"><tr><td>Standard delivery</td><td>Free</td></tr><tr><td data-new=\"New: evening slot\">Evening</td><td>3 euro</td></tr><tr data-open=\"Which days?\"><td>Weekend</td><td>5 euro</td></tr></table><div style=\"display:flex;gap:8px;margin-top:8px\"><div style=\"flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:8px\">https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</div><div style=\"flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:8px\">Open</div></div>"
+      }
     }
   ],
   "links": [

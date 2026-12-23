@@ -136,10 +136,10 @@ function Status({
       </span>
       {view.offline && (
         <>
-          <span>· {m("whatsNew.offline")}</span>
+          <span>{m("whatsNew.offline")}</span>
           {view.checkedAt && (
             <span>
-              · {m("whatsNew.checked", { when: ago(locale, view.checkedAt) })}
+              {m("whatsNew.checked", { when: ago(locale, view.checkedAt) })}
             </span>
           )}
         </>

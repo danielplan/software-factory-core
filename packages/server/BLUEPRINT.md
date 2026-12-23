@@ -13,7 +13,7 @@
   is in a folder of its own with ports and a home folder of its own, and stops
   when the owner decides or after an hour unused, so the owner's own Kobble
   and its data are never touched; one Kobble serves a project, and one job at
-  a time works on a card and in a working copy, also between two Kobbles.
+  a time works on a card, also between two Kobbles.
 - **Checks:** the core's `npm run verify` at the top of the repository,
   with `npm run check:borders:server` (dependency-cruiser, its rules in
   `.dependency-cruiser.cjs` at the top) and `test/record-owners.test.ts`.

@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -70,6 +72,32 @@ test("the work gets a copy of main with its products started, where its pictures
   ]);
   assert.equal(existsSync(shots), false);
 });
+
+test(
+  "a demo server an earlier try-out left beside the copy is stopped before this one starts",
+  { skip: process.platform === "win32" },
+  async () => {
+    const { made, path } = tools();
+    const beside = `${path}-demo-server`;
+    mkdirSync(beside);
+    const left = spawn(
+      process.execPath,
+      ["-e", "console.log(1); setTimeout(() => {}, 60_000)"],
+      { cwd: beside, stdio: ["ignore", "pipe", "ignore"] },
+    );
+    const ended = once(left, "exit");
+    try {
+      await once(left.stdout, "data");
+      await inCopyOfMain(made, async () => {
+        await ended;
+        return "done";
+      });
+      assert.equal(left.signalCode, "SIGTERM");
+    } finally {
+      left.kill("SIGKILL");
+    }
+  },
+);
 
 test("a copy that cannot be made, packages that do not install, products that do not start, or no page to open: Could not try, with the reason, and the work never runs", async () => {
   let worked = false;

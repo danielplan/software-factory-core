@@ -1,16 +1,62 @@
-# The builder's working copies: packages and idle copies
+# The builder's working copies: one per card
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [The Factory](factory.md)
 
-**Type:** Reference · Answers: how does a builder's working copy get its installed packages without filling the disk, and when does it give its space back?
+**Type:** Reference · Answers: where does the builder work on a card, what happens to the work when it stops, and how does a copy get its installed packages without filling the disk?
 
-## What it does
+## One folder per card
 
-The builder's working copies sit in `<project>-factory-copies/` (the
-builder's, the chat's, and the upgrade's `kobble-upgrade`). Each used to run
-a full `npm ci`, about a gigabyte of packages a copy, and nothing ever took
-them away. Now they are shared, and emptied when idle
-([decision 0099](../../decisions/0099-build-copies-share-packages-and-empty-themselves-when-idle.md)).
+The builder works on card 7 in `<project>-factory-copies/card-7`, made from
+the card's branch when its build starts and never switched to another card
+(`builder/card-copies.ts`,
+[decision 0108](../../decisions/0108-one-card-one-owner-one-folder.md)). Only
+the factory that has the card works in it ([taking over a
+card](taking-over-a-card.md)). Each folder has its own ports, test data and
+settings ([copy settings](copy-settings.md)). The upgrade's `kobble-upgrade`
+and Sieve's `tryout` sit beside them.
+
+## The work is saved each time a build stops
+
+A pause, a question, a failure, a usage limit, and Kobble closing (it waits up
+to 15 seconds): what the copy holds that origin does not is pushed as one
+commit to `refs/kobble/saved/issue-<n>` (`builder/saved-work.ts`; the commit
+is made by core `copies/snapshot.ts`, with an index of its own, so the branch
+and the copy stay as they are). It has the commits not pushed and the changes
+not committed, new files too; never what git ignores, a settings file
+(`.env`) or installed packages. The next build of the card, on any computer,
+puts it back: the commits on the branch, the changes uncommitted. When origin's
+branch went on or another way since, that branch is used and the saved work
+is kept as `factory/issue-<n>-kept-<commit>` on this computer. The ref goes
+once the branch on origin has everything.
+
+A folder only replaces or takes away the saved work it put back or wrote
+last, which it remembers in git refs of its own
+(`refs/worktree/kobble/saved`, `builder/saved-marks.ts`), also after a
+restart. When something else is saved (the folder was left on a computer that
+lost the card, or Kobble closed before the saved work was put back), that is
+not touched: the folder stays with its work, and the log says so. The card's
+next build there starts from what is saved, and what the folder held is kept
+as `factory/issue-<n>-kept-<commit>`.
+
+`git ls-remote origin
+'refs/kobble/*'` lists what is claimed and saved.
+
+## When the folder goes
+
+After each reading of the board, a card's folder goes once the card is no
+longer in progress (or another factory has it) and everything in it is pushed
+or saved. Programs still running in it, or in the demo factories it made beside
+it (`card-7-demo`, `card-7-demo-server` …), are stopped first, as after each
+turn and before the checks (`builder/leftovers.ts`; Sieve's `tryout` and a
+card's Try it do the same before they start). When something cannot
+be saved, the folder stays and the server's log says why, once. What git
+ignores (a local database, a build) goes with it.
+
+An older Kobble's folders (`build`, `build-2` …) go the same way, their card's
+work saved first; one in which a program runs, or with work on no card's
+branch, stays for a person to look at. A card whose work is in a folder where a
+program runs waits, alone, and looks again every ten minutes
+(`builder/folder-busy.ts`).
 
 ## Packages come from a clone first
 
@@ -18,64 +64,39 @@ them away. Now they are shared, and emptied when idle
 its lock file (the lock file's hash is kept in
 `node_modules/.factory-installed`). Before it runs `npm ci`, a copy takes
 its `node_modules` folders copy-on-write (`cp -c` on a Mac,
-`--reflink=always` on Linux: `copy-on-write.ts`) from another folder of the
-project (`builder/package-donors.ts`): the project's own folder first, then
-another copy of it. A folder lends only when:
+`--reflink=always` on Linux: `copy-on-write.ts`) from the project's own
+folder (`builder/package-donors.ts`), when that has the same lock file and
+what is really installed in it (npm's own `node_modules/.package-lock.json`)
+says what the lock file says: a `node_modules` folder being there is not
+enough.
 
-- its lock file is the same (its hash), and what is really installed in it
-  (npm's own `node_modules/.package-lock.json`) says what that lock file
-  says: a `node_modules` folder being there is not enough;
-- nothing installs in it: neither this process (`npm ci` in another copy)
-  nor any `npm ci`, `npm install`, `pnpm add` or the like running on the
-  computer (`installingIn` in `running-in.ts`).
-
-The clone is made under a passing name and renamed when whole. The build the
+The clone is made in a passing folder, `.kobble-cloning/node_modules`, which
+git ignores as it does any `node_modules`, and moved when whole. The build the
 factory keeps inside the packages (`.factory-prepared`) was made for the
-lender's code, so it is not taken: the copy builds its own. Only when
-nothing lends, or the disk cannot clone, does `npm ci` run, and that copy
-then lends to the next. A card that changes the lock file finds no lender
-and installs its own; the project's folder and the other copies stay as
+project's code, so it is not taken: the copy builds its own. Otherwise, or
+when the disk cannot clone, `npm ci` runs. A card that changes the lock file
+installs its own; the project's folder and the other copies stay as
 they are, as does a package file edited in a copy. A lock file for each
 product and workspaces under one at the top both work: a folder's packages
 are those of the nearest lock file above it. A check that found a command
 missing (`again`) installs with `npm ci`, never by a clone. On a Mac a
-clone of 985 MB of packages took about 22 MB of the disk, in 13 seconds.
-
-## An idle copy gives its space back
-
-Beside the sweep of merged copies, which leaves the factory's own copies
-alone, `builder/idle-copies.ts` empties them (run by `tidyingFor` in
-`builder/tidy-copies.ts`: as the board is read, after a merge, and hourly).
-A copy is idle when it was last used over a day ago (the prototypes'
-`lastUsed`: its last commit or switch, its folder's change time), no card in
-progress, stuck or waiting for "did it work?" uses it (its branch is
-`factory/issue-<n>`), the factory is not working in it (`Jobs.working`) and
-no program runs in it.
-
-What goes: every `node_modules` and each product's build folders (`dist`,
-`build`, `dist-prototype`, `.next`, `out`, beside its `product.json` and at
-the copy's top), only where git ignores them. A folder git keeps, and a
-link by that name, stays. Its code, branch, commits, uncommitted work,
-settings files and databases stay. The next card in the copy installs again
-by itself (a clone, else `npm ci`) and builds its shared packages again. The
+clone of 985 MB of packages took about 22 MB of the disk, in 13 seconds. The
 npm, uv and Docker caches are never cleared.
-
-Too little room on the disk (less than 10 GB) changes this: the emptying
-takes copies idle for an hour, not a day, before a card is taken, and the
-hub does the same for a project whose factory is closed ([room on the
-disk](disk-room.md)).
 
 ## Packages are never unsaved work
 
 The sweep's and the prototypes' upkeep's look for changes (`changesIn` in
 `copy-changes.ts`) leaves `node_modules` out, also where a project's git
 tracks a link by that name (installing replaces it with a folder, which git
-shows as a change). A copy whose only change is its packages goes when it
-is due.
+shows as a change), and so do commits and saved work. A copy whose only change
+is its packages goes when it is due.
 
 ## What was checked
 
-`install-clone.test.ts`, `idle-copies.test.ts`, `copy-changes.test.ts` and
-`installing-in.test.ts` in `packages/server/test`. Not seen: a day of a real
-factory, and a disk that cannot clone (the fallback is tested with a clone
-that fails).
+`saved-work.test.ts` (saved work never replaced by a folder that did not have
+it), `one-card-one-owner.test.ts` (two builders at the same moment, work saved and
+carried on elsewhere, a folder with unsaved work kept, an older Kobble's
+folders), `install-clone.test.ts` and `copy-changes.test.ts` in
+`packages/server/test`, with real git and stand-in computers. Not seen: two
+real computers, GitHub's own handling of these refs, and a disk that cannot
+clone (the fallback is tested with a clone that fails).
