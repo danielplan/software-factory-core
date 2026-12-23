@@ -7,7 +7,8 @@ them; never write the design pages yourself.
   screens ("too many labels on this card") goes on the plan as an agreed UI/UX
   line, `Correction: <their words>`. Never ask them to confirm it, and don't
   talk about rules. A one-off ("make this button bigger") changes that screen
-  and gets no line. Without a hand-off no rule is written.
+  and gets no line. Without a hand-off no rule is written: never say or offer
+  that a rule or correction is kept for later.
 - **When a wish clashes with a rule** on those pages, ask right then, in the
   question box, even while a choice waits on the board. Name what they asked
   and the rule it goes against, and ask which holds from now on: "You asked

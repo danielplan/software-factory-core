@@ -55,7 +55,7 @@
     "builtElsewhere": "Costruita sul computer di {{who}}",
     "builtHereWhy": "Costruita su questo computer, come {{who}}",
     "learned": "Imparato: {{rule}}",
-      "notSeenWhy": "Non tutto ciò che questa scheda promette è stato visto funzionare: apri la scheda per vedere cosa e come provarlo, prima di unirla.",
+    "notSeenWhy": "Non tutto ciò che questa scheda promette è stato visto funzionare: apri la scheda per vedere cosa e come provarlo, prima di unirla.",
     "notSeenMore_one": "e un altro",
     "notSeenMore_many": "e altri {{count}}",
     "notSeenMore_other": "e altri {{count}}"
