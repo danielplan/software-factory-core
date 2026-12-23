@@ -35,3 +35,18 @@ picture, not the frame. Layout (`group-layout.ts`) already works from measured s
 - Found by eye: labels of two marked chips side by side covered each other; a small inline marked element
   is now at least as wide as its label.
 - With today's styles, the six-box row splits all six words (checked with the old document).
+
+## Refactor review
+
+Read the diff against the card: the width rule, its callers in the board and the picture, and the
+ways' shared width. No library was added.
+
+- Removed an export nothing used (`sketchFrameWidth`), and named the CSS list of small marked pieces
+  once (`SMALL`).
+- The width rule is written twice: `sketchCardWidth` and the picture's script (a string, since the
+  picture's page has no code of ours). A browser test now holds the two to the same steps.
+
+## Later
+
+- Two marked boxes that are not inline (not chips), side by side and both narrower than their labels,
+  could still have labels that overlap.

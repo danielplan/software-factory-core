@@ -41,12 +41,10 @@ export function sketchCardWidth(
   return Math.min(card, most);
 }
 
-// The width of the sketch inside a card.
-export const sketchFrameWidth = (card: number) => card - CARD_EDGE;
-
 // A sketch often says its boxes may shrink to nothing (min-width:0, a grid's
 // minmax(0, …)), and a word then breaks apart instead of the card growing:
 // those zeros are undone. A real smallest width stays.
+
 // A declaration of no smallest width: not max-width, not a media query's
 // "(min-width:0)".
 const NO_WIDTH = /(?<![-\w(])(min-width\s*:\s*)0(?:px|%|r?em)?(?![\w.%])/gi;
@@ -78,16 +76,21 @@ const POLICY =
 // mark in it would not be seen.
 const MARK = "#667085";
 
+// Marked pieces that sit in a line (a word, a chip). Their label has a margin
+// above only as blocks, and side by side each is made as wide as its label, so
+// two labels never cover each other.
+const SMALL = ":where(span,b,i,em,strong,small,a,label,button)";
+
 const BASE = `
 html,body{margin:0;overflow:hidden}
 body{padding:${PAD}px;background:var(--bg);color:var(--text);font:13px/1.4 var(--font);overflow-wrap:break-word}
 *{box-sizing:border-box}
 svg{max-width:100%;height:auto}
 [data-new],[data-open]{margin-top:20px!important}
-:where(span,b,i,em,strong,small,a,label,button):where([data-new],[data-open]){display:inline-block}
-:where(span,b,i,em,strong,small,a,label,button):where([data-new],[data-open])::before{display:block;height:0;visibility:hidden;white-space:nowrap}
-:where(span,b,i,em,strong,small,a,label,button)[data-new]::before{content:attr(data-new);padding:0 4px;font:500 9px/1.4 var(--font)}
-:where(span,b,i,em,strong,small,a,label,button)[data-open]::before{content:attr(data-open);padding:0 5px;font:600 10px/1.4 var(--font)}
+${SMALL}:where([data-new],[data-open]){display:inline-block}
+${SMALL}:where([data-new],[data-open])::before{display:block;height:0;visibility:hidden;white-space:nowrap}
+${SMALL}[data-new]::before{content:attr(data-new);padding:0 4px;font:500 9px/1.4 var(--font)}
+${SMALL}[data-open]::before{content:attr(data-open);padding:0 5px;font:600 10px/1.4 var(--font)}
 [data-new]{position:relative;outline:1px dotted ${MARK};outline-offset:3px;border-radius:var(--radius)}
 [data-new]::after{content:attr(data-new);position:absolute;bottom:calc(100% + 4px);left:0;width:max-content;white-space:nowrap;padding:0 4px;background:var(--bg);color:${MARK};font:500 9px/1.4 var(--font)}
 [data-open]{position:relative;outline:1.5px dashed var(--accent);outline-offset:2px;border-radius:var(--radius)}

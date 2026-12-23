@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { test, type TestContext } from "node:test";
 import type { Browser, Page } from "playwright-core";
 
-import { HTML_FRAME_WIDTH, pictureDocument } from "@software-factory/core";
+import {
+  HTML_FRAME_WIDTH,
+  pictureDocument,
+  sketchCardWidth,
+} from "@software-factory/core";
 
 // A sketch in a real browser, as the hand-off's picture draws it (the board's
 // frame follows the same rules): only a browser lays words out, so only it
@@ -76,6 +80,14 @@ test("in a browser, a sketch is as wide as it needs, with no word split, cut or 
       assert.deepEqual(got.split, []);
       assert.ok(got.width > HTML_FRAME_WIDTH, `grown: ${String(got.width)}`);
       assert.ok(got.right <= got.width, "nothing cut at the right");
+    });
+
+    await t.test("the picture takes the same steps as the board", async () => {
+      for (const wide of [440, 500, 560, 700]) {
+        const got = await open(`<div style="width:${String(wide)}px">x</div>`);
+        // The sketch's padding on both sides, and the card's around it.
+        assert.equal(got.width, sketchCardWidth(wide + 24) - 26);
+      }
     });
 
     await t.test("a small thing stays small", async () => {
