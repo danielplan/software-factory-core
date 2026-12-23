@@ -161,7 +161,10 @@ function NoTests({ personas }: Readonly<{ personas: TestPersona[] }>) {
       </p>
       {personas.length === 0 && (
         <Button asChild size="pill" className="mt-1.5">
-          <Link to={personaPath()}>{t("testing.addPersonas")}</Link>
+          <Link to={personaPath()}>
+            <Plus aria-hidden />
+            {t("testing.addPersonas")}
+          </Link>
         </Button>
       )}
       <div className="mt-2 flex flex-wrap justify-center gap-3">

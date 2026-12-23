@@ -3,6 +3,7 @@
 // it: Fine (a proposed line), Change (a few words, said to Doodle at once)
 // and Ask Doodle. Testing's lines are only shown.
 
+import { Check, MessageCircle, Pencil, Send } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -95,6 +96,7 @@ function LineActions({
               send({ act: "change", line: line.id, words: words.trim() })
             }
           >
+            <Send aria-hidden className="size-3.5" />
             {t("explore.card.send")}
           </Button>
           <Button
@@ -116,6 +118,7 @@ function LineActions({
           size="pill-sm"
           onClick={() => send({ act: "agree", lines: [line.id] })}
         >
+          <Check aria-hidden className="size-3.5" />
           {t("explore.card.fine")}
         </Button>
       )}
@@ -126,6 +129,7 @@ function LineActions({
           setChanging(true);
         }}
       >
+        <Pencil aria-hidden className="size-3.5" />
         {t("explore.card.change")}
       </Button>
       {!line.questioned && (
@@ -134,6 +138,7 @@ function LineActions({
           size="pill-sm"
           onClick={() => send({ act: "question", line: line.id })}
         >
+          <MessageCircle aria-hidden className="size-3.5" />
           {t("explore.card.ask")}
         </Button>
       )}

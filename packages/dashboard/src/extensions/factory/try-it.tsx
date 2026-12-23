@@ -9,6 +9,8 @@ import {
   ExternalLink,
   FlaskConical,
   LoaderCircle,
+  Play,
+  RotateCw,
   Send,
   Square,
   X,
@@ -58,6 +60,11 @@ export function TryItSection({
         </h3>
         {view?.canRun && panel.answer === null && state !== "starting" && (
           <Button size="pill" onClick={tryIt.press}>
+            {state === "failed" ? (
+              <RotateCw aria-hidden />
+            ) : (
+              <Play aria-hidden />
+            )}
             {state === "failed" ? t("tryIt.again") : t("tryIt.button")}
           </Button>
         )}

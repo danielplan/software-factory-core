@@ -72,8 +72,8 @@ function OpenAway({
   return (
     <Button asChild variant="ring" size="pill">
       <a href={away.href} target="_blank" rel="noreferrer">
-        {t("factory.openOn", { site: away.site })}{" "}
         <ArrowUpRight aria-hidden className="size-4" />
+        {t("factory.openOn", { site: away.site })}
       </a>
     </Button>
   );

@@ -7,6 +7,7 @@
 // The same stack shows above the sorted things for the signals that arrived
 // after a sort.
 
+import { Play } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { SignalRow } from "@/api/client";
@@ -88,6 +89,7 @@ export function NewStack({
         </span>
         {!reading && (
           <PillButton tone="blue" onClick={onGo}>
+            <Play aria-hidden className="size-3.5" />
             {t("signals.sieve.go")}
           </PillButton>
         )}

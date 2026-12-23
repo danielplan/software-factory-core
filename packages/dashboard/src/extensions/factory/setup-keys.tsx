@@ -133,8 +133,8 @@ function SetupDialog({
         {need.link && (
           <Button asChild size="pill-sm" variant="outline" className="w-fit">
             <a href={need.link} target="_blank" rel="noreferrer">
-              {t("factory.setup.openPage")}
               <ArrowUpRight aria-hidden className="size-3.5" />
+              {t("factory.setup.openPage")}
             </a>
           </Button>
         )}
@@ -198,6 +198,7 @@ function KeyForm({
         busy={saving}
         disabled={value.trim() === ""}
       >
+        <Check aria-hidden className="size-3.5" />
         {saving ? t("factory.setup.saving") : t("factory.setup.save")}
       </Button>
     </form>

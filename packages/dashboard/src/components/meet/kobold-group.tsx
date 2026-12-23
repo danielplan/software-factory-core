@@ -1,5 +1,5 @@
-// The sidebar's kobolds: one row of faces in the team's order, always there. A working face breathes with a small
-// green dot; a resting one is calm and a little faded. Pointing at a face (or
+// The sidebar's kobolds: one row of faces in the team's order, always there. A working face breathes with the small
+// hammer sign; a resting one is calm and a little faded. Pointing at a face (or
 // focusing it) says its name and its job in plain words, and a screen reader
 // hears the same; a click opens the team. A quiet line under the faces counts
 // who is at work, and changes softly. What a kobold says is its job, so it
@@ -7,6 +7,7 @@
 
 import { useTranslation } from "react-i18next";
 
+import { HammerSign } from "@/components/hammer-sign";
 import { KoboldHead } from "@/components/kobold-face";
 import { openTeam } from "@/lib/meet";
 import { atWorkLine, calmJobs, faceSays, type Now } from "@/lib/meet-view";
@@ -74,10 +75,12 @@ export function KoboldGroup({
               <span
                 aria-hidden
                 className={cn(
-                  "absolute top-0 right-0 size-[7px] rounded-full bg-success ring-2 ring-sidebar motion-safe:transition-opacity motion-safe:duration-300",
+                  "absolute -top-0.5 -right-0.5 grid place-items-center rounded-full bg-sidebar p-px motion-safe:transition-opacity motion-safe:duration-300",
                   working ? "opacity-100" : "opacity-0",
                 )}
-              />
+              >
+                <HammerSign />
+              </span>
               <span
                 aria-hidden
                 className={cn(

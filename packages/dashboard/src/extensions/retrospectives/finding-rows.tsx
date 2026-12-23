@@ -3,7 +3,7 @@
 // buttons to send it where it goes or dismiss it), and one sent or
 // dismissed, in a row with its link or Bring back.
 
-import { ChevronRight, LoaderCircle } from "lucide-react";
+import { ChevronRight, LoaderCircle, Undo2, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
@@ -136,6 +136,7 @@ export function OpenFinding({
             )
           }
         >
+          <X aria-hidden />
           {t("retrospectives.dismiss")}
         </Button>
       </div>
@@ -207,6 +208,7 @@ export function DoneFinding({
               )
             }
           >
+            <Undo2 aria-hidden />
             {t("retrospectives.restore")}
           </Button>
         )}

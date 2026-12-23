@@ -6,7 +6,7 @@
 // signal, or for a group Sieve suggested fixing together: one plan, one
 // card.
 
-import { Wrench } from "lucide-react";
+import { Pencil, RotateCw, Wrench } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -199,6 +199,7 @@ function Choices({
             disabled={!correction.trim() || fix.looking}
             onClick={redo}
           >
+            <RotateCw aria-hidden />
             {t("signals.fixPlan.redo")}
           </Button>
         ) : (
@@ -208,6 +209,7 @@ function Choices({
             disabled={!ready || making}
             onClick={onMake}
           >
+            <Wrench aria-hidden />
             {making ? t("signals.fixPlan.making") : t("signals.fixPlan.make")}
           </Button>
         )}
@@ -220,6 +222,7 @@ function Choices({
               setCorrecting(true);
             }}
           >
+            <Pencil aria-hidden />
             {t("signals.fixPlan.correct")}
           </Button>
         )}

@@ -4,7 +4,7 @@
 // after it goes. The stub lists the folded ones. Names and changes are
 // shared with the live ideas (lane-boxes.tsx).
 
-import { History, Layers } from "lucide-react";
+import { History, Layers, Undo2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
@@ -117,6 +117,7 @@ export function FrozenBox({
             acts.onGoBack(commit);
           }}
         >
+          <Undo2 aria-hidden />
           {t("explore.board.ideas.goBack")}
         </Button>
       )}

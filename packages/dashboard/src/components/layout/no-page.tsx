@@ -1,4 +1,4 @@
-import { CompassIcon } from "lucide-react";
+import { CompassIcon, House } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router";
 
@@ -25,7 +25,10 @@ export function NoPage({
         {t(`shell.noPage.${why}`)}
       </p>
       <Button asChild size="pill" className="mt-2">
-        <Link to="/">{t("shell.noPage.home")}</Link>
+        <Link to="/">
+          <House aria-hidden />
+          {t("shell.noPage.home")}
+        </Link>
       </Button>
     </div>
   );

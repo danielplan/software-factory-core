@@ -5,6 +5,7 @@
 // Sieve proposes (merge, split or rename, each with Yes and No: nothing
 // changes until the team says Yes).
 
+import { Check, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { SignalRow } from "@/api/client";
@@ -71,6 +72,7 @@ export function ThingOpen({
               answer(one.id, true);
             }}
           >
+            <Check aria-hidden className="size-3.5" />
             {t("signals.sieve.yes")}
           </PillButton>
           <PillButton
@@ -80,6 +82,7 @@ export function ThingOpen({
               answer(one.id, false);
             }}
           >
+            <X aria-hidden className="size-3.5" />
             {t("signals.sieve.no")}
           </PillButton>
         </div>

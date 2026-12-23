@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight, ListFilter } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -73,6 +74,7 @@ export function RunHistory({ card }: Readonly<{ card: number | null }>) {
                   setOffset(offset - PAGE_SIZE);
                 }}
               >
+                <ChevronLeft aria-hidden className="size-3.5" />
                 {t("factory.history.newer")}
               </Button>
             )}
@@ -83,6 +85,7 @@ export function RunHistory({ card }: Readonly<{ card: number | null }>) {
                   setOffset(offset + PAGE_SIZE);
                 }}
               >
+                <ChevronRight aria-hidden className="size-3.5" />
                 {t("factory.history.older")}
               </Button>
             )}
@@ -138,6 +141,7 @@ function HistoryFilters({
         </select>
       </label>
       <Button size="pill-sm" type="submit">
+        <ListFilter aria-hidden className="size-3.5" />
         {t("factory.history.apply")}
       </Button>
     </form>

@@ -2,7 +2,7 @@
 // Each card has its title, the builder's estimate and Let in, which takes
 // it into To do, where the builder takes it like any other card.
 
-import { Hourglass } from "lucide-react";
+import { Hourglass, LogIn } from "lucide-react";
 import { use, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -81,6 +81,7 @@ function PlannedCard({ card }: Readonly<{ card: FactoryCard }>) {
             );
           }}
         >
+          <LogIn aria-hidden />
           {t("factory.planned.letIn")}
         </Button>
       </div>

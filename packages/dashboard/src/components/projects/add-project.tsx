@@ -2,6 +2,7 @@
 // repository Kobble fetches into its own projects folder. A repository
 // without a factory starts setting one up once it is open.
 
+import { Check, Download } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -81,6 +82,7 @@ export function AddProject({
             onClick={add}
             disabled={way === "folder" ? !view : link.trim() === ""}
           >
+            {way === "folder" ? <Check aria-hidden /> : <Download aria-hidden />}
             {way === "folder" ? t("projects.useFolder") : t("projects.fetch")}
           </Button>
         </DialogFooter>
