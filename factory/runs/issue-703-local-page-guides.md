@@ -35,6 +35,11 @@ Reviewed the diff against the plan and the guides it touches. The advice is writ
 ends as a limited check, as `check-feature/decide.md` ("Could not test") and `limited.md` already say.
 No change made.
 
+## Knowledge base
+
+Nothing more to change: `docs/reference/features/feature-check-browser.md` already says what the guides
+now tell, and the run met no new trap or convention.
+
 ## Result
 
 The builder's and the feature check's guides now say how to show a page the agent made and save its picture.
