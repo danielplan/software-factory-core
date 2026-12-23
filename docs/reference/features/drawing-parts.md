@@ -64,7 +64,8 @@ called fake. A piece no part is near (a map, a chart) always carries the mark
 
 - **Marked by Doodle.** The one new or changed thing carries `data-new="Status
 filter"`: Doodle's hand-drawn line and tag are drawn over it
-  ([Doodle's notes](sketch-notes.md)), with no style of its own in the sketch. Everything else is the product as it renders. The
+  ([Doodle's notes](sketch-notes.md)), with no style of its own in the sketch.
+  Where it shows several times, each carries the same words. Everything else is the product as it renders. The
   sketch has no browser frame, no page chrome and no data beyond what a part
   needs, so it is not taken for the working app.
 - **Held to the product's look.** Before a drawing is saved (`new-pieces.ts`,
