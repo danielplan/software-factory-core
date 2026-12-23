@@ -93,6 +93,12 @@
   its own free space (`KOBBLE_FREE_BYTES` in `scripts/test-setup.mjs`); read
   the first refusal in the output before blaming load
   ([card 802](../../../factory/runs/issue-802-stale-server-in-the-copy.md)).
+- **A busy computer passed a test's one-minute wait.** A Doodle turn that
+  takes two seconds alone ran past `until`'s minute in the full run, with 22 GB
+  free and no sleep; the next full run passed. Keep: that shared wait has 100
+  seconds, under the suite's limit (`prototype-helpers.ts`). Load is the likely
+  cause, not a proven one
+  ([run](../../../factory/runs/issue-688-hand-off-waits-on-the-signal.md)).
 - **A closed lid fails tests by their time limit.** Two tests that take under
   a second timed out after the computer slept in the middle of a run, with
   durations as long as the sleeps. Keep: read `pmset -g log` before changing a
