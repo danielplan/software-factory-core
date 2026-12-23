@@ -43,6 +43,15 @@ project built three small cards with slow waits (#908, #909, #910), on a shop
 page each. Claude's usage limit, GitHub and the other demo cards were the
 usual made-up ones and were not used. Nothing was changed while checking.
 
+**Where the Proof comes from:** the live runs below were seen earlier on
+2026-12-23, and were not run again: the owner wrote on the card to keep that
+check and carry on. After it, the latest main was merged in. It changes neither
+the refused list nor the waiting rule. In this last round: the screenshots
+were looked at again, the three test files of the card pass (28 tests), and
+the Factory page opens with no console errors.
+
+![the Factory page after main](factory/runs/issue-775-factory-after-main.png)
+
 To try it: give the factory a card whose result takes longer than 10 minutes
 to show, and open the card's Live tab during the feature check.
 
