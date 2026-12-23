@@ -33,11 +33,23 @@ allows, so you never spend a turn on a command it refuses.
 ## Time and waiting
 
 - There are no background commands or helpers here: each command runs to its
-  end inside your turn, for up to 10 minutes. Never wait with `sleep` or a
-  polling loop (they are refused), and there is no Monitor tool. When a
-  check may take longer, narrow it (one test file, one test name). To wait
-  until a server you started answers, ask it with retries:
+  end inside your turn, for up to 10 minutes. `sleep` is refused, and there
+  is no Monitor tool. When a check may take longer, narrow it (one test
+  file, one test name). To wait until a server you started answers, ask it
+  with retries:
   `curl --silent --retry 30 --retry-connrefused --retry-delay 2 <its address>`.
+- To wait for slow work on screen (a trial or demo run, an AI's answer), in
+  building and checking, watch its page in rounds: `browser_wait_for` with
+  `text` (words that show it succeeded), `textGone` (words shown only while
+  it runs, so they go when it fails too; see them on screen first) and
+  `time: 30`. The first of the two ends the round; a round that times out
+  means not yet. Stop as soon as it has succeeded or failed. Reload between
+  rounds when the page does not update itself.
+- At most 10 minutes of waiting in all in a step (20 rounds). Then go on and
+  finish: that promise is Not proven. Never restart a product to keep the
+  wait or the check alive.
+- No other way of waiting for it: not `browser_wait_for` with only a `time`,
+  not a browser script or a command that waits or polls.
 - A command that runs past its time limit is stuck, not slow: stop it and
   find out why (a server left running, a test waiting for input) instead of
   running it again or leaving it in the background.

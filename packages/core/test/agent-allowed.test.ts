@@ -60,6 +60,17 @@ test("an agent never pushes with the folder named first either", () => {
   assert.ok(disallowed.includes("Bash(git -C * push *)"));
 });
 
+test("no agent waits with sleep, whether it writes or only reads", () => {
+  for (const readOnly of [true, false]) {
+    const disallowed = valuesOf(
+      claudeArgs({ ...base, readOnly }),
+      "--disallowedTools",
+    );
+    assert.ok(disallowed.includes("Bash(sleep *)"));
+    assert.ok(disallowed.includes("PowerShell(Start-Sleep *)"));
+  }
+});
+
 test("what its permissions refused comes with the result: the tool and the path", () => {
   const { refused } = resultOf({
     result: "Done",

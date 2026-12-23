@@ -4,8 +4,8 @@
 import type { ClaudeResult } from "./events.ts";
 import { instructionsFile } from "./instructions-file.ts";
 
-// The factory's programs own every GitHub write, so an agent may not push or
-// use gh.
+// What no agent may do. The factory's programs own every GitHub write, so it
+// may not push or use gh.
 const DISALLOWED = [
   "Bash(gh *)",
   "Bash(gh)",
@@ -16,6 +16,12 @@ const DISALLOWED = [
   "Bash(git -C * push)",
   "PowerShell(gh *)",
   "PowerShell(git push *)",
+  // An agent asleep sees neither an early finish nor a failure, and one spent
+  // most of an hour so (#775); the guides say how to wait instead. This also
+  // covers `sleep` in a loop or behind `;`, not one inside `sh -c`.
+  "Bash(sleep *)",
+  "PowerShell(sleep *)",
+  "PowerShell(Start-Sleep *)",
 ];
 const READ_ONLY = ["Edit", "Write", "MultiEdit", "NotebookEdit"];
 
