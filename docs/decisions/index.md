@@ -64,8 +64,5 @@ one choice each, with the options considered and the reasons.
 - [0104: The Expert asks before it checks](0104-the-expert-asks-before-it-checks.md)
 - [0105: The builder ends a build with a typed finish](0105-the-builder-ends-with-a-typed-finish.md) (extended by 0107)
 - [0106: A card that cannot be checked goes to Review](0106-a-card-that-cannot-be-checked-goes-to-review.md)
-<<<<<<< HEAD
 - [0107: Every step of the build ends with a typed finish](0107-every-step-ends-with-a-typed-finish.md)
-=======
 - [0108: A card has one owner, one folder, and its work is saved when it stops](0108-one-card-one-owner-one-folder.md)
->>>>>>> origin/one-card-one-owner
