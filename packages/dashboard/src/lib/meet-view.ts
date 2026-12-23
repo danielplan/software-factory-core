@@ -14,7 +14,7 @@ type Words = TFunction;
 // What each kobold does now, in a few words; the resting ones are left out.
 export type Now = Partial<Record<KoboldId, string>>;
 
-// --- The name tags' grey line (the second line under "Name · role").
+// --- The name tags' grey line (the second line under the name and role).
 
 export function testerTag(
   test: { status: string; day: number; days: number },

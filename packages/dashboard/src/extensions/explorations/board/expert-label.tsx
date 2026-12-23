@@ -1,5 +1,5 @@
 // The label on a thing the Expert added or changed for a point the team said
-// Do it to: "Expert · added ⌄", small, in its colour. Opened, it says in a
+// Do it to: "Added by the Expert ⌄", small, in its colour. Opened, it says in a
 // few words what the Expert did, links back to the point in the chat, and
 // offers Keep and Undo. Undo puts the thing back (a prototype's change is
 // gone back through its versions, so it only has Keep). A label no one

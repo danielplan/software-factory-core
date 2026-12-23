@@ -1,7 +1,7 @@
 // The builder in the page head, as one small pill: Bolt's face, his name with
 // what he does ("Building 1 card"), and the switch. Off, his face is faded
 // with a "zz" and the pill says what that means for the board: "Bolt is not
-// working · Cards in To do wait". No banner. The switch answers at once and
+// working, so cards in To do wait". No banner. The switch answers at once and
 // holds the asked position until the board confirms (held-switch.ts).
 
 import { ArrowUpRight, RefreshCw } from "lucide-react";

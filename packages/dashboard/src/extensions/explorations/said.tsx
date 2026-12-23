@@ -1,6 +1,6 @@
 // What the kobold said, with the steps it took between its words: each step
 // a small line with an icon, what it did and what it was about ("Read the
-// product's code · checkout.tsx"), after shadcn's AI Elements Task. While
+// product's code", then "checkout.tsx"), after shadcn's AI Elements Task. While
 // it works its steps stay open, the newest shimmering; once it has said
 // more, three or more in a row fold into one line ("4 steps") that opens.
 // The server keeps a step in the words as `<!-- step: name | about -->`

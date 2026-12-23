@@ -88,6 +88,10 @@ Read the diff against the card and searched for other mentions of the old dots: 
 right. The hammer is one shared component. The plan line got its change form as a component of its
 own.
 
+A second pass: ten code comments that still quoted the old dotted wording now say what the page
+shows. The button's own spinner and the icons beside it were read in the code: a busy button shows
+both, as the waiting page says. No other change.
+
 ## Noticed
 
 - Other pulsing or breathing dots remain outside the two places the card names: the explorer

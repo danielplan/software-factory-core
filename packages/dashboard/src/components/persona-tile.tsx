@@ -1,5 +1,5 @@
 // What a persona's card on the Personas page shows: their kobold, their
-// name, who they are and where (the persona's place line, "Bakery owner ·
+// name, who they are and where (the persona's place line, "Bakery owner,
 // back office"), and a few lines about them. The same on the page and where
 // Sprocket proposes one, so the team sees the card it will get.
 
