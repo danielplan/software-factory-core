@@ -88,6 +88,15 @@ again. You write no Proof in the run file: the factory writes it from your
 finish (`issue-<card>-feature-check.md`), and headings or words anywhere else
 decide nothing.
 
+### Your own check, this round
+
+Proven needs your own check in this round: you looked at the screen yourself,
+or, where that is what shows the promise, rerunning the product's `verify`
+command (or the part of it that does). Its `did`, `saw` and pictures are from
+this round. What the builder found, what anyone else reports (an outside
+report, a comment) and what an earlier round saw only say what to check; they
+are never proof. A promise you cannot check again stays `not-proven`.
+
 ## 4. Say it plainly
 
 A promise you did not prove is `not-proven`, never "passed, but not checked"

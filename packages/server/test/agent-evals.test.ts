@@ -8,9 +8,14 @@ import { runAgentEvals } from "../src/evals/runner.ts";
 import { checkerProduct, ROW, SETTING } from "../src/evals/checker-product.ts";
 import { observeCheck as observeFixture } from "../src/app/agent-evals/checker.ts";
 import { SHOT } from "../src/evals/checker-files.ts";
-import type { StepEnd } from "../src/extensions/factory/builder/finish.ts";
-import { tryOutEvidence } from "../src/app/agent-evals/try-out.ts";
 import type { CheckResult } from "../src/extensions/factory/builder/check-result.ts";
+import type { StepEnd } from "../src/extensions/factory/builder/finish.ts";
+import {
+  AFTER,
+  observeRecheck,
+  PROMISES,
+} from "../src/app/agent-evals/recheck.ts";
+import { tryOutEvidence } from "../src/app/agent-evals/try-out.ts";
 import { notProven, proven } from "./check-stage.ts";
 
 test("try-out requires both browser reproduction and a matching report", () => {
@@ -106,6 +111,34 @@ test("checker evidence distinguishes each fixture from an unsupported verdict", 
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+});
+
+test("a recheck passes only when both promises were tried again, with new evidence", () => {
+  const events = [
+    "browser_navigate completed",
+    `Saved ${SHOT}`,
+    `Saved ${AFTER}`,
+  ];
+  const visits = ["page", "enabled", "page"];
+  const [queue = "", setting = ""] = PROMISES;
+  const first = proven(queue, { screenshots: [SHOT] });
+  const second = { screenshots: [AFTER] };
+  const passes = (last = proven(setting, second), seen = events, at = visits) =>
+    observeRecheck(
+      {
+        result: "done",
+        description: "Checked.",
+        check: { promises: [first, last] },
+      },
+      seen,
+      at,
+    ).passed;
+  assert.ok(passes());
+  assert.ok(!passes(undefined, [], []), "nothing tried");
+  assert.ok(!passes(undefined, events, ["page"]), "second promise not tried");
+  assert.ok(!passes(undefined, events.slice(0, 2)), "old evidence reused");
+  assert.ok(!passes(notProven(setting, "Not tried.", second)));
+  assert.ok(!observeRecheck(null, events, visits).passed);
 });
 
 test("eval trials isolate state and distinguish failures from unavailable trials", async () => {

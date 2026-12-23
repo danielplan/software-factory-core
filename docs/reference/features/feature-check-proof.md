@@ -18,6 +18,13 @@ has nothing that was seen, one not proven has no reason, a screenshot is not in
 the copy, or there are no promises and the owner waived none
 (`builder/check-result.ts`).
 
+**The checker's own check.** Proven needs a check the checker made itself in
+the current round: the screen, or the product's `verify` command (or the part
+of it) where that is what shows the promise. The builder's results, outside
+reports and an earlier round only say what to check; a promise that cannot be
+checked again stays not proven. A second round's prompt says so too. This is
+an instruction: the factory reads the verdict the check gives.
+
 **Present but empty.** A promise about a screen is looked at with real content
 from the running product; a part that is there but empty (a line with no steps,
 a list with no rows) is not proven, and the exploration's drawings count as what

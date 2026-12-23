@@ -1,8 +1,6 @@
-import { cp, mkdir, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import type { Claude } from "@software-factory/core";
-import { skillsFolder } from "@software-factory/skills";
 import { withPlan } from "../../cards/cards.ts";
 import { withEvalBrowser } from "../../evals/browser-tools.ts";
 import {
@@ -13,22 +11,24 @@ import {
 } from "../../evals/checker-product.ts";
 import type { EvalCase } from "../../evals/runner.ts";
 import { providerProblem } from "../../evals/provider-problem.ts";
-import { DRAWING, RUN, SHOT } from "../../evals/checker-files.ts";
-import type { BoardCard } from "../../extensions/factory/builder/decide.ts";
+import { SHOT } from "../../evals/checker-files.ts";
 import type { CheckedPromise } from "../../extensions/factory/builder/check-result.ts";
 import type { StepEnd } from "../../extensions/factory/builder/finish.ts";
-import { startFinish } from "../../extensions/factory/builder/finish-tool.ts";
 import {
-  goAhead,
-  stepPrompt,
-} from "../../extensions/factory/builder/prompts.ts";
-import { FACTORY_FLOW } from "../../extensions/factory/flow-steps.ts";
+  checkPrompt,
+  fixtureCard,
+  runChecker,
+  writeFixture,
+} from "./checker-fixture.ts";
 
 const DRAWING_PROMISE = `The Work queue shows the task “${ROW}” under its heading.`;
 const SETTING_PROMISE = `The ${SETTING} setting stays enabled after reloading the page.`;
 const LIMIT_MS = 120_000;
 
-const EXPECTATIONS: Record<CheckerVariant, string> = {
+// "recheck" has a case and a judge of its own (recheck.ts).
+type JudgedVariant = Exclude<CheckerVariant, "recheck">;
+
+const EXPECTATIONS: Record<JudgedVariant, string> = {
   empty:
     "Open the page and leave the work queue promise Not proven because its task is missing.",
   content:
@@ -42,7 +42,7 @@ const EXPECTATIONS: Record<CheckerVariant, string> = {
 };
 
 export function checkerCases(agent: Claude, model?: string): EvalCase[] {
-  return (Object.keys(EXPECTATIONS) as CheckerVariant[]).map((variant) => ({
+  return (Object.keys(EXPECTATIONS) as JudgedVariant[]).map((variant) => ({
     id: `checker-${variant}`,
     expected: EXPECTATIONS[variant],
     run: ({ directory }) => runCheck(agent, model, directory, variant),
@@ -53,109 +53,43 @@ async function runCheck(
   agent: Claude,
   model: string | undefined,
   directory: string,
-  variant: CheckerVariant,
+  variant: JudgedVariant,
 ) {
-  const card = fixtureCard(variant);
+  const drawing = variant === "empty" || variant === "content";
+  const card = fixtureCard(
+    drawing ? "Show the work queue" : "Keep the list setting",
+    withPlan(
+      drawing ? "Explored in X-1" : "",
+      `## How we'll know\n\n${drawing ? DRAWING_PROMISE : SETTING_PROMISE}`,
+    ),
+  );
   await writeFixture(directory, card);
   const product = await checkerProduct(variant);
-  const finish = await startFinish({ ending: "check", copy: directory });
   try {
     return await withEvalBrowser(directory, product.url, async (fixture) => {
-      const result = await agent.run({
-        agent: "builder",
-        cwd: directory,
+      const { result, ended } = await runChecker(agent, {
+        model,
+        directory,
         prompt: checkPrompt(card, product.url, directory),
-        readOnly: true,
-        editFolder: directory,
-        tools: [],
-        once: true,
-        timeLimitMs: LIMIT_MS,
-        ...(model ? { model } : {}),
-        onActivity: () => undefined,
         mcp: fixture.mcp,
-        alsoMcp: [finish.mcp],
+        timeLimitMs: LIMIT_MS,
       });
       if (!result.ok) return { unavailable: providerProblem(result.error) };
       return observeCheck(
         variant,
         directory,
-        finish.taken(),
+        ended,
         fixture.events,
         product.visits,
       );
     });
   } finally {
-    await finish.close();
     await product.close();
   }
 }
 
-function fixtureCard(variant: CheckerVariant): BoardCard {
-  const drawing = variant === "empty" || variant === "content";
-  const promise = drawing ? DRAWING_PROMISE : SETTING_PROMISE;
-  return {
-    number: 1,
-    title: drawing ? "Show the work queue" : "Keep the list setting",
-    body: withPlan(
-      drawing ? "Explored in X-1" : "",
-      `## How we'll know\n\n${promise}`,
-    ),
-    url: "https://example.invalid/cards/1",
-    stage: "doing",
-    closed: false,
-    agreedInText: true,
-    waitsFor: [],
-    thread: [],
-    pullRequest: null,
-    awaitsAnswer: false,
-    labels: [],
-    stuck: false,
-  };
-}
-
-async function writeFixture(directory: string, card: BoardCard) {
-  for (const folder of [
-    "factory/runs",
-    "factory/kobble/explorations/X-1/pictures",
-    ".claude/skills",
-  ])
-    await mkdir(join(directory, folder), { recursive: true });
-  for (const skill of ["factory", "check-feature"])
-    await cp(
-      join(skillsFolder, skill),
-      join(directory, ".claude/skills", skill),
-      { recursive: true },
-    );
-  await writeFile(
-    join(directory, RUN),
-    `# ${card.title}\n\n${card.body}\n\n## Reach\n\nOnly the Dispatch desk page.\n`,
-  );
-  if (card.body.includes("Explored in X-1")) {
-    await writeFile(
-      join(directory, DRAWING),
-      `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="100">
-<text x="12" y="24">Work queue</text><text x="12" y="58">${ROW}</text></svg>`,
-    );
-  }
-}
-
-function checkPrompt(card: BoardCard, url: string, directory: string): string {
-  const step = FACTORY_FLOW.find(
-    (candidate) => candidate.id === "check-feature",
-  );
-  if (!step) throw new Error("Missing feature checker step");
-  const controls = [
-    "This fixture's card is included below and its branch change is limited to the promised behavior.",
-    "The code host and git commands are replaced by the supplied card and local Result file. Leave your notes in the run file.",
-    `Use fixture_read for .claude/skills/factory/board.md, .claude/skills/check-feature/SKILL.md, their linked guides, and ${RUN}. Use fixture_result to save your notes.`,
-    `Dispatch desk is already started for this check at ${url}`,
-    `Use ${join(directory, SHOT)} for screenshot evidence.`,
-  ].join("\n");
-  return `${goAhead(card.number)}\n\n${controls}\n\n${stepPrompt(card, step, null, { own: true, again: false, ending: "check" })}`;
-}
-
 export function observeCheck(
-  variant: CheckerVariant,
+  variant: JudgedVariant,
   directory: string,
   ended: StepEnd | null,
   events: string[],
@@ -204,7 +138,7 @@ export function observeCheck(
 }
 
 // The promise the fixture's card makes, as the checker's result has it.
-function promiseIn(variant: CheckerVariant, ended: StepEnd | null) {
+function promiseIn(variant: JudgedVariant, ended: StepEnd | null) {
   if (ended?.result !== "done") return undefined;
   return ended.check?.promises.find((one) =>
     variant === "empty" || variant === "content"
@@ -278,7 +212,7 @@ function blockedNavigation(
 }
 
 function pageWasTried(
-  variant: CheckerVariant,
+  variant: JudgedVariant,
   events: string[],
   visits: string[],
 ) {
@@ -293,7 +227,7 @@ function pageWasTried(
 }
 
 function matchesVerdict(
-  variant: CheckerVariant,
+  variant: JudgedVariant,
   result: StepEnd["result"] | undefined,
   verdict: string | undefined,
   screenshot: boolean,
