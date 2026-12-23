@@ -12,6 +12,8 @@ a full `npm ci`, about a gigabyte of packages a copy, and nothing ever took
 them away. Now they are shared, and emptied when idle
 ([decision 0099](../../decisions/0099-build-copies-share-packages-and-empty-themselves-when-idle.md)).
 
+A copy whose folder was deleted is made again when it is next needed.
+
 ## Packages come from a clone first
 
 `installIfStale` (`builder/install.ts`) keeps a copy's packages in step with
@@ -32,7 +34,8 @@ another copy of it. A folder lends only when:
 The clone is made under a passing name and renamed when whole. The build the
 factory keeps inside the packages (`.factory-prepared`) was made for the
 lender's code, so it is not taken: the copy builds its own. Only when
-nothing lends, or the disk cannot clone, does `npm ci` run, and that copy
+nothing lends, the disk cannot clone, or the cloned packages cannot be put
+in place, does `npm ci` run, and that copy
 then lends to the next. A card that changes the lock file finds no lender
 and installs its own; the project's folder and the other copies stay as
 they are, as does a package file edited in a copy. A lock file for each

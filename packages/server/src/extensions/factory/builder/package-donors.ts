@@ -214,6 +214,21 @@ async function cloneInto(
     undo();
     return false;
   }
+  try {
+    putInPlace(home, made);
+  } catch (error) {
+    // What did arrive goes too, the donor's install stamp with it: `npm ci`
+    // starts clean.
+    removeWhatItCan(made.flatMap((one) => [one.passing, one.to]));
+    process.stderr.write(
+      `Borrowed packages could not be put in place in ${home}, installing them instead: ${String(error)}\n`,
+    );
+    return false;
+  }
+  return true;
+}
+
+function putInPlace(home: string, made: { passing: string; to: string }[]) {
   for (const old of packagesOf(home)) rmSync(old, SWEEP);
   // A `node_modules` that is a link (to the project's, say) is not a folder
   // the walker lists, and a folder cannot be renamed onto a link (ENOTDIR):
@@ -222,7 +237,17 @@ async function cloneInto(
     rmSync(one.to, SWEEP);
     renameSync(one.passing, one.to);
   }
-  return true;
+}
+
+// What cannot be removed stays for `npm ci`, which says why if it must.
+function removeWhatItCan(paths: string[]): void {
+  for (const path of paths) {
+    try {
+      rmSync(path, SWEEP);
+    } catch {
+      // Left there.
+    }
+  }
 }
 
 // When npm last recorded the donor's packages.
