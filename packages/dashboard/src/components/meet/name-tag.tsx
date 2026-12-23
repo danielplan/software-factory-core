@@ -1,6 +1,6 @@
 // A name tag where a kobold works: on a prototype card, a Factory card, a
-// persona test, signals being sorted. Two lines and the face: "Name · role"
-// in the normal text, and in the secondary grey what it does and what it
+// persona test, signals being sorted. Two lines and the face: the name and the
+// role in the normal text, and in the secondary grey what it does and what it
 // means for you. A click opens the "Your kobolds" panel with it lit.
 
 import { useTranslation } from "react-i18next";
@@ -48,7 +48,10 @@ export function NameTag({
       />
       <span className="grid min-w-0 flex-1 gap-0.5 text-xs leading-snug">
         <span className="font-semibold break-words text-foreground">
-          {member.name} · {t(`meet.roles.${id}`)}
+          {member.name}{" "}
+          <span className="font-normal text-muted-foreground">
+            {t(`meet.roles.${id}`)}
+          </span>
         </span>
         <span className="break-words text-muted-foreground">{line}</span>
       </span>

@@ -3,7 +3,7 @@
 // to the signal or the card itself. A signal made and a card paused have
 // one; other things Sprocket does stay words. No Undo.
 
-import { CirclePause, Flag } from "lucide-react";
+import { ArrowRight, CirclePause, Flag } from "lucide-react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 
@@ -35,6 +35,7 @@ export function ActionCard({ did }: Readonly<{ did: Did }>) {
       </div>
       <Button size="pill-sm" variant="outline" asChild>
         <Link to={signal ? signalPath(did.id) : cardPath(did.number)}>
+          <ArrowRight aria-hidden className="size-3.5" />
           {t("support.did.open")}
         </Link>
       </Button>

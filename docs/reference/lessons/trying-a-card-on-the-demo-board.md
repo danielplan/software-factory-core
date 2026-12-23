@@ -29,6 +29,13 @@
   (`builder.now`), which the demo never has, so the Live tab with a real
   builder moving a card is not something a demo can show: say so under "Not
   proven". The stage line is the same component on both tabs.
+- **A working state's look can be faked in the browser.** Change the served
+  answer with `page.route`, and say in the run that it was faked: the
+  sidebar's kobold reads `work.builder.working` in `/api/state`, the Live tab
+  reads `builder.now` in `/api/kobble/factory`, and sorted signals are
+  `sorting` in `/api/kobble/signals`. Words filled from data left out stay
+  empty ("since ."), which is the fake and not a bug
+  ([card 840](../../../factory/runs/issue-840-ui-docs-small-pages.md)).
 - **A stopped card's step comes from the run record.** To see a paused or
   stuck card lit on a step in the demo, write `build-runs.json` into
   `<project>-factory-copies/` (`runsFileIn`), with the card's steps in order and

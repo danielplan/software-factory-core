@@ -21,7 +21,7 @@
     "hours": "{{low}}–{{high}} h",
     "hour": "{{n}} h"
   },
-  "doneLine": "{{handed}} consegnate · {{dropped}} lasciate",
+  "doneLine": "{{handed}} consegnate, {{dropped}} lasciate",
   "dropped": "Lasciata",
   "start": "Avvia",
   "starting": "Avvio…",
@@ -137,7 +137,7 @@
       "label": "Aggiungi alla lavagna",
       "pen": "Penna",
       "penHint": "Penna: disegna ovunque: nello spazio vuoto apre una scheda da schizzo attorno al disegno, su una scheda resta dentro di essa (Esc per smettere)",
-      "penOn": "Penna attiva · Esc per smettere",
+      "penOn": "Penna attiva. Premi Esc per smettere",
       "sketchLabel": "Il tuo schizzo",
       "note": "Nota",
       "noteHint": "Nota: scrivi una riga tua, clicca dove va (o fai doppio clic sulla lavagna)",
@@ -318,5 +318,5 @@
     "waiting": "Doodle ti aspetta"
   },
   "livePicture": "Immagine dal vivo del prototipo",
-  "prototypeUpdated": "Prototipo · aggiornato {{when}}"
+  "prototypeUpdated": "Prototipo aggiornato {{when}}"
 }

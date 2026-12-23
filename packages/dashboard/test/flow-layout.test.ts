@@ -88,13 +88,13 @@ test("the arrows: along the line, to a fixer and back, and back over the top", (
   assert.equal(of("persona", TO_REVIEW)?.out, "r");
   assert.deepEqual(
     [of("checks", "fix")?.label, of("checks", "fix")?.fail],
-    ["red · ≤3", true],
+    ["red, ≤3", true],
   );
   assert.equal(of("fix", "checks")?.fail, false);
   const back = of("persona", "implement");
   assert.deepEqual(
     [back?.out, back?.into, back?.label],
-    ["t", "t", "bug · ≤2"],
+    ["t", "t", "bug, ≤2"],
   );
   assert.ok((back?.offset ?? 0) > 0);
 });

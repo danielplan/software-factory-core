@@ -9,7 +9,7 @@
   "empty": "Keine Läufe passen zu diesen Filtern.",
   "newer": "Neuere",
   "older": "Ältere",
-  "summary": "{{reason}} · {{runs}} · {{cards}}",
+  "summary": "{{reason}}: {{runs}}, {{cards}}",
   "runs_one": "{{count}} Lauf",
   "runs_other": "{{count}} Läufe",
   "cards_one": "{{count}} Karte",

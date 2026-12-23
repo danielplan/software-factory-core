@@ -78,7 +78,7 @@ function suggestionFor(
         <>
           <span className="truncate">{short(fresh.text)}</span>
           <span className="flex-none text-muted-foreground">
-            · {w("feedback.window.reportIt")}
+            {w("feedback.window.reportIt")}
           </span>
         </>
       ),

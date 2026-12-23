@@ -70,8 +70,8 @@
   "changedLine_many": "ha cambiato {{count}} cose sulla lavagna",
   "show": "Mostra",
   "label": {
-    "added": "Expert · aggiunto",
-    "changed": "Expert · cambiato",
+    "added": "Aggiunto dall'Expert",
+    "changed": "Cambiato dall'Expert",
     "point": "Vai al punto",
     "keep": "Tieni",
     "undo": "Annulla"

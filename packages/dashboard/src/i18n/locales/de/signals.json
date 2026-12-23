@@ -3,8 +3,8 @@
   "syncFailed": "Der letzte Abgleich mit der Live-App hat nicht geklappt",
   "noneNew": "Keine neuen Signale.",
   "newSignals": "Neue Signale",
-  "syncedNothing": "Mit der Live-App abgeglichen · nichts Neues",
-  "syncedNew": "Mit der Live-App abgeglichen · {{n}} neu",
+  "syncedNothing": "Mit der Live-App abgeglichen, nichts Neues",
+  "syncedNew": "Mit der Live-App abgeglichen, {{n}} neu",
   "syncNow": "Jetzt abgleichen",
   "signal": "Signal {{id}}",
   "fix": "Beheben",
@@ -60,14 +60,14 @@
     "dismissed": "Verworfen",
     "allDone": "Alles durchgegangen.",
     "quoteNew": "neu",
-    "fromBacklog": "Backlog · #{{number}}",
+    "fromBacklog": "Backlog #{{number}}",
     "openIssue": "Issue #{{number}} öffnen",
     "doneAt": {
       "card": "Karte {{id}}",
       "added": "Zu {{id}} hinzugefügt",
       "moved": "In {{id}} verschoben",
       "exploration": "Erkundung {{id}}",
-      "cardIn": "Karte {{id}} · {{column}}"
+      "cardIn": "Karte {{id}} in {{column}}"
     },
     "plusNew_one": "+{{count}} neu",
     "plusNew_other": "+{{count}} neu",
@@ -76,7 +76,7 @@
       "wish": "Wunsch",
       "feedback": "Feedback"
     },
-    "again": "Verworfen am {{when}} · erneut gehört von {{count}} Personen",
+    "again": "Verworfen am {{when}}, erneut gehört von {{count}} Personen",
     "yes": "Ja",
     "no": "Nein",
     "proposal": {

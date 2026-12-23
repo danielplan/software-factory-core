@@ -70,7 +70,8 @@ export function MessageSketch({
           {drawing.body}
         </span>
         <span className="text-center text-[10px] text-faint">
-          {drawing.channel} · {drawing.to}
+          <span className="mr-2 font-semibold">{drawing.channel}</span>
+          {drawing.to}
         </span>
       </div>
     );
@@ -151,7 +152,10 @@ export function Play({
   return (
     <div className="nodrag grid gap-2 text-[12.5px]">
       <span className="text-[11.5px] text-faint">
-        {t("sketch.step", { at: at + 1, of: steps.length })} · {step.scene}
+        {t("sketch.step", { at: at + 1, of: steps.length })}
+        <span className="ml-2 font-medium text-muted-foreground">
+          {step.scene}
+        </span>
       </span>
       <div className="rounded-lg bg-wash px-2.5 py-2 leading-snug">
         {step.says}

@@ -37,7 +37,7 @@
     "stopped": "Dein Produkt läuft nicht. Starte es, um es auf diesem Computer auszuprobieren."
   },
   "part": {
-    "starting": "Startet · {{step}}",
+    "starting": "Startet: {{step}}",
     "outside": "Läuft, außerhalb der Fabrik gestartet",
     "withOthers": "Läuft mit den Produkten, die es nutzen",
     "open": "Öffnen",

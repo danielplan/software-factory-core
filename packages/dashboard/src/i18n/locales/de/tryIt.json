@@ -34,7 +34,7 @@
   "sendBack": "Zurückschicken",
   "allWork": "Alle Schritte funktionieren: die Karte ist bereit zum Zusammenführen.",
   "trying": {
-    "label": "Karte #{{card}} wird ausprobiert · Version {{commit}}",
+    "label": "Karte #{{card}} wird ausprobiert, Version {{commit}}",
     "note": "Das ist eine Kopie, um eine Karte auszuprobieren. Es ist nicht dein eigenes Kobble: nichts, was du hier tust, erreicht deine Projekte."
   }
 }

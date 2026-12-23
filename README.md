@@ -122,7 +122,7 @@ More detail is in Kobble's [knowledge base](docs/index.md):
 - [How Kobble is built](docs/explanation/how-kobble-is-built.md): the core,
   extensions, add-ons and kits.
 - [Features](docs/reference/features/index.md): one page per area of Kobble.
-- [Design system](docs/reference/design-system.md): how the page looks.
+- [UI](docs/reference/ui/index.md): how the page looks.
 
 ## Versions
 

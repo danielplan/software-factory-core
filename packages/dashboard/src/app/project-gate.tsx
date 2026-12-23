@@ -5,7 +5,7 @@
 // A project that is stopped, or could not start, says so with a Start
 // instead of a factory that does not answer.
 
-import { Loader2 } from "lucide-react";
+import { Loader2, Play, Plus } from "lucide-react";
 import { type ReactNode, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -73,6 +73,7 @@ function NoProjects() {
           setAdding(true);
         }}
       >
+        <Plus aria-hidden />
         {t("projects.add")}
       </Button>
       <AddProject open={adding} onOpenChange={setAdding} />
@@ -108,6 +109,7 @@ function NotRunning({ project }: Readonly<{ project: ProjectView }>) {
         {why ?? t("projects.notRunningAbout")}
       </p>
       <Button busy={project.starting} onClick={start}>
+        <Play aria-hidden />
         {t("projects.start")}
       </Button>
     </Centered>

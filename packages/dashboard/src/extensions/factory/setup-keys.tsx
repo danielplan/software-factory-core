@@ -59,8 +59,11 @@ export function SetupList({ products }: Readonly<{ products: ProductView[] }>) {
           >
             <p className="text-xs text-muted-foreground">
               {one.product.name}
-              {one.need.card !== undefined &&
-                ` · ${t("factory.setup.forCard", { n: one.need.card })}`}
+              {one.need.card !== undefined && (
+                <span className="ml-2 font-medium">
+                  {t("factory.setup.forCard", { n: one.need.card })}
+                </span>
+              )}
             </p>
             <p className="text-[13px] leading-[1.35] font-medium">
               {one.need.name}
@@ -120,7 +123,7 @@ function SetupDialog({
         <div className="grid gap-1">
           <DialogTitle className="text-base">{need.name}</DialogTitle>
           <DialogDescription className="text-[13px]">
-            {product.name} · {need.why}
+            <span className="font-medium">{product.name}</span>: {need.why}
           </DialogDescription>
         </div>
         <ol className="grid list-decimal gap-1.5 pl-5 text-[13px] leading-snug">
@@ -133,8 +136,8 @@ function SetupDialog({
         {need.link && (
           <Button asChild size="pill-sm" variant="outline" className="w-fit">
             <a href={need.link} target="_blank" rel="noreferrer">
-              {t("factory.setup.openPage")}
               <ArrowUpRight aria-hidden className="size-3.5" />
+              {t("factory.setup.openPage")}
             </a>
           </Button>
         )}
@@ -198,6 +201,7 @@ function KeyForm({
         busy={saving}
         disabled={value.trim() === ""}
       >
+        <Check aria-hidden className="size-3.5" />
         {saving ? t("factory.setup.saving") : t("factory.setup.save")}
       </Button>
     </form>
@@ -234,7 +238,8 @@ export function ProductKeys() {
             <div className="grid flex-1 gap-0.5">
               <p className="text-[13px] font-medium">{one.need.name}</p>
               <p className="text-xs text-muted-foreground">
-                {one.product.name} · {one.need.key}
+                {one.product.name}
+                <span className="ml-2 font-mono">{one.need.key}</span>
               </p>
             </div>
             <KeyState set={one.need.set} />

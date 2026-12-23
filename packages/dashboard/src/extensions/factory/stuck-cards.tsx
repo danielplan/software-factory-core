@@ -95,7 +95,7 @@ function Tally({ shown }: Readonly<{ shown: Stuck[] }>) {
     unfinished > 0 && t("builder.stuck.count", { count: unfinished }),
     paused > 0 && t("builder.stuck.pausedCount", { count: paused }),
   ].filter(Boolean);
-  return <p className="text-xs text-muted-foreground">{parts.join(" · ")}</p>;
+  return <p className="text-xs text-muted-foreground">{parts.join(", ")}</p>;
 }
 
 // One stuck card, all the same height: number and how long on top, title,

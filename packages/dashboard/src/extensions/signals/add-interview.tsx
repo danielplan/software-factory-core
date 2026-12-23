@@ -4,7 +4,7 @@
 // decided here: the interview is kept at once and Sieve reads it in the
 // background; what it finds shows up in the list.
 
-import { FileText, Mic, MessageSquareText, Video } from "lucide-react";
+import { FileText, Mic, MessageSquareText, Plus, Video } from "lucide-react";
 import {
   type DragEvent,
   type ReactNode,
@@ -241,6 +241,7 @@ export function AddInterview({
           onClick={add}
           className="justify-self-end rounded-full"
         >
+          <Plus aria-hidden />
           {t("signals.add.go")}
         </Button>
       </DialogContent>

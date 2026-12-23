@@ -8,5 +8,5 @@ type Point = { label: string; cells: Record<string, string> };
 export function cellsOf(points: readonly Point[] | undefined, key: string) {
   return (points ?? [])
     .map((point) => `${point.label}: ${point.cells[key] ?? "—"}`)
-    .join(" · ");
+    .join("; ");
 }

@@ -135,7 +135,7 @@ function SizeSwitch({
           <Segment
             key={one}
             on={one === size}
-            title={`${name} · ${String(SIZE_WIDTH[one])}`}
+            title={`${name} (${String(SIZE_WIDTH[one])})`}
             onPick={() => {
               onPick(one);
             }}

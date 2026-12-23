@@ -5,7 +5,14 @@
 // end. Choosing a project opens its own signals, board and kobolds; a
 // project's records never mix with another's.
 
-import { Check, ChevronsUpDown, Hammer, Plus, Radio } from "lucide-react";
+import {
+  Check,
+  ChevronsUpDown,
+  Hammer,
+  Play,
+  Plus,
+  Radio,
+} from "lucide-react";
 import { Popover } from "radix-ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -139,6 +146,7 @@ function Row({
             busy={project.starting}
             onClick={start}
           >
+            <Play aria-hidden />
             {t("projects.start")}
           </Button>
         )}

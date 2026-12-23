@@ -13,7 +13,8 @@ its title, what happened in plain words, and under **Your move** what the
 owner does next. It also shows what the finish said: why the builder cannot
 decide and what is finished (Needs you, each answer with what it means), what
 it tried (Factory problem), what is done and missing (Could not finish). A
-coloured chip, icon and left stripe name its kind:
+coloured chip, icon and left stripe name its kind (one colour per kind, and a
+chip means one situation only; `stuck-kind.tsx`):
 
 | Kind                    | When                                        | Your move                                    |
 | ----------------------- | ------------------------------------------- | -------------------------------------------- |

@@ -113,7 +113,7 @@ test("Fix makes an issue in To do and the signal goes to it; the Factory board s
       key: "B",
     });
     assert.equal(view.columns[0]?.cards[1]?.fix, true);
-    assert.equal(view.builder.working, "#51 · Basket");
+    assert.equal(view.builder.working, "#51 Basket");
     assert.deepEqual(view.builder.cards, [51]);
     assert.deepEqual(view.builder.now, { 51: "Running the checks" });
     assert.equal(columnOf("#41", work), "Done");
