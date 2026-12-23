@@ -47,3 +47,16 @@ How it works: [after an update](../features/after-an-update.md).
   its own command (`software-factory-source`), and a test fails if the
   workspace declares the first
   ([decision 0097](../../decisions/0097-kobbles-own-factory-runs-the-release-it-pins.md)).
+- **What one Kobble remembers does not hold another back.** A prototype of
+  Kobble built real cards in the same working copies, and switched a branch
+  under a running session. Keep: what must be single across Kobbles is a file
+  on disk, held for the whole job (`builder/claims.ts`), given back when
+  taking it throws, and counted only while its process lives and keeps
+  touching it ([card 694](../../../factory/runs/issue-694-one-session-at-a-time.md)).
+- **A branch that is on main may never have had work.** A card stuck before
+  its first commit is level with main. Keep: "done already" needs a tip off
+  main's first-parent line, or changes main already holds, and no revert of
+  it (`packages/core/src/copies/on-main.ts`).
+- **The board's work keeps a job's lines only when someone listens.** Without
+  `onActivity`, `BoardWork` records no steps, so a test that waits for a line
+  waits for ever. Keep: give it one in such a test.
