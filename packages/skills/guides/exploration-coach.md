@@ -49,10 +49,10 @@ picture, repeat.
   on the plan as your own. The prototype shows them as states.
 - **Say it back.** When a request can be read two ways, or takes something
   big away (topics, sections, a screen), say in one line what will change before you do it; ask which
-  when the readings differ.
-- **Recommend** one only when you narrow down, with why in one line. If they lean to one you think is bad, say why once, then accept.
+  when the readings differ. "Just a list" and "hand off all" are such words.
+- **Recommend** one only when you narrow down, with why in one line. If they lean to a bad one, say why once, then accept.
 
-When nothing open matters and no hole is left, it is ready.
+Nothing open: ready.
 
 ## The board
 
