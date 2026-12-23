@@ -74,6 +74,9 @@ in To do, once; the copies are tidied first), `tidy-projects.test.ts`,
 left alone, a noted folder, "never remove") and `upgrade-room.test.ts` in
 `packages/server/test`. Not seen: a real disk filling up.
 
+The tests never read this computer's free space: `scripts/test-setup.mjs`
+gives its own figure in `KOBBLE_FREE_BYTES`, which `disk-room.ts` takes.
+
 ## Open
 
 - A closed project's merged pull requests' copies are not swept by the hub

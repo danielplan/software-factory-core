@@ -70,9 +70,17 @@ test("a tidy that fails does not stop the look", async () => {
 });
 
 test("the free space of a folder that is not made yet is the disk's", () => {
-  const free = freeOn(join(tmpdir(), "not", "made", "yet"))();
-  assert.ok(Number.isFinite(free));
-  assert.ok(free > 0);
+  const folder = join(tmpdir(), "not", "made", "yet");
+  const given = process.env.KOBBLE_FREE_BYTES;
+  assert.equal(freeOn(folder)(), Number(given));
+  delete process.env.KOBBLE_FREE_BYTES;
+  try {
+    const free = freeOn(folder)();
+    assert.ok(Number.isFinite(free));
+    assert.ok(free > 0);
+  } finally {
+    process.env.KOBBLE_FREE_BYTES = given;
+  }
   assert.equal(gigabytes(ENOUGH_ROOM_BYTES), "10.0 GB");
 });
 

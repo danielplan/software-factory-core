@@ -87,6 +87,12 @@
   `KOBBLE_CHECKS_TURN` at a file of the run's own; a timeout that passes alone
   is not always load, so look for what it waits on
   ([card 775](../../../factory/runs/issue-775-waiting-without-sleep.md)).
+- **A nearly full disk failed tests that pass alone.** Under 10 GB free,
+  Kobble makes no copy of a project's code, so tests of prototypes failed or
+  waited out their time, differently on each run. Keep: the test run gives
+  its own free space (`KOBBLE_FREE_BYTES` in `scripts/test-setup.mjs`); read
+  the first refusal in the output before blaming load
+  ([card 802](../../../factory/runs/issue-802-stale-server-in-the-copy.md)).
 - **A closed lid fails tests by their time limit.** Two tests that take under
   a second timed out after the computer slept in the middle of a run, with
   durations as long as the sleeps. Keep: read `pmset -g log` before changing a
