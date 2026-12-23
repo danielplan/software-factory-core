@@ -4,6 +4,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -17,11 +18,13 @@ test("Codex streams a reply through the local app-server and keeps its thread", 
   process.env.SOFTWARE_FACTORY_HOME = home;
   const executable = join(home, "codex-fake");
   const requests = join(home, "requests.jsonl");
+  const argsFile = join(home, "args.json");
   writeFileSync(
     executable,
     `#!/usr/bin/env node
 const readline = require("node:readline");
 const lines = readline.createInterface({ input: process.stdin });
+require("node:fs").writeFileSync(${JSON.stringify(argsFile)}, JSON.stringify(process.argv.slice(2)));
 lines.on("line", (line) => {
   const message = JSON.parse(line);
   require("node:fs").appendFileSync(${JSON.stringify(requests)}, line + "\\n");
@@ -31,6 +34,8 @@ lines.on("line", (line) => {
     process.stdout.write(JSON.stringify({ id: message.id, result: { thread: { id: "thread-one" } } }) + "\\n");
   } else if (message.method === "turn/start") {
     process.stdout.write(JSON.stringify({ id: message.id, result: { turn: { id: "turn-one", status: "inProgress" } } }) + "\\n");
+    for (const type of ["agentMessage", "commandExecution"])
+      process.stdout.write(JSON.stringify({ method: "item/started", params: { item: { type } } }) + "\\n");
     process.stdout.write(JSON.stringify({ method: "item/agentMessage/delta", params: { delta: "Codex answer" } }) + "\\n");
     process.stdout.write(JSON.stringify({ method: "turn/completed", params: { turn: { id: "turn-one", status: "completed" } } }) + "\\n");
   }
@@ -39,13 +44,14 @@ lines.on("line", (line) => {
     { mode: 0o700 },
   );
   const chunks: string[] = [];
+  const activities: string[] = [];
   const result = await new Codex(executable).run({
     cwd: home,
     prompt: "Say hello",
     readOnly: true,
     session: { id: "factory-test-session", resume: false },
     onText: (text) => chunks.push(text),
-    onActivity: () => undefined,
+    onActivity: (line) => activities.push(line),
   });
   assert.deepEqual(result, {
     ok: true,
@@ -53,6 +59,7 @@ lines.on("line", (line) => {
     session: "thread-one",
   });
   assert.deepEqual(chunks, ["Codex answer"]);
+  assert.deepEqual(activities, ["Running a command"]);
 
   const edits = join(home, "edits");
   mkdirSync(edits);
@@ -76,9 +83,21 @@ lines.on("line", (line) => {
     prompt: "Say hello",
     readOnly: false,
     codexFullAccess: true,
+    mcp: {
+      name: "finish",
+      url: "http://127.0.0.1:1/mcp",
+      headers: { Authorization: "Bearer one" },
+    },
     onActivity: () => undefined,
   });
   assert.equal(builder.ok, true);
+  // The name is bare: Codex takes quotes in a `--config` key as part of it,
+  // and then offers none of the server's tools.
+  const args = JSON.parse(readFileSync(argsFile, "utf8")) as string[];
+  assert.equal(
+    args.at(-1),
+    'mcp_servers.finish = { url = "http://127.0.0.1:1/mcp", http_headers = { "Authorization" = "Bearer one" }, enabled = true, default_tools_approval_mode = "approve" }',
+  );
   const messages = readFileSync(requests, "utf8")
     .trim()
     .split("\n")
@@ -114,7 +133,13 @@ lines.on("line", (line) => {
   assert.deepEqual(starts[1].params.config, {
     permissions: {
       "factory-restricted": {
-        filesystem: { ":minimal": "read", [home]: "read", [edits]: "write" },
+        filesystem: {
+          ":minimal": "read",
+          // Codex's own program, by its real path.
+          [realpathSync(home)]: "read",
+          [home]: "read",
+          [edits]: "write",
+        },
         network: { enabled: false },
       },
     },
