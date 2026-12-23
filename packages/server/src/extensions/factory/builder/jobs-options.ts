@@ -31,6 +31,11 @@ export type JobsOptions = {
   };
   shell?: Shell;
   project?: string;
+  // Where a job claims its card and its working copy (claims.ts), so no
+  // other Kobble works there at the same time; none: not claimed.
+  claims?: string;
+  // How often a job that waits for a claim looks again (tests: often).
+  claimPollMs?: number;
   // Looks at the disk before a card's copy is made or its packages are
   // installed, tidying first when there is too little room: the free bytes
   // when there is still too little, else null. None: not looked at.

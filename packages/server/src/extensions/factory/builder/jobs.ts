@@ -15,6 +15,7 @@ import { catchUpFlow, type FlowLine } from "@software-factory/core";
 
 import { copyName } from "./branches.ts";
 import { BuildLine } from "./build-line.ts";
+import { type Claimed, claimForJob } from "./claims.ts";
 import { FACTORY_LINE } from "./factory-line.ts";
 import { BuildRun, recordedOf, recordRunResponse } from "./build-runs.ts";
 import { earlierRun, openingOnly } from "./only-pull-request.ts";
@@ -89,6 +90,16 @@ export class Jobs {
       build: () => this.options.copies.build(place),
       name: copyName(job.lane, place),
     };
+    const held = await claimForJob(
+      this.options.claims,
+      card.number,
+      { name: at.name, path: async () => (await at.build()).path },
+      onActivity,
+      this.options.claimPollMs,
+    );
+    // The card may have changed meanwhile: the board is read again, and the
+    // job starts from what it says then.
+    if (held.waited) return letGo(held);
     this.holds.begin(card.number);
     this.status.begin(card.number);
     this.at.add(at.name);
@@ -96,28 +107,39 @@ export class Jobs {
       if (await this.build(card, at, onActivity, onStep))
         this.reverted.add(card.number);
     } catch (error) {
-      if (error instanceof Held) {
-        await this.say(card.number, heldText(card.number, error.at), "held");
-        return { pause: null };
-      }
-      if (!(error instanceof Paused)) throw error;
-      const pause = error.onlyThisCard
-        ? null
-        : { until: error.until, why: error.why };
-      if (pause) onPause(pause);
-      // Over GitHub's limit the note may not get through: the card carries
-      // on all the same once the pause ends (its last note is "started").
-      if (!error.quiet)
-        await this.options.cards
-          .comment(card.number, error.comment())
-          .catch(() => undefined);
-      return { pause };
+      return await this.paused(error, card.number, onPause);
     } finally {
       this.at.delete(at.name);
       this.holds.end(card.number);
       this.status.end(card.number);
+      held.release();
     }
     return { pause: null };
+  }
+
+  // What stopped the job when it is only a wait: the owner's Pause, or a
+  // limit every card waits out. Anything else is thrown on.
+  private async paused(
+    error: unknown,
+    number: number,
+    onPause: (pause: Pause) => void,
+  ): Promise<{ pause: Pause | null }> {
+    if (error instanceof Held) {
+      await this.say(number, heldText(number, error.at), "held");
+      return { pause: null };
+    }
+    if (!(error instanceof Paused)) throw error;
+    const pause = error.onlyThisCard
+      ? null
+      : { until: error.until, why: error.why };
+    if (pause) onPause(pause);
+    // Over GitHub's limit the note may not get through: the card carries on
+    // all the same once the pause ends (its last note is "started").
+    if (!error.quiet)
+      await this.options.cards
+        .comment(number, error.comment())
+        .catch(() => undefined);
+    return { pause };
   }
 
   // The copies a job works in now, by name.
@@ -335,6 +357,12 @@ export class Jobs {
   private async say(number: number, text: string, note: Note) {
     await this.options.cards.comment(number, markComment(text, note));
   }
+}
+
+// A claim given back without working.
+function letGo(held: Claimed): { pause: null } {
+  held.release();
+  return { pause: null };
 }
 
 function endStoppedStep(

@@ -15,13 +15,14 @@
 // program runs in it, and it was last used over a day ago.
 
 import { existsSync, lstatSync, rmSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 
 import { run } from "@software-factory/core";
 
 import { type Card, isStuck } from "../../../cards/cards.ts";
 import { runningIn } from "../../../running-in.ts";
 import { lastUsed } from "../../../prototypes/upkeep.ts";
+import { claimed, claimsIn } from "./claims.ts";
 import { packagesOf } from "./package-donors.ts";
 import { type Listed, listed, realOf, within } from "./sweep.ts";
 
@@ -63,7 +64,7 @@ export async function emptyIdleCopies(
     const card = /^factory\/issue-(\d+)$/.exec(copy.branch ?? "")?.[1];
     const taken =
       (card !== undefined && used.has(Number(card))) ||
-      settings.working().some((one) => within(realOf(one), path)) ||
+      workedIn(settings, path) ||
       busy.some((inner) => within(inner, path));
     if (taken || !(await emptied(path))) continue;
     done.emptied.push(path);
@@ -73,6 +74,11 @@ export async function emptyIdleCopies(
   }
   return done;
 }
+
+// Whether this factory, or another Kobble, works in the copy now.
+const workedIn = (settings: IdleSettings, path: string): boolean =>
+  settings.working().some((one) => within(realOf(one), path)) ||
+  claimed(join(claimsIn(settings.copies), basename(path)));
 
 // The factory's copies (the folders of its own folder that are copies of the
 // project) that nobody used for the time set.

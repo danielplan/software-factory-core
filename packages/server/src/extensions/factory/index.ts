@@ -29,6 +29,7 @@ import {
   copiesFolder,
   copyMaker,
 } from "./builder/connect-work.ts";
+import { claimAll, claimsIn } from "./builder/claims.ts";
 import { inCopyOfMain } from "./builder/try-copy.ts";
 import { supportCards } from "./card-look.ts";
 import { cardPictureRoute } from "./card-picture.ts";
@@ -204,11 +205,23 @@ function workOffer(
       const copyOf = copyMaker(host.project, copiesFolder(host.project), {
         baseBranch: () => baseBranchFor(host.project, work.hostOrNull()),
       });
-      return await inCopyOfMain(
-        { workspace: await copyOf("tryout"), available: host.available },
-        use,
-        onActivity,
+      // One session at a time in the copy, between two Kobbles too.
+      const held = await claimAll(
+        claimsIn(copiesFolder(host.project)),
+        ["tryout"],
+        () => {
+          onActivity?.("Another session is trying something out: waiting");
+        },
       );
+      try {
+        return await inCopyOfMain(
+          { workspace: await copyOf("tryout"), available: host.available },
+          use,
+          onActivity,
+        );
+      } finally {
+        held.release();
+      }
     },
   };
 }

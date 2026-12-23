@@ -1,7 +1,7 @@
 // Before the builder takes a card from To do: two things the board's rules
-// do not see from a card's column, read from its thread and its pull
-// request. A card whose pull request is merged already, with nothing asked
-// since, is finished: building it again only merges main into its own
+// do not see from a card's column, read from its thread, its pull request
+// and its branch. A card whose pull request is merged already, or whose work
+// is all on main, with nothing asked since, is finished: building it again only merges main into its own
 // earlier work. A card the owner's last words say was merged into another
 // card is not built here: the builder asks instead of taking it.
 
@@ -19,6 +19,12 @@ type Guarding = {
   card: BoardCard;
   cards: Pick<Cards, "move">;
   codeHost: Pick<PullRequests, "find">;
+  at: {
+    build: () => Promise<{
+      path: string;
+      workOnMain: (branch: string) => Promise<boolean>;
+    }>;
+  };
   say: (text: string, note: Note) => Promise<void>;
   // Each call to the code host or the board, tried again when GitHub fails
   // for a moment.
@@ -41,12 +47,28 @@ export async function beforeTaking(tools: Guarding): Promise<Outcome | null> {
   );
   if (asked.length > 0) return null;
   const call = tools.call ?? directly;
-  const made = await call(() => tools.codeHost.find(branchOf(card.number)));
-  if (made?.state !== "MERGED") return null;
-  const why = `Its pull request ${made.url} is merged into main already, and nothing was asked on the card since: there is nothing more to build. The card goes to Done.`;
+  const why = await finished(tools, call);
+  if (why === null) return null;
   await call(() => tools.say(why, "nothing-to-change"));
   await call(() => tools.cards.move(card.number, "done"));
   return { kind: "left", why };
+}
+
+// Why a card with no new request is finished already: its own pull request
+// is merged, or (built before) all its work is on main some other way.
+async function finished(
+  tools: Guarding,
+  call: CodeHostCall,
+): Promise<string | null> {
+  const branch = branchOf(tools.card.number);
+  const made = await call(() => tools.codeHost.find(branch));
+  if (made?.state === "MERGED")
+    return `Its pull request ${made.url} is merged into main already, and nothing was asked on the card since: there is nothing more to build. The card goes to Done.`;
+  if (!tools.card.thread.some((m) => readNote(m.body) === "started"))
+    return null;
+  const copy = await tools.at.build();
+  if (!(await call(() => copy.workOnMain(branch)))) return null;
+  return `All the work on its branch ${branch} is on main already, and nothing was asked on the card since: there is nothing more to build. The card goes to Done. If something is still missing, say what in a comment and move the card to **To do**.`;
 }
 
 // What the owner wrote since the factory's last note on the card (all of
@@ -82,7 +104,6 @@ export const ALREADY_DONE = "already-done";
 // it, which goes on as built.
 export async function doneAlready(
   tools: Guarding & {
-    at: { build: () => Promise<{ path: string }> };
     codeHost: Pick<PullRequests, "baseBranch">;
   },
   text: string,

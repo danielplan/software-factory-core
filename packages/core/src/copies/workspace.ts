@@ -11,6 +11,7 @@ import { dirname, join } from "node:path";
 import { run } from "../processes.ts";
 import { freeBranch, heldElsewhere } from "./free-branch.ts";
 import { mergeMain, stillClashing } from "./main-merge.ts";
+import { workIsOnMain } from "./on-main.ts";
 import { fetchOrigin, latestOf } from "./origin.ts";
 import { keepsFiles, linkedToGit, setAside, tellRemade } from "./set-aside.ts";
 import {
@@ -164,6 +165,17 @@ export class Workspace {
 
   private ownFolders(): string[] {
     return [this.settings.workspaces, ...(this.settings.ownCopies ?? [])];
+  }
+
+  // Whether the card's branch has work of its own and all of it is on the
+  // latest main (on-main.ts), with nothing left uncommitted on it here.
+  async workOnMain(branch: string): Promise<boolean> {
+    await this.download();
+    const current = (await this.git("branch", "--show-current")).trim();
+    if (current === branch && (await this.uncommitted()).length > 0)
+      return false;
+    const main = await latestOf(this.settings.source, this.settings.baseBranch);
+    return await workIsOnMain(this.path, branch, main);
   }
 
   // Brings the latest main into the card's branch before more work on it.

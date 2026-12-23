@@ -133,7 +133,7 @@ export function mainCheckPrompt(
 
 Follow the \`${step.skill ?? "check-main"}\` skill. You are on branch \`${branchOf(card.number)}\`, with the newest main merged in, in the same conversation as the card's earlier steps. Build nothing here.
 
-These were merged on main after the card was made, newest first:
+These were merged on main after the card was made (or after it was first taken, older pull requests too), newest first:
 
 ${list}
 
@@ -141,7 +141,7 @@ ${cardText(card)}
 
 ${answerSection(["done", "already-fixed"])}
 
-\`already-fixed\`: one of the cards above fixed what this card is about, or its feature is there already; say which card (as #number) and what you saw. \`done\`: none of them did, or you are not sure.`;
+\`already-fixed\`: one of the cards above fixed what this card is about, or its feature is there already; say which card (as #number) and what you saw. \`done\`: none of them did, or you are not sure. A card taken again is judged as it stands now: what the owner asked for last counts.`;
 }
 
 // The feature check wrote a Proof the factory cannot read: the checker is

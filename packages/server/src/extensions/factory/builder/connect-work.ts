@@ -33,7 +33,7 @@ import { readBoard } from "../../../connect/board-file.ts";
 import { homeOf } from "../../../prototypes/copies.ts";
 import { BoardWork, EVERY_MS } from "./board-work.ts";
 import { CardControls } from "./card-controls.ts";
-import { runsFileIn } from "./build-runs.ts";
+import { keptBeside } from "./claims.ts";
 import { builderSwitchIn } from "./builder-switch.ts";
 import { builderIdIn } from "./claim.ts";
 import { copyName, Jobs } from "./jobs.ts";
@@ -157,7 +157,7 @@ export function workFor(settings: WorkSettings):
       build: (place) => copyOf(copyName("build", place)),
     },
     ...readEachJob(root, available),
-    runs: runsFileIn(copies),
+    ...keptBeside(copies),
     ...reportersOf(settings),
     ...(browser ? { browser } : {}),
   });

@@ -46,6 +46,7 @@ async function copy(): Promise<BuildCopy> {
   return {
     path,
     prepareSharedBranch: () => Promise.resolve(),
+    workOnMain: () => Promise.resolve(false),
     heldElsewhere: () => Promise.resolve(null),
     bringInMain: () => Promise.resolve([]),
     clashing: () => Promise.resolve([]),
