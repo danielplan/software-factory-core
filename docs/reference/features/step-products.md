@@ -4,6 +4,17 @@
 
 **Type:** Reference · Answers: which steps of the build line find the copy's products already running, and how is one restarted?
 
+## Always the copy's own code
+
+A copy serves one card after another, so a server can stay behind in it (when
+the factory ended without stopping it). Before it starts the copy's products,
+for the feature check, Implement or Sieve's try-out, the factory stops what
+still runs in the copy and its demos (`builder/leftovers.ts`), so they start
+fresh. Other copies and the owner's own app are not touched. A product that
+still answers without having been started here may run older code: the start
+fails with a line saying so, like a product that does not start
+([card 802](https://github.com/danielplan/software-factory-core/issues/802)).
+
 ## During Implement
 
 Implement gets the same start, addresses, stand-ins and restart control as

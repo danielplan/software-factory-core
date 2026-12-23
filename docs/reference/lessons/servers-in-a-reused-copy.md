@@ -4,13 +4,21 @@
 
 **Type:** Reference · Answers: why can a feature check in a reused copy see an earlier card's server, and how is that told apart from a broken build?
 
-- **A server can keep running the branch the copy has left.** A check opened
-  a new History tab and read "The factory answered something this page cannot
-  read": the page was built from the card's branch, but the server had started
-  before the copy switched to it, and its answer lacked the new fields. The
-  restart control restarted the page and refused the server ("not owned by
-  this check"), so nothing could be proven until the owner stopped it. Keep:
-  on that message, compare when the server started with when the copy switched
-  branch; when the server is older and not yours to stop, say that the check
-  could not run and ask for it to be stopped. It is not a fault of the card
-  ([card 755](../../../factory/runs/issue-755-run-history.md)).
+- **A server can keep running the code the copy has left.** A check's page was
+  built from the card's branch, but its server had started before the copy
+  switched to it, and the restart control refused it ("not owned by this
+  check"), so nothing could be proven
+  ([card 755](../../../factory/runs/issue-755-run-history.md)). The launcher
+  takes any server that answers on a part's port as running. Keep: whoever
+  needs the copy's current code stops what runs in the copy before starting
+  its products, and fails on a server it did not start
+  ([the products running in a step](../features/step-products.md),
+  [card 802](../../../factory/runs/issue-802-stale-server-in-the-copy.md)).
+- **A made-up React product in a test ignores `commands.start`.** The
+  `react-web-app` kit runs `npm run dev -- --port …`, so the test's product
+  needs a `package.json` with a `dev` script that reads `--port`
+  (`packages/server/test/copy-servers-fresh.test.ts`).
+- **A copy's own Kobble can hold a port a test wants.** During a feature check
+  one of the two `implement-products` tests failed because it wanted the port
+  of that copy's running server
+  ([card 802](../../../factory/runs/issue-802-stale-server-in-the-copy.md)).
