@@ -23,11 +23,7 @@ export async function handOffGroup(
   on: { store: KobbleStore; project: string; cards: () => Cards },
 ): Promise<HandedOff> {
   const { store, cards } = on;
-  const more = tryOutCardText(group, {
-    store,
-    project: on.project,
-    link: cards().pictureLink,
-  });
+  const more = tryOutCardText(group, { store, project: on.project });
   const issues = issuesOf(
     group.signals.flatMap((one) => store.get("signals", one) ?? []),
   );

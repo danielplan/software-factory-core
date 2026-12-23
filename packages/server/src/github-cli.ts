@@ -17,7 +17,7 @@ export type Ran = { code: number; out: string; err: string; late?: boolean };
 // Running the CLI: to its end, or as it goes (sign-in, which waits for the
 // browser), with its lines and a way to answer it.
 export type Cli = {
-  run: (args: string[]) => Promise<Ran>;
+  run: (args: string[], options?: { cwd?: string }) => Promise<Ran>;
   start: (
     args: string[],
     onLine: (line: string) => void,
@@ -58,9 +58,10 @@ const ANSWER_WITHIN = 60_000;
 // (`program` is only for the tests, to run a stand-in.)
 export function realCli(within = ANSWER_WITHIN, program = GH): Cli {
   return {
-    run: (args) =>
+    run: (args, options) =>
       new Promise((resolve, reject) => {
         const child = spawn(program, args, {
+          cwd: options?.cwd,
           stdio: ["ignore", "pipe", "pipe"],
         });
         let out = "";

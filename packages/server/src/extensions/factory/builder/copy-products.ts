@@ -91,7 +91,8 @@ export function screenshotsSection(copy: string, card: number): string {
   return `## Your screenshots
 
 Take a screenshot with your browser's tools, never with a script or a test of the product: \`browser_navigate\` to the page, then \`browser_take_screenshot\` with \`filename\` set to its full path in the run's folder (\`${shot}\`). Look at it by opening that same path with Read.
-The browser reads a short name from your copy's top folder, never from the folder your shell is in, and refuses a file outside your copy (a temporary folder, the owner's project).
+A picture given only a short name (no folder) is saved in the run's folder too, and every screenshot's answer says its full path.
+The browser reads any other short path from your copy's top folder, never from the folder your shell is in, and refuses a file outside your copy (a temporary folder, the owner's project).
 That holds for every file the browser reads or writes: a helper script for it (to run in the page, to upload) goes in your copy's scratch folder (\`${scratch}\`, which git ignores), never in a temporary folder.`;
 }
 
@@ -349,7 +350,9 @@ export async function turnBrowser(
   let why = "";
   for (let attempt = 1; attempt <= BROWSER_TRIES; attempt++) {
     try {
-      return { browser: await open({ saveIn: copy, localFiles: true }) };
+      const namesIn = runsFolderOf(copy);
+      const wish = { saveIn: copy, localFiles: true, namesIn };
+      return { browser: await open(wish) };
     } catch (error) {
       why = error instanceof Error ? error.message : String(error);
       if (attempt < BROWSER_TRIES) await wait(BETWEEN_TRIES_MS);

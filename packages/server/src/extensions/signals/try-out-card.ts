@@ -1,8 +1,7 @@
 // What a card says of the try-out when a bug Sieve saw is handed off: the
 // steps, what happened, what should, the likely cause with its file, and the
 // pictures. The pictures are kept in a folder the team's git keeps
-// (kobble/tryouts/), so the card's page can show them once they are on the
-// default branch; the signals' own folder stays on this computer.
+// (kobble/tryouts/), and go to the board with the card; the signals' own folder stays on this computer.
 
 import { copyFileSync, mkdirSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -47,8 +46,6 @@ export function tryOutCardText(
   on: {
     store: KobbleStore;
     project: string;
-    // The address a card's page shows a project file from; none: its path.
-    link: ((path: string) => string) | undefined;
     now?: () => Date;
   },
 ): string {
@@ -68,7 +65,7 @@ export function tryOutCardText(
     mkdirSync(folder, { recursive: true });
     copyFileSync(from, join(folder, name));
     const path = relative(on.project, join(folder, name));
-    return [`![${name}](${on.link ? on.link(path) : path})`];
+    return [`![${name}](${path})`];
   });
   return [
     "### What Sieve saw when it tried it out",
