@@ -1,19 +1,9 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import {
-  mkdirSync,
-  mkdtempSync,
-  realpathSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { allKits } from "@software-factory/kits";
-
-import { KOBBLE_EXTENSIONS } from "../src/app/modules.ts";
 import {
   placeOf,
   PORTS_EACH,
@@ -24,12 +14,11 @@ import {
   withScreens,
 } from "../src/extensions/factory/builder/copy-servers.ts";
 import { ScreensDidNotStart } from "../src/extensions/factory/builder/screens-failed.ts";
+import { available, copyWithShop } from "./copy-with-shop.ts";
 
 // A server left answering in the copy (an earlier card's, after the factory
 // ended without stopping it) was taken as already running, so the feature
 // check was shown older code (#802).
-
-const available = { extensions: KOBBLE_EXTENSIONS, kits: allKits };
 
 // Serves what version.txt said when it started, as a server does its code.
 const SERVER = `
@@ -39,29 +28,11 @@ require("node:http")
   .listen(Number(process.argv[process.argv.indexOf("--port") + 1]), "127.0.0.1");
 `;
 
-// A copy with one product ("shop"), and the port it gets in the copy.
+// The copy with one product ("shop"), given a server to start, and the port
+// it gets in the copy.
 function copyWithServer() {
-  const copy = realpathSync(mkdtempSync(join(tmpdir(), "copy-fresh-")));
+  const copy = copyWithShop();
   const shop = join(copy, "shop");
-  mkdirSync(join(copy, "factory"));
-  mkdirSync(shop);
-  writeFileSync(
-    join(copy, "factory", "factory.json"),
-    JSON.stringify({
-      name: "Beta",
-      kits: ["react-web-app"],
-      products: ["shop"],
-    }),
-  );
-  writeFileSync(
-    join(shop, "product.json"),
-    JSON.stringify({
-      id: "shop",
-      name: "Shop",
-      kind: "react-web-app",
-      port: 4711,
-    }),
-  );
   writeFileSync(
     join(shop, "package.json"),
     JSON.stringify({ scripts: { dev: "node server.cjs" } }),
