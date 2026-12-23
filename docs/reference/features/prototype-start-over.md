@@ -95,3 +95,9 @@ what it is made for and leaves the one already on alone, the situation kept over
 a restart, and a situation the copy does not know (`prototype-start-over.test.ts`). Looked at in the
 browser: the icon row on the card and in the Bigger panel. Not tried: a real
 product's reseed.
+
+## A Kobble started in a copy is on its own
+
+Prototype commands, checks and sessions in a copy are told a
+`SOFTWARE_FACTORY_HOME` beside the copy, so a Kobble started there never sees
+the owner's list of projects, cards or working copies.

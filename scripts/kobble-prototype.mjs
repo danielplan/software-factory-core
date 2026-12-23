@@ -130,6 +130,18 @@ async function answers(url) {
   }
 }
 
+// The prototype's Kobble is its own: a fresh home, so its list holds only the
+// demo, and nothing the running Kobble tells its own processes. With the
+// owner's home it built the owner's real cards in the same copies.
+function ownEnv() {
+  const home = `${copy}-home`;
+  rmSync(home, { recursive: true, force: true });
+  const told = Object.entries(process.env).filter(
+    ([name]) => !name.startsWith("SOFTWARE_FACTORY_"),
+  );
+  return { ...Object.fromEntries(told), SOFTWARE_FACTORY_HOME: home };
+}
+
 packages();
 const folder = demo();
 const port = await ports();
@@ -152,7 +164,7 @@ const children = [
     {
       stdio: "inherit",
       env: {
-        ...process.env,
+        ...ownEnv(),
         KOBBLE_DEV_PAGE: join(copy, "packages/dashboard"),
       },
     },
