@@ -64,7 +64,9 @@ export async function startHub(
 ): Promise<StartedHub | { ok: false; problems: string[] }> {
   const home = options.home ?? kobbleHome();
   const opening = options.open ? addProject(home, options.open) : null;
-  const host = hostFor(options);
+  let address = "";
+  // Each project's factory notes the hub's page, to tell a second Kobble.
+  const host = hostFor(options, () => address);
   const { routes, startAll } = hubRoutes({
     home,
     host,
@@ -88,12 +90,11 @@ export async function startHub(
   let port: number;
   try {
     port = await hub.listening;
+    address = `http://localhost:${String(port)}`;
   } catch (error) {
     return {
       ok: false,
-      problems: [
-        `Kobble cannot listen: ${error instanceof Error ? error.message : String(error)}`,
-      ],
+      problems: [cannotListen(error)],
     };
   }
   await options.clearOld?.(port).catch(() => undefined);
@@ -101,7 +102,7 @@ export async function startHub(
   const tidying = tidyingOf(home, options.tidying);
   return {
     ok: true,
-    address: `http://localhost:${String(port)}`,
+    address,
     port,
     opening,
     tokenOf: (id) => host.reach(id)?.token ?? null,
@@ -119,6 +120,9 @@ export async function startHub(
   };
 }
 
+const cannotListen = (error: unknown): string =>
+  `Kobble cannot listen: ${error instanceof Error ? error.message : String(error)}`;
+
 // The hub's tidying of every known project's copies, started now.
 function tidyingOf(
   home: string,
@@ -132,7 +136,7 @@ function tidyingOf(
 
 // The projects' factories, each started the way an app that embeds one
 // project starts it, on a port only the hub reaches.
-function hostFor(options: HubStart): ProjectsHost {
+function hostFor(options: HubStart, page: () => string): ProjectsHost {
   return new ProjectsHost((project, resume, all) =>
     startWith(
       {
@@ -149,7 +153,7 @@ function hostFor(options: HubStart): ProjectsHost {
           });
         },
       },
-      options.standIns ?? {},
+      { ...options.standIns, pageAt: page },
     ),
   );
 }

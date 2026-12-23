@@ -4,16 +4,22 @@
 
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 
-import { findFactory, listProjects, projectOf } from "@software-factory/core";
+import {
+  FACTORY_FOLDER,
+  findFactory,
+  listProjects,
+  projectOf,
+} from "@software-factory/core";
 
 import { deviceAddress, lanKey } from "../src/app/reach.ts";
 import { startHub, type StartedHub } from "../src/app/hub/start.ts";
 import { startFactory, type StartedFactory } from "../src/app/start.ts";
 import { keepRunning } from "../src/keep-running.ts";
 import { stopOldKobbles } from "../src/old-kobbles.ts";
+import { alreadyRunning, otherKobble } from "../src/owner/running.ts";
 import { endForRestart, endWithSupervisor } from "../src/supervisor.ts";
 
 // The parts that ran before the factory started again on a new Kobble: a
@@ -104,6 +110,13 @@ async function startAlone(): Promise<void> {
 // started in is on it (the first one, when the list was empty), and its
 // page opens first.
 async function startForAll(): Promise<void> {
+  // Said before anything starts: the Kobble already running may hold the
+  // port this one would take.
+  const other = project && (await otherKobble(join(project, FACTORY_FOLDER)));
+  if (other) {
+    console.error(alreadyRunning(other));
+    process.exit(1);
+  }
   const result = await startHub({
     port,
     reach,

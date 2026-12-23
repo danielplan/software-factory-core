@@ -25,7 +25,12 @@ import { guidesFolder, templatesFolder } from "@software-factory/skills";
 
 import { appToken } from "../app-token.ts";
 import { noteFactory } from "../known-folders.ts";
-import { forgetRunning, keepRunning } from "../owner/running.ts";
+import {
+  alreadyRunning,
+  forgetRunning,
+  keepRunning,
+  otherKobble,
+} from "../owner/running.ts";
 import type { Cli } from "../github-cli.ts";
 import { computerTools } from "../installables.ts";
 import { playwrightBrowser } from "../kobble/browser.ts";
@@ -104,6 +109,9 @@ export type NotStarted = { ok: false; problems: string[] };
 // What the tests put in place of GitHub and of the apps persona tests use.
 type StandIns = { cli?: Cli; testsRunOn?: TestsRunOn };
 
+// And what the hub tells each project's factory: where its page is.
+type Inside = StandIns & { pageAt?: () => string };
+
 export function startFactory(
   options: FactoryStart,
 ): Promise<StartedFactory | NotStarted> {
@@ -112,17 +120,15 @@ export function startFactory(
 
 export async function startWith(
   options: FactoryStart,
-  standIns: StandIns,
+  standIns: Inside,
 ): Promise<StartedFactory | NotStarted> {
   const modules = [
     ...KOBBLE_MODULES,
     ...addOnModules(standIns.cli),
     ...(options.extensions ?? []),
   ];
-  if (options.headless && !hasFactory(join(options.project, FACTORY_FOLDER)))
-    return notStarted(
-      `There is no factory in ${options.project} yet: set it up with its page first (software-factory, there).`,
-    );
+  const why = await whyNot(options);
+  if (why !== null) return notStarted(why);
   const claude =
     options.claude ?? new WarmClaude(process.env.CLAUDE_PATH ?? "claude");
   const codex = options.codex ?? new Codex();
@@ -148,18 +154,30 @@ export async function startWith(
   resumeParts(session, options.resume ?? []);
   const address = server.address();
   const port = typeof address === "object" && address ? address.port : 0;
-  keepRunning(factory, port);
+  const token = appToken(factory);
+  keepRunning(factory, port, standIns.pageAt?.());
   // The hub tidies this project's copies while its factory is closed.
   noteFactory(kobbleHome(), options.project);
   return {
     ok: true,
     address: `http://localhost:${String(port)}`,
     port,
-    token: appToken(factory),
+    token,
     unknownSettings: unknownSettingsOf(session),
     runningParts: () => runningPartsOf(session),
     stop,
   };
+}
+
+// What keeps the factory from starting at all, said before anything does:
+// headless with no factory to use, or a Kobble that serves the project
+// already (a second builder would work the same cards in the same copies).
+async function whyNot(options: FactoryStart): Promise<string | null> {
+  const factory = join(options.project, FACTORY_FOLDER);
+  if (options.headless && !hasFactory(factory))
+    return `There is no factory in ${options.project} yet: set it up with its page first (software-factory, there).`;
+  const other = await otherKobble(factory);
+  return other === null ? null : alreadyRunning(other);
 }
 
 // The settings in factory.json this Kobble dropped, as the state tells them.

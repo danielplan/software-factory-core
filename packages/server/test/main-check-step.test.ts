@@ -120,16 +120,30 @@ test("the look is given the card's failure and what merged since", async () => {
   assert.match(prompt, /`already_fixed`/);
 });
 
-test("a card started before goes straight to Implement, the look is for its first start", async () => {
-  const { card, prompts } = await build(true, "x\nSTATUS: already-fixed", (c) =>
-    c.comments.push({
-      author: "me",
-      body: markComment("The builder started on this card.", "started"),
-      at: now(),
-      where: "card",
-    }),
+const startedBefore = (c: Kept) =>
+  c.comments.push({
+    author: "me",
+    body: markComment("The builder started on this card.", "started"),
+    at: now(),
+    where: "card",
+  });
+
+test("a card taken again gets the look too: a later change may have fixed it", async () => {
+  const { card, prompts } = await build(
+    true,
+    "#30 fixed it.\nSTATUS: already-fixed",
+    startedBefore,
   );
+  assert.equal(looked(prompts), true);
+  assert.equal(built(prompts), false);
+  assert.equal(card.stage, "backlog");
+});
+
+test("an interrupted build goes straight on, without the look", async () => {
+  const { prompts } = await build(true, "x\nSTATUS: already-fixed", (c) => {
+    startedBefore(c);
+    c.stage = "doing";
+  });
   assert.equal(looked(prompts), false);
   assert.equal(built(prompts), true);
-  assert.equal(card.stage, "review");
 });

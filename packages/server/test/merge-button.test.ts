@@ -179,6 +179,7 @@ async function clashingCopy(left: string[][]) {
   const copy: BuildCopy = {
     path,
     prepareSharedBranch: () => Promise.resolve(),
+    workOnMain: () => Promise.resolve(false),
     heldElsewhere: () => Promise.resolve(null),
     bringInMain: () => Promise.resolve(["a.md"]),
     clashing: () => Promise.resolve(left.shift() ?? []),

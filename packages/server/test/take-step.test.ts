@@ -3,7 +3,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import type { Claude } from "@software-factory/core";
+import { type Claude, run } from "@software-factory/core";
 
 import { readRuns } from "../src/extensions/factory/builder/build-runs.ts";
 import {
@@ -69,6 +69,59 @@ test("a card whose pull request is merged already goes to Done instead of being 
   assert.match(last, /pull\/50 is merged into main already/);
   assert.equal(prompts.length, 0);
   assert.equal(prs.made.length, 1);
+});
+
+// A card built before whose work reached main through another branch.
+async function builtAndMergedElsewhere(source: string, merge: boolean) {
+  const git = (...args: string[]) => run("git", ["-C", source, ...args]);
+  await git("checkout", "--quiet", "-b", "factory/issue-2");
+  writeFileSync(join(source, "app", "WORK.md"), "Work");
+  await git("add", ".");
+  await git("commit", "--quiet", "-m", "The work of card 2");
+  await git("push", "--quiet", "origin", "factory/issue-2");
+  await git("checkout", "--quiet", "-b", "other", "main");
+  if (merge) await git("merge", "--quiet", "--no-ff", "factory/issue-2");
+  await git("checkout", "--quiet", "main");
+  if (merge) await git("merge", "--quiet", "--no-ff", "other");
+  await git("push", "--quiet", "origin", "main");
+  await git("branch", "--quiet", "-D", "factory/issue-2");
+}
+
+async function takenAgain(merge: boolean) {
+  const { copy, source } = await project();
+  await builtAndMergedElsewhere(source, merge);
+  const kept = new Map<number, Kept>([[2, agreed("Built before")]]);
+  kept.get(2)?.comments.push({
+    author: "me",
+    body: markComment("The builder started on this card.", "started"),
+    at: now(),
+    where: "card",
+  });
+  const { claude, prompts } = pretendClaude((options) => {
+    if (options.prompt.includes("building card"))
+      writeFileSync(join(options.cwd, "app", "NEW.md"), "New");
+    return "Done.\nSTATUS: done";
+  });
+  const { work } = setUp(kept, claude, copy, []);
+  work.switch("build", true);
+  await settled(work);
+  work.stop();
+  return { card: kept.get(2) as Kept, prompts };
+}
+
+test("a card built before whose work is all on main goes to Done without a session", async () => {
+  const { card, prompts } = await takenAgain(true);
+  assert.equal(prompts.length, 0);
+  assert.equal(card.stage, "done");
+  const last = card.comments.at(-1)?.body ?? "";
+  assert.equal(readNote(last), "nothing-to-change");
+  assert.match(last, /is on main already/);
+});
+
+test("a card built before whose work is not on main is built again", async () => {
+  const { card, prompts } = await takenAgain(false);
+  assert.ok(prompts.length > 0);
+  assert.equal(card.stage, "review");
 });
 
 test("asked for a change after its merge, the card is built again", async () => {
