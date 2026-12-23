@@ -5,6 +5,8 @@
 // drawing-html.tsx) and for the picture a hand-off makes of the drawing (the
 // server), so the picture is the drawing as the team saw it.
 
+import { breakable, labelRules, MARKS } from "./drawing-marks.ts";
+
 // A drawing's card is as wide as its sketch needs, so no word is squeezed
 // apart: it starts at this width and grows in steps to the widest. Only a
 // sketch wider than that is scaled down. Its height follows its content.
@@ -71,31 +73,11 @@ export const FRAME_TOKENS: Record<string, string> = {
 const POLICY =
   "default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:";
 
-// The mark of a new piece is the frame's own grey, never a token: a product's
-// --muted or --accent is often a pale surface (a shadcn product's is), and a
-// mark in it would not be seen.
-const MARK = "#667085";
-
-// Marked pieces that sit in a line (a word, a chip). Their label has a margin
-// above only as blocks, and side by side each is made as wide as its label, so
-// two labels never cover each other.
-const SMALL = ":where(span,b,i,em,strong,small,a,label,button)";
-
 const BASE = `
 html,body{margin:0;overflow:hidden}
 body{padding:${PAD}px;background:var(--bg);color:var(--text);font:13px/1.4 var(--font);overflow-wrap:break-word}
 *{box-sizing:border-box}
-svg{max-width:100%;height:auto}
-[data-new],[data-open]{margin-top:20px!important}
-${SMALL}:where([data-new],[data-open]){display:inline-block}
-${SMALL}:where([data-new],[data-open])::before{display:block;height:0;visibility:hidden;white-space:nowrap}
-${SMALL}[data-new]::before{content:attr(data-new);padding:0 4px;font:500 9px/1.4 var(--font)}
-${SMALL}[data-open]::before{content:attr(data-open);padding:0 5px;font:600 10px/1.4 var(--font)}
-[data-new]{position:relative;outline:1px dotted ${MARK};outline-offset:3px;border-radius:var(--radius)}
-[data-new]::after{content:attr(data-new);position:absolute;bottom:calc(100% + 4px);left:0;width:max-content;white-space:nowrap;padding:0 4px;background:var(--bg);color:${MARK};font:500 9px/1.4 var(--font)}
-[data-open]{position:relative;outline:1.5px dashed var(--accent);outline-offset:2px;border-radius:var(--radius)}
-[data-open]::after{content:attr(data-open);position:absolute;bottom:calc(100% + 4px);left:0;width:max-content;white-space:nowrap;padding:0 5px;background:var(--bg);color:var(--accent);font:600 10px/1.4 var(--font)}
-`;
+svg{max-width:100%;height:auto}${MARKS}`;
 
 // What a spot that says something (data-say) looks like, only in a sketch that
 // can be clicked: a pointer, a tint on hover, and once said a check after its
@@ -173,5 +155,5 @@ function documentOf(
     .join(";");
   const policy = nonce ? `${POLICY}; script-src 'nonce-${nonce}'` : POLICY;
   const fit = nonce ? `<script nonce="${nonce}">${PICTURE_FIT}</script>` : "";
-  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><style>:root{${tokens}}${BASE}${clickable ? SAYS : ""}</style></head><body>${unsqueezed(html)}${fit}</body></html>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><style>:root{${tokens}}${BASE}${labelRules(html)}${clickable ? SAYS : ""}</style></head><body>${breakable(unsqueezed(html))}${fit}</body></html>`;
 }

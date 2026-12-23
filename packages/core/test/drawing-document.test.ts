@@ -133,3 +133,25 @@ test("the picture's document fits a wide drawing with one script, and lets no ot
   // The board's frame runs nothing and loads nothing.
   assert.doesNotMatch(frameDocument(html), /script-src|PICTURE_FIT|nonce/);
 });
+
+test("a label's box is at least as wide as the label, and its words cannot break out of the style", () => {
+  const doc = frameDocument(
+    "<div data-new='New: a \"quoted\" </style> &amp; more'>x</div>",
+  );
+  const style = /<style>([\s\S]*?)<\/style>/.exec(doc)?.[1] ?? "";
+  assert.match(
+    style,
+    /\[data-new="New: a \\22 quoted\\22 {2}\\3c \/style> & more"\]/,
+  );
+  assert.match(style, /min-width:\d+px!important/);
+});
+
+test("only a very long run may break, never a word, a tag, a style or a picture's text", () => {
+  const word = "Rindfleischetikettierungsüberwachung";
+  const long = "a".repeat(60);
+  const kept = `<p title="${long}">${word}</p><style>.${long}{}</style><svg><text>${long}</text></svg>`;
+  assert.ok(frameDocument(kept).includes(`<body>${kept}</body>`));
+  const doc = frameDocument(`<p>${long}&amp;${long}</p>`);
+  assert.match(doc, /a{10}\u200Ba{10}/);
+  assert.ok(doc.includes("&amp;"), "an entity is never cut");
+});

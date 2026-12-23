@@ -140,6 +140,88 @@ test("in a browser, a sketch is as wide as it needs, with no word split, cut or 
       },
     );
 
+    // Where every label drawn above its box is, and the sketch's width.
+    const labels = () =>
+      page.evaluate<{
+        width: number;
+        boxes: { left: number; right: number }[];
+      }>(`({
+        width: document.body.getBoundingClientRect().width,
+        boxes: [...document.querySelectorAll("[data-new],[data-open]")].map((el) => {
+          const label = getComputedStyle(el, "::after");
+          const size = (name) => parseFloat(label[name]);
+          const left = el.getBoundingClientRect().left + el.clientLeft + size("left");
+          return { left, right: left + size("width") + size("paddingLeft") + size("paddingRight") };
+        }),
+      })`);
+
+    await t.test(
+      "a label on a narrow box at the right edge is whole",
+      async () => {
+        await open(
+          `<div style="display:flex;gap:8px"><div style="flex:1">Delivery address and day</div><div data-new="New: change the delivery day" style="width:34px;border:1px solid #ccc">Day</div></div>`,
+        );
+        const { width, boxes } = await labels();
+        assert.ok((boxes[0]?.right ?? width + 1) <= width);
+      },
+    );
+
+    await t.test(
+      "labels of two narrow boxes side by side stay apart",
+      async () => {
+        await open(
+          `<div style="display:flex;gap:8px"><div data-new="New: remember the basket for a month" style="width:60px">A</div><div data-open="Which reminder do we send first?" style="width:60px">B</div></div>`,
+        );
+        const [first, second] = (await labels()).boxes;
+        assert.ok((first?.right ?? 1) <= (second?.left ?? 0));
+      },
+    );
+
+    await t.test(
+      "a marked table cell or row holds its label, over no row",
+      async () => {
+        await open(
+          `<table><tr><td>Standard delivery</td><td>Free</td></tr><tr><td data-new="New: evening slot">Evening</td><td>3 euro</td></tr><tr data-open="Which days?"><td>Weekend</td><td>5 euro</td></tr></table>`,
+        );
+        const got = await page.evaluate<string[]>(`[
+        ["td[data-new]", "::after"], ["td[data-new]", "::before"],
+        ["tr[data-open]", "::after"], ["tr[data-open] td", "::before"],
+      ].map(([one, part]) => getComputedStyle(document.querySelector(one), part).content)`);
+        assert.deepEqual(got, [
+          "none",
+          '"New: evening slot"',
+          "none",
+          '"Which days?"',
+        ]);
+      },
+    );
+
+    await t.test("a marked step stays in line with the others", async () => {
+      await open(
+        `<div style="display:flex;gap:6px"><div>One</div><div data-new="New: two">Two</div><div>Three</div></div>`,
+      );
+      const got = await page.evaluate<string[]>(
+        `[...document.body.firstElementChild.children].map((e) => { const r = e.getBoundingClientRect(); return r.top + " " + r.height; })`,
+      );
+      assert.equal(new Set(got).size, 1, got.join(", "));
+    });
+
+    await t.test(
+      "a very long address breaks instead of shrinking the sketch",
+      async () => {
+        const got = await open(
+          row([`https://example.com/${"a".repeat(200)}`, "Open"]),
+        );
+        assert.equal(got.width, HTML_FRAME_WIDTH);
+        assert.ok(got.right <= got.width);
+        // Not scaled down: the sketch's row is still the body's own.
+        assert.equal(
+          await page.evaluate("document.body.firstElementChild.style.cssText"),
+          "display: flex; gap: 8px;",
+        );
+      },
+    );
+
     await t.test("a sketch wider than the widest card is scaled", async () => {
       await open(`<div style="width:1400px">wide</div>`);
       const got = await page.evaluate(
@@ -149,16 +231,6 @@ test("in a browser, a sketch is as wide as it needs, with no word split, cut or 
       assert.equal(client, 840 - 26);
       assert.ok(scroll <= client, "and does not scroll");
     });
-
-    await t.test(
-      "one very long address does not make the card endless",
-      async () => {
-        const got = await open(
-          row([`https://example.com/${"a".repeat(300)}`, "Open"]),
-        );
-        assert.ok(got.width <= 840 - 26);
-      },
-    );
 
     await t.test("the picture is as wide as the card it grew to", async () => {
       await open(`<div style="width:700px">wide</div>`);
