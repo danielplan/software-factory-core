@@ -7,3 +7,6 @@ packages/kits/starters/
 # Kobble's own factory: files Kobble writes itself (conversations, boards).
 factory/kobble/
 factory/board.json
+factory/factory.json
+factory/runs/
+runs/

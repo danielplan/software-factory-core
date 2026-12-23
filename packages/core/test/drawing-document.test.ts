@@ -86,7 +86,7 @@ test("a drawing is as wide as the board draws it", () => {
 });
 
 test("the picture's document fits a wide drawing with one script, and lets no other run", () => {
-  const html = '<div>Wide</div><script>alert(1)</script>';
+  const html = "<div>Wide</div><script>alert(1)</script>";
   const doc = pictureDocument(html);
   const nonce = /script-src 'nonce-([0-9a-f-]+)'/.exec(doc)?.[1] ?? "";
   assert.ok(nonce);

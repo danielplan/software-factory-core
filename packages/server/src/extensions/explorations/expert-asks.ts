@@ -41,7 +41,7 @@ type Question = NonNullable<CoachMessage["question"]>;
 type AskWhen = Question["when"];
 
 // Off: see due().
-export const ASKS_ABOUT_BUSINESS = false;
+export const ASKS_ABOUT_BUSINESS: boolean = false;
 
 const TIME_LIMIT_MS = 4 * 60_000;
 // The chat it reads: the whole of what was said lately, so it sees what
