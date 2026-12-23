@@ -115,7 +115,7 @@ function momentText(moment: ReproMoment): string {
       action.failed ? `// failed: ${oneLine(action.failed)}` : action.code,
     )
     .filter(Boolean);
-  const got = moment.asExpected ? "" : ` · got: ${moment.note ?? "not that"}`;
+  const got = moment.asExpected ? "" : `, got: ${moment.note ?? "not that"}`;
   return [
     `**${String(moment.number)}. Day ${String(moment.day)}: ${moment.did}** (expected: ${moment.expected}${got})`,
     ...(code.length > 0 ? ["```js", ...code, "```"] : []),

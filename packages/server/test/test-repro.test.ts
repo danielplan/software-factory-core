@@ -345,7 +345,7 @@ test("a reproduction reads as a card's section: the bug's day in full, the days 
       "",
       "</details>",
       "",
-      "**2. Day 2: Saved a deposit** (expected: It is saved · got: Something went wrong)",
+      "**2. Day 2: Saved a deposit** (expected: It is saved, got: Something went wrong)",
       "```js",
       "// failed: ### Error No such element",
       "```",

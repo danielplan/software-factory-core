@@ -249,7 +249,7 @@ function builderOf(work: WorkView | null): FactoryView["builder"] {
     ),
     working:
       cards.length > 0
-        ? cards.map((one) => `#${String(one.number)} · ${one.title}`).join(", ")
+        ? cards.map((one) => `#${String(one.number)} ${one.title}`).join(", ")
         : null,
   };
 }

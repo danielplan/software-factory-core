@@ -347,7 +347,7 @@ test("a split tried again writes its cards anew: one text each, and the part's t
     assert.equal(count(one.body, /Part 1 of 2/), 1);
     assert.equal(count(two.body, /Part 2 of 2/), 1);
     assert.doesNotMatch(one.body, /The agreed plan/);
-    assert.match(two.title, /· 2: Paying later$/);
+    assert.match(two.title, /, part 2: Paying later$/);
     assert.doesNotMatch(two.body, /Paying from the kept basket/);
   } finally {
     await factory.close();
@@ -491,7 +491,7 @@ test("on GitHub, split into three then tried again as two: titles written anew, 
       [9, 10],
     );
     assert.deepEqual(github.asked.issues, [9, 10, 11]);
-    assert.match(github.issues.get(10)?.title ?? "", /· 2: Paying later$/);
+    assert.match(github.issues.get(10)?.title ?? "", /, part 2: Paying later$/);
     assert.equal(count(github.issues.get(9)?.body ?? "", /Part 1 of 2/), 1);
     assert.ok(github.closed.has(11));
     assert.ok(github.removed.has(11));

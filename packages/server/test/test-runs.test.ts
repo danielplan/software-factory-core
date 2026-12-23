@@ -88,7 +88,7 @@ test("several tests run at once, a few at a time; the others wait", async () => 
   // The moment each is at, with its day, as it goes.
   assert.equal(
     store.get("tests", ids[0] ?? "")?.doing,
-    "Day 1 · Step 1: Opening the shop",
+    "Day 1, Step 1: Opening the shop",
   );
   held.shift()?.();
   await until(() => held.length === 2);
