@@ -20,6 +20,7 @@ import { KobbleStore } from "@software-factory/core";
 import { withBuilder } from "../packages/server/src/extensions/factory/builder/claim.ts";
 import {
   answerMark,
+  learnedMark,
   markComment,
   notCheckedMark,
   notProvenMark,
@@ -207,6 +208,7 @@ const reviewed: {
   },
   {
     title: "Round prices to the cent",
+    learned: ["a price always shows two decimals"],
     proof: {
       promises: [
         promise(
@@ -301,6 +303,10 @@ const reviewed: {
   },
   {
     title: "Show the opening hours on the shop page",
+    learned: [
+      "a card carries one label, its type",
+      "a day that is closed says so in words, never with an empty line or a dash that a person could read as missing information",
+    ],
     proof: {
       promises: [
         proven("The shop page shows today's opening hours."),
@@ -320,6 +326,7 @@ reviewed.forEach((card, index) => {
   const marks = [
     ...(card.builder.length > 0 ? [notProvenMark(card.builder)] : []),
     ...(card.notChecked ? [notCheckedMark(card.notChecked)] : []),
+    ...(card.learned ? [learnedMark(card.learned)] : []),
     ...(card.proof ? [proofMark(card.proof)] : []),
     ...(card.answer ? [answerMark(card.answer)] : []),
   ].join("\n");

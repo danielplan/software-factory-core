@@ -165,7 +165,7 @@ export function knowledgePrompt(card: BoardCard, copy = "build"): string {
 
 ## Your task: the knowledge base for card #${String(card.number)}
 
-The work on branch \`${branchOf(card.number)}\` is built, but it changes code and none of the knowledge files (docs/, BLUEPRINT.md, AGENTS.md). Bring the feature pages and the blueprint in line with what was built (the \`implement\` skill says how), and write what the run taught with the \`record-learnings\` skill (conventions, lessons, the design guide, decisions), then run the knowledge base's checks and commit. Only when truly nothing there needs to change, write one line in the run file instead: "${NOTHING_TO_KEEP} …" with the reason, and commit it.
+The work on branch \`${branchOf(card.number)}\` is built, but it changes code and none of the knowledge files (docs/, BLUEPRINT.md, AGENTS.md). Bring the feature pages and the blueprint in line with what was built (the \`implement\` skill says how), and write what the run taught with the \`record-learnings\` skill (conventions, lessons, decisions, and design rules the team gave), then run the knowledge base's checks and commit. Only when truly nothing there needs to change, write one line in the run file instead: "${NOTHING_TO_KEEP} …" with the reason, and commit it.
 ${copyLine(copy)}
 
 ${cardText(card)}

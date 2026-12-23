@@ -48,6 +48,28 @@ line with what it built before each pull request.
 See [decision 0013](../../decisions/0013-knowledge-base-keeps-its-shape.md)
 and [maintaining the knowledge base](../../how-to/maintain-the-knowledge-base.md).
 
+## Design rules that learn from the team
+
+A product's UI docs are its design pages (`design` in `factory.json`). Doodle,
+the builder and the feature check work from the same pages.
+
+1. **Doodle** notes a correction that would hold on other screens on the plan,
+   as `Correction: …`. A one-off changes that screen only. Nothing is asked
+   (`packages/skills/guides/exploration-design-rules.md`).
+2. **A clash** with a rule is asked in the chat at once, in the question box:
+   keep the rule or replace it, each answer saying what it does, or own words.
+3. **The builder** writes the rule at Record learnings, only from the team's
+   words and picks, into the product's pages, on the card's branch: the rule
+   in one line, a line of context, good beside not with why
+   (`packages/skills/skills/record-learnings/design-rules.md`). No hand-off,
+   no rule. A rule understood wrong is corrected with a comment on the pull
+   request before it is merged.
+4. **The Factory card** in Review says `Learned: <rule>`, a line each, and no
+   line when there is none. The builder writes that line in the card's run
+   file; the factory reads it and keeps it hidden on the review-ready note
+   (`packages/server/src/extensions/factory/builder/learned.ts`). A card merged
+   by itself goes to Done and does not show it.
+
 ## Where it lives
 
 | Part                     | Where                                                                                                                          |
@@ -64,3 +86,8 @@ Checked by tests: every rule above (`packages/knowledge-base/test/check-docs.tes
 the builder's round (`knowledge-kept.test.ts`), the shape put back
 (`knowledge-shape.test.ts`). The checks cannot tell whether a statement is
 still true or said twice: reviewing that is part of every change.
+
+Design rules: checked by tests: the `Learned:` lines read from the run files and carried to
+the card (`learned-rules.test.ts`, `proof-hand-over.test.ts`), and what the
+guides and skills say (`design-rules-guides.test.ts`). Not checked: how well
+Doodle and the builder follow them with a real team.
