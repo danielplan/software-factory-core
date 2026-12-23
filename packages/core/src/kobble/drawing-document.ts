@@ -1,11 +1,13 @@
 // The document a drawing in HTML or SVG is shown in: the product's look as CSS
-// variables, a policy that lets it load nothing from outside, the quiet marks
-// for a piece that is new (data-new) and for a spot still open, and what a
-// spot that says something when clicked looks like. One function makes it for the board's frame (the dashboard,
+// variables, a policy that lets it load nothing from outside, and what a spot
+// that says something when clicked looks like. The marks for a piece that is
+// new (data-new) and a spot still open are Doodle's notes, drawn over it
+// (drawing-notes.ts). One function makes it for the board's frame (the dashboard,
 // drawing-html.tsx) and for the picture a hand-off makes of the drawing (the
 // server), so the picture is the drawing as the team saw it.
 
-import { breakable, labelRules, MARKS } from "./drawing-marks.ts";
+import { breakable } from "./drawing-breaks.ts";
+import { notesScript } from "./drawing-notes.ts";
 
 // A drawing's card is as wide as its sketch needs, so no word is squeezed
 // apart: it starts at this width and grows in steps to the widest. Only a
@@ -45,8 +47,7 @@ export function sketchCardWidth(
 
 // A sketch often says its boxes may shrink to nothing (min-width:0, a grid's
 // minmax(0, …)), and a word then breaks apart instead of the card growing:
-// those zeros are undone. A real smallest width stays. An undone zero rolls
-// back to the layer below, where a marked box's smallest width is (marks).
+// those zeros are undone. A real smallest width stays.
 
 // A declaration of no smallest width: not max-width, not a media query's
 // "(min-width:0)".
@@ -78,7 +79,7 @@ const BASE = `
 html,body{margin:0;overflow:hidden}
 body{padding:${PAD}px;background:var(--bg);color:var(--text);font:13px/1.4 var(--font);overflow-wrap:break-word}
 *{box-sizing:border-box}
-svg{max-width:100%;height:auto}${MARKS}`;
+svg{max-width:100%;height:auto}`;
 
 // What a spot that says something (data-say) looks like, only in a sketch that
 // can be clicked: a pointer, a tint on hover, and once said a check after its
@@ -130,8 +131,9 @@ export function frameDocument(
   return documentOf(html, own, clickable);
 }
 
-// The same document for a picture: the one script that fits it is let run
-// (by its nonce, so a script the drawing holds still does not).
+// The same document for a picture: the one script that fits it and draws
+// Doodle's notes on it is let run (by its nonce, so a script the drawing
+// holds still does not).
 export function pictureDocument(
   html: string,
   own: Record<string, string> = {},
@@ -155,6 +157,8 @@ function documentOf(
     .map(([name, value]) => `${name}:${value}`)
     .join(";");
   const policy = nonce ? `${POLICY}; script-src 'nonce-${nonce}'` : POLICY;
-  const fit = nonce ? `<script nonce="${nonce}">${PICTURE_FIT}</script>` : "";
-  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><style>:root{${tokens}}${BASE}${labelRules(html)}${clickable ? SAYS : ""}</style></head><body>${breakable(unsqueezed(html))}${fit}</body></html>`;
+  const fit = nonce
+    ? `<script nonce="${nonce}">${PICTURE_FIT};${notesScript()}</script>`
+    : "";
+  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><style>:root{${tokens}}${BASE}${clickable ? SAYS : ""}</style></head><body>${breakable(unsqueezed(html))}${fit}</body></html>`;
 }

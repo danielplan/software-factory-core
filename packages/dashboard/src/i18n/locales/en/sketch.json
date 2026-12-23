@@ -40,5 +40,11 @@
     "technicalTag": "Technical way {{way}}",
     "pick": "Pick this way",
     "picked": "Picked"
+  },
+  "notes": {
+    "new": "New: {{label}}",
+    "open": "? {{label}}",
+    "hide": "Hide {{name}}'s notes",
+    "show": "Show {{name}}'s notes"
   }
 }

@@ -176,6 +176,8 @@ export const drawingSchema = z.discriminatedUnion("form", [
     form: z.literal("html"),
     html: z.string().trim().min(1).max(HTML_DRAWING_MAX),
     tokens: z.record(lookName, lookValue).optional(),
+    // Doodle's own words about it, shown below it, never inside the screen.
+    note: z.string().trim().min(1).max(300).optional(),
   }),
   // How it fits into someone's day: a few moments, in order.
   z.strictObject({
@@ -304,6 +306,6 @@ export const drawingThingFields = {
   technical: z.boolean().optional(),
   aside: z.boolean().optional(),
   // Lines under a drawing, from older boards: no longer written or shown
-  // (the words go inside the sketch).
+  // (Doodle's words below a sketch are its `note`).
   caption: z.array(z.string()).optional(),
 };

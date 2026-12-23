@@ -40,5 +40,11 @@
     "technicalTag": "Via tecnica {{way}}",
     "pick": "Scegli questa via",
     "picked": "Scelta"
+  },
+  "notes": {
+    "new": "Nuovo: {{label}}",
+    "open": "? {{label}}",
+    "hide": "Nascondi le note di {{name}}",
+    "show": "Mostra le note di {{name}}"
   }
 }

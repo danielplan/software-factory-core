@@ -28,7 +28,8 @@ Feature behavior, implementation, and checks. Server test names refer to `packag
 | [The Expert does its point](expert-does.md)                      | Do it, the Expert's own changes on the board, their label, Keep and Undo                     | Explorations   | `/explorations/<id>` |
 | [The Expert asks before the drawing](expert-asks.md)             | One question about the team's business before Doodle draws; Why? explains                    | Explorations   | `/explorations/<id>` |
 | [What was agreed reaches the builder](agreed-reaches-builder.md) | Drawings as pictures; the builder asks on a gap                                              | Explorations   | hand-off             |
-| [Drawings](drawings.md)                                          | the open question drawn on the board, answered Yes, Change or No                             | Explorations   | `/explorations/<id>` |
+| [Drawings](drawings.md)                                          | the open question drawn, then answered                                                       | Explorations   | `/explorations/<id>` |
+| [Sketch notes](sketch-notes.md)                                  | new, open                                                                                    |                |                      |
 | [The real environment](environment.md)                           | every factory's real, running copy of its product that cross-part tests use (Kobble's: Acme) | Factory        | `npm run acme`       |
 | [Prototypes and made-up worlds](prototypes.md)                   | Doodle's build, variants, the made-up world and its states                                   | Explorations   | `/explorations/<id>` |
 | [Prototype versions](prototype-versions.md)                      | Every version kept, going back, what Doodle knows                                            | Explorations   | `/explorations/<id>` |
