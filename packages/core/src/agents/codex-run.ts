@@ -19,6 +19,7 @@ import {
   usesRestrictedPermissions,
   type Wire,
 } from "./codex-app-server.ts";
+import { codexProgramFolders } from "./codex-program.ts";
 import type { RunOptions } from "./claude.ts";
 
 export type ActiveCodex = {
@@ -37,7 +38,7 @@ export async function runCodex(
   const sessionKey = options.session?.id;
   try {
     server = await CodexAppServer.start(executable, options);
-    const threadId = await threadFor(server, options, threads);
+    const threadId = await threadFor(server, executable, options, threads);
     if (sessionKey) {
       threads.set(sessionKey, threadId);
       storeThread(sessionKey, threadId, options.env);
@@ -55,6 +56,7 @@ export async function runCodex(
 
 async function threadFor(
   server: CodexAppServer,
+  executable: string,
   options: RunOptions,
   threads: Map<string, string>,
 ): Promise<string> {
@@ -62,7 +64,7 @@ async function threadFor(
   const remembered = session?.resume
     ? (threads.get(session.id) ?? storedThread(session.id, options.env))
     : undefined;
-  const profile = restrictedProfile(options);
+  const profile = restrictedProfile(executable, options);
   let sandbox = "workspace-write";
   if (options.readOnly) sandbox = "read-only";
   if (options.codexFullAccess) sandbox = "danger-full-access";
@@ -129,7 +131,7 @@ async function beginTurn(
     ...(options.model ? { model: options.model } : {}),
     ...(options.effort ? { effort: options.effort } : {}),
     approvalPolicy: "never",
-    ...(restrictedProfile(options)
+    ...(usesProfile(options)
       ? { permissions: RESTRICTED_PROFILE }
       : { sandboxPolicy: sandboxFor(options) }),
   });
@@ -229,9 +231,17 @@ function timeLimit(
 
 const RESTRICTED_PROFILE = "factory-restricted";
 
-function restrictedProfile(options: RunOptions) {
-  if (!options.editFolder || !usesRestrictedPermissions(options))
-    return undefined;
+function usesProfile(
+  options: RunOptions,
+): options is RunOptions & { editFolder: string } {
+  return usesRestrictedPermissions(options);
+}
+
+function restrictedProfile(executable: string, options: RunOptions) {
+  if (!usesProfile(options)) return undefined;
+  const program = codexProgramFolders(executable, {
+    path: options.env?.PATH ?? process.env.PATH,
+  });
   return {
     permissions: RESTRICTED_PROFILE,
     config: {
@@ -239,6 +249,7 @@ function restrictedProfile(options: RunOptions) {
         [RESTRICTED_PROFILE]: {
           filesystem: {
             ":minimal": "read",
+            ...Object.fromEntries(program.map((folder) => [folder, "read"])),
             [options.cwd]: "read",
             [options.editFolder]: "write",
           },

@@ -1,0 +1,67 @@
+// Where Codex's own program is read from. Its sandbox helper starts Codex again
+// inside a session's limits, so a session with restricted reads has to be
+// allowed these folders, or no thread starts.
+
+import { existsSync, lstatSync, readlinkSync } from "node:fs";
+import { homedir } from "node:os";
+import { basename, delimiter, dirname, join, resolve, sep } from "node:path";
+
+type Where = { path?: string | undefined; home?: string };
+
+export function codexProgramFolders(
+  executable: string,
+  { path = process.env.PATH ?? "", home = homedir() }: Where = {},
+): string[] {
+  // Every match on the PATH: the first may be a wrapper that starts a later one.
+  const found = executable.includes(sep)
+    ? [resolve(executable)]
+    : path
+        .split(delimiter)
+        .filter(Boolean)
+        .map((folder) => resolve(folder, executable));
+  const folders = new Set<string>();
+  // A folder around the home folder would open the person's own files: then
+  // only the file itself is allowed.
+  const allow = (folder: string, file: string) => {
+    const tooWide = `${home}${sep}`.startsWith(join(folder, sep));
+    folders.add(tooWide ? file : folder);
+  };
+  for (const start of found.filter((one) => existsSync(one))) {
+    const { links, real } = follow(start);
+    // The system's own links (such as /var) are part of its platform paths.
+    for (const link of links)
+      if (dirname(dirname(link)) !== dirname(link)) allow(dirname(link), link);
+    allow(installFolder(real), real);
+  }
+  return [...folders];
+}
+
+// Each link met on the way to a file, and the file it ends at.
+function follow(file: string): { links: string[]; real: string } {
+  const links: string[] = [];
+  const ahead = file.split(sep).filter(Boolean);
+  let real: string = sep;
+  for (let part = ahead.shift(); part; part = ahead.shift()) {
+    const next = join(real, part);
+    if (!lstatSync(next).isSymbolicLink()) {
+      real = next;
+      continue;
+    }
+    links.push(next);
+    const target = resolve(real, readlinkSync(next));
+    ahead.unshift(...target.split(sep).filter(Boolean));
+    real = sep;
+  }
+  return { links, real };
+}
+
+// A packaged install keeps helpers beside its `bin` folder. Without the package
+// file that says so, the folder above could hold anything.
+function installFolder(program: string): string {
+  const folder = dirname(program);
+  const above = dirname(folder);
+  const packaged = ["codex-package.json", "package.json"].some((name) =>
+    existsSync(join(above, name)),
+  );
+  return basename(folder) === "bin" && packaged ? above : folder;
+}

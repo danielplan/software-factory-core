@@ -4,6 +4,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -114,7 +115,13 @@ lines.on("line", (line) => {
   assert.deepEqual(starts[1].params.config, {
     permissions: {
       "factory-restricted": {
-        filesystem: { ":minimal": "read", [home]: "read", [edits]: "write" },
+        filesystem: {
+          ":minimal": "read",
+          // Codex's own program, by its real path.
+          [realpathSync(home)]: "read",
+          [home]: "read",
+          [edits]: "write",
+        },
         network: { enabled: false },
       },
     },
