@@ -94,3 +94,6 @@ pushed), and "Cards at once" 2. Bolt is switched off again.
 
 - **Answer:** Ready to merge
 - **Say:** Cards built even after their build copy was deleted, and when borrowed packages could not be used. All 5 points were seen working.
+- Suggestion for every company: the deleted-worktree lesson in
+  `docs/reference/lessons/build-copies-and-packages.md` holds for any tool that
+  keeps git worktrees.
