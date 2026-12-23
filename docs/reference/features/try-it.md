@@ -30,12 +30,11 @@ step it is on while it starts, `GET /api/kobble/factory/try-it`):
    (`SOFTWARE_FACTORY_HOME=<copy>-home`), so the owner's list of projects, app
    and data are never read or written. The copy's settings files (`.env` …) are made from
    the project's examples, never the owner's (`settingsFromExamples`).
-3. **The situation the check describes**: under `### Try it` in its Result the
-   check writes `**Open:**` (a page's path) and `**Set up:**` (what to make
-   there; [the check's page](../../../packages/skills/skills/check-feature/try-it.md)).
+3. **The situation the check describes**: in its finish the check gives
+   `try_it`: `open` (a page's path) and `set_up` (what to make there; [the check's page](../../../packages/skills/skills/check-feature/try-it.md)).
    A product says how it makes it as `tryIt` in its `product.json`: `about` (the
-   words `Set up` may use, given to the check) and `situation` (a command, run in
-   the product's folder in the copy, told the line in `FACTORY_TRY_SETUP`, the
+   words `set_up` may use, given to the check) and `situation` (a command, run in
+   the product's folder in the copy, told that text in `FACTORY_TRY_SETUP`, the
    card in `FACTORY_TRY_CARD` and each running product's address in
    `FACTORY_URL_<ID>`; it may print `FACTORY_OPEN=<path>`, the page to open).
    Kobble's own: an exploration with the idea, ready for Doodle
@@ -62,9 +61,9 @@ tab, the card starts the copy and offers **Open it again**.
 
 ## What to try, as steps
 
-The steps on the card are what the check could not see: each Proof promise **Not
-proven**, with its `Look at:` (what it is), `Try it:` (what to do) and `Should
-see:` (what the owner should see). Each has **Works** and **Doesn't work**
+The steps on the card are what the check could not see: each promise **not
+proven**, with its `look_at` (what it is), `try_it` (what to do) and
+`should_see` (what the owner should see). Each has **Works** and **Doesn't work**
 (`try-it.tsx`).
 
 - **All work**: the card becomes Ready to merge, as "I tried it, it works" does

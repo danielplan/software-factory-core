@@ -27,35 +27,32 @@
   help. Keep: the check looks at what each promise needs on screen before it
   walks anything, makes a setup that can show it (made-up data, a page that
   reads it) or blocks, never swaps the promise for an easier one.
-- **The factory reads the proof, not the last line.** A checker's `done`
-  can be wrong, so the build line reads the run file's Proof and stops the
-  card as `blocked` when there is no Proof (the shape of #571's report), a
-  promise says Not proven, or the check lists something as Not proven (`check-ends.ts`,
-  `builder/not-proven.ts`); the limited check ([limited
+- **The factory reads the promises, not the `done`.** A checker's `done`
+  can be wrong, so the build line looks at each promise it reports and stops
+  the card when one is `not-proven` (`builder/not-proven.ts`); a finish with no
+  promises (the shape of #571's report) is refused; the limited check ([limited
   check](../features/limited-feature-check.md)) is the one exception, as its
   untried promises are the owner's to try. Keep: a rule that matters is
   enforced where the work is handed on, not only written in a guide.
 - **One question, one rule.** The stop gate read every "Not proven" in the
   run file, the review note only the Proof, so a proven card stuck on an old
-  note. Keep: a note above the last `### Proof` is settled by it
+  note. Keep: both read the check's promises, from one place
   ([card 707](../../../factory/runs/issue-707-proven-card-not-stuck.md)).
 - **Test the guard on the shape of the failure, not on the rule.** The first
   guard stopped only a Proof that said Not proven, so a report shaped like
   #571's (no Proof at all, the promise under "Not checked") still ended
   `done`; the feature check of this very card found it. Keep: the test
-  writes the old report and runs the whole line on it
-  (`test/proof-hand-over.test.ts`), and the Result has no "Not checked" list
-  at all ([card 623](../../../factory/runs/issue-623-promise-seen-not-proven.md)).
-- **A stricter step changes every test that fakes it.** Once a check needs a
-  Proof, each pretend check that answered `done` was stopped. Keep: the test
-  helpers leave a one-promise Proof when a pretend check wrote no run file of
-  its own (`test/pretend-check.ts`, used by `pretendClaude` and `setUp`), and
+  gives the old report's shape and runs the whole line on it
+  ([card 623](../../../factory/runs/issue-623-promise-seen-not-proven.md)).
+- **A stricter step changes every test that fakes it.** Once a check needs
+  promises, each pretend check that answered `done` was stopped. Keep: the test
+  helpers finish with one proven promise when a pretend check says nothing of
+  its own (`test/pretend-finish.ts`, used by `setUp`), and
   the factory skips the check on a branch that changes nothing, as there is
   nothing to prove (`builder/check-ends.ts`).
 - **Doubts must reach the one who merges.** A builder's "untested" or "not
   opened in a browser" sat in the pull request's text while Review showed
-  green. Keep: what touches a promise goes under `### Not proven` in the
-  description; the proof list and those lines ride on the review-ready note,
+  green. Keep: what touches a promise goes in the finish's `not_proven`; the proof list and those lines ride on the review-ready note,
   so the card in Review shows a yellow mark and the proof (promise, verdict,
   screenshot), and Merge, Merge all and Sprocket's Merge ask first
   ([merging](../features/merging.md)).
@@ -67,10 +64,9 @@
   six promises each with a Verdict, but without the word "Promise:" in front
   of each, and the factory said "its Result has no Proof", twice; the owner
   wrote that no proof was needed and the next check was stopped for the same
-  reason. Keep: the factory reads a numbered list with Verdicts too; what it
-  still cannot read goes back to the checker once, in its conversation, with
-  what is wrong, to fix the text only; only a Result with really no Proof
-  stops the card, and says so.
+  reason. Reading more shapes and asking for the text again only moved the
+  problem. Keep: the check gives its promises as typed fields and the factory
+  writes the Proof ([an agent's answer](an-agents-answer.md)).
 - **When the real thing is hard to set up, mock its surroundings.** The same
   card needed a release and a remote the check's copy never has. Keep: the
   check makes a stand-in for what surrounds the change (never for what the
@@ -78,9 +74,8 @@
   and the owner's word that a proof is not needed counts, judged by the
   checker and shown in Review as not proven.
   A mock rides on the promise's `why` in the proof mark, so Review shows it
-  with no new field; the owner's waiver is a heading the checker writes
-  (`### Proof waived by the owner`), read like `### Feature check limited`,
-  never words matched in the comment
+  with no new field; the owner's waiver is a field the checker fills
+  (`waived`), never words matched in the comment
   ([card 640](../../../factory/runs/issue-640-feature-check-mocks-owner-formatting.md)).
 - **A skill page has the page limit too.** Adding the mock and owner rules to
   `check-feature/proof.md` took it past 1,200 words and the commit was
@@ -90,8 +85,8 @@
   the builder's own doubt ("not opened in a browser") set the mark although the
   check had proved all six promises, two headings in a row read as an empty
   list, and a long line was cut. Keep: the builder's doubts go to the check to
-  settle; with a Proof only its Not proven promises (and the owner's word) are
-  what was not seen; the check writes a **Look at:** and a **Try it:** line for
+  settle; with a check only its promises not proven (and the owner's word) are
+  what was not seen; the check gives `look_at` and `try_it` for
   each, so the board says "1 of 10 not seen" and what
   ([card 648](../../../factory/runs/issue-648-not-proven-mark-says-what.md)).
 - **The same mark can mean three different things.** Three cards in Review all

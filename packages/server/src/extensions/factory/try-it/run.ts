@@ -23,7 +23,7 @@ import {
 import { ScreensDidNotStart } from "../builder/screens-failed.ts";
 import { shellWithin } from "../builder/shell.ts";
 import { makeTryCopy, removeTryCopy } from "./copy.ts";
-import { handOffFor } from "./hand-off.ts";
+import { readCheck } from "../builder/check-file.ts";
 
 const HOUR_MS = 60 * 60_000;
 const SITUATION_MS = 3 * 60_000;
@@ -280,7 +280,8 @@ export async function makeSituation(tools: {
   commit: string;
   started: Started[];
 }): Promise<{ open: string; problem: string | null }> {
-  const asked = handOffFor(tools.copy, tools.number);
+  const said = readCheck(tools.copy, tools.number)?.try_it;
+  const asked = { open: said?.open ?? "", setUp: said?.set_up ?? "" };
   const loaded = loadFactory(join(tools.copy, FACTORY_FOLDER), tools.available);
   const product =
     "problem" in loaded ? undefined : loaded.products.find((one) => one.tryIt);

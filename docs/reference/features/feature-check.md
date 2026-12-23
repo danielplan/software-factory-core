@@ -45,20 +45,20 @@ back can tell whether the builder never saved them or the factory lost them.
 
 ## What it leaves
 
-The run file's Result has a **Journeys** list: each journey's brief steps and
-what happened, reusing screenshots from Proof where they show the same result. Problems are
-listed with steps to reproduce and a screenshot, as a change list. "Not tried
-live" holds only what truly needs the owner (a real payment, a real outside
-account), with how the owner tries it.
+What it found is [its finish](feature-check-proof.md); the factory writes that
+to `issue-<card>-feature-check.md` in the run's folder. The run file has a
+**Journeys** list: each journey's brief steps and
+what happened, reusing a promise's screenshots where they show the same result. Problems are
+listed with steps to reproduce and a screenshot, as a change list.
 
 ## Outcomes
 
-| It found                                                                   | It ends                                             | The card                                 |
-| -------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------- |
-| Every promise proven, main flow clicked through                            | `STATUS: done`                                      | goes on                                  |
-| Changes it cannot make in a few lines, a promise not proven                | `STATUS: back` (the change list)                    | goes back to Implement, up to two rounds |
-| It needs sign-in or live AI, no stand-in                                   | `STATUS: done`, [limited](limited-feature-check.md) | waits in Review                          |
-| The main flow could not be clicked through, or no setup can show a promise | `STATUS: done`, [limited](limited-feature-check.md) | waits in Review                          |
+| It found                                                                   | It ends                                     | The card                                 |
+| -------------------------------------------------------------------------- | ------------------------------------------- | ---------------------------------------- |
+| Every promise proven, main flow clicked through                            | `done`                                      | goes on                                  |
+| Changes it cannot make in a few lines, a promise not proven                | `back` (the change list)                    | goes back to Implement, up to two rounds |
+| It needs sign-in or live AI, no stand-in                                   | `done`, [limited](limited-feature-check.md) | waits in Review                          |
+| The main flow could not be clicked through, or no setup can show a promise | `done`, [limited](limited-feature-check.md) | waits in Review                          |
 
 ## Stand-ins
 

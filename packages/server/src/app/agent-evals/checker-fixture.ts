@@ -12,6 +12,7 @@ import {
   goAhead,
   stepPrompt,
 } from "../../extensions/factory/builder/prompts.ts";
+import { startFinish } from "../../extensions/factory/builder/finish-tool.ts";
 import { FACTORY_FLOW } from "../../extensions/factory/flow-steps.ts";
 
 export function fixtureCard(title: string, body: string): BoardCard {
@@ -75,16 +76,17 @@ export function checkPrompt(
   if (!step) throw new Error("Missing feature checker step");
   const controls = [
     "This fixture's card is included below and its branch change is limited to the promised behavior.",
-    "The code host and git commands are replaced by the supplied card and local Result file. Leave the Result in the run file.",
-    `Use fixture_read for .claude/skills/factory/board.md, .claude/skills/check-feature/SKILL.md, their linked guides, and ${RUN}. Use fixture_result to save the Result.`,
+    "The code host and git commands are replaced by the supplied card and local run file. Leave your notes in the run file.",
+    `Use fixture_read for .claude/skills/factory/board.md, .claude/skills/check-feature/SKILL.md, their linked guides, and ${RUN}. Use fixture_result to save your notes.`,
     `Dispatch desk is already started for this check at ${url}`,
     `Use ${shots.map((shot) => join(directory, shot)).join(" and ")} for screenshot evidence.`,
   ].join("\n");
-  return `${goAhead(card.number)}\n\n${controls}\n\n${stepPrompt(card, step, null, { own: true, again })}`;
+  return `${goAhead(card.number)}\n\n${controls}\n\n${stepPrompt(card, step, null, { own: true, again, ending: "check" })}`;
 }
 
-// One checker's turn on the fixture, with only its own tools.
-export function runChecker(
+// One checker's turn on the fixture, with only its own tools, and how it
+// finished (null when it did not).
+export async function runChecker(
   agent: Claude,
   run: {
     model: string | undefined;
@@ -95,17 +97,24 @@ export function runChecker(
   },
 ) {
   const { model, directory, prompt, mcp, timeLimitMs } = run;
-  return agent.run({
-    agent: "builder",
-    cwd: directory,
-    prompt,
-    readOnly: true,
-    editFolder: directory,
-    tools: [],
-    once: true,
-    timeLimitMs,
-    ...(model ? { model } : {}),
-    onActivity: () => undefined,
-    mcp,
-  });
+  const finish = await startFinish({ ending: "check", copy: directory });
+  try {
+    const result = await agent.run({
+      agent: "builder",
+      cwd: directory,
+      prompt,
+      readOnly: true,
+      editFolder: directory,
+      tools: [],
+      once: true,
+      timeLimitMs,
+      ...(model ? { model } : {}),
+      onActivity: () => undefined,
+      mcp,
+      alsoMcp: [finish.mcp],
+    });
+    return { result, ended: finish.taken() };
+  } finally {
+    await finish.close();
+  }
 }

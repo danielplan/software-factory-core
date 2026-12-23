@@ -5,13 +5,22 @@ import type { Available } from "@software-factory/core";
 import type { Cards } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import type { PullRequestLeft } from "./build-runs.ts";
+import type { CheckResult } from "./check-result.ts";
 import type { Shell } from "./checks.ts";
 import type { BoardCard } from "./decide.ts";
+import type { Ending } from "./endings.ts";
 import type { MergeTools } from "./merge-on-green.ts";
 import type { Note } from "./protocol.ts";
 import type { BuildCopy } from "./turn.ts";
 
-export type Answer = { status: string; text: string };
+// How a turn ended (finish.ts): the status the line goes on with, its words,
+// and what the builder did not prove or the feature check found.
+export type Answer = {
+  status: string;
+  text: string;
+  notProven?: string[];
+  check?: CheckResult;
+};
 
 // One conversation for the whole job: the first turn starts it, every
 // later one goes on in it.
@@ -32,8 +41,8 @@ export type LineTools = {
     conversation: Conversation,
     clashes?: string[],
     needs?: { browser: boolean; env?: Record<string, string> },
-    // The session ends with the typed finish, not a STATUS line.
-    typedFinish?: boolean,
+    // How it may end (endings.ts); none: as a task.
+    ending?: Ending,
   ) => Promise<Answer>;
   say: (text: string, note: Note) => Promise<void>;
   // A long step goes on in its next session (the second, the third).
@@ -61,6 +70,7 @@ export type LineTools = {
   // everything and stopped only at opening it (build-runs.ts): the line
   // that follows opens it and does nothing else.
   description?: string;
+  notProven?: string[];
   // Hears that GitHub did not answer while the pull request was opened:
   // the checks passed on this commit, and only the pull request is left.
   onlyPullRequestLeft?: (left: PullRequestLeft) => void;

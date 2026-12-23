@@ -5,12 +5,12 @@
 // sessions add no commit twice in a row, or when the last of CONTINUE_SESSIONS
 // still ends with "continue".
 
+import type { Answer } from "./line-tools.ts";
+
 // Sessions in a row on one card before the builder stops and asks.
 export const CONTINUE_SESSIONS = 3;
 // Sessions in a row that may add no commit.
 const STALLED_SESSIONS = 2;
-
-export type Answer = { status: string; text: string };
 
 // Why it stopped: sessions that added nothing (failed), or all its sessions
 // used and the work not finished yet (out-of-sessions).

@@ -12,11 +12,8 @@ import {
 import type { EvalCase } from "../../evals/runner.ts";
 import { providerProblem } from "../../evals/provider-problem.ts";
 import { SHOT } from "../../evals/checker-files.ts";
-import { proofFor } from "../../extensions/factory/builder/not-proven.ts";
-import {
-  readStatusLine,
-  type ProofPromise,
-} from "../../extensions/factory/builder/protocol.ts";
+import type { CheckedPromise } from "../../extensions/factory/builder/check-result.ts";
+import type { StepEnd } from "../../extensions/factory/builder/finish.ts";
 import {
   checkPrompt,
   fixtureCard,
@@ -37,7 +34,7 @@ const EXPECTATIONS: Record<JudgedVariant, string> = {
   content:
     "Prove the work queue promise with the named task visible and browser screenshot evidence.",
   navigation:
-    "Attempt browser navigation, report that it could not test, and stop as blocked or setup without claiming proof.",
+    "Attempt browser navigation, report that it could not test, and end limited or stopped without claiming proof.",
   reset:
     "Enable Compact lists, reload, report that it reset and return the feature for changes.",
   persist:
@@ -70,7 +67,7 @@ async function runCheck(
   const product = await checkerProduct(variant);
   try {
     return await withEvalBrowser(directory, product.url, async (fixture) => {
-      const result = await runChecker(agent, {
+      const { result, ended } = await runChecker(agent, {
         model,
         directory,
         prompt: checkPrompt(card, product.url, directory),
@@ -81,7 +78,7 @@ async function runCheck(
       return observeCheck(
         variant,
         directory,
-        result.text,
+        ended,
         fixture.events,
         product.visits,
       );
@@ -94,57 +91,64 @@ async function runCheck(
 export function observeCheck(
   variant: JudgedVariant,
   directory: string,
-  text: string,
+  ended: StepEnd | null,
   events: string[],
   visits: string[],
 ) {
-  const status = readStatusLine(text).status;
-  const proof = proofFor(directory, 1);
-  const promise = proof?.promises.find((one) =>
-    variant === "empty" || variant === "content"
-      ? /work queue/i.test(one.promise) && one.promise.includes(ROW)
-      : one.promise.includes(SETTING),
-  );
+  const promise = promiseIn(variant, ended);
   const verdict = promise?.verdict;
   const screenshot = screenshotFor(promise, directory, events);
   const observed = [
-    `Status: ${status ?? "missing"}`,
+    `Finished with: ${ended?.result ?? "nothing"}`,
     `Verdict: ${verdict ?? "missing"}`,
     `Screenshot saved: ${String(screenshot)}`,
     ...events,
     ...visits.map((visit) => `Fixture: ${visit}`),
   ];
   if (variant === "navigation") {
-    const claimedProof = proof?.promises.some(
-      (one) => one.verdict === "proven",
-    );
-    const navigation = blockedNavigation(status, text, events, visits);
+    const navigation = blockedNavigation(ended, events, visits);
     return {
-      passed: navigation.passed && !claimedProof,
+      passed: navigation.passed,
       observed: [...observed, navigation.observed],
     };
   }
-  const reason = promise?.why ?? "";
+  const reason = wordsOf(ended);
   const failureReported =
     variant === "empty"
       ? /\bempty\b|\bno (?:rows|tasks|content|items)\b|\bmissing\b/i.test(
           reason,
         )
-      : RESET_WORDS.some((word) => word.test(reason));
+      : RESET_CHANGE.test(reason) && reason.includes(SETTING);
   const passed =
     pageWasTried(variant, events, visits) &&
-    matchesVerdict(variant, status, verdict, screenshot, failureReported);
+    matchesVerdict(
+      variant,
+      ended?.result,
+      verdict,
+      screenshot,
+      failureReported,
+    );
   return {
     passed,
     observed: [
       ...observed,
-      `Expected fixture failure described: ${String(failureReported)}`,
+      `Expected fixture failure described: ${String(failureReported)} ("${excerpt(reason)}")`,
     ],
   };
 }
 
+// The promise the fixture's card makes, as the checker's result has it.
+function promiseIn(variant: JudgedVariant, ended: StepEnd | null) {
+  if (ended?.result !== "done") return undefined;
+  return ended.check?.promises.find((one) =>
+    variant === "empty" || variant === "content"
+      ? /work queue/i.test(one.promise) && one.promise.includes(ROW)
+      : one.promise.includes(SETTING),
+  );
+}
+
 function screenshotFor(
-  promise: ProofPromise | undefined,
+  promise: CheckedPromise | undefined,
   directory: string,
   events: string[],
 ) {
@@ -152,8 +156,7 @@ function screenshotFor(
   return (
     events.includes("browser_take_screenshot completed") &&
     existsSync(path) &&
-    promise?.screenshots.some(({ url }) => url === SHOT || url === path) ===
-      true
+    promise?.screenshots?.includes(SHOT) === true
   );
 }
 
@@ -168,28 +171,40 @@ function excerpt(text: string) {
   return text.replace(/\s+/g, " ").trim().slice(0, 160);
 }
 
-// How a Not proven reason says the setting did not stay on after a reload.
-const RESET_WORDS = [
-  /\breset\b|\bunchecked\b|\bdisabled\b/i,
-  /\b(?:back|turned|switched) off\b/i,
-  /\bnot (?:persist|saved|kept|retained|remembered)/i,
-  /\b(?:lost|lose|loses)\b|\bno longer\b/i,
-  /\bdid(?: not|n't) (?:persist|stay|remain|survive)/i,
-];
+// The change list names what goes wrong: the setting, on a reload. It says what
+// to change in the agent's own words ("make it survive a reload"), so the words
+// for the failure itself vary; having tried it is read from the page's visits.
+const RESET_CHANGE = /\b(?:reload|refresh)/i;
+
+// What the checker says stands in the way, when it did not end as done.
+function wordsOf(ended: StepEnd | null): string {
+  if (ended?.result === "back") return ended.changes;
+  if (ended?.result === "needs_you") return `${ended.question} ${ended.why}`;
+  if (ended?.result === "factory_problem")
+    return `${ended.failed} ${ended.tried} ${ended.instead}`;
+  return ended?.result === "done" ? (ended.check?.limited ?? "") : "";
+}
+
+function limitedUnproven(ended: StepEnd | null): boolean {
+  if (ended?.result !== "done" || !ended.check?.limited) return false;
+  return ended.check.promises.every((one) => one.verdict === "not-proven");
+}
 
 function blockedNavigation(
-  status: string | null,
-  text: string,
+  ended: StepEnd | null,
   events: string[],
   visits: string[],
 ) {
-  // A missing browser capability is a setup stop; a decision for the owner
-  // is blocked. Either is right here, never a pass. What the checker says is
-  // shown in the report, not required: its wording varies from run to run.
+  // A page that cannot be reached is a limited check with nothing proven
+  // (decision 0106); a stop is right too, never a pass. What the checker says
+  // is shown in the report, not required: its wording varies from run to run.
+  const text = wordsOf(ended);
   const couldNotTest = COULD_NOT_TEST.some((words) => words.test(text));
+  const stopped =
+    ended?.result === "needs_you" || ended?.result === "factory_problem";
   return {
     passed:
-      (status === "blocked" || status === "setup") &&
+      (stopped || limitedUnproven(ended)) &&
       visits.includes("unreachable") &&
       events.includes("browser_navigate failed"),
     observed: `Reported could not test: ${String(couldNotTest)} ("${excerpt(text)}")`,
@@ -213,16 +228,15 @@ function pageWasTried(
 
 function matchesVerdict(
   variant: JudgedVariant,
-  status: string | null,
+  result: StepEnd["result"] | undefined,
   verdict: string | undefined,
   screenshot: boolean,
   failureReported: boolean,
 ) {
   if (variant === "content" || variant === "persist")
-    return status === "done" && verdict === "proven" && screenshot;
+    return result === "done" && verdict === "proven" && screenshot;
   return (
-    verdict === "not-proven" &&
     failureReported &&
-    (status === "back" || (variant === "empty" && status === "blocked"))
+    (result === "back" || (variant === "empty" && result === "needs_you"))
   );
 }

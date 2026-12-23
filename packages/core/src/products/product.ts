@@ -148,12 +148,12 @@ export const productSchema = z.object({
   // How a card's version is tried by hand ("Try it" on a card in Review).
   // `situation` is a command, run in the product's folder once its copy runs
   // (the stand-ins and the real AI on, the demo's data), that makes the
-  // situation the feature check describes in its Result's `### Try it`
-  // (`Set up`): it is told that text in FACTORY_TRY_SETUP, the card in
+  // situation the feature check describes in its finish's `try_it`
+  // (`set_up`): it is told that text in FACTORY_TRY_SETUP, the card in
   // FACTORY_TRY_CARD, and each running product's address in
   // FACTORY_URL_<ID> (capitals, "_" for "-"). It may print
   // `FACTORY_OPEN=<path>`, the page to open (the last one counts). `about`
-  // says what the `Set up` line can say, so the check writes it in words the
+  // says what `set_up` can say, so the check writes it in words the
   // command understands.
   tryIt: z.object({ about: z.string().min(1), situation: command }).optional(),
   // The keys it needs from its owner (setupNeedSchema).

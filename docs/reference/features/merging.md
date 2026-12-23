@@ -37,7 +37,7 @@ tab with a real builder at work", and "and 2 more" when there are several).
 Its panel lists each, above the pull request (`not-seen.tsx`): what, why in a
 few words, and how to try it; what was proven is folded under it with its
 pictures (`proof-list.tsx`). Only the check's Proof decides: the builder's
-own doubts (its `### Not proven` list) are given to the check to settle, so
+own doubts (its finish's `not_proven`) are given to the check to settle, so
 one it proved is no mark; a card whose line has no feature check shows the
 builder's list instead, and a card already in Review follows the same rule
 from the proof kept on its note. It is not merged on green. **Merge** in the

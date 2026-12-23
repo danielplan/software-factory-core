@@ -11,8 +11,8 @@ The prompt lists the pull requests merged on main after this card was made (the 
 2. Pick the merged cards whose title could cover it, and read only those: `git show <commit> --stat`, then the part of the diff that touches the card's subject. A title is a hint, never the proof.
 3. Check the claim against the code on the branch: the narrowest test, or the code the card names. The failure must be gone or the feature must be there, for the cause the card describes, not for a look-alike.
 4. Answer:
-   - `STATUS: already-fixed` when a merged card fixed it or built it. Say which card (as `#number`), what it changed and what you saw that shows the card's failure is gone. The card goes back to the team with your words.
-   - `STATUS: done` when none did, or when you are not sure: the build goes on, and Implement looks at the card itself once more.
+   - finish `already_fixed` when a merged card fixed it or built it. Say which card (as `#number`), what it changed and what you saw that shows the card's failure is gone. The card goes back to the team with your words.
+   - finish `done` when none did, or when you are not sure: the build goes on, and Implement looks at the card itself once more.
 
 A card that covers only part of the failure is not a match: say which part under `done`, so Implement starts from it.
 

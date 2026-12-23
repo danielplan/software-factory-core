@@ -52,7 +52,7 @@ reached the builder as its labels, and nothing asked.
   or a drawing and the text differ, the builder reads the exploration first.
   What that settles it builds and writes in the run file. What it does not
   settle it asks on the card before building that part, with its best guess as
-  the suggested answer (`STATUS: blocked`), and never decides only in its notes.
+  the suggested answer (`needs_you`), and never decides only in its notes.
   Only a gap a person would notice counts: code structure, naming and tests are
   not asked.
 - **The feature check compares with the drawings too**, like the prototype, and
