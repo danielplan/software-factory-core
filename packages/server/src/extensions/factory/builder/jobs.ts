@@ -17,12 +17,7 @@ import { catchUpFlow, type FlowLine } from "@software-factory/core";
 import { BuildLine } from "./build-line.ts";
 import { cardCopyName } from "./card-copies.ts";
 import { FACTORY_LINE } from "./factory-line.ts";
-import {
-  BuildRun,
-  type PullRequestLeft,
-  recordedOf,
-  recordRunResponse,
-} from "./build-runs.ts";
+import { BuildRun, recordedOf, recordRunResponse } from "./build-runs.ts";
 import { earlierRun, openingOnly } from "./only-pull-request.ts";
 import { type Walked, walkLine } from "./walk.ts";
 import { giveUpText, HAND_BACK } from "./give-up.ts";
@@ -40,6 +35,7 @@ import type { JobsOptions } from "./jobs-options.ts";
 import { Owned, TakenOver } from "./owned.ts";
 import { type Pause, Paused, pauseOf } from "./usage-limit.ts";
 import { StatusKeeper } from "./status-keeper.ts";
+import { descriptionOf, endStoppedStep } from "./stopped-step.ts";
 
 export type { JobsOptions } from "./jobs-options.ts";
 
@@ -371,25 +367,4 @@ export class Jobs {
   private async say(number: number, text: string, note: Note) {
     await this.options.cards.comment(number, markComment(text, note));
   }
-}
-
-// What the run before leaves for opening the pull request.
-function descriptionOf(left: PullRequestLeft | null) {
-  if (left === null) return {};
-  const { description, notProven } = left;
-  return { description, ...(notProven ? { notProven } : {}) };
-}
-
-function endStoppedStep(
-  record: BuildRun | null,
-  error: unknown,
-  caught: unknown,
-): void {
-  if (error instanceof Held)
-    record?.end("stopped", messageOf(caught), "owner-paused");
-  else if (error instanceof Paused)
-    record?.end("stopped", error.why, "transient");
-  else if (error instanceof TakenOver)
-    record?.end("stopped", error.message, "interrupted");
-  else record?.end("failed", messageOf(caught), "failed");
 }

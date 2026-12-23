@@ -13,7 +13,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { type Claude, Workspace } from "@software-factory/core";
+import {
+  type Claude,
+  type RunOptions,
+  Workspace,
+} from "@software-factory/core";
 
 import { withPlan } from "../src/cards/cards.ts";
 import { CardControls } from "../src/extensions/factory/builder/card-controls.ts";
@@ -21,7 +25,13 @@ import { CardCopies } from "../src/extensions/factory/builder/card-copies.ts";
 import { Claims } from "../src/extensions/factory/builder/claims.ts";
 import { type Kept, setUp, settled } from "./builder-stage.ts";
 import { git, inGit } from "./git-project.ts";
-import { finished } from "./pretend-finish.ts";
+import { finishLike } from "./pretend-finish.ts";
+
+// A pretend turn that ends by calling its finish tool, as a real one does.
+async function finished(options: RunOptions, said: string) {
+  await finishLike(options, said);
+  return { ok: true, text: said };
+}
 
 // Several computers build from one board. A card has one owner at a time (a
 // git ref on origin), a folder of its own there, and its work is saved on
