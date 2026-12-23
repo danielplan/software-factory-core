@@ -66,5 +66,5 @@ file to copy. Open the ones for what you are making.
 
 ### Nothing fits
 
-Build it from these pieces and the variables, close to its nearest relative, and
-add a page for it here.
+Build it from these pieces and the variables, close to its nearest relative. A
+page is added here when the team says how it should look.

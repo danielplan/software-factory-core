@@ -73,6 +73,8 @@ export type CardView = {
   // feature check did not prove, or the builder's own list when no check
   // ran): how many, of how many, and the first one's words. Merge asks first.
   notSeen?: NotSeenSummary | null;
+  // In Review: the design rules the card's run learned.
+  learned?: string[];
   // Who builds it now, while it is in In progress: the account of the
   // factory that took it, and whether that factory is this one.
   builtBy?: { who: string; here: boolean } | null;

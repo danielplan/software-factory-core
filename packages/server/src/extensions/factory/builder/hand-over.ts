@@ -23,6 +23,7 @@ import { lastReviewReady } from "./not-seen.ts";
 import {
   answerMark,
   answerOfNote,
+  learnedMark,
   notCheckedMark,
   notCheckedOf,
   notProvenMark,
@@ -34,6 +35,7 @@ import {
   type ReviewAnswer,
 } from "./protocol.ts";
 import { realAiOf } from "./copy-servers.ts";
+import { learnedIn } from "./learned.ts";
 import { answerOf, decideAnswer, isCheckAgain } from "./review-answer.ts";
 import { askedToMerge, openOrUpdate } from "./pull-requests.ts";
 
@@ -105,9 +107,10 @@ export async function handOver(
     const made = await call(() => codeHost.find(branch));
     if (made) return await merge(tools, copy, made);
   }
+  const said = { notProven, notChecked, learned: learnedIn(copy, card.number) };
   await call(() =>
     tools.say(
-      reviewReadyNote(url, limited, { notProven, notChecked }, proof, answer),
+      reviewReadyNote(url, limited, said, proof, answer),
       "review-ready",
     ),
   );
@@ -170,19 +173,24 @@ async function merge(
 }
 
 // The note that says the pull request waits in Review: what was not
-// proven, what was not checked and the proof list ride on it as hidden
-// marks, so the card shows them; Merge asks first when something was not
-// proven.
+// proven, what was not checked, the design rules learned and the proof list
+// ride on it as hidden marks, so the card shows them; Merge asks first when
+// something was not proven.
 function reviewReadyNote(
   url: string,
   limited: string | null,
-  { notProven, notChecked }: { notProven: string[]; notChecked: string[] },
+  {
+    notProven,
+    notChecked,
+    learned,
+  }: { notProven: string[]; notChecked: string[]; learned: string[] },
   proof: Proof | null,
   answer: ReviewAnswer | null,
 ): string {
   const marks = [
     ...(notProven.length > 0 ? [notProvenMark(notProven)] : []),
     ...(notChecked.length > 0 ? [notCheckedMark(notChecked)] : []),
+    ...(learned.length > 0 ? [learnedMark(learned)] : []),
     ...(proof ? [proofMark(proof)] : []),
     ...(answer ? [answerMark(answer)] : []),
   ].join("\n");
@@ -190,6 +198,7 @@ function reviewReadyNote(
     headline(url, limited, notProven, notChecked),
     ...listed("Not proven", notProven),
     ...listed("Not checked", notChecked),
+    ...listed("Learned", learned),
     limited,
     marks,
   ]

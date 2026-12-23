@@ -44,6 +44,8 @@ export type FactoryCard = {
   // could not show): a yellow mark that says how much and what, and Merge
   // asks first.
   notSeen: NotSeenSummary | null;
+  // In Review: the design rules its run learned, in short words.
+  learned: string[];
   // It clashes, and the card is back in To do or Building: the builder is
   // settling it, nothing to press.
   resolving: boolean;
@@ -194,6 +196,7 @@ function marksOf(card: CardView, column: Column | null) {
     conflict: clashes && column === "review",
     resolving: clashes && (column === "todo" || column === "building"),
     notSeen: column === "review" ? (card.notSeen ?? null) : null,
+    learned: column === "review" ? (card.learned ?? []) : [],
   };
 }
 

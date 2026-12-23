@@ -73,6 +73,7 @@ export const Card = memo(function Card({
       {card.notSeen && card.notSeen.count > 0 && (
         <NotSeenLine seen={card.notSeen} />
       )}
+      <Learned rules={card.learned} />
       {chip?.kind === "building" && <Building now={now ?? ""} />}
       <PullRequest card={card} building={building} />
     </div>
@@ -97,6 +98,17 @@ function NotSeenLine({
       )}
     </span>
   );
+}
+
+// The design rules the card's run learned, a line each, whole; no line when
+// there is none.
+function Learned({ rules }: Readonly<{ rules: FactoryCard["learned"] }>) {
+  const t = useTranslation().t;
+  return rules.map((rule) => (
+    <span key={rule} className="text-xs leading-[1.4] break-words">
+      {t("factory.card.learned", { rule })}
+    </span>
+  ));
 }
 
 // The card's type as a small coloured icon beside its number; its name is

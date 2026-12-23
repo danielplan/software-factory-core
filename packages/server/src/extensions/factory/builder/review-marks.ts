@@ -43,6 +43,17 @@ function listMark(mark: RegExp, body: string): string[] {
     : [];
 }
 
+// The same for the design rules the run learned (learned.ts).
+const LEARNED = /<!-- software-factory:learned (\S+) -->/;
+
+export function learnedMark(rules: readonly string[]): string {
+  return `<!-- software-factory:learned ${encodeURIComponent(JSON.stringify(rules))} -->`;
+}
+
+export function learnedOf(body: string): string[] {
+  return listMark(LEARNED, body);
+}
+
 // What a card in Review should do next, as the feature check said it and the
 // factory corrected it (review-answer.ts), written in the same note:
 // <!-- software-factory:answer <JSON, URI-encoded> -->.
@@ -121,6 +132,7 @@ export function stripReviewMarks(text: string): string {
   return text
     .replace(NOT_PROVEN, "")
     .replace(NOT_CHECKED, "")
+    .replace(LEARNED, "")
     .replace(PROOF_MARK, "")
     .replace(ANSWER, "");
 }

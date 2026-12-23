@@ -52,6 +52,8 @@ const factoryCardSchema = z.object({
       answer: answerSchema.nullable(),
     })
     .nullable(),
+  // In Review: the design rules its run learned.
+  learned: z.array(z.string()),
   resolving: z.boolean(),
   hint: z.boolean(),
   unfinished: z.boolean(),

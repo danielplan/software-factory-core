@@ -24,7 +24,7 @@ The skills for the run:
 - **Review completed code → [`refactor`](../refactor/SKILL.md).** After substantive implementation and its checks, reconsider the affected structure and useful official ecosystem skills. Skip documentation-only changes; optional recommendations do not hold up working scope.
 - **Check it with fresh eyes → [`check-feature`](../check-feature/SKILL.md).** In the build line, a checker that did not build it uses the feature like a person, once, against the card or prototype, and sends back a change list.
 - **Once it is ready → [`demo`](../demo/SKILL.md).** It runs the result, provides a useful way to try it and reports the limits of verification.
-- **Keep what was learnt → [`record-learnings`](../record-learnings/SKILL.md).** It writes the run's learnings into the knowledge base: conventions, lessons, decisions and the design guide.
+- **Keep what was learnt → [`record-learnings`](../record-learnings/SKILL.md).** It writes the run's learnings into the knowledge base: conventions, lessons, decisions and design rules.
 - **When main clashes → [`resolve-conflicts`](../resolve-conflicts/SKILL.md).** It settles a merge of main into the branch, keeping both sides.
 - **When the checks are red → [`fix-checks`](../fix-checks/SKILL.md).** It fixes what the factory's checks or the git hooks refused, at its cause.
 

@@ -151,6 +151,8 @@ export type { NotSeenItem, Proof, ProofPromise } from "./proof-types.ts";
 export {
   answerMark,
   answerOfNote,
+  learnedMark,
+  learnedOf,
   notCheckedMark,
   notCheckedOf,
   notProvenMark,

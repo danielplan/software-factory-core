@@ -12,7 +12,7 @@ import { skillText } from "../src/extensions/factory/skill-text.ts";
 test("a skill is read without its frontmatter", () => {
   const read = skillText("record-learnings");
   assert.ok(!read.text.startsWith("---"));
-  assert.match(read.text, /design guide/);
+  assert.match(read.text, /Design rules/);
 });
 
 test("every skill on the line has its own SKILL.md", () => {

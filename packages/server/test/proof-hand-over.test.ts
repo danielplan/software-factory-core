@@ -20,6 +20,7 @@ import {
   readNote,
 } from "../src/extensions/factory/builder/protocol.ts";
 import type { CheckResult } from "../src/extensions/factory/builder/check-result.ts";
+import { reviewMarks } from "../src/extensions/factory/builder/review-cards.ts";
 import { RESOLVE_ASK } from "../src/extensions/factory/builder/pull-requests.ts";
 import {
   type Kept,
@@ -68,23 +69,36 @@ const UNPROVEN = [
   notProven("The greeting changes with the name.", "the page never reads it."),
 ];
 
+// What the board says about the card in Review.
+function reviewSays(card: Kept) {
+  const marks = reviewMarks([
+    { number: 2, stage: card.stage, thread: card.comments },
+  ]);
+  return marks.get(2) ?? { notSeen: null, learned: [] };
+}
+
 // The card's whole job, merging on green, with a check that reports `result`.
 async function runChecking(
   result: CheckResult,
-  { built = "Added a greeting.\nSTATUS: done", kept = aCard() } = {},
+  {
+    built = "Added a greeting.\nSTATUS: done",
+    kept = aCard(),
+    run: record = "",
+  } = {},
 ) {
   const { claude, prompts } = pretendClaude((options) => {
     writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
     const runs = join(options.cwd, "factory", "runs");
     mkdirSync(runs, { recursive: true });
     writeFileSync(join(runs, "issue-2-hello.png"), "a proof picture");
+    if (record) writeFileSync(join(runs, "issue-2-hello.md"), record);
     return options.prompt.includes(CHECK) ? found(result) : built;
   });
   const { copy, folder } = await project();
   const host = neverMerging();
   const { work } = setUp(kept, claude, copy, [true, true], 1, {
     codeHost: host.codeHost,
-    mergeOnGreen: () => true,
+    mergeOnGreen: () => !record,
   });
   work.switch("build", true);
   await settled(work);
@@ -194,6 +208,19 @@ test("a fault the check found and the builder could not fix reaches Review as So
   assert.equal(seen.answer?.kind, "broken");
   assert.equal(seen.answer.say, say);
   assert.notEqual(job.host.prs.made[0]?.state, "MERGED");
+});
+
+test("a design rule the run learned is said on the card in Review, from the run file", async () => {
+  const job = await runChecking(checkOf([proven("The page greets.")]), {
+    run: "# A greeting\n\nLearned: a card carries one label, its type\n",
+  });
+  assert.match(
+    job.last,
+    /\*\*Learned\*\*\n\n- a card carries one label, its type/,
+  );
+  assert.deepEqual(reviewSays(job.card).learned, [
+    "a card carries one label, its type",
+  ]);
 });
 
 // A card in Review from before results were kept: only its note has the proof.

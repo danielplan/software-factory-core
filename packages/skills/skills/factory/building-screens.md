@@ -2,6 +2,7 @@
 
 Read this with [board.md](board.md) (Building).
 
+- Read the product's design pages (`design` in `factory.json`) before you build a screen, and follow them.
 - Words people see: when the product is translated (it has a catalogue of
   words), every new text goes into it, in every language it speaks;
   screen-reader labels, tooltips and field hints count too.
