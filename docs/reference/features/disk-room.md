@@ -22,12 +22,10 @@ at every project once an hour, every five minutes while a disk has less than
 - the prototypes' upkeep ([prototypes](prototypes.md)): a finished
   exploration's copies go, any other copy once it was unused for the days in
   Settings › Prototypes (14 unless set; 0 never), or after an hour unused
-  while the disk is nearly full;
-- the emptying of build copies that no card used for a day (an hour when the
-  disk is nearly full): their packages and build go, their code and work
-  stay ([the builder's copies](build-copies.md)). A closed factory builds
-  nothing, so no card holds a copy; the time, unsaved work and the programs
-  running in it still count.
+  while the disk is nearly full.
+
+The builder's copies go by themselves once their card leaves building ([the
+builder's working copies](build-copies.md)).
 
 What may go is as before: never a copy with unsaved work (no new files
 either), a running or a locked one. Nothing outside the projects' copies is
@@ -46,7 +44,7 @@ that factory, so two never tidy the same copies.
 `disk-room.ts` says how much is enough, 10 GB, for everyone: the builder, the
 prototypes, the upgrade's copy and the upkeeps. Before a copy is made, the free
 space is looked at (`shortOfRoom`); below the limit the project's copies are
-tidied first (the sweep of merged copies, build copies idle for an hour,
+tidied first (the sweep of merged copies,
 prototype copies unused for an hour), then looked at again.
 
 - **A card** (`BuildLine.take`, once the job starts, before the card is
@@ -71,7 +69,7 @@ prototype copies unused for an hour), then looked at again.
 ## What was checked
 
 `disk-room.test.ts`, `disk-wait.test.ts` (a card with too little room waits
-in To do, once; an idle copy is emptied first), `tidy-projects.test.ts`,
+in To do, once; the copies are tidied first), `tidy-projects.test.ts`,
 `hub-tidying.test.ts` (a closed project tidied, one with its factory running
 left alone, a noted folder, "never remove") and `upgrade-room.test.ts` in
 `packages/server/test`. Not seen: a real disk filling up.

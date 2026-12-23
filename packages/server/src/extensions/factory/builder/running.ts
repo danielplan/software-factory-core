@@ -3,12 +3,11 @@
 import type { ActivityView } from "../../../api.ts";
 import type { Job, Lane } from "./decide.ts";
 
-// A job on a card, at its lane's place (its working copy).
+// A job on a card.
 export type Running = {
   job: Job;
   title: string;
   steps: string[];
-  place: number;
 };
 
 const WHAT: Record<Job["kind"], string> = {
@@ -42,25 +41,19 @@ export function workingOf(one: Running) {
   };
 }
 
-// A lane's jobs, by place.
+// A lane's jobs, the first started first.
 export function inLane(
   running: ReadonlyMap<number, Running>,
   lane: Lane,
 ): Running[] {
-  return [...running.values()]
-    .filter((one) => one.job.lane === lane)
-    .sort((a, b) => a.place - b.place);
+  return [...running.values()].filter((one) => one.job.lane === lane);
 }
 
-// The lane's first free place among its places (at least one), none when
-// all are taken.
-export function freePlace(
+// Whether the lane can take one more card (it takes at least one).
+export function hasPlace(
   running: ReadonlyMap<number, Running>,
   lane: Lane,
   places: number,
-): number | null {
-  const taken = new Set(inLane(running, lane).map((one) => one.place));
-  for (let place = 1; place <= Math.max(1, places); place++)
-    if (!taken.has(place)) return place;
-  return null;
+): boolean {
+  return inLane(running, lane).length < Math.max(1, places);
 }

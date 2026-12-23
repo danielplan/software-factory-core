@@ -215,14 +215,14 @@ test("a copy is made from the base branch, never takes settings files, and links
   assert.equal(existsSync(join(builds.path, "app", "HALF.md")), true);
 
   // When GitHub's branch went another way, GitHub's is taken and the copy's
-  // own commits stay on a branch of their own.
+  // own work stays on a branch of its own (snapshot.test.ts).
   writeFileSync(join(copy.path, "app", "OTHER.md"), "From elsewhere");
   await copy.pushCommit(await copy.commitAll("Elsewhere"), "factory/card-1");
   await builds.prepareSharedBranch("factory/card-1");
   assert.equal(existsSync(join(builds.path, "app", "HALF.md")), false);
   assert.equal(existsSync(join(builds.path, "app", "OTHER.md")), true);
   const kept = `factory/card-1-kept-${own.slice(0, 7)}`;
-  assert.equal((await git("-C", builds.path, "rev-parse", kept)).trim(), own);
+  await git("-C", builds.path, "merge-base", "--is-ancestor", own, kept);
 
   assert.throws(
     () =>

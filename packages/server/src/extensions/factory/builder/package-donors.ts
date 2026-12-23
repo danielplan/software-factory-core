@@ -1,38 +1,34 @@
-// Installed packages for a copy without `npm ci`: another folder of the
-// project that was installed from the same lock file lends them, cloned
+// Installed packages for a copy without `npm ci`: the project's own folder
+// lends them when it was installed from the same lock file, cloned
 // copy-on-write (a clone of a gigabyte of packages takes a few megabytes of
-// the disk, and seconds), as the prototypes' copies already get theirs.
-// The project's own folder lends first, then another copy of it. A folder
+// the disk, and seconds), as the prototypes' copies already get theirs. It
 // lends only when its lock file is the same and what is really installed in
 // it (npm's own record, `node_modules/.package-lock.json`) is what that lock
-// file says, not when `node_modules` is merely there, and never while
-// something installs in it. Where the disk cannot clone, nothing is lent and
-// `npm ci` runs as before.
+// file says, not when `node_modules` is merely there. Where the disk cannot
+// clone, nothing is lent and `npm ci` runs as before.
 
 import { createHash } from "node:crypto";
 import {
   existsSync,
+  mkdirSync,
   readdirSync,
   readFileSync,
-  realpathSync,
   renameSync,
   rmSync,
   statSync,
 } from "node:fs";
-import { isAbsolute, join, relative, sep } from "node:path";
+import { basename, dirname, join, relative } from "node:path";
 
 import { run } from "@software-factory/core";
 
 import { cloneFolder } from "../../../copy-on-write.ts";
-import { installingIn } from "../../../running-in.ts";
+import { CLONING } from "../../../prototypes/packages.ts";
 
 const PACKAGES = "node_modules";
 const LOCK = "package-lock.json";
 // What the factory keeps inside the packages: only true for the folder it
 // was made in.
 const PREPARED = ".factory-prepared";
-// What packages are cloned under before they take their place.
-const CLONING = ".cloning";
 // Removals try again when something still writes in the folder (ENOTEMPTY).
 const SWEEP = {
   recursive: true,
@@ -43,39 +39,26 @@ const SWEEP = {
 
 export type DonorTools = {
   clone?: (from: string, to: string) => Promise<void>;
-  // The folders where packages are being installed now.
-  installing?: () => Promise<string[]>;
 };
 
-// The folders where this process installs: nothing is lent from them.
-export const installingHere = new Set<string>();
-
 // Takes the packages of the lock file in `home` (a folder of the copy) from
-// another folder of the project that has the same ones. True when the copy
-// has them now; false when nothing could lend them (nothing was changed).
-export async function bringFromDonor(
+// the project's own folder. True when the copy has them now; false when it
+// could not lend them (nothing was changed).
+export async function bringFromProject(
   copy: string,
   home: string,
   lock: string,
   tools: DonorTools = {},
 ): Promise<boolean> {
-  const from = relative(copy, home);
-  for (const root of await otherFolders(copy)) {
-    const donor = join(root, from);
-    if (!lends(donor, lock)) continue;
-    const busy = [
-      ...installingHere,
-      ...(await (tools.installing ?? installingIn)()),
-    ];
-    if (installsIn(root, busy)) continue;
-    if (await cloneInto(donor, home, tools.clone ?? cloneFolder)) return true;
-  }
-  return false;
+  const project = await projectOf(copy);
+  if (project === null) return false;
+  const donor = join(project, relative(copy, home));
+  if (!lends(donor, lock)) return false;
+  return await cloneInto(donor, home, tools.clone ?? cloneFolder);
 }
 
-// The project's own folder first, then its other copies (git's list of the
-// project's worktrees: the first is the project's own).
-async function otherFolders(copy: string): Promise<string[]> {
+// The project's own folder: the first of git's list of its worktrees.
+async function projectOf(copy: string): Promise<string | null> {
   const listed = await run("git", [
     "-C",
     copy,
@@ -83,30 +66,7 @@ async function otherFolders(copy: string): Promise<string[]> {
     "list",
     "--porcelain",
   ]).catch(() => "");
-  const here = realOf(copy);
-  return listed
-    .split("\n")
-    .filter((line) => line.startsWith("worktree "))
-    .map((line) => line.slice("worktree ".length))
-    .filter((folder) => existsSync(folder) && realOf(folder) !== here);
-}
-
-const realOf = (path: string) => (existsSync(path) ? realpathSync(path) : path);
-
-// Whether something installs anywhere in the folder ("/" is: where it runs
-// could not be told).
-function installsIn(root: string, busy: string[]): boolean {
-  const at = realOf(root);
-  return busy.some((where) => where === "/" || inside(realOf(where), at));
-}
-
-// `inner` is `outer` or inside it.
-function inside(inner: string, outer: string): boolean {
-  const from = relative(outer, inner);
-  return (
-    from === "" ||
-    (from !== ".." && !from.startsWith(`..${sep}`) && !isAbsolute(from))
-  );
+  return /^worktree (.+)$/m.exec(listed)?.[1] ?? null;
 }
 
 // Whether the folder has this lock file and what it says is installed.
@@ -170,11 +130,7 @@ export function packagesOf(home: string, all = false, depth = 0): string[] {
   for (const entry of readdirSync(home, { withFileTypes: true })) {
     // Never the packages being cloned in: their own nested node_modules
     // (ajv-formats' ajv) would be taken for the copy's old ones and removed.
-    if (
-      !entry.isDirectory() ||
-      entry.name === ".git" ||
-      entry.name.endsWith(CLONING)
-    )
+    if (!entry.isDirectory() || entry.name === ".git" || entry.name === CLONING)
       continue;
     const path = join(home, entry.name);
     if (entry.name === PACKAGES) found.push(path);
@@ -184,7 +140,9 @@ export function packagesOf(home: string, all = false, depth = 0): string[] {
   return found;
 }
 
-// Clones the donor's packages beside the copy's under a passing name, then
+// Clones the donor's packages beside the copy's in a
+// passing folder, still named `node_modules`, so git ignores them half copied
+// too and no `git clean` ever meets them; then
 // puts them in place, so no start ever sees half of them. The copy's old
 // packages go only once the new ones are whole. The build kept inside them
 // (`.factory-prepared`) was made for the donor's code: left out.
@@ -195,14 +153,15 @@ async function cloneInto(
 ): Promise<boolean> {
   const before = marker(donor);
   const made: { passing: string; to: string }[] = [];
-  const undo = () => {
-    for (const one of made) rmSync(one.passing, SWEEP);
+  const sweep = () => {
+    for (const one of made) rmSync(dirname(one.passing), SWEEP);
   };
   try {
     for (const from of packagesOf(donor)) {
       const to = join(home, relative(donor, from));
-      const passing = `${to}${CLONING}`;
-      rmSync(passing, SWEEP);
+      const passing = join(dirname(to), CLONING, basename(to));
+      rmSync(dirname(passing), SWEEP);
+      mkdirSync(dirname(passing), { recursive: true });
       made.push({ passing, to });
       await clone(from, passing);
       rmSync(join(passing, PREPARED), { recursive: true, force: true });
@@ -211,7 +170,7 @@ async function cloneInto(
     if (made.length === 0 || marker(donor) !== before)
       throw new Error("changed");
   } catch {
-    undo();
+    sweep();
     return false;
   }
   for (const old of packagesOf(home)) rmSync(old, SWEEP);
@@ -222,6 +181,7 @@ async function cloneInto(
     rmSync(one.to, SWEEP);
     renameSync(one.passing, one.to);
   }
+  sweep();
   return true;
 }
 

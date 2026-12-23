@@ -187,8 +187,8 @@ export class BuildLine {
     const { call } = this;
     const ends = await beforeTaking({ ...this.tools, call });
     if (ends) return ends;
-    const left = await startCard({ ...this.tools, call });
-    return left ? { kind: "left", why: left } : passed();
+    await startCard({ ...this.tools, call });
+    return passed();
   }
 
   // The newest main merged in; files that clash go to the fixer. The
@@ -302,7 +302,10 @@ export class BuildLine {
       cards: this.tools.cards,
       ...(this.tools.shell ? { shell: this.tools.shell } : {}),
       onActivity,
-      publish: () => publishBranch(copy.path, card),
+      publish: async () => {
+        await this.tools.stillOurs?.();
+        return await publishBranch(copy.path, card);
+      },
       ...(this.earlier ? { earlier: this.earlier } : {}),
     });
     this.earlier =

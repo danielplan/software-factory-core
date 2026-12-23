@@ -29,7 +29,7 @@ export class Held extends Error {
 // What the card says once it stopped.
 export function heldText(number: number, at: string | null): string {
   const where = at ? ` at **${at}**` : "";
-  return `Paused${where}, as you asked. Its copy and its branch \`${branchOf(number)}\` stay as they are, with what was done so far. **Resume** carries on from there; **Back to To do** puts it in line again.`;
+  return `Paused${where}, as you asked. What was done so far is saved, for its branch \`${branchOf(number)}\`. **Resume** carries on from there; **Back to To do** puts it in line again.`;
 }
 
 // The cards the owner paused, and how to end the session each is in.
@@ -50,6 +50,11 @@ export class Holds {
     this.asked.delete(number);
     this.stops.delete(number);
     this.steps.delete(number);
+  }
+
+  // The cards a job is on here.
+  all(): number[] {
+    return [...this.building];
   }
 
   // The card goes on to its next step; paused, it stops before it.

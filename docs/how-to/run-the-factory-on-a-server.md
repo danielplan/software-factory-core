@@ -7,8 +7,8 @@
 A team can explore on its own computers and leave the building to a server.
 Both factories watch the same board: a hand-off puts its card in To do, the
 server's builder takes it from there, and the prototype's branch is on the
-code host already. Only one factory builds a card (`claim.ts`, see
-[the Factory](../reference/features/factory.md)). On the server the factory
+code host already. Only one factory builds a card ([taking over a
+card](../reference/features/taking-over-a-card.md)). On the server the factory
 runs as a systemd user service: it starts with the server, again whenever it
 stops, and answers only on the server itself.
 

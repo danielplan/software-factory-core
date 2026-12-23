@@ -5,8 +5,16 @@
 
 import type { PlugBoard, PlugName, Plugs } from "./plugs/index.ts";
 
-// Hears the factory open and close.
-type Watcher = { opened: (root: string) => void; closed: () => void };
+// Hears the factory open and close. `closing`: before Kobble ends, while its
+// kobolds still run, to save what is under way.
+type Watcher = {
+  opened: (root: string) => void;
+  closed: () => void;
+  closing?: () => Promise<void>;
+};
+
+// Ending Kobble waits this long for what is being saved, not longer.
+const CLOSING_MS = 15_000;
 
 export class PluggedIn {
   private plugs: PlugBoard = () => null;
@@ -37,6 +45,18 @@ export class PluggedIn {
   opened(root: string): void {
     this.root = root;
     for (const watcher of this.watchers) watcher.opened(root);
+  }
+
+  async closing(): Promise<void> {
+    const saved = Promise.allSettled(
+      [...this.watchers].map(async (watcher) => {
+        await watcher.closing?.();
+      }),
+    );
+    let timer: NodeJS.Timeout | undefined;
+    const late = new Promise((done) => (timer = setTimeout(done, CLOSING_MS)));
+    await Promise.race([saved, late]);
+    clearTimeout(timer);
   }
 
   closed(): void {
