@@ -36,7 +36,7 @@ People meet the team without asking who is who
   its Building chip and strip.
 - **The kobolds' faces** at the foot of the sidebar, pinned above "Open on
   your iPad" under a thin line (on a phone too): one row of faces in the
-  team's order, nearly touching, always there. A working face breathes with a small green dot; a resting one
+  team's order, nearly touching, always there. A working face breathes with the small hammer sign; a resting one
   is calm and a little faded. Pointing at a face (or focusing it) shows,
   and a screen reader hears, "Bolt · Building #9001" or "Mimic · Resting".
   Under them a quiet line says "2 at work" or "All resting". These words
