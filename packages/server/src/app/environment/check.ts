@@ -15,8 +15,8 @@ import {
 } from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
 
-import { stagesWithCards } from "../extensions/local/stages-filled.ts";
-import { setupMissing } from "../extensions/explorations/prototype-upkeep.ts";
+import { stagesWithCards } from "../../extensions/local/stages-filled.ts";
+import { setupMissing } from "../../extensions/explorations/prototype-upkeep.ts";
 import { shadowedStarterFiles } from "./make.ts";
 
 // The files of a product the demo may have of its own although its kit's

@@ -14,8 +14,8 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { installSkills } from "../packages/server/src/install-skills.ts";
-import { makeEnvironment } from "../packages/server/src/environment/make.ts";
-import { openEnvironment } from "../packages/server/src/environment/open.ts";
+import { makeEnvironment } from "../packages/server/src/app/environment/make.ts";
+import { openEnvironment } from "../packages/server/src/app/environment/open.ts";
 import { rememberBuilder } from "../packages/server/src/extensions/factory/builder/builder-switch.ts";
 import { copiesFolder } from "../packages/server/src/extensions/factory/builder/connect-work.ts";
 import { homeOf } from "../packages/server/src/prototypes/copies.ts";

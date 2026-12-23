@@ -93,10 +93,7 @@ export function NotCheckedList({ panel }: Readonly<{ panel: CardPanel }>) {
       </div>
       <ul className="grid list-disc gap-1.5 pl-5">
         {panel.notChecked.map((line, at) => (
-          <li
-            key={`${String(at)}-${line}`}
-            className="text-[13px] break-words"
-          >
+          <li key={`${String(at)}-${line}`} className="text-[13px] break-words">
             <Markdown text={line} />
           </li>
         ))}

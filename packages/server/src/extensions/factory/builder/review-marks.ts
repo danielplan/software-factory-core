@@ -2,7 +2,15 @@
 // Review shows what its feature check found: what was not proven, what was
 // not checked, the proof list and the answer (protocol.ts offers them).
 
+import {
+  ANSWER_KINDS,
+  type AnswerKind,
+  type ReviewAnswer,
+} from "../../../not-seen-view.ts";
 import type { Proof, ProofPromise } from "./proof-types.ts";
+
+export { ANSWER_KINDS, type AnswerKind, type ReviewAnswer };
+export type { NotSeenSummary } from "../../../not-seen-view.ts";
 
 // What a review-ready note says was not proven, written in its comment:
 // <!-- software-factory:not-proven <JSON list, URI-encoded> -->
@@ -35,39 +43,9 @@ function listMark(mark: RegExp, body: string): string[] {
     : [];
 }
 
-// What the board card says: how many were not seen, of how many promises
-// (null when there is no proof list to count in), the first one's words, and
-// the card's answer (null for a card with no feature check).
-export type NotSeenSummary = {
-  count: number;
-  of: number | null;
-  line: string;
-  answer: ReviewAnswer | null;
-};
-
 // What a card in Review should do next, as the feature check said it and the
 // factory corrected it (review-answer.ts), written in the same note:
 // <!-- software-factory:answer <JSON, URI-encoded> -->.
-export const ANSWER_KINDS = [
-  "ready",
-  "safe",
-  "try-first",
-  "check-again",
-  "broken",
-] as const;
-export type AnswerKind = (typeof ANSWER_KINDS)[number];
-
-// `say`: one or two plain sentences, what is wrong or was not seen and what
-// could happen if it is merged anyway (empty: the page words it from the
-// card's counts). `tryReal`: for "check-again", what the check is to try for
-// real. `tried`: the owner said they tried it and it works.
-export type ReviewAnswer = {
-  kind: AnswerKind;
-  say: string;
-  tryReal: string;
-  tried: boolean;
-};
-
 const ANSWER = /<!-- software-factory:answer (\S+) -->/;
 
 export function answerMark(answer: ReviewAnswer): string {

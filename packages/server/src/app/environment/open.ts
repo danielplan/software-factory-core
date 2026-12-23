@@ -11,10 +11,10 @@ import { join } from "node:path";
 import { readCompany, saveCompany } from "@software-factory/core";
 import { GIT } from "@software-factory/knowledge-base";
 
-import { saveBoard } from "../connect/board-file.ts";
-import { prototypeBranches } from "../extensions/explorations/prototype-branches.ts";
-import { localBoard } from "../extensions/local/index.ts";
-import { makeHome } from "../extensions/local/home.ts";
+import { saveBoard } from "../../connect/board-file.ts";
+import { prototypeBranches } from "../../extensions/explorations/prototype-branches.ts";
+import { localBoard } from "../../extensions/local/index.ts";
+import { makeHome } from "../../extensions/local/home.ts";
 
 const SIGNED = ["-c", "user.name=Kobble", "-c", "user.email=kobble@localhost"];
 

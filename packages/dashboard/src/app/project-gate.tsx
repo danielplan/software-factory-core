@@ -22,9 +22,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 
-export function ProjectGate({
-  children,
-}: Readonly<{ children: ReactNode }>) {
+export function ProjectGate({ children }: Readonly<{ children: ReactNode }>) {
   const { data, loading } = useProjects();
   const current = useCurrentProject();
   const known = data?.projects.some((one) => one.id === current) ?? false;
