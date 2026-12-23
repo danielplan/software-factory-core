@@ -32,6 +32,8 @@ lines.on("line", (line) => {
     process.stdout.write(JSON.stringify({ id: message.id, result: { thread: { id: "thread-one" } } }) + "\\n");
   } else if (message.method === "turn/start") {
     process.stdout.write(JSON.stringify({ id: message.id, result: { turn: { id: "turn-one", status: "inProgress" } } }) + "\\n");
+    for (const type of ["agentMessage", "commandExecution"])
+      process.stdout.write(JSON.stringify({ method: "item/started", params: { item: { type } } }) + "\\n");
     process.stdout.write(JSON.stringify({ method: "item/agentMessage/delta", params: { delta: "Codex answer" } }) + "\\n");
     process.stdout.write(JSON.stringify({ method: "turn/completed", params: { turn: { id: "turn-one", status: "completed" } } }) + "\\n");
   }
@@ -40,13 +42,14 @@ lines.on("line", (line) => {
     { mode: 0o700 },
   );
   const chunks: string[] = [];
+  const activities: string[] = [];
   const result = await new Codex(executable).run({
     cwd: home,
     prompt: "Say hello",
     readOnly: true,
     session: { id: "factory-test-session", resume: false },
     onText: (text) => chunks.push(text),
-    onActivity: () => undefined,
+    onActivity: (line) => activities.push(line),
   });
   assert.deepEqual(result, {
     ok: true,
@@ -54,6 +57,7 @@ lines.on("line", (line) => {
     session: "thread-one",
   });
   assert.deepEqual(chunks, ["Codex answer"]);
+  assert.deepEqual(activities, ["Running a command"]);
 
   const edits = join(home, "edits");
   mkdirSync(edits);

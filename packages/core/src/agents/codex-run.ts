@@ -173,8 +173,9 @@ function streamText(
 function streamActivity(item: unknown, options: RunOptions): void {
   if (!item || typeof item !== "object") return;
   const activity = item as { type?: string };
+  // Its own words are no action: "Writing …" would read as a changed file.
+  if (activity.type === "agentMessage") return;
   const labels: Record<string, string> = {
-    agentMessage: "Writing an update",
     reasoning: "Thinking through the next step",
     commandExecution: "Running a command",
     fileChange: "Updating files",
