@@ -9,7 +9,7 @@ import { promisify } from "node:util";
 import { run } from "@software-factory/core";
 
 import type { Cards } from "../../cards/cards.ts";
-import { blobOf } from "../../cards/pictures.ts";
+import { blobOf, pictureRefs } from "../../cards/pictures.ts";
 import { answer, type Cli } from "../../github-cli.ts";
 
 type Reading = {
@@ -20,7 +20,6 @@ type Reading = {
 };
 
 const FULL = "Accept: application/vnd.github.full+json";
-const SOURCE = /<img\b[^>]*?\bsrc="([^"]+)"/g;
 const ASSET = /\/assets\/([\w-]+)$/;
 
 async function fetched(url: string): Promise<Buffer | null> {
@@ -38,8 +37,8 @@ async function rendered(on: Reading, number: number): Promise<string[]> {
     ...((await read(`${issue}/comments`)) as unknown[]),
   ] as { body_html?: string }[];
   return texts.flatMap((one) =>
-    [...(one.body_html ?? "").matchAll(SOURCE)].map(([, url = ""]) =>
-      url.replaceAll("&amp;", "&"),
+    pictureRefs(one.body_html ?? "").map(({ target }) =>
+      target.replaceAll("&amp;", "&"),
     ),
   );
 }

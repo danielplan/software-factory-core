@@ -56,16 +56,24 @@ export function blobOf(target: string): { at: string; path: string } | null {
   return at && path && isKeptPath(path) ? { at, path } : null;
 }
 
+// Whether a file that is there really is in the project's factory folder,
+// past any link: nothing else of the project is given out as a picture.
+export function inFactory(project: string, file: string): boolean {
+  const root = realpathSync(join(project, FACTORY_FOLDER));
+  const inside = relative(root, realpathSync(file));
+  return !(
+    inside === ".." ||
+    inside.startsWith(`..${sep}`) ||
+    isAbsolute(inside)
+  );
+}
+
 // The picture's file in the project; none when there is none, or a link
 // leads out of the factory's folder.
 export function keptFile(project: string, path: string): string | null {
-  const root = join(project, FACTORY_FOLDER);
   const file = join(project, path);
   if (!existsSync(file) || !statSync(file).isFile()) return null;
-  const inside = relative(realpathSync(root), realpathSync(file));
-  if (inside === ".." || inside.startsWith(`..${sep}`) || isAbsolute(inside))
-    return null;
-  return file;
+  return inFactory(project, file) ? file : null;
 }
 
 // The path in this project a target points at, when it needs no fetching:

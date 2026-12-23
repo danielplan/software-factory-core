@@ -22,5 +22,11 @@ The card's agreed plan. Checks: tests with a pretend gh and a local git origin
 ## Not proven
 - A real hand-off on a private repository (no `gh` in a build session).
 
+## Refactor
+Reviewed the diff and its callers. Changed: the inside-the-factory-folder check is one
+function (`inFactory`) for the card panel's route and the agents' files; GitHub's rendered
+HTML is read with the same picture pattern; a stale comment. No behaviour change; type
+check, lint, unused code, server borders and 163 nearby tests pass.
+
 ## Later
 - Kobble's card panel could fetch attached pictures through the factory.

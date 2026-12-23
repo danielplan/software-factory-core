@@ -81,7 +81,8 @@ export function runsFolderOf(copy: string): string {
 }
 
 // Where a turn with a browser saves its screenshots: a full path in the
-// run's folder. The browser reads a short name from the copy's top folder,
+// run's folder (a short name goes there too, shot-names.ts). The browser
+// reads any other path from the copy's top folder,
 // not from the folder the agent's shell is in, so `runs/…` from a product's
 // folder was looked for in the wrong place, and `../../factory/runs/…` left
 // the copy and was refused (#387).

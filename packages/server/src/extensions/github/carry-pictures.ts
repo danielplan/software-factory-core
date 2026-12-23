@@ -22,10 +22,7 @@ export type Carrying = {
   read: () => Promise<string>;
 };
 
-export function carries(text: string): boolean {
-  return pictureRefs(text).some((one) => isKeptPath(one.target));
-}
-
+// The kept pictures a text names by their path, each once.
 const local = (text: string): PictureRef[] => [
   ...new Map(
     pictureRefs(text)
@@ -33,6 +30,10 @@ const local = (text: string): PictureRef[] => [
       .map((one) => [one.target, one]),
   ).values(),
 ];
+
+export function carries(text: string): boolean {
+  return local(text).length > 0;
+}
 
 const missing = ({ alt, target }: PictureRef) =>
   `**Missing drawing:** “${alt || "a picture"}” could not be put on this card. It is in the project, at \`${target}\`.`;
