@@ -36,17 +36,32 @@ only their icons.
 In the title line, left of **Add interviews or notes**, one grey **Hand off 2
 bugs** (the real count) shows when two or more bugs are on the page. It hands
 off every bug the page shows (the source chips' filter counts; a bug Bolt is
-still planning waits), one after the other (each makes a card, so never side by
-side), at once and with no extra question: each hand-off is a card in To do
-that can be taken back. When one fails the rest stop, the page says why, and
-the ones done stay done.
+still planning waits), in one run on the server, one after the other (each
+makes a card), at once and with no extra question: each hand-off is a card in
+To do that can be taken back. When one fails the rest stop, the page says why,
+and the ones done stay done.
+
+## While it waits
+
+Making a card takes a while, so the signal stays where it is:
+
+- **Hand off** reads **Handing off…** with a spinner and the other buttons
+  rest; **Dismiss** waits the same way, the X spinning. With Hand off N bugs
+  all of them say so and leave together when the run ends.
+- A failure says why and gives the buttons back, also when the team had left
+  the page and came back.
+- The server keeps what is being worked on (`working.ts`; `working` in
+  `GET /api/kobble/signals`), so it shows after leaving and coming back, and a
+  second press is refused: no card is made twice. It is kept in memory: a
+  server stopped mid-way forgets it.
+- **Explore** does not wait: the signal leaves as the exploration opens.
 
 ## Motion
 
-A signal handed off, explored or dismissed slides out as soon as it is
-pressed, and comes back when it did not go; with Hand off N bugs every bug
-slides out. New cards fade in; a group folds and unfolds in 200 ms. None of
-it moves under reduced motion.
+A signal handed off or dismissed slides away and the list closes up, in a
+quarter second, once it is done; an explored one slides at the press. New cards
+fade in; a group folds and unfolds in 200 ms. None of it moves under reduced
+motion.
 
 ## Where it lives and what was checked
 
@@ -55,6 +70,9 @@ handed off: bugs), `hand-off-all.tsx`, `use-hand-off-all.ts`, `thing-groups.ts`
 (topics, voices, places), `thing-group.tsx` (the folding group),
 `thing-quick.tsx` (the pills), `thing-type.tsx` (the type's icon),
 `thing-row.tsx`, `thing-open.tsx`. Checked by tests: only a bug can be handed
-off and Hand off N bugs going one at a time (`hand-off-ready.test.ts`), topics,
-voices and places (`thing-groups.test.ts`). Looked at in the browser, not by a
-test: the cards, the pills, the folding, the slide out, a phone's width.
+off (`hand-off-ready.test.ts`), waiting, refusal, failure and Hand off N bugs
+(`sort-working.test.ts`), which signals slide away (`signals-leaving.test.ts`),
+topics, voices and places (`thing-groups.test.ts`). Looked at in the browser,
+not by a test: the cards, the pills, the folding, waiting with a slowed and a
+failing card-making, the slide, a phone's width. Not checked: a real GitHub
+board.
