@@ -35,7 +35,18 @@ Card: https://github.com/danielplan/software-factory-core/issues/729
 Those tests, `builder-change-prompt.test.ts`, type check. Not run: the demo with
 the real Claude (left to the feature check).
 
+## Refactor review
+
+Reviewed the diff and the other places that name run files. Made, with no change
+in behaviour: the check file's name now comes from `check-file.ts`
+(`checkFileName`) instead of being written twice, and the build line reads the
+copy's run file in two plain lines. Tests near the change, type check and eslint
+pass again.
+
 ## Later
+
+- The card look (`card-look.ts`) lists run files only under `runs/`, so it says
+  "no run file yet" for one in `factory/runs/`. It did so before this card.
 
 - Both feature-check and `check-main` prompts may name a run file that is not
   there; neither was reported.

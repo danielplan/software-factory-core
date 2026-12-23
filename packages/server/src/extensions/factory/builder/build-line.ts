@@ -249,16 +249,11 @@ export class BuildLine {
       session: async (earlier) => {
         sessions += 1;
         if (sessions > 1) this.tools.onSession?.(sessions, CONTINUE_SESSIONS);
+        const copy = (await this.tools.at.build()).path;
+        const work = earlier ? earlierWork(copy, card.number) : null;
         return withImplementProducts(
           this.tools,
-          buildPrompt(
-            card,
-            earlier
-              ? earlierWork((await this.tools.at.build()).path, card.number)
-              : null,
-            this.tools.at.name,
-            input.report,
-          ),
+          buildPrompt(card, work, this.tools.at.name, input.report),
           (prompt, needs) => this.turn(prompt, undefined, needs, "build"),
         );
       },

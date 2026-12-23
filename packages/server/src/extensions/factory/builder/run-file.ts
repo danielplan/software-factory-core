@@ -7,6 +7,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { checkFileName } from "./check-file.ts";
 import { runsFolderOf } from "./copy-products.ts";
 
 export type EarlierWork = {
@@ -18,8 +19,8 @@ export type EarlierWork = {
 
 export function earlierWork(copy: string, card: number): EarlierWork {
   const named = new RegExp(`^issue-${String(card)}(-.*)?\\.md$`);
-  // The factory's own file beside the run file (check-file.ts) is not it.
-  const checkFile = `issue-${String(card)}-feature-check.md`;
+  // The factory's own file beside the run file is not it.
+  const checkFile = checkFileName(card);
   const runsFolder = runsFolderOf(copy);
   const hasRunFile = [runsFolder, join(copy, "runs")].some(
     (folder) =>
