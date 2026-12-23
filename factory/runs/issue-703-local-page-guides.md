@@ -28,6 +28,13 @@ no code, no data.
 A one-file page in `factory/scratch` opened by its `file://` address in this builder's browser, its script
 ran, and the screenshot tool saved it: ![a page of one file, opened from disk](factory/runs/issue-703-local-page.png)
 
+## Refactor review
+
+Reviewed the diff against the plan and the guides it touches. The advice is written once
+(`building-screens.md`) and `journeys.md` points to it; both link targets exist. A page that will not show
+ends as a limited check, as `check-feature/decide.md` ("Could not test") and `limited.md` already say.
+No change made.
+
 ## Result
 
 The builder's and the feature check's guides now say how to show a page the agent made and save its picture.
