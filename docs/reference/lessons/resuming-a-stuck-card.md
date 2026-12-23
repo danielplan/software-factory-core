@@ -46,3 +46,9 @@
   the words in every language) and gets a card on the stand-in board
   (`scripts/kobble-demo-board.ts`) so a check can see it
   ([card 479](../../../factory/runs/issue-479-claude-unreachable.md)).
+- **A prompt names a file only after looking for it in the copy.** The run
+  file is written by the agent, not the factory, so a card that stopped early
+  has none, and a card's column or "started" note says nothing about it. Keep:
+  the build line looks in the copy (`builder/run-file.ts`) and the prompt says
+  what to do when the file is not there
+  ([card 729](../../../factory/runs/issue-729-resumed-without-run-file.md)).
