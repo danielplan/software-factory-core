@@ -86,8 +86,8 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   a picked way is no longer one of them, old boards are still read, the
   guide's length.
 - [Sketches and the product's look](sketches-and-the-products-look.md): the
-  reader of a product's look keeps only what the board takes; a refused
-  tool is shown as failed; real parts need their data in the turn.
+  a look keeps only what the board takes; refused tools show
+  as failed; real parts need data; words and labels need room.
 - [The skills outside the line](the-skills-outside-the-line.md): a skill
   that leaves the checks to the line says what to do when a person uses it
   by hand.
