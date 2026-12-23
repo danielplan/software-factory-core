@@ -18,6 +18,7 @@ import {
 } from "@software-factory/core";
 
 import { CopyProblem, type TryCopy } from "../../../plugs/work.ts";
+import { stopLeftovers } from "./leftovers.ts";
 import { productsSection } from "./copy-products.ts";
 import { withCopyProducts } from "./copy-servers.ts";
 import { ScreensDidNotStart } from "./screens-failed.ts";
@@ -46,6 +47,8 @@ export async function inCopyOfMain<T>(
   const { workspace, available } = tools;
   try {
     onActivity("Making a copy of the product to try it in");
+    // What a try-out before left running would hold this one's ports.
+    await stopLeftovers(workspace.path);
     await workspace.prepareReadOnly();
   } catch (error) {
     throw new CopyProblem(
@@ -86,6 +89,7 @@ export async function inCopyOfMain<T>(
     throw error;
   } finally {
     rmSync(shots, { recursive: true, force: true });
+    await stopLeftovers(path);
     await (tools.tidy ?? tidy)(path).catch(() => undefined);
   }
 }

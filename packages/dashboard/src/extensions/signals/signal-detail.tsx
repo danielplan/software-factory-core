@@ -92,7 +92,7 @@ export function SignalDetail({
         <span className="grid min-w-0 flex-1">
           <span className="truncate font-semibold">{whoOf(signal, t)}</span>
           <span className="text-[12.5px] text-muted-foreground">
-            {t(`words.sources.${signal.source}`)} · {agoOf(signal.at, now, t)}
+            {t(`words.sources.${signal.source}`)}, {agoOf(signal.at, now, t)}
           </span>
         </span>
         <TypeChip type={signal.type} />

@@ -24,13 +24,13 @@ To add or change a page, follow
 
 ## Find the right page
 
-| You want to…                                                          | Kind        | Start here                          |
-| --------------------------------------------------------------------- | ----------- | ----------------------------------- |
-| Learn how a change to Kobble is made, by making one                   | Tutorial    | [Tutorials](tutorials/index.md)     |
-| Get a task done: a release, an extension, a code host, a kit          | How-to      | [How-to guides](how-to/index.md)    |
-| Look something up: features, plugs, kobolds, the design system, traps | Reference   | [Reference](reference/index.md)     |
-| Understand why: how work flows, how the parts fit together            | Explanation | [Explanation](explanation/index.md) |
-| See which choices were made, with the options and reasons             | Decision    | [Decisions](decisions/index.md)     |
+| You want to…                                                           | Kind        | Start here                          |
+| ---------------------------------------------------------------------- | ----------- | ----------------------------------- |
+| Learn how a change to Kobble is made, by making one                    | Tutorial    | [Tutorials](tutorials/index.md)     |
+| Get a task done: a release, an extension, a code host, a kit           | How-to      | [How-to guides](how-to/index.md)    |
+| Look something up: features, plugs, kobolds, how the page looks, traps | Reference   | [Reference](reference/index.md)     |
+| Understand why: how work flows, how the parts fit together             | Explanation | [Explanation](explanation/index.md) |
+| See which choices were made, with the options and reasons              | Decision    | [Decisions](decisions/index.md)     |
 
 ## The project's own documentation
 

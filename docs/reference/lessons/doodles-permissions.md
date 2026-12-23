@@ -24,3 +24,20 @@
   `sed` on the folder and filed three bugs ([card 582](../../../factory/runs/issue-582-doodle-reads-with-reading-tools.md)).
   Keep: a new deny rule in `rightsFor` needs its twin in `isExpected`, and
   the guide's "never ask for permissions" line only goes with a matching rule.
+- **Codex's limits must allow Codex's own program.** Its sandbox helper starts
+  Codex again inside a session's limits, so a session with restricted reads
+  stopped with `execvp() of '…/codex' failed`. The folder of each link on the
+  way to the program is needed, not only the real file's
+  (`packages/core/src/agents/codex-limits.ts`). In a direct try, `node`, `npm`
+  and `git` installed outside the system's folders were refused inside those
+  limits; Doodle on Codex still made a prototype in the page that opened and
+  worked. A fake app-server cannot show any of this: try it with the real Codex
+  ([card 739](../../../factory/runs/issue-739-codex-doodle.md)).
+- **Codex also loads the computer's own connected tools.** A factory session
+  showed tools set up for Codex on that computer, although the factory's
+  arguments ask for `mcp_servers={}`. Do not count on a Codex session having
+  only the factory's tools (same card).
+- **Codex gets no tools from a quoted server name.** In a `--config` key
+  Codex keeps the quotes as part of the name, so `mcp_servers."finish"` offered
+  no `finish` tool, to the builder or to Doodle, with no error. Write the name
+  bare, and so use only plain words as names (same card).

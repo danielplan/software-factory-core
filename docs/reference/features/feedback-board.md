@@ -36,7 +36,7 @@ board, and gives a 👍 to an open post whose title says the same
 sending off on the Retrospectives page, Sprocket asks first.
 
 **The builder** sends one too, when a build stops on a problem with Kobble
-itself ([stuck cards](stuck-cards.md#how-a-build-session-ends)): the same
+itself ([stuck cards](stuck-cards.md#how-a-step-ends)): the same
 words check and 👍, only while the switch is on (`sender.ts`, read through
 the `kobbleSending` plug Retrospectives offers).
 

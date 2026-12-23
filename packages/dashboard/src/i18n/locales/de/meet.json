@@ -35,10 +35,10 @@
     "close": "Karte schließen"
   },
   "tag": {
-    "testerQueued": "Wartet, bis es {{persona}} sein darf · nichts zu tun, worauf es stößt, steht unten",
-    "testerRunning": "Lebt Tag {{day}} von {{days}} als {{persona}} · nichts zu tun, worauf es stößt, steht unten",
-    "testerDone_one": "Hat {{count}} Tag als {{persona}} gelebt · nichts zu tun, worauf es gestoßen ist, steht unten",
-    "testerDone_other": "Hat {{count}} Tage als {{persona}} gelebt · nichts zu tun, worauf es gestoßen ist, steht unten"
+    "testerQueued": "Wartet, bis es {{persona}} sein darf. Nichts zu tun: worauf es stößt, steht unten",
+    "testerRunning": "Lebt Tag {{day}} von {{days}} als {{persona}}. Nichts zu tun: worauf es stößt, steht unten",
+    "testerDone_one": "Hat {{count}} Tag als {{persona}} gelebt. Nichts zu tun: worauf es gestoßen ist, steht unten",
+    "testerDone_other": "Hat {{count}} Tage als {{persona}} gelebt. Nichts zu tun: worauf es gestoßen ist, steht unten"
   },
   "now": {
     "sorter_one": "Sortiert {{count}} neues Signal",
@@ -60,7 +60,7 @@
     "builderCard": "Baut eine Karte",
     "tester": "Testet mit einer Persona",
     "sorter": "Sortiert Signale",
-    "says": "{{name}} · {{job}}",
+    "says": "{{name}}: {{job}}",
     "atWork_one": "{{count}} bei der Arbeit",
     "atWork_other": "{{count}} bei der Arbeit",
     "allResting": "Alle ruhen"

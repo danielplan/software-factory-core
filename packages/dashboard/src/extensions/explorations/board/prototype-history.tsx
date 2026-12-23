@@ -6,7 +6,7 @@
 // or a persona is on the prototype, it waits its turn).
 
 import type { TFunction } from "i18next";
-import { Check } from "lucide-react";
+import { Check, Undo2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
@@ -103,6 +103,7 @@ function GoBack({
         acts.onGoBack(commit);
       }}
     >
+      <Undo2 aria-hidden />
       {t("explore.board.versions.goBack")}
     </Button>
   );
@@ -112,7 +113,7 @@ function GoBack({
 export function whatOf(row: HistoryRow, t: TFunction): string {
   const { version } = row;
   const named = (one: { key: string; name: string }) =>
-    `${one.key} · ${one.name}`;
+    `${one.key}: ${one.name}`;
   if (version.kind === "chose" && version.kept)
     return t("explore.board.versions.chose", {
       kept: named(version.kept),

@@ -73,5 +73,5 @@ ${why.trim()}
 Go on building: this alone never stops the card.
 When your change may be what keeps them from starting, fix that.
 Never start them yourself, and never write a server or a script to show their pages.
-What you could not see on screen, say in your answer under \`### Not proven\`, a line each with why.`;
+What you could not see on screen, give in \`not_proven\` when you finish, a line each with why.`;
 }

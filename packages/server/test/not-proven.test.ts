@@ -1,15 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { test } from "node:test";
 
+import { uncheckedResult } from "../src/extensions/factory/builder/check-result.ts";
 import {
-  linesOfSection,
   notProvenFor,
-  notProvenInProof,
+  proofOf,
   provenOrStop,
-  proofFor,
 } from "../src/extensions/factory/builder/not-proven.ts";
 import {
   notProvenIn,
@@ -21,73 +17,22 @@ import {
   proofMark,
   stripMarker,
 } from "../src/extensions/factory/builder/protocol.ts";
+import { checkOf, notProven, proven } from "./check-stage.ts";
 
-// The lines a check or a builder wrote under "Not proven" ride on the
-// card's review-ready note, so Review can show them and Merge can ask.
+// What a check or a builder reported as not proven rides on the card's
+// review-ready note, so Review can show it and Merge can ask.
 
-function copyWith(name: string | null, text = ""): string {
-  const copy = mkdtempSync(join(tmpdir(), "not-proven-"));
-  if (name !== null) {
-    const runs = join(copy, "factory", "runs");
-    mkdirSync(runs, { recursive: true });
-    writeFileSync(join(runs, name), text);
-  }
-  return copy;
-}
-
-test("a list gives its items, a paragraph its text, and 'none' nothing", () => {
-  assert.deepEqual(linesOfSection("- A\n- B wraps\n  here\n* C"), [
-    "A",
-    "B wraps here",
-    "C",
-  ]);
-  assert.deepEqual(linesOfSection("No new data was seen."), [
-    "No new data was seen.",
-  ]);
-  assert.deepEqual(linesOfSection("None."), []);
-  assert.deepEqual(linesOfSection("- Nothing"), []);
-});
-
-test("the run file and the description both count, without repeats", () => {
-  const run = "## Result\n\n### Not proven\n\n- Data changing on screen.\n";
-  const description =
-    "## Card\n\n### Not proven\n\n- Data changing on screen.\n- Phone width.\n\n### Later\n\n- x";
-  assert.deepEqual(
-    notProvenFor(copyWith("issue-7-x.md", run), 7, description),
-    ["Data changing on screen.", "Phone width."],
-  );
-});
-
-test("no run file, another card's file, no section or an empty one", () => {
-  assert.deepEqual(notProvenFor(copyWith(null), 7, "Built."), []);
-  assert.deepEqual(
-    notProvenFor(copyWith("issue-8-x.md", "### Not proven\n\n- A"), 7, ""),
-    [],
-  );
-  assert.deepEqual(
-    notProvenFor(copyWith("issue-7-x.md", "## Result\n\nHolds up.\n"), 7, ""),
-    [],
-  );
-  assert.deepEqual(
-    notProvenFor(copyWith("issue-7-x.md", "### Not proven\n"), 7, ""),
-    ["It does not say what was not proven."],
-  );
-  assert.deepEqual(
-    notProvenFor(copyWith("issue-7-x.md", "### Not proven\n\nNone.\n"), 7, ""),
-    [],
-  );
+const message = (body: string) => ({
+  author: "factory",
+  body,
+  at: "2026-01-01",
+  where: "card" as const,
 });
 
 test("the mark rides on a review-ready note and is hidden from its text", () => {
   const lines = ["Data changing, 100% sure?", "Phone: <width>"];
   const body = markComment(`Built.\n\n${notProvenMark(lines)}`, "review-ready");
   assert.equal(stripMarker(body), "Built.");
-  const message = (text: string) => ({
-    author: "factory",
-    body: text,
-    at: "2026-01-01",
-    where: "card" as const,
-  });
   assert.deepEqual(notProvenIn([message(body)]), lines);
   assert.deepEqual(
     notProvenIn([
@@ -103,194 +48,104 @@ test("the mark rides on a review-ready note and is hidden from its text", () => 
   );
 });
 
-const PROOF = `## Result
-
-### Proof
-
-Not proven: promises 2.
-
-1. **Promise:** Picking a situation shows its data.
-   - **Did:** Opened the page, picked "Late shift".
-   - **Saw:** The list changed. ![before](factory/runs/issue-7-before.png) ![after](factory/runs/issue-7-after.png)
-   - **Verdict:** Proven, the rows differ.
-
-2. **Promise:** Picking it twice shows other data again.
-   - **Did:** Picked "Night" after "Late shift".
-   - **Saw:** The same rows.
-   - **Verdict:** **Not proven** — the prototype never reads the world.
-
-3. **Promise:** An empty situation says so.
-   - **Saw:** Nothing.
-   - **Verdict:** unclear
-
-### Later
-
-- A small thing.
-`;
-
-test("the proof list gives each promise with verdict, why and screenshots", () => {
-  const proof = proofFor(
-    copyWith("issue-7-x.md", PROOF),
-    7,
-    (file) => `L/${file}`,
-  );
-  assert.ok(proof);
-  assert.equal(proof.promises.length, 3);
-  assert.deepEqual(proof.promises[0], {
-    promise: "Picking a situation shows its data.",
-    verdict: "proven",
+const UNSEEN = checkOf([
+  proven("Picking a situation shows its data.", {
     why: "the rows differ.",
-    short: "",
-    tryIt: "",
-    screenshots: [
-      { name: "before", url: "L/factory/runs/issue-7-before.png" },
-      { name: "after", url: "L/factory/runs/issue-7-after.png" },
-    ],
-  });
-  const [, second, third] = proof.promises;
-  assert.ok(second && third);
-  assert.equal(second.verdict, "not-proven");
-  assert.equal(second.why, "the prototype never reads the world.");
-  // A verdict that does not say Proven is not proven.
-  assert.equal(third.verdict, "not-proven");
-});
+    mocked: "the clock",
+    screenshots: ["factory/runs/issue-7-before.png"],
+  }),
+  notProven("Picking it twice shows other data again.", "it never reads it.", {
+    try_it: "Pick it twice.",
+    should_see: "Other rows.",
+  }),
+  notProven("A long promise, with many words.", "No phone.", {
+    look_at: "The page on a phone.",
+  }),
+]);
 
-test("no proof section, or no promise in it, is no proof list", () => {
-  assert.equal(proofFor(copyWith(null), 7), null);
-  assert.equal(
-    proofFor(copyWith("issue-7-x.md", "## Result\n\nFine."), 7),
-    null,
-  );
-  assert.equal(
-    proofFor(copyWith("issue-7-x.md", "### Proof\n\nSoon."), 7),
-    null,
-  );
-});
-
-test("a promise not proven is a line of what was not proven, and the builder's doubts do not add to it", () => {
-  const copy = copyWith("issue-7-x.md", PROOF);
-  const proof = proofFor(copy, 7);
-  assert.deepEqual(notProvenInProof(proof), [
-    "Picking it twice shows other data again: the prototype never reads the world.",
-    "An empty situation says so: unclear",
+test("the proof list gives each promise with verdict, why, mock and screenshots", () => {
+  const proof = proofOf(UNSEEN, (file) => `L/${file}`);
+  assert.deepEqual(proof?.promises.slice(0, 2), [
+    {
+      promise: "Picking a situation shows its data.",
+      verdict: "proven",
+      why: "the rows differ. Mocked: the clock",
+      short: "",
+      tryIt: "",
+      screenshots: [
+        { name: "issue-7-before", url: "L/factory/runs/issue-7-before.png" },
+      ],
+    },
+    {
+      promise: "Picking it twice shows other data again.",
+      verdict: "not-proven",
+      why: "it never reads it.",
+      short: "",
+      tryIt: "Pick it twice.",
+      see: "Other rows.",
+      screenshots: [],
+    },
   ]);
-  // With the check's Proof, only it sets the mark: the check was given the
-  // builder's doubts to settle.
-  assert.deepEqual(
-    notProvenFor(copy, 7, "### Not proven\n\n- Phone width, not opened."),
-    notProvenInProof(proof),
-  );
-  assert.deepEqual(notProvenInProof(null), []);
-});
-
-test("every promise proven leaves nothing not proven", () => {
-  const copy = copyWith(
-    "issue-7-x.md",
-    "### Proof\n\n1. **Promise:** It works.\n   - **Verdict:** Proven.\n",
-  );
-  assert.deepEqual(notProvenFor(copy, 7, "Built it."), []);
+  assert.equal(proofOf(null), null);
+  assert.equal(proofOf(checkOf([])), null);
 });
 
 test("the proof list rides on the review-ready note as a hidden mark", () => {
-  const proof = proofFor(copyWith("issue-7-x.md", PROOF), 7);
+  const proof = proofOf(UNSEEN);
   assert.ok(proof);
   const body = markComment(`Built.\n\n${proofMark(proof)}`, "review-ready");
   assert.equal(stripMarker(body), "Built.");
-  const thread = [
-    { author: "f", body, at: "2026-01-01", where: "card" as const },
-  ];
-  assert.deepEqual(proofIn(thread), proof);
-  assert.equal(proofIn([{ ...thread[0]!, body: "plain" }]), null);
+  assert.deepEqual(proofIn([message(body)]), proof);
+  assert.equal(proofIn([message("plain")]), null);
   assert.equal(
-    proofIn([
-      { ...thread[0]!, body: "x <!-- software-factory:proof %7Bnot-json -->" },
-    ]),
+    proofIn([message("x <!-- software-factory:proof %7Bnot-json -->")]),
     null,
   );
 });
 
-test("a check that says done with a promise not proven stops the card, unless it was a limited check", () => {
-  const stopped = provenOrStop(copyWith("issue-7-x.md", PROOF), 7);
-  assert.deepEqual(stopped && { ...stopped, text: "" }, {
-    kind: "stop",
-    text: "",
-    note: "failed",
-    reason: "proof",
-  });
-  assert.match(
-    stopped?.kind === "stop" ? stopped.text : "",
-    /leaves \w+ not proven/,
-  );
-  assert.match(
-    stopped?.kind === "stop" ? stopped.text : "",
-    /Picking it twice shows other data again/,
-  );
+test("with the check's promises only they are what was not proven, never the builder's doubts", () => {
+  assert.deepEqual(notProvenFor(UNSEEN, ["A doubt."]), [
+    "Picking it twice shows other data again: it never reads it.",
+    "The page on a phone: No phone.",
+  ]);
+  assert.deepEqual(notProvenFor(checkOf([proven("A.")]), ["A doubt."]), []);
+  // A card with no feature check keeps the builder's list.
+  assert.deepEqual(notProvenFor(null, ["A.", "B.", "A."]), ["A.", "B."]);
+});
+
+test("a promise the check did not prove stops the card, saying which", () => {
+  const outcome = provenOrStop(UNSEEN);
+  assert.ok(outcome?.kind === "stop");
+  assert.equal(outcome.note, "failed");
+  assert.equal(outcome.reason, "proof");
+  assert.match(outcome.text, /leaves things not proven/);
+  assert.match(outcome.text, /Picking it twice shows other data again/);
+  assert.equal(provenOrStop(checkOf([proven("A.")])), null);
+  // What was not covered is no promise of the card.
   assert.equal(
-    provenOrStop(
-      copyWith(
-        "issue-7-x.md",
-        `${PROOF}\n### Feature check limited\n\nNeeds sign-in.\n`,
-      ),
-      7,
-    ),
+    provenOrStop(checkOf([proven("A.")], { not_checked: ["Safari."] })),
     null,
   );
-  const proven = PROOF.replace(/Not proven\*\*/, "Proven**").replace(
-    "unclear",
-    "Proven, it says so.",
-  );
-  assert.equal(provenOrStop(copyWith("issue-7-x.md", proven), 7), null);
+  // An answer for Review excuses nothing but a fault that is left.
+  const next = (answer: "try-first" | "broken") =>
+    provenOrStop({ ...UNSEEN, next_step: { answer, say: "Words." } });
+  assert.equal(next("try-first")?.kind, "stop");
+  assert.equal(next("broken"), null);
 });
 
-const ALL_PROVEN =
-  "## Result\n\n### Proof\n\n1. **Promise:** It works.\n   - **Verdict:** Proven, seen.\n";
-const stoppedText = (copy: string) => {
-  const outcome = provenOrStop(copy, 7);
-  return outcome?.kind === "stop" ? outcome.text : null;
-};
-
-test("a report shaped like #571's, with no Proof and the promise under Not checked, stops the card", () => {
-  const report =
-    "## Result\n\n### Journeys\n\n1. Reloaded the page.\n\n### Not checked\n\n- Visible data change in the frame: the demo prototype never reads the world.\n";
-  assert.match(stoppedText(copyWith("issue-7-x.md", report)) ?? "", /no Proof/);
-  // No run file at all is no Proof either.
-  assert.match(stoppedText(copyWith(null)) ?? "", /no Proof/);
-  // Even a limited check needs its Proof.
-  assert.match(
-    stoppedText(
-      copyWith(
-        "issue-7-x.md",
-        `${report}\n### Feature check limited\n\nNeeds sign-in.\n`,
-      ),
-    ) ?? "",
-    /no Proof/,
-  );
-});
-
-test("a Not checked list beside a Proof that proves everything does not stop the card", () => {
-  const listed = `${ALL_PROVEN}\n### Not checked\n\n- Phone width.\n`;
-  assert.equal(provenOrStop(copyWith("issue-7-x.md", listed), 7), null);
-  assert.equal(provenOrStop(copyWith("issue-7-x.md", ALL_PROVEN), 7), null);
-});
-
-test("without a Proof, what the Result lists under Not checked is read like Not proven in Review", () => {
-  const copy = copyWith(
-    "issue-7-x.md",
-    "## Result\n\n### Not checked\n\n- Phone width.\n",
-  );
-  assert.deepEqual(notProvenFor(copy, 7, ""), ["Phone width."]);
-  // With a Proof that proves everything, nothing is left not proven.
+test("a limited check and a waived proof go on, and never count as proven", () => {
+  assert.equal(provenOrStop({ ...UNSEEN, limited: "Needs sign-in." }), null);
+  assert.equal(provenOrStop({ ...UNSEEN, waived: "No need." }), null);
   assert.deepEqual(
-    notProvenFor(
-      copyWith("issue-7-x.md", `${ALL_PROVEN}\n### Not checked\n\n- Phone.\n`),
-      7,
-      "### Not proven\n\n- A doubt.",
-    ),
-    [],
+    notProvenFor(checkOf([proven("A.")], { limited: "Needs\nsign-in." }), []),
+    ["Needs sign-in."],
   );
-  // The builder's own description has no such heading.
-  assert.deepEqual(
-    notProvenFor(copyWith(null), 7, "### Not checked\n\n- Phone width."),
-    [],
-  );
+  const waived = checkOf([], { waived: 'They wrote: "no need". All.' });
+  assert.equal(provenOrStop(waived), null);
+  assert.deepEqual(notProvenFor(waived, []), [
+    'The owner said no proof is needed: They wrote: "no need". All.',
+  ]);
+  const unchecked = uncheckedResult("There is no\ndevice.");
+  assert.equal(provenOrStop(unchecked), null);
+  assert.match(notProvenFor(unchecked, [])[0] ?? "", /There is no device\./);
 });

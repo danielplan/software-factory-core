@@ -74,7 +74,7 @@ test("the feature check's own prompt carries its copy's products before its answ
     { card, available, at: { build: () => Promise.resolve({ path: copy }) } },
     { name: "Check the feature", about: "Try it.", skill: "check-feature" },
     { report: null },
-    { resume: false },
+    { resume: false, ending: "check" },
   );
   assert.match(prompt, /in a conversation of your own/);
   assert.ok(
@@ -124,7 +124,7 @@ test("a turn without a browser is told: no screenshots, say what you saw, build 
   assert.match(prompt, /it did not start/);
   assert.match(prompt, /never write a script, a test or a temporary file/);
   assert.match(prompt, /in words/);
-  assert.match(prompt, /in the Result/);
+  assert.match(prompt, /when you finish/);
   assert.doesNotMatch(prompt, /## Your screenshots/);
   assert.ok(
     prompt.indexOf("No screenshots") < prompt.indexOf("## Your answer"),
@@ -219,6 +219,7 @@ test("a check whose copy's screen does not start is stopped with the reason, and
     { name: "Check the feature", about: "Checks it." },
     { report: null },
     { id: "c", resume: false },
+    "check",
   );
   assert.equal(ran, false);
   assert.ok("stopped" in turn);
@@ -264,7 +265,7 @@ test("the check's prompt lists the saved pictures and names the missing ones, so
       { card, available, at: { build: () => Promise.resolve({ path: dir }) } },
       { name: "Check the feature", about: "Try it.", skill: "check-feature" },
       { report: null },
-      { resume: false },
+      { resume: false, ending: "check" },
     );
   const prompt = await ask(copy);
   assert.match(prompt, /## The builder's screenshots/);

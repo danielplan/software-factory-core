@@ -20,6 +20,7 @@ import { bringPackages } from "../../../prototypes/packages.ts";
 import { tidyUnusedCopies } from "../../../prototypes/upkeep.ts";
 import { Refused } from "../../../refused.ts";
 import { installProblem } from "../builder/install.ts";
+import { stopLeftovers } from "../builder/leftovers.ts";
 import { readyCopy } from "../builder/shared-builds.ts";
 
 export type TryCopy = { folder: string; commit: string };
@@ -67,6 +68,8 @@ export async function makeTryCopy(
 ): Promise<TryCopy> {
   const folder = tryFolder(project, number);
   tools.step("copy");
+  // What an earlier try left running would hold this one's ports.
+  await stopLeftovers(folder);
   const version = await versionOf(project, number);
   const short = await shortOfRoom({
     folder: homeOf(project),
@@ -104,6 +107,7 @@ export async function removeTryCopy(
   number: number,
 ): Promise<void> {
   const folder = tryFolder(project, number);
+  await stopLeftovers(folder);
   try {
     await run(GIT, ["-C", project, "worktree", "remove", "--force", folder]);
   } catch {

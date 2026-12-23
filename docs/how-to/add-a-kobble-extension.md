@@ -56,7 +56,7 @@ company's own extension is a description instead: see
    and add it to the list in `packages/dashboard/src/app/extensions.ts`.
 3. Put every word in a new area in `packages/dashboard/src/i18n/locales/`, in
    English, Italian and German: see [languages](../reference/languages.md).
-4. Use the pieces in [the design system](../reference/design-system.md).
+4. Use the pieces in [the UI docs](../reference/ui/index.md).
 
 ## 5. Borders and tests
 

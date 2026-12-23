@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight, ListFilter } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -73,6 +74,7 @@ export function RunHistory({ card }: Readonly<{ card: number | null }>) {
                   setOffset(offset - PAGE_SIZE);
                 }}
               >
+                <ChevronLeft aria-hidden className="size-3.5" />
                 {t("factory.history.newer")}
               </Button>
             )}
@@ -83,6 +85,7 @@ export function RunHistory({ card }: Readonly<{ card: number | null }>) {
                   setOffset(offset + PAGE_SIZE);
                 }}
               >
+                <ChevronRight aria-hidden className="size-3.5" />
                 {t("factory.history.older")}
               </Button>
             )}
@@ -138,6 +141,7 @@ function HistoryFilters({
         </select>
       </label>
       <Button size="pill-sm" type="submit">
+        <ListFilter aria-hidden className="size-3.5" />
         {t("factory.history.apply")}
       </Button>
     </form>
@@ -151,10 +155,17 @@ function RunEntry({ run }: Readonly<{ run: HistoryRun }>) {
       className="grid gap-1 rounded-lg border border-border px-3 py-2 text-sm"
       id={"run-" + run.id}
     >
-      <p className="font-medium">
-        #{run.card} · {t("factory.history.attempt", { n: run.attempt })} ·{" "}
-        {dateOf(run.started)}
-        {run.worker ? " · " + run.worker : ""}
+      <p className="flex flex-wrap gap-x-3 font-medium">
+        <span>#{run.card}</span>
+        <span>{t("factory.history.attempt", { n: run.attempt })}</span>
+        <span className="font-normal text-muted-foreground">
+          {dateOf(run.started)}
+        </span>
+        {run.worker && (
+          <span className="font-normal text-muted-foreground">
+            {run.worker}
+          </span>
+        )}
       </p>
       {run.retryOf && (
         <p className="text-xs text-muted-foreground">
@@ -185,10 +196,9 @@ function RunEntry({ run }: Readonly<{ run: HistoryRun }>) {
       <ul className="text-xs">
         {run.steps.map((step, index) => (
           <li key={step.step + "-" + String(index)} className="py-1">
-            {step.step} · {t(`factory.history.outcome.${step.outcome}`)}
-            {step.reason && (
-              <> · {t(`factory.history.reason.${step.reason}`)}</>
-            )}
+            <span className="mr-2 font-medium">{step.step}</span>
+            {t(`factory.history.outcome.${step.outcome}`)}
+            {step.reason && <>, {t(`factory.history.reason.${step.reason}`)}</>}
             {step.note && (
               <p className="break-words text-muted-foreground">{step.note}</p>
             )}

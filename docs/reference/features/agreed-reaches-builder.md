@@ -14,11 +14,11 @@ reached the builder as its labels, and nothing asked.
   was agreed is drawn by the factory's browser (`playwrightPhotograph`, the
   whole page) in the board's own document, `frameDocument` of the core
   (`drawing-document.ts`, also what the board's frame uses): the drawing's
-  tokens, the board's base look, and the board's width (480). The window is
+  tokens, the board's base look, and the board's width: as wide as the sketch
+  needs, 480 pixels of card up to 840 ([drawings](drawings.md)). The window is
   one pixel high, so the picture ends where the drawing ends (a 100 px drawing
-  is a 100 px picture, a tall one stays whole), and a drawing wider than 480
-  is scaled down to fit by one script the document lets run, as the board's
-  frame does (`PICTURE_FIT`, `pictureDocument`). It is kept in the exploration's `pictures/` folder as
+  is a 100 px picture, a tall one stays whole); one script the document lets run
+  widens the drawing as the board's card does and scales down a wider one, (`PICTURE_FIT`, `pictureDocument`). It is kept in the exploration's `pictures/` folder as
   `<drawing id>-<hash>.png`, the hash made from the whole document, tokens included (`drawing-pictures.ts`). The card's spec shows it
   as an image under the drawing's title (that title and the explorer's one
   line on each named part of the screen say what it shows), with the drawing's
@@ -52,7 +52,7 @@ reached the builder as its labels, and nothing asked.
   or a drawing and the text differ, the builder reads the exploration first.
   What that settles it builds and writes in the run file. What it does not
   settle it asks on the card before building that part, with its best guess as
-  the suggested answer (`STATUS: blocked`), and never decides only in its notes.
+  the suggested answer (`needs_you`), and never decides only in its notes.
   Only a gap a person would notice counts: code structure, naming and tests are
   not asked.
 - **The feature check compares with the drawings too**, like the prototype, and

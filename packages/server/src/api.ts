@@ -3,7 +3,7 @@
 // these types only.
 
 import type { BuildSign } from "./build-sign-view.ts";
-import type { NotSeenSummary } from "./extensions/factory/builder/protocol.ts";
+import type { NotSeenSummary } from "./not-seen-view.ts";
 import type { Asking, StuckView } from "./asking-view.ts";
 import type { FlowView } from "./flow-view.ts";
 import type {

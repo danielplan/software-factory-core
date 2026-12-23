@@ -23,7 +23,7 @@
   "openOn": "Open on {{site}}",
   "builder": {
     "on": "Takes cards from To do",
-    "off": "{{name}} is not working · Cards in To do wait",
+    "off": "{{name}} is not working, so cards in To do wait",
     "zz": "zz",
     "switch": "{{name}} works on cards",
     "building_one": "Building {{count}} card",
@@ -190,12 +190,12 @@
       "hand-over": "Hand over"
     },
     "legend": {
-      "agent": "Agent · Claude Code following a skill",
-      "runner": "Runner · the factory's own code",
+      "agent": "Agent: Claude Code following a skill",
+      "runner": "Runner: the factory's own code",
       "asks": "Can stop and ask you"
     },
-    "agent": "Agent · Claude Code",
-    "runner": "Runner · the factory's own code",
+    "agent": "Agent: Claude Code",
+    "runner": "Runner: the factory's own code",
     "addedBy": "Added by {{extension}}",
     "addedInstead": "Added by {{extension}}, in place of {{step}}",
     "canAsk": "Can stop and ask you",
@@ -293,7 +293,8 @@
       "github-slow": "GitHub didn't answer in time",
       "github-limit": "GitHub's hourly limit is used up",
       "claude-unreachable": "Claude could not be reached",
-      "disk-full": "There is not enough room on the disk"
+      "disk-full": "There is not enough room on the disk",
+      "folder-busy": "A program still runs in the card's old folder"
     }
   },
   "sign": {

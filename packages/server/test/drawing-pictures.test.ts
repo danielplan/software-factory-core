@@ -138,7 +138,7 @@ test("each agreed drawing is drawn by the browser and kept in the exploration's 
   assert.equal(asked[0]?.full, true);
   // As wide as the board draws it and as short as a window can be: the whole
   // page is taken, so a short drawing's picture ends where the drawing ends.
-  assert.equal(asked[0].size, "480,1");
+  assert.equal(asked[0].size, "454,1");
   // The page that fits a wide drawing down to that width.
   assert.match(asked[0].page, /<script nonce="[^"]+">.*scale\(/);
   // The same drawing keeps the same file name: a hand-off again adds none.

@@ -4,6 +4,7 @@ import { test } from "node:test";
 import type { BuildSign } from "../src/api/schemas/build-sign.ts";
 import { LOCALES } from "../src/i18n/locale.ts";
 import { messagesIn } from "../src/i18n/messages.ts";
+import { resources } from "../src/i18n/resources.ts";
 import { signWords, TINTS } from "../src/extensions/factory/sign-look.ts";
 
 // The status sign on a card in Building: each state in words (not colour
@@ -61,6 +62,7 @@ test("a pause says its reason and when it carries on by itself", () => {
     ["github-limit", "GitHub's hourly limit is used up"],
     ["claude-unreachable", "Claude could not be reached"],
     ["disk-full", "There is not enough room on the disk"],
+    ["folder-busy", "A program still runs in the card's old folder"],
   ];
   for (const [reason, words] of reasons) {
     const said = signWords(sign({ state: "paused", until, reason }), en, time);
@@ -92,6 +94,7 @@ test("every pause reason has words in every language", () => {
       "github-limit",
       "claude-unreachable",
       "disk-full",
+      "folder-busy",
     ] as const) {
       const said = signWords(
         sign({ state: "paused", until: "2026-12-12T17:45:00Z", reason }),
@@ -164,6 +167,23 @@ test("every state has its words in every language", () => {
       assert.ok(!words.why.startsWith("factory."), `${locale} ${state}`);
     }
   }
+});
+
+// The words themselves, every area's file (i18n/resources.ts holds them all).
+function textsOf(value: unknown, path = ""): [string, string][] {
+  if (typeof value === "string") return [[path, value]];
+  return Object.entries(value as Record<string, unknown>).flatMap(
+    ([key, inner]) => textsOf(inner, path ? `${path}.${key}` : key),
+  );
+}
+
+test("no word Kobble shows holds a middle dot, in any language", () => {
+  const dotted = LOCALES.flatMap((locale) =>
+    textsOf(resources[locale].translation)
+      .filter(([, text]) => text.includes("·"))
+      .map(([key]) => `${locale} ${key}`),
+  );
+  assert.deepEqual(dotted, []);
 });
 
 test("no dot between words in the sign's words, in any language", () => {

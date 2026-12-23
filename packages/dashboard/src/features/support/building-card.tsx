@@ -49,7 +49,10 @@ function Heading({
   return (
     <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground [&_svg]:size-3">
       {thread.kind === "bug" ? <Bug aria-hidden /> : <Lightbulb aria-hidden />}
-      {w(`feedback.window.kinds.${kind}`)} · {w("feedback.window.newPost")}
+      <span className="font-semibold">
+        {w(`feedback.window.kinds.${kind}`)}
+      </span>
+      {w("feedback.window.newPost")}
       <span className="ml-auto flex items-center gap-1.5">
         {!ready && (
           <span className="size-1.5 rounded-full bg-[#8b8ff0] motion-safe:animate-breathe" />

@@ -80,7 +80,7 @@ export function FileNode({ data }: NodeProps<ThingNode>) {
           <span className="text-xs text-faint">
             {[end.toUpperCase(), sizeWords(thing.size)]
               .filter(Boolean)
-              .join(" · ")}
+              .join(", ")}
           </span>
         </div>
       </div>

@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import { allKits } from "@software-factory/kits";
 
-import { makeEnvironment } from "../src/environment/make.ts";
+import { makeEnvironment } from "../src/app/environment/make.ts";
 import { ACME } from "./kobble-factory.ts";
 
 // The environment is Kobble's demo (examples/acme) made whole: each of its

@@ -81,7 +81,6 @@ const tools = (more: InstallTools = {}): InstallTools => ({
     cpSync(from, to, { recursive: true, verbatimSymlinks: true });
     return Promise.resolve();
   },
-  installing: () => Promise.resolve([]),
   ...more,
 });
 
@@ -156,35 +155,6 @@ test("the project's packages are known by what is really installed, not by the f
   assert.deepEqual(second.ran, ["npm ci"]);
 });
 
-test("another copy installed from the same lock file is cloned from when the project has none; the first install can be cloned from by the next", async () => {
-  const { base, project, copy } = setup({ installed: false });
-  const other = join(base, "shop-factory-copies", "build-2");
-  git(project, "worktree", "add", "--quiet", "-b", "card-2", other, "main");
-  const { ran, shell } = calls();
-
-  await installIfStale(copy, copy, shell, false, tools());
-  assert.deepEqual(ran, ["npm ci"]);
-  await installIfStale(other, other, shell, false, tools());
-  assert.deepEqual(ran, ["npm ci"]);
-  assert.equal(
-    readFileSync(join(other, "node_modules", "left-pad", "index.js"), "utf8"),
-    "npm's",
-  );
-});
-
-test("nothing is cloned from a folder while something installs in it", async () => {
-  const { project, copy } = setup();
-  const { ran, shell } = calls();
-  await installIfStale(
-    copy,
-    copy,
-    shell,
-    false,
-    tools({ installing: () => Promise.resolve([join(project, "apps")]) }),
-  );
-  assert.deepEqual(ran, ["npm ci"]);
-});
-
 test("where the disk cannot clone, the packages are installed as before, leaving nothing half made", async () => {
   const { copy } = setup();
   const { ran, shell } = calls();
@@ -196,7 +166,30 @@ test("where the disk cannot clone, the packages are installed as before, leaving
     tools({ clone: () => Promise.reject(new Error("no clones here")) }),
   );
   assert.deepEqual(ran, ["npm ci"]);
-  assert.equal(existsSync(join(copy, "node_modules.cloning")), false);
+  assert.equal(existsSync(join(copy, ".kobble-cloning")), false);
+});
+
+test("packages half copied are never git's business: not work to save, and nothing for git clean to trip over", async () => {
+  const { copy } = setup();
+  const { shell } = calls();
+  let seen = "";
+  await installIfStale(
+    copy,
+    copy,
+    shell,
+    false,
+    tools({
+      clone: (from, to) => {
+        cpSync(from, to, { recursive: true });
+        seen = git(copy, "status", "--porcelain", "--untracked-files=all");
+        git(copy, "clean", "--quiet", "-fd");
+        assert.equal(existsSync(join(to, "left-pad", "index.js")), true);
+        return Promise.resolve();
+      },
+    }),
+  );
+  assert.equal(seen, "");
+  assert.equal(existsSync(join(copy, "node_modules", "left-pad")), true);
 });
 
 test("a check that found a command missing installs afresh, never by a clone", async () => {
@@ -306,5 +299,5 @@ test("borrowed packages that cannot be put in place are installed the normal way
     readFileSync(join(copy, "node_modules", "left-pad", "index.js"), "utf8"),
     "npm's",
   );
-  assert.equal(existsSync(join(copy, "node_modules.cloning")), false);
+  assert.equal(existsSync(join(copy, ".kobble-cloning")), false);
 });

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -17,6 +17,8 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
+import { notProven } from "./check-stage.ts";
+import { found } from "./pretend-finish.ts";
 
 // Merge on green: the builder merges its own pull request once every check
 // passes, checks main after it, and takes the change back out when main
@@ -308,12 +310,14 @@ test("merge on green: a feature check that could only look at part of it leaves 
   const kept = aCard();
   const { claude } = pretendClaude((options) => {
     writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
-    const runs = join(options.cwd, "factory", "runs");
-    mkdirSync(runs, { recursive: true });
-    writeFileSync(
-      join(runs, "issue-2-a-greeting.md"),
-      "# A greeting\n\n## Result\n\n### Proof\n\n1. **Promise:** The greeting shows after sign-in.\n   - **Verdict:** Not proven, needs sign-in.\n\n### Feature check limited\n\nNeeds sign-in: the copy has no signed-in account.\n\nNot tried: the greeting after sign-in.\n\n### Later\n\nNothing.\n",
-    );
+    if (options.prompt.includes("Check the feature"))
+      return found({
+        promises: [
+          notProven("The greeting shows after sign-in.", "needs sign-in."),
+        ],
+        limited:
+          "Needs sign-in: the copy has no signed-in account. Not tried: the greeting after sign-in.",
+      });
     return "Added a greeting.\nSTATUS: done";
   });
   const host = merging(folder);
@@ -332,7 +336,6 @@ test("merge on green: a feature check that could only look at part of it leaves 
   );
   assert.match(card.comments[1]?.body ?? "", /could only look at part/);
   assert.match(card.comments[1]?.body ?? "", /greeting after sign-in/);
-  assert.doesNotMatch(card.comments[1]?.body ?? "", /Nothing\./);
   assert.notEqual(host.prs.made[0]?.state, "MERGED");
   assert.ok(!(await onMain(folder, "app/HELLO.md")));
 });

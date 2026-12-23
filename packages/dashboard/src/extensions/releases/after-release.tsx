@@ -3,7 +3,7 @@
 // last lines and Run again. Nothing when the project declares no hook or
 // none has run since the factory started.
 
-import { CircleCheck, CircleX, LoaderCircle } from "lucide-react";
+import { CircleCheck, CircleX, LoaderCircle, RotateCw } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -64,6 +64,7 @@ export function AfterRelease({ view }: Readonly<{ view: Connected }>) {
             disabled={working}
             onClick={again}
           >
+            <RotateCw aria-hidden />
             {t("releases.after.again")}
           </Button>
         )}

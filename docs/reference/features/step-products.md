@@ -14,8 +14,8 @@ was often refused and handed over changes nobody had seen. It is not told what
 only the check writes (its Proof, Try it, the real AI).
 
 A product that does not start does not stop building, and a browser is not
-required: the prompt carries why it did not start, and the builder names under
-`### Not proven` what it could not see.
+required: the prompt carries why it did not start, and the builder names in
+its finish's `not_proven` what it could not see.
 
 ## Restarting a product
 

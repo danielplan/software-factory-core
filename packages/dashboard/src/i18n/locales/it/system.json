@@ -38,7 +38,7 @@
     "stopped": "Il tuo prodotto non è in funzione. Avvialo per provarlo su questo computer."
   },
   "part": {
-    "starting": "In avvio · {{step}}",
+    "starting": "In avvio: {{step}}",
     "outside": "In funzione, avviato fuori dalla fabbrica",
     "withOthers": "Funziona insieme ai prodotti che lo usano",
     "open": "Apri",

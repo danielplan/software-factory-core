@@ -131,7 +131,7 @@ function RunHead({ test }: Readonly<{ test: Test }>) {
         </h1>
         <span className="text-[12.5px] text-muted-foreground">
           {t("testing.run.on", {
-            place: [persona?.name, persona?.place].filter(Boolean).join(" · "),
+            place: [persona?.name, persona?.place].filter(Boolean).join(", "),
             when: when ? momentIn(locale, when) : "",
             on:
               test.on === "main"
@@ -219,7 +219,7 @@ function Day({
   return (
     <section className="relative" aria-label={t("testing.run.day", { number })}>
       <h2 className={TITLE}>
-        {[t("testing.run.day", { number }), title].filter(Boolean).join(" · ")}
+        {[t("testing.run.day", { number }), title].filter(Boolean).join(": ")}
       </h2>
       {errors.length > 0 && (
         <details className="mb-3 text-[12.5px] text-muted-foreground">

@@ -27,7 +27,7 @@ export function standInsSection(
       `- **${one.name}** (\`${one.id}\`): ${one.about}${signInLine(one.signIn)}`,
   );
   return `
-Stand-ins are switched on in these products for this step, in place of what needs a key or an outside account. Click the flows behind them through to the end against these answers, and say in the Result that the answers were stand-ins:
+Stand-ins are switched on in these products for this step, in place of what needs a key or an outside account. Click the flows behind them through to the end against these answers, and name them as \`mocked\` in the promises they stand for:
 
 ${lines.join("\n")}
 `;
@@ -41,7 +41,7 @@ function signInLine(signIn?: { user: string; password: string }): string {
   return [
     `\n  Stand-in sign-in: user \`${signIn.user}\`, password \`${signIn.password}\`.`,
     `A feature behind sign-in is not limited: sign in once with it on the product's own sign-in page,`,
-    `and say in the Proof that it was a stand-in sign-in ("Mocked: stand-in sign-in").`,
+    `and name it as \`mocked\` ("stand-in sign-in") in the promises behind it.`,
     `Never make an account yourself.`,
     `When this one sign-in fails, stop trying (do not retry or wait on it) and make the check limited, for the owner to confirm by hand.`,
   ].join("\n  ");
@@ -74,7 +74,7 @@ ${lines.join("\n")}
 `;
 }
 
-// What the Result's `### Try it` may say for the products that declare how a
+// What the check's `try_it` may say for the products that declare how a
 // situation is made (`tryIt`): "Set up" in their words, so "Try it" on the
 // card makes it (#686).
 export function tryItSection(
@@ -89,7 +89,7 @@ export function tryItSection(
   );
   return `
 The owner can press Try it on the card: the factory starts the card's version in a copy and makes a situation there.
-In your Result, under \`### Try it\`, write \`**Open:**\` (a page's path) and \`**Set up:**\` (the situation, in these words),
+When you finish, give \`try_it\`: \`open\` (a page's path) and \`set_up\` (the situation, in these words),
 as the check-feature skill's try-it page says:
 
 ${lines.join("\n")}

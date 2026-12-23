@@ -13,6 +13,7 @@ import { freeBranch, heldElsewhere } from "./free-branch.ts";
 import { mergeMain, stillClashing } from "./main-merge.ts";
 import { fetchOrigin, latestOf } from "./origin.ts";
 import { keepsFiles, linkedToGit, setAside, tellRemade } from "./set-aside.ts";
+import { snapshotOf } from "./snapshot.ts";
 import {
   changedFiles,
   leftOut,
@@ -121,11 +122,12 @@ export class Workspace {
     this.bringLocalFiles();
   }
 
-  // A branch kept on GitHub (a card's build): continued from what GitHub
-  // has when it is there, otherwise started from the latest main. Work this
-  // copy has that GitHub has not yet (a build stopped when the factory
-  // closed) is continued as it is, uncommitted changes too; when GitHub's
-  // branch went another way, that work is kept on a branch of its own.
+  // A branch kept on GitHub (a card's build, the upgrade's): continued from
+  // what GitHub has when it is there, otherwise started from the latest main.
+  // Work this copy has that GitHub has not yet (a build stopped when the
+  // factory closed) is continued as it is, uncommitted changes too; when
+  // GitHub's branch went another way, that work is kept on a branch of its
+  // own.
   async prepareSharedBranch(branch: string): Promise<void> {
     await this.download();
     await freeBranch(this.path, branch, this.path, this.ownFolders());
@@ -249,10 +251,10 @@ export class Workspace {
     }
   }
 
-  // Whether the copy carries on with its own branch of a card: it holds
-  // everything GitHub's has, or GitHub has none and the copy was stopped on
-  // it before its first push. When GitHub's went another way, the copy's own
-  // commits are kept as <branch>-kept-<commit> before it is replaced.
+  // Whether the copy carries on with its own branch: it holds everything
+  // GitHub's has, or GitHub has none. When GitHub's went another way, what
+  // the copy has of its own, uncommitted changes too, is kept as
+  // <branch>-kept-<commit> before it is replaced.
   private async continuesLocally(
     branch: string,
     onGitHub: boolean,
@@ -260,26 +262,12 @@ export class Workspace {
     if ((await this.git("branch", "--list", branch)).trim() === "")
       return false;
     const current = (await this.git("branch", "--show-current")).trim();
-    if (!onGitHub) {
-      // Commits only this computer has are never reset to main: a copy
-      // made again (or on another branch) takes the branch up where it was.
-      if (current !== branch) {
-        await this.git("checkout", "--quiet", "--force", branch);
-        await this.git("clean", "--quiet", "-fd");
-      }
-      return true;
-    }
-    const tip = (await this.git("rev-parse", branch)).trim();
     const github = `origin/${branch}`;
-    if (!(await this.succeeds("merge-base", "--is-ancestor", github, tip))) {
-      const own = await this.git("rev-list", `${github}..${tip}`);
-      if (own.trim() !== "")
-        await this.git(
-          "branch",
-          "--force",
-          `${branch}-kept-${tip.slice(0, 7)}`,
-          tip,
-        );
+    if (
+      onGitHub &&
+      !(await this.succeeds("merge-base", "--is-ancestor", github, branch))
+    ) {
+      await this.keepOwn(branch, github, current === branch);
       return false;
     }
     if (current !== branch) {
@@ -287,6 +275,23 @@ export class Workspace {
       await this.git("clean", "--quiet", "-fd");
     }
     return true;
+  }
+
+  private async keepOwn(
+    branch: string,
+    github: string,
+    here: boolean,
+  ): Promise<void> {
+    const tip = (await this.git("rev-parse", branch)).trim();
+    const changed = here && (await this.uncommitted()).length > 0;
+    const own = await this.git("rev-list", `${github}..${tip}`);
+    if (!changed && own.trim() === "") return;
+    await this.git(
+      "branch",
+      "--force",
+      `${branch}-kept-${tip.slice(0, 7)}`,
+      changed ? await snapshotOf(this.path, "Not committed yet") : tip,
+    );
   }
 
   private async succeeds(...args: string[]): Promise<boolean> {

@@ -66,11 +66,11 @@ allows, so you never spend a turn on a command it refuses.
   what needs a key or an account; the flows behind them are clicked
   through against those, as `check-feature` says.
 
-## How a build session ends
+## How a session ends
 
-A **build** session (Implement) ends by calling the `finish` tool instead,
-never with a `STATUS` line. Where this guide or a skill names a status
-there: `done` is `done` (`already-done`: with `already_done: true`),
-`continue` is `continue`, `blocked` is `needs_you`, `setup` is
-`factory_problem`; `gave_up` is for a card you really cannot go on with.
-The tool refuses a finish until its fields are all there.
+Every session on a card ends by calling the `finish` tool (of the `finish` MCP
+server), once, as its last act. Your prompt lists the results your step may end
+with and the fields each needs. The factory reads only that call: never your
+last words, nor headings in a file. A call with something missing is refused
+and says what: correct it and call again. `gave_up` is for work you really
+cannot go on with.

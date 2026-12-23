@@ -33,8 +33,8 @@
   },
   "sync": {
     "notConnected": "Not connected to the live app",
-    "notYet": "Not synced with the live app yet · every 30 min",
-    "synced": "Synced with the live app {{ago}} · every 30 min"
+    "notYet": "Not synced with the live app yet. It syncs every 30 min.",
+    "synced": "Synced with the live app {{ago}}, and again every 30 min"
   },
   "signalCount_one": "1 signal",
   "signalCount_other": "{{count}} signals",

@@ -163,7 +163,7 @@ function Notices({ state }: Readonly<{ state: FactoryState }>) {
       {state.problems.length > 0 && (
         <ProblemBox
           title={t("shell.misfit")}
-          text={state.problems.join(" · ")}
+          text={state.problems.join("; ")}
         />
       )}
       {count > 0 && (

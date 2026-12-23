@@ -14,9 +14,9 @@ promise that would otherwise need the owner's computer or a live service.
 - **The AI is not mocked where the real one is there** ([real-ai.md](real-ai.md)):
   only the outside world around it (the code host, a release, Claude's
   usage limit being reached).
-- **Say what was mocked** in the promise's block, on a line `- **Mocked:**`
+- **Say what was mocked** in the promise's `mocked`
   (what, and how it differs from the real thing). The promise is then
-  **Proven**, with the mock named beside the verdict: the Review page shows
+  `proven`, with the mock named beside the verdict: the Review page shows
   it there.
 - **A mock never turns a weak sign into proof.** A reload, a version number
   or an API answer is still no proof of what a person sees (the top of

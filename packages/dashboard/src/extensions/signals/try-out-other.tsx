@@ -1,7 +1,7 @@
 // One bug Sieve found on the way: its title, steps, what happened and what
 // should happen, and Add as a signal (or Added, once the team has).
 
-import { Check } from "lucide-react";
+import { Check, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { SortGroup } from "@/api/schemas/signals";
@@ -34,6 +34,7 @@ export function TryOutOther({
           </span>
         ) : (
           <PillButton tone="grey" disabled={busy} onClick={onAdd}>
+            <Plus aria-hidden className="size-3.5" />
             {t("signals.sieve.tryOut.add")}
           </PillButton>
         )}

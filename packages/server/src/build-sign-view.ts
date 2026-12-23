@@ -16,6 +16,7 @@ export type BuildSign = {
     | "github-limit"
     | "claude-unreachable"
     | "disk-full"
+    | "folder-busy"
     | null;
   // Where it is built: this computer, or another (its name, when it said,
   // and the account it builds as).

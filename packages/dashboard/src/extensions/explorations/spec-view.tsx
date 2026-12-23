@@ -134,6 +134,7 @@ function SpecBar({
               act("card", { do: { act: "agree", lines: proposed } })
             }
           >
+            <Check aria-hidden className="size-3.5" />
             {t("explore.card.looksRight")}
           </Button>
         )}

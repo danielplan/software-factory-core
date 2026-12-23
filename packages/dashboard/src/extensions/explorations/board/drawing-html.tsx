@@ -11,14 +11,24 @@
 import { use, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { frameDocument } from "../../../../../core/src/kobble/drawing-document.ts";
+import {
+  frameDocument,
+  HTML_FRAME_WIDTH,
+  sketchContentWidth,
+} from "../../../../../core/src/kobble/drawing-document.ts";
 import { fitScale, spotsWithAnswers, watchSays } from "./drawing-frame";
 import { PartChoices, PartPick, Say } from "./drawing-part";
 
 export function HtmlDrawing({
   html,
   tokens,
-}: Readonly<{ html: string; tokens?: Record<string, string> }>) {
+  onNeed,
+}: Readonly<{
+  html: string;
+  tokens?: Record<string, string>;
+  // How wide the sketch needs to be, for its card (sketch-widths.ts).
+  onNeed: (need: number) => void;
+}>) {
   const t = useTranslation().t;
   const frame = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(120);
@@ -28,13 +38,20 @@ export function HtmlDrawing({
   useEffect(() => {
     const body = frame.current?.contentDocument?.body;
     if (!body) return;
+    const contentWidth = () =>
+      sketchContentWidth(body.scrollWidth, body.clientWidth);
     const fit = () => {
-      // A sketch never scrolls: measured as drawn, one wider than the frame
-      // is zoomed down to its width, and the frame is as tall as the result.
-      // The body is measured, not the page: with both hidden (drawing-frame.ts)
-      // the body clips its own overflow, so the page never sees it.
       body.style.zoom = "1";
-      const scale = fitScale(body.scrollWidth, body.clientWidth);
+      // What the sketch needs is measured at the width every card starts
+      // with, so a card that grew is measured the same way and stays.
+      body.style.width = `${String(HTML_FRAME_WIDTH)}px`;
+      onNeed(contentWidth());
+      body.style.width = "";
+      // A sketch never scrolls: one still wider than its frame is zoomed down
+      // to its width, and the frame is as tall as the result. The body is
+      // measured, not the page: with both hidden (drawing-frame.ts) the body
+      // clips its own overflow, so the page never sees it.
+      const scale = fitScale(contentWidth(), body.clientWidth);
       body.style.zoom = String(scale);
       setHeight(Math.ceil(body.getBoundingClientRect().height));
     };
@@ -44,7 +61,7 @@ export function HtmlDrawing({
     return () => {
       watch.disconnect();
     };
-  }, [loads]);
+  }, [loads, onNeed]);
   useEffect(() => {
     const doc = frame.current?.contentDocument;
     if (!doc || !say) return;

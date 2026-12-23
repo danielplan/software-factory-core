@@ -1,29 +1,33 @@
 // What a turn left running in its copy (a test server, a product started
 // to look at it) is stopped when the turn ends and before the checks run,
 // so the next round starts on free ports. Only programs running inside
-// that copy's folder are stopped: other copies' servers, the owner's and
+// that copy's folder, or in the demo factories it makes beside it
+// (`<copy>-demo`, `<copy>-demo-server` …), are stopped: other copies' servers, the owner's and
 // the factory's own are never touched. The agent itself has no narrow way
 // to do this (a kill by program name reaches every copy, and is refused).
 
 import { execFile } from "node:child_process";
 import { existsSync, realpathSync } from "node:fs";
-import { sep } from "node:path";
+import { basename, dirname, join, sep } from "node:path";
 
 import { alive, signal } from "../../../processes.ts";
 
 // How long a program asked to stop gets before it is killed outright.
 const GRACE_MS = 3_000;
 
-// The programs (process ids) whose folder is inside `folder`, from lsof's
+// The programs (process ids) whose folder is inside `folder` or a demo of its
+// own beside it (never `build-2` for `build`), from lsof's
 // field output (`p<pid>` then `n<folder>` lines), leaving out `except`.
 export function programsIn(
   lsofOutput: string,
   folder: string,
   except: Set<number> = new Set(),
 ): number[] {
+  const demo = `${folder}-demo`;
   const inside = (path: string) =>
     path === folder ||
-    path.startsWith(folder.endsWith(sep) ? folder : folder + sep);
+    path === demo ||
+    [folder + sep, demo + sep, `${demo}-`].some((at) => path.startsWith(at));
   const found = new Set<number>();
   let pid: number | null = null;
   for (const line of lsofOutput.split("\n")) {
@@ -64,11 +68,12 @@ function folders(): Promise<string> {
   });
 }
 
-// Stops what still runs inside the copy; says how many it stopped.
+// Stops what still runs in the copy or its demos (which may outlive the copy);
+// says how many it stopped.
 export async function stopLeftovers(copy: string): Promise<number> {
   let folder: string;
   try {
-    folder = realpathSync(copy);
+    folder = join(realpathSync(dirname(copy)), basename(copy));
   } catch {
     return 0;
   }

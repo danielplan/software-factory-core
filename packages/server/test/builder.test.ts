@@ -163,7 +163,7 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
   assert.match(
     await run("git", [
       "-C",
-      join(folder, "copies", "build"),
+      join(folder, "copies", "card-2"),
       "show",
       "HEAD:app/HELLO.md",
     ]),
@@ -213,7 +213,7 @@ test("when the builder gives up or asks, the card waits in Backlog marked stuck;
   assert.match(last(), /## The checks fail[\s\S]*1 test failed/);
   assert.match(
     last(),
-    /stays in the factory's copy, on the branch `factory\/issue-5`: it is not pushed/,
+    /is saved, and the next build carries on from it.* `factory\/issue-5` is not pushed/,
   );
   assert.match(last(), /\*\*Backlog\*\*, marked stuck/);
   // Shown in the Stuck list, not asked as a question too.
@@ -243,8 +243,8 @@ test("when the builder gives up or asks, the card waits in Backlog marked stuck;
   await settled(work);
   assert.equal(card.stage, "backlog");
 
-  // Handed back: Claude Code cannot start. It gives up; what is there stays
-  // in the factory's copy, unpushed.
+  // Handed back: Claude Code cannot start. It gives up; what is there is
+  // saved, not pushed on the branch.
   answer = null;
   handBack("Blue");
   await work.refresh();
@@ -252,7 +252,7 @@ test("when the builder gives up or asks, the card waits in Backlog marked stuck;
   assert.equal(card.stage, "backlog");
   assert.equal(readNote(last()), "failed");
   assert.match(last(), /The build stopped: spawn claude ENOENT/);
-  assert.match(last(), /stays in the factory's copy/);
+  assert.match(last(), /What it did so far is saved/);
 
   // An answer that never says how it ended gives up the same way, after it
   // was told twice to carry on.
@@ -540,7 +540,7 @@ test("a builder still not finished after 3 sessions stops, keeps its work unpush
   assert.equal(card.stage, "backlog");
   assert.equal(prs.made.length, 0);
   await assert.rejects(onOrigin(folder, "factory/issue-12"));
-  assert.match(card.comments.at(-1)?.body ?? "", /it is not pushed/);
+  assert.match(card.comments.at(-1)?.body ?? "", /is not pushed while/);
   assert.equal(readNote(card.comments.at(-1)?.body ?? ""), "out-of-sessions");
   assert.match(card.comments.at(-1)?.body ?? "", /3 sessions were not enough/);
   work.switch("build", false);

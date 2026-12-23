@@ -8,6 +8,7 @@ One Kobble serves every project on this computer's list: one page, one
 address (4300 by default) and a picker under the project's name
 ([decision 0089](../../decisions/0089-one-kobble-serves-several-projects.md)).
 A project is a repository with its own factory. No card spans repositories.
+What else is in [the sidebar](sidebar.md) has its own page.
 
 ## The picker
 

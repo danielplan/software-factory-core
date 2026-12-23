@@ -16,5 +16,5 @@ yours to decide, with no question.
    unclear and where the exploration answers it.
 3. **When it does not,** ask on the card before building that part
    ([asking](../factory/asking.md)): what you saw, one question, your best
-   guess as the suggested answer, `STATUS: blocked`. Never settle it only in
+   guess as the suggested answer, finish `needs_you`. Never settle it only in
    the run file. Build the rest only where it does not depend on the answer.

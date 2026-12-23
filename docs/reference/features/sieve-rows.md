@@ -5,7 +5,7 @@
 **Type:** Reference · Answers: what does a card of Sieve's things offer without being opened, and what is Hand off N?
 
 Part of [Sieve](sieve.md). The rules for every list are in
-[motion and quick actions](../design-motion.md).
+[list](../ui/patterns/list.md) and [row actions](../ui/components/row-actions.md).
 
 ## What a card shows
 
@@ -15,7 +15,9 @@ compact), in a folding group for its topic; signals from before topics are in
 a wish or feedback, in the colours the page's types have), then the title and
 the short description under it. While Bolt is making a bug's plan the line
 says "Bolt is planning it…". Opened, a card shows the longer description and
-**What we heard** (see [Sieve](sieve.md)).
+**What we heard** (see [Sieve](sieve.md)). Where a source has no colour of its
+own (the Backlog), and for someone no persona stands for, one grey round tile
+stands in, each with its own glyph (an inbox, a person).
 
 The quick actions are always on the card, no hover needed:
 

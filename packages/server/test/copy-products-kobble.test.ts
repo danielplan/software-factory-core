@@ -43,8 +43,8 @@ test("a card that touches Doodle: the check is told the server's real AI and sta
   assert.match(told, /Stand-ins are switched on/);
   assert.match(told, /Kobble's server/);
   // And how the card's Try it makes its situation: the words Set up may use.
-  assert.match(told, /Open:/);
-  assert.match(told, /Set up:/);
+  assert.match(told, /`open`/);
+  assert.match(told, /`set_up`/);
   assert.match(told, /an exploration with the idea/);
   assert.doesNotMatch(
     productsSection(REPO, available, [

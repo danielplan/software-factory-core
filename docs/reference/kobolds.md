@@ -8,7 +8,7 @@ A kobold is Claude Code running on this computer with a guide and tools of
 its own. Each is brought by an extension (`brings.kobolds`), except Sprocket,
 which is the core's. Their names, hats and colours are in
 `packages/dashboard/src/lib/kobolds.ts`; how they are drawn is in
-[the design system](design-system.md#faces).
+[faces](ui/components/face.md).
 
 | Name     | Job                                                                          | Id         | Brought by   | Hat             | Guide or skill                                                                                      | Its tools                                                                                                                                  |
 | -------- | ---------------------------------------------------------------------------- | ---------- | ------------ | --------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -36,9 +36,9 @@ People meet the team without asking who is who
   its Building chip and strip.
 - **The kobolds' faces** at the foot of the sidebar, pinned above "Open on
   your iPad" under a thin line (on a phone too): one row of faces in the
-  team's order, nearly touching, always there. A working face breathes with a small green dot; a resting one
+  team's order, nearly touching, always there. A working face breathes with the small hammer sign; a resting one
   is calm and a little faded. Pointing at a face (or focusing it) shows,
-  and a screen reader hears, "Bolt · Building #9001" or "Mimic · Resting".
+  and a screen reader hears, "Bolt: Building #9001" or "Mimic: Resting".
   Under them a quiet line says "2 at work" or "All resting". These words
   name the job, never its steps, so they change only when a kobold starts or
   stops a job (`calmJobs` in `meet-view.ts`), not with each step the live

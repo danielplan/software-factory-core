@@ -5,16 +5,17 @@
 // through the repository's own git hooks (what they refuse is fixed in the
 // same rounds), and opens the pull request where the code lives (the code
 // host, from the `code` slot) once all of it passes. Work whose checks fail
-// is never pushed: when the builder gives up or asks, it stays in the
-// factory's copy, the card goes to Backlog marked stuck with what is wrong,
-// and waits for the owner to move it to To do.
+// is never pushed on the branch: when the builder gives up or asks, the card
+// goes to Backlog marked stuck with what is wrong, and waits for the owner to
+// move it to To do. However a job stops, its work is saved (card-copies.ts),
+// so any computer can carry on. A card another factory has is left to it.
 // It never takes a card's branch from a copy that is not the factory's: a
 // person works on that card by hand.
 
 import { catchUpFlow, type FlowLine } from "@software-factory/core";
 
-import { copyName } from "./branches.ts";
 import { BuildLine } from "./build-line.ts";
+import { cardCopyName } from "./card-copies.ts";
 import { FACTORY_LINE } from "./factory-line.ts";
 import { BuildRun, recordedOf, recordRunResponse } from "./build-runs.ts";
 import { earlierRun, openingOnly } from "./only-pull-request.ts";
@@ -22,7 +23,7 @@ import { type Walked, walkLine } from "./walk.ts";
 import { giveUpText, HAND_BACK } from "./give-up.ts";
 import { whyFailed } from "./why-failed.ts";
 import { changedFiles } from "./checks.ts";
-import { type BoardCard, type Job, onlyCatchesUp } from "./decide.ts";
+import { type BoardCard, onlyCatchesUp } from "./decide.ts";
 import { reportFactoryProblem } from "./problem-signal.ts";
 import { askedToCheckAgain, MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
 import { byHand } from "./by-hand.ts";
@@ -30,19 +31,16 @@ import { BACK_ASK, Held, heldText, Holds, RESUME_ASK } from "./holds.ts";
 import { buildAgent } from "./build-agent.ts";
 import { markComment, type Note } from "./protocol.ts";
 import type { BuildCopy } from "./turn.ts";
-import type { JobsOptions, ReadCopy } from "./jobs-options.ts";
+import type { JobsOptions } from "./jobs-options.ts";
+import { Owned, TakenOver } from "./owned.ts";
 import { type Pause, Paused, pauseOf } from "./usage-limit.ts";
 import { StatusKeeper } from "./status-keeper.ts";
+import { descriptionOf, endStoppedStep } from "./stopped-step.ts";
 
 export type { JobsOptions } from "./jobs-options.ts";
-export { copyName } from "./branches.ts";
 
-// Where one job works: its lane's copy, and how many cards there are at once.
-type Place = {
-  chat: () => Promise<ReadCopy>;
-  build: () => Promise<BuildCopy>;
-  name: string;
-};
+// Where one job works: its card's own copy.
+type Place = { build: () => Promise<BuildCopy>; name: string };
 
 const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
@@ -52,13 +50,14 @@ export class Jobs {
   private readonly reverted = new Set<number>();
   // The owner's Pause on the cards building here (holds.ts).
   readonly holds = new Holds();
-  // The names of the copies a job works in now ("build", "chat-2").
-  private readonly at = new Set<string>();
+  // Which cards this factory has.
+  private readonly owned: Owned;
   // The status kept on each card building here, for the other computers.
   readonly status: StatusKeeper;
 
   constructor(options: JobsOptions) {
     this.options = options;
+    this.owned = new Owned(options.owning);
     this.status = new StatusKeeper({
       cards: options.cards,
       builder: options.builder,
@@ -71,10 +70,8 @@ export class Jobs {
   // every card waits: onPause hears it before the card's note goes, so no
   // other card starts meanwhile, and the pause is given back too.
   async run(
-    job: Job,
     card: BoardCard,
     onActivity: (line: string) => void,
-    place = 1,
     on: {
       // Claude's usage limit stopped the job.
       onPause?: (pause: Pause) => void;
@@ -85,17 +82,19 @@ export class Jobs {
   ): Promise<{ pause: Pause | null }> {
     const { onPause = () => undefined, onStep = () => undefined } = on;
     const at: Place = {
-      chat: () => this.options.copies.chat(place),
-      build: () => this.options.copies.build(place),
-      name: copyName(job.lane, place),
+      build: () => this.options.copies.build(card.number),
+      name: cardCopyName(card.number),
     };
     this.holds.begin(card.number);
     this.status.begin(card.number);
-    this.at.add(at.name);
     try {
       if (await this.build(card, at, onActivity, onStep))
         this.reverted.add(card.number);
     } catch (error) {
+      if (error instanceof TakenOver) {
+        onActivity(error.message);
+        return { pause: null };
+      }
       if (error instanceof Held) {
         await this.say(card.number, heldText(card.number, error.at), "held");
         return { pause: null };
@@ -113,16 +112,41 @@ export class Jobs {
           .catch(() => undefined);
       return { pause };
     } finally {
-      this.at.delete(at.name);
+      await this.owned.save(card.number, onActivity);
       this.holds.end(card.number);
       this.status.end(card.number);
     }
     return { pause: null };
   }
 
-  // The copies a job works in now, by name.
-  working(): string[] {
-    return [...this.at];
+  // The cards another factory got a moment ago: not tried here yet.
+  justLost(): number[] {
+    return this.owned.justLost();
+  }
+
+  // The factory closes: the work of every card building here is saved, as it
+  // is now.
+  async saveAll(): Promise<void> {
+    await Promise.all(
+      this.holds
+        .all()
+        .map((number) => this.owned.save(number, () => undefined)),
+    );
+  }
+
+  // The card made this factory's (TakenOver when another has it), before
+  // anything is written or copied. The code host out of reach is a pause;
+  // refusing the claim stops the card, stuck, with its words.
+  private async taken(card: BoardCard): Promise<boolean> {
+    try {
+      await this.owned.take(card.number, card.stage === "doing");
+      return true;
+    } catch (caught) {
+      const error = pauseOf(caught, this.now());
+      if (error instanceof Paused || error instanceof TakenOver) throw error;
+      await this.stoppedOn(card.number, error);
+      return false;
+    }
   }
 
   // Whether the card was merged on green and then taken back out, since
@@ -165,6 +189,7 @@ export class Jobs {
     onActivity: (line: string) => void,
     onStep: () => void,
   ): Promise<boolean> {
+    if (!(await this.taken(card))) return false;
     // The run before stopped only at opening the pull request, because
     // GitHub did not answer: nothing but that is done now.
     const earlier = await earlierRun(this.options.runs, card, at);
@@ -178,7 +203,7 @@ export class Jobs {
       codeHost: this.options.codeHost,
       available: this.options.available,
       onActivity,
-      agent: (prompt, conversation, clashes, needs, typedFinish) =>
+      agent: (prompt, conversation, clashes, needs, ending = "task") =>
         buildAgent(this.options, this.holds, {
           card,
           at,
@@ -188,19 +213,19 @@ export class Jobs {
           clashes,
           needsBrowser: needs?.browser ?? false,
           ...(needs?.env ? { env: needs.env } : {}),
-          ...(typedFinish ? { typedFinish } : {}),
+          ending,
         }),
       say: (text, note) => this.say(card.number, text, note),
       onSession: (n, of) => {
         this.status.session(card.number, n, of);
       },
-      dropStatus: () => this.status.drop(card.number),
+      stillOurs: () => this.owned.still(card.number),
       byHand: () => byHand(card, at, this.options.cards),
       ...(this.options.room ? { room: this.options.room } : {}),
       now: () => this.now(),
       passedBefore: earlier.passedBefore,
       ...this.passedOn(),
-      ...(earlier.opening ? { description: earlier.opening.description } : {}),
+      ...descriptionOf(earlier.opening),
       onlyPullRequestLeft: (found) => record?.leavePullRequest(found),
     });
     try {
@@ -251,19 +276,26 @@ export class Jobs {
       );
     } catch (caught) {
       const error = pauseOf(caught, this.now());
-      const paused = error instanceof Paused || error instanceof Held;
+      const paused =
+        error instanceof Paused ||
+        error instanceof Held ||
+        error instanceof TakenOver;
       endStoppedStep(record, error, caught);
       // Paused by the owner, its run stays open: Resume goes on from it
       // like after a restart.
       if (!(error instanceof Held)) record?.finish();
       if (paused) throw error;
-      await this.stuck(
-        card.number,
-        `The builder stopped on an error: ${messageOf(error)}\n\n${HAND_BACK}`,
-        "failed",
-      );
+      await this.stoppedOn(card.number, error);
       return null;
     }
+  }
+
+  private async stoppedOn(number: number, error: unknown): Promise<void> {
+    await this.stuck(
+      number,
+      `The builder stopped on an error: ${messageOf(error)}\n\n${HAND_BACK}`,
+      "failed",
+    );
   }
 
   // The line stopped (a question, or a failure) or a step's rounds ran out:
@@ -311,9 +343,9 @@ export class Jobs {
     await cards.move(number, "backlog");
   }
 
-  // The builder gave up: what it did so far stays in the factory's copy, on
-  // the card's branch, never pushed while its checks fail; the card waits in
-  // Backlog, stuck, for the owner, with what is wrong.
+  // The builder gave up: what it did so far is saved, never pushed on the
+  // card's branch while its checks fail; the card waits in Backlog, stuck,
+  // for the owner, with what is wrong.
   private async giveUp(
     card: BoardCard,
     at: Place,
@@ -335,16 +367,4 @@ export class Jobs {
   private async say(number: number, text: string, note: Note) {
     await this.options.cards.comment(number, markComment(text, note));
   }
-}
-
-function endStoppedStep(
-  record: BuildRun | null,
-  error: unknown,
-  caught: unknown,
-): void {
-  if (error instanceof Held)
-    record?.end("stopped", messageOf(caught), "owner-paused");
-  else if (error instanceof Paused)
-    record?.end("stopped", error.why, "transient");
-  else record?.end("failed", messageOf(caught), "failed");
 }

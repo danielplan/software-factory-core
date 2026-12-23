@@ -34,7 +34,7 @@
   "sendBack": "Rimanda indietro",
   "allWork": "Tutti i passi funzionano: la scheda è pronta per l'unione.",
   "trying": {
-    "label": "Prova della scheda #{{card}} · versione {{commit}}",
+    "label": "Prova della scheda #{{card}}, versione {{commit}}",
     "note": "Questa è una copia fatta per provare una scheda. Non è il tuo Kobble: niente di ciò che fai qui arriva ai tuoi progetti."
   }
 }

@@ -35,6 +35,7 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
+import { finishing, withFinish } from "./pretend-finish.ts";
 
 // Merge from the board: at once when it can; a clash (or a merge GitHub
 // refuses) sends the card back with the merge ask, and the builder settles
@@ -191,17 +192,20 @@ async function clashingCopy(left: string[][]) {
 
 function turnWith(copy: BuildCopy, answers: (string | null)[]) {
   const { claude, prompts } = pretendClaude(() => answers.shift() ?? null);
-  const done = builderTurn({
-    claude,
-    copy,
-    card: CARD,
-    prompt: "Build it.",
-    onActivity: () => {},
-    model: undefined,
-    timeLimitMs: 1000,
-    host: { originProblem: () => Promise.resolve(null), fileLink: () => "" },
-    now: new Date(),
-  });
+  const done = withFinish(copy.path, (finish) =>
+    builderTurn({
+      claude: finishing(claude),
+      finish,
+      copy,
+      card: CARD,
+      prompt: "Build it.",
+      onActivity: () => {},
+      model: undefined,
+      timeLimitMs: 1000,
+      host: { originProblem: () => Promise.resolve(null), fileLink: () => "" },
+      now: new Date(),
+    }),
+  );
   return { done, prompts };
 }
 

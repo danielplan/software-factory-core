@@ -20,11 +20,6 @@
   test.** A render that only needs "a PNG exists" passes with the wrong look.
   The test that caught it draws a drawing with a token colour in the real
   browser command and looks at a pixel (`packages/server/test/drawing-look.test.ts`).
-- **The page is as tall as the screen, so a short drawing gets white space.**
-  The full-page picture of a drawing 100 px high is about 800 px high, and a
-  drawing wider than 480 is clipped where the board scales it down. Not fixed
-  (cropping to the drawing's height is the better picture); say so before
-  relying on a picture's size.
 - **Skill wording cannot be seen in the running product.** "The builder asks
   when the exploration does not settle it" and "a part that is there but empty
   is not proven" are text a later run follows. The check proved them only as
@@ -50,7 +45,7 @@
   the window's 800. Playwright sizes a full-page picture by `body.scrollWidth`
   and `scrollHeight` in the body's own units, so `zoom` or a transform on the
   body shrinks what is drawn but not the picture: a drawing wider than the
-  board's 480 is put in a box of the scaled size by one script the document
+  widest card is put in a box of the scaled size by one script the document
   lets run, by its nonce (`PICTURE_FIT`). Keep: measure a picture's size from
   the file, not from the screen: a 100 px drawing's picture is 124 high, as the
   frame has 12 px of padding all round
