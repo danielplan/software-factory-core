@@ -18,10 +18,10 @@ import {
   type BoardWorkOptions,
 } from "../src/extensions/factory/builder/board-work.ts";
 import {
-  copyName,
   Jobs,
   type JobsOptions,
 } from "../src/extensions/factory/builder/jobs.ts";
+import { cardCopyName } from "../src/extensions/factory/builder/card-copies.ts";
 import type { Message } from "../src/code-host.ts";
 import { type CodeHost } from "../src/code-host.ts";
 import { githubCodeHost } from "../src/extensions/github/code-host.ts";
@@ -181,14 +181,6 @@ export function pretendBoard(kept: Map<number, Kept>) {
       said.push(`#${String(number)} kept`);
       return Promise.resolve();
     },
-    // The last matching comment is taken away.
-    deleteComment: (number, matches) => {
-      const c = kept.get(number);
-      const at = c?.comments.findLastIndex((m) => matches(m.body)) ?? -1;
-      if (at !== -1) c?.comments.splice(at, 1);
-      said.push(`#${String(number)} comment deleted`);
-      return Promise.resolve();
-    },
     // A new card, numbered after the last one.
     create: (title, body, stage) => {
       const number = Math.max(0, ...kept.keys()) + 1;
@@ -342,10 +334,7 @@ export function setUp(
     claude: withProof(claude),
     available,
     runs,
-    copies: {
-      chat: (place) => copy(copyName("chat", place)),
-      build: (place) => copy(copyName("build", place)),
-    },
+    copies: { build: (number) => copy(cardCopyName(number)) },
     shell: (cwd, command) => {
       checks.push(command);
       if (command === "npm ci")

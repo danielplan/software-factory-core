@@ -17,7 +17,7 @@ import { installSkills } from "../packages/server/src/install-skills.ts";
 import { makeEnvironment } from "../packages/server/src/app/environment/make.ts";
 import { openEnvironment } from "../packages/server/src/app/environment/open.ts";
 import { rememberBuilder } from "../packages/server/src/extensions/factory/builder/builder-switch.ts";
-import { copiesFolder } from "../packages/server/src/extensions/factory/builder/connect-work.ts";
+import { copiesFolder } from "../packages/server/src/extensions/factory/builder/work-for.ts";
 import { homeOf } from "../packages/server/src/prototypes/copies.ts";
 
 const into = process.argv[2];

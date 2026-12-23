@@ -71,13 +71,6 @@ export type Cards = {
     text: string,
     replaces: (body: string) => boolean,
   ) => Promise<void>;
-  // Takes away the last comment this account wrote for which `matches` says
-  // yes (nothing when there is none): what a factory that lost the claim on
-  // a card does with its status and its start.
-  deleteComment?: (
-    number: number,
-    matches: (body: string) => boolean,
-  ) => Promise<void>;
   // In the backlog unless a stage is said (To do: the go-ahead to build).
   // `made` is told the issue as soon as it exists, before it is put on the
   // board, so a caller can remember it: a failure later on never loses the

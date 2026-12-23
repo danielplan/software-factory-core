@@ -18,7 +18,6 @@ import {
 } from "../src/app/hub/tidy-projects.ts";
 import { noteFactory, notedFolders } from "../src/known-folders.ts";
 import { homeOf } from "../src/prototypes/copies.ts";
-import { copiesFolder } from "../src/extensions/factory/builder/connect-work.ts";
 
 // The hub tidies the copies of every project it knows, also while that
 // project's factory is closed, and leaves one with its own factory running
@@ -62,12 +61,7 @@ async function shop(name: string, parent = tmpdir()) {
       join(homeOf(source), `issue-${String(n)}`),
       `factory/issue-${String(n)}`,
     );
-  const build = (n: number) =>
-    copyAt(
-      join(copiesFolder(source), `build-${String(n)}`),
-      `build-${String(n)}`,
-    );
-  return { source, prototype, build };
+  return { source, prototype };
 }
 
 function tidying(
@@ -114,13 +108,11 @@ test("a project with its own factory running is left to that factory", async () 
   addProject(home, b.source);
   const mine = await a.prototype(1);
   const theirs = await b.prototype(1);
-  const idle = await b.build(1);
 
   await tidying(home, { running: (project) => project === b.source }).tidyAll();
 
   assert.equal(existsSync(mine), false);
   assert.equal(existsSync(theirs), true);
-  assert.equal(existsSync(join(idle, "node_modules")), true);
 });
 
 test("a project a factory noted is tidied, though it is not on the hub's list; a folder that is gone is skipped", async () => {
@@ -136,21 +128,6 @@ test("a project a factory noted is tidied, though it is not on the hub's list; a
   await tidying(home).tidyAll();
 
   assert.equal(existsSync(copy), false);
-});
-
-test("a build copy idle for a day gives its packages back, a prototype copy is taken away; nothing else goes", async () => {
-  const home = mkdtempSync(join(tmpdir(), "tidy-home-"));
-  const a = await shop("alpha");
-  noteFactory(home, a.source);
-  const build = await a.build(1);
-  writeFileSync(join(build, "wip.txt"), "not committed");
-
-  const done = await tidying(home).tidyAll();
-
-  assert.equal(existsSync(join(build, "node_modules")), false);
-  assert.equal(existsSync(join(build, "wip.txt")), true);
-  assert.deepEqual(done[0]?.emptied, [build]);
-  assert.equal(existsSync(a.source), true);
 });
 
 test("with room, a project set to never remove keeps its unused copies; a nearly full disk takes them anyway", async () => {

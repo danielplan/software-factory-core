@@ -16,9 +16,8 @@ import { join } from "node:path";
 import { oneAtATime } from "../../../one-at-a-time.ts";
 import type { Check, Shell } from "./checks.ts";
 import {
-  bringFromDonor,
+  bringFromProject,
   type DonorTools,
-  installingHere,
   packagesOf,
 } from "./package-donors.ts";
 
@@ -43,9 +42,8 @@ const lockHash = (home: string) =>
 // say) and the copy's node_modules still hold the old packages. What was
 // installed is kept beside the packages (INSTALLED), as the lock file's
 // hash.
-// Before it runs, the packages come from another folder of the project
-// that was installed from the same lock file, when there is one
-// (package-donors.ts): clones that take almost no room on the disk. With
+// Before it runs, the packages come from the project's own folder when that
+// was installed from the same lock file (package-donors.ts): clones that take almost no room on the disk. With
 // `again`, it installs whatever the stamp says: a check found a command of
 // the packages missing.
 export const installIfStale = (
@@ -75,7 +73,7 @@ async function installHere(
   )
     return { ok: true, output: "" };
   const installed =
-    !again && (await bringFromDonor(copy, home, lock, tools))
+    !again && (await bringFromProject(copy, home, lock, tools))
       ? { ok: true, output: "" }
       : await install(home, shell);
   if (installed.ok) {
@@ -85,22 +83,14 @@ async function installHere(
   return installed;
 }
 
-// `npm ci` in the folder; this process is known to install there meanwhile,
-// so no copy clones from it half done.
+// `npm ci` in the folder. A package folder that links back into itself stops
+// every install in the copy the same way: the copy's packages go, and it
+// installs afresh.
 async function install(home: string, shell: Shell) {
-  installingHere.add(home);
-  try {
-    let installed = await shell(home, "npm ci");
-    // A package folder that links back into itself stops every install in
-    // the copy the same way: the copy's packages go, and it installs afresh.
-    if (!installed.ok && LOOP.test(installed.output)) {
-      removePackages(home);
-      installed = await shell(home, "npm ci");
-    }
-    return installed;
-  } finally {
-    installingHere.delete(home);
-  }
+  const installed = await shell(home, "npm ci");
+  if (installed.ok || !LOOP.test(installed.output)) return installed;
+  removePackages(home);
+  return await shell(home, "npm ci");
 }
 
 // npm's words (and the system's) for links that lead round in a circle.

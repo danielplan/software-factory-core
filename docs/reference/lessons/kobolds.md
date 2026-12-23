@@ -76,8 +76,8 @@
   ([decision 0003](../../decisions/0003-build-from-the-agreed-prototype.md)).
 - **Unfinished work was pushed.** At its session limit the builder stopped
   with a draft pull request, and its commits skipped the git hooks. Keep:
-  only work whose checks pass is pushed, through the hooks; unfinished work
-  stays in the factory's copy
+  only work whose checks pass is pushed on the branch, through the hooks;
+  unfinished work is saved beside it
   ([decision 0007](../../decisions/0007-push-only-passing-work.md)), and a
   card out of sessions gets **Continue**, not a failure
   ([decision 0008](../../decisions/0008-out-of-sessions-is-not-a-failure.md)).
