@@ -167,10 +167,7 @@ process.on("SIGINT", stop);
 for (const child of children) child.on("exit", stop);
 const url = `http://127.0.0.1:${port}/`;
 const until = Date.now() + 120_000;
-while (
-  !(await answers(`${url}api/kobble/signals`)) ||
-  !(await answers(url))
-) {
+while (!(await answers(`${url}api/kobble/signals`)) || !(await answers(url))) {
   if (Date.now() > until)
     throw new Error(`The prototype did not answer on ${url}.`);
   await new Promise((done) => setTimeout(done, 500));

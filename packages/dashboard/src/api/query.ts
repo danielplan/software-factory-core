@@ -98,10 +98,7 @@ export const keptReadOf = <T>(
 ) => ({
   queryKey: [path],
   queryFn: async () =>
-    replaceEqualDeep(
-      lastAnswer(path, client),
-      await getChecked(path, schema),
-    ),
+    replaceEqualDeep(lastAnswer(path, client), await getChecked(path, schema)),
   placeholderData: keepPreviousData,
 });
 

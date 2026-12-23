@@ -27,6 +27,21 @@
     "situation": "node ../../scripts/kobble-try-situation.mjs"
   },
   "commands": {
-    "start": "node ../../scripts/kobble-demo-server.mjs"
-  }
+    "start": "node ../../scripts/kobble-demo-server.mjs",
+    "verify": "npm --prefix ../.. run verify:all"
+  },
+  "alsoChecks": [
+    "packages/core",
+    "packages/dashboard",
+    "packages/kits",
+    "packages/knowledge-base",
+    "packages/launcher",
+    "packages/skills",
+    "scripts",
+    "examples",
+    "package.json",
+    "package-lock.json",
+    "eslint.config.mjs",
+    "tsconfig.json"
+  ]
 }
