@@ -108,7 +108,7 @@ async function twoKobbles(second: Map<number, Kept>) {
   );
   b.work.switch("build", true);
   await until(() =>
-    Boolean(b.work.view().builder.activity?.includes("waiting")),
+    Boolean(b.work.view().builder.activity?.includes("Waiting")),
   );
   return { a, b, one, two, kept };
 }
@@ -127,7 +127,7 @@ test("another Kobble's session in the copy: the next one waits, then runs", asyn
   assert.equal(both.two.begun(), 0);
   assert.match(
     both.b.work.view().builder.activity ?? "",
-    /working in build: waiting/,
+    /copy build to finish/,
   );
   await finish(both);
   assert.equal(both.kept.get(2)?.stage, "review");
@@ -138,7 +138,7 @@ test("a card another Kobble is working on gets no second session", async () => {
   const both = await twoKobbles(new Map());
   assert.match(
     both.b.work.view().builder.activity ?? "",
-    /working on #2: waiting/,
+    /Kobble to finish #2/,
   );
   await finish(both);
   assert.equal(both.two.begun(), 0);

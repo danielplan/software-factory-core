@@ -150,8 +150,8 @@ export async function claimForJob(
     (name) => {
       onActivity(
         name === copy.name
-          ? `Another session is working in ${name}: waiting until it is done`
-          : `Another Kobble is working on #${String(card)}: waiting until it is done`,
+          ? `Waiting for another session in the copy ${name} to finish`
+          : `Waiting for another Kobble to finish #${String(card)}`,
       );
     },
     pollMs,

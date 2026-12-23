@@ -121,7 +121,7 @@ function firstTaken(card: {
 // What the card says on stopping: the agent's words (they name the card
 // that fixed it), and what the owner can do.
 function fixedText(card: number, said: string): string {
-  return `${said.trim()}\n\nThe builder looked at what was merged on the newest main since this card was made, and built nothing. If #${String(card)} still has the problem, say how in a comment and move it to **To do**; if that card covers it, close this one.`;
+  return `${said.trim()}\n\nThe builder looked at what was merged on the newest main since this card was made or first taken, and built nothing. If #${String(card)} still has the problem, say how in a comment and move it to **To do**; if that card covers it, close this one.`;
 }
 
 // What the line needs of the card and the copy for this step.

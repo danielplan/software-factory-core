@@ -210,7 +210,9 @@ function workOffer(
         claimsIn(copiesFolder(host.project)),
         ["tryout"],
         () => {
-          onActivity?.("Another session is trying something out: waiting");
+          onActivity?.(
+            "Waiting for another session to finish trying something out",
+          );
         },
       );
       try {
