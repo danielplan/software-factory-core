@@ -36,7 +36,7 @@ const SERVER = `
 const text = require("node:fs").readFileSync("version.txt", "utf8");
 require("node:http")
   .createServer((q, s) => s.end(text))
-  .listen(Number(process.argv[2]), "127.0.0.1");
+  .listen(Number(process.argv[process.argv.indexOf("--port") + 1]), "127.0.0.1");
 `;
 
 // A copy with one product ("shop"), and the port it gets in the copy.
@@ -60,9 +60,11 @@ function copyWithServer() {
       name: "Shop",
       kind: "react-web-app",
       port: 4711,
-      health: "/",
-      commands: { start: "node server.cjs 4711" },
     }),
+  );
+  writeFileSync(
+    join(shop, "package.json"),
+    JSON.stringify({ scripts: { dev: "node server.cjs" } }),
   );
   writeFileSync(join(shop, "server.cjs"), SERVER);
   writeFileSync(join(shop, "version.txt"), "new code");
@@ -74,11 +76,15 @@ function copyWithServer() {
 // The server an earlier card left running: older code on the copy's port.
 async function leftOver(shop: string, port: number) {
   writeFileSync(join(shop, "version.txt"), "old code");
-  const child = spawn(process.execPath, ["server.cjs", String(port)], {
-    cwd: shop,
-    stdio: "ignore",
-    detached: true,
-  });
+  const child = spawn(
+    process.execPath,
+    ["server.cjs", "--port", String(port)],
+    {
+      cwd: shop,
+      stdio: "ignore",
+      detached: true,
+    },
+  );
   await answering(port);
   writeFileSync(join(shop, "version.txt"), "new code");
   return child;
@@ -150,7 +156,7 @@ test("a server that answers already and was not stopped stops the step, which sa
             area: "products",
             does: "The shop people open.",
             dependsOn: [],
-            run: [process.execPath, "server.cjs", String(port)],
+            run: [process.execPath, "server.cjs", "--port", String(port)],
             folder: shop,
             port: { fixed: port },
             health: "/",

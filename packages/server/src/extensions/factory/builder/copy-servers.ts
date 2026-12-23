@@ -4,7 +4,9 @@
 // server the agent starts itself ends with its command: the feature check
 // never saw its change on screen (#394). They run from the copy, on ports
 // of the copy's own place (copy-env.ts), so they never meet the owner's
-// app or another card's.
+// app or another card's. What an earlier step left running in the copy is
+// stopped first, and a server that answers without having been started here
+// stops the step: it may run another card's code (#802).
 
 import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
@@ -21,7 +23,8 @@ import {
 import { Launcher, type PartView } from "@software-factory/launcher";
 
 import { placeOf, PORTS_EACH } from "./copy-env.ts";
-import { didNotStart } from "./screens-failed.ts";
+import { stopLeftoversIn } from "./leftovers.ts";
+import { didNotStart, stillRunning } from "./screens-failed.ts";
 
 // A product the factory started for the step, and where it answers. `screen`:
 // people open it in a browser; the others came up because a screen needs
@@ -209,6 +212,7 @@ export async function withCopyProducts<T>(
   work: (started: Started[]) => Promise<T>,
 ): Promise<T> {
   const parts = copyParts(copy, available, { standIns: true });
+  await stopLeftoversIn(copy, onActivity);
   return await withScreens(join(copy, FACTORY_FOLDER), parts, onActivity, work);
 }
 
@@ -226,6 +230,7 @@ export async function withRestartableCopyProducts<T>(
       ? { ...part, env: { ...part.env, FACTORY_CHECK_FIXTURE: fixture } }
       : part,
   );
+  await stopLeftoversIn(copy, onActivity);
   const open = await openOwnedScreens(root, parts, onActivity);
   try {
     return await work(open);
@@ -296,6 +301,8 @@ async function openOwnedScreens(
     );
     const failing = screens.filter((screen) => !links.has(screen.id));
     if (failing.length > 0) throw didNotStart(state, failing);
+    const old = notStartedHere(parts, state);
+    if (old.length > 0) throw stillRunning(old, parts, root);
     return {
       started: runningOf(root, parts, state, links),
       stop,
@@ -308,6 +315,18 @@ async function openOwnedScreens(
     await stop();
     throw error;
   }
+}
+
+// The products found already answering: the launcher takes such a server as
+// running, but it was not started here, so its code may be older. One that is
+// never started here (`start: "never"`) is meant to run by itself.
+function notStartedHere(parts: Part[], state: PartView[]): Part[] {
+  const outside = new Set(
+    state.filter((part) => part.outside).map((part) => part.id),
+  );
+  return parts.filter(
+    (part) => movable(part) && part.start !== "never" && outside.has(part.id),
+  );
 }
 
 // What runs now: the screens at their link, and what came up for them (their
