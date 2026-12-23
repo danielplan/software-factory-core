@@ -72,8 +72,10 @@
   server and the page server)
   ([card 539](../../../runs/issue-539-build-page-hold-line.md)).
 - **A run file and its pictures can be in different folders.** In Kobble's own
-  repository the run files are in `runs/` and the pictures the browser saves
-  in `factory/runs/`; a company's factory may keep both in one. Code that
+  repository a new run file and its pictures go in `factory/runs/`, older run
+  files are still in `runs/`, and the factory reads a run file's Proof only
+  from `factory/runs/` when that folder exists (`runsFolderOf`): a check that
+  wrote it in `runs/` counted as having none (card #775). Code that
   looks for what a run file names reads both folders, and a picture is
   called missing only when it is in none of the places a link can point to
   (the copy's top folder, the factory folder, the pictures' folder). The
