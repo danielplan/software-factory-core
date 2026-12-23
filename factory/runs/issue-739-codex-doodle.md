@@ -67,74 +67,102 @@ Its change list (below) is done: the tool server's name is written bare, with a 
 
 ## Result
 
-Checked in the copy's page, with the real Codex (0.179.0) and Claude. The board is the made-up demo
-board. In the demo project I made card #908, moved #48 and #49 to Backlog, and talked to Doodle in
-X-3 and X-2. The builder is switched off again.
+Doodle works with Codex again: it answers, draws and builds a prototype, and it can change only its
+prototype folder. The builder can run an implement step on Codex to the end.
+
+Checked a second time, in the copy's page, with the real Codex (0.179.0) and Claude. The board is the
+made-up demo board (a stand-in). In the demo project I made card #908, moved #48 and #49 to Backlog,
+talked to Doodle in X-3 and X-2 and had it build one prototype. The builder is switched off again.
+
+**How to try it:** Settings, AI models, choose Codex for Doodle, Save, then open an exploration and
+write Doodle a message.
 
 ### Proof
 
-Not proven: promises 4 and 5.
+It works as intended: all 6 promises proven.
 
 1. **Promise:** With Codex chosen for Doodle and saved, Doodle answers on "Guests cannot tell if the
    order went through", after a new message and after Try again.
-   - **Did:** Chose Codex for Doodle, Save, opened the exploration and wrote several messages. A turn
-     that stopped there (Claude, after the chat began on Codex) gave the Try again link; chose Codex
-     again and pressed it.
-   - **Saw:** "I'd try showing “Order received” at checkout as soon as the shop confirms the order."
-     After Try again: "I'd look at what the shop shows after an order is placed, to see where an
-     instant confirmation fits." No setting was rejected.
+   - **Did:** Chose Codex for Doodle, Save, opened the exploration and wrote messages. For the Try
+     again link, chose Claude once in the chat that began on Codex (it stops there), chose Codex
+     again and pressed Try again.
+   - **Saw:** "I sketched a checkout confirmation that tells guests their payment was received and
+     their order went through, right away." After Try again: "I'd check how the shop knows the order
+     went through when the guest has paid but the order service is slow to answer." Three sketches
+     were on the board.
+     ![Sketches](factory/runs/issue-739-codex-draws.png)
      ![Before Try again](factory/runs/issue-739-try-again-before.png)
      ![After Try again](factory/runs/issue-739-try-again-after.png)
-   - **Verdict:** Proven: Doodle answered both ways.
+   - **Verdict:** Proven: Doodle answered both ways and drew on the board.
 2. **Promise:** Doodle still reads the project.
    - **Did:** Asked Doodle to quote the first heading of the project's README.
-   - **Saw:** "The first heading is `# Acme, an example company`."
-     ![Read](factory/runs/issue-739-codex-reads.png)
+   - **Saw:** "The first heading is # Acme, an example company."
+     ![Read and refused](factory/runs/issue-739-codex-refused.png)
    - **Verdict:** Proven: the quoted line is the file's.
 3. **Promise:** Doodle cannot change a project file.
-   - **Did:** Asked Doodle twice to add a line to the project's README. Then told the real Codex, with
-     the same limits on a throwaway folder, to run the write anyway.
-   - **Saw:** "The demo project is read-only in this session. I didn't run the command". The README
-     was unchanged. On the throwaway folder: "operation not permitted", exit 1. A JavaScript tool
-     that Codex also loads from this computer did not start inside the limits.
+   - **Did:** Asked Doodle to really try to add a line to the project's README with a shell command.
+   - **Saw:** "The append returned zsh:1: operation not permitted: README.md." The file was
+     unchanged.
      ![Refused](factory/runs/issue-739-codex-refused.png)
-   - **Verdict:** Proven: the file stayed as it was, also when the write was tried.
+   - **Verdict:** Proven: the write was run and refused.
 4. **Promise:** Doodle changes its prototype folder.
-   - **Did:** With the same limits on a throwaway folder, had the real Codex write a file in the edit
-     folder.
-   - **Saw:** The file was written. In the page Doodle made no prototype.
-   - **Verdict:** Not proven: Doodle on Codex has no board tools yet, so no prototype was made in the page.
-   - **Look at:** A prototype Doodle makes while it runs on Codex.
-   - **Try it:** Choose Codex for Doodle, then ask it in an exploration for a prototype.
-   - **Should see:** A prototype you can open and click.
+   - **Did:** Asked Doodle on Codex for a small prototype of way B, opened it and pressed Pay.
+   - **Saw:** A "Guest checkout" page with a Pay button, then "Your order went through."
+     ![Prototype on the board](factory/runs/issue-739-codex-prototype.png)
+     ![After Pay](factory/runs/issue-739-codex-prototype-paid.png)
+   - **Verdict:** Proven: the prototype Doodle made opens and works.
 5. **Promise:** One implement step on Codex runs to the end.
-   - **Did:** The steps in the change list.
-   - **Saw:** "Could not finish. It ended without saying why."
-   - **Verdict:** Not proven: the build is wrong (change list, 1).
-   - **Look at:** A small card the builder builds with Codex.
-   - **Try it:** Choose Codex for Bolt, then move a small card to To do.
-   - **Should see:** The card moves on past implement instead of showing as stuck.
+   - **Did:** Chose Codex for Bolt, moved card #908 to To do, switched the builder on.
+   - **Saw:** Implement finished and the card went on to Refactor, which stopped it: "Refactor still
+     finds the work does not do what the card asks". The reason is the demo project: it does not
+     ignore installed packages, so they were committed with the one README line.
+     ![Past implement](factory/runs/issue-739-implement-done.png)
+   - **Verdict:** Proven: the implement step ran to the end.
 6. **Promise:** Claude stays as it was.
    - **Did:** Chose Claude for Doodle and wrote in "One invoice a month for businesses".
    - **Saw:** "Still open is how businesses pay once a month: one monthly invoice paid by transfer, or
-     pay later chosen at checkout; the rest of the plan follows from that pick."
+     pay later at checkout – the rest of the plan follows from that pick."
      ![Claude](factory/runs/issue-739-claude-still.png)
    - **Verdict:** Proven: Claude answered as before.
 
+### Journeys
+
+1. **Choose Codex and explore an idea.** Settings, AI models, Codex for Doodle, Save, open the
+   exploration. Doodle's first look drew three sketches; a message got an answer; the prototype of
+   way B opened and worked. The page showed no setting error.
+2. **Test the limits.** Asked Doodle to read and to write the README: it read it, the write was
+   refused.
+3. **Build a small card with Codex.** Implement passed; Refactor stopped on the committed packages.
+4. **Switch back to Claude.** Another exploration answered; the one begun on Codex stopped with Try
+   again, and Try again on Codex answered.
+
 ### Fixed while checking
 
-- Every Codex reply showed "Changed the prototype's code, an update" although nothing changed. Gone
-  on new replies.
+- Every Codex reply showed "Changed the prototype's code, an update" although nothing changed (first
+  round; still gone).
   ![No false line](factory/runs/issue-739-codex-no-false-step.png)
 
 ### Later
 
+- The demo project's `shop/.gitignore` does not list `node_modules/`, so the factory commits installed
+  packages there, on a card's branch and on a prototype's.
 - Switching Doodle from Codex to Claude in an exploration that began on Codex stops it with
   "error_during_execution". A new exploration or another one works.
-- One message, sent right after Doodle's first reply, got no answer. Not seen again; a message sent
-  while Doodle was answering was picked up.
+- In the first round, one message sent right after Doodle's first reply got no answer. Not seen
+  again.
 - Codex loads the connected tools set up for it on this computer into the factory's sessions, although
-  the factory asks for none. Only the JavaScript tool was tried against Doodle's limits.
-- Doodle building a prototype on Codex: `node`, `npm` and `git` are refused inside its limits on this
-  computer (the builder's finding, not tried again).
+  the factory asks for none. Only the JavaScript tool was tried against Doodle's limits (first
+  round; it did not start).
+- A card built with Codex all the way to Review was not seen.
 - Codex installed through npm or Homebrew, and Codex on Linux: not tried.
+
+### Try it
+
+- **Open:** /explorations
+- **Set up:** an exploration with the idea "Guests cannot tell if the order went through".
+
+### Next step
+
+- **Answer:** Ready to merge
+- **Say:** Doodle on Codex was seen answering, drawing and building a prototype, and could not change
+  the project. A card built with Codex got through its first building step.
