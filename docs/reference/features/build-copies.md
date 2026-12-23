@@ -41,6 +41,14 @@ as `factory/issue-<n>-kept-<commit>`.
 `git ls-remote origin
 'refs/kobble/*'` lists what is claimed and saved.
 
+## A card picked up again
+
+The builder writes the card's run file itself, so a session that stopped
+early (to ask, say) can leave none, and so can work that never left another
+computer. A continued card is told to read the run file only when its copy has
+one (`builder/run-file.ts`). Otherwise it is told to check what the branch
+already holds, open a new run file from the card's plan and carry on.
+
 ## When the folder goes
 
 After each reading of the board, a card's folder goes once the card is no
@@ -102,7 +110,8 @@ is its packages goes when it is due.
 `saved-work.test.ts` (saved work never replaced by a folder that did not have
 it), `one-card-one-owner.test.ts` (two builders at the same moment, work saved and
 carried on elsewhere, a folder with unsaved work kept, an older Kobble's
-folders), `install-clone.test.ts` and `copy-changes.test.ts` in
+folders), `builder-run-file.test.ts` and `builder.test.ts` (with and without a
+run file, a pretend builder), `install-clone.test.ts` and `copy-changes.test.ts` in
 `packages/server/test`, with real git and stand-in computers. Not seen: two
 real computers, GitHub's own handling of these refs, and a disk that cannot
 clone (the fallback is tested with a clone that fails).

@@ -48,8 +48,8 @@ own working copy; it has its own settings files, made from the examples.
   and `record-learnings`, one step per turn as the prompt says. Between
   them a checker that did not build it (`check-feature`) tries the
   feature in its own conversation; what it sends back is a change list
-  to make before anything else. When the prompt says earlier work exists, read
-  the run file first and continue from it.
+  to make before anything else. When the prompt says earlier work exists,
+  follow what it says about the run file.
 - **Look at the card itself before building** ([first-look.md](first-look.md)):
   whether its problem still happens (`done` with `already_done`), and whether a
   step of its plan is still the owner's call (stop at the start, ask,

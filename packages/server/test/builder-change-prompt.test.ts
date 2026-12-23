@@ -53,7 +53,7 @@ async function promptFor(state: "OPEN" | "CLOSED", where: "card" | "pull") {
     new Set(),
   );
   assert.ok(card);
-  return { card, prompt: buildPrompt(card, true) };
+  return { card, prompt: buildPrompt(card, null) };
 }
 
 test("a change asked for on the pull request is in the build run's prompt", async () => {

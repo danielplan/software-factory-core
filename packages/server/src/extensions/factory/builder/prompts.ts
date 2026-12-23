@@ -9,6 +9,7 @@ import { type BoardCard, reviewTimeline } from "./decide.ts";
 import type { MergedLater } from "./main-check.ts";
 import { type Message } from "../../../code-host.ts";
 import { isFactory, readNote, stripMarker } from "./protocol.ts";
+import type { EarlierWork } from "./run-file.ts";
 import { answerSection, type Ending } from "./endings.ts";
 
 const GUIDE =
@@ -42,14 +43,12 @@ function copyLine(copy: string): string {
 
 export function buildPrompt(
   card: BoardCard,
-  continued: boolean,
+  // Earlier work on the card's branch; none for a new card.
+  earlier: EarlierWork | null,
   copy = "build",
   // What a later step sent back (the feature check's change list).
   sentBack: string | null = null,
 ): string {
-  const earlier = continued
-    ? "; earlier work on this branch exists: continue from it (read the run file first)"
-    : "";
   const back = sentBack
     ? `\n\nA later step sent the work back with this. Fix it first, test-first, then finish as usual:\n\n${sentBack}`
     : "";
@@ -61,12 +60,22 @@ export function buildPrompt(
 ## Your task: building card #${String(card.number)}
 
 Follow the guide's "Building" section and the \`implement\` skill.
-You are on branch \`${branchOf(card.number)}\` in the factory's own working copy${earlier}.${change}${back}
+You are on branch \`${branchOf(card.number)}\` in the factory's own working copy${continueFrom(card.number, earlier)}.${change}${back}
 ${copyLine(copy)}
 
 ${cardText(card, reviewTimeline(card))}
 
 ${answerSection("build")}`;
+}
+
+// How a continued card goes on: from its run file, or, when the copy has
+// none, from what the branch holds and the card's plan.
+function continueFrom(card: number, earlier: EarlierWork | null): string {
+  if (!earlier) return "";
+  const exists = "; earlier work on this branch exists: continue from it";
+  if (earlier.hasRunFile) return `${exists} (read the run file first)`;
+  const file = `${earlier.runsFolder}/issue-${String(card)}-short-name.md`;
+  return `${exists}. Your copy has no run file for this card, so do not look for one and do not stop for it: check what the branch already holds (its commits and changes against the base branch), open a new run file \`${file}\` from the card's plan and carry on`;
 }
 
 // A step of the build line after Implement, in the same conversation, or
