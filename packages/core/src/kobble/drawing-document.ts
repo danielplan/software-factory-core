@@ -45,7 +45,8 @@ export function sketchCardWidth(
 
 // A sketch often says its boxes may shrink to nothing (min-width:0, a grid's
 // minmax(0, …)), and a word then breaks apart instead of the card growing:
-// those zeros are undone. A real smallest width stays.
+// those zeros are undone. A real smallest width stays. An undone zero rolls
+// back to the layer below, where a marked box's smallest width is (marks).
 
 // A declaration of no smallest width: not max-width, not a media query's
 // "(min-width:0)".
@@ -53,7 +54,7 @@ const NO_WIDTH = /(?<![-\w(])(min-width\s*:\s*)0(?:px|%|r?em)?(?![\w.%])/gi;
 
 function unsqueezed(html: string): string {
   return html
-    .replace(NO_WIDTH, "$1auto")
+    .replace(NO_WIDTH, "$1revert-layer")
     .replace(/(minmax\(\s*)0(?:px)?(?=\s*,)/gi, "$1auto");
 }
 

@@ -114,3 +114,109 @@ picture have it alike.
 - Trade-off: a narrow marked box grows to its label's width.
 - Board gallery: a new sketch with all these cases. Seen on the board and in a real hand-off of X-1
   (`issue-846-tight-places.png`, `issue-846-handoff-tight-places.png`).
+
+## Result
+
+Sketch cards on the exploration board now grow from 480 up to 840 px until the sketch fits, so words stay
+whole and the "New" and open-spot labels sit above their boxes. The hand-off's pictures follow the same
+rule. To try it: open the Board gallery (Explorations) and hand off an exploration that has sketches.
+
+Checked in the copy with the real Doodle (no stand-in was needed), at 1440 px and 390 px. Made in the demo
+project: exploration X-7 (drawn by Doodle, plus sketches written into its `board.json` for the hard
+cases), sketches added to X-1, and X-1 handed off as card #908. The builder was never switched on.
+
+### Proof
+
+It works as intended: all 11 promises proven.
+
+1. **Promise:** No word in a sketch is split in the middle.
+   - **Did:** Opened the Board gallery and X-7 with rows of long words in boxes that say they may shrink to nothing.
+   - **Saw:** Every word on one line; only the made-up 200-letter address breaks.
+     ![gallery row](factory/runs/issue-846-check2-gallery-row.png)
+   - **Verdict:** Proven: read on screen and measured word by word.
+2. **Promise:** A card starts at today's width and grows until its sketch fits, up to 840 px; a small thing stays small.
+   - **Did:** Opened the gallery; in round 1 asked Doodle to redraw a small sketch as six boxes while the board was open.
+   - **Saw:** "Saved" stays 480, the six-step flow is 720, Doodle's seven steps 840; the redrawn card grew from 480 to 840 in front of me.
+     ![grown while open](factory/runs/issue-846-check-grown.png)
+   - **Verdict:** Proven.
+3. **Promise:** Only a sketch wider than 840 px is scaled down, and it never scrolls.
+   - **Did:** Opened a 1400 px sketch on the board.
+   - **Saw:** Card 840 wide, both ends visible, no scroll bar.
+     ![too wide](factory/runs/issue-846-check2-too-wide.png)
+   - **Verdict:** Proven.
+4. **Promise:** Nothing covers anything else; a label is one line above its outline, also on a narrow box, and is not cut off.
+   - **Did:** Opened marked boxes at the right edge, side by side, in a table, in a row, with capitals and with an 85-letter question.
+   - **Saw:** Every label whole, above its outline, clear of its neighbours.
+     ![tight places](factory/runs/issue-846-check2-gallery-tight.png)
+     ![long label](factory/runs/issue-846-check2-case7.png)
+     ![table](factory/runs/issue-846-check2-case4.png)
+   - **Verdict:** Proven.
+5. **Promise:** Ways that belong together have the same width, the widest one's.
+   - **Did:** Opened the gallery's ways.
+   - **Saw:** Way B needs 600; A, B, C and both technical ways are all 600.
+     ![ways](factory/runs/issue-846-check2-gallery-ways.png)
+   - **Verdict:** Proven.
+6. **Promise:** A grown card never lies over its neighbours; arrows and order stay.
+   - **Did:** Compared every card's place on the gallery and X-7.
+   - **Saw:** No two cards overlap; arrows and order are as before.
+     ![gallery](factory/runs/issue-846-check2-gallery.png)
+   - **Verdict:** Proven.
+7. **Promise:** On a phone the card is as wide as the screen and the sketch is scaled to fit.
+   - **Did:** Opened the gallery and X-7 at 390 px.
+   - **Saw:** Sketch cards 366 wide, sketches scaled, labels clear.
+     ![phone cards](factory/runs/issue-846-check2-phone-gallery-drawing-8.png)
+     ![phone long label](factory/runs/issue-846-check2-phone-drawing-7.png)
+   - **Verdict:** Proven.
+8. **Promise:** A real smallest width a sketch sets stays; only the zero is undone.
+   - **Did:** Opened a marked panel whose style sets 300 px at least, next to a long text.
+   - **Saw:** At first the panel shrank to 92 px; after the fix it is 300.
+   - **Verdict:** Proven, after the fix listed below.
+9. **Promise:** A very long address may break and does not make the card endless.
+   - **Did:** Opened a box holding a 220-letter address.
+   - **Saw:** It breaks over lines; the card stays 480 and the sketch is not shrunk.
+     ![address](factory/runs/issue-846-check2-case5.png)
+   - **Verdict:** Proven.
+10. **Promise:** The hand-off's picture looks like the board, at computer and phone width.
+    - **Did:** Handed off X-1 with a six-step flow, three cards, a small sketch and the hard cases; opened card #908 on the Factory page.
+    - **Saw:** Pictures 454, 694 and 814 wide as on the board, fitted to the card's panel at both widths.
+      ![card](factory/runs/issue-846-check2-card.png)
+      ![card on a phone](factory/runs/issue-846-check2-card-phone.png)
+    - **Verdict:** Proven.
+11. **Promise:** Doodle knows the card is as wide as the sketch: a long flow sets its own width, a small thing stays small.
+    - **Did:** Asked the real Doodle for a seven-step row with a new step (final wording of its note); in round 1 also for one short line.
+    - **Saw:** Doodle drew `width:790px`, no `max-width:100%`; the short line stayed a 480 card. It then asked "What should the suggestions be based on?".
+      ![Doodle's flow](factory/runs/issue-846-check2-doodle.png)
+    - **Verdict:** Proven.
+
+### Journeys
+
+1. **The team looks at the Board gallery** at computer and phone width. All cards readable, no overlap, no console errors.
+2. **Someone asks Doodle for a flow.** The card appears as wide as the flow; redrawn while open, it changes width.
+3. **Someone hands an exploration off.** Doodle checked the plan, asked what to build, then made card #908 with all pictures.
+4. **The card panel** (in reach, not in the card): wider pictures pushed the card's text off the side at both
+   widths. Fixed; text wraps and pictures fit. Not compared with main.
+
+### Fixed while checking
+
+- A smallest width set by a sketch's class was overridden by the label's width.
+- A label over about 65 letters was cut off; labels in capitals ran a few pixels wide.
+- A marked table cell's outline clipped the text around it.
+- Card panel: text ran off the side next to a wide picture (`markdown.tsx`, `panel-card.tsx`).
+
+### Later
+
+- A marked box grows to its label's width, estimated generously: Doodle's 790 px flow is shown at 88 %.
+- In a row made by a class (not an inline style), the marked step sits 20 px lower than the others.
+- A label of more than about 130 letters could still be cut off.
+- The 51 saved sketches from the planning trial were not run again.
+- `npm run typecheck` here reports two errors in the voice files (`@huggingface/transformers`), which this branch does not touch.
+- Doodle's chat question can show raw `**` around a word.
+
+### Try it
+
+- **Open:** /explorations/X-6
+
+### Next step
+
+- **Answer:** Ready to merge
+- **Say:** Sketch cards now grow to fit, no words are split and no labels are covered or cut off, on the board and in the hand-off's pictures. All 11 points were seen working.

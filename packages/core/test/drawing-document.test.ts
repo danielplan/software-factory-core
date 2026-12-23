@@ -113,9 +113,9 @@ test("a box a sketch lets shrink to nothing is not: its zero smallest width is u
   const doc = frameDocument(
     '<style>.a{min-width:0}.g{grid-template-columns:repeat(3,minmax(0,1fr))}</style><div style="flex:1;min-width: 0px !important">x</div><div style="min-width:120px;max-width:0">y</div><style>@media (min-width:0){}</style>',
   );
-  assert.match(doc, /\.a\{min-width:auto\}/);
+  assert.match(doc, /\.a\{min-width:revert-layer\}/);
   assert.match(doc, /repeat\(3,minmax\(auto,1fr\)\)/);
-  assert.match(doc, /min-width: auto !important/);
+  assert.match(doc, /min-width: revert-layer !important/);
   assert.match(doc, /min-width:120px;max-width:0/);
   assert.match(doc, /@media \(min-width:0\)/);
   assert.match(doc, /overflow-wrap:break-word/);
@@ -143,7 +143,7 @@ test("a label's box is at least as wide as the label, and its words cannot break
     style,
     /\[data-new="New: a \\22 quoted\\22 {2}\\3c \/style> & more"\]/,
   );
-  assert.match(style, /min-width:\d+px!important/);
+  assert.match(style, /@layer marks\{[^}]*min-width:\d+px\}\}/);
 });
 
 test("only a very long run may break, never a word, a tag, a style or a picture's text", () => {

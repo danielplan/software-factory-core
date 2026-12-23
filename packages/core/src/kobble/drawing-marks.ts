@@ -30,7 +30,8 @@ const marked = (kind: "new" | "open", words: string) => `
 [data-${kind}]::after{content:attr(data-${kind});${ABOVE};${words}}
 ${CELL}[data-${kind}]::before{content:attr(data-${kind})}
 ${CELL}[data-${kind}]::before,tr[data-${kind}]>:first-child::before{${INSIDE};${words}}
-${CELL}[data-${kind}]::after,tr[data-${kind}]::after{content:none}`;
+${CELL}[data-${kind}]::after,tr[data-${kind}]::after{content:none}
+${CELL}[data-${kind}],tr[data-${kind}]{outline-offset:0}`;
 
 export const MARKS = `
 [data-new],[data-open],${ROW}:has(>:where([data-new],[data-open]))>*{margin-top:20px!important}
@@ -42,8 +43,10 @@ ${SMALL}:where([data-new],[data-open]){display:inline-block}
 // About how wide a letter of each label is, never narrower, and the label's
 // padding.
 const LETTER = { new: { wide: 5.6, pad: 8 }, open: { wide: 6.3, pad: 10 } };
-// A longer label than this is not a few words: its box stops growing here.
-const WIDEST = 420;
+// A capital letter is wider by about this.
+const CAPITAL = 1.5;
+// The most a box grows for its label: about the widest sketch.
+const WIDEST = 760;
 const LABEL = /\sdata-(new|open)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
 const ENTITIES: Record<string, string> = {
   "&amp;": "&",
@@ -59,7 +62,7 @@ const quoted = (text: string) =>
   `"${text.replaceAll(/["\\<\n\r\f]/g, escaped)}"`;
 
 // Rules for each label of the drawing: its box is at least as wide as the label
-// (a smallest width the drawing sets itself stays), and a marked row's first
+// (a smallest width the drawing sets itself, inline or by a class, stays), and a marked row's first
 // cell holds it (a cell cannot read its row's words).
 export function labelRules(html: string): string {
   const rules = new Set<string>();
@@ -70,10 +73,15 @@ export function labelRules(html: string): string {
       (one) => ENTITIES[one] ?? one,
     );
     const { wide, pad } = LETTER[name];
-    const room = Math.min(WIDEST, Math.ceil(label.length * wide) + pad);
+    const capitals = label.match(/\p{Lu}/gu)?.length ?? 0;
+    const room = Math.min(
+      WIDEST,
+      Math.ceil(label.length * wide + capitals * CAPITAL) + pad,
+    );
     const words = quoted(label);
+    // In a layer, so any smallest width the drawing sets itself wins.
     rules.add(
-      `[data-${name}=${words}]:is(:not([style*="min-width"]),[style*="min-width:auto"],[style*="min-width: auto"]){min-width:${String(room)}px!important}`,
+      `@layer marks{[data-${name}=${words}]{min-width:${String(room)}px}}`,
     );
     rules.add(
       `tr[data-${name}=${words}]>:first-child::before{content:${words}}`,

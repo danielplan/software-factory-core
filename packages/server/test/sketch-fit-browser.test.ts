@@ -222,6 +222,20 @@ test("in a browser, a sketch is as wide as it needs, with no word split, cut or 
       },
     );
 
+    await t.test(
+      "a smallest width a class sets stays; an undone zero gives way to the label",
+      async () => {
+        await open(
+          `<style>.real{min-width:300px}.zero{min-width:0;width:30px}</style><div style="display:flex"><div id="real" class="real" data-new="New">A</div><div id="zero" class="zero" data-new="New: the whole label">B</div></div>`,
+        );
+        const [real, zero] = await page.evaluate<number[]>(
+          `["real", "zero"].map((id) => document.getElementById(id).getBoundingClientRect().width)`,
+        );
+        assert.ok((real ?? 0) >= 300, `real stays: ${String(real)}`);
+        assert.ok((zero ?? 0) > 80, `as wide as its label: ${String(zero)}`);
+      },
+    );
+
     await t.test("a sketch wider than the widest card is scaled", async () => {
       await open(`<div style="width:1400px">wide</div>`);
       const got = await page.evaluate(
