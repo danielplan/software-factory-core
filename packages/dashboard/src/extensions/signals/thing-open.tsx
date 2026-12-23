@@ -101,19 +101,20 @@ function Quote({
       <SourceIcon source={signal.source} size={22} />
       <p className="m-0 min-w-0 break-words">
         “{issueWords(signal)?.title ?? signal.text}”
-        <span className="block text-[12px] text-muted-foreground">
-          {t(`signals.sieve.voice.${voiceOf(signal)}`)}
-          {" · "}
-          {signal.issue ? (
-            <BacklogFrom signal={{ ...signal, issue: signal.issue }} />
-          ) : (
-            placeOf(signal, t)
-          )}
-          {" · "}
-          {whenOf(signal, i18n.language)}
+        <span className="flex flex-wrap gap-x-3 text-[12px] text-muted-foreground">
+          <span className="font-medium">
+            {t(`signals.sieve.voice.${voiceOf(signal)}`)}
+          </span>
+          <span>
+            {signal.issue ? (
+              <BacklogFrom signal={{ ...signal, issue: signal.issue }} />
+            ) : (
+              placeOf(signal, t)
+            )}
+          </span>
+          <span>{whenOf(signal, i18n.language)}</span>
           {fresh && (
             <span className="font-medium text-blue">
-              {" · "}
               {t("signals.sieve.quoteNew")}
             </span>
           )}

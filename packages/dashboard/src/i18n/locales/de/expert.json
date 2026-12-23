@@ -68,8 +68,8 @@
   "changedLine_other": "hat {{count}} Dinge auf dem Board geändert",
   "show": "Zeigen",
   "label": {
-    "added": "Expert · hinzugefügt",
-    "changed": "Expert · geändert",
+    "added": "Vom Expert hinzugefügt",
+    "changed": "Vom Expert geändert",
     "point": "Zum Punkt",
     "keep": "Behalten",
     "undo": "Rückgängig"

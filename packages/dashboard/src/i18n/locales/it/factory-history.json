@@ -9,7 +9,7 @@
   "empty": "Nessuna esecuzione corrisponde ai filtri.",
   "newer": "Più recenti",
   "older": "Meno recenti",
-  "summary": "{{reason}} · {{runs}} · {{cards}}",
+  "summary": "{{reason}}: {{runs}}, {{cards}}",
   "runs_one": "{{count}} esecuzione",
   "runs_many": "{{count}} esecuzioni",
   "runs_other": "{{count}} esecuzioni",

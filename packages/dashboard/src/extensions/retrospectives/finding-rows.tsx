@@ -60,7 +60,7 @@ function Meta({ finding }: Readonly<{ finding: Finding }>) {
         }),
       ]
         .filter(Boolean)
-        .join(" · ")}
+        .join(", ")}
     </span>
   );
 }

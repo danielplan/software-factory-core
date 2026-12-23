@@ -170,7 +170,7 @@ function PersonaBody({ page }: Readonly<{ page: KobblePersonaPage }>) {
           <span className="text-[12.5px] text-muted-foreground">
             {[persona.place, originWords(persona.origin, t).toLowerCase()]
               .filter(Boolean)
-              .join(" · ")}
+              .join(", ")}
           </span>
           {persona.about && (
             <div className="mt-1.5 max-w-[640px] text-foreground-2">

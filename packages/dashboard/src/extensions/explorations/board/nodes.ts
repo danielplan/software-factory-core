@@ -276,7 +276,7 @@ export function nameOf(thing: Thing, kinds: TFunction = ENGLISH): string {
     case "note":
       return thing.text;
     case "prototype":
-      return `${thing.key} · ${thing.name}`;
+      return `${thing.key}: ${thing.name}`;
     case "sketch":
     case "mark":
       return kinds(`explore.kinds.${thing.kind}`);

@@ -79,7 +79,7 @@ test("the kobold's card says what it works on, or that it rests", () => {
   assert.deepEqual(koboldStatus(null, [], "All running"), {
     busy: false,
     title: "Kobold is resting",
-    detail: "All quiet · All running",
+    detail: "All quiet. All running",
   });
   assert.deepEqual(
     koboldStatus(

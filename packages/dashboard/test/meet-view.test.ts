@@ -41,7 +41,7 @@ test("Mimic's tag follows its test: waiting, living a day, lived", () => {
   );
   assert.match(
     testerTag({ status: "done", day: 1, days: 1 }, "Mia", en) ?? "",
-    /^Lived 1 day as Mia ·/,
+    /^Lived 1 day as Mia\./,
   );
   // A test that failed did not live its days.
   assert.equal(
@@ -113,11 +113,11 @@ test("a face says its name and its job, or that it rests", () => {
   const jobs = calmJobs({ builder: "x" }, 9001, en);
   assert.equal(
     faceSays({ id: "builder", name: "Bolt" }, jobs, en),
-    "Bolt · Building #9001",
+    "Bolt: Building #9001",
   );
   assert.equal(
     faceSays({ id: "tester", name: "Mimic" }, jobs, en),
-    "Mimic · Resting",
+    "Mimic: Resting",
   );
 });
 

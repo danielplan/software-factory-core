@@ -34,7 +34,7 @@
   "sendBack": "Send back",
   "allWork": "All steps work: the card is ready to merge.",
   "trying": {
-    "label": "Trying card #{{card}} · version {{commit}}",
+    "label": "Trying card #{{card}}, version {{commit}}",
     "note": "This is a copy made to try a card. It is not your own Kobble: nothing you do here reaches your projects."
   }
 }

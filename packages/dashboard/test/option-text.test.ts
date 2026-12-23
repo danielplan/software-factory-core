@@ -11,6 +11,6 @@ test("an option's cells of the table, in one line", () => {
     { label: "Cost", cells: { A: "Free", B: "€5" } },
     { label: "Work", cells: { B: "A week" } },
   ];
-  assert.equal(cellsOf(points, "A"), "Cost: Free · Work: —");
+  assert.equal(cellsOf(points, "A"), "Cost: Free; Work: —");
   assert.equal(cellsOf(undefined, "A"), "");
 });

@@ -55,7 +55,7 @@ export function alreadyLine(
       already.kind === "exploration"
         ? m("words.alreadyExplored")
         : m("words.alreadyFixed"),
-    what: `${already.id} · ${already.title}`,
+    what: `${already.id} ${already.title}`,
     column:
       already.kind === "work" && signal.workColumn
         ? `(${signal.workColumn})`

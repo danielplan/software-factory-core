@@ -90,7 +90,7 @@ function lineOf(
     test.on === "main" ? t("testing.row.onMain") : t("testing.row.onPrototype"),
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
 }
 
 function TestCard({ test }: Readonly<{ test: TestRow }>) {

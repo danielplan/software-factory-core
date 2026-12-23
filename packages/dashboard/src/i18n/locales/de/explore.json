@@ -21,7 +21,7 @@
     "hours": "{{low}}–{{high}} Std.",
     "hour": "{{n}} Std."
   },
-  "doneLine": "{{handed}} übergeben · {{dropped}} verworfen",
+  "doneLine": "{{handed}} übergeben, {{dropped}} verworfen",
   "dropped": "Verworfen",
   "start": "Starten",
   "starting": "Startet…",
@@ -136,7 +136,7 @@
       "label": "Zum Board hinzufügen",
       "pen": "Stift",
       "penHint": "Stift: überall zeichnen: auf freier Fläche öffnet sich eine Skizzenkarte um die Zeichnung, auf einer Karte bleibt sie darin (Esc zum Beenden)",
-      "penOn": "Stift an · Esc zum Beenden",
+      "penOn": "Stift an. Zum Beenden Esc drücken",
       "sketchLabel": "Deine Skizze",
       "note": "Notiz",
       "noteHint": "Notiz: eine eigene Zeile schreiben, dorthin klicken, wo sie hin soll (oder das Board doppelt anklicken)",
@@ -313,5 +313,5 @@
     "waiting": "Doodle wartet auf dich"
   },
   "livePicture": "Live-Bild des Prototyps",
-  "prototypeUpdated": "Prototyp · aktualisiert {{when}}"
+  "prototypeUpdated": "Prototyp aktualisiert {{when}}"
 }

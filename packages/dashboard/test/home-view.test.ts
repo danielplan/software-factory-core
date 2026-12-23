@@ -119,7 +119,7 @@ test("the loop counts each stage and shows its latest two", () => {
     [
       ["signals", 3, "new", ["a", "b"]],
       ["explore", 1, "being explored", ["Exploration X-1"]],
-      ["build", 2, "to build · 1 to review", ["Card 3", "Card 1"]],
+      ["build", 2, "to build, 1 to review", ["Card 3", "Card 1"]],
       ["done", 2, "merged", ["Card 4", "Card 5"]],
     ],
   );
@@ -188,11 +188,11 @@ test("the status line says how the product is and what the builder does", () => 
   const all = { light: "running", running: 2, shown: 2 };
   assert.equal(
     statusLine(all, "#5 Export"),
-    "The product is running · Bolt is building #5 Export",
+    "The product is running. Bolt is building #5 Export",
   );
   assert.equal(
     statusLine({ light: "none", running: 0, shown: 0 }, null),
-    "No product to run yet · Bolt is resting",
+    "No product to run yet. Bolt is resting",
   );
   assert.match(
     statusLine({ ...all, light: "problem" }, null),

@@ -232,7 +232,7 @@ export function statusLine(
   const work = building
     ? m("home.line.building", { card: building })
     : m("home.line.resting");
-  return `${productLine(product, m)} · ${work}`;
+  return `${productLine(product, m)}. ${work}`;
 }
 
 function productLine(

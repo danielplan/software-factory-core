@@ -23,7 +23,7 @@
   "openOn": "Apri su {{site}}",
   "builder": {
     "on": "Prende le schede da Da fare",
-    "off": "{{name}} non lavora · Le schede in Da fare aspettano",
+    "off": "{{name}} non lavora, quindi le schede in Da fare aspettano",
     "zz": "zz",
     "switch": "{{name}} lavora sulle schede",
     "building_one": "Costruisce {{count}} scheda",
@@ -196,12 +196,12 @@
       "hand-over": "Consegna"
     },
     "legend": {
-      "agent": "Agente · Claude Code che segue una skill",
-      "runner": "Runner · il codice della fabbrica",
+      "agent": "Agente: Claude Code che segue una skill",
+      "runner": "Runner: il codice della fabbrica",
       "asks": "Può fermarsi e chiederti"
     },
-    "agent": "Agente · Claude Code",
-    "runner": "Runner · il codice della fabbrica",
+    "agent": "Agente: Claude Code",
+    "runner": "Runner: il codice della fabbrica",
     "addedBy": "Aggiunto da {{extension}}",
     "addedInstead": "Aggiunto da {{extension}}, al posto di {{step}}",
     "canAsk": "Può fermarsi e chiederti",

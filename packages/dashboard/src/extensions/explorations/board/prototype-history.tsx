@@ -113,7 +113,7 @@ function GoBack({
 export function whatOf(row: HistoryRow, t: TFunction): string {
   const { version } = row;
   const named = (one: { key: string; name: string }) =>
-    `${one.key} · ${one.name}`;
+    `${one.key}: ${one.name}`;
   if (version.kind === "chose" && version.kept)
     return t("explore.board.versions.chose", {
       kept: named(version.kept),

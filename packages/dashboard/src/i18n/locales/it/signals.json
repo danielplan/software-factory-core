@@ -3,8 +3,8 @@
   "syncFailed": "L'ultima sincronizzazione con l'app dal vivo non ha funzionato",
   "noneNew": "Nessun nuovo segnale.",
   "newSignals": "Nuovi segnali",
-  "syncedNothing": "Sincronizzato con l'app dal vivo · niente di nuovo",
-  "syncedNew": "Sincronizzato con l'app dal vivo · {{n}} nuovi",
+  "syncedNothing": "Sincronizzato con l'app dal vivo, niente di nuovo",
+  "syncedNew": "Sincronizzato con l'app dal vivo, {{n}} nuovi",
   "syncNow": "Sincronizza ora",
   "signal": "Segnale {{id}}",
   "fix": "Correggi",
@@ -60,14 +60,14 @@
     "dismissed": "Scartato",
     "allDone": "Tutto esaminato.",
     "quoteNew": "nuovo",
-    "fromBacklog": "Backlog · #{{number}}",
+    "fromBacklog": "Backlog #{{number}}",
     "openIssue": "Apri la segnalazione #{{number}}",
     "doneAt": {
       "card": "Scheda {{id}}",
       "added": "Aggiunto a {{id}}",
       "moved": "Spostato in {{id}}",
       "exploration": "Esplorazione {{id}}",
-      "cardIn": "Scheda {{id}} · {{column}}"
+      "cardIn": "Scheda {{id}} in {{column}}"
     },
     "plusNew_one": "+{{count}} nuovo",
     "plusNew_other": "+{{count}} nuovi",
@@ -77,7 +77,7 @@
       "wish": "Desiderio",
       "feedback": "Parere"
     },
-    "again": "Scartata il {{when}} · sentita di nuovo da {{count}} persone",
+    "again": "Scartata il {{when}}, sentita di nuovo da {{count}} persone",
     "yes": "Sì",
     "no": "No",
     "proposal": {
