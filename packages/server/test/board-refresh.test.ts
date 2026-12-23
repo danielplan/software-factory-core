@@ -1,35 +1,40 @@
+// A reading of the board asked for while one is under way.
+
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { BoardWork } from "../src/extensions/factory/builder/board-work.ts";
+import { pretendClaude, setUp, type Kept } from "./builder-stage.ts";
 
-// Whoever asks for the board while it is being read sees it as it is after
-// they asked, not the older reading under way.
+test("a reading asked for during another one answers with the board as it is after the ask", async () => {
+  const kept = new Map<number, Kept>([
+    [1, { title: "Before", stage: "todo", body: "", comments: [] }],
+  ]);
+  const { work, board } = setUp(
+    kept,
+    pretendClaude(() => "STATUS: done").claude,
+    () => Promise.reject(new Error("No copy here.")),
+    [],
+  );
+  const list = board.cards.list.bind(board.cards);
+  let release = () => {};
+  const slow = new Promise<void>((done) => {
+    release = done;
+  });
+  let readings = 0;
+  board.cards.list = async () => {
+    const listed = structuredClone(await list());
+    if (++readings === 1) await slow;
+    return listed;
+  };
 
-test("a reading asked for during a reading ends only once the board was read again", async () => {
-  const answers: (() => void)[] = [];
-  const work = new BoardWork({
-    cards: {
-      list: () =>
-        new Promise((done) => {
-          answers.push(() => {
-            done([]);
-          });
-        }),
-    },
-    pullRequests: {},
-    jobs: {},
-    onChange: () => undefined,
-  } as unknown as ConstructorParameters<typeof BoardWork>[0]);
-  const nextTick = () => new Promise((done) => setImmediate(done));
+  const first = work.refresh();
+  const card = kept.get(1);
+  assert.ok(card);
+  card.title = "After";
+  const second = work.refresh();
+  release();
+  await second;
 
-  void work.refresh();
-  let done = false;
-  const asked = work.refresh().then(() => (done = true));
-  answers[0]?.();
-  await nextTick();
-  assert.equal(done, false);
-  assert.equal(answers.length, 2);
-  answers[1]?.();
-  await asked;
+  assert.equal(work.view().cards[0]?.title, "After");
+  await first;
 });

@@ -12,8 +12,8 @@ The board is only clicked, never typed on; words go in the chat. In the
 drawing's bar, **Looks right**: said at once ("“When reminders go” looks
 right."), then a quiet green **Agreed**. Where something is still the
 team's to decide, Doodle marks that part `data-open="…"` (an **open**, its
-question in a few words): the board shows it quietly as a dashed outline
-with the question, and Doodle asks the same question in the chat's question
+question in a few words): the board draws Doodle's line around it, with a
+tag "? …", and Doodle asks the same question in the chat's question
 box, one at a time. When the answers are clear, the spot carries them
 (`data-choices="Morning|Evening"`): they show under the frame
 to tap, said to Doodle at once ("On “Reminder”, “Delivery time”: Morning."),

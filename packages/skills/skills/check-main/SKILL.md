@@ -5,7 +5,7 @@ description: Look whether a card merged on the newest main since a card was made
 
 A card waits on the board while other cards are built and merged. One of them may have fixed the same failure, or added the same feature, so building this card would only repeat it, or undo it. The build line asks you before Implement, so a run is not spent on it.
 
-The prompt lists the pull requests merged on main after this card was made (the card each came from, its title, its commit). The newest main is already in your branch. Build nothing and change no file.
+The prompt lists the pull requests merged on main after this card was made, or since it was first taken (the card each came from, its title, its commit). A card taken again is judged by what the owner asked last. The newest main is already in your branch. Build nothing and change no file.
 
 1. Read what the card says is wrong or missing: the failure as it happens, or the feature as it is wanted, and the plan's steps.
 2. Pick the merged cards whose title could cover it, and read only those: `git show <commit> --stat`, then the part of the diff that touches the card's subject. A title is a hint, never the proof.

@@ -103,3 +103,8 @@ pushed), and "Cards at once" 2. Bolt is switched off again.
 `card-controls.test.ts` failed now and then: a board reading asked for during
 a reading ended with the older one. `BoardWork.refresh()` now waits for the
 reading it asked for (`board-refresh.test.ts`).
+
+## Bringing main in: the same fix from #694
+
+Main had fixed the same board reading in #694 in the meantime. Its version of
+`board-work.ts` and `board-refresh.test.ts` is kept, ours is dropped.

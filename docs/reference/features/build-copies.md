@@ -47,8 +47,8 @@ After each reading of the board, a card's folder goes once the card is no
 longer in progress (or another factory has it) and everything in it is pushed
 or saved. Programs still running in it, or in the demo factories it made beside
 it (`card-7-demo`, `card-7-demo-server` …), are stopped first, as after each
-turn and before the checks (`builder/leftovers.ts`; Sieve's `tryout` and a
-card's Try it do the same before they start). When something cannot
+turn and before the checks (`builder/leftovers.ts`; a start of the copy's
+products, Sieve's `tryout` and a card's Try it do the same first). When something cannot
 be saved, the folder stays and the server's log says why, once. What git
 ignores (a local database, a build) goes with it.
 

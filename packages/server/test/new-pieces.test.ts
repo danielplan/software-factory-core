@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { frameDocument } from "@software-factory/core";
+import { DOODLE_COLOR, frameDocument } from "@software-factory/core";
 
 import { checkNewPieces } from "../src/extensions/explorations/new-pieces.ts";
 import { drawnLikeTheProduct } from "../src/extensions/explorations/talk-things.ts";
@@ -153,18 +153,13 @@ test("the last gate before a drawing is saved holds a new piece to the product's
   assert.ok("drawing" in made && made.drawing?.form === "html");
 });
 
-test("the frame marks a new piece quietly: a dotted outline and a small tag with its words, not a fill", () => {
+test("a new piece gets no style of its own in the sketch: its mark is Doodle's note over it", () => {
   const doc = frameDocument(sketch(chip("color:var(--brand)")));
-  assert.match(doc, /\[data-new\]\{[^}]*outline:1px dotted/);
-  assert.match(doc, /\[data-new\]::after\{content:attr\(data-new\)/);
-  assert.doesNotMatch(doc, /\[data-new\]\{[^}]*background/);
+  assert.doesNotMatch(doc, /\[data-new\]/);
 });
 
-test("the mark of a new piece does not borrow a token, so a product's pale --muted cannot hide it", () => {
-  const doc = frameDocument(sketch(chip("color:var(--brand)")), {
-    "--muted": "#f5f5f5",
-  });
-  const mark = /\[data-new\][^{]*\{[^}]*\}/g;
-  for (const rule of doc.match(mark) ?? [])
-    assert.doesNotMatch(rule, /var\(--(muted|accent)\)/);
+// The colour of the notes is Doodle's, never a token: a product's --muted or
+// --accent is often a pale surface, and a mark in it would not be seen.
+test("the mark of a new piece does not borrow a token", () => {
+  assert.match(DOODLE_COLOR, /^#[0-9a-f]{6}$/);
 });

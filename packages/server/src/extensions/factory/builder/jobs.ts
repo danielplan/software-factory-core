@@ -16,6 +16,7 @@ import { catchUpFlow, type FlowLine } from "@software-factory/core";
 
 import { BuildLine } from "./build-line.ts";
 import { cardCopyName } from "./card-copies.ts";
+import { withJobClaim } from "./job-claims.ts";
 import { FACTORY_LINE } from "./factory-line.ts";
 import { BuildRun, recordedOf, recordRunResponse } from "./build-runs.ts";
 import { earlierRun, openingOnly } from "./only-pull-request.ts";
@@ -35,7 +36,7 @@ import type { JobsOptions } from "./jobs-options.ts";
 import { Owned, TakenOver } from "./owned.ts";
 import { type Pause, Paused, pauseOf } from "./usage-limit.ts";
 import { StatusKeeper } from "./status-keeper.ts";
-import { descriptionOf, endStoppedStep } from "./stopped-step.ts";
+import { descriptionOf, endStoppedStep, onlyWaits } from "./stopped-step.ts";
 
 export type { JobsOptions } from "./jobs-options.ts";
 
@@ -80,37 +81,42 @@ export class Jobs {
       onStep?: () => void;
     } = {},
   ): Promise<{ pause: Pause | null }> {
-    const { onPause = () => undefined, onStep = () => undefined } = on;
     const at: Place = {
       build: () => this.options.copies.build(card.number),
       name: cardCopyName(card.number),
     };
+    return await withJobClaim(
+      {
+        folder: this.options.claims,
+        card: card.number,
+        path: async () => (await at.build()).path,
+        onActivity,
+        pollMs: this.options.claimPollMs,
+      },
+      { pause: null },
+      () => this.claimedRun(card, at, onActivity, on),
+    );
+  }
+
+  private async claimedRun(
+    card: BoardCard,
+    at: Place,
+    onActivity: (line: string) => void,
+    on: { onPause?: (pause: Pause) => void; onStep?: () => void },
+  ): Promise<{ pause: Pause | null }> {
+    const { onPause = () => undefined, onStep = () => undefined } = on;
     this.holds.begin(card.number);
     this.status.begin(card.number);
     try {
       if (await this.build(card, at, onActivity, onStep))
         this.reverted.add(card.number);
     } catch (error) {
-      if (error instanceof TakenOver) {
-        onActivity(error.message);
-        return { pause: null };
-      }
-      if (error instanceof Held) {
-        await this.say(card.number, heldText(card.number, error.at), "held");
-        return { pause: null };
-      }
-      if (!(error instanceof Paused)) throw error;
-      const pause = error.onlyThisCard
-        ? null
-        : { until: error.until, why: error.why };
-      if (pause) onPause(pause);
-      // Over GitHub's limit the note may not get through: the card carries
-      // on all the same once the pause ends (its last note is "started").
-      if (!error.quiet)
-        await this.options.cards
-          .comment(card.number, error.comment())
-          .catch(() => undefined);
-      return { pause };
+      return await onlyWaits(error, {
+        onActivity,
+        onPause,
+        held: (at) => this.say(card.number, heldText(card.number, at), "held"),
+        comment: (text) => this.options.cards.comment(card.number, text),
+      });
     } finally {
       await this.owned.save(card.number, onActivity);
       this.holds.end(card.number);

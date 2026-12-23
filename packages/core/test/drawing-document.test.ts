@@ -27,7 +27,7 @@ test("the product's own tokens are there too, and a value that could break out i
     assert.doesNotMatch(doc, new RegExp(left));
 });
 
-test("the frame holds the drawing, the product's look, a policy that loads nothing and the mark for an open spot", () => {
+test("the frame holds the drawing, the product's look, a policy that loads nothing and no mark of its own", () => {
   const html = '<div data-open="Delivery time">Ready at</div>';
   const doc = frameDocument(html);
   assert.ok(doc.includes(`<body>${html}</body>`));
@@ -44,7 +44,8 @@ test("the frame holds the drawing, the product's look, a policy that loads nothi
     assert.match(doc, new RegExp(`${token}:`));
   assert.match(doc, /Content-Security-Policy" content="default-src 'none'/);
   assert.doesNotMatch(doc, /<script/i);
-  assert.match(doc, /\[data-open\]::after\{content:attr\(data-open\)/);
+  // The marks are Doodle's notes, drawn over the sketch, never its style.
+  assert.doesNotMatch(doc, /\[data-(new|open)\]/);
 });
 
 test("the frame never scrolls, whatever the drawing holds", () => {
@@ -126,24 +127,13 @@ test("the picture's document fits a wide drawing with one script, and lets no ot
   const doc = pictureDocument(html);
   const nonce = /script-src 'nonce-([0-9a-f-]+)'/.exec(doc)?.[1] ?? "";
   assert.ok(nonce);
-  assert.ok(doc.includes(`<script nonce="${nonce}">${PICTURE_FIT}</script>`));
+  assert.ok(doc.includes(`<script nonce="${nonce}">${PICTURE_FIT};`));
+  assert.ok(doc.includes("drawNotes(document,"), "and draws Doodle's notes");
   // The drawing's own script has no nonce, so the policy keeps it from running.
   assert.ok(doc.includes("<script>alert(1)</script>"));
   assert.equal(doc.split(nonce).length - 1, 2);
   // The board's frame runs nothing and loads nothing.
   assert.doesNotMatch(frameDocument(html), /script-src|PICTURE_FIT|nonce/);
-});
-
-test("a label's box is at least as wide as the label, and its words cannot break out of the style", () => {
-  const doc = frameDocument(
-    "<div data-new='New: a \"quoted\" </style> &amp; more'>x</div>",
-  );
-  const style = /<style>([\s\S]*?)<\/style>/.exec(doc)?.[1] ?? "";
-  assert.match(
-    style,
-    /\[data-new="New: a \\22 quoted\\22 {2}\\3c \/style> & more"\]/,
-  );
-  assert.match(style, /@layer marks\{[^}]*min-width:\d+px\}\}/);
 });
 
 test("only a very long run may break, never a word, a tag, a style or a picture's text", () => {

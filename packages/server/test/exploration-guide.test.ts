@@ -34,7 +34,7 @@ test("Doodle's guide is one file of under 1,500 words, read at every turn", () =
   assert.match(coach, /The team never reads it/);
 });
 
-test("Doodle's ways are sketches first, a prototype follows the pick or when the team asks, words go inside a sketch, long ones are never refused", () => {
+test("Doodle's ways are sketches first, a prototype follows the pick or when the team asks, a screen holds only its own words, long ones are never refused", () => {
   const coach = guide("exploration-coach.md").replace(/\s+/g, " ");
   assert.match(coach, /open up with two to four really different drawings/);
   assert.match(coach, /a sketch takes seconds/);
@@ -44,8 +44,10 @@ test("Doodle's ways are sketches first, a prototype follows the pick or when the
   assert.doesNotMatch(coach, /Always propose prototypes/);
   assert.match(coach, /as states and moves or a flow/);
   assert.match(coach, /never seen the chat/);
-  assert.match(coach, /Words that explain go inside the picture/);
-  assert.match(coach, /nothing is refused for length/);
+  assert.match(
+    coach,
+    /A screen keeps only final words; explaining goes in `note`/,
+  );
   assert.match(coach, /Icons are inline SVG, never fonts, files or addresses/);
   assert.doesNotMatch(coach, /`caption`|pictogram/i);
 });

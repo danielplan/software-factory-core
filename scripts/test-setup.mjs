@@ -31,6 +31,12 @@ after(() => {
   rmSync(places, { recursive: true, force: true });
 });
 
+// The tests make small copies of made-up projects, and never depend on how
+// full this computer's disk is: Kobble takes this as the free space
+// (disk-room.ts). Below its 10 GB, every test that makes a copy failed. A test
+// of the room rule gives its own figure.
+process.env.KOBBLE_FREE_BYTES = String(100 * 1024 ** 3);
+
 // What main said to a check (builder/main-result.ts) is kept in a folder of
 // this run's own too, so a test never reads or leaves an answer in the
 // computer's.

@@ -40,6 +40,15 @@
   stuck card lit on a step in the demo, write `build-runs.json` into
   `<project>-factory-copies/` (`runsFileIn`), with the card's steps in order and
   the last one `stopped`; the server reads it at each request.
+- **A change to the example company's board may not show on the running demo.**
+  A sketch added to the Board gallery during a step was not on the step's
+  running board, even after a restart (likely a copy made at start; not
+  confirmed). Keep: put the thing into the served answer with `page.route`,
+  and say so in the run.
+- **A board card outside the view photographs blank.** Keep: before the
+  screenshot, set `.react-flow__viewport`'s transform to minus the card's
+  node position, at scale 1
+  ([card 848](../../../factory/runs/issue-848-doodle-draws-notes-by-hand.md)).
 - **A language is tried in a context of its own.** The page takes its language
   from the browser: a second browser context with `locale: "de-DE"` shows the
   German words and a phone width in one go.

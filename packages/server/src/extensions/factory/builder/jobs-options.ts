@@ -12,7 +12,9 @@ import type { Cards } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import type { NewSignal } from "../../../plugs/signals.ts";
 import type { ToKobble } from "../../../feedback/sender.ts";
+import { runsFileIn } from "./build-runs.ts";
 import type { Shell } from "./checks.ts";
+import { claimsIn } from "./job-claims.ts";
 import type { BuildCopy } from "./turn.ts";
 
 // One card, one owner (card-copies.ts): takes the card, or says which
@@ -36,6 +38,11 @@ export type JobsOptions = {
   owning?: Owning;
   shell?: Shell;
   project?: string;
+  // Where a job claims its card and its working copy (claims.ts), so no
+  // other Kobble works there at the same time; none: not claimed.
+  claims?: string;
+  // How often a job that waits for a claim looks again (tests: often).
+  claimPollMs?: number;
   // Looks at the disk before a card's copy is made or its packages are
   // installed, tidying first when there is too little room: the free bytes
   // when there is still too little, else null. None: not looked at.
@@ -71,6 +78,12 @@ export type JobsOptions = {
   // How a wait is made (the tries again when GitHub fails for a moment); none: a real one. Tests give theirs.
   wait?: (ms: number) => Promise<void>;
 };
+
+// What the jobs keep beside their working copies: their runs and claims.
+export const keptBeside = (copies: string) => ({
+  runs: runsFileIn(copies),
+  claims: claimsIn(copies),
+});
 
 // Where the builder reports what stopped it, as they were given.
 export function reportersOf({

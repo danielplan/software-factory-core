@@ -16,8 +16,9 @@ It has two parts:
 1. **A plain look** (`builder/main-check.ts`, no AI). Main's history, as the
    copy has it after the sync, is read for the pull requests merged after
    the card was made: pull requests and cards are numbered in one order, so
-   those numbered above the card's. The card's own earlier pull request is
-   not one of them. The newest 30 are kept. When there are none, the step
+   those numbered above the card's. For a card taken again, also every one
+   merged since it was first taken, older numbers too. The card's own
+   earlier pull request is not one of them. The newest 30 are kept. When there are none, the step
    passes at once and no agent turn is spent.
 2. **A short agent look**, only when there are some (`check-main`, the skill
    of the same name). The prompt lists them (the card each came from, its
@@ -37,10 +38,11 @@ judgement on text and can wrongly flag a card.
 
 ## When it is skipped
 
-- **A card started before** (In progress, or a "started" note on it) goes
-  straight to Implement: the look is for a card's first start only, so the
-  owner's "build it here after all", a next session and a card sent back from
-  Review are never held up by it. (`startedBefore`.)
+- **An interrupted build** (the card is In progress) goes straight on. A card
+  taken from To do again is looked at again, with a short session; the agent
+  judges it by what the owner asked last.
+- **A card whose work is already on main** ends before this step:
+  [one session at a time](one-session.md).
 - **A team's own line** that leaves the step out does not run it.
 - **A card that only needs the newest main** (the catch-up line) does not
   get it: it walks the runner's steps only.

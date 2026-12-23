@@ -40,5 +40,11 @@
     "technicalTag": "Technischer Weg {{way}}",
     "pick": "Diesen Weg nehmen",
     "picked": "Gewählt"
+  },
+  "notes": {
+    "new": "Neu: {{label}}",
+    "open": "? {{label}}",
+    "hide": "Notizen von {{name}} ausblenden",
+    "show": "Notizen von {{name}} einblenden"
   }
 }

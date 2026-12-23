@@ -20,6 +20,7 @@ import {
   HTML_FRAME_WIDTH,
   type KobbleStore,
   KOBBLE_FOLDER,
+  notesScript,
   PICTURE_FIT,
   pictureDocument,
   type Thing,
@@ -83,11 +84,12 @@ async function drawn(
   drawing: HtmlDrawing,
 ): Promise<string> {
   // The board's own document for the drawing, not clickable, and its hash
-  // follows all of it: the drawing's tokens too, and how it is fitted (a
-  // picture kept before that was changed is drawn again).
+  // follows all of it: the drawing's tokens too, how it is fitted and how
+  // Doodle's notes are drawn (a picture kept before either changed is drawn
+  // again).
   const hash = createHash("sha1")
     .update(frameDocument(drawing.html, drawing.tokens, false))
-    .update(`${SIZE}${PICTURE_FIT}`)
+    .update(`${SIZE}${PICTURE_FIT}${notesScript()}`)
     .digest("hex")
     .slice(0, 8);
   const name = `${thing.id}-${hash}.png`;

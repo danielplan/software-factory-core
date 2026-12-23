@@ -106,7 +106,7 @@ export class BoardWork {
   private readonly kept = new KeptDetails();
   private timer: NodeJS.Timeout | null = null;
   private reading: Promise<void> | null = null;
-  private again = false;
+  private next: Promise<void> | null = null;
   private readonly on: Record<Lane, boolean>;
   // The jobs under way, by card.
   private readonly running = new Map<number, Running>();
@@ -235,28 +235,25 @@ export class BoardWork {
     await this.refresh();
   }
 
-  // One reading at a time; asked again while reading, it reads once more, and
-  // whoever asked waits for that one. None while the tracker refuses for now.
+  // One reading at a time. Asked while one is under way, it answers only
+  // after the next: that one may have listed the board before the change.
   async refresh(): Promise<void> {
     if (this.limit.resting(this.now())) return;
-    if (this.reading) this.again = true;
-    else this.reading = this.readUntilCurrent();
+    if (this.reading) {
+      this.next ??= this.reading.then(() => {
+        this.next = null;
+        return this.refresh();
+      });
+      await this.next;
+      return;
+    }
+    this.reading = this.readAndWork().finally(() => {
+      this.reading = null;
+    });
     await this.reading;
   }
 
-  private async readUntilCurrent(): Promise<void> {
-    try {
-      do {
-        await this.readAndWork();
-      } while (this.again && !this.limit.resting(this.now()));
-    } finally {
-      // In the same step as the last look at `again`: none asked is lost.
-      this.reading = null;
-    }
-  }
-
   private async readAndWork(): Promise<void> {
-    this.again = false;
     this.endedWhileReading.clear();
     try {
       const listed = await this.options.cards.list();

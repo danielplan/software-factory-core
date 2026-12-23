@@ -22,10 +22,11 @@ down, and it never scrolls. Ways still open all take the widest one's width;
 on a narrow screen every card is as wide as the screen. No word is split in
 the middle (a box's `min-width:0` is undone, a real smallest width stays; only
 a run of 40 letters or more with no space, such as an address, may break). The
-labels of a new or an open spot are one line above its outline, and nothing
-covers them: a marked box is at least as wide as its label, and a marked table
-cell or row holds it inside (`drawing-marks.ts`). The hand-off's picture follows the same rule
-(`drawing-document.ts` in the core, `sketch-widths.ts` in the page).
+hand-off's picture follows the same rule (`drawing-document.ts` in the core,
+`sketch-widths.ts` in the page).
+
+A new or still open part is marked by
+[Doodle's notes](sketch-notes.md), drawn over the sketch.
 
 A drawing holds no script, event handler, network address, form or embedded
 page; the tool refuses otherwise with a short sentence (`drawing-html.ts`).
@@ -35,7 +36,7 @@ The frame has no script either and a policy that blocks the network
 short labels are advice in Doodle's guide, a long one is wrapped whole on the
 board, and only a size of 60,000 letters bounds what the board keeps. Icons are
 inline SVG shapes (an icon font or a linked file needs a network address and is
-refused). There is no caption: words that explain a sketch go inside it.
+refused). A screen holds no explaining words: they go in its `note`.
 
 | Form         | Settles                                                                                                                                                                                                                              |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

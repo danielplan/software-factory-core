@@ -15,6 +15,7 @@ import { runningIn } from "../../../running-in.ts";
 import type { Signed } from "./card-refs.ts";
 import { Claims } from "./claims.ts";
 import { folderBusyPause } from "./folder-busy.ts";
+import { cardClaim, claimed, claimsIn } from "./job-claims.ts";
 import { stopLeftovers } from "./leftovers.ts";
 import { holdsOwnWork, SavedWork } from "./saved-work.ts";
 import { realOf, within } from "./sweep.ts";
@@ -87,21 +88,29 @@ export class CardCopies {
   // The card's own copy.
   async build(number: number): Promise<BuildCopy> {
     const copy = await this.options.copyOf(cardCopyName(number));
+    // On the card's branch, with the work saved for it put back.
+    const prepare = async (branch: string) => {
+      const carriedOn = (await branchIn(copy.path)) === branch;
+      await this.fromSlot(branch, number);
+      if (!carriedOn && existsSync(join(copy.path, ".git")))
+        await this.saved.startOver(copy, number);
+      await copy.prepareSharedBranch(branch);
+      await this.saved.restore(copy, number, carriedOn);
+    };
     return {
       path: copy.path,
+      // Saved work counts: it is put back first, so what is not on the
+      // branch yet is seen as not on main.
+      workOnMain: async (branch) => {
+        await prepare(branch);
+        return await copy.workOnMain(branch);
+      },
       heldElsewhere: (branch) => copy.heldElsewhere(branch),
       busyFolder: (branch) => this.busySlot(branch),
       bringInMain: () => copy.bringInMain(),
       clashing: () => copy.clashing(),
       abortMerge: () => copy.abortMerge(),
-      prepareSharedBranch: async (branch) => {
-        const carriedOn = (await branchIn(copy.path)) === branch;
-        await this.fromSlot(branch, number);
-        if (!carriedOn && existsSync(join(copy.path, ".git")))
-          await this.saved.startOver(copy, number);
-        await copy.prepareSharedBranch(branch);
-        await this.saved.restore(copy, number, carriedOn);
-      },
+      prepareSharedBranch: prepare,
     };
   }
 
@@ -160,8 +169,11 @@ export class CardCopies {
     const inLine = openIn("todo");
     const waits = (number: number) =>
       inLine.has(number) && !this.putBack.has(number);
+    // A job on this computer, another Kobble's too, keeps folder and claim.
+    const atWork = (number: number) =>
+      running.has(number) || this.worksHere(number);
     const left = (number: number) =>
-      !running.has(number) && (!building.has(number) || others.has(number));
+      !atWork(number) && (!building.has(number) || others.has(number));
     // A card whose work could not be saved stays this factory's.
     const unsaved = new Set<number>();
     for (const name of this.folders(CARD)) {
@@ -176,6 +188,10 @@ export class CardCopies {
     this.nothingHere =
       mine.size === 0 &&
       this.folders(CARD).length + this.folders(SLOT).length === 0;
+  }
+
+  private worksHere(number: number): boolean {
+    return claimed(join(claimsIn(this.options.copies), cardClaim(number)));
   }
 
   // Whether the folder went; what stopped it is said once.
@@ -226,7 +242,8 @@ export class CardCopies {
       const path = this.at(name);
       const branch = await branchIn(path);
       const number = Number(/^factory\/issue-(\d+)$/.exec(branch ?? "")?.[1]);
-      if (branch === null || running.has(number)) continue;
+      if (branch === null || running.has(number) || this.worksHere(number))
+        continue;
       await this.retired(name, branch === branchOf(number) ? number : null);
     }
   }
