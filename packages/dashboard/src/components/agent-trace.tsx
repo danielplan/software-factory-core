@@ -85,7 +85,9 @@ export function AgentTrace({
         <span className="ml-2 font-mono text-[11px] text-[#6b7280]">
           {t("builder.trace.steps", { count: steps.length })}
           {live && (
-            <span className="ml-2 font-semibold">{t("builder.trace.live")}</span>
+            <span className="ml-2 font-semibold">
+              {t("builder.trace.live")}
+            </span>
           )}
         </span>
       </div>

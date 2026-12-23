@@ -9,7 +9,7 @@ decision-makers: the maintainer
 [Knowledge base](../index.md) · [Decisions](index.md)
 
 > Build copies are no longer emptied: since
-> [decision 0107](0107-one-card-one-owner-one-folder.md) a card's copy goes
+> [decision 0108](0108-one-card-one-owner-one-folder.md) a card's copy goes
 > when the card leaves building.
 
 ## Context and Problem Statement

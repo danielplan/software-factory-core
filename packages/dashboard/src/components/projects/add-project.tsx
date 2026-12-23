@@ -82,7 +82,11 @@ export function AddProject({
             onClick={add}
             disabled={way === "folder" ? !view : link.trim() === ""}
           >
-            {way === "folder" ? <Check aria-hidden /> : <Download aria-hidden />}
+            {way === "folder" ? (
+              <Check aria-hidden />
+            ) : (
+              <Download aria-hidden />
+            )}
             {way === "folder" ? t("projects.useFolder") : t("projects.fetch")}
           </Button>
         </DialogFooter>

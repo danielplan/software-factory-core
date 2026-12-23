@@ -35,6 +35,7 @@ import type { JobsOptions } from "./jobs-options.ts";
 import { Owned, TakenOver } from "./owned.ts";
 import { type Pause, Paused, pauseOf } from "./usage-limit.ts";
 import { StatusKeeper } from "./status-keeper.ts";
+import { descriptionOf, endStoppedStep } from "./stopped-step.ts";
 
 export type { JobsOptions } from "./jobs-options.ts";
 
@@ -202,7 +203,7 @@ export class Jobs {
       codeHost: this.options.codeHost,
       available: this.options.available,
       onActivity,
-      agent: (prompt, conversation, clashes, needs, typedFinish) =>
+      agent: (prompt, conversation, clashes, needs, ending = "task") =>
         buildAgent(this.options, this.holds, {
           card,
           at,
@@ -212,7 +213,7 @@ export class Jobs {
           clashes,
           needsBrowser: needs?.browser ?? false,
           ...(needs?.env ? { env: needs.env } : {}),
-          ...(typedFinish ? { typedFinish } : {}),
+          ending,
         }),
       say: (text, note) => this.say(card.number, text, note),
       onSession: (n, of) => {
@@ -224,7 +225,7 @@ export class Jobs {
       now: () => this.now(),
       passedBefore: earlier.passedBefore,
       ...this.passedOn(),
-      ...(earlier.opening ? { description: earlier.opening.description } : {}),
+      ...descriptionOf(earlier.opening),
       onlyPullRequestLeft: (found) => record?.leavePullRequest(found),
     });
     try {
@@ -366,18 +367,4 @@ export class Jobs {
   private async say(number: number, text: string, note: Note) {
     await this.options.cards.comment(number, markComment(text, note));
   }
-}
-
-function endStoppedStep(
-  record: BuildRun | null,
-  error: unknown,
-  caught: unknown,
-): void {
-  if (error instanceof Held)
-    record?.end("stopped", messageOf(caught), "owner-paused");
-  else if (error instanceof Paused)
-    record?.end("stopped", error.why, "transient");
-  else if (error instanceof TakenOver)
-    record?.end("stopped", error.message, "interrupted");
-  else record?.end("failed", messageOf(caught), "failed");
 }

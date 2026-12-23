@@ -6,7 +6,7 @@
 
 import { ENOUGH_ROOM_BYTES, gigabytes } from "../../../disk-room.ts";
 import { ownerSpokeAfter } from "./decide.ts";
-import { readNote, reasonOf } from "./protocol.ts";
+import { type PauseReason, readNote, reasonOf } from "./protocol.ts";
 import { clockOf, Paused } from "./usage-limit.ts";
 
 // How long the factory waits before it looks at the disk again.
@@ -43,18 +43,21 @@ export function diskFullPause(
     `there is not enough room on the disk (${left} is free)`,
     "disk-full",
   );
-  pause.quiet = saidAlready(thread);
+  pause.quiet = saidAlready(thread, "disk-full");
   return pause;
 }
 
 // Whether the card's last word from the factory is this wait and the owner
 // has not written since.
-function saidAlready(thread: readonly { body: string }[]): boolean {
+export function saidAlready(
+  thread: readonly { body: string }[],
+  reason: PauseReason,
+): boolean {
   const last = thread.findLast((m) => readNote(m.body) !== null);
   return (
     last !== undefined &&
     readNote(last.body) === "paused" &&
-    reasonOf(last.body) === "disk-full" &&
+    reasonOf(last.body) === reason &&
     !ownerSpokeAfter(thread, ["paused"])
   );
 }

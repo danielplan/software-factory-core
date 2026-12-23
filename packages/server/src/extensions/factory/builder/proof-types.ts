@@ -1,5 +1,5 @@
-// What the feature check's proof list holds, as the factory reads it and keeps
-// it on the review-ready note (protocol.ts).
+// What the feature check's proof list holds, as the factory keeps it on the
+// review-ready note (protocol.ts).
 
 // The feature check's proof list, written in the same note:
 // <!-- software-factory:proof <JSON, URI-encoded> --> (not-proven.ts).

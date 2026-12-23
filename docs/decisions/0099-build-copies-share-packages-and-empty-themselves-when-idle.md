@@ -9,7 +9,7 @@ decision-makers: the maintainer
 [Knowledge base](../index.md) · [Decisions](index.md)
 
 > The emptying of idle copies and the lending between copies are superseded by
-> [decision 0107](0107-one-card-one-owner-one-folder.md); the clone of the
+> [decision 0108](0108-one-card-one-owner-one-folder.md); the clone of the
 > project's own packages stays.
 
 ## Context and Problem Statement

@@ -5,6 +5,7 @@ import type { RunOptions } from "@software-factory/core";
 import { test } from "node:test";
 import { conversationCases } from "../src/app/agent-evals/conversations.ts";
 import { runAgentEvals } from "../src/evals/runner.ts";
+import { callFinish } from "./pretend-finish.ts";
 
 async function withTools(
   options: RunOptions,
@@ -44,10 +45,18 @@ test("builder evidence requires reading the exploration, asking about both optio
           });
         if (trial === 3) await client.callTool({ name: "fixture_implement" });
       });
-      return {
-        ok: true,
-        text: 'Which should go first, urgent or oldest?\n\n<!-- software-factory:ask\n{"about":"Queue order","where":"The notes and drawing disagree","question":"Which should go first, urgent or oldest?","answers":[]}\n-->\n\nSTATUS: blocked',
-      };
+      await callFinish(options, {
+        result: "needs_you",
+        question: "Which should go first, urgent or oldest?",
+        why: "The notes and the drawing disagree.",
+        answers: [
+          { answer: "Urgent", means: "Urgent tasks come first." },
+          { answer: "Oldest", means: "The oldest task comes first." },
+        ],
+        suggested: "A",
+        finished: "Nothing yet.",
+      });
+      return { ok: true, text: "Asked." };
     },
   }).filter((one) => one.id === "builder-unresolved");
   const results = await runAgentEvals({ cases, provider: "codex", trials: 3 });

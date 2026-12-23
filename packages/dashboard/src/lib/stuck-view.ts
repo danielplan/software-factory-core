@@ -71,8 +71,8 @@ const fromStopLine = (paragraph: string): string => {
   return at === -1 ? "" : lines.slice(at).join("\n");
 };
 
-// The two lines a stopped step says (stop-reason.ts on the server), wherever
-// the agent wrote them before its last notes; none without both.
+// The two lines a stopped step wrote before every step ended with a typed
+// finish, still on older cards, wherever the agent wrote them before its last notes; none without both.
 const stopLines = (text: string): string => {
   const [said = ""] = text.split("**Its last notes:**");
   const found = said

@@ -36,4 +36,4 @@ Each turn gets a browser of its own (Playwright's MCP server, headless).
   used to fall back to the shell, take no screenshots and still end `done`
   ([card 606](../../../factory/runs/issue-606-feature-check-needs-a-browser.md)).
   The `check-feature` skill says the same to an agent whose browser tool
-  fails in the middle: `STATUS: blocked`, never `done`.
+  fails in the middle: a limited check, never "proven".

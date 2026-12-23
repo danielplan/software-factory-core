@@ -16,7 +16,6 @@ import { branchOf } from "../../../cards/cards.ts";
 import { checkOnce, type Earlier } from "./checks.ts";
 import { ownStepTurn } from "./copy-products.ts";
 import { withImplementProducts } from "./implement-products.ts";
-import { doubtsIn } from "./not-proven.ts";
 import { keepKnowledge } from "./knowledge-kept.ts";
 import { lookAtMain } from "./main-check.ts";
 import { onNewestMain } from "./newest-main.ts";
@@ -31,11 +30,13 @@ import { startCard } from "./claim.ts";
 import { handOver } from "./hand-over.ts";
 import { type CodeHostCall, codeHostCall } from "./code-host-calls.ts";
 import { ALREADY_DONE, beforeTaking, doneAlready } from "./take-guards.ts";
-import { nothingToCheck, provenOr, uncheckedOr } from "./check-ends.ts";
-import { forgetUnchecked } from "./limited-check.ts";
+import { checkOutcome, nothingToCheck } from "./check-ends.ts";
+import { forgetCheck, readCheck } from "./check-file.ts";
+import type { Ending } from "./endings.ts";
 import { readNote } from "./protocol.ts";
 import { readyOnMain } from "./ready-on-main.ts";
 import { waitForRoom } from "./disk-pause.ts";
+import { waitForFolder } from "./folder-busy.ts";
 import { Paused, pauseOf } from "./usage-limit.ts";
 import { CONTINUE_SESSIONS, runSessions } from "./sessions.ts";
 import { type Outcome, outcomeOf, setupStop, type StepInput } from "./walk.ts";
@@ -59,6 +60,8 @@ export class BuildLine {
   private readonly own = new Map<string, Conversation>();
   // What Implement said when it finished: the pull request's description.
   private description: string;
+  // What it said it did not prove: the feature check settles each.
+  private notProven: string[];
   // The checks round before, while the checks are red: the next round runs
   // only what failed and what changed since.
   private earlier: Earlier | undefined;
@@ -76,9 +79,10 @@ export class BuildLine {
   private readonly openCall: CodeHostCall;
 
   constructor(tools: LineTools) {
-    this.tools = { ...tools, doubts: () => doubtsIn(this.description) };
+    this.tools = { ...tools, doubts: () => this.notProven };
     this.passedBefore = new Set(tools.passedBefore ?? []);
     this.description = tools.description ?? "";
+    this.notProven = tools.notProven ?? [];
     const calls = {
       onActivity: tools.onActivity,
       ...(tools.wait ? { wait: tools.wait } : {}),
@@ -94,7 +98,9 @@ export class BuildLine {
     if (step.id === "sync") return await this.sync();
     if (step.id === "resolve-conflicts") return await this.resolve();
     if (step.id === "check-main")
-      return await lookAtMain(this.tools, step, (prompt) => this.turn(prompt));
+      return await lookAtMain(this.tools, step, (prompt) =>
+        this.turn(prompt, undefined, undefined, "main"),
+      );
     if (step.id === "implement") {
       this.builtFrom ??= await this.head();
       return await this.implement(input);
@@ -107,7 +113,13 @@ export class BuildLine {
       return passed();
     }
     if (step.conversation === "own") return await this.ownTurn(step, input);
-    return outcomeOf(await this.turn(stepPrompt(this.tools.card, step, input)));
+    return outcomeOf(await this.stepTurn(step, input));
+  }
+
+  // A step of the shared conversation, which may send the work back.
+  private async stepTurn(step: PlacedStep, input: StepInput | null) {
+    const prompt = stepPrompt(this.tools.card, step, input);
+    return await this.turn(prompt, undefined, undefined, "step");
   }
 
   // A step in its own conversation: started on its first round, gone on in
@@ -120,43 +132,46 @@ export class BuildLine {
       );
       return passed();
     }
-    if (step.id === "check-feature" && (await nothingToCheck(this.tools)))
-      return passed();
-    this.passedBefore.clear();
     const checking = step.id === "check-feature";
+    if (checking && (await nothingToCheck(this.tools))) return passed();
+    this.passedBefore.clear();
     if (checking)
-      forgetUnchecked(
-        (await this.tools.at.build()).path,
-        this.tools.card.number,
-      );
+      forgetCheck((await this.tools.at.build()).path, this.tools.card.number);
     const conversation = this.own.get(step.id) ?? {
       id: randomUUID(),
       resume: false,
     };
-    const turn = await ownStepTurn(this.tools, step, input, conversation);
+    const turn = await ownStepTurn(
+      this.tools,
+      step,
+      input,
+      conversation,
+      checking ? "check" : "step",
+    );
     // The products did not start: the agent did not run, and the card says
     // why (the launcher's words and the products' last output).
-    if ("stopped" in turn) {
-      const stopped = setupStop(turn.stopped, "proof-tooling");
-      return checking ? await uncheckedOr(this.tools, stopped) : stopped;
-    }
-    this.own.set(step.id, { ...conversation, resume: true });
-    const outcome = outcomeOf(turn.answer, "proof-tooling");
+    const answer =
+      "stopped" in turn ? { status: "setup", text: turn.stopped } : turn.answer;
+    if (!("stopped" in turn))
+      this.own.set(step.id, { ...conversation, resume: true });
     return checking
-      ? await uncheckedOr(
-          this.tools,
-          await provenOr(this.tools, outcome, conversation),
-        )
-      : outcome;
+      ? await checkOutcome(this.tools, answer)
+      : outcomeOf(answer, "proof-tooling");
   }
 
   // Whether the step passed in the job the factory closed on, and this job
   // has built nothing since (Implement and Refactor committed nothing).
-  // Only for its first round: one sent back is checked again.
+  // Only for its first round: one sent back is checked again. A feature
+  // check whose result was not kept is made again.
   private async checkedBefore(step: PlacedStep): Promise<boolean> {
     if (!this.passedBefore.has(step.id) || this.builtFrom === undefined)
       return false;
-    return (await this.head()) === this.builtFrom;
+    if ((await this.head()) !== this.builtFrom) return false;
+    const copy = (await this.tools.at.build()).path;
+    return (
+      step.id !== "check-feature" ||
+      readCheck(copy, this.tools.card.number) !== null
+    );
   }
 
   private async head(): Promise<string> {
@@ -167,14 +182,14 @@ export class BuildLine {
     prompt: string,
     clashes?: string[],
     needs?: Parameters<LineTools["agent"]>[3],
-    typedFinish = false,
+    ending: Ending = "task",
   ): Promise<Answer> {
     const answer = await this.tools.agent(
       prompt,
       { ...this.conversation },
       clashes,
       needs,
-      typedFinish,
+      ending,
     );
     this.conversation.resume = true;
     return answer;
@@ -183,6 +198,7 @@ export class BuildLine {
   private async take(): Promise<Outcome> {
     if (await this.tools.byHand()) return { kind: "left" };
     await waitForRoom(this.tools);
+    await waitForFolder(this.tools);
     if (this.tools.card.stage === "doing") return passed();
     const { call } = this;
     const ends = await beforeTaking({ ...this.tools, call });
@@ -235,7 +251,7 @@ export class BuildLine {
         return withImplementProducts(
           this.tools,
           buildPrompt(card, earlier, this.tools.at.name, input.report),
-          (prompt, needs) => this.turn(prompt, undefined, needs, true),
+          (prompt, needs) => this.turn(prompt, undefined, needs, "build"),
         );
       },
       head: async () => headOf((await this.tools.at.build()).path),
@@ -252,7 +268,10 @@ export class BuildLine {
       if (ended) return ended;
       answer.status = "done";
     }
-    if (answer.status === "done") this.description = answer.text;
+    if (answer.status === "done") {
+      this.description = answer.text;
+      this.notProven = answer.notProven ?? [];
+    }
     return outcomeOf(answer);
   }
 
@@ -269,9 +288,7 @@ export class BuildLine {
   // The learnings, and one more round when the branch still owes the
   // knowledge base (knowledge-kept.ts).
   private async learnings(step: PlacedStep): Promise<Outcome> {
-    const outcome = outcomeOf(
-      await this.turn(stepPrompt(this.tools.card, step, null)),
-    );
+    const outcome = outcomeOf(await this.stepTurn(step, null));
     if (outcome.kind === "pass")
       await keepKnowledge(
         this.tools.card,
@@ -320,7 +337,8 @@ export class BuildLine {
   // the next job only opens it.
   private async pullRequest(): Promise<void> {
     try {
-      this.reverted = await handOver(this.tools, this.description, {
+      const said = { description: this.description, doubts: this.notProven };
+      this.reverted = await handOver(this.tools, said, {
         call: this.call,
         open: this.openCall,
       });
@@ -329,6 +347,7 @@ export class BuildLine {
         this.tools.onlyPullRequestLeft?.({
           head: await this.head(),
           description: this.description,
+          notProven: this.notProven,
         });
       throw error;
     }

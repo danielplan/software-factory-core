@@ -19,11 +19,11 @@ import type { CodeHost } from "../../../code-host.ts";
 import type { BoardCard } from "./decide.ts";
 import { finishAnswer, NO_FINISH } from "./finish.ts";
 import type { FinishTool } from "./finish-tool.ts";
-import { CARRY_ON, clashPrompt, FINISH_AGAIN, goAhead } from "./prompts.ts";
-import { linkRepositoryFiles, readStatusLine } from "./protocol.ts";
+import type { Answer } from "./line-tools.ts";
+import { clashPrompt, FINISH_AGAIN, goAhead } from "./prompts.ts";
+import { linkRepositoryFiles } from "./protocol.ts";
 import { interpretersHere, shellNote } from "./shell-note.ts";
 import { retryingUnreachable } from "./retry-unreachable.ts";
-import { answerAfterAsking } from "./stop-reason.ts";
 import { pauseOn } from "./usage-limit.ts";
 
 export type BuildCopy = {
@@ -32,6 +32,8 @@ export type BuildCopy = {
   // Where the branch is checked out outside the factory's own copies; none
   // when it is not.
   heldElsewhere: (branch: string) => Promise<string | null>;
+  // An older Kobble's folder on the branch in which a program still runs.
+  busyFolder?: (branch: string) => Promise<string | null>;
   // The latest main merged in: the files that clash, none when it went in.
   bringInMain: () => Promise<string[]>;
   clashing: () => Promise<string[]>;
@@ -53,9 +55,8 @@ export type TurnOptions = {
   // Its own browser, its only MCP server, so it never gets the person's
   // (their Claude Code's plugins and their browser profile).
   browser?: Mcp | null;
-  // The typed finish the session ends with (finish-tool.ts), in place of
-  // the trailing STATUS line: none for a step that still ends with one.
-  finish?: FinishTool;
+  // The typed finish the session ends with (finish-tool.ts).
+  finish: FinishTool;
   // The conversation it goes on in (one per job on the build line); none:
   // a new one.
   conversation?: { id: string; resume: boolean };
@@ -71,42 +72,23 @@ export type TurnOptions = {
   unreachableWaitsMs?: number[];
 };
 
-// Times a turn that stopped halfway is told to carry on.
+// Times a turn that ended without its finish is told to carry on.
 const NUDGES = 2;
 
-// A turn that ends without its finish (or its status line) stopped halfway or
-// forgot: the same conversation goes on, a typed finish sent back once.
-async function ran<R extends { ok: boolean; text: string }>(
-  finish: FinishTool | undefined,
+// A turn that ends without its finish stopped halfway or forgot: the same
+// conversation goes on.
+async function ran<R extends { ok: boolean }>(
+  finish: FinishTool,
   turn: (text: string, resume: boolean) => Promise<R>,
   first: R,
 ): Promise<R> {
   let result = first;
-  const ended = () =>
-    finish ? finish.taken() !== null : readStatusLine(result.text).status;
-  const nudges = finish ? 1 : NUDGES;
-  for (let nudge = 1; result.ok && !ended() && nudge <= nudges; nudge++)
-    result = await turn(finish ? FINISH_AGAIN : CARRY_ON, true);
+  for (let n = 1; result.ok && !finish.taken() && n <= NUDGES; n++)
+    result = await turn(FINISH_AGAIN, true);
   return result;
 }
 
-// How the turn ended: a build session by its typed finish, any other step by
-// its status line, a stop without its reason asked about once
-// (stop-reason.ts).
-async function endOf(
-  finish: FinishTool | undefined,
-  result: Parameters<typeof answerAfterAsking>[0],
-  prompt: string,
-  turn: Parameters<typeof answerAfterAsking>[2],
-): ReturnType<typeof answerAfterAsking> {
-  return finish
-    ? { answer: finishAnswer(finish.taken() ?? NO_FINISH) }
-    : await answerAfterAsking(result, prompt, turn, NUDGES + 1);
-}
-
-export async function builderTurn(
-  options: TurnOptions,
-): Promise<{ status: string; text: string }> {
+export async function builderTurn(options: TurnOptions): Promise<Answer> {
   const { copy, card } = options;
   const branch = branchOf(card.number);
   if (!options.prepared) await copy.prepareSharedBranch(branch);
@@ -130,20 +112,19 @@ export async function builderTurn(
   );
   let result = await ran(options.finish, turn, await turn(prompt, resume));
   result = await oneMoreGo(copy, clashes, result, turn);
-  const { answer, error } = await endOf(options.finish, result, prompt, turn);
   await stopLeftoversIn(copy.path, options.onActivity);
   const unsettled = await leftClashing(copy, clashes, result.ok);
   await commitTurn(copy.path, card, options.onActivity);
   if (!result.ok) pauseOn(result.error, options.now);
-  if (error) pauseOn(error, options.now);
   if (unsettled) return { status: "blocked", text: unsettled };
   if (!result.ok)
     return {
       status: "failed",
       text: `The build stopped: ${result.error ?? "Claude Code stopped"}.`,
     };
+  const answer = finishAnswer(options.finish.taken() ?? NO_FINISH);
   return {
-    status: answer.status,
+    ...answer,
     text: await linkedIn(options.host, copy.path, answer.text),
   };
 }
@@ -180,9 +161,7 @@ function runIn(
     cwd: options.copy.path,
     prompt: [
       resume ? prompt : `${goAhead(options.card.number)}\n\n${prompt}`,
-      options.finish
-        ? "End by calling the `finish` tool (from the `finish` MCP server) with your result, never with a STATUS line."
-        : undefined,
+      "End by calling the `finish` tool (from the `finish` MCP server) with your result.",
       options.browser
         ? "Use the factory-provided `browser` MCP for all browser work. It is already headless and isolated to this card. Do not start another Playwright MCP server or open a visible browser."
         : undefined,
@@ -233,7 +212,7 @@ async function oneMoreGo<R extends { ok: boolean }>(
 // What still clashes after the turn, for its one more go.
 function stillClashing(files: string[]): string {
   const named = files.map((file) => "`" + file + "`").join(", ");
-  return `These files still clash with main: ${named}. Settle each one keeping what both sides meant (both sides' additions in lists, lessons and docs), \`git add\` them and commit the merge. Ask only when the two sides truly contradict each other. Then end with your status line.`;
+  return `These files still clash with main: ${named}. Settle each one keeping what both sides meant (both sides' additions in lists, lessons and docs), \`git add\` them and commit the merge. Ask only when the two sides truly contradict each other. Then call the finish tool again.`;
 }
 
 // A clash the builder did not settle: the merge is given up, and the owner
@@ -256,7 +235,7 @@ async function leftClashing(
 
 // The session's MCP servers: its browser and its finish tool.
 function mcpsOf(options: TurnOptions): { mcp?: Mcp; alsoMcp?: Mcp[] } {
-  const [first, ...rest] = [options.browser, options.finish?.mcp].filter(
+  const [first, ...rest] = [options.browser, options.finish.mcp].filter(
     (one): one is Mcp => one !== null && one !== undefined,
   );
   return first ? { mcp: first, ...(rest.length ? { alsoMcp: rest } : {}) } : {};

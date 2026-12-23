@@ -167,6 +167,9 @@ const selfOf = (
   me,
   account: () => codeHost.signedIn?.() ?? Promise.resolve(null),
   takeOver: (number) => copies.takeOver(number),
+  letGo: (number) => {
+    copies.letGo(number);
+  },
   begun: (number) => begunOn(project, number),
 });
 

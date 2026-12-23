@@ -11,6 +11,7 @@ import { beforeAnswer } from "../../../extension-guides.ts";
 import type { Browser, BrowserWish } from "../../../kobble/browser.ts";
 import type { BoardCard } from "./decide.ts";
 import { withCheckControl } from "./check-control.ts";
+import type { Ending } from "./endings.ts";
 import { stepPrompt } from "./prompts.ts";
 import {
   copyParts,
@@ -68,7 +69,7 @@ ${intro} These are the addresses: never read the factory's settings or list the 
 
 ${lines.join("\n")}
 ${standInsSection(copy, available, started)}${step === "check" ? realAiSection(copy, available, started) + tryItSection(copy, available, started) : ""}
-An address not listed here (the owner's app at its usual port, another card's) is not your copy's: do not check the feature there; say in the Result what you could not try and why.`;
+An address not listed here (the owner's app at its usual port, another card's) is not your copy's: do not check the feature there; say what you could not try and why when you finish.`;
 }
 
 // The run's folder in the copy, by its full path: the factory's own
@@ -104,7 +105,7 @@ export function noScreenshotsSection(why: string): string {
   return `## No screenshots this turn
 
 Your browser did not start (${why}), so its tools are not there and you cannot take a screenshot this turn. That is not yours to solve: never write a script, a test or a temporary file to take one, and never look for a browser program of your own.
-Describe what you saw in words instead (the steps you tried and what happened), by reading the code and running the product's tests where that shows it. Say in the Result that screenshots are missing because the browser did not start.`;
+Describe what you saw in words instead (the steps you tried and what happened), by reading the code and running the product's tests where that shows it. Say when you finish that screenshots are missing because the browser did not start.`;
 }
 
 // What a turn that must look at a page says when it has no browser: the
@@ -231,7 +232,7 @@ The builder wrote that it did not prove these. Only your Proof decides what the 
 
 ${list}
 
-Try each. When it touches a promise of the card, prove it in that promise's block, or write the promise as Not proven (with why, a \`Look at:\` line and a \`Try it:\` line, as proof.md says). A doubt that touches no promise of the card goes under \`### Later\`, never under Not proven.`;
+Try each. When it touches a promise of the card, prove that promise, or report it as \`not-proven\` (with \`why\`, \`look_at\` and \`try_it\`, as proof.md says). A doubt that touches no promise of the card goes under "Later" in the run file, never among the promises.`;
 }
 
 // The prompt of a step in a conversation of its own (the feature check),
@@ -248,11 +249,12 @@ export async function ownStepPrompt(
   },
   step: Parameters<typeof stepPrompt>[1],
   input: { report: string | null },
-  conversation: { resume: boolean },
+  conversation: { resume: boolean; ending: Ending },
   started: Started[] = [],
 ): Promise<string> {
-  const again = conversation.resume;
-  const prompt = stepPrompt(tools.card, step, input, { own: true, again });
+  const { resume: again, ending } = conversation;
+  const own = { own: true, again, ending };
+  const prompt = stepPrompt(tools.card, step, input, own);
   const copy = (await tools.at.build()).path;
   const shots = builderScreenshotsSection(
     builderScreenshots(copy, tools.card.number),
@@ -279,11 +281,13 @@ export async function ownStepTurn<A>(
       conversation: { id: string; resume: boolean },
       clashes: undefined,
       needs: { browser: boolean; env?: Record<string, string> },
+      ending: Ending,
     ) => Promise<A>;
   },
   step: Parameters<typeof stepPrompt>[1],
   input: { report: string | null },
   conversation: { id: string; resume: boolean },
+  ending: Ending,
 ): Promise<{ answer: A } | { stopped: string }> {
   const copy = (await tools.at.build()).path;
   tools.onActivity(
@@ -300,7 +304,7 @@ export async function ownStepTurn<A>(
             tools,
             step,
             input,
-            conversation,
+            { ...conversation, ending },
             open.started,
           );
           return {
@@ -312,6 +316,7 @@ export async function ownStepTurn<A>(
                 browser: open.started.some((one) => one.screen),
                 ...(control ? { env: control.env } : {}),
               },
+              ending,
             ),
           };
         }),

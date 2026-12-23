@@ -5,12 +5,17 @@ import { Refused } from "../src/refused.ts";
 import {
   checkFinish,
   finishAnswer,
+  type FinishInput,
 } from "../src/extensions/factory/builder/finish.ts";
 import { readFinish } from "../src/extensions/factory/builder/finish-mark.ts";
 import {
   ownerAsk,
   stripMarker,
 } from "../src/extensions/factory/builder/protocol.ts";
+
+const COPY = "/copy";
+const endBuild = (input: FinishInput) =>
+  checkFinish(input, { ending: "build", copy: COPY });
 
 const question = {
   result: "needs_you",
@@ -26,7 +31,7 @@ const question = {
 
 test("a finish is refused until every field its result needs is there, and says which", () => {
   assert.throws(
-    () => checkFinish({ result: "gave_up", done: "Some." }),
+    () => endBuild({ result: "gave_up", done: "Some." }),
     (error) => {
       assert.ok(error instanceof Refused);
       assert.match(error.message, /`missing`/);
@@ -35,18 +40,15 @@ test("a finish is refused until every field its result needs is there, and says 
       return true;
     },
   );
-  assert.throws(() => checkFinish({ result: "nope" }), /must be one of/);
+  assert.throws(() => endBuild({ result: "nope" }), /must be one of/);
   assert.throws(
-    () => checkFinish({ ...question, answers: question.answers.slice(0, 1) }),
+    () => endBuild({ ...question, answers: question.answers.slice(0, 1) }),
     /`answers`/,
   );
-  assert.throws(
-    () => checkFinish({ ...question, suggested: "D" }),
-    /`suggested`/,
-  );
+  assert.throws(() => endBuild({ ...question, suggested: "D" }), /`suggested`/);
   assert.throws(
     () =>
-      checkFinish({
+      endBuild({
         ...question,
         answers: [
           { answer: "Yes", means: "Same." },
@@ -58,7 +60,7 @@ test("a finish is refused until every field its result needs is there, and says 
 });
 
 test("each result becomes the status the build line knows, with the finish kept in its words", () => {
-  const needs = finishAnswer(checkFinish(question));
+  const needs = finishAnswer(endBuild(question));
   assert.equal(needs.status, "blocked");
   assert.equal(ownerAsk(needs.text)?.suggested, "B");
   assert.equal(readFinish(needs.text)?.result, "needs_you");
@@ -66,7 +68,7 @@ test("each result becomes the status the build line knows, with the finish kept 
   assert.doesNotMatch(stripMarker(needs.text), /software-factory/);
 
   const problem = finishAnswer(
-    checkFinish({
+    endBuild({
       result: "factory_problem",
       failed: "The app would not open.",
       tried: "Twice, with the supported fix.",
@@ -78,18 +80,17 @@ test("each result becomes the status the build line knows, with the finish kept 
 
   assert.equal(
     finishAnswer(
-      checkFinish({ result: "gave_up", done: "a", missing: "b", why: "c" }),
+      endBuild({ result: "gave_up", done: "a", missing: "b", why: "c" }),
     ).status,
     "failed",
   );
   assert.equal(
-    finishAnswer(checkFinish({ result: "continue", done: "a", next: "b" }))
-      .status,
+    finishAnswer(endBuild({ result: "continue", done: "a", next: "b" })).status,
     "continue",
   );
   assert.equal(
     finishAnswer(
-      checkFinish({ result: "done", description: "All.", already_done: true }),
+      endBuild({ result: "done", description: "All.", already_done: true }),
     ).status,
     "already-done",
   );
@@ -103,11 +104,11 @@ test("Kobble's own factory problem carries its public words, both or none", () =
     instead: "Ended.",
   };
   assert.throws(
-    () => checkFinish({ ...whole, kobble_title: "The tool refuses" }),
+    () => endBuild({ ...whole, kobble_title: "The tool refuses" }),
     /`kobble_what`/,
   );
   const made = finishAnswer(
-    checkFinish({
+    endBuild({
       ...whole,
       kobble_title: "The tool refuses",
       kobble_what: "It refused a whole call.",
@@ -123,8 +124,44 @@ test("Kobble's own factory problem carries its public words, both or none", () =
 
 test("a finish whose words hold --> cannot close its comment early", () => {
   const made = finishAnswer(
-    checkFinish({ result: "gave_up", done: "a --> b", missing: "c", why: "d" }),
+    endBuild({ result: "gave_up", done: "a --> b", missing: "c", why: "d" }),
   );
   const read = readFinish(made.text);
   assert.equal(read?.result === "gave_up" && read.done, "a --> b");
+});
+
+test("each ending offers its own results", () => {
+  const back = { result: "back", changes: "The list is empty." };
+  assert.throws(() => endBuild(back), /must be one of done, continue/);
+  assert.deepEqual(
+    finishAnswer(checkFinish(back, { ending: "step", copy: COPY })),
+    { status: "back", text: "The list is empty." },
+  );
+  assert.throws(
+    () => checkFinish({ result: "back" }, { ending: "check", copy: COPY }),
+    /`changes`/,
+  );
+  const main = { ending: "main", copy: COPY } as const;
+  assert.equal(
+    finishAnswer(
+      checkFinish({ result: "already_fixed", description: "#30 did." }, main),
+    ).status,
+    "already-fixed",
+  );
+  assert.throws(() => checkFinish(question, main), /done, already_fixed/);
+});
+
+test("what the builder did not prove is kept, and listed in the pull request's description", () => {
+  const made = finishAnswer(
+    endBuild({
+      result: "done",
+      description: "Added a greeting.",
+      not_proven: ["The page on a phone, not opened.", " "],
+    }),
+  );
+  assert.deepEqual(made.notProven, ["The page on a phone, not opened."]);
+  assert.equal(
+    made.text,
+    "Added a greeting.\n\n### Not proven\n\n- The page on a phone, not opened.",
+  );
 });
