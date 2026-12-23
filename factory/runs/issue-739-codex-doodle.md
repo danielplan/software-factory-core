@@ -34,6 +34,19 @@ which session gets them had a wrapper in `codex-limits.ts` around a check in `co
 it is now one function in `codex-limits.ts`. Following links by hand stays: `realpath` gives only the
 end, and the folder of each link is needed. Type check, lint and the Codex tests pass.
 
+## After the feature check (2026-12-23)
+
+Its change list (below) is done: the tool server's name is written bare, with a test
+(`codex.test.ts`). The names the factory passes are plain words (`setup`, `board`, `choice`,
+`browser`, `finish`, `fixture`). Then, in the copy's page with real Codex:
+
+- Card #908 in the demo project: Implement ran to the end and the card moved on to Refactor
+  (`issue-739-implement-done.png`). Codex committed the one line. It stopped at Refactor because the
+  demo's `shop/.gitignore` does not list `node_modules/`, so the factory's commit took 28,593
+  installed files. That is the demo project's setup, not Codex.
+- Doodle drew a sketch on the board (`issue-739-codex-draws.png`). One turn before it was quiet for
+  18 minutes and was stopped; the computer seemed to have slept.
+
 ## Change list (feature check, 2026-12-23)
 
 1. **Codex never gets the factory's own tools, so an implement step cannot finish.**

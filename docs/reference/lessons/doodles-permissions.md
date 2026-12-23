@@ -33,3 +33,7 @@
   able to run or commit a prototype. A fake app-server cannot show any of
   this: try it with the real Codex
   ([card 739](../../../factory/runs/issue-739-codex-doodle.md)).
+- **Codex gets no tools from a quoted server name.** In a `--config` key
+  Codex keeps the quotes as part of the name, so `mcp_servers."finish"` offered
+  no `finish` tool, to the builder or to Doodle, with no error. Write the name
+  bare, and so use only plain words as names (same card).
