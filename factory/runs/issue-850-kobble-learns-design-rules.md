@@ -131,3 +131,7 @@ It works as intended: all 9 promises proven.
 
 - **Answer:** Ready to merge
 - **Say:** Doodle asked about clashing rules, the builder wrote and corrected rules, and the card said what was learned, all with the real AI in the demo project.
+
+## Kept in the knowledge base
+
+Decision 0109 (where design rules come from) and three lessons: the demo project of a step, a guide saying what never to offer, and the scripts the type check leaves out. No design rule: the team corrected nothing about how a screen looks on this card.

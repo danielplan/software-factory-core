@@ -97,3 +97,8 @@
   a second timed out after the computer slept in the middle of a run, with
   durations as long as the sleeps. Keep: read `pmset -g log` before changing a
   time limit.
+- **The type check leaves `scripts/` out.** A missing field in
+  `scripts/kobble-demo-board.ts` passed `npm run typecheck` and ran, since the
+  types are only stripped (`include` in `tsconfig.json`). Keep: after changing
+  a script's data, read its declared type
+  ([card 850](../../../factory/runs/issue-850-kobble-learns-design-rules.md)).
