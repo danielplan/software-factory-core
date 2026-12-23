@@ -18,3 +18,14 @@ Card: https://github.com/danielplan/software-factory-core/issues/777
 - `bringFromProject` is only used by `installIfStale`.
 - Main now gives each card its own folder (decision 0108). A deleted older
   `build` folder still held the card's branch: fixed in `free-branch.ts`.
+
+## Refactor review
+
+Read the diff with its callers (`Workspace.prepareSharedBranch`,
+`heldElsewhere`, `installIfStale`). No code change: each fix sits where the
+copy, the branch or the packages are already handled.
+
+## Later
+
+- A person's own deleted folder that git still lists on a card's branch still
+  stops that card until `git worktree prune`.
