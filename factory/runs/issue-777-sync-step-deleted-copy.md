@@ -108,3 +108,9 @@ reading it asked for (`board-refresh.test.ts`).
 
 Main had fixed the same board reading in #694 in the meantime. Its version of
 `board-work.ts` and `board-refresh.test.ts` is kept, ours is dropped.
+
+## Refactor review after bringing main in
+
+Read the diff against main again (`free-branch.ts`, `workspace.ts`,
+`package-donors.ts`, their tests and docs). No code change. On this code the
+type check and the nearby tests pass.
