@@ -4,7 +4,7 @@
 /* The dashboard is light only for now: no dark colours, and a company's
    theme's dark rules are switched off (lib/light-only.ts). */
 
-/* Kobble's look (docs/reference/design-system.md): a light grey ground
+/* Kobble's look (docs/reference/ui/index.md): a light grey ground
    with the sidebar on it, the page in a white panel beside it, white cards
    with a hairline ring, dark buttons, and colour only where it means
    something (each page's icon, a persona's tint, where a story stands).
@@ -268,7 +268,7 @@
   }
   /* What's new: a change fades in, a release opens and closes, and
      "Arriving by itself" has a soft light moving across it. All quick and
-     gentle (docs/reference/design-system.md, Motion). */
+     gentle (docs/reference/ui/foundations/movement.md). */
   --animate-fade-in: fade-in 0.2s ease-out backwards;
   @keyframes fade-in {
     from {

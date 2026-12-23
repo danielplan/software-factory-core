@@ -30,7 +30,7 @@ with two more peeking out behind it, and in it Sieve's face, "7 new signals"
 (the real count), the sources as small round icons and a blue **Go through
 them**. While Sieve reads, the pile shuffles, a soft light sweeps over the
 front card and the count gives way to "Sieve is reading…" (see
-[motion](../design-motion.md)). Sieve's face is only in the stack. An
+[movement](../ui/foundations/movement.md)). Sieve's face is only in the stack. An
 interview being brought in is a row at the top ("Being transcribed on this
 computer…", "Sieve is reading it…", or why it failed).
 

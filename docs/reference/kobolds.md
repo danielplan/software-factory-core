@@ -8,7 +8,7 @@ A kobold is Claude Code running on this computer with a guide and tools of
 its own. Each is brought by an extension (`brings.kobolds`), except Sprocket,
 which is the core's. Their names, hats and colours are in
 `packages/dashboard/src/lib/kobolds.ts`; how they are drawn is in
-[the design system](design-system.md#faces).
+[faces](ui/components/face.md).
 
 | Name     | Job                                                                          | Id         | Brought by   | Hat             | Guide or skill                                                                                      | Its tools                                                                                                                                  |
 | -------- | ---------------------------------------------------------------------------- | ---------- | ------------ | --------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |

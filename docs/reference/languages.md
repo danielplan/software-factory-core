@@ -1,6 +1,6 @@
 # Languages
 
-[Knowledge base](../index.md) · [Reference](index.md) · [Design system](design-system.md)
+[Knowledge base](../index.md) · [Reference](index.md) · [UI docs](ui/index.md)
 
 **Type:** Reference · Answers: how does every word Kobble's page shows come in English, Italian and German, and how is a word or a language added?
 

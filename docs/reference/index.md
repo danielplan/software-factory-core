@@ -28,10 +28,8 @@
 
 ## The page
 
-- [The design system](design-system.md): the frame, pieces and faces.
-- [Motion and quick actions](design-motion.md): how a page moves, and what a row offers.
-- [Lists of cards](design-lists.md): how a list of things to sort looks, in groups that fold.
-- [The design values](design-values.md): type, colours, corners, shadows.
+- [How Kobble looks and works](ui/index.md): a page per component and pattern,
+  with good and bad examples, and the screens to start from.
 - [Languages](languages.md): every word in English, Italian and German.
 
 ## The outside
