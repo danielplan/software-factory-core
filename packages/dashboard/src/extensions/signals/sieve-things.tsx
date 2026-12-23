@@ -12,6 +12,7 @@ import type { SortingView } from "@/api/schemas/signals";
 import { DoneList } from "./sieve-done";
 import { ThingGroup } from "./thing-group";
 import { onlyFrom, topicsOf } from "./thing-groups";
+import { LeavingRow, useLeaving } from "./thing-leaving";
 import { ThingRow } from "./thing-row";
 
 export function Things({
@@ -34,7 +35,11 @@ export function Things({
 }>) {
   const t = useTranslation().t;
   const { groups } = sorting;
-  const shown = onlyFrom(groups, byId, source);
+  const { shown: all, gone } = useLeaving(groups, sorting.done);
+  const shown = onlyFrom(all, byId, source);
+  const doing = (id: string) =>
+    sorting.working.find((one) => one.id === id)?.did ??
+    (handingOff.includes(id) ? ("handoff" as const) : null);
   return (
     <>
       {groups.length === 0 && !waiting && (
@@ -47,16 +52,20 @@ export function Things({
           key={topic.name ?? ""}
           title={topic.name ?? t("signals.sieve.notSorted")}
         >
-          {topic.groups.map((group) => (
-            <ThingRow
-              key={group.id}
-              group={group}
-              signals={group.signals.flatMap((id) => byId.get(id) ?? [])}
-              planning={sorting.planning.includes(group.id)}
-              leaving={handingOff.includes(group.id)}
-              onSaid={onSaid}
-            />
-          ))}
+          {topic.groups.map((group) =>
+            gone.has(group.id) ? (
+              <LeavingRow key={group.id} group={group} />
+            ) : (
+              <ThingRow
+                key={group.id}
+                group={group}
+                signals={group.signals.flatMap((id) => byId.get(id) ?? [])}
+                planning={sorting.planning.includes(group.id)}
+                working={doing(group.id)}
+                onSaid={onSaid}
+              />
+            ),
+          )}
         </ThingGroup>
       ))}
       <DoneList done={sorting.done} />

@@ -25,6 +25,7 @@ import { AddButton } from "./add-button";
 import { AddInterview } from "./add-interview";
 import { SignalDetail } from "./signal-detail";
 import { SyncNow } from "./sync-now";
+import { say, useSaid } from "./said";
 import { useSignals } from "@/api/use-signals";
 import { signalPath } from "@/lib/routes";
 import { nextAfter, shownOf, syncLine } from "@/lib/signals-view";
@@ -34,7 +35,7 @@ export function SignalsPage({
   app,
 }: Readonly<{ open: string | null; app: string }>) {
   const { data, problem } = useSignals();
-  const [said, say] = useState<string | null>(null);
+  const said = useSaid();
   const t = useTranslation().t;
   return (
     <>

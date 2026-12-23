@@ -2,8 +2,19 @@
 // itself (sorter.ts): which are still open, what a person did while Sieve
 // read, what was dismissed, and work done a few at a time.
 
+import type { KobbleStore } from "@software-factory/core";
+
 import type { Words } from "./describe.ts";
 import { type SortGroup, type SortInput, type Sorting } from "./sort.ts";
+
+// The ids of the signals still new.
+export function freshOf(store: KobbleStore | null): Set<string> {
+  return new Set(
+    (store?.all("signals") ?? [])
+      .filter((one) => one.status === "new")
+      .map((one) => one.id),
+  );
+}
 
 // The things as they stand now: only the signals still new, and only the
 // things with one left.
