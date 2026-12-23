@@ -164,7 +164,7 @@ function whose(own: { own: boolean; again: boolean }): string {
   const owner =
     " Read what the owner wrote on the card since you last stopped: it may say a proof is not needed (the `check-feature` skill, proof.md).";
   if (own.again)
-    return `and the builder has worked on what you sent back. Check that each change you asked for is made, then the feature once more as a whole.${owner}`;
+    return `and the builder has worked on what you sent back. Check that each change you asked for is made, then the feature once more as a whole. Proven needs your own check in this round: what the builder or anyone else reports only says what to check.${owner}`;
   return `in a conversation of your own: you did not build this. Read the card, the run file and the branch's changes (\`git diff\` against the base branch) before you try it.${owner}`;
 }
 

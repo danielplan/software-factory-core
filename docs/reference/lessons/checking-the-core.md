@@ -66,3 +66,16 @@
   projects left in `factory/scratch/` by earlier cards show as unresolved
   imports in `npm run deadcode`, and as unformatted files. Keep: read the
   lines that name your own files; do not delete what you did not put there.
+- **An agent eval that passes with the old instructions proves nothing about
+  the new ones.** The replay of a check that marked promises Proven unseen
+  passed with the old guides too: a fresh checker on a small page tries
+  everything anyway. Keep: run a new case against the old guides first, and
+  say so when it passes there; it guards the behaviour, not the fix
+  ([card 761](../../../factory/runs/issue-761-proven-needs-own-check.md)).
+- **One failed eval trial is not yet a regression.** `checker-empty` judges
+  the checker's reason by a list of words, so a correct "Not proven" can fail.
+  Keep: run two or more trials, with the old guides too, before blaming a
+  change.
+- **A type check leaves a tracked file changed.** `tsconfig.tsbuildinfo` is in
+  git, so `npx tsc -b` dirties the branch. Keep: restore it with
+  `git checkout tsconfig.tsbuildinfo` before committing.
