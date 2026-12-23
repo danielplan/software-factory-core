@@ -58,6 +58,11 @@ branch, stays for a person to look at. A card whose work is in a folder where a
 program runs waits, alone, and looks again every ten minutes
 (`builder/folder-busy.ts`).
 
+A copy whose folder was deleted is made again when it is next needed. When
+another of the factory's folders was deleted while on a card's branch (an
+older Kobble's `build`, say), git forgets it, so the card's own folder can
+take the branch.
+
 ## Packages come from a clone first
 
 `installIfStale` (`builder/install.ts`) keeps a copy's packages in step with
@@ -73,9 +78,10 @@ enough.
 The clone is made in a passing folder, `.kobble-cloning/node_modules`, which
 git ignores as it does any `node_modules`, and moved when whole. The build the
 factory keeps inside the packages (`.factory-prepared`) was made for the
-project's code, so it is not taken: the copy builds its own. Otherwise, or
-when the disk cannot clone, `npm ci` runs. A card that changes the lock file
-installs its own; the project's folder and the other copies stay as
+project's code, so it is not taken: the copy builds its own. Otherwise, when
+the disk cannot clone, or when the cloned packages cannot be put in place,
+`npm ci` runs. A card that changes the lock file installs its own; the
+project's folder and the other copies stay as
 they are, as does a package file edited in a copy. A lock file for each
 product and workspaces under one at the top both work: a folder's packages
 are those of the nearest lock file above it. A check that found a command

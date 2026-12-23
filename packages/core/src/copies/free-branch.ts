@@ -5,7 +5,8 @@
 // is running there carries on. Only the factory's own copies (in the folders
 // it is given) are detached: a copy anywhere else is a person's, who works on
 // the branch by hand, and the branch is not taken from them. Every copy is a worktree of one repository, so a
-// detached copy's commits stay on the branch.
+// detached copy's commits stay on the branch. One of the factory's own whose
+// folder was deleted still holds the branch for git: git forgets it.
 
 import { existsSync, realpathSync } from "node:fs";
 import { relative, sep } from "node:path";
@@ -26,7 +27,8 @@ class BranchTaken extends Error {
   }
 }
 
-// The copies, other than `keep`, that have the branch checked out.
+// The copies, other than `keep`, that git says have the branch checked out,
+// a deleted folder's too.
 async function holders(
   copy: string,
   branch: string,
@@ -44,8 +46,9 @@ async function holders(
   for (const entry of list.split(/\r?\n\r?\n/)) {
     const path = /^worktree (.+)$/m.exec(entry)?.[1];
     const holds = entry.split(/\r?\n/).includes(`branch refs/heads/${branch}`);
-    if (path && holds && existsSync(path) && realpathSync(path) !== kept)
-      found.push(realpathSync(path));
+    if (!path || !holds) continue;
+    const real = existsSync(path) ? realpathSync(path) : path;
+    if (real !== kept) found.push(real);
   }
   return found;
 }
@@ -70,11 +73,13 @@ export async function heldElsewhere(
   keep: string,
   own: string[],
 ): Promise<string | null> {
-  return personsOf(await holders(copy, branch, keep), own);
+  const found = await holders(copy, branch, keep);
+  return personsOf(found.filter(existsSync), own);
 }
 
 // Frees the branch for `keep`: the factory's copies that hold it are
-// detached; when a copy elsewhere holds it, nothing is touched (BranchTaken).
+// detached, or forgotten when their folder is gone; when a copy elsewhere
+// holds it, nothing is touched (BranchTaken).
 export async function freeBranch(
   copy: string,
   branch: string,
@@ -82,8 +87,11 @@ export async function freeBranch(
   own: string[],
 ): Promise<void> {
   const found = await holders(copy, branch, keep);
-  const elsewhere = personsOf(found, own);
+  const elsewhere = personsOf(found.filter(existsSync), own);
   if (elsewhere) throw new BranchTaken(branch, elsewhere);
   for (const path of found)
-    await run("git", ["-C", path, "checkout", "--quiet", "--detach"]);
+    if (existsSync(path))
+      await run("git", ["-C", path, "checkout", "--quiet", "--detach"]);
+    else if (inside(path, own))
+      await run("git", ["-C", copy, "worktree", "remove", "--force", path]);
 }
