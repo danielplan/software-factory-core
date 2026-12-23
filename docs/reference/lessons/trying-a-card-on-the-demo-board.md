@@ -45,6 +45,11 @@
   running board, even after a restart (likely a copy made at start; not
   confirmed). Keep: put the thing into the served answer with `page.route`,
   and say so in the run.
+- **A step's demo project is made once.** A change to
+  `scripts/kobble-demo-board.ts` does not show after a restart. Keep: run the
+  script on the copy's own demo project (`<copy>-demo-server`), then restart
+  the server
+  ([card 850](../../../factory/runs/issue-850-kobble-learns-design-rules.md)).
 - **A board card outside the view photographs blank.** Keep: before the
   screenshot, set `.react-flow__viewport`'s transform to minus the card's
   node position, at scale 1

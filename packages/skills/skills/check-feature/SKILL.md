@@ -29,6 +29,8 @@ answer is never proof of what a person sees: the proof is the screen.
   should do and how. Invent no design to compare against; ask for nothing
   the card never asked.
 
+- **The design pages**, the team's rules: [design-pages.md](design-pages.md).
+
 ## How you check
 
 1. **Read first.** The card, the run file (its plan and the builder's

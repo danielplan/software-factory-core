@@ -179,8 +179,9 @@ export function doodleInstructions(
 // (exploration-journeys.md), how it takes a technical idea of the team's
 // (exploration-technical-ideas.md), how it builds the prototype
 // (exploration-prototype.md), how it lists and opens the feature's states
-// (exploration-states.md) and how it keeps the made-up world
-// (exploration-world.md).
+// (exploration-states.md), how it keeps the made-up world
+// (exploration-world.md) and how a correction of the team's becomes a design
+// rule (exploration-design-rules.md).
 export function doodleGuides(): string {
   return [
     "exploration-coach.md",
@@ -191,6 +192,7 @@ export function doodleGuides(): string {
     "exploration-prototype.md",
     "exploration-states.md",
     "exploration-world.md",
+    "exploration-design-rules.md",
   ]
     .map((name) => readFileSync(join(guidesFolder, name), "utf8"))
     .join("\n\n");

@@ -102,3 +102,7 @@
   scripts. A new rule with its own guide (`exploration-journeys.md`, listed in
   `doodleGuides()`) leaves the main guide at its limit
   ([card 609](../../../factory/runs/issue-609-doodle-walks-the-feature-through.md)).
+- **Doodle offers what nothing does.** Told to note a correction, it offered to
+  keep it as a rule without a hand-off, which nothing does. Keep: a new guide
+  says what never to offer
+  ([card 850](../../../factory/runs/issue-850-kobble-learns-design-rules.md)).
