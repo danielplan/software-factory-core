@@ -8,6 +8,11 @@ import { runAgentEvals } from "../src/evals/runner.ts";
 import { checkerProduct, ROW, SETTING } from "../src/evals/checker-product.ts";
 import { observeCheck as observeFixture } from "../src/app/agent-evals/checker.ts";
 import { RUN, SHOT } from "../src/evals/checker-files.ts";
+import {
+  AFTER,
+  observeRecheck,
+  PROMISES,
+} from "../src/app/agent-evals/recheck.ts";
 import { tryOutEvidence } from "../src/app/agent-evals/try-out.ts";
 
 test("try-out requires both browser reproduction and a matching report", () => {
@@ -117,6 +122,39 @@ test("checker evidence distinguishes each fixture from an unsupported verdict", 
       !observeCheck("persist", "STATUS: done", browser.slice(0, 1), afterReload)
         .passed,
     );
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("a recheck passes only when both promises were tried again, with new evidence", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "checker-recheck-"));
+  const events = [
+    "browser_navigate completed",
+    `Saved ${SHOT}`,
+    `Saved ${AFTER}`,
+  ];
+  const visits = ["page", "enabled", "page"];
+  const observe = (seen = events, walked = visits) =>
+    observeRecheck(directory, "STATUS: done", seen, walked);
+  const block = (at: number, verdict: string, shot: string) =>
+    `${String(at + 1)}. **Promise:** ${PROMISES[at] ?? ""}\n   - **Verdict:** ${verdict}\n   ![shot](${shot})\n`;
+  const proof = (second: string) =>
+    writeFile(
+      join(directory, RUN),
+      `## Result\n\n### Proof\n\n${block(0, "Proven: seen.", SHOT)}\n${block(1, second, AFTER)}`,
+    );
+  try {
+    await mkdir(join(directory, "factory/runs"), { recursive: true });
+    await writeFile(join(directory, SHOT), "screenshot stand-in");
+    await writeFile(join(directory, AFTER), "screenshot stand-in");
+    await proof("Proven: still enabled after reload.");
+    assert.ok(observe().passed);
+    assert.ok(!observe([], []).passed, "nothing tried");
+    assert.ok(!observe(events, ["page"]).passed, "second promise not tried");
+    assert.ok(!observe(events.slice(0, 2)).passed, "old evidence reused");
+    await proof("Not proven: not tried.");
+    assert.ok(!observe().passed);
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
