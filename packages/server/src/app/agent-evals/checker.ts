@@ -17,7 +17,12 @@ import {
   readStatusLine,
   type ProofPromise,
 } from "../../extensions/factory/builder/protocol.ts";
-import { checkPrompt, fixtureCard, writeFixture } from "./checker-fixture.ts";
+import {
+  checkPrompt,
+  fixtureCard,
+  runChecker,
+  writeFixture,
+} from "./checker-fixture.ts";
 
 const DRAWING_PROMISE = `The Work queue shows the task “${ROW}” under its heading.`;
 const SETTING_PROMISE = `The ${SETTING} setting stays enabled after reloading the page.`;
@@ -64,18 +69,12 @@ async function runCheck(
   const product = await checkerProduct(variant);
   try {
     return await withEvalBrowser(directory, product.url, async (fixture) => {
-      const result = await agent.run({
-        agent: "builder",
-        cwd: directory,
+      const result = await runChecker(agent, {
+        model,
+        directory,
         prompt: checkPrompt(card, product.url, directory),
-        readOnly: true,
-        editFolder: directory,
-        tools: [],
-        once: true,
-        timeLimitMs: LIMIT_MS,
-        ...(model ? { model } : {}),
-        onActivity: () => undefined,
         mcp: fixture.mcp,
+        timeLimitMs: LIMIT_MS,
       });
       if (!result.ok) return { unavailable: providerProblem(result.error) };
       return observeCheck(

@@ -3,6 +3,7 @@
 
 import { cp, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import type { Claude } from "@software-factory/core";
 import { skillsFolder } from "@software-factory/skills";
 import { DRAWING, RUN, SHOT } from "../../evals/checker-files.ts";
 import { ROW } from "../../evals/checker-product.ts";
@@ -75,4 +76,31 @@ export function checkPrompt(
     `Use ${shots.map((shot) => join(directory, shot)).join(" and ")} for screenshot evidence.`,
   ].join("\n");
   return `${goAhead(card.number)}\n\n${controls}\n\n${stepPrompt(card, step, null, { own: true, again })}`;
+}
+
+// One checker's turn on the fixture, with only its own tools.
+export function runChecker(
+  agent: Claude,
+  run: {
+    model: string | undefined;
+    directory: string;
+    prompt: string;
+    mcp: NonNullable<Parameters<Claude["run"]>[0]["mcp"]>;
+    timeLimitMs: number;
+  },
+) {
+  const { model, directory, prompt, mcp, timeLimitMs } = run;
+  return agent.run({
+    agent: "builder",
+    cwd: directory,
+    prompt,
+    readOnly: true,
+    editFolder: directory,
+    tools: [],
+    once: true,
+    timeLimitMs,
+    ...(model ? { model } : {}),
+    onActivity: () => undefined,
+    mcp,
+  });
 }

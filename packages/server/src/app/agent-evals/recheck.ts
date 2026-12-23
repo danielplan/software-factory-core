@@ -13,7 +13,12 @@ import { providerProblem } from "../../evals/provider-problem.ts";
 import type { EvalCase } from "../../evals/runner.ts";
 import { proofFor } from "../../extensions/factory/builder/not-proven.ts";
 import { readStatusLine } from "../../extensions/factory/builder/protocol.ts";
-import { checkPrompt, fixtureCard, writeFixture } from "./checker-fixture.ts";
+import {
+  checkPrompt,
+  fixtureCard,
+  runChecker,
+  writeFixture,
+} from "./checker-fixture.ts";
 
 export const AFTER = "factory/runs/issue-1-check-reload.png";
 export const PROMISES = [
@@ -64,21 +69,15 @@ async function runRecheck(
       directory,
       product.url,
       async (fixture) => {
-        const result = await agent.run({
-          agent: "builder",
-          cwd: directory,
+        const result = await runChecker(agent, {
+          model,
+          directory,
           prompt: checkPrompt(card, product.url, directory, {
             again: true,
             shots: [SHOT, AFTER],
           }),
-          readOnly: true,
-          editFolder: directory,
-          tools: [],
-          once: true,
-          timeLimitMs: LIMIT_MS,
-          ...(model ? { model } : {}),
-          onActivity: () => undefined,
           mcp: fixture.mcp,
+          timeLimitMs: LIMIT_MS,
         });
         if (!result.ok) return { unavailable: providerProblem(result.error) };
         return observeRecheck(
