@@ -220,3 +220,9 @@ It works as intended: all 11 promises proven.
 
 - **Answer:** Ready to merge
 - **Say:** Sketch cards now grow to fit, no words are split and no labels are covered or cut off, on the board and in the hand-off's pictures. All 11 points were seen working.
+
+## Knowledge
+
+Lessons on sketch layout, on handing off in a copy, and two outdated lines about the 480 width
+(`docs/reference/lessons/`). The behaviour is on the drawings feature page already; the design page
+needs no new rule.
