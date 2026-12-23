@@ -45,7 +45,9 @@ Chosen: the third.
   Kobble closing. Everything git does not ignore, committed or not, goes as
   one commit to `refs/kobble/saved/issue-<n>`; the branch, its history and
   the copy are not touched (`builder/saved-work.ts`, core `snapshot.ts`). The
-  next build of the card, on any computer, starts from it. The ref goes once
+  next build of the card, on any computer, starts from it. A folder moves the
+  ref only from the commit it put back or wrote last
+  (`builder/saved-marks.ts`); otherwise its work stays in the folder. The ref goes once
   the branch on origin has everything.
 - **The folder goes when the card leaves building**, once everything in it is
   pushed or saved. Otherwise it stays, and the log says why.

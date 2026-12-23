@@ -27,7 +27,18 @@ not committed, new files too; never what git ignores, a settings file
 puts it back: the commits on the branch, the changes uncommitted. When origin's
 branch went on or another way since, that branch is used and the saved work
 is kept as `factory/issue-<n>-kept-<commit>` on this computer. The ref goes
-once the branch on origin has everything. `git ls-remote origin
+once the branch on origin has everything.
+
+A folder only replaces or takes away the saved work it put back or wrote
+last, which it remembers in git refs of its own
+(`refs/worktree/kobble/saved`, `builder/saved-marks.ts`), also after a
+restart. When something else is saved (the folder was left on a computer that
+lost the card, or Kobble closed before the saved work was put back), that is
+not touched: the folder stays with its work, and the log says so. The card's
+next build there starts from what is saved, and what the folder held is kept
+as `factory/issue-<n>-kept-<commit>`.
+
+`git ls-remote origin
 'refs/kobble/*'` lists what is claimed and saved.
 
 ## When the folder goes
@@ -82,7 +93,8 @@ is its packages goes when it is due.
 
 ## What was checked
 
-`one-card-one-owner.test.ts` (two builders at the same moment, work saved and
+`saved-work.test.ts` (saved work never replaced by a folder that did not have
+it), `one-card-one-owner.test.ts` (two builders at the same moment, work saved and
 carried on elsewhere, a folder with unsaved work kept, an older Kobble's
 folders), `install-clone.test.ts` and `copy-changes.test.ts` in
 `packages/server/test`, with real git and stand-in computers. Not seen: two

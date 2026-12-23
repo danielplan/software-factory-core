@@ -16,9 +16,15 @@ export const board = (stage: Stage) => [{ number: 7, stage, closed: false }];
 export const idle = new Set<number>();
 
 // A computer with its own clone of the project, and its factory.
-export function computer(folder: string, name: string, clone = true) {
+// `fresh` false: its Kobble started again, on the clone it has.
+export function computer(
+  folder: string,
+  name: string,
+  clone = true,
+  fresh = clone,
+) {
   const source = clone ? join(folder, name) : join(folder, "first");
-  if (clone) {
+  if (fresh) {
     git(folder, "clone", "--quiet", join(folder, "origin.git"), source);
     git(source, "config", "user.email", "test@example.com");
     git(source, "config", "user.name", name);

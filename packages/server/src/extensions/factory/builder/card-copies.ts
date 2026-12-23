@@ -24,6 +24,7 @@ import type { BuildCopy } from "./turn.ts";
 const CARD = /^card-(\d+)$/;
 const SLOT = /^(build|chat)(-\d+)?$/;
 const BUSY = "a program runs in it";
+const NEWER = "it holds work, and other work is saved for its card already";
 
 export const cardCopyName = (number: number) => `card-${String(number)}`;
 
@@ -96,6 +97,8 @@ export class CardCopies {
       prepareSharedBranch: async (branch) => {
         const carriedOn = (await branchIn(copy.path)) === branch;
         await this.fromSlot(branch, number);
+        if (!carriedOn && existsSync(join(copy.path, ".git")))
+          await this.saved.startOver(copy, number);
         await copy.prepareSharedBranch(branch);
         await this.saved.restore(copy, number, carriedOn);
       },
@@ -132,7 +135,8 @@ export class CardCopies {
     const name = cardCopyName(number);
     if (!existsSync(this.at(name))) return;
     if ((await this.claims.takenBy(number)) !== null) return;
-    await this.saved.save(await this.options.copyOf(name), number);
+    if (!(await this.saved.save(await this.options.copyOf(name), number)))
+      throw new Error(`${this.at(name)} stays as it is: ${NEWER}.`);
   }
 
   // After each reading of the board: the cards that left building, and those
@@ -201,9 +205,7 @@ export class CardCopies {
       if (number === null) return "it holds work on no card's branch";
       if ((await this.claims.takenBy(number)) !== null)
         return "it holds work, and another factory has its card";
-      if (CARD.test(name)) await this.saved.save(copy, number);
-      else if (!(await this.saved.saveFirst(copy, number)))
-        return "it holds work, and newer work is saved for its card";
+      if (!(await this.saved.save(copy, number))) return NEWER;
     }
     if (CARD.test(name)) await stopLeftovers(path);
     await run("git", [
