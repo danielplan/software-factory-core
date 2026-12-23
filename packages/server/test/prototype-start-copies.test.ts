@@ -29,9 +29,11 @@ const START = join(
 );
 
 const SERVES = `
+import { writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 const at = process.argv.indexOf("--port");
 const port = Number(process.argv[at + 1]);
+writeFileSync(process.argv[2] + "/told", JSON.stringify(process.env));
 createServer((_, answer) => answer.end("ok")).listen(port, "127.0.0.1");
 `;
 
@@ -73,7 +75,13 @@ createServer((_, answer) => answer.end("ok")).listen(port, "127.0.0.1");
 async function startedIn(copy: string): Promise<string> {
   const start = spawn(process.execPath, [START], {
     cwd: copy,
-    env: { ...process.env, FACTORY_COPY: copy, FACTORY_PROJECT: copy },
+    env: {
+      ...process.env,
+      FACTORY_COPY: copy,
+      FACTORY_PROJECT: copy,
+      SOFTWARE_FACTORY_HOME: "the-owners",
+      SOFTWARE_FACTORY_RESUME_PROJECTS: "{}",
+    },
     stdio: ["ignore", "pipe", "inherit"],
   });
   try {
@@ -119,4 +127,14 @@ writeFileSync(process.argv[2] + "/made-by", "make-environment");
     "make-environment",
   );
   assert.ok(!existsSync(join(`${copy}-demo`, ".git")));
+});
+
+test("the demo's Kobble has a home of its own and is told nothing of the running one", async () => {
+  const copy = copyOfCore();
+  await startedIn(copy);
+  const told = JSON.parse(
+    readFileSync(join(`${copy}-demo`, "told"), "utf8"),
+  ) as Record<string, string>;
+  assert.equal(told["SOFTWARE_FACTORY_HOME"], `${copy}-home`);
+  assert.equal(told["SOFTWARE_FACTORY_RESUME_PROJECTS"], undefined);
 });

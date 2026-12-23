@@ -130,6 +130,18 @@ async function answers(url) {
   }
 }
 
+// The prototype's Kobble is its own: a fresh home, so its list holds only the
+// demo, and nothing the running Kobble tells its own processes. With the
+// owner's home it built the owner's real cards in the same copies.
+function ownEnv() {
+  const home = `${copy}-home`;
+  rmSync(home, { recursive: true, force: true });
+  const told = Object.entries(process.env).filter(
+    ([name]) => !name.startsWith("SOFTWARE_FACTORY_"),
+  );
+  return { ...Object.fromEntries(told), SOFTWARE_FACTORY_HOME: home };
+}
+
 packages();
 const folder = demo();
 const port = await ports();
@@ -152,7 +164,7 @@ const children = [
     {
       stdio: "inherit",
       env: {
-        ...process.env,
+        ...ownEnv(),
         KOBBLE_DEV_PAGE: join(copy, "packages/dashboard"),
       },
     },
@@ -167,10 +179,7 @@ process.on("SIGINT", stop);
 for (const child of children) child.on("exit", stop);
 const url = `http://127.0.0.1:${port}/`;
 const until = Date.now() + 120_000;
-while (
-  !(await answers(`${url}api/kobble/signals`)) ||
-  !(await answers(url))
-) {
+while (!(await answers(`${url}api/kobble/signals`)) || !(await answers(url))) {
   if (Date.now() > until)
     throw new Error(`The prototype did not answer on ${url}.`);
   await new Promise((done) => setTimeout(done, 500));
