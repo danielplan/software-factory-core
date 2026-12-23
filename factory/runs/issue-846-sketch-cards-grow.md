@@ -97,5 +97,20 @@ and "not cut off at the edge of the sketch". Test each in the real browser test.
 - Phone (390 px): cards 366 wide, sketches scaled.
   ![phone flow](issue-846-check-phone-flow.png) ![phone cards](issue-846-check-phone-cards.png)
 
-Still to see in the next round: the pictures a real hand-off makes (the copy's server stopped answering
+Was still to see (done in the fix below): the pictures a real hand-off makes (the copy's server stopped answering
 before it; X-1 in the demo now holds the three gallery sketches and is ready to hand off).
+
+## Fix after round 1
+
+All of it is styles and text in the sketch's document (`drawing-marks.ts`), so the board and the
+picture have it alike.
+
+- A marked box is at least as wide as its label (a rule per label; a smallest width the sketch sets
+  inline stays): no label is cut at the right edge or lies over the neighbour's.
+- A marked table cell or row holds its label inside, since a cell takes no margin above.
+- In a row whose style says it is one (inline flex or grid columns), every step takes the room the
+  marked one needs, so all stay in line. A row made by a class only keeps the marked step lower.
+- A run of 40 letters or more gets places to break, so an address no longer shrinks the sketch.
+- Trade-off: a narrow marked box grows to its label's width.
+- Board gallery: a new sketch with all these cases. Seen on the board and in a real hand-off of X-1
+  (`issue-846-tight-places.png`, `issue-846-handoff-tight-places.png`).

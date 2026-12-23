@@ -20,9 +20,11 @@ render on boards that have them.
 grows to 600, 720 or 840 until the sketch fits; only a wider one is scaled
 down, and it never scrolls. Ways still open all take the widest one's width;
 on a narrow screen every card is as wide as the screen. No word is split in
-the middle (a box's `min-width:0` is undone, a real smallest width stays; a
-very long address may still break), and the labels of a new or an open spot are
-one line above its outline. The hand-off's picture follows the same rule
+the middle (a box's `min-width:0` is undone, a real smallest width stays; only
+a run of 40 letters or more with no space, such as an address, may break). The
+labels of a new or an open spot are one line above its outline, and nothing
+covers them: a marked box is at least as wide as its label, and a marked table
+cell or row holds it inside (`drawing-marks.ts`). The hand-off's picture follows the same rule
 (`drawing-document.ts` in the core, `sketch-widths.ts` in the page).
 
 A drawing holds no script, event handler, network address, form or embedded

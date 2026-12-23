@@ -118,6 +118,10 @@ test("the gallery has sketches that need their card to grow, and a small one", (
     "a long label on a small box",
   );
   assert.ok(
+    all.some((html) => /<td data-new=/.test(html) && /a{40}/.test(html)),
+    "a marked table cell and a very long address",
+  );
+  assert.ok(
     all.some((html) => html.length < 60),
     "a small thing",
   );

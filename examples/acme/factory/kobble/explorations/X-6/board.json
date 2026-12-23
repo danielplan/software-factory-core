@@ -446,6 +446,18 @@
         "form": "html",
         "html": "<p style=\"margin:0\">Saved</p>"
       }
+    },
+    {
+      "id": "drawing-10",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "kind": "drawing",
+      "title": "Marked pieces in tight places, and a very long address",
+      "drawing": {
+        "form": "html",
+        "html": "<div style=\"display:flex;gap:6px;align-items:stretch\"><div style=\"flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:8px\">Basket</div><div style=\"flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:8px\">Day</div><div style=\"flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:8px\">Hour</div><div style=\"flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:8px\" data-new=\"New: change the day\">Address</div><div style=\"flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:8px\">Payment</div><div style=\"flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:8px\">Packing</div><div style=\"flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:8px\">Delivery</div></div><div style=\"display:flex;gap:8px;margin-top:8px\"><div style=\"flex:1\">Delivery address and day</div><div data-new=\"New: change the delivery day\" style=\"width:34px;border:1px solid var(--line)\">Day</div></div><div style=\"display:flex;gap:8px;margin-top:8px\"><div data-new=\"New: remember the basket for a month\" style=\"width:60px\">A</div><div data-open=\"Which reminder do we send first?\" style=\"width:60px\">B</div></div><table style=\"margin-top:8px\"><tr><td>Standard delivery</td><td>Free</td></tr><tr><td data-new=\"New: evening slot\">Evening</td><td>3 euro</td></tr><tr data-open=\"Which days?\"><td>Weekend</td><td>5 euro</td></tr></table><div style=\"display:flex;gap:8px;margin-top:8px\"><div style=\"flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:8px\">https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa</div><div style=\"flex:1;min-width:0;border:1px solid var(--line);border-radius:var(--radius);padding:8px\">Open</div></div>"
+      }
     }
   ],
   "links": [
