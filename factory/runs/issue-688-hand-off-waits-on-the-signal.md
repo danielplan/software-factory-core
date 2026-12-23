@@ -32,6 +32,18 @@ is not part of this). Sidebar and Home counts use the new signals only. No board
 
 - When the last new signal is handled, the page changes to "all quiet" at once, without the slide or Done.
 
+## Refactor review
+
+Reviewed: the server's working set and its callers (sorter, view, routes, the batch hand-off), and the
+page's row, header button, slide-away and message.
+
+- The card page's "Where it lives" now names the page's new files.
+- Kept as they are: the row's spinner follows the page's usual `LoaderCircle`; the pills were plain
+  buttons before. `leaving.ts` stays apart from its component so it can be tested without a page.
+- Checked by reading; no code changed, so the earlier checks still stand.
+- Later: Go through them, pressed while Hand off N bugs runs, can take a signal that already has its card
+  off the page before the run ends.
+
 ## Screenshots
 
 ![One signal handing off](issue-688-handing-off.png)

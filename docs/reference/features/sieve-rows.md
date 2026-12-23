@@ -69,7 +69,9 @@ motion.
 handed off: bugs), `hand-off-all.tsx`, `use-hand-off-all.ts`, `thing-groups.ts`
 (topics, voices, places), `thing-group.tsx` (the folding group),
 `thing-quick.tsx` (the pills), `thing-type.tsx` (the type's icon),
-`thing-row.tsx`, `thing-open.tsx`. Checked by tests: only a bug can be handed
+`thing-row.tsx`, `thing-open.tsx`, `use-thing-act.ts` (a card's buttons),
+`thing-leaving.tsx` and `leaving.ts` (the slide away), `said.ts` (why something
+failed). Checked by tests: only a bug can be handed
 off (`hand-off-ready.test.ts`), waiting, refusal, failure and Hand off N bugs
 (`sort-working.test.ts`), which signals slide away (`signals-leaving.test.ts`),
 topics, voices and places (`thing-groups.test.ts`). Looked at in the browser,
