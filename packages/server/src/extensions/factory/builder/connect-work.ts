@@ -33,11 +33,10 @@ import { readBoard } from "../../../connect/board-file.ts";
 import { homeOf } from "../../../prototypes/copies.ts";
 import { BoardWork, EVERY_MS } from "./board-work.ts";
 import { CardControls } from "./card-controls.ts";
-import { keptBeside } from "./claims.ts";
 import { builderSwitchIn } from "./builder-switch.ts";
 import { builderIdIn } from "./claim.ts";
 import { copyName, Jobs } from "./jobs.ts";
-import { type JobsOptions, reportersOf } from "./jobs-options.ts";
+import { type JobsOptions, keptBeside, reportersOf } from "./jobs-options.ts";
 import { sweepingAfterMerges } from "./sweep.ts";
 import { roomFor, tidyingFor } from "./tidy-copies.ts";
 import {

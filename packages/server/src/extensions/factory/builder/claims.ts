@@ -16,7 +16,6 @@ import { randomUUID } from "node:crypto";
 import { dirname, join } from "node:path";
 
 import { alive } from "../../../processes.ts";
-import { runsFileIn } from "./build-runs.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
 import { withRunsLock } from "./run-lock.ts";
 
@@ -26,12 +25,6 @@ export const CLAIM_POLL_MS = 1_000;
 
 // The claims folder of a factory's working copies.
 export const claimsIn = (copies: string) => join(copies, "claims");
-
-// What the jobs keep beside their working copies: their runs and claims.
-export const keptBeside = (copies: string) => ({
-  runs: runsFileIn(copies),
-  claims: claimsIn(copies),
-});
 
 // Takes the claim: how to give it back, and whether one left behind was
 // taken over; null while somebody else holds it.
@@ -110,13 +103,18 @@ export async function claimAll(
     for (const one of releases.splice(0).reverse()) one();
   };
   const found: Claimed = { waited: false, left: [], release };
-  for (const name of names) {
-    const claim = await waitFor(join(folder, name), pollMs, () => {
-      found.waited = true;
-      onWait(name);
-    });
-    releases.push(claim.release);
-    if (claim.tookOver) found.left.push(name);
+  try {
+    for (const name of names) {
+      const claim = await waitFor(join(folder, name), pollMs, () => {
+        found.waited = true;
+        onWait(name);
+      });
+      releases.push(claim.release);
+      if (claim.tookOver) found.left.push(name);
+    }
+  } catch (error) {
+    release();
+    throw error;
   }
   return found;
 }
@@ -159,6 +157,11 @@ export async function claimForJob(
     pollMs,
   );
   if (held.left.includes(copy.name))
-    await stopLeftoversIn(await copy.path(), onActivity);
+    try {
+      await stopLeftoversIn(await copy.path(), onActivity);
+    } catch (error) {
+      held.release();
+      throw error;
+    }
   return held;
 }

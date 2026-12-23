@@ -39,3 +39,14 @@ Card: https://github.com/danielplan/software-factory-core/issues/694
 - Not tried live: a second start from a terminal (auto mode refused to start one). The test starts two in
   one process.
 - A Kobble older than this change takes no claims, so it is not held back.
+
+## Refactor review
+
+Read the diff against the card and the claim's callers. Three small changes, no new behaviour:
+
+- The main-check cache (`builder/main-result.ts`) had a claim file of its own; it now uses `claims.ts`.
+- `claimAll` and `claimForJob` give their claims back when they throw, instead of holding them while
+  Kobble runs.
+- `keptBeside` moved to `jobs-options.ts`, beside what else the jobs are given.
+
+Type check, lint and size clean; the claim, main-check, idle-copy and builder tests pass (47 of 47).

@@ -12,7 +12,9 @@ import type { Cards } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import type { NewSignal } from "../../../plugs/signals.ts";
 import type { ToKobble } from "../../../feedback/sender.ts";
+import { runsFileIn } from "./build-runs.ts";
 import type { Shell } from "./checks.ts";
+import { claimsIn } from "./claims.ts";
 import type { BuildCopy } from "./turn.ts";
 
 export type ReadCopy = { path: string; prepareReadOnly: () => Promise<void> };
@@ -72,6 +74,12 @@ export type JobsOptions = {
   // fails for a moment); none: a real one. Tests give theirs.
   wait?: (ms: number) => Promise<void>;
 };
+
+// What the jobs keep beside their working copies: their runs and claims.
+export const keptBeside = (copies: string) => ({
+  runs: runsFileIn(copies),
+  claims: claimsIn(copies),
+});
 
 // Where the builder reports what stopped it, as they were given.
 export function reportersOf({
