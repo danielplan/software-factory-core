@@ -44,6 +44,9 @@ page's row, header button, slide-away and message.
 - Later: Go through them, pressed while Hand off N bugs runs, can take a signal that already has its card
   off the page before the run ends.
 
+- For the factory core: when an action on a row takes long, keep the row, say what it is doing and let it
+  leave once done; let the server hold what is being worked on, so leaving the page loses nothing.
+
 ## Screenshots
 
 ![One signal handing off](issue-688-handing-off.png)
