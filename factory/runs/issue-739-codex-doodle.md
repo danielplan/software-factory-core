@@ -27,6 +27,13 @@ folders, never the home folder or one around it.
 Every Codex turn that reads and writes one folder: Doodle, and the agent evals. No screen. Claude and
 the builder are unchanged.
 
+## Refactor review
+
+Read the diff against the card and the callers of the restricted limits. One change: the rule for
+which session gets them had a wrapper in `codex-limits.ts` around a check in `codex-app-server.ts`;
+it is now one function in `codex-limits.ts`. Following links by hand stays: `realpath` gives only the
+end, and the folder of each link is needed. Type check, lint and the Codex tests pass.
+
 ## Result
 
 Checked with real Codex (0.179.0) on throwaway projects, outside the app:

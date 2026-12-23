@@ -4,6 +4,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createInterface } from "node:readline";
 
 import type { Mcp, RunOptions } from "./claude.ts";
+import { usesRestrictedPermissions } from "./codex-limits.ts";
 
 export type Wire = {
   id?: number;
@@ -17,12 +18,6 @@ type Pending = {
   resolve(value: Wire): void;
   reject(error: Error): void;
 };
-
-export function usesRestrictedPermissions(options?: RunOptions): boolean {
-  return Boolean(
-    options?.readOnly && options.editFolder && !options.codexFullAccess,
-  );
-}
 
 export class CodexAppServer {
   private readonly child: ChildProcessWithoutNullStreams;

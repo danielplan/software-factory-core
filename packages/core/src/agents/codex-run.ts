@@ -18,7 +18,7 @@ import { CodexAppServer, type Wire } from "./codex-app-server.ts";
 import {
   RESTRICTED_PROFILE,
   restrictedProfile,
-  usesProfile,
+  usesRestrictedPermissions,
 } from "./codex-limits.ts";
 import type { RunOptions } from "./claude.ts";
 
@@ -131,7 +131,7 @@ async function beginTurn(
     ...(options.model ? { model: options.model } : {}),
     ...(options.effort ? { effort: options.effort } : {}),
     approvalPolicy: "never",
-    ...(usesProfile(options)
+    ...(usesRestrictedPermissions(options)
       ? { permissions: RESTRICTED_PROFILE }
       : { sandboxPolicy: sandboxFor(options) }),
   });

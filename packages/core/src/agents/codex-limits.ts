@@ -7,18 +7,19 @@ import { homedir } from "node:os";
 import { basename, delimiter, dirname, join, resolve, sep } from "node:path";
 
 import type { RunOptions } from "./claude.ts";
-import { usesRestrictedPermissions } from "./codex-app-server.ts";
 
 export const RESTRICTED_PROFILE = "factory-restricted";
 
-export function usesProfile(
-  options: RunOptions,
+export function usesRestrictedPermissions(
+  options?: RunOptions,
 ): options is RunOptions & { editFolder: string } {
-  return usesRestrictedPermissions(options);
+  return Boolean(
+    options?.readOnly && options.editFolder && !options.codexFullAccess,
+  );
 }
 
 export function restrictedProfile(executable: string, options: RunOptions) {
-  if (!usesProfile(options)) return undefined;
+  if (!usesRestrictedPermissions(options)) return undefined;
   const program = codexProgramFolders(executable, {
     path: options.env?.PATH ?? process.env.PATH ?? "",
   });
