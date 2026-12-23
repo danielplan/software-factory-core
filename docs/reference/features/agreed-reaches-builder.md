@@ -37,7 +37,8 @@ reached the builder as its labels, and nothing asked.
   diagram (`lib/diagram.ts`, the one the explorations use).
 - **The pictures go with the card** (card #812). The card's text names each
   by its path in the project; a GitHub board then puts them on the issue
-  (`extensions/github/carry-pictures.ts`), for drawings and for what Sieve saw:
+  (`extensions/github/carry-pictures.ts`), for drawings and for what Sieve saw
+  (a board kept on this computer keeps the paths):
   - **Attached** with `gh ... --attach` (GitHub CLI 2.99 or newer, push access,
     not GitHub Enterprise Server), which puts the upload's address where the
     path was.
@@ -46,7 +47,6 @@ reached the builder as its labels, and nothing asked.
     there, pinned to the commit.
   - **Else the card says which drawing is missing**, and where it is in the
     project. The hand-off goes through either way.
-  A board kept on this computer keeps the paths.
 - **The card names its exploration** ("Explored in X-32: read
   `factory/kobble/explorations/X-32/` …"), so the builder can read the
   conversation, the board and the pictures.
