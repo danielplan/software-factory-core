@@ -71,45 +71,16 @@ function LineActions({
 }: Readonly<{ line: Line; act: Act; onDone: () => void }>) {
   const t = useTranslation().t;
   const [changing, setChanging] = useState(false);
-  const [words, setWords] = useState("");
   const send = (body: Record<string, unknown>) =>
     act("card", { do: body }).then(onDone);
   if (changing)
     return (
-      <div className="grid gap-2 px-2 pt-1 pb-2">
-        <textarea
-          aria-label={t("explore.card.changeLabel")}
-          placeholder={t("explore.card.changeLabel")}
-          value={words}
-          rows={2}
-          autoFocus
-          onChange={(event) => {
-            setWords(event.target.value);
-          }}
-          className="w-full resize-y rounded-[10px] border border-input bg-card px-3 py-2 text-[14px] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        />
-        <span className="flex gap-2">
-          <Button
-            size="pill-sm"
-            disabled={!words.trim()}
-            onClick={() =>
-              send({ act: "change", line: line.id, words: words.trim() })
-            }
-          >
-            <Send aria-hidden className="size-3.5" />
-            {t("explore.card.send")}
-          </Button>
-          <Button
-            variant="ghost"
-            size="pill-sm"
-            onClick={() => {
-              setChanging(false);
-            }}
-          >
-            {t("explore.card.cancel")}
-          </Button>
-        </span>
-      </div>
+      <ChangeForm
+        onSend={(words) => void send({ act: "change", line: line.id, words })}
+        onCancel={() => {
+          setChanging(false);
+        }}
+      />
     );
   return (
     <span className="flex flex-wrap gap-2 px-2 pt-1 pb-2">
@@ -143,6 +114,44 @@ function LineActions({
         </Button>
       )}
     </span>
+  );
+}
+
+function ChangeForm({
+  onSend,
+  onCancel,
+}: Readonly<{ onSend: (words: string) => void; onCancel: () => void }>) {
+  const t = useTranslation().t;
+  const [words, setWords] = useState("");
+  return (
+    <div className="grid gap-2 px-2 pt-1 pb-2">
+      <textarea
+        aria-label={t("explore.card.changeLabel")}
+        placeholder={t("explore.card.changeLabel")}
+        value={words}
+        rows={2}
+        autoFocus
+        onChange={(event) => {
+          setWords(event.target.value);
+        }}
+        className="w-full resize-y rounded-[10px] border border-input bg-card px-3 py-2 text-[14px] outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      />
+      <span className="flex gap-2">
+        <Button
+          size="pill-sm"
+          disabled={!words.trim()}
+          onClick={() => {
+            onSend(words.trim());
+          }}
+        >
+          <Send aria-hidden className="size-3.5" />
+          {t("explore.card.send")}
+        </Button>
+        <Button variant="ghost" size="pill-sm" onClick={onCancel}>
+          {t("explore.card.cancel")}
+        </Button>
+      </span>
+    </div>
   );
 }
 
