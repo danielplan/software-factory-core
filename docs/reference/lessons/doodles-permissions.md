@@ -24,3 +24,12 @@
   `sed` on the folder and filed three bugs ([card 582](../../../factory/runs/issue-582-doodle-reads-with-reading-tools.md)).
   Keep: a new deny rule in `rightsFor` needs its twin in `isExpected`, and
   the guide's "never ask for permissions" line only goes with a matching rule.
+- **Codex's limits must allow Codex's own program.** Its sandbox helper starts
+  Codex again inside a session's limits, so a session with restricted reads
+  stopped with `execvp() of '…/codex' failed`. The folder of each link on the
+  way to the program is needed, not only the real file's
+  (`packages/core/src/agents/codex-limits.ts`). Build tools installed outside
+  the system's folders are still refused there, so Doodle on Codex may not be
+  able to run or commit a prototype. A fake app-server cannot show any of
+  this: try it with the real Codex
+  ([card 739](../../../factory/runs/issue-739-codex-doodle.md)).

@@ -14,12 +14,12 @@ import { dirname, join } from "node:path";
 import { generalRoot, kobbleHome } from "../projects/home.ts";
 
 import type { ClaudeResult } from "./events.ts";
+import { CodexAppServer, type Wire } from "./codex-app-server.ts";
 import {
-  CodexAppServer,
-  usesRestrictedPermissions,
-  type Wire,
-} from "./codex-app-server.ts";
-import { codexProgramFolders } from "./codex-program.ts";
+  RESTRICTED_PROFILE,
+  restrictedProfile,
+  usesProfile,
+} from "./codex-limits.ts";
 import type { RunOptions } from "./claude.ts";
 
 export type ActiveCodex = {
@@ -227,37 +227,6 @@ function timeLimit(
   }, options.timeLimitMs);
   timer.unref();
   return timer;
-}
-
-const RESTRICTED_PROFILE = "factory-restricted";
-
-function usesProfile(
-  options: RunOptions,
-): options is RunOptions & { editFolder: string } {
-  return usesRestrictedPermissions(options);
-}
-
-function restrictedProfile(executable: string, options: RunOptions) {
-  if (!usesProfile(options)) return undefined;
-  const program = codexProgramFolders(executable, {
-    path: options.env?.PATH ?? process.env.PATH,
-  });
-  return {
-    permissions: RESTRICTED_PROFILE,
-    config: {
-      permissions: {
-        [RESTRICTED_PROFILE]: {
-          filesystem: {
-            ":minimal": "read",
-            ...Object.fromEntries(program.map((folder) => [folder, "read"])),
-            [options.cwd]: "read",
-            [options.editFolder]: "write",
-          },
-          network: { enabled: false },
-        },
-      },
-    },
-  };
 }
 
 function sandboxFor(options: RunOptions): Record<string, unknown> {

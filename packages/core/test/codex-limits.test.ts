@@ -10,7 +10,7 @@ import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { test } from "node:test";
 
-import { codexProgramFolders } from "../src/agents/codex-program.ts";
+import { codexProgramFolders } from "../src/agents/codex-limits.ts";
 
 // A fresh folder, by its real path (macOS's temporary folder is a link).
 function scratch(): string {
@@ -40,7 +40,7 @@ test("a linked install is read through every folder that holds a link to it", ()
     home: join(root, "person"),
   });
 
-  assert.deepEqual(folders.sort(), [bin, installs, release].sort());
+  assert.deepEqual(new Set(folders), new Set([bin, installs, release]));
 });
 
 test("a plain program is read from its own folder, not from the one above", () => {
@@ -58,8 +58,8 @@ test("a program never opens the home folder or a folder around it", () => {
   symlinkSync(file, linked);
 
   assert.deepEqual(
-    codexProgramFolders(linked, { home }).sort(),
-    [file, linked].sort(),
+    new Set(codexProgramFolders(linked, { home })),
+    new Set([file, linked]),
   );
 });
 

@@ -1,12 +1,46 @@
-// Where Codex's own program is read from. Its sandbox helper starts Codex again
-// inside a session's limits, so a session with restricted reads has to be
-// allowed these folders, or no thread starts.
+// The limits of a Codex session that reads the project and writes one folder.
+// Codex's sandbox helper starts Codex again inside those limits, so they also
+// allow the folders its own program is read from, or no thread starts.
 
 import { existsSync, lstatSync, readlinkSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, delimiter, dirname, join, resolve, sep } from "node:path";
 
-type Where = { path?: string | undefined; home?: string };
+import type { RunOptions } from "./claude.ts";
+import { usesRestrictedPermissions } from "./codex-app-server.ts";
+
+export const RESTRICTED_PROFILE = "factory-restricted";
+
+export function usesProfile(
+  options: RunOptions,
+): options is RunOptions & { editFolder: string } {
+  return usesRestrictedPermissions(options);
+}
+
+export function restrictedProfile(executable: string, options: RunOptions) {
+  if (!usesProfile(options)) return undefined;
+  const program = codexProgramFolders(executable, {
+    path: options.env?.PATH ?? process.env.PATH ?? "",
+  });
+  return {
+    permissions: RESTRICTED_PROFILE,
+    config: {
+      permissions: {
+        [RESTRICTED_PROFILE]: {
+          filesystem: {
+            ":minimal": "read",
+            ...Object.fromEntries(program.map((folder) => [folder, "read"])),
+            [options.cwd]: "read",
+            [options.editFolder]: "write",
+          },
+          network: { enabled: false },
+        },
+      },
+    },
+  };
+}
+
+type Where = { path?: string; home?: string };
 
 export function codexProgramFolders(
   executable: string,
