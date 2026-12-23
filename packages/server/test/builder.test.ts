@@ -508,7 +508,7 @@ test("a builder that is not finished but not blocked goes on in the next session
     /Session 2 of 3 done/,
   );
   assert.equal(notes.includes("blocked"), false);
-  assert.match(prompts[1] ?? "", /earlier work on this branch exists/);
+  assert.match(prompts[1] ?? "", /earlier work on .*open a new run file/);
   work.switch("build", false);
 });
 

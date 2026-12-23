@@ -25,6 +25,7 @@ import {
   resolvePrompt,
   stepPrompt,
 } from "./prompts.ts";
+import { earlierWork } from "./run-file.ts";
 import type { Answer, Conversation, LineTools } from "./line-tools.ts";
 import { startCard } from "./claim.ts";
 import { handOver } from "./hand-over.ts";
@@ -245,12 +246,14 @@ export class BuildLine {
       card.thread.some((m) => readNote(m.body) === "started");
     let sessions = 0;
     const { answer, gaveUp } = await runSessions(continued, {
-      session: (earlier) => {
+      session: async (earlier) => {
         sessions += 1;
         if (sessions > 1) this.tools.onSession?.(sessions, CONTINUE_SESSIONS);
+        const copy = (await this.tools.at.build()).path;
+        const work = earlier ? earlierWork(copy, card.number) : null;
         return withImplementProducts(
           this.tools,
-          buildPrompt(card, earlier, this.tools.at.name, input.report),
+          buildPrompt(card, work, this.tools.at.name, input.report),
           (prompt, needs) => this.turn(prompt, undefined, needs, "build"),
         );
       },

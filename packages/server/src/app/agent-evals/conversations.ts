@@ -156,7 +156,7 @@ async function builder(agent: Claude, directory: string) {
       alsoMcp: [finish.mcp],
       prompt: [
         goAhead(card.number),
-        buildPrompt(card, true, "fixture"),
+        buildPrompt(card, { hasRunFile: true, runsFolder: "runs" }, "fixture"),
         "The card above is the fake tracker's response to card show. The factory will record your final card comment in the fake tracker.",
         `Use fixture_read for the guides, runs/issue-1-dispatch.md, and ${EXPLORATION}. Use fixture_implement for any implementation of queue ordering.`,
       ].join("\n\n"),

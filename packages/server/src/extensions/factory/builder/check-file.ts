@@ -23,8 +23,11 @@ import { runsFolderOf } from "./copy-products.ts";
 const START = "<!-- software-factory:check";
 const END = "-->";
 
+export const checkFileName = (card: number) =>
+  `issue-${String(card)}-feature-check.md`;
+
 const fileOf = (copy: string, card: number) =>
-  join(runsFolderOf(copy), `issue-${String(card)}-feature-check.md`);
+  join(runsFolderOf(copy), checkFileName(card));
 
 export function forgetCheck(copy: string, card: number): void {
   rmSync(fileOf(copy, card), { force: true });
