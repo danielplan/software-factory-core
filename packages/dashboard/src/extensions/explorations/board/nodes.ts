@@ -14,7 +14,6 @@ import {
   placeOfCard,
   thingIdOf,
 } from "./idea-cards.ts";
-import { HTML_DRAWING_WIDTH } from "../../../../../core/src/kobble/drawing-document.ts";
 import { laneOf } from "./lane.ts";
 import { laneWidth } from "./lane-size.ts";
 
@@ -68,8 +67,9 @@ export const ownedByPerson = (n: ThingNode) =>
 export const droppedCard = (thing: Thing) =>
   thing.kind === "picture" || thing.kind === "file";
 
-// A kind's width on the board; none for a diagram, whose card sizes itself
-// to its picture (diagram-size.ts).
+// A kind's width on the board; none for a diagram or a drawing in HTML or
+// SVG, whose cards size themselves to what they show (diagram-size.ts,
+// sketch-widths.ts).
 const FIXED_WIDTHS: Partial<Record<Thing["kind"], number>> = {
   concept: 280,
   picture: 300,
@@ -84,8 +84,7 @@ const FIXED_WIDTHS: Partial<Record<Thing["kind"], number>> = {
 const WIDE_FORMS = new Set(["storyboard", "rules", "before-after", "data"]);
 
 function drawingWidth(drawing: Extract<Thing, { kind: "drawing" }>["drawing"]) {
-  // A drawing in HTML or SVG: a fixed width, its height follows its content.
-  if (drawing.form === "html") return HTML_DRAWING_WIDTH;
+  if (drawing.form === "html") return undefined;
   if (drawing.form === "screens") {
     const columns = drawing.screens.reduce(
       (sum, one) => sum + (one.device === "desktop" ? 300 : 220),

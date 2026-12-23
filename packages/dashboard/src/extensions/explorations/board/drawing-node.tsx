@@ -8,6 +8,7 @@
 
 import type { NodeProps } from "@xyflow/react";
 import { Check } from "lucide-react";
+import { use, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
@@ -21,6 +22,7 @@ import { PointIcon, Scene } from "./drawing-scene";
 import { OpenSpot } from "./drawing-spots";
 import { Frame, useBoardDo } from "./frame";
 import { isOpenWay, type Thing, type ThingNode } from "./nodes";
+import { SketchWidthsContext } from "./sketch-widths";
 
 type DrawingThing = Extract<Thing, { kind: "drawing" }>;
 type Drawing = DrawingThing["drawing"];
@@ -29,6 +31,23 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
   const t = useTranslation().t;
   const act = useBoardDo(data.page.exploration.id);
   const { thing } = data;
+  const { widthOf, say } = use(SketchWidthsContext);
+  // A way still waiting for its pick is part of the choice, not a place to
+  // answer from: nothing in it is clicked but Pick this way. The ways are
+  // also all as wide as the widest.
+  const waiting = isOpenWay(thing);
+  const onNeed = useCallback(
+    (need: number) => {
+      say(thing.id, { need, way: waiting });
+    },
+    [say, thing.id, waiting],
+  );
+  useEffect(
+    () => () => {
+      say(thing.id, null);
+    },
+    [say, thing.id],
+  );
   if (thing.kind !== "drawing") return null;
   const agree = () => {
     void act("board", { do: { act: "react", id: thing.id, reaction: "yes" } });
@@ -49,12 +68,10 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
   const tag = thing.way
     ? t(wayTag, { way: thing.way })
     : t(`sketch.forms.${thing.drawing.form}`);
-  // A way still waiting for its pick is part of the choice, not a place to
-  // answer from: nothing in it is clicked but Pick this way.
-  const waiting = isOpenWay(thing);
   return (
     <Frame
       data={data}
+      width={thing.drawing.form === "html" ? widthOf(thing.id) : undefined}
       title={thing.title}
       tag={tag}
       action={
@@ -68,7 +85,7 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
       <SketchLook value={data.page.look}>
         <PartPick value={waiting ? null : picked}>
           <Say value={waiting ? null : said}>
-            <DrawingBody drawing={thing.drawing} />
+            <DrawingBody drawing={thing.drawing} onNeed={onNeed} />
           </Say>
         </PartPick>
       </SketchLook>
@@ -76,12 +93,19 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
   );
 }
 
-function DrawingBody({ drawing }: Readonly<{ drawing: Drawing }>) {
+function DrawingBody({
+  drawing,
+  onNeed,
+}: Readonly<{ drawing: Drawing; onNeed: (need: number) => void }>) {
   switch (drawing.form) {
     case "html":
       return (
         <>
-          <HtmlDrawing html={drawing.html} tokens={drawing.tokens} />
+          <HtmlDrawing
+            html={drawing.html}
+            tokens={drawing.tokens}
+            onNeed={onNeed}
+          />
           <SpotAnswers html={drawing.html} />
         </>
       );

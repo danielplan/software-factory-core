@@ -12,10 +12,10 @@ import type { Thing } from "../src/extensions/explorations/board/nodes.ts";
 // A drawing in HTML is shown in a frame that loads nothing from outside, with
 // the product's look to borrow and its open spots marked quietly.
 
-test("a drawing in HTML has a width of its own; a row of screens is as wide as its devices", () => {
+test("a drawing in HTML sizes its own card; a row of screens is as wide as its devices", () => {
   const drawing = (drawing: object) =>
     ({ kind: "drawing", drawing }) as unknown as Thing;
-  assert.equal(widthOf(drawing({ form: "html", html: "<b>x</b>" })), 480);
+  assert.equal(widthOf(drawing({ form: "html", html: "<b>x</b>" })), undefined);
   const screen = (device?: string) => ({
     screen: "Orders",
     parts: [],
