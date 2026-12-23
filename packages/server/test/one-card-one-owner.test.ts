@@ -320,3 +320,20 @@ test("a build that stops is saved, and another computer's builder finishes the c
   assert.doesNotMatch(refs(), /refs\/kobble/);
   assert.equal(existsSync(b.copy), false);
 });
+
+test("a deleted folder git still lists does not stop the card: its own, or an older Kobble's", async () => {
+  const { a } = twoComputers();
+  const mine = await a.open();
+  rmSync(mine, { recursive: true });
+  await a.open();
+  assert.equal(git(mine, "branch", "--show-current").trim(), BRANCH);
+
+  // An older Kobble's `build`, on the card's branch when it was deleted.
+  rmSync(mine, { recursive: true });
+  git(a.source, "worktree", "prune");
+  const build = join(a.copies, "build");
+  git(a.source, "worktree", "add", "--quiet", build, BRANCH);
+  rmSync(build, { recursive: true });
+  await a.open();
+  assert.equal(git(mine, "branch", "--show-current").trim(), BRANCH);
+});

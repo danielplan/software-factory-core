@@ -58,7 +58,10 @@ branch, stays for a person to look at. A card whose work is in a folder where a
 program runs waits, alone, and looks again every ten minutes
 (`builder/folder-busy.ts`).
 
-A copy whose folder was deleted is made again when it is next needed.
+A copy whose folder was deleted is made again when it is next needed. When
+another of the factory's folders was deleted while on a card's branch (an
+older Kobble's `build`, say), git forgets it, so the card's own folder can
+take the branch.
 
 ## Packages come from a clone first
 
