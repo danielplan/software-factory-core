@@ -127,6 +127,16 @@ test("the gallery has sketches that need their card to grow, and a small one", (
   );
 });
 
+test("the gallery has Doodle's notes in their hard case: a part marked three times, with words below", () => {
+  assert.ok(
+    drawings().some(
+      (drawing) =>
+        "note" in drawing.drawing &&
+        (htmlOf(drawing).match(/data-new="Kind chip"/g) ?? []).length === 3,
+    ),
+  );
+});
+
 test("the gallery has stacked ways: several drawings, each its own way", () => {
   const ways = drawings()
     .map((drawing) => drawing.way)

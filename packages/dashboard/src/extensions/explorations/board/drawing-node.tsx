@@ -8,12 +8,13 @@
 
 import type { NodeProps } from "@xyflow/react";
 import { Check } from "lucide-react";
-import { use, useCallback, useEffect } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
 
 import { BeforeAfter, Kept, Play, MessageSketch, Rules } from "./drawing-forms";
+import { DoodleNote, NotesToggle } from "./drawing-notes";
 import { PartPick, type PartPicked, Say } from "./drawing-part";
 import { WayPick } from "./drawing-way";
 import { HtmlDrawing, SpotAnswers } from "./drawing-html";
@@ -23,6 +24,7 @@ import { OpenSpot } from "./drawing-spots";
 import { Frame, useBoardDo } from "./frame";
 import { isOpenWay, type Thing, type ThingNode } from "./nodes";
 import { SketchWidthsContext } from "./sketch-widths";
+import { hasNotes } from "../../../../../core/src/kobble/drawing-notes.ts";
 
 type DrawingThing = Extract<Thing, { kind: "drawing" }>;
 type Drawing = DrawingThing["drawing"];
@@ -36,6 +38,7 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
   // answer from: nothing in it is clicked but Pick this way. The ways are
   // also all as wide as the widest.
   const waiting = isOpenWay(thing);
+  const [notesHidden, setNotesHidden] = useState(false);
   const onNeed = useCallback(
     (need: number) => {
       say(thing.id, { need, way: waiting });
@@ -75,17 +78,33 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
       title={thing.title}
       tag={tag}
       action={
-        thing.way ? (
-          <WayPick picked={thing.reaction === "yes"} pick={pickWay} />
-        ) : (
-          <LooksRight agreed={thing.reaction === "yes"} agree={agree} />
-        )
+        <>
+          {thing.drawing.form === "html" &&
+            hasNotes(thing.drawing.html, thing.drawing.note) && (
+              <NotesToggle
+                hidden={notesHidden}
+                toggle={() => {
+                  setNotesHidden(!notesHidden);
+                }}
+              />
+            )}
+          {thing.way ? (
+            <WayPick picked={thing.reaction === "yes"} pick={pickWay} />
+          ) : (
+            <LooksRight agreed={thing.reaction === "yes"} agree={agree} />
+          )}
+        </>
       }
     >
       <SketchLook value={data.page.look}>
         <PartPick value={waiting ? null : picked}>
           <Say value={waiting ? null : said}>
-            <DrawingBody drawing={thing.drawing} onNeed={onNeed} />
+            <DrawingBody
+              sketch={thing.id}
+              notesHidden={notesHidden}
+              drawing={thing.drawing}
+              onNeed={onNeed}
+            />
           </Say>
         </PartPick>
       </SketchLook>
@@ -94,20 +113,25 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
 }
 
 function DrawingBody({
+  sketch,
+  notesHidden,
   drawing,
   onNeed,
-}: Readonly<{ drawing: Drawing; onNeed: (need: number) => void }>) {
+}: Readonly<{
+  sketch: string;
+  notesHidden: boolean;
+  drawing: Drawing;
+  onNeed: (need: number) => void;
+}>) {
   switch (drawing.form) {
     case "html":
       return (
-        <>
-          <HtmlDrawing
-            html={drawing.html}
-            tokens={drawing.tokens}
-            onNeed={onNeed}
-          />
-          <SpotAnswers html={drawing.html} />
-        </>
+        <HtmlBody
+          sketch={sketch}
+          notesHidden={notesHidden}
+          drawing={drawing}
+          onNeed={onNeed}
+        />
       );
     case "storyboard":
       return (
@@ -163,6 +187,34 @@ function DrawingBody({
     case "play":
       return <Play steps={drawing.steps} />;
   }
+}
+
+// A drawing in HTML: its frame, Doodle's words below it, then an open
+// spot's answers.
+function HtmlBody({
+  sketch,
+  notesHidden,
+  drawing,
+  onNeed,
+}: Readonly<{
+  sketch: string;
+  notesHidden: boolean;
+  drawing: Extract<Drawing, { form: "html" }>;
+  onNeed: (need: number) => void;
+}>) {
+  return (
+    <>
+      <HtmlDrawing
+        sketch={sketch}
+        notesHidden={notesHidden}
+        html={drawing.html}
+        tokens={drawing.tokens}
+        onNeed={onNeed}
+      />
+      {drawing.note && !notesHidden && <DoodleNote note={drawing.note} />}
+      <SpotAnswers html={drawing.html} />
+    </>
+  );
 }
 
 // Panels in even rows: two side by side for four, three for the rest.

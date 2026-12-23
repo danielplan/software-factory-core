@@ -29,11 +29,12 @@ const DESCRIPTION = [
   "a logic sketch (a flow, steps in order, what happens when; for a technical way a pipeline, a data model, where the AI sits) where they differ in how it works.",
   "Someone who never saw the chat must understand it at a glance.",
   "Short labels read best, but nothing refuses a long one: the board wraps every word.",
-  "Put any words that explain a sketch inside it (no separate caption).",
+  "A screen holds only its real, final words: never explaining words, a title about the sketch or a caption inside it.",
+  "What you want to say about a screen goes in note: the board shows it below the screen as yours. A flow or a diagram explains, so its words stay inside it.",
   "Draw small icons inline as SVG shapes in the product's own icon style: no icon fonts, no linked files, no web addresses.",
   "Never invent a part of the product: draw yourself only a piece that does not exist yet, in its style.",
   "Draw it from the product's tokens and the colours of the real pieces beside it, in the words and behaviour of its kind (a filter like its other filters), never marked as fake.",
-  'Mark the one thing the choice is about, new or changed, with data-new="Status filter" (a few words; the board shows a dotted outline and a small tag).',
+  'Mark the one thing the choice is about, new or changed, with data-new="Status filter" (a few words): the board draws your hand-drawn orange line around it with a small tag "New: Status filter". Mark that one thing, not every small change.',
   'A new piece with a colour or token the product lacks is refused. A piece no part is near (a map, a chart) is always data-new="A new kind of part", never a name of its own, and invents no style.',
   'Mark a spot still open with data-open="Delivery time" (a few words, never the question); when its answers are clear, add data-choices="Morning|Evening" (a few short answers, no spaces around =): the team taps one under the drawing and you hear it at once, so do not also ask it.',
   'Make a spot in a sketch clickable with data-say="We go with B" only for a real question to the team (a decision, or something you need to know):',
@@ -67,9 +68,11 @@ function needed(a: Args, name: string): string {
 
 // A drawing in HTML or SVG: a new one, or the same one drawn again.
 function htmlAct(a: Args): Act {
+  const note = text(a, "note")?.trim();
   const drawing = {
     form: "html" as const,
     html: checkHtml(needed(a, "html")),
+    ...(note ? { note } : {}),
   };
   const id = text(a, "id");
   const title = text(a, "title");
@@ -141,6 +144,13 @@ export function addDrawTool(server: McpServer, on: DrawOn): void {
             "kind html, with a way: true for a technical way (how it is built), picked apart from the ways a person sees.",
           ),
         html: z.string().optional().describe("kind html: the HTML or SVG."),
+        note: z
+          .string()
+          .max(300)
+          .optional()
+          .describe(
+            "kind html: your own words about a screen, shown below it. Give it again when you change the drawing.",
+          ),
         diagram: z
           .string()
           .optional()

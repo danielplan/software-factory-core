@@ -62,10 +62,9 @@ behaviour of its kind (a filter like the product's other filters). It is not
 called fake. A piece no part is near (a map, a chart) always carries the mark
 "A new kind of part", never a name of its own, and invents no style.
 
-- **Marked quietly.** The one new or changed thing carries `data-new="Status
-filter"`: the frame draws a thin dotted outline and a small muted tag with
-  those words (`drawing-document.ts`, the same document the hand-off's picture
-  uses), no fill, no colour. Everything else is the product as it renders. The
+- **Marked by Doodle.** The one new or changed thing carries `data-new="Status
+filter"`: Doodle's hand-drawn line and tag are drawn over it
+  ([Doodle's notes](sketch-notes.md)), with no style of its own in the sketch. Everything else is the product as it renders. The
   sketch has no browser frame, no page chrome and no data beyond what a part
   needs, so it is not taken for the working app.
 - **Held to the product's look.** Before a drawing is saved (`new-pieces.ts`,
@@ -90,11 +89,11 @@ instruction to read every time, no tests, stories,
 screens or installed packages, the gallery named or the copy rule told, nothing
 for a product with no components, and the list in Doodle's turn.
 `exploration-guide.test.ts` and `exploration-guide-parts.test.ts`: the guide's
-wording and the draw tool's, the collage, the one quiet mark, the prototype still
+wording and the draw tool's, the collage, the one mark, the prototype still
 offered after a pick. `new-pieces.test.ts`: a new piece in the product's tokens
 or the real pieces' colours fits; an own colour or a token the product lacks is
 refused with why; links, numbers and entities are no colour; only the marked
-piece is held to it; the frame's quiet mark.
+piece is held to it. Doodle's notes: `sketch-notes-browser.test.ts`.
 
 ## Open
 

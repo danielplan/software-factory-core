@@ -2,7 +2,8 @@
 // scripts, no network), as tall as its content and never scrolling (wider than
 // the frame, it is scaled down to fit), with the product's look
 // there to borrow from as CSS variables. A spot still open (data-open) is
-// marked quietly in place; one that carries answers (data-choices) has them
+// marked by Doodle's notes (drawing-notes.tsx), like a new part; one that
+// carries answers (data-choices) has them
 // under the frame to tap, said to Doodle at once; the others Doodle asks in
 // the chat's question box. A spot that says something (data-say) is clicked:
 // the page listens on the frame's document and says those words to Doodle as
@@ -17,13 +18,19 @@ import {
   sketchContentWidth,
 } from "../../../../../core/src/kobble/drawing-document.ts";
 import { fitScale, spotsWithAnswers, watchSays } from "./drawing-frame";
+import { placeNotes } from "./drawing-notes";
 import { PartChoices, PartPick, Say } from "./drawing-part";
 
 export function HtmlDrawing({
   html,
   tokens,
   onNeed,
+  sketch,
+  notesHidden,
 }: Readonly<{
+  // Which drawing this is, for its notes to be drawn step by step once.
+  sketch: string;
+  notesHidden: boolean;
   html: string;
   tokens?: Record<string, string>;
   // How wide the sketch needs to be, for its card (sketch-widths.ts).
@@ -36,7 +43,8 @@ export function HtmlDrawing({
   const [loads, setLoads] = useState(0);
   const say = use(Say);
   useEffect(() => {
-    const body = frame.current?.contentDocument?.body;
+    const doc = frame.current?.contentDocument;
+    const body = doc?.body;
     if (!body) return;
     const contentWidth = () =>
       sketchContentWidth(body.scrollWidth, body.clientWidth);
@@ -54,14 +62,21 @@ export function HtmlDrawing({
       const scale = fitScale(contentWidth(), body.clientWidth);
       body.style.zoom = String(scale);
       setHeight(Math.ceil(body.getBoundingClientRect().height));
+      // Doodle's notes go where the parts are now.
+      placeNotes(doc, `${sketch} ${html}`, notesHidden, t);
     };
+    // What can move a part without changing the sketch's size.
+    const moved = () => requestAnimationFrame(fit);
+    const MOVES = ["change", "toggle", "click", "transitionend"];
+    for (const event of MOVES) doc.addEventListener(event, moved, true);
     const watch = new ResizeObserver(fit);
     watch.observe(body);
     fit();
     return () => {
       watch.disconnect();
+      for (const event of MOVES) doc.removeEventListener(event, moved, true);
     };
-  }, [loads, onNeed]);
+  }, [loads, onNeed, sketch, html, notesHidden, t]);
   useEffect(() => {
     const doc = frame.current?.contentDocument;
     if (!doc || !say) return;

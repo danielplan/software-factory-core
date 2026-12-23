@@ -19,7 +19,7 @@ export function drawingLine(head: string, thing: DrawingThing): string {
 export function drawingWords(drawing: Drawing): string {
   switch (drawing.form) {
     case "html":
-      return htmlWords(drawing.html);
+      return htmlWords(drawing);
     case "storyboard":
       return drawing.panels
         .map((p) => `${p.when}: ${p.text}${openWords(p.open)}`)
@@ -54,10 +54,12 @@ export function drawingWords(drawing: Drawing): string {
   }
 }
 
-// A drawing in HTML or SVG: its labels, then the spots still open.
-function htmlWords(html: string): string {
+// A drawing in HTML or SVG: its labels, the spots still open, and Doodle's
+// words below it.
+function htmlWords({ html, note }: Extract<Drawing, { form: "html" }>): string {
   const open = openSpots(html).map((one) => ` [OPEN: ${one}]`);
-  return `${labelsOf(html).join(" | ")}${open.join("")}`;
+  const below = note ? ` (Doodle's note below: ${note})` : "";
+  return `${labelsOf(html).join(" | ")}${open.join("")}${below}`;
 }
 
 type Screen = Extract<Drawing, { form: "screen" }>;

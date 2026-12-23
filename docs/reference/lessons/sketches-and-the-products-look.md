@@ -34,16 +34,16 @@
 - **A word breaks when a box may shrink to nothing, and a long run never
   breaks in a row.** `overflow-wrap:anywhere` and a sketch's own `min-width:0`
   split words; with `break-word` an address in a flex row instead makes the
-  whole sketch shrink. Keep: the zeros are undone as `revert-layer`, a marked
-  box's width sits in `@layer marks` so any width the sketch sets wins, and a
-  run of 40 letters or more gets zero-width spaces.
-- **A label drawn outside the layout gets covered or cut.** An absolute
-  `::after` takes no room: it ran off the right edge, lay over its neighbour,
-  and over the row above a table cell, which takes no margin. Keep: the marked
-  box is as wide as its label, a cell or row holds it inside
-  (`drawing-marks.ts`); a cell's `::before` cannot read its row's attribute, so
-  each label gets its own rule. Try a mark in a narrow box, at the edge, beside
-  another and in a table.
+  whole sketch shrink. Keep: the zeros are undone as `revert-layer`, and a run
+  of 40 letters or more gets zero-width spaces.
+- **A mark made of the sketch's own styles changes the screen.** CSS labels
+  needed margins and smallest widths, and still read as part of the screen.
+  Keep: the marks are drawn over the sketch, in a shadow root, from the
+  measured parts (`drawing-notes.ts`). The picture runs those functions as
+  text, so each uses only its arguments and the others listed in
+  `notesScript`; a new one is added there.
+- **The board's canvas takes Space for panning**, from buttons on cards too.
+  Keep: a card's button carries `nokey`.
 - **A test page keeps the first document's script policy.** `setContent` on a
   reused page blocked the next document's nonced script, so the picture's fit
   silently did not run. Keep: a new page for each document.
