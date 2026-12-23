@@ -33,7 +33,7 @@ test("the feature check's guides ask for the checker's own check, this round", (
   assert.match(proof, /Proven needs your own check in this round/);
   assert.match(proof, /rerunning the product's `verify` command/);
   assert.match(proof, /only say what to check; they are never proof/);
-  assert.match(proof, /cannot check again stays \*\*Not proven\*\*/);
+  assert.match(proof, /cannot check again stays `not-proven`/);
   assert.match(
     guide("SKILL.md"),
     /A change that was made is not a promise proven/,
@@ -45,6 +45,7 @@ test("a second round's prompt asks to try each promise again", () => {
   const prompt = stepPrompt(card, step, null, {
     own: true,
     again: true,
+    ending: "check",
   });
   assert.match(prompt, /Proven needs your own check in this round/);
 });

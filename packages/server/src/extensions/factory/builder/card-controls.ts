@@ -49,12 +49,13 @@ type Board = { refresh(): Promise<void>; wait: { clear(): void } };
 type Thread = readonly { body: string }[];
 
 // This factory, for Build here: its name on the board, the account it works
-// as, how it takes the card's claim over (claims.ts), and whether the code
-// host has work on the card already.
+// as, how it takes the card's claim over and lets go of it (claims.ts), and
+// whether the code host has work on the card already.
 export type Self = {
   me?: string;
   account?: () => Promise<string | null>;
   takeOver?: (number: number) => Promise<boolean>;
+  letGo?: (number: number) => void;
   begun?: (number: number) => Promise<boolean>;
 };
 
@@ -135,6 +136,7 @@ export class CardControls {
     await this.pausedOrRefuse(number);
     await this.cards.comment(number, markComment(BACK_ASK, "moved-back"));
     await this.cards.move(number, "todo");
+    this.self.letGo?.(number);
     this.changed();
   }
 

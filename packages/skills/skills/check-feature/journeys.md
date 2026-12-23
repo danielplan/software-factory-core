@@ -1,4 +1,4 @@
-# Journeys: how to walk them and what the Result lists
+# Journeys: how to walk them and what the run file lists
 
 Read this with [check-feature](SKILL.md).
 
@@ -31,14 +31,14 @@ journeys above are final.
   screen, the same data and the same width, then look at both pictures
   together. Main's picture is the builder's `issue-<card>-before-<screen>.png`
   in the run's folder, or main's address when your prompt names one. When
-  neither exists, say in the Result that it was not compared with main, and
+  neither exists, say in the run file that it was not compared with main, and
   judge the copy by the card and the diff.
 - **Judge, do not diff pixels.** What would a person notice: text cut off or
   wrapping oddly, a column pushed out, an overlap, a state that looks broken,
   something moved, missing or doubled. A shifted pixel is not a finding.
 - **Anything that changed without the card meaning it is a finding:** fix it in
   place when it is small (a few lines, in what the branch changed), otherwise
-  send it back in the change list. Mention any relevant coverage gap in the Result.
+  send it back in the change list. Name what you did not cover in `not_checked`.
 
 ## Walking them
 
@@ -74,16 +74,15 @@ The factory runs your copy's products with **stand-ins** for what needs a
 key or an account (an AI service's answer, the code host) when the product
 declares some (`standIns` in its `product.json`); your prompt lists them
 under your copy's products. Click the flows behind them through to the end
-against those answers, and say in the Result that the answers were
-stand-ins. A stand-in sign-in (a made-up user and password your prompt
+against those answers, and name them in the promise's `mocked`. A stand-in sign-in (a made-up user and password your prompt
 lists) is for the product's real sign-in page: sign in once with it, take
-your screenshots after signing in, and name it in the promise's `Mocked` line;
+your screenshots after signing in, and name it in the promise's `mocked`;
 a promise behind sign-in is then proven, not limited. When that one sign-in
 fails, do not try again and do not make an account: the check is limited
 ([limited.md](limited.md)). Where there are none, or one is not enough, you may make a mock of
 your own for what surrounds the change (a made-up release, a local git
 repository as the remote, an answer changed in the browser, a clock) and
-name it in the promise's block ([mocks.md](mocks.md)); what the card
+name it there too ([mocks.md](mocks.md)); what the card
 itself changes is never mocked. Never look for a real key or make an account.
 With neither a stand-in nor a mock, check what the product does around the
 service (what it would send, how it handles an answer through its tests, what a
@@ -92,11 +91,11 @@ person sees while the key is not set) and make the check limited
 "Not tried live" holds only what truly needs the owner (a real payment, a
 real outside account), with how they try it.
 
-## The Result's Journeys
+## The Journeys in the run file
 
-The Result's **Proof** ([proof.md](proof.md)) comes first: it holds each
-promise of the card with its verdict. The Journeys below say how you walked
-the product to get there, with the console and the network.
+Each promise with its verdict goes in your finish ([proof.md](proof.md)). The
+Journeys, in the run file, say how you walked the product to get there, with
+the console and the network.
 
 One entry per journey you walked:
 
@@ -110,7 +109,7 @@ One entry per journey you walked:
 ```
 
 Each entry briefly says what you tried and what happened. Mention relevant
-console or network findings. Reuse evidence from Proof when it shows the
+console or network findings. Reuse a promise's screenshots when they show the
 same result. For a problem, include reproduction steps and a screenshot.
 
 A journey for a screen in reach that the card does not name says so ("in

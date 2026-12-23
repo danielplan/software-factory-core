@@ -2,7 +2,7 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [The Factory](factory.md)
 
-**Type:** Reference · Answers: what does a card the builder got stuck on show, and how does a build session end?
+**Type:** Reference · Answers: what does a card the builder got stuck on show, and how does a step of the build end?
 
 When the builder asks a question, cannot finish, or the checks stay red after
 three rounds, it says why on the card, labels it `factory: stuck` and moves
@@ -29,20 +29,26 @@ Sprocket, Take it back, Close card). Unfinished work is saved
 ([the builder's working copies](build-copies.md)). A plan that still leaves a decision to the owner puts its
 card here before the builder takes it: [ready cards](ready-cards.md).
 
-## How a build session ends
+## How a step ends
 
-The builder ends by calling a `finish` tool, served on this computer for that
-session only, with one of five results. The call is refused until the fields
-the result needs are there
-([decision 0105](../../decisions/0105-the-builder-ends-with-a-typed-finish.md)):
+Every session of a build step ends by calling a `finish` tool, served on this
+computer for that session only. Its prompt lists the results it may end with
+(`builder/endings.ts`), and the call is refused until the fields the result
+needs are there, so the agent corrects it in the same session. The factory reads
+nothing else: no last line, no heading
+([decision 0107](../../decisions/0107-every-step-ends-with-a-typed-finish.md)):
 
-| Result            | Fields                                                               |
-| ----------------- | -------------------------------------------------------------------- |
-| `done`            | the pull request's description (`already_done` when nothing changed) |
-| `continue`        | done, next                                                           |
-| `needs_you`       | question, why, two to four answers, suggested, finished              |
-| `factory_problem` | failed, tried, instead                                               |
-| `gave_up`         | done, missing, why                                                   |
+| Result            | Who may give it          | Fields                                                                  |
+| ----------------- | ------------------------ | ----------------------------------------------------------------------- |
+| `done`            | every step               | description (a build: the pull request's; `already_done`, `not_proven`) |
+| `back`            | a check or a team's step | changes: what Implement must do                                         |
+| `already_fixed`   | the look at main         | description: which card fixed it                                        |
+| `continue`        | a build                  | done, next                                                              |
+| `needs_you`       | every step               | question, why, two to four answers, suggested, finished                 |
+| `factory_problem` | every step               | failed, tried, instead                                                  |
+| `gave_up`         | every step               | done, missing, why                                                      |
+
+The feature check's `done` also carries [its promises](feature-check-proof.md).
 
 The finish is kept in the card's comment as a hidden block, which the page
 reads the kind and fields from. A factory problem of the project's or this
@@ -54,9 +60,8 @@ in general words) goes to Kobble's public
 secrets taken out, only while sending Kobble's problems is switched on
 ([decision 0092](../../decisions/0092-kobbles-own-problems-go-to-kobbles-repo-never-a-signal.md)).
 The card says "Already reported to Kobble" only when the post was made. A
-missing way to check is no stop at all: [a limited check](limited-feature-check.md). A session that ends without a finish is sent back once; then the card
-is Could not finish with "It ended without saying why". The other steps of the
-build line still end with a `STATUS` line.
+missing way to check is no stop at all: [a limited check](limited-feature-check.md). A session that ends without a finish is told so, twice at most; then the card
+is Could not finish with "It ended without saying why".
 
 - **Out of sessions** is not a failure: its button is **Continue**, which gives
   three more sessions

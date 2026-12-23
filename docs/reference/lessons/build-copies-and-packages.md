@@ -21,7 +21,7 @@
 - **A folder switched from card to card mixes them up.** Two builds met in
   one copy and work not committed was lost. Keep: one folder per card, saved
   before it goes
-  ([decision 0107](../../decisions/0107-one-card-one-owner-one-folder.md)).
+  ([decision 0108](../../decisions/0108-one-card-one-owner-one-folder.md)).
 - **A look at the free space of a folder that is not made yet must not fail
   open.** `statfs` on a copies folder that does not exist throws, and a
   throw that reads as "unlimited" lets the copy be made on a full disk.

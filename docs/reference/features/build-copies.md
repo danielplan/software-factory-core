@@ -9,7 +9,7 @@
 The builder works on card 7 in `<project>-factory-copies/card-7`, made from
 the card's branch when its build starts and never switched to another card
 (`builder/card-copies.ts`,
-[decision 0107](../../decisions/0107-one-card-one-owner-one-folder.md)). Only
+[decision 0108](../../decisions/0108-one-card-one-owner-one-folder.md)). Only
 the factory that has the card works in it ([taking over a
 card](taking-over-a-card.md)). Each folder has its own ports, test data and
 settings ([copy settings](copy-settings.md)). The upgrade's `kobble-upgrade`
@@ -27,20 +27,36 @@ not committed, new files too; never what git ignores, a settings file
 puts it back: the commits on the branch, the changes uncommitted. When origin's
 branch went on or another way since, that branch is used and the saved work
 is kept as `factory/issue-<n>-kept-<commit>` on this computer. The ref goes
-once the branch on origin has everything. `git ls-remote origin
+once the branch on origin has everything.
+
+A folder only replaces or takes away the saved work it put back or wrote
+last, which it remembers in git refs of its own
+(`refs/worktree/kobble/saved`, `builder/saved-marks.ts`), also after a
+restart. When something else is saved (the folder was left on a computer that
+lost the card, or Kobble closed before the saved work was put back), that is
+not touched: the folder stays with its work, and the log says so. The card's
+next build there starts from what is saved, and what the folder held is kept
+as `factory/issue-<n>-kept-<commit>`.
+
+`git ls-remote origin
 'refs/kobble/*'` lists what is claimed and saved.
 
 ## When the folder goes
 
 After each reading of the board, a card's folder goes once the card is no
 longer in progress (or another factory has it) and everything in it is pushed
-or saved. Programs still running in it are stopped first. When something cannot
+or saved. Programs still running in it, or in the demo factories it made beside
+it (`card-7-demo`, `card-7-demo-server` …), are stopped first, as after each
+turn and before the checks (`builder/leftovers.ts`; Sieve's `tryout` and a
+card's Try it do the same before they start). When something cannot
 be saved, the folder stays and the server's log says why, once. What git
 ignores (a local database, a build) goes with it.
 
 An older Kobble's folders (`build`, `build-2` …) go the same way, their card's
 work saved first; one in which a program runs, or with work on no card's
-branch, stays for a person to look at.
+branch, stays for a person to look at. A card whose work is in a folder where a
+program runs waits, alone, and looks again every ten minutes
+(`builder/folder-busy.ts`).
 
 ## Packages come from a clone first
 
@@ -77,7 +93,8 @@ is its packages goes when it is due.
 
 ## What was checked
 
-`one-card-one-owner.test.ts` (two builders at the same moment, work saved and
+`saved-work.test.ts` (saved work never replaced by a folder that did not have
+it), `one-card-one-owner.test.ts` (two builders at the same moment, work saved and
 carried on elsewhere, a folder with unsaved work kept, an older Kobble's
 folders), `install-clone.test.ts` and `copy-changes.test.ts` in
 `packages/server/test`, with real git and stand-in computers. Not seen: two

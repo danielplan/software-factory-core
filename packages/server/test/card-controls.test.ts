@@ -21,7 +21,6 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
-import { finished } from "./pretend-finish.ts";
 
 const plan = withPlan("Say hello.", "Add HELLO.md."); // The board at work, with the owner's controls on its cards.
 function staged(...args: Parameters<typeof setUp>) {
@@ -66,7 +65,7 @@ test("Pause stops a building card at a safe point, keeps its branch and frees it
         });
       }
       writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
-      return finished(options, "Done.\nSTATUS: done");
+      return Promise.resolve({ ok: true, text: "Done.\nSTATUS: done" });
     },
     interrupt: (session) => {
       interrupted.push(session);
@@ -279,7 +278,7 @@ test("a Planned card waits in To do until Let in takes its label off; then the b
   const claude: Claude = {
     run: (options) => {
       writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
-      return finished(options, "Done.\nSTATUS: done");
+      return Promise.resolve({ ok: true, text: "Done.\nSTATUS: done" });
     },
     interrupt: () => false,
   };
@@ -315,7 +314,7 @@ test("a Planned card shows its estimate on the board, with the builder off", asy
     ],
   ]);
   const claude: Claude = {
-    run: (options) => finished(options, "STATUS: done"),
+    run: () => Promise.resolve({ ok: true, text: "STATUS: done" }),
     interrupt: () => false,
   };
   const { work } = staged(kept, claude, copy, []);

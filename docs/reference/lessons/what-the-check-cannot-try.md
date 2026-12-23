@@ -36,13 +36,10 @@
   sits behind sign-in
   ([a stand-in sign-in](../features/feature-check-copy.md#a-stand-in-sign-in),
   [card 608](../../../factory/runs/issue-608-stand-in-sign-in.md)).
-- **A heading is the signal, so a stale one holds a card back.** The hand-over
-  reads the run file's `### Feature check limited` section
-  (`builder/limited-check.ts`) to leave the card in Review instead of merging
-  on green. A later check that is no longer limited must take the section out
-  (`check-feature/limited.md` says so), or the card never merges by itself.
-  Keep: a signal in a file is written by one step, and the step that changes it
-  removes it.
+- **A signal kept in a file goes stale.** A `### Feature check limited` heading
+  left by an earlier check kept a card from merging. Keep: each check starts
+  without the last one's result, which only the factory writes
+  (`builder/check-file.ts`).
 - **Not built, on purpose:** a stored "limited" field and a "Confirmed"
   button per untried part. The card's comment and the pull request carry the
   list; a button needs a design (Doodle's) and a field on the card.

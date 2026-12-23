@@ -1,15 +1,8 @@
-// What the builder's typed finish says, kept in its comment on the card as a
+// What a step's typed finish says, kept in its comment on the card as a
 // hidden block (<!-- software-factory:finish {json} -->), so the Factory page
 // reads the kind of stop and its fields from the finish itself, never from
 // the words around it.
 
-export const FINISH_RESULTS = [
-  "done",
-  "continue",
-  "needs_you",
-  "factory_problem",
-  "gave_up",
-] as const;
 export type { Finish } from "../../../asking-view.ts";
 import type { Finish } from "../../../asking-view.ts";
 

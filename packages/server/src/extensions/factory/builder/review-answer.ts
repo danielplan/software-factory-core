@@ -1,10 +1,10 @@
 // What a card in Review should do next: the one answer on top of the card
 // (Ready to merge, Safe to merge and look at one thing after, Try this first,
-// Check it again, Something is broken). The feature check writes it in its
-// Result, under "Next step", since it knows what it tried; the factory reads
-// it beside the Proof and corrects an answer that cannot be right: a card
-// whose Proof leaves a promise not proven is never "Ready to merge", and
-// "Check it again" says nothing without what to try for real. A card in
+// Check it again, Something is broken). The feature check gives it with its
+// result (`next_step`), since it knows what it tried; the factory corrects an
+// answer that cannot be right: a card whose Proof leaves a promise not proven
+// is never "Ready to merge", and "Check it again" says nothing without what
+// to try for real. A card in
 // Review from before has no answer: it is worked out from its kept proof. The
 // answer rides on the review-ready note (protocol.ts); the owner's "I tried
 // it, it works" is a note after it.
@@ -17,9 +17,7 @@ import {
   readNote,
 } from "./protocol.ts";
 import { checkWithRealAi } from "./live-ai.ts";
-import { bulletText, runTexts, sectionAfter } from "./run-sections.ts";
-
-const NEXT_STEP = /^#{2,4}\s+Next step\s*$/im;
+import type { CheckResult } from "./check-result.ts";
 
 // What the owner's note and the ask for a second check say, and how the
 // check's ask is told from any other word of the owner's.
@@ -35,38 +33,17 @@ export const checkAgainText = (tryReal: string) =>
 export const isCheckAgain = (body: string) =>
   body.trim().startsWith(CHECK_AGAIN_ASK);
 
-// The words the check may use for each answer ("check-again", "Check it
-// again" and "Check again" all mean one).
-function kindOf(words: string): AnswerKind | null {
-  const said = words.toLowerCase();
-  if (/again/.test(said)) return "check-again";
-  if (/first/.test(said)) return "try-first";
-  if (/broken/.test(said)) return "broken";
-  if (/safe/.test(said)) return "safe";
-  if (/ready/.test(said)) return "ready";
-  return null;
-}
-
 type Written = { kind: AnswerKind; say: string; tryReal: string };
 
-// The answer the check wrote in its Result, as it wrote it; null when it
-// wrote none (or one with a word that is none of the five).
-export function answerFor(copy: string, card: number): Written | null {
-  for (const text of runTexts(copy, card)) {
-    const section = sectionAfter(text, NEXT_STEP);
-    if (!section) continue;
-    const lines = section.split("\n");
-    const kind = kindOf(bulletText(lines, "Answer") ?? "");
-    if (kind === null) continue;
-    return {
-      kind,
-      say: (bulletText(lines, "Say") ?? "").replace(/[*_]/g, "").trim(),
-      tryReal: (bulletText(lines, "Try for real") ?? "")
-        .replace(/[*_]/g, "")
-        .trim(),
-    };
-  }
-  return null;
+// The answer the check gave with its result; null when it gave none.
+export function answerOf(check: CheckResult | null): Written | null {
+  const next = check?.next_step;
+  if (!next) return null;
+  return {
+    kind: next.answer,
+    say: next.say ?? "",
+    tryReal: next.try_for_real ?? "",
+  };
 }
 
 // The answer, corrected. Only a card with a feature check (a Proof) has one.

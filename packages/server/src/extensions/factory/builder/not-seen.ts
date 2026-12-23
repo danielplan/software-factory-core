@@ -41,7 +41,9 @@ export type NotSeen = {
 
 // The last review-ready note's own marks: what it says was not proven, and
 // the proof list it carries.
-function lastReviewReady(thread: Thread): Pick<Message, "body"> | undefined {
+export function lastReviewReady(
+  thread: Thread,
+): Pick<Message, "body"> | undefined {
   return thread.findLast((m) => readNote(m.body) === "review-ready");
 }
 

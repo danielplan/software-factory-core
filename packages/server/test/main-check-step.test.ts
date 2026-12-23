@@ -117,7 +117,7 @@ test("the look is given the card's failure and what merged since", async () => {
   const prompt = prompts.find((p) => p.includes(CHECK)) ?? "";
   assert.match(prompt, /check-main/);
   assert.match(prompt, /#30: Fix the chip \(pull request #50/);
-  assert.match(prompt, /STATUS: already-fixed/);
+  assert.match(prompt, /`already_fixed`/);
 });
 
 test("a card started before goes straight to Implement, the look is for its first start", async () => {

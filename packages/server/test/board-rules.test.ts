@@ -20,7 +20,6 @@ import {
   linkRepositoryFiles,
   markComment,
   readNote,
-  readStatusLine,
   stripMarker,
 } from "../src/extensions/factory/builder/protocol.ts";
 
@@ -63,7 +62,7 @@ const none = new Set<number>();
 // A commit's full id: links name it, never the branch, which is deleted once merged.
 const COMMIT = "0123456789abcdef0123456789abcdef01234567";
 
-test("the factory's notes carry a hidden mark; an agent's answer ends with its status", () => {
+test("the factory's notes carry a hidden mark, and an answer's files are linked", () => {
   const said = markComment("Which currency?  ", "question");
   assert.equal(readNote(said), "question");
   assert.equal(isFactory(said), true);
@@ -71,16 +70,6 @@ test("the factory's notes carry a hidden mark; an agent's answer ends with its s
   assert.equal(readNote("<!-- software-factory:unknown -->"), null);
   assert.equal(isFactory("A plain comment"), false);
   assert.equal(stripMarker("A plain comment"), "A plain comment");
-
-  assert.deepEqual(readStatusLine("Done it.\n**STATUS: done**\n"), {
-    text: "Done it.",
-    status: "done",
-  });
-  assert.deepEqual(readStatusLine("No status here"), {
-    text: "No status here",
-    status: null,
-  });
-  assert.equal(readStatusLine("Hm\nSTATUS: two words").status, null);
 
   assert.equal(
     linkRepositoryFiles(

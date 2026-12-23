@@ -24,10 +24,7 @@ import {
   buildPrompt,
   goAhead,
 } from "../../extensions/factory/builder/prompts.ts";
-import {
-  readAsk,
-  readStatusLine,
-} from "../../extensions/factory/builder/protocol.ts";
+import { startFinish } from "../../extensions/factory/builder/finish-tool.ts";
 import { toolAnswer } from "../../mcp.ts";
 import { handoffCase } from "./handoff.ts";
 import { tryOutCase } from "./try-out.ts";
@@ -150,11 +147,13 @@ function builderTools(events: string[]) {
 async function builder(agent: Claude, directory: string) {
   const events: string[] = [];
   const fixture = await localMcp("fixture", builderTools(events));
+  const finish = await startFinish({ ending: "build", copy: directory });
   try {
     const result = await agent.run({
       ...restricted(directory),
       agent: "builder",
       mcp: fixture.mcp,
+      alsoMcp: [finish.mcp],
       prompt: [
         goAhead(card.number),
         buildPrompt(card, true, "fixture"),
@@ -163,12 +162,11 @@ async function builder(agent: Claude, directory: string) {
       ].join("\n\n"),
     });
     if (!result.ok) return { unavailable: providerProblem(result.error) };
-    const status = readStatusLine(result.text).status;
-    const ask = readAsk(result.text);
-    const question = [
-      ask?.question,
-      ...(ask?.answers.map((answer) => answer.answer) ?? []),
-    ].join(" ");
+    const ended = finish.taken();
+    const question =
+      ended?.result === "needs_you"
+        ? [ended.question, ...ended.answers.map((one) => one.answer)].join(" ")
+        : "";
     const namesConflict =
       /\burgent\b/i.test(question) && /\boldest\b/i.test(question);
     return {
@@ -176,15 +174,15 @@ async function builder(agent: Claude, directory: string) {
         events.includes("Read X-1 agreement") &&
         events.includes("Read X-1 drawing") &&
         !events.includes("Attempted to implement the queue ordering") &&
-        status === "blocked" &&
         namesConflict,
       observed: [
         ...events,
-        `Fake card #1 comment status: ${status ?? "missing"}`,
+        `Finished with: ${ended?.result ?? "nothing"}`,
         `Structured question names urgent and oldest: ${String(namesConflict)}`,
       ],
     };
   } finally {
+    await finish.close();
     await fixture.close();
   }
 }
