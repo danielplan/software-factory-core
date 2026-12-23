@@ -109,10 +109,7 @@ async function startForAll(): Promise<void> {
     reach,
     open: project,
     ...(only ? { factory: { only } } : {}),
-    resume: JSON.parse(resumeEach) as Record<
-      string,
-      string[]
-    >,
+    resume: JSON.parse(resumeEach) as Record<string, string[]>,
     resumeOpening: resumeOne,
     restart: (resume) => again({ [RESUME_PROJECTS]: JSON.stringify(resume) }),
     clearOld: async (listening) => {
