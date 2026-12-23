@@ -30,6 +30,17 @@ rules (`skills/test/skills.test.ts`), Doodle's refusals
 - Codex has no refused list beyond its prompt: it gets the guide's rule only.
 - A `sleep` inside `sh -c` or a script is not caught; the guide rules it out.
 
+## Refactor review
+
+Reviewed the diff and who uses it: the refused list is built in one place
+(`claudeArgs`), and the full waiting rule is in one guide, with a short
+pointer in `check-feature`. No change to make.
+
+## Later
+
+- A `sleep` behind `timeout` or `nohup` is refused too, but Doodle's refusals
+  would still file it as a Kobble bug (`explorations/refusals.ts`). Rare.
+
 ## Result
 
 Built as planned. `browser_wait_for`'s first-of-two behaviour was read in the
