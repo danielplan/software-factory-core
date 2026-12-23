@@ -30,6 +30,10 @@ All of the plan. Checked: the tests near the change, the type check, lint, and t
 
 A copy's demo project made before this change needs `scripts/kobble-demo-board.ts` run on it again to show the made-up rules.
 
+## Refactor
+
+Reviewed the whole change against its callers: the note's marks, the board's read with the builder on and off, the guides and skills. No structural change needed. Fixed: the demo board script's type lacked `learned`, a comment line ran long, and the card feature page did not say the new line. Type check, docs check and the tests near it pass.
+
 ## Reach
 
 - Review-ready note: hand-over, the card panel's history (the note's words), the board card.

@@ -14,6 +14,8 @@ lighter beside it, no dot between; **Building** only before the first step
 begins), with a thin strip and one line, "Now: …", of what the builder does;
 **Waiting**, **Hint
 sent**, **Clash** (red border), or a pause or question from the status sign.
+In Review, a card whose run learned design rules says each, **Learned: …**
+([how a rule is learned](knowledge-base.md#design-rules-that-learn-from-the-team)).
 A pull request shows as a link, **Merged** once merged. Where a card came from
 and who builds it are in its panel. Column heads have an icon, a name and a
 count; **How it builds** is at the head of Building and Auto-merge with Merge

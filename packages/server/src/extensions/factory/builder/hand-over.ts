@@ -174,8 +174,8 @@ async function merge(
 
 // The note that says the pull request waits in Review: what was not
 // proven, what was not checked, the design rules learned and the proof list
-// ride on it as hidden marks, so the card shows them; Merge asks first when something was not
-// proven.
+// ride on it as hidden marks, so the card shows them; Merge asks first when
+// something was not proven.
 function reviewReadyNote(
   url: string,
   limited: string | null,

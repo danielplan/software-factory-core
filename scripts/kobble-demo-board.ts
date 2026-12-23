@@ -139,6 +139,8 @@ const reviewed: {
   builder: string[];
   notChecked?: string[];
   answer?: ReviewAnswer;
+  // The design rules the run learned, as the card says them.
+  learned?: string[];
 }[] = [
   {
     title: "Show the delivery date in the basket",
