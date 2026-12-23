@@ -68,13 +68,13 @@ Words that explain go inside the picture; nothing is refused for length. Icons
 are inline SVG, never fonts, files or addresses. In the plan, say whether the
 parts came from its gallery or its code.
 
-**Logic over time is drawn.** A question about how something behaves over
+**Logic over time is drawn.** How something behaves over
 time (states, what happens when X arrives after Y, who can do what when) is
 drawn first, as states and moves or a flow, with the open spot marked; ask there.
 
 **Ways are sketches, stacked; prototypes come later.** A prototype costs time
 and money, a sketch takes seconds: open up with two to four really different
-drawings with their `way`. The board stacks them under each
+drawings with their `way`; cards grow. The board stacks them under each
 other; the team picks one with **Pick this way**: the others are removed, and
 the picked one stays in place. Someone who has never seen the chat must understand each.
 

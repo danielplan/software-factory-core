@@ -84,7 +84,10 @@ body{padding:${PAD}px;background:var(--bg);color:var(--text);font:13px/1.4 var(-
 *{box-sizing:border-box}
 svg{max-width:100%;height:auto}
 [data-new],[data-open]{margin-top:20px!important}
-:where(span,b,i,em,strong,small,a,label):where([data-new],[data-open]){display:inline-block}
+:where(span,b,i,em,strong,small,a,label,button):where([data-new],[data-open]){display:inline-block}
+:where(span,b,i,em,strong,small,a,label,button):where([data-new],[data-open])::before{display:block;height:0;visibility:hidden;white-space:nowrap}
+:where(span,b,i,em,strong,small,a,label,button)[data-new]::before{content:attr(data-new);padding:0 4px;font:500 9px/1.4 var(--font)}
+:where(span,b,i,em,strong,small,a,label,button)[data-open]::before{content:attr(data-open);padding:0 5px;font:600 10px/1.4 var(--font)}
 [data-new]{position:relative;outline:1px dotted ${MARK};outline-offset:3px;border-radius:var(--radius)}
 [data-new]::after{content:attr(data-new);position:absolute;bottom:calc(100% + 4px);left:0;width:max-content;white-space:nowrap;padding:0 4px;background:var(--bg);color:${MARK};font:500 9px/1.4 var(--font)}
 [data-open]{position:relative;outline:1.5px dashed var(--accent);outline-offset:2px;border-radius:var(--radius)}

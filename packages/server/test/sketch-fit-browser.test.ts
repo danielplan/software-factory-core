@@ -110,6 +110,24 @@ test("in a browser, a sketch is as wide as it needs, with no word split, cut or 
       },
     );
 
+    await t.test(
+      "labels of small neighbours do not cover each other",
+      async () => {
+        await open(
+          `<span id="a" data-new="New: record the learnings">A</span> <span id="b" data-open="Which day comes first?">B</span>`,
+        );
+        const [first, second] = await page.evaluate<[number, number][]>(
+          `["a", "b"].map((id) => {
+          const el = document.getElementById(id);
+          const label = getComputedStyle(el, "::after");
+          const left = el.getBoundingClientRect().left + parseFloat(label.left);
+          return [left, left + parseFloat(label.width) + parseFloat(label.paddingLeft) * 2];
+        })`,
+        );
+        assert.ok((first?.[1] ?? 0) <= (second?.[0] ?? 0), "side by side");
+      },
+    );
+
     await t.test("a sketch wider than the widest card is scaled", async () => {
       await open(`<div style="width:1400px">wide</div>`);
       const got = await page.evaluate(

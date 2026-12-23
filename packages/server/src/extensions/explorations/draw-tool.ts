@@ -23,7 +23,8 @@ export type DrawOn = {
 const DESCRIPTION = [
   "Draw on the board, freely.",
   "html: HTML or SVG for a screen of the product's real parts (on the device it is used on), a flow, a little scene, a chart, any picture that shows or explains something.",
-  "It is shown in a sandbox with no scripts or network, sized to its content; the product's look is there as CSS variables (--bg, --surface, --text, --muted, --accent, --line, --radius, --font), and so are the product's own tokens named in your instructions.",
+  "It is shown in a sandbox with no scripts or network, as tall as its content; the product's look is there as CSS variables (--bg, --surface, --text, --muted, --accent, --line, --radius, --font), and so are the product's own tokens named in your instructions.",
+  "Its card is as wide as the sketch needs (480 to 840 px, wider is scaled down), so a flow with many steps or a comparison may set its own width, without max-width:100%; a small thing stays small.",
   "Draw what the choice is about: a screen way is a collage of the product's real parts (its markup, styles, sample data and words, only the part the choice is about, no browser frame or page chrome) where ways differ in what a person sees,",
   "a logic sketch (a flow, steps in order, what happens when; for a technical way a pipeline, a data model, where the AI sits) where they differ in how it works.",
   "Someone who never saw the chat must understand it at a glance.",
