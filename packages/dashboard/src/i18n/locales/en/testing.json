@@ -49,11 +49,11 @@
     "addDay": "Add a day",
     "removeDay": "Remove day {{number}}",
     "send": "Send {{name}}",
-    "about": "About 20 minutes a day · on this computer, never the live app"
+    "about": "About 20 minutes a day, on this computer, never the live app"
   },
   "run": {
     "cannotRead": "This test cannot be read",
-    "on": "{{place}} · {{when}} · on {{on}}",
+    "on": "{{place}}, {{when}}, on {{on}}",
     "again": "Test {{name}} again",
     "day": "Day {{number}}",
     "couldNotFinish": "The test could not finish",

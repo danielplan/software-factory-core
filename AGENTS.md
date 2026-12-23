@@ -96,8 +96,11 @@ here reach every company with its next upgrade, so they are made with care.
 
 ## Commands
 
-At the root: `npm install` once, then `npm run verify` (format, lint, type
-check, unused code, copy-paste, tests with coverage, the docs check).
+At the root: `npm install` once, then `npm run verify:all` (format, lint,
+type check, unused code, copy-paste, tests with coverage, the docs check).
+The factory and the git hooks run it too (the server's `product.json`:
+`verify`, `alsoChecks`), so an upgrade rewriting `npm run verify` cannot
+turn the checks off, as happened from 8 to 23 December.
 One test file: `npm run test:file -- packages/core/test/some.test.ts` (the
 same limits and setup as the full run).
 

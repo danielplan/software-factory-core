@@ -118,7 +118,9 @@ export function envOfCopy(
   folder?: string,
 ): Record<string, string> {
   const place = placeOf(copy, folder);
-  if (!place) return { FACTORY_COPY: copy };
+  // A Kobble started in a copy never reads the owner's list of projects.
+  const own = { FACTORY_COPY: copy, SOFTWARE_FACTORY_HOME: `${copy}-home` };
+  if (!place) return own;
   const filled = checkEnvs.flatMap((env) =>
     Object.entries(env).map(([key, value]): [string, string] => [
       key,
@@ -126,7 +128,7 @@ export function envOfCopy(
     ]),
   );
   return {
-    FACTORY_COPY: copy,
+    ...own,
     FACTORY_COPY_NUMBER: String(place.number),
     FACTORY_PORT: String(place.port),
     ...Object.fromEntries(filled),

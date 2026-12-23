@@ -173,7 +173,9 @@ function Step({ said, at }: Readonly<{ said: Said[]; at: number }>) {
       <span className={cn(STEP, "min-w-0 flex-1 truncate")}>
         {noteLine(said, at, t)}
         {answered && (
-          <span className={SMALL}> · {t("factory.panel.answered")}</span>
+          <span className={cn(SMALL, "ml-2")}>
+            {t("factory.panel.answered")}
+          </span>
         )}
       </span>
       <Time at={one.at} />

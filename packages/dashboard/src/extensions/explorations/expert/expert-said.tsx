@@ -225,8 +225,7 @@ function ChangedLine({
     >
       {t("expert.changedLine", { count: changed.things.length })}
       {first && (
-        <span className="font-semibold">
-          {" · "}
+        <span className="ml-2 font-semibold">
           {t("expert.show")}
         </span>
       )}

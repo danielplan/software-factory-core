@@ -55,6 +55,13 @@ foot. The status line and the note lines come from the factory's notes on the
 card (`note` on each message of the card's read) and the board's column
 (`card-view.ts`).
 
+The panel has at most one small heading per part (an icon, then the words) and
+few text styles: headings, steps, and small times and day lines. A builder step
+in the timeline is a round icon and one line with no name; a person's words are
+a soft bubble with only their name. The box that waits for the owner is framed
+in amber and looks the same above the columns and in the panel
+(`waiting-card.tsx`, `panel-card.tsx`).
+
 ## Where it lives
 
 `packages/dashboard/src/extensions/factory/`: `board-card.tsx` and

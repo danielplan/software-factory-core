@@ -11,9 +11,9 @@
   "newTitle": "Neue Version auf GitHub: {{changes}}",
   "newText": "Aktualisieren übernimmt sie jetzt; die laufenden Produkte starten damit neu.",
   "looking": "Schaue auf GitHub…",
-  "looked": " · geschaut um {{time}}",
+  "looked": ", geschaut um {{time}}",
   "offline": "GitHub war nicht erreichbar{{looked}}",
-  "updatedAt": " · aktualisiert um {{time}}",
+  "updatedAt": ", aktualisiert um {{time}}",
   "upToDate": "Auf dem Stand von GitHub{{looked}}{{updated}}",
   "row": {
     "updating": "Wird aktualisiert…",

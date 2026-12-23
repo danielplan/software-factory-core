@@ -2,7 +2,7 @@
   "trace": {
     "steps_one": "1 step",
     "steps_other": "{{count}} steps",
-    "live": " · live",
+    "live": "live",
     "nothingYet": "Nothing yet."
   },
   "stuck": {

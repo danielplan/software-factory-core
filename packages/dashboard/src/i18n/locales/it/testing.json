@@ -53,11 +53,11 @@
     "addDay": "Aggiungi un giorno",
     "removeDay": "Togli il giorno {{number}}",
     "send": "Manda {{name}}",
-    "about": "Circa 20 minuti al giorno · su questo computer, mai sull'app dal vivo"
+    "about": "Circa 20 minuti al giorno, su questo computer, mai sull'app dal vivo"
   },
   "run": {
     "cannotRead": "Non riesco a leggere questo test",
-    "on": "{{place}} · {{when}} · su {{on}}",
+    "on": "{{place}}, {{when}}, su {{on}}",
     "again": "Rimetti alla prova {{name}}",
     "day": "Giorno {{number}}",
     "couldNotFinish": "Il test non è riuscito a finire",

@@ -232,10 +232,7 @@ function panelOf(
 function reviewPart(
   card: CardDetail,
   comments: CardDetail["comments"],
-): Pick<
-  CardPanel,
-  "notSeen" | "notChecked" | "steps" | "answer" | "proof"
-> {
+): Pick<CardPanel, "notSeen" | "notChecked" | "steps" | "answer" | "proof"> {
   if (card.stage !== "review")
     return {
       notSeen: [],

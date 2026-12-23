@@ -49,11 +49,11 @@
     "addDay": "Tag hinzufügen",
     "removeDay": "Tag {{number}} entfernen",
     "send": "{{name}} losschicken",
-    "about": "Etwa 20 Minuten pro Tag · auf diesem Computer, nie in der Live-App"
+    "about": "Etwa 20 Minuten pro Tag, auf diesem Computer, nie in der Live-App"
   },
   "run": {
     "cannotRead": "Dieser Test lässt sich nicht lesen",
-    "on": "{{place}} · {{when}} · auf {{on}}",
+    "on": "{{place}}, {{when}}, auf {{on}}",
     "again": "{{name}} nochmal testen",
     "day": "Tag {{number}}",
     "couldNotFinish": "Der Test konnte nicht zu Ende laufen",

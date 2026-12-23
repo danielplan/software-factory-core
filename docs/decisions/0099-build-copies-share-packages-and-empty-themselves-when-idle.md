@@ -8,6 +8,10 @@ decision-makers: the maintainer
 
 [Knowledge base](../index.md) · [Decisions](index.md)
 
+> The emptying of idle copies and the lending between copies are superseded by
+> [decision 0107](0107-one-card-one-owner-one-folder.md); the clone of the
+> project's own packages stays.
+
 ## Context and Problem Statement
 
 A factory's disk filled up. The builder's working copies held about 30 GB,

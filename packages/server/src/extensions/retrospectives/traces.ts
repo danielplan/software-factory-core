@@ -73,17 +73,17 @@ export function claudeHome(): string {
   return process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), ".claude");
 }
 
-// The session folders of every copy the builder works in (build, build-2 …),
-// by the copy's path as given and as it really is.
+// The session folders of every copy the builder works or worked in: the
+// folders there now, and each run's card's (`card-7`), whose copy goes once
+// the card is built; by the copy's path as given and as it really is.
 export function sessionFolders(copies: string, home: string): string[] {
   if (!existsSync(copies)) return [];
-  const folders = readdirSync(copies, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => join(copies, entry.name));
-  const paths = folders.flatMap((folder) => {
-    const real = realpathSync(folder);
-    return real === folder ? [folder] : [folder, real];
-  });
+  const real = realpathSync(copies);
+  const names = [
+    ...readdirSync(copies),
+    ...readRuns(copies).map((run) => `card-${String(run.card)}`),
+  ];
+  const paths = names.flatMap((name) => [join(copies, name), join(real, name)]);
   return [...new Set(paths.map((path) => sessionsFolderOf(path, home)))].filter(
     (path) => existsSync(path),
   );

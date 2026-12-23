@@ -7,7 +7,7 @@ import { test } from "node:test";
 
 import { run } from "@software-factory/core";
 
-import { makeEnvironment } from "../src/environment/make.ts";
+import { makeEnvironment } from "../src/app/environment/make.ts";
 import { ACME } from "./kobble-factory.ts";
 
 // The environment's products start and answer. The Shop is started the way

@@ -3,6 +3,7 @@
 // one). The one not in use says how to get there: Connect while nothing is
 // connected, otherwise Switch to it, with its question first.
 
+import { ArrowLeftRight, Plug } from "lucide-react";
 import { Link } from "react-router";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -98,6 +99,7 @@ export function BoardButton({
     return (
       <Button asChild size="pill">
         <Link to="/settings/connections">
+          <Plug aria-hidden />
           {t("market.connections.connect")}
         </Link>
       </Button>
@@ -116,6 +118,7 @@ export function BoardButton({
         onSwitch(action.from, action.to);
       }}
     >
+      <ArrowLeftRight aria-hidden />
       {t("market.connections.switchTo", { name: short ?? board.name })}
     </Button>
   );

@@ -6,12 +6,13 @@
 // quick `npm install`), never installs everything from nothing, which took
 // minutes per prototype.
 //
-// A clone is made under a passing name and renamed when it is whole, so a
-// start never sees half of it. Where the disk cannot clone (not APFS on a
+// A clone is made in a passing folder beside its place and moved there when it
+// is whole, so a start never sees half of it, and git ignores it meanwhile
+// (it is named `node_modules` there too). Where the disk cannot clone (not APFS on a
 // Mac, not btrfs/XFS on Linux, Windows) nothing is copied: the project
 // installs as before.
 
-import { existsSync, renameSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, renameSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { run } from "@software-factory/core";
@@ -21,6 +22,8 @@ import { cloneFolder } from "../copy-on-write.ts";
 import { oneAtATime } from "../one-at-a-time.ts";
 
 const PACKAGES = "node_modules";
+// Where packages are cloned before they take their place.
+export const CLONING = ".kobble-cloning";
 
 // The clones still being made, by copy: whoever uses the copy waits for them.
 const cloning = new Map<string, Promise<void>>();
@@ -55,14 +58,16 @@ async function cloneAll(
       const from = join(project, folder, PACKAGES);
       const to = join(copy, folder, PACKAGES);
       if (!existsSync(from) || existsSync(to)) return;
-      const passing = `${to}.cloning`;
+      const passing = join(copy, folder, CLONING);
       rmSync(passing, { recursive: true, force: true });
       try {
-        await clone(from, passing);
-        renameSync(passing, to);
+        mkdirSync(passing);
+        await clone(from, join(passing, PACKAGES));
+        renameSync(join(passing, PACKAGES), to);
       } catch {
-        rmSync(passing, { recursive: true, force: true });
+        // The project's own start installs them.
       }
+      rmSync(passing, { recursive: true, force: true });
     }),
   );
 }

@@ -28,6 +28,7 @@
   },
   "description": "The factory's local web server and the software-factory command: the setup flow and the dashboard.",
   "devDependencies": {
-    "@types/culori": "4.0.1"
+    "@types/culori": "4.0.1",
+    "vite": "^7.1.7"
   }
 }

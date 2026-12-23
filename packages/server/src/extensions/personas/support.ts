@@ -39,7 +39,7 @@ export function personasPlug(on: {
           place: z
             .string()
             .describe(
-              "Who they are and where, a few words: role · place (Bakery owner · Milan).",
+              "Who they are and where, a few words: role, place (Bakery owner, Milan).",
             ),
           about: z
             .string()

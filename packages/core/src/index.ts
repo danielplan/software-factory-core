@@ -193,6 +193,7 @@ export {
   settingsFromExamples,
   stageAllButSettings,
 } from "./copies/settings-files.ts";
+export { KOBBLE_COMMITS, putBack, snapshotOf } from "./copies/snapshot.ts";
 export {
   retryWhileLocked,
   Workspace,

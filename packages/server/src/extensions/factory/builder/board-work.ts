@@ -39,7 +39,7 @@ import { KeptDetails, snapshotOf } from "./snapshot.ts";
 import { TrackerLimit } from "./tracker-limit.ts";
 import {
   addStep,
-  freePlace,
+  hasPlace,
   inLane,
   type Running,
   workingOf,
@@ -75,6 +75,9 @@ export type BoardWorkOptions = {
   // What this factory's own job on a card is doing now (the card's status
   // sign when it is built here); none: it shows no step.
   local?: (number: number) => LocalStep | null;
+  // Lets go of the cards that left building here (card-copies.ts), before
+  // any new job starts.
+  settle?: (cards: Card[], taken: ReadonlySet<number>) => Promise<void>;
 };
 
 export class BoardWork {
@@ -261,12 +264,19 @@ export class BoardWork {
       if (!worked)
         this.unproven = await unprovenIn(listed, (c) => this.snapshot(c));
       this.show(listed);
+      // Out of reach now, it is tried again with the next reading.
+      await this.options.settle?.(listed, this.taken()).catch(() => undefined);
       if (worked) await this.work(listed);
       else await this.signs.watch(listed, (cards) => this.snapshot(cards));
     } catch (error) {
       this.problem = this.limit.refused(error, this.now()) ?? messageOf(error);
       this.options.onChange();
     }
+  }
+
+  // The cards a job is on, or was as this reading began.
+  private taken(): Set<number> {
+    return new Set([...this.running.keys(), ...this.endedWhileReading]);
   }
 
   private waiting(): ReadonlySet<number> {
@@ -298,7 +308,7 @@ export class BoardWork {
     this.stuck = await withCleanCopies(stuckCards(board));
     this.hinted = new Set(board.filter(handedBack).map((card) => card.number));
     this.unproven = unprovenCards(board);
-    const busy = new Set([...this.running.keys(), ...this.endedWhileReading]);
+    const busy = new Set([...this.taken(), ...this.options.jobs.justLost()]);
     const decision = this.unplaced.settle(
       decide(board, busy, this.now(), this.options.builder),
       board,
@@ -310,11 +320,9 @@ export class BoardWork {
     if (this.holding.note(decision.jobs, skipped)) this.options.onChange();
     for (const next of paused || this.holding.words ? [] : decision.jobs) {
       const card = board.find((c) => c.number === next.number);
-      const place = this.on[next.lane]
-        ? freePlace(this.running, next.lane, this.options.places?.() ?? 1)
-        : null;
-      if (card && place !== null && !this.running.has(next.number))
-        this.begin(next, card, place);
+      const places = this.options.places?.() ?? 1;
+      if (card && !skipped(next) && hasPlace(this.running, next.lane, places))
+        this.begin(next, card);
     }
   }
 
@@ -340,20 +348,18 @@ export class BoardWork {
     this.cards = this.cards.map((c) => ({ ...c, ...this.seen.of(c.number) }));
   }
 
-  private begin(job: Job, card: BoardCard, place: number): void {
-    const running: Running = { job, title: card.title, steps: [], place };
+  private begin(job: Job, card: BoardCard): void {
+    const running: Running = { job, title: card.title, steps: [] };
     this.running.set(job.number, running);
     this.options.onChange();
     void this.options.jobs
       .run(
-        job,
         card,
         (line) => {
           // Only this card's line changed: sent on its own, not as the
           // whole state.
           this.options.onActivity?.(addStep(running, line));
         },
-        place,
         {
           // Set at once, before the card's note goes: a reading meanwhile
           // starts no other card that could not run either.

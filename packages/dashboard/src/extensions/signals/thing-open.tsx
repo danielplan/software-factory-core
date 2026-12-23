@@ -5,6 +5,7 @@
 // Sieve proposes (merge, split or rename, each with Yes and No: nothing
 // changes until the team says Yes).
 
+import { Check, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { SignalRow } from "@/api/client";
@@ -71,6 +72,7 @@ export function ThingOpen({
               answer(one.id, true);
             }}
           >
+            <Check aria-hidden className="size-3.5" />
             {t("signals.sieve.yes")}
           </PillButton>
           <PillButton
@@ -80,6 +82,7 @@ export function ThingOpen({
               answer(one.id, false);
             }}
           >
+            <X aria-hidden className="size-3.5" />
             {t("signals.sieve.no")}
           </PillButton>
         </div>
@@ -98,19 +101,20 @@ function Quote({
       <SourceIcon source={signal.source} size={22} />
       <p className="m-0 min-w-0 break-words">
         “{issueWords(signal)?.title ?? signal.text}”
-        <span className="block text-[12px] text-muted-foreground">
-          {t(`signals.sieve.voice.${voiceOf(signal)}`)}
-          {" · "}
-          {signal.issue ? (
-            <BacklogFrom signal={{ ...signal, issue: signal.issue }} />
-          ) : (
-            placeOf(signal, t)
-          )}
-          {" · "}
-          {whenOf(signal, i18n.language)}
+        <span className="flex flex-wrap gap-x-3 text-[12px] text-muted-foreground">
+          <span className="font-medium">
+            {t(`signals.sieve.voice.${voiceOf(signal)}`)}
+          </span>
+          <span>
+            {signal.issue ? (
+              <BacklogFrom signal={{ ...signal, issue: signal.issue }} />
+            ) : (
+              placeOf(signal, t)
+            )}
+          </span>
+          <span>{whenOf(signal, i18n.language)}</span>
           {fresh && (
             <span className="font-medium text-blue">
-              {" · "}
               {t("signals.sieve.quoteNew")}
             </span>
           )}

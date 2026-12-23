@@ -21,7 +21,7 @@
     "hours": "{{low}}–{{high}} h",
     "hour": "{{n}} h"
   },
-  "doneLine": "{{handed}} handed off · {{dropped}} dropped",
+  "doneLine": "{{handed}} handed off, {{dropped}} dropped",
   "dropped": "Dropped",
   "start": "Start",
   "starting": "Starting…",
@@ -136,7 +136,7 @@
       "label": "Add to the board",
       "pen": "Pen",
       "penHint": "Pen: draw anywhere: on empty space it opens a sketch card around your drawing, on a card it stays inside it (Esc to stop)",
-      "penOn": "Pen on · Esc to stop",
+      "penOn": "Pen on. Press Esc to stop",
       "sketchLabel": "Your sketch",
       "note": "Note",
       "noteHint": "Note: write a line of your own, click where it goes (or double-click the board)",
@@ -313,5 +313,5 @@
     "waiting": "Doodle is waiting for you"
   },
   "livePicture": "Live picture of the prototype",
-  "prototypeUpdated": "Prototype · updated {{when}}"
+  "prototypeUpdated": "Prototype updated {{when}}"
 }

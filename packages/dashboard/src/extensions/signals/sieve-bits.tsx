@@ -26,7 +26,7 @@ export function SieveFace() {
   );
 }
 
-// "Backlog · #12", a link that opens the issue.
+// "Backlog #12", a link that opens the issue.
 export function BacklogFrom({
   signal,
 }: Readonly<{

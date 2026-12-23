@@ -11,10 +11,10 @@ import { type Claude, KobbleStore } from "@software-factory/core";
 
 import { allKits } from "@software-factory/kits";
 
-import { copiesFolder } from "../src/extensions/factory/builder/connect-work.ts";
+import { copiesFolder } from "../src/extensions/factory/builder/work-for.ts";
 import { rememberBuilder } from "../src/extensions/factory/builder/builder-switch.ts";
-import { makeEnvironment } from "../src/environment/make.ts";
-import { openEnvironment } from "../src/environment/open.ts";
+import { makeEnvironment } from "../src/app/environment/make.ts";
+import { openEnvironment } from "../src/app/environment/open.ts";
 import { ACME } from "./kobble-factory.ts";
 import { stage } from "./stage.ts";
 

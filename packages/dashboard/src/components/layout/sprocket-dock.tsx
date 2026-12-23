@@ -166,7 +166,7 @@ export function SprocketBar({
           <span className="truncate text-[13px] font-semibold text-foreground">
             Sprocket{" "}
             <span className="font-normal text-muted-foreground">
-              · {t("meet.roles.support")}
+              {t("meet.roles.support")}
             </span>
           </span>
           <span className="truncate text-xs text-muted-foreground">{line}</span>
@@ -195,7 +195,7 @@ export function SprocketHead({
         <span className="truncate text-[13px] font-semibold text-foreground">
           Sprocket{" "}
           <span className="font-normal text-muted-foreground">
-            · {t("meet.roles.support")}
+            {t("meet.roles.support")}
           </span>
         </span>
       </span>

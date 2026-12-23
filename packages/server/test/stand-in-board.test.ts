@@ -7,8 +7,8 @@ import { test } from "node:test";
 
 import { KobbleStore, readProduct } from "@software-factory/core";
 
-import { makeEnvironment } from "../src/environment/make.ts";
-import { openEnvironment } from "../src/environment/open.ts";
+import { makeEnvironment } from "../src/app/environment/make.ts";
+import { openEnvironment } from "../src/app/environment/open.ts";
 import { cardsFor } from "../src/cards/cards-for.ts";
 import { waitingPause } from "../src/extensions/factory/builder/decide.ts";
 import { localAddOn } from "../src/extensions/local/index.ts";
