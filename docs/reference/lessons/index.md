@@ -97,9 +97,9 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   backticks, toasts for what ends a screen, address parameters, state that
   follows the address, a switch on the board's reading, lint's shape of a
   hook, mocking the board for hard states.
-- [The Signals list and its rows](signals-rows.md): a row slides out from
-  the press, one acting hook per row, bulk actions one after the other,
-  new animations in `motion.css`, a design chat that was never saved,
+- [The Signals list and its rows](signals-rows.md): a row stays while its
+  action runs, one acting hook per row, bulk actions on the server, a slow
+  card-making tried on the demo, new animations in `motion.css`, a design chat that was never saved,
   counting what is ready.
 - [Trying Kobble in a factory copy](trying-kobble-in-a-copy.md): the
   server's port and built page (a running factory keeps the one it started

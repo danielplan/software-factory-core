@@ -10,6 +10,7 @@
 | ------------------------------------------ | -------------------------------- |
 | **Update** spins and takes no second press | nothing changes until it is done |
 | only the changed card is redrawn           | the whole board blinks           |
+| **Handing off…**, then the row slides away | the row leaves, a gap waits      |
 
 - At once: the pressed thing shows a spinner beside its icon. Others that would clash dim and lock.
 - Done, and it shows here: the page changes, nothing else. Done elsewhere: a [toast](../components/toast.md).

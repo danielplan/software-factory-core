@@ -13,6 +13,7 @@ import type { TestNow } from "../../plugs/tests.ts";
 import type { InterviewView } from "./interviews.ts";
 import type { SortingView } from "./sorter.ts";
 import type { SyncView } from "./sync.ts";
+import { heldSignals } from "./working.ts";
 
 export type SignalsView = {
   // The new signals, newest first.
@@ -43,11 +44,17 @@ export function signalsView(
   sync: SyncView,
   around: Around,
 ): SignalsView {
-  const fresh = newestFirst(
-    store.all("signals").filter((signal) => signal.status === "new"),
+  const all = store.all("signals");
+  const fresh = all.filter((signal) => signal.status === "new");
+  // A thing still being worked on keeps its signals' words on the page.
+  const held = new Set(
+    heldSignals(around.sorting.groups, around.sorting.working),
+  );
+  const shown = newestFirst(
+    all.filter((signal) => signal.status === "new" || held.has(signal.id)),
   );
   return {
-    signals: signalRows(fresh, around.personas).map((row) => ({
+    signals: signalRows(shown, around.personas).map((row) => ({
       ...row,
       workColumn:
         row.already?.kind === "work" ? around.column(row.already.id) : null,

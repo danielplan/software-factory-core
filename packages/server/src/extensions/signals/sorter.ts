@@ -23,10 +23,17 @@ import type { Cards } from "../../cards/cards.ts";
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import { Refused } from "../../refused.ts";
 import { dismissSignals, exploreSignals } from "./actions.ts";
-import { handOffGroup } from "./hand-off.ts";
+import { handOffGroups } from "./hand-off.ts";
 import { answered } from "./proposals.ts";
 import { describeTouched } from "./describe.ts";
-import { dismissedOf, inBatches, keptOf, stillOpen } from "./sorter-helpers.ts";
+import {
+  dismissedOf,
+  freshOf,
+  inBatches,
+  keptOf,
+  stillOpen,
+} from "./sorter-helpers.ts";
+import { type Doing, heldSignals, WorkingThings } from "./working.ts";
 import type { FixPlan, Heard } from "./fix-plan.ts";
 import {
   askSieve,
@@ -53,6 +60,8 @@ export type SortingView = {
   groups: SortGroup[];
   // The things Bolt is planning now, moved to Hand off.
   planning: string[];
+  // The things being handed off or dismissed now (working.ts).
+  working: { id: string; did: Doing }[];
   // What became of each; a card's column on the board now, when known.
   done: (Done & { column: string | null })[];
   // The new signals Sieve has not gone through yet.
@@ -85,9 +94,11 @@ export class Sorter {
   private problem: string | null = null;
   private readonly planning = new Set<string>();
   private readonly options: SorterOptions;
+  private readonly working: WorkingThings;
 
   constructor(options: SorterOptions) {
     this.options = options;
+    this.working = new WorkingThings(options.changed);
   }
 
   private records(): KobbleStore {
@@ -96,22 +107,17 @@ export class Sorter {
     return store;
   }
 
-  private fresh(): Set<string> {
-    return new Set(
-      (this.options.store()?.all("signals") ?? [])
-        .filter((one) => one.status === "new")
-        .map((one) => one.id),
-    );
-  }
-
   view(): SortingView {
     const sorting = this.options.store()?.sorting() ?? null;
-    const fresh = this.fresh();
+    const fresh = freshOf(this.options.store());
     const sorted = new Set(sorting?.sorted ?? []);
+    const working = this.working.list();
+    const held = heldSignals(sorting?.groups ?? [], working);
     return {
       sorting: this.running !== null,
       at: sorting?.at ?? null,
-      groups: sorting ? stillOpen(sorting, fresh) : [],
+      groups: sorting ? stillOpen(sorting, new Set([...fresh, ...held])) : [],
+      working,
       planning: [...this.planning],
       done: (sorting?.done ?? []).map((one) => ({ ...one, column: null })),
       unsorted: [...fresh].filter((id) => !sorted.has(id)),
@@ -142,7 +148,10 @@ export class Sorter {
   // other signals after it has no plan: Bolt plans it again when it goes to
   // Hand off.
   answer(id: string, proposal: string, yes: boolean): void {
-    this.thing(id);
+    const { proposals } = this.thing(id);
+    this.working.free(id);
+    const other = proposals.find((one) => one.id === proposal)?.with;
+    if (other) this.working.free(other);
     const before = new Set(this.view().groups.map((one) => one.id));
     this.change((groups) => answered(groups, id, proposal, yes));
     if (!yes) return;
@@ -158,16 +167,28 @@ export class Sorter {
 
   // Hand off (hand-off.ts).
   async handOff(id: string, cards: () => Cards): Promise<Done> {
-    const group = this.thing(id);
-    const { did, to } = await handOffGroup(group, {
-      store: this.records(),
-      project: this.options.project,
-      cards,
-    });
-    return this.finish(group, did, to);
+    const [done] = await this.handOffAll([id], cards);
+    if (!done) throw new Refused(`There is no thing “${id}”.`);
+    return done;
+  }
+
+  // Hand off N bugs.
+  async handOffAll(
+    ids: readonly string[],
+    cards: () => Cards,
+  ): Promise<Done[]> {
+    const groups = ids.map((id) => this.thing(id));
+    return this.working.during(ids, "handoff", () =>
+      handOffGroups(
+        groups,
+        { store: this.records(), project: this.options.project, cards },
+        (group, { did, to }) => this.finish(group, did, to),
+      ),
+    );
   }
 
   explore(id: string, ideas: IdeasPlug | null): Done {
+    this.working.free(id);
     const group = this.thing(id);
     const { exploration } = exploreSignals(
       this.records(),
@@ -182,12 +203,14 @@ export class Sorter {
   // Sieve: <why>" (the thing's line).
   async dismiss(id: string, cards?: () => Cards): Promise<Done> {
     const group = this.thing(id);
-    await dismissSignals(
-      this.records(),
-      group.signals,
-      cards ? { cards, why: group.why } : undefined,
-    );
-    return this.finish(group, "dismissed", null);
+    return this.working.during([id], "dismiss", async () => {
+      await dismissSignals(
+        this.records(),
+        group.signals,
+        cards ? { cards, why: group.why } : undefined,
+      );
+      return this.finish(group, "dismissed", null);
+    });
   }
 
   // The thing leaves, and the Done line says what became of it.
@@ -290,9 +313,7 @@ export class Sorter {
     if (!store) return;
     const all = store.all("signals");
     const before = store.sorting();
-    const fresh = new Set(
-      all.filter((one) => one.status === "new").map((one) => one.id),
-    );
+    const fresh = freshOf(store);
     const seen = new Set(before.sorted);
     const unseen = all.filter((one) => fresh.has(one.id) && !seen.has(one.id));
     const things = stillOpen(before, fresh);

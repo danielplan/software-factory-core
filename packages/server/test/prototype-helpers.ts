@@ -81,8 +81,10 @@ export function prototypesOf(
   return { prototypes, taken };
 }
 
+// Long enough for a computer busy with other copies' checks (a turn that takes
+// two seconds alone once passed a minute), and under the suite's own limit.
 export async function until(done: () => boolean): Promise<void> {
-  const stop = Date.now() + 60_000;
+  const stop = Date.now() + 100_000;
   while (!done()) {
     assert.ok(Date.now() < stop, "it did not happen in time");
     await new Promise((resolve) => setTimeout(resolve, 20));
