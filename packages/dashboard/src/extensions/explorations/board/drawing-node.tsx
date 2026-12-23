@@ -99,12 +99,16 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
       <SketchLook value={data.page.look}>
         <PartPick value={waiting ? null : picked}>
           <Say value={waiting ? null : said}>
-            <DrawingBody
-              sketch={thing.id}
-              notesHidden={notesHidden}
-              drawing={thing.drawing}
-              onNeed={onNeed}
-            />
+            {thing.drawing.form === "html" ? (
+              <HtmlBody
+                sketch={thing.id}
+                notesHidden={notesHidden}
+                drawing={thing.drawing}
+                onNeed={onNeed}
+              />
+            ) : (
+              <DrawingBody drawing={thing.drawing} />
+            )}
           </Say>
         </PartPick>
       </SketchLook>
@@ -112,27 +116,11 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
   );
 }
 
+// The older, fixed forms; a drawing in HTML has its own body below.
 function DrawingBody({
-  sketch,
-  notesHidden,
   drawing,
-  onNeed,
-}: Readonly<{
-  sketch: string;
-  notesHidden: boolean;
-  drawing: Drawing;
-  onNeed: (need: number) => void;
-}>) {
+}: Readonly<{ drawing: Exclude<Drawing, { form: "html" }> }>) {
   switch (drawing.form) {
-    case "html":
-      return (
-        <HtmlBody
-          sketch={sketch}
-          notesHidden={notesHidden}
-          drawing={drawing}
-          onNeed={onNeed}
-        />
-      );
     case "storyboard":
       return (
         <ol

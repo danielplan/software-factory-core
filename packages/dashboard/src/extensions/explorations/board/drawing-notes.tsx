@@ -18,17 +18,18 @@ import {
 
 // When each sketch's notes were first drawn: the line is drawn once when a
 // sketch appears or changes, not again when the board is moved or resized.
-const drawnAt = new Map<string, number>();
+const drawn = new Map<string, { html: string; at: number }>();
 
 export function placeNotes(
   doc: Document,
-  sketch: string,
+  sketch: Readonly<{ id: string; html: string }>,
   hidden: boolean,
   t: TFunction,
 ) {
   const now = performance.now();
-  const first = drawnAt.get(sketch) ?? now;
-  drawnAt.set(sketch, first);
+  const before = drawn.get(sketch.id);
+  const first = before?.html === sketch.html ? before.at : now;
+  drawn.set(sketch.id, { html: sketch.html, at: first });
   drawNotes(doc as unknown as NoteDocument, {
     words: {
       new: t("sketch.notes.new", { label: "{label}" }),

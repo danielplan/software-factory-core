@@ -63,10 +63,14 @@ export function HtmlDrawing({
       body.style.zoom = String(scale);
       setHeight(Math.ceil(body.getBoundingClientRect().height));
       // Doodle's notes go where the parts are now.
-      placeNotes(doc, `${sketch} ${html}`, notesHidden, t);
+      placeNotes(doc, { id: sketch, html }, notesHidden, t);
     };
     // What can move a part without changing the sketch's size.
-    const moved = () => requestAnimationFrame(fit);
+    let next = 0;
+    const moved = () => {
+      cancelAnimationFrame(next);
+      next = requestAnimationFrame(fit);
+    };
     const MOVES = ["change", "toggle", "click", "transitionend"];
     for (const event of MOVES) doc.addEventListener(event, moved, true);
     const watch = new ResizeObserver(fit);
@@ -74,6 +78,7 @@ export function HtmlDrawing({
     fit();
     return () => {
       watch.disconnect();
+      cancelAnimationFrame(next);
       for (const event of MOVES) doc.removeEventListener(event, moved, true);
     };
   }, [loads, onNeed, sketch, html, notesHidden, t]);

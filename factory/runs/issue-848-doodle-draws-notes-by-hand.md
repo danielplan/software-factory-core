@@ -40,6 +40,19 @@ instructions, the builder's guide (`implement/unclear.md`), the drawing's schema
 - Space on the face button was taken by the board's panning: the button has `nokey`.
 - Gallery: `drawing-11` (a chip three times, a note).
 
+## Refactor review
+
+Reviewed: the notes module and its two callers (board frame, picture), the drawing card, the draw tool,
+the words of a drawing, the docs.
+
+- A drawing in HTML has its own body; the other forms no longer pass its two props through.
+- A pending re-place of the notes is cancelled with the frame's listeners.
+- When a sketch's notes were first drawn is kept once per sketch, not once per version of its HTML.
+- Kept as they are: Doodle's face and colour exist in the core and the page, held together by a test; the
+  picture's script lists the functions it needs, held by the browser test.
+- Checked: type check, lint, borders, duplicates, size, drawing tests. Not clicked on the board after these
+  changes (no product runs in this step).
+
 ## Later
 
 - A sketch with many marks in tight rows, scaled down on a phone, has tags over each other and over words.
