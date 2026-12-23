@@ -5,9 +5,7 @@
 // set its mark) follows the new one: only a promise the check did not prove,
 // or the owner's word that no proof is needed, is something not seen.
 
-import type { Card } from "../../../cards/cards.ts";
 import type { Message } from "../../../code-host.ts";
-import type { BoardCard } from "./decide.ts";
 import { OWNER_WAIVED, whatOf } from "./not-proven.ts";
 import {
   answerOfNote,
@@ -139,14 +137,4 @@ export function unprovenCards(
     if (summary) marks.set(card.number, summary);
   }
   return marks;
-}
-
-// The same for the listed cards, reading only those in Review: while the
-// builder is off the board is not worked, but Review still shows the mark.
-export async function unprovenIn(
-  listed: Card[],
-  read: (cards: Card[]) => Promise<BoardCard[]>,
-): Promise<Map<number, NotSeenSummary>> {
-  const review = listed.filter((card) => card.stage === "review");
-  return unprovenCards(await read(review));
 }

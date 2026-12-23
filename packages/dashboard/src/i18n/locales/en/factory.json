@@ -51,7 +51,8 @@
     "builtHere": "This computer",
     "builtElsewhere": "Built on {{who}}'s computer",
     "builtHereWhy": "Built on this computer, as {{who}}",
-    "notSeenWhy": "Not everything this card promises was seen working: open the card to see what, and how to try it, before you merge it.",
+    "learned": "Learned: {{rule}}",
+      "notSeenWhy": "Not everything this card promises was seen working: open the card to see what, and how to try it, before you merge it.",
     "notSeenMore_one": "and {{count}} more",
     "notSeenMore_other": "and {{count}} more"
   },

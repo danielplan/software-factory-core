@@ -51,7 +51,8 @@
     "builtHere": "Dieser Computer",
     "builtElsewhere": "Wird auf dem Computer von {{who}} gebaut",
     "builtHereWhy": "Wird auf diesem Computer gebaut, als {{who}}",
-    "notSeenWhy": "Nicht alles, was diese Karte verspricht, wurde funktionierend gesehen: Öffne die Karte, um zu sehen, was und wie du es ausprobierst, bevor du sie zusammenführst.",
+    "learned": "Gelernt: {{rule}}",
+      "notSeenWhy": "Nicht alles, was diese Karte verspricht, wurde funktionierend gesehen: Öffne die Karte, um zu sehen, was und wie du es ausprobierst, bevor du sie zusammenführst.",
     "notSeenMore_one": "und {{count}} weiteres",
     "notSeenMore_other": "und {{count}} weitere"
   },
