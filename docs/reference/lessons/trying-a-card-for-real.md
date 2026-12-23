@@ -45,9 +45,7 @@
   and the next card's Try it failed with a clear reason ("did not answer", a
   line per product). Whether Stop leaves such programs behind is not settled
   (uncertain: that program was started before the check); until it is, a
-  failed start with a held port means looking for a leftover first. In a copy,
-  a leftover that answered was even taken as running and showed older code;
-  the factory now clears the copy before it starts products (#802).
+  failed start with a held port means looking for a leftover first.
 - **A hidden mark keeps only what it names.** `proofOfNote` rebuilds each
   promise from its known fields, so a new field (`Should see`) is lost on the
   way back unless it is read there too.
