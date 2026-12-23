@@ -14,6 +14,14 @@ proven, and why). A reload, a version number or an API answer is never proof
 of what a person sees (`check-feature/proof.md`;
 [lesson](../lessons/prove-every-promise.md)).
 
+**The checker's own check.** Proven needs a check the checker made itself in
+the current round: the screen, or the product's `verify` command (or the part
+of it) where that is what shows the promise. The builder's results, outside
+reports and an earlier round only say what to check; a promise that cannot be
+checked again stays Not proven. A second round's prompt says so too. This is
+an instruction: the factory still reads only the written verdict and adds no
+block of its own.
+
 **Present but empty.** A promise about a screen is looked at with real content
 from the running product; a part that is there but empty (a line with no steps,
 a list with no rows) is Not proven, and the exploration's drawings count as what

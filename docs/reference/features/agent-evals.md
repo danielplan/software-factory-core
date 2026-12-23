@@ -25,6 +25,7 @@ Select cases for the part of the factory you changed:
 | ---------------------------------------- | -------------------------------------------------------- |
 | Checker prompt, Proof or drawing guides  | `checker-empty`, `checker-content`                       |
 | Checker navigation or persistence        | `checker-navigation`, `checker-reset`, `checker-persist` |
+| Checker's second round                   | `checker-recheck`                                        |
 | Builder's first look and questions       | `builder-unresolved`                                     |
 | Exploration conversation or plan tool    | `exploration-correction`                                 |
 | Hand-off plan refresh                    | `handoff-named-parts`                                    |

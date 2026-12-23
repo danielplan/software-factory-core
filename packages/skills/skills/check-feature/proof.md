@@ -90,6 +90,15 @@ Each promise gets its block, in the order of the list. Screenshots are taken
 with the browser into the run's folder, as the rest of the check
 ([journeys.md](journeys.md)).
 
+### Your own check, this round
+
+Proven needs your own check in this round: you looked at the screen yourself,
+or, where that is what shows the promise, rerunning the product's `verify`
+command (or the part of it that does). Its **Did**, **Saw** and pictures are
+from this round. What the builder found, what anyone else reports (an outside
+report, a comment) and what an earlier round saw only say what to check; they
+are never proof. A promise you cannot check again stays **Not proven**.
+
 ## 4. Say it plainly, first
 
 The Proof opens with one sentence, in these words, and nothing softer:
