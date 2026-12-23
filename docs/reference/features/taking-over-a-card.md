@@ -9,7 +9,8 @@ factory named by `refs/kobble/claims/issue-<n>` on origin
 ([decision 0108](../../decisions/0108-one-card-one-owner-one-folder.md)). A
 factory takes a card by making that ref, which git allows only while it is not
 there, before it writes or copies anything; a card paused there stays its own.
-The ref goes when the card leaves building.
+The ref goes when the card leaves building; on a card in To do that is this
+factory's (Build here) it stays until the card is built.
 
 When that computer cannot work (its usage limit is reached, it is switched
 off), **Build here** in the card's panel, shown only on a card in Building the
@@ -26,7 +27,8 @@ The build carries on from what the other factory pushed, or saved when its
 build stopped ([the builder's working copies](build-copies.md)); the note says
 when there is some. Work it did since its last stop stays in its own folder.
 **Back to To do** on a card the owner paused writes the same mark, and the
-factory lets go of the card with its next reading of the board. A claim older
+factory lets go of the card with its next reading of the board, once its work
+is saved (`letGo` in `card-copies.ts`). A claim older
 than ten minutes on a card in To do was left behind: the next factory takes
 it. A card this factory holds, or one nobody holds, refuses Build here
 (`builder/card-controls.ts`, `POST /api/work/build-here`).

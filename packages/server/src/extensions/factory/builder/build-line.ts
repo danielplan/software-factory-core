@@ -36,6 +36,7 @@ import type { Ending } from "./endings.ts";
 import { readNote } from "./protocol.ts";
 import { readyOnMain } from "./ready-on-main.ts";
 import { waitForRoom } from "./disk-pause.ts";
+import { waitForFolder } from "./folder-busy.ts";
 import { Paused, pauseOf } from "./usage-limit.ts";
 import { CONTINUE_SESSIONS, runSessions } from "./sessions.ts";
 import { type Outcome, outcomeOf, setupStop, type StepInput } from "./walk.ts";
@@ -197,6 +198,7 @@ export class BuildLine {
   private async take(): Promise<Outcome> {
     if (await this.tools.byHand()) return { kind: "left" };
     await waitForRoom(this.tools);
+    await waitForFolder(this.tools);
     if (this.tools.card.stage === "doing") return passed();
     const { call } = this;
     const ends = await beforeTaking({ ...this.tools, call });

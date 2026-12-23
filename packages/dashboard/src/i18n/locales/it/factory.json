@@ -304,7 +304,8 @@
       "github-slow": "GitHub non ha risposto in tempo",
       "github-limit": "il limite orario di GitHub è esaurito",
       "claude-unreachable": "Claude non è raggiungibile",
-      "disk-full": "Non c'è abbastanza spazio sul disco"
+      "disk-full": "Non c'è abbastanza spazio sul disco",
+      "folder-busy": "Un programma è ancora in esecuzione nella vecchia cartella della scheda"
     }
   },
   "sign": {

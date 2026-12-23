@@ -32,6 +32,8 @@ export type BuildCopy = {
   // Where the branch is checked out outside the factory's own copies; none
   // when it is not.
   heldElsewhere: (branch: string) => Promise<string | null>;
+  // An older Kobble's folder on the branch in which a program still runs.
+  busyFolder?: (branch: string) => Promise<string | null>;
   // The latest main merged in: the files that clash, none when it went in.
   bringInMain: () => Promise<string[]>;
   clashing: () => Promise<string[]>;

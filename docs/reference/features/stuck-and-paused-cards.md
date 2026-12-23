@@ -22,7 +22,9 @@ here is paused at once.
 ## A card that waits for its pause to end
 
 A card paused by Claude's usage limit, by GitHub's hourly limit, by GitHub
-not answering in time, by Claude being out of reach or by a disk with too
+not answering in time, by Claude being out of reach, by a program that still
+runs in the folder an older Kobble built it in (`folder-busy`, only that card
+waits: `builder/folder-busy.ts`) or by a disk with too
 little room (`disk-full`, written with `diskFullPause` in
 `builder/disk-pause.ts`: every card waits, the card says so once with how
 much is free, and it carries on by itself once there is room; see [room on

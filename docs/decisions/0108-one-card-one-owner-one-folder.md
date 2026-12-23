@@ -34,7 +34,8 @@ Chosen: the third.
   is made with `git push --force-with-lease=<ref>:`, which succeeds only
   while the ref is not there, so of two factories one gets it, at once. It
   goes when the card leaves building. **Build here** moves it, only from the
-  value it had. A claim over ten minutes old on a card in To do was left
+  value it had, and it stays while the card waits its turn in To do; **Back to
+  To do** lets go of it. A claim over ten minutes old on a card in To do was left
   behind, and may be taken. The `started` comment stays, written by the owner
   only, to show who builds. A factory whose card was taken over stops before
   it pushes the branch.
@@ -65,7 +66,8 @@ only the project's own folder lends packages now.
   not take an older start comment for a claim when a card is in To do.
 - What is in `build`, `build-2` … on a card's branch is saved for that card,
   then the folder goes. A folder whose work is on no card's branch, or in
-  which a program runs, stays as it is, for a person to look at.
+  which a program runs, stays as it is, for a person to look at; a card whose
+  work is in a folder where a program runs is paused, not stuck.
 
 ### Consequences
 

@@ -21,11 +21,17 @@ import {
 
 import { withPlan } from "../src/cards/cards.ts";
 import { CardControls } from "../src/extensions/factory/builder/card-controls.ts";
-import { CardCopies } from "../src/extensions/factory/builder/card-copies.ts";
 import { Claims } from "../src/extensions/factory/builder/claims.ts";
 import { type Kept, setUp, settled } from "./builder-stage.ts";
 import { git, inGit } from "./git-project.ts";
 import { finishLike } from "./pretend-finish.ts";
+import {
+  board,
+  BRANCH,
+  computer,
+  idle,
+  twoComputers,
+} from "./two-computers.ts";
 
 // A pretend turn that ends by calling its finish tool, as a real one does.
 async function finished(options: RunOptions, said: string) {
@@ -36,56 +42,6 @@ async function finished(options: RunOptions, said: string) {
 // Several computers build from one board. A card has one owner at a time (a
 // git ref on origin), a folder of its own there, and its work is saved on
 // origin each time its build stops, so another computer can carry on.
-
-const BRANCH = "factory/issue-7";
-type Stage = "doing" | "review" | "todo";
-const board = (stage: Stage) => [{ number: 7, stage, closed: false }];
-const idle = new Set<number>();
-
-// A computer with its own clone of the project, and its factory.
-function computer(folder: string, name: string, clone = true) {
-  const source = clone ? join(folder, name) : join(folder, "first");
-  if (clone) {
-    git(folder, "clone", "--quiet", join(folder, "origin.git"), source);
-    git(source, "config", "user.email", "test@example.com");
-    git(source, "config", "user.name", name);
-  }
-  const copies = `${join(folder, name)}-factory-copies`;
-  const said: string[] = [];
-  const cards = new CardCopies({
-    project: source,
-    copies,
-    by: () => ({ builder: `id-${name}`, computer: name }),
-    copyOf: (one) =>
-      Promise.resolve(
-        new Workspace({ source, workspaces: copies, baseBranch: "main" }, one),
-      ),
-    say: (line) => said.push(line),
-  });
-  const copy = join(copies, "card-7");
-  const open = async () => {
-    await (await cards.build(7)).prepareSharedBranch(BRANCH);
-    return copy;
-  };
-  return { source, copies, cards, copy, open, said };
-}
-
-function twoComputers() {
-  const folder = realpathSync(mkdtempSync(join(tmpdir(), "one-owner-")));
-  const first = join(folder, "start");
-  mkdirSync(first);
-  writeFileSync(join(first, ".gitignore"), "node_modules\nlocal.db\n");
-  writeFileSync(join(first, "app.txt"), "one\n");
-  writeFileSync(join(first, "old.txt"), "old\n");
-  inGit(first);
-  const refs = () => git(join(folder, "origin.git"), "for-each-ref");
-  return {
-    folder,
-    a: computer(folder, "mac"),
-    b: computer(folder, "server"),
-    refs,
-  };
-}
 
 const status = (copy: string) =>
   git(copy, "status", "--porcelain").trimEnd().split("\n");
@@ -230,7 +186,7 @@ test("a folder goes when its card leaves building, its work saved first; one who
   // Its own again and out of building: saved, then the folder and the
   // claim go.
   await a.cards.takeOver(7);
-  await a.cards.settle(board("todo"), idle);
+  await a.cards.settle(board("review"), idle);
   assert.equal(existsSync(mine), false);
   assert.match(refs(), /saved\/issue-7/);
   assert.doesNotMatch(refs(), /claims\/issue-7/);

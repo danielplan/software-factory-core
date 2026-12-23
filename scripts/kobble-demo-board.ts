@@ -53,6 +53,8 @@ const WORDS: Record<PauseReason, string> = {
     "Claude could not be reached. The card carries on by itself in a moment.",
   "disk-full":
     "There is not enough room on the disk. The card carries on by itself once there is room.",
+  "folder-busy":
+    "A program still runs in the card's old folder. The card carries on by itself once it is closed.",
 };
 const OTHER_COMPUTER = "the-other-computer";
 const store = new KobbleStore(factory);

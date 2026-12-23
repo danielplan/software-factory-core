@@ -88,7 +88,7 @@ const UNTIL = /<!-- software-factory:until (\S+) -->/;
 const REASON = /<!-- software-factory:reason (\S+) -->/;
 
 // Why a card pauses: Claude's usage limit, GitHub's hourly limit and a
-// full disk stop every card, GitHub too slow to answer only its own.
+// full disk stop every card, the others only their own.
 export const PAUSE_REASONS = [
   "usage-limit",
   "github-slow",
@@ -96,6 +96,8 @@ export const PAUSE_REASONS = [
   "claude-unreachable",
   // Too little room on the disk to make a copy or install packages.
   "disk-full",
+  // A program still runs in the folder an older Kobble built the card in.
+  "folder-busy",
 ] as const;
 export type PauseReason = (typeof PAUSE_REASONS)[number];
 

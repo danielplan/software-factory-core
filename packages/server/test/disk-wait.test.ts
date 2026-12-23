@@ -64,6 +64,7 @@ function taking(free: number | null, card = boardCard()) {
     card,
     now: () => NOW,
     byHand: () => Promise.resolve(false),
+    at: { build: () => Promise.resolve({}) },
     room: () => Promise.resolve(free),
     codeHost: { find: () => Promise.resolve(null) },
     say: (text: string) => {
