@@ -235,26 +235,28 @@ export class BoardWork {
     await this.refresh();
   }
 
-  // One reading at a time; asked again while reading, it reads once more.
-  // None while the tracker refuses for now.
+  // One reading at a time; asked again while reading, it reads once more, and
+  // whoever asked waits for that one. None while the tracker refuses for now.
   async refresh(): Promise<void> {
     if (this.limit.resting(this.now())) return;
-    if (this.reading) {
-      this.again = true;
-      await this.reading;
-      return;
-    }
-    this.reading = this.readAndWork().finally(() => {
-      this.reading = null;
-    });
+    if (this.reading) this.again = true;
+    else this.reading = this.readUntilCurrent();
     await this.reading;
-    if (this.again) {
-      this.again = false;
-      await this.refresh();
+  }
+
+  private async readUntilCurrent(): Promise<void> {
+    try {
+      do {
+        await this.readAndWork();
+      } while (this.again && !this.limit.resting(this.now()));
+    } finally {
+      // In the same step as the last look at `again`: none asked is lost.
+      this.reading = null;
     }
   }
 
   private async readAndWork(): Promise<void> {
+    this.again = false;
     this.endedWhileReading.clear();
     try {
       const listed = await this.options.cards.list();

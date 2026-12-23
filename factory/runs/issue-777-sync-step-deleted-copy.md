@@ -97,3 +97,9 @@ pushed), and "Cards at once" 2. Bolt is switched off again.
 - Suggestion for every company: the deleted-worktree lesson in
   `docs/reference/lessons/build-copies-and-packages.md` holds for any tool that
   keeps git worktrees.
+
+## Checks, round 3
+
+`card-controls.test.ts` failed now and then: a board reading asked for during
+a reading ended with the older one. `BoardWork.refresh()` now waits for the
+reading it asked for (`board-refresh.test.ts`).
