@@ -37,11 +37,8 @@ export function PageKobold({
         color={kobold.color}
         className={cn(now && "animate-breathe")}
       />
-      {now && (
-        <span className="absolute -top-1 -right-1 grid place-items-center rounded-full bg-sidebar p-px">
-          <HammerSign className="size-2.5" />
-        </span>
-      )}
+      {/* Above and beside the small face, never over it. */}
+      {now && <HammerSign className="absolute -top-2 -right-2 size-2.5" />}
       <span className="sr-only">
         {now
           ? t("shell.kobold.working", { name: kobold.name, now })
