@@ -133,3 +133,54 @@ test("a red check only the owner can fix becomes a question in the card", async 
   assert.equal(readNote(said), "blocked");
   assert.match(said, /payment provider's test account/);
 });
+
+// A step that ends without its finish is told to carry on, in its own
+// conversation; one that never says how it ended stops the card.
+async function silentCheck(answers: string[]) {
+  const { copy } = await project();
+  const kept = new Map<number, Kept>([
+    [
+      13,
+      {
+        title: "Silent",
+        stage: "todo",
+        body: withPlan("", "The plan."),
+        comments: [],
+      },
+    ],
+  ]);
+  const sessions: string[] = [];
+  const { claude } = pretendClaude((options) => {
+    const id = options.session?.id ?? "";
+    if (options.prompt.includes("Check the feature") || sessions.includes(id)) {
+      sessions.push(id);
+      return answers.shift() ?? "Still looking.";
+    }
+    if (options.prompt.includes("building card"))
+      writeFileSync(join(options.cwd, "app", "SILENT.md"), "x");
+    return "Done.\nSTATUS: done";
+  });
+  const { work } = setUp(kept, claude, copy, [true]);
+  work.switch("build", true);
+  await settled(work);
+  return { card: kept.get(13), sessions };
+}
+
+test("a check that ends without its finish carries on in the same conversation", async () => {
+  const { card, sessions } = await silentCheck([
+    "I'm going to try the page.",
+    "Checked.\nSTATUS: done",
+  ]);
+  assert.equal(card?.stage, "review");
+  assert.equal(sessions.length, 2);
+  assert.equal(sessions[0], sessions[1]);
+});
+
+test("a check that never says how it ended stops the card, and says so", async () => {
+  const { card, sessions } = await silentCheck([]);
+  assert.equal(card?.stage, "backlog");
+  assert.equal(sessions.length, 3);
+  const said = card.comments.at(-1)?.body ?? "";
+  assert.equal(readNote(said), "failed");
+  assert.match(said, /ended without saying why/);
+});

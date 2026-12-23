@@ -29,8 +29,8 @@ The product creates that user itself when its stand-in setting is on (like
 `PRETEND_AI`), never by default. The check's prompt lists the login with the
 stand-in (`signInLine` in `builder/copy-stand-ins.ts`); the agent signs in once
 on the product's real sign-in page, takes its screenshots after signing in and
-names it in the Proof (`Mocked: stand-in sign-in`), and the promises behind
-sign-in are proven, with no "Feature check limited" section. When that one
+names it as `mocked` ("stand-in sign-in"), and the promises behind
+sign-in are proven, and the check is not limited. When that one
 sign-in fails the agent stops there (no retries, no waiting on it) and the
 check is [limited](limited-feature-check.md). A product that has none gets one
 from the builder, in the same card and pull request, when the card's feature

@@ -1,7 +1,6 @@
 // How the factory and its agents recognise each other's words on the board.
 // The owner and the factory may post with the same account, so every
-// factory comment ends with a hidden mark naming what kind of note it is;
-// an agent ends its answer with a line "STATUS: <value>".
+// factory comment ends with a hidden mark naming what kind of note it is.
 
 import { withoutFinish } from "./finish-mark.ts";
 import { stripReviewMarks } from "./review-marks.ts";
@@ -258,22 +257,6 @@ export function stripMarker(body: string): string {
     .replace(REASON, "")
     .replace(HELD_IN, "");
   return withoutFinish(withoutAsk(unmarked)).trimEnd();
-}
-
-// The answer and its last line's status ("STATUS: done"); no status when
-// the last line is not one.
-export function readStatusLine(output: string): {
-  text: string;
-  status: string | null;
-} {
-  const lines = output.trimEnd().split(/\r?\n/);
-  const last = (lines.at(-1) ?? "").trim().replaceAll("*", "");
-  const prefix = "status:";
-  if (!last.toLowerCase().startsWith(prefix))
-    return { text: output.trim(), status: null };
-  const status = last.slice(prefix.length).trim().toLowerCase();
-  if (!/^[a-z-]+$/.test(status)) return { text: output.trim(), status: null };
-  return { text: lines.slice(0, -1).join("\n").trim(), status };
 }
 
 // An agent names screenshots and files by their path in the repository;

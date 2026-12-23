@@ -55,24 +55,15 @@ or stuck) as a sign: [the status sign](building-status.md).
 
 ## Stuck cards
 
-What a stuck card shows, its four kinds and how a build session ends:
+What a stuck card shows, its four kinds and how a step ends:
 [stuck cards](stuck-cards.md).
 
 ## What a stopped step says
 
-A build session ends with its [typed finish](stuck-cards.md#how-a-build-session-ends)
-instead. A card another agent step stops says what stopped it and what has to happen next
-(`builder/stop-reason.ts`). The agent is told to end a
-stop that asks no question with two lines, `Stopped:` and `Next:`. When either
-is missing, the answer has no status line, or its status is not one the step
-offers, the factory asks once more in the same conversation. A step that
-stopped as offered (`blocked`, `setup`) stays stopped, whatever it answers then
-(a feature check that stopped for want of a way to look goes to Review with
-those words, [marked not proven](limited-feature-check.md));
-with another status or none, it may still have finished and end with the right
-one. With still no reason, the card says the agent did not say why. Its words
-are kept below as **Its last notes**. An owner question says both by itself, and
-answers that pass or send work back are not asked about.
+Every step ends with its [typed finish](stuck-cards.md#how-a-step-ends), so a
+stop always says what happened and what is needed. A feature check that stopped
+for want of a way to look goes to Review instead,
+[marked not proven](limited-feature-check.md).
 
 ## Where it lives
 
@@ -91,6 +82,5 @@ paused and ending the shared wait (`builder-lanes.test.ts`); the reasons on
 the sign (`build-sign.test.ts`, `usage-limit.test.ts`); Take it back on a clean copy, refused on one
 with changes; Close card (`card-controls.test.ts`); the panel's words
 (`card-view.test.ts`, `stuck-view.test.ts` in the page); what a stopped step
-says (`builder-stop-reason.test.ts`, `stuck-view.test.ts`); tried with a real
-agent. Not tried by a test: the buttons in a browser. A factory that restarts forgets a Pause on
+says (`builder-check-blocked.test.ts`, `stuck-view.test.ts`). Not tried by a test: the buttons in a browser. A factory that restarts forgets a Pause on
 its way ([decision 0071](../../decisions/0071-the-owner-pauses-and-takes-back-cards.md)).

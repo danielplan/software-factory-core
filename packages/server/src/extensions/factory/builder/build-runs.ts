@@ -48,8 +48,13 @@ export type StepRun = {
 
 // What a run that stopped at opening the pull request (GitHub did not
 // answer) leaves for the next one: the commit the checks passed on, and the
-// pull request's description. Only opening it is left to do.
-export type PullRequestLeft = { head: string; description: string };
+// pull request's description, with what the builder did not prove. Only
+// opening it is left to do.
+export type PullRequestLeft = {
+  head: string;
+  description: string;
+  notProven?: string[];
+};
 
 export type CardRun = {
   card: number;

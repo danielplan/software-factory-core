@@ -102,7 +102,7 @@ test("Implement is given the copy's product already running, with its address an
   assert.match(seen.prompt, /Never start them yourself/);
   assert.match(seen.prompt, /## Restart a product/);
   // The check's own parts are not the builder's.
-  assert.doesNotMatch(seen.prompt, /### Try it/);
+  assert.doesNotMatch(seen.prompt, /`try_it`/);
   assert.ok(
     seen.prompt.indexOf("Your copy's products") <
       seen.prompt.indexOf("## Your answer"),
@@ -116,7 +116,7 @@ test("a product that does not start does not stop Implement, which is told why a
   assert.match(seen.prompt, /## Your copy's products did not start/);
   assert.match(seen.prompt, /\*\*Shop\*\*/);
   assert.match(seen.prompt, /missing\.js/);
-  assert.match(seen.prompt, /### Not proven/);
+  assert.match(seen.prompt, /`not_proven`/);
   assert.doesNotMatch(seen.prompt, /the check did not run/);
   assert.doesNotMatch(seen.prompt, /npm run dev/);
 });

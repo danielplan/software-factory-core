@@ -1,16 +1,13 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { test } from "node:test";
 
 import type { Cards } from "../src/cards/cards.ts";
 import type { PullRequests } from "../src/code-host.ts";
 import { answerRoutes } from "../src/extensions/factory/answer-routes.ts";
+import type { CheckedPromise } from "../src/extensions/factory/builder/check-result.ts";
 import {
   notProvenFor,
-  proofFor,
-  provenOrStop,
+  proofOf,
 } from "../src/extensions/factory/builder/not-proven.ts";
 import {
   notProvenIn,
@@ -28,58 +25,44 @@ import {
 } from "../src/extensions/factory/builder/protocol.ts";
 import { askedToCheckAgain } from "../src/extensions/factory/builder/pull-requests.ts";
 import {
-  answerFor,
+  answerOf,
   checkAgainText,
   decideAnswer,
   TRIED_WORDS,
 } from "../src/extensions/factory/builder/review-answer.ts";
 import { mergeOne } from "../src/extensions/factory/merge-routes.ts";
 import { Refused } from "../src/refused.ts";
+import { checkOf, notProven, proven } from "./check-stage.ts";
 
 // What a card in Review says to do next: the check writes it, the factory
 // corrects it, and Merge, Check again, Send back and "I tried it" follow it.
 
-function copyWith(text: string): string {
-  const copy = mkdtempSync(join(tmpdir(), "answer-"));
-  const runs = join(copy, "factory", "runs");
-  mkdirSync(runs, { recursive: true });
-  writeFileSync(join(runs, "issue-7-x.md"), text);
-  return copy;
-}
+const PROVEN = [proven("It greets.")];
+const UNPROVEN = [
+  notProven("The picture shows on GitHub.", "no hand-off was made.", {
+    look_at: "The picture on the card's page.",
+    try_it: "Hand a card off.",
+  }),
+];
+const SOME = [...PROVEN, ...UNPROVEN];
 
-const PROVEN = "1. **Promise:** It greets.\n   - **Verdict:** Proven: seen.\n";
-const UNPROVEN =
-  "2. **Promise:** The picture shows on GitHub.\n   - **Verdict:** Not proven: no hand-off was made.\n   - **Look at:** The picture on the card's page.\n   - **Try it:** Hand a card off.\n";
-const result = (proof: string, next = "") =>
-  `## Result\n\n### Proof\n\nSummary.\n\n${proof}\n${next}`;
-
-test("the answer the check wrote is read, with its sentences and what to try for real", () => {
-  const next =
-    "### Next step\n\n- **Answer:** Check it again\n- **Say:** It was never tried with a real builder.\n  If it is wrong, good cards could be stopped.\n- **Try for real:** Run a card with the demo's real builder.\n";
-  assert.deepEqual(answerFor(copyWith(result(PROVEN + UNPROVEN, next)), 7), {
+test("the answer the check gave is taken as it is", () => {
+  const next_step = {
+    answer: "check-again" as const,
+    say: "It was never tried with a real builder.",
+    try_for_real: "Run a card with the demo's real builder.",
+  };
+  assert.deepEqual(answerOf(checkOf(SOME, { next_step })), {
     kind: "check-again",
-    say: "It was never tried with a real builder. If it is wrong, good cards could be stopped.",
+    say: "It was never tried with a real builder.",
     tryReal: "Run a card with the demo's real builder.",
   });
+  assert.equal(answerOf(checkOf(PROVEN)), null);
+  assert.equal(answerOf(null), null);
 });
 
-test("the five answers are read by their words", () => {
-  const kinds = [
-    ["Ready to merge", "ready"],
-    ["safe to merge, look at one thing after", "safe"],
-    ["Try this first", "try-first"],
-    ["check-again", "check-again"],
-    ["Something is broken", "broken"],
-  ] as const;
-  for (const [words, kind] of kinds) {
-    const next = `### Next step\n\n- **Answer:** ${words}\n- **Say:** Words.\n`;
-    assert.equal(answerFor(copyWith(result(PROVEN, next)), 7)?.kind, kind);
-  }
-  assert.equal(answerFor(copyWith(result(PROVEN)), 7), null);
-});
-
-const proof = (text: string): Proof => {
-  const read = proofFor(copyWith(result(text)), 7);
+const proof = (promises: CheckedPromise[]): Proof => {
+  const read = proofOf(checkOf(promises));
   assert.ok(read);
   return read;
 };
@@ -90,7 +73,7 @@ test("an answer that cannot be right is corrected", () => {
     say: "Words.",
     tryReal,
   });
-  const some = proof(PROVEN + UNPROVEN);
+  const some = proof(SOME);
   // Nothing unseen is ready, whatever was written.
   assert.equal(decideAnswer(proof(PROVEN), written("safe"), 0)?.kind, "ready");
   assert.equal(decideAnswer(proof(PROVEN), written("safe"), 0)?.say, "");
@@ -116,12 +99,12 @@ test("an answer that cannot be right is corrected", () => {
 
 // A review-ready note the way the hand-over writes it.
 function note(
-  proofText: string,
+  promises: CheckedPromise[],
   written: Parameters<typeof decideAnswer>[1],
   withMark = true,
 ) {
-  const read = proof(proofText);
-  const lines = notProvenFor(copyWith(result(proofText)), 7, "", read);
+  const read = proof(promises);
+  const lines = notProvenFor(checkOf(promises), []);
   const answer = decideAnswer(read, written, lines.length);
   const marks = [
     ...(lines.length > 0 ? [notProvenMark(lines)] : []),
@@ -136,20 +119,20 @@ test("a card from before the answers has one, worked out from its kept proof", (
   assert.equal(all.answer?.kind, "ready");
   assert.equal(summaryOf(all)?.answer?.kind, "ready");
   assert.equal(summaryOf(all)?.count, 0);
-  const some = notSeenIn([note(PROVEN + UNPROVEN, null, false)]);
+  const some = notSeenIn([note(SOME, null, false)]);
   assert.equal(some.answer?.kind, "try-first");
   assert.equal(some.items.length, 1);
 });
 
 test("the answer rides on the note and is not shown in its words", () => {
   const written = { kind: "safe" as const, say: "Look later.", tryReal: "" };
-  const made = note(PROVEN + UNPROVEN, written);
+  const made = note(SOME, written);
   assert.equal(notSeenIn([made]).answer?.say, "Look later.");
   assert.doesNotMatch(stripMarker(made.body), /answer/);
 });
 
 test("the owner's word makes the card ready and Merge stops asking", () => {
-  const made = note(PROVEN + UNPROVEN, null);
+  const made = note(SOME, null);
   assert.equal(notProvenIn([made]).length, 1);
   const tried = { body: markComment(TRIED_WORDS, "tried") };
   assert.equal(readNote(tried.body), "tried");
@@ -163,7 +146,7 @@ test("the owner's word makes the card ready and Merge stops asking", () => {
 
 test("Merge asks with the answer's sentence unless the answer is Merge's own", () => {
   const sentence = (kind: "safe" | "try-first" | "check-again" | "broken") =>
-    note(PROVEN + UNPROVEN, {
+    note(SOME, {
       kind,
       say: "It was never seen.",
       tryReal: "Use it.",
@@ -174,10 +157,7 @@ test("Merge asks with the answer's sentence unless the answer is Merge's own", (
   ]);
   assert.deepEqual(notProvenIn([sentence("broken")]), ["It was never seen."]);
   // Without a sentence, what was not seen is said.
-  assert.match(
-    notProvenIn([note(PROVEN + UNPROVEN, null)])[0] ?? "",
-    /picture/,
-  );
+  assert.match(notProvenIn([note(SOME, null)])[0] ?? "", /picture/);
 });
 
 function board(comments: { body: string }[], stage = "review") {
@@ -203,7 +183,7 @@ function board(comments: { body: string }[], stage = "review") {
 }
 
 test("Merge: Merge's own answers merge at once, the others ask first", async () => {
-  const safe = note(PROVEN + UNPROVEN, {
+  const safe = note(SOME, {
     kind: "safe",
     say: "Look later.",
     tryReal: "",
@@ -212,7 +192,7 @@ test("Merge: Merge's own answers merge at once, the others ask first", async () 
   assert.deepEqual(await mergeOne(first.cards, first.codeHost(), 4), {
     merged: 9,
   });
-  const careful = board([note(PROVEN + UNPROVEN, null)]);
+  const careful = board([note(SOME, null)]);
   await assert.rejects(
     mergeOne(careful.cards, careful.codeHost(), 4),
     (error) => error instanceof Refused && /not seen/.test(error.message),
@@ -238,7 +218,7 @@ const call = async (
 };
 
 test("I tried it keeps the owner's word on the card", async () => {
-  const b = board([note(PROVEN + UNPROVEN, null)]);
+  const b = board([note(SOME, null)]);
   await call(b, "tried", { number: 7 });
   assert.equal(readNote(b.said[0] ?? ""), "tried");
   const ready = board([note(PROVEN, null)]);
@@ -246,7 +226,7 @@ test("I tried it keeps the owner's word on the card", async () => {
 });
 
 test("Check again puts the card back in To do with what to try for real", async () => {
-  const check = note(PROVEN + UNPROVEN, {
+  const check = note(SOME, {
     kind: "check-again",
     say: "Never tried for real.",
     tryReal: "Run a card with the demo's real builder.",
@@ -260,7 +240,7 @@ test("Check again puts the card back in To do with what to try for real", async 
   );
   // Only for a card that says so.
   await assert.rejects(
-    call(board([note(PROVEN + UNPROVEN, null)]), "check-again", { number: 7 }),
+    call(board([note(SOME, null)]), "check-again", { number: 7 }),
     Refused,
   );
 });
@@ -273,7 +253,7 @@ test("the owner's check-again ask walks only the feature check, until it is hand
     where: "card" as const,
   });
   const ask = said(checkAgainText("Use it."));
-  const handed = said(note(PROVEN + UNPROVEN, null).body);
+  const handed = said(note(SOME, null).body);
   assert.equal(askedToCheckAgain({ thread: [handed, ask] }), true);
   assert.equal(
     askedToCheckAgain({
@@ -289,7 +269,7 @@ test("the owner's check-again ask walks only the feature check, until it is hand
 });
 
 test("Send back gives the builder the fault, and the owner's sentence", async () => {
-  const broken = note(PROVEN + UNPROVEN, {
+  const broken = note(SOME, {
     kind: "broken",
     say: "Good cards are stopped.",
     tryReal: "",
@@ -303,28 +283,7 @@ test("Send back gives the builder the fault, and the owner's sentence", async ()
   await call(plain, "send-back", { number: 7 });
   assert.doesNotMatch(plain.said[0] ?? "", /Also/);
   await assert.rejects(
-    call(board([note(PROVEN + UNPROVEN, null)]), "send-back", { number: 7 }),
+    call(board([note(SOME, null)]), "send-back", { number: 7 }),
     Refused,
-  );
-});
-
-test("a Result whose answer is Something is broken does not stop the card; one that is not does", () => {
-  const broken =
-    "### Next step\n\n- **Answer:** Something is broken\n- **Say:** Good cards are stopped.\n";
-  assert.equal(
-    provenOrStop(copyWith(result(PROVEN + UNPROVEN, broken)), 7),
-    null,
-  );
-  assert.equal(
-    provenOrStop(
-      copyWith(
-        result(
-          PROVEN + UNPROVEN,
-          "### Next step\n\n- **Answer:** Try this first\n",
-        ),
-      ),
-      7,
-    )?.kind,
-    "stop",
   );
 });

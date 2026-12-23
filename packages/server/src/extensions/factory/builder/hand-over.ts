@@ -2,7 +2,7 @@
 // one there is) with Implement's description and the screenshots the branch
 // adds, says it is ready and moves the card to Review; or merges it, when
 // the team chose merge on green (not when the feature check could only look
-// at part of the card: limited-check.ts). A branch with no change from main has
+// at part of the card: check-result.ts). A branch with no change from main has
 // nothing to open: the builder found the card done already, says so, and
 // the card goes to Done (a pull request with no commits is refused by the
 // code host, and the card would be taken again and again). Each call to
@@ -14,22 +14,27 @@ import type { CodeHost } from "../../../code-host.ts";
 import { headOf } from "./branches.ts";
 import { changedFiles } from "./checks.ts";
 import type { Shell } from "./checks.ts";
+import { readCheck } from "./check-file.ts";
 import type { CodeHostCall } from "./code-host-calls.ts";
 import type { BoardCard } from "./decide.ts";
-import { limitedCheckOf } from "./limited-check.ts";
 import { mergeOnGreen, type MergeTools } from "./merge-on-green.ts";
-import { notCheckedFor, notProvenFor, proofFor } from "./not-proven.ts";
+import { notProvenFor, proofOf } from "./not-proven.ts";
+import { lastReviewReady } from "./not-seen.ts";
 import {
   answerMark,
+  answerOfNote,
   notCheckedMark,
+  notCheckedOf,
   notProvenMark,
+  notProvenOf,
   type Proof,
   proofMark,
+  proofOfNote,
   type Note,
   type ReviewAnswer,
 } from "./protocol.ts";
 import { realAiOf } from "./copy-servers.ts";
-import { answerFor, decideAnswer, isCheckAgain } from "./review-answer.ts";
+import { answerOf, decideAnswer, isCheckAgain } from "./review-answer.ts";
 import { askedToMerge, openOrUpdate } from "./pull-requests.ts";
 
 export type HandOverTools = {
@@ -53,7 +58,7 @@ export type HandOverCalls = { call: CodeHostCall; open: CodeHostCall };
 // Whether the change was merged and then taken back out (merge on green).
 export async function handOver(
   tools: HandOverTools,
-  description: string,
+  { description, doubts }: { description: string; doubts: string[] },
   { call, open }: HandOverCalls,
 ): Promise<boolean> {
   const { card, cards, codeHost, at } = tools;
@@ -83,21 +88,15 @@ export async function handOver(
   // The proof pictures are linked in the commit that was pushed, so they
   // open after the branch is deleted.
   const pushed = await headOf(copy);
-  const proof = proofFor(copy, card.number, (file) =>
+  const found = foundFor(copy, card, doubts, (file) =>
     codeHost.fileLink(pushed, file),
   );
-  const notProven = notProvenFor(copy, card.number, description, proof);
-  const notChecked = notCheckedFor(copy, card.number, proof);
-  const answer = decideAnswer(
-    proof,
-    answerFor(copy, card.number),
-    notProven.length,
-    {
-      realAi: realAiOf(copy, tools.available).map((one) => one.name),
-      again: card.thread.some((m) => isCheckAgain(m.body)),
-    },
-  );
-  const limited = asked ? null : limitedCheckOf(copy, card.number);
+  const { proof, notProven, notChecked } = found;
+  const answer = decideAnswer(proof, found.answer, notProven.length, {
+    realAi: realAiOf(copy, tools.available).map((one) => one.name),
+    again: card.thread.some((m) => isCheckAgain(m.body)),
+  });
+  const limited = asked ? null : found.limited;
   if (
     limited === null &&
     (asked || notProven.length + notChecked.length === 0) &&
@@ -114,6 +113,35 @@ export async function handOver(
   );
   await call(() => cards.move(card.number, "review"));
   return false;
+}
+
+// What the feature check found: its result kept with the card's runs. A card
+// checked before results were kept has none: what its last review-ready note
+// carries still holds.
+function foundFor(
+  copy: string,
+  card: BoardCard,
+  doubts: string[],
+  link: (file: string) => string,
+) {
+  const check = readCheck(copy, card.number);
+  const note = check ? "" : (lastReviewReady(card.thread)?.body ?? "");
+  const kept = proofOfNote(note);
+  if (kept)
+    return {
+      proof: kept,
+      notProven: notProvenOf(note),
+      notChecked: notCheckedOf(note),
+      answer: answerOfNote(note),
+      limited: null,
+    };
+  return {
+    proof: proofOf(check, link),
+    notProven: notProvenFor(check, doubts),
+    notChecked: check?.not_checked ?? [],
+    answer: answerOf(check),
+    limited: check?.limited ?? null,
+  };
 }
 
 async function merge(

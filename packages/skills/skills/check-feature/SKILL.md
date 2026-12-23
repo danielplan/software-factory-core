@@ -59,7 +59,7 @@ answer is never proof of what a person sees: the proof is the screen.
    Then check that the setup can show each one (data that can change, a page
    that reads it): when it cannot, make a setup that can, **mocking what
    surrounds the change where the real thing is hard to set up**
-   ([mocks.md](mocks.md)), or the promise will end "Not proven". What the
+   ([mocks.md](mocks.md)), or the promise will end not proven. What the
    card itself changes is never mocked.
 5. **Use the local product.** Start where a person would start, with
    realistic local data, and take each chosen journey through to the visible
@@ -85,24 +85,22 @@ answer is never proof of what a person sees: the proof is the screen.
 
 ## What you decide
 
-How the check ends, and the Proof the Result opens with: [decide.md](decide.md).
-In short:
+How the check ends: [decide.md](decide.md). You end by calling the `finish`
+tool; what you found goes in its fields, and the factory reads nothing else.
+It writes the Proof people read from them. In short:
 
-- **Every promise proven**: write the Result (what was built, how to try it,
-  the Proof, the Journeys, "Later"), commit, `STATUS: done`.
-- **Small changes**: make them yourself, list them under "Fixed while
-  checking", `STATUS: done`.
+- **Every promise proven**: write your notes in the run file (the Journeys,
+  "Later"), commit, and finish `done` with every promise and its verdict.
+- **Small changes**: make them yourself, list them in the run file under
+  "Fixed while checking", and finish `done`.
 - **Changes you cannot make in a few lines**, or a promise not proven because
-  the build is wrong: a change list, `STATUS: back`.
-- **A promise the environment cannot show**: a limited check, never a stop.
-  Keep it Not proven, and read the card for any owner waiver
+  the build is wrong: finish `back` with the change list.
+- **A promise the environment cannot show**: a limited check, never a stop
+  ([limited.md](limited.md)): finish `done` with `limited`, the promise
+  `not-proven`; the card waits in Review. Read the card for any owner waiver
   ([owner.md](owner.md)).
-- **Only the formatting of your Proof is wrong**: the factory tells you what,
-  in this conversation. Fix the text, check nothing again, `STATUS: done`.
-- **A limited check** ([limited.md](limited.md)): `STATUS: done`; the card
-  waits in Review.
-- **The card needs an owner decision that changes the outcome**: give the
-  options and what changes, then use `STATUS: blocked`.
+- **The card needs an owner decision that changes the outcome**: finish
+  `needs_you` with the options and what changes.
 
 ## When you check again
 
@@ -111,8 +109,8 @@ for is made, then look at the feature once more as a whole, since a change
 can break what worked. Do not raise new nitpicks you let pass the first
 time; raise only what is new or what you missed and matters.
 
-The Result's **Journeys** list (what each has) is in
+The run file's **Journeys** list (what each has) is in
 [journeys.md](journeys.md).
 
 Never say something was proven when it was not. When the product cannot
-start or a situation cannot be reached, say so in the Result and why.
+start or a situation cannot be reached, say so in the promise's `why`.

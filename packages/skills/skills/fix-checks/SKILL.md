@@ -23,5 +23,5 @@ Before opening or updating a pull request, the factory runs every changed produc
   Give the product a `checkEnv` in its `product.json` that turns them into the settings its tests read
   (`{ "E2E_PORT": "{port}", "TEST_DATABASE_NAME": "shop-test-{number}" }`),
   and make tests that set up a database start from an empty one.
-- Run the checks that failed again yourself (the factory then runs them all), and say what you changed. `STATUS: done`.
-- Only when a check cannot pass in code (it needs an account, a setting only the owner has, a decision about the product that is theirs): say what is needed. `STATUS: blocked`. How long the checks may take is not one of these.
+- Run the checks that failed again yourself (the factory then runs them all), and finish `done`, saying what you changed.
+- Only when a check cannot pass in code (it needs an account, a setting only the owner has, a decision about the product that is theirs): finish `needs_you` and say what is needed. How long the checks may take is not one of these.

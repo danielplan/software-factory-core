@@ -23,10 +23,10 @@ it) is folded under that ("1 of 8 not seen"; open for Try this first), and
 what was proven under it (`review-answer.tsx`, `not-seen.tsx`, `proof-list.tsx`).
 A card with no feature check keeps the builder's list and has no answer.
 
-**Where it is made.** The feature check writes it under `### Next step` in
-its Result (`check-feature/answer.md`: `**Answer:**`, `**Say:**` and, for Check
-it again, `**Try for real:**`), since it knows what it tried. The factory reads
-it beside the Proof (`answerFor`, `decideAnswer` in `builder/review-answer.ts`)
+**Where it is made.** The feature check gives it in its finish as
+`next_step` (`check-feature/answer.md`: `answer`, `say` and, for Check it again,
+`try_for_real`), since it knows what it tried. The factory reads
+it beside the promises (`answerOf`, `decideAnswer` in `builder/review-answer.ts`)
 and keeps it on the review-ready note as a hidden mark (`answerMark`). It
 corrects an answer that cannot be right: nothing unseen is Ready to merge,
 something unseen is never Ready to merge (it becomes Try this first), and
@@ -34,13 +34,13 @@ Check it again without what to try for real becomes Try this first. **"Needs a
 live AI" is no reason to ask the owner** when the card's copy has the real AI (a
 product declares `realAi`): a promise left not proven for that reason makes the
 answer Check it again, with what to try (`checkWithRealAi` in
-`builder/live-ai.ts`), also when the check wrote Try this first or only the
+`builder/live-ai.ts`), also when the check said Try this first or only the
 builder doubted it; once, so a second check that still says so asks the owner. A card
 already in Review has no answer written: it is worked out from its kept proof,
 all proven Ready to merge, else Try this first with the list as it was
-(`notSeenIn` in `builder/not-seen.ts`). A Result whose answer is Something is
+(`notSeenIn` in `builder/not-seen.ts`). A check whose answer is Something is
 broken passes the check with `done` although a promise is not proven
-(`leftToTheOwner` in `builder/not-proven.ts`): it is the owner's to send back.
+(`builder/not-proven.ts`): it is the owner's to send back.
 Nothing merges by itself because of an answer; merge on green keeps its rules.
 
 **The buttons** (`answer-routes.ts`):

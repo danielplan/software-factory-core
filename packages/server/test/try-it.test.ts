@@ -20,12 +20,11 @@ import {
   tryFolder,
 } from "../src/extensions/factory/try-it/copy.ts";
 import { notSeenIn } from "../src/extensions/factory/builder/not-seen.ts";
-import { proofFor } from "../src/extensions/factory/builder/not-proven.ts";
+import { proofOf } from "../src/extensions/factory/builder/not-proven.ts";
 import {
   markComment,
   proofMark,
 } from "../src/extensions/factory/builder/protocol.ts";
-import { handOffFor } from "../src/extensions/factory/try-it/hand-off.ts";
 import {
   makeSituation,
   pageAt,
@@ -34,6 +33,8 @@ import {
 import { tryingIn } from "../src/extensions/factory/try-it/trying.ts";
 import { stepFailed, stepsOf } from "../src/extensions/factory/try-it/steps.ts";
 import { available } from "./copy-with-shop.ts";
+import { writeCheck } from "../src/extensions/factory/builder/check-file.ts";
+import { checkOf, copyWith, notProven, proven } from "./check-stage.ts";
 
 // "Try it" on a card in Review (#686): the card's own branch, in a copy of
 // its own, started the way the feature check starts it and kept until the
@@ -106,10 +107,7 @@ test("the copy makes its own settings files from the project's examples, never t
   git(project, "checkout", "-q", "main");
   writeFileSync(join(project, ".env"), "PORT=the-owners\n");
   const copy = await makeTryCopy(project, 9, tools());
-  assert.equal(
-    readFileSync(join(copy.folder, ".env"), "utf8"),
-    "PORT=3000\n",
-  );
+  assert.equal(readFileSync(join(copy.folder, ".env"), "utf8"), "PORT=3000\n");
 });
 
 test("the copy goes with what its products made beside it, and nothing else", async () => {
@@ -139,32 +137,6 @@ test("a card whose branch is not there, or a disk with no room, is said in words
     makeTryCopy(project, 9, { ...tools(), free: () => 1000 }),
     (error: unknown) =>
       error instanceof Refused && /not enough room/.test(error.message),
-  );
-});
-
-function runFile(text: string): string {
-  const copy = mkdtempSync(join(tmpdir(), "try-it-run-"));
-  const runs = join(copy, "factory", "runs");
-  mkdirSync(runs, { recursive: true });
-  writeFileSync(join(runs, "issue-7-x.md"), text);
-  return copy;
-}
-
-test("the check's hand-off: the page to open and the situation to make; a path only", () => {
-  const written = runFile(
-    '## Result\n\n### Try it\n\n- **Open:** /explore/X-2\n- **Set up:** an exploration with the idea\n  "Add a dark mode".\n\n### Later\n\n- x\n',
-  );
-  assert.deepEqual(handOffFor(written, 7), {
-    open: "/explore/X-2",
-    setUp: 'an exploration with the idea "Add a dark mode".',
-  });
-  // An address of another site is no page of the product.
-  const other = runFile("### Try it\n\n- **Open:** https://example.test/x\n");
-  assert.equal(handOffFor(other, 7).open, "");
-  assert.equal(handOffFor(runFile("### Later\n\n- x\n"), 7).setUp, "");
-  assert.equal(
-    handOffFor(runFile("### Try it\n\n- **Open:** //evil.test\n"), 7).open,
-    "",
   );
 });
 
@@ -250,10 +222,9 @@ console.log("FACTORY_OPEN=/explore/X-9");`,
       },
     }),
   );
-  writeFileSync(
-    join(copy, "factory", "runs", "issue-7-x.md"),
-    '### Try it\n\n- **Open:** /explore\n- **Set up:** an exploration with the idea "Dark mode"\n',
-  );
+  const set_up = 'an exploration with the idea "Dark mode"';
+  const try_it = { open: "/explore", set_up };
+  writeCheck(copy, 7, checkOf([proven("It opens.")], { try_it }));
   const made = await makeSituation({
     copy,
     available,
@@ -288,7 +259,7 @@ console.log("FACTORY_OPEN=/explore/X-9");`,
   assert.match(failed.problem ?? "", /the board is closed/);
   // Nothing described, nothing to make.
   const none = await makeSituation({
-    copy: runFile("### Later\n"),
+    copy: copyWith(null),
     available,
     number: 7,
     commit: "abc",
@@ -307,13 +278,17 @@ test("a Kobble started for a card's Try it knows whose version it is; the owner'
   assert.equal(tryingIn({ FACTORY_TRY_CARD: "0" }), null);
 });
 
-test("what a person should see is read from the Proof and kept on the note, so it reaches the card's steps", () => {
-  const copy = runFile(
-    "## Result\n\n### Proof\n\n1. **Promise:** Doodle asks back.\n   - **Verdict:** Not proven: taste.\n   - **Look at:** Doodle's first answer\n   - **Try it:** Send the idea.\n   - **Should see:** A question back.\n",
+test("what a person should see is kept on the note, so it reaches the card's steps", () => {
+  const proof = proofOf(
+    checkOf([
+      notProven("Doodle asks back.", "taste.", {
+        look_at: "Doodle's first answer",
+        try_it: "Send the idea.",
+        should_see: "A question back.",
+      }),
+    ]),
   );
-  const proof = proofFor(copy, 7);
   assert.ok(proof);
-  assert.equal(proof.promises[0]?.see, "A question back.");
   const note = markComment(`Built.\n\n${proofMark(proof)}`, "review-ready");
   const seen = notSeenIn([{ body: note }]);
   assert.equal(seen.items[0]?.see, "A question back.");

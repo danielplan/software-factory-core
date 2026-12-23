@@ -177,8 +177,8 @@ card instead of looking for a way around it.
    like a person ([the feature check](feature-check.md)): journeys
    clicked through to the end, errors hunted. A flow needing a sign-in or
    live AI with no stand-in makes it [limited](limited-feature-check.md); one
-   it could not click through otherwise ends `STATUS: blocked`. What needs changes goes back to Implement as a change list
-   (`STATUS: back`), up to two rounds. When the factory closed on a job
+   it could not click through otherwise is limited too. What needs changes goes back to Implement as a change list
+   (`back`), up to two rounds. When the factory closed on a job
    after its check passed (a restart), the next job skips the
    check while Implement and Refactor commit nothing new
    (`build-runs.json`).

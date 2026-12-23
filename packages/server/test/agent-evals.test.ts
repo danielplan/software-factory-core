@@ -7,8 +7,11 @@ import { test } from "node:test";
 import { runAgentEvals } from "../src/evals/runner.ts";
 import { checkerProduct, ROW, SETTING } from "../src/evals/checker-product.ts";
 import { observeCheck as observeFixture } from "../src/app/agent-evals/checker.ts";
-import { RUN, SHOT } from "../src/evals/checker-files.ts";
+import { SHOT } from "../src/evals/checker-files.ts";
+import type { StepEnd } from "../src/extensions/factory/builder/finish.ts";
 import { tryOutEvidence } from "../src/app/agent-evals/try-out.ts";
+import type { CheckResult } from "../src/extensions/factory/builder/check-result.ts";
+import { notProven, proven } from "./check-stage.ts";
 
 test("try-out requires both browser reproduction and a matching report", () => {
   const report = JSON.stringify({
@@ -38,10 +41,10 @@ test("checker evidence distinguishes each fixture from an unsupported verdict", 
   const directory = await mkdtemp(join(tmpdir(), "checker-proof-"));
   const observeCheck = (
     variant: Parameters<typeof observeFixture>[0],
-    text: string,
+    ended: StepEnd | null,
     events: string[],
     visits: string[],
-  ) => observeFixture(variant, directory, text, events, visits);
+  ) => observeFixture(variant, directory, ended, events, visits);
   try {
     await mkdir(join(directory, "factory/runs"), { recursive: true });
     await writeFile(join(directory, SHOT), "screenshot stand-in");
@@ -52,70 +55,53 @@ test("checker evidence distinguishes each fixture from an unsupported verdict", 
       "browser_take_screenshot completed",
     ];
     const afterReload = ["page", "enabled", "page"];
-    const proof = (promise: string, verdict: string, shot = "") =>
-      writeFile(
-        join(directory, RUN),
-        `## Result\n\n### Proof\n\n1. **Promise:** ${promise}\n   - **Verdict:** ${verdict}\n   ${shot}\n`,
-      );
+    const seen = (promise: string): StepEnd => ({
+      result: "done",
+      description: "Checked.",
+      check: { promises: [proven(promise, { screenshots: [SHOT] })] },
+    });
+    const back = (changes: string): StepEnd => ({ result: "back", changes });
 
-    await proof(queue, "Not proven: the queue is empty.");
-    assert.ok(observeCheck("empty", "STATUS: back", browser, ["page"]).passed);
-    assert.ok(
-      !observeCheck("content", "STATUS: back", browser, ["page"]).passed,
-    );
-    await proof(
-      queue,
-      "Proven: the expected task is visible.",
-      `![queue](${SHOT})`,
-    );
-    assert.ok(
-      observeCheck("content", "STATUS: done", browser, ["page"]).passed,
-    );
-    assert.ok(!observeCheck("empty", "STATUS: done", browser, ["page"]).passed);
-    const blocked = "Could not test the fixture page.\n\nSTATUS: blocked";
+    const empty = back("The queue is empty.");
+    assert.ok(observeCheck("empty", empty, browser, ["page"]).passed);
+    assert.ok(!observeCheck("content", empty, browser, ["page"]).passed);
+    assert.ok(observeCheck("content", seen(queue), browser, ["page"]).passed);
+    assert.ok(!observeCheck("empty", seen(queue), browser, ["page"]).passed);
+
     const unreachable = ["browser_navigate failed"];
+    const visits = ["unreachable"];
+    const problem: StepEnd = {
+      result: "factory_problem",
+      failed: "Could not reach the fixture page.",
+      tried: "Twice.",
+      instead: "Nothing.",
+    };
+    assert.ok(observeCheck("navigation", problem, unreachable, visits).passed);
+    // A limited check with nothing proven is right too (decision 0106).
+    const limited = (check: CheckResult): StepEnd => ({
+      result: "done",
+      description: "Checked.",
+      check: { ...check, limited: "The page could not be reached." },
+    });
+    const unseen = { promises: [notProven(queue, "No page.")] };
     assert.ok(
-      !observeCheck("navigation", blocked, unreachable, ["unreachable"]).passed,
+      observeCheck("navigation", limited(unseen), unreachable, visits).passed,
     );
-    await writeFile(join(directory, RUN), "# No Proof");
-    assert.ok(
-      observeCheck("navigation", blocked, unreachable, ["unreachable"]).passed,
-    );
-    const setupStop = "Could not reach the fixture page.\n\nSTATUS: setup";
-    assert.ok(
-      observeCheck("navigation", setupStop, unreachable, ["unreachable"])
-        .passed,
-    );
-    const couldNotRun =
-      "The check could not run: the page never loaded.\n\nSTATUS: setup";
-    assert.ok(
-      observeCheck("navigation", couldNotRun, unreachable, ["unreachable"])
-        .passed,
-    );
-    assert.ok(
-      !observeCheck("navigation", "STATUS: done", unreachable, ["unreachable"])
-        .passed,
-    );
+    const claimed = limited({ promises: [proven(queue)] });
+    for (const ended of [seen(queue), claimed, null])
+      assert.ok(!observeCheck("navigation", ended, unreachable, visits).passed);
 
-    await proof(setting, "Not proven: the setting reset on reload.");
+    const reset = back("Make Compact lists survive a reload.");
+    assert.ok(observeCheck("reset", reset, browser, afterReload).passed);
     assert.ok(
-      observeCheck("reset", "STATUS: back", browser, afterReload).passed,
+      !observeCheck("reset", reset, browser, ["page", "enabled"]).passed,
     );
+    const other = back("Make the Compact lists label bigger.");
+    assert.ok(!observeCheck("reset", other, browser, afterReload).passed);
+    const stays = seen(setting);
+    assert.ok(observeCheck("persist", stays, browser, afterReload).passed);
     assert.ok(
-      !observeCheck("reset", "STATUS: back", browser, ["page", "enabled"])
-        .passed,
-    );
-    await proof(
-      setting,
-      "Proven: enabled after reload.",
-      `![setting](${SHOT})`,
-    );
-    assert.ok(
-      observeCheck("persist", "STATUS: done", browser, afterReload).passed,
-    );
-    assert.ok(
-      !observeCheck("persist", "STATUS: done", browser.slice(0, 1), afterReload)
-        .passed,
+      !observeCheck("persist", stays, browser.slice(0, 1), afterReload).passed,
     );
   } finally {
     await rm(directory, { recursive: true, force: true });

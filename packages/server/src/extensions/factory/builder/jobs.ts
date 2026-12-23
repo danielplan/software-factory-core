@@ -16,7 +16,12 @@ import { catchUpFlow, type FlowLine } from "@software-factory/core";
 import { copyName } from "./branches.ts";
 import { BuildLine } from "./build-line.ts";
 import { FACTORY_LINE } from "./factory-line.ts";
-import { BuildRun, recordedOf, recordRunResponse } from "./build-runs.ts";
+import {
+  BuildRun,
+  type PullRequestLeft,
+  recordedOf,
+  recordRunResponse,
+} from "./build-runs.ts";
 import { earlierRun, openingOnly } from "./only-pull-request.ts";
 import { type Walked, walkLine } from "./walk.ts";
 import { giveUpText, HAND_BACK } from "./give-up.ts";
@@ -178,7 +183,7 @@ export class Jobs {
       codeHost: this.options.codeHost,
       available: this.options.available,
       onActivity,
-      agent: (prompt, conversation, clashes, needs, typedFinish) =>
+      agent: (prompt, conversation, clashes, needs, ending = "task") =>
         buildAgent(this.options, this.holds, {
           card,
           at,
@@ -188,7 +193,7 @@ export class Jobs {
           clashes,
           needsBrowser: needs?.browser ?? false,
           ...(needs?.env ? { env: needs.env } : {}),
-          ...(typedFinish ? { typedFinish } : {}),
+          ending,
         }),
       say: (text, note) => this.say(card.number, text, note),
       onSession: (n, of) => {
@@ -200,7 +205,7 @@ export class Jobs {
       now: () => this.now(),
       passedBefore: earlier.passedBefore,
       ...this.passedOn(),
-      ...(earlier.opening ? { description: earlier.opening.description } : {}),
+      ...descriptionOf(earlier.opening),
       onlyPullRequestLeft: (found) => record?.leavePullRequest(found),
     });
     try {
@@ -335,6 +340,13 @@ export class Jobs {
   private async say(number: number, text: string, note: Note) {
     await this.options.cards.comment(number, markComment(text, note));
   }
+}
+
+// What the run before leaves for opening the pull request.
+function descriptionOf(left: PullRequestLeft | null) {
+  if (left === null) return {};
+  const { description, notProven } = left;
+  return { description, ...(notProven ? { notProven } : {}) };
 }
 
 function endStoppedStep(
