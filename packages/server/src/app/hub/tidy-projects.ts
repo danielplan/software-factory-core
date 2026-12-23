@@ -6,8 +6,7 @@
 //
 // What it does for a project is what the factory itself does, with the
 // project's own settings (after how many days an unused prototype's copy goes,
-// 0 for never): the prototypes' upkeep, and the emptying of build copies no
-// card has used for a day. What may go stays as it is: never unsaved work,
+// 0 for never): the prototypes' upkeep. What may go stays as it is: never unsaved work,
 // never a running or locked copy. A project with its own factory running is
 // left to that factory, so two never tidy the same copies at once. Nothing
 // outside the projects' copies is touched: no caches, downloads or Docker.
@@ -20,15 +19,12 @@ import { join, resolve } from "node:path";
 import { FACTORY_FOLDER, listProjects } from "@software-factory/core";
 
 import { ENOUGH_ROOM_BYTES, freeOn } from "../../disk-room.ts";
-import { emptyIdleCopies } from "../../extensions/factory/builder/idle-copies.ts";
-import { copiesFolder } from "../../extensions/factory/builder/connect-work.ts";
 import { closedProjectUpkeep } from "../../extensions/explorations/copy-upkeep.ts";
 import { notedFolders } from "../../known-folders.ts";
 import { runningPort } from "../../owner/running.ts";
 import { tidyCopies } from "../../prototypes/upkeep.ts";
 
 const HOUR_MS = 3_600_000;
-const DAY_MS = 24 * HOUR_MS;
 const LOW_EVERY_MS = 5 * 60_000;
 // How often the timer looks whether a look is due.
 const TICK_MS = LOW_EVERY_MS;
@@ -50,9 +46,8 @@ export type TidyingOptions = {
 
 export type TidiedProject = {
   project: string;
-  // The copies taken away, and the ones that were emptied.
+  // The copies taken away.
   removed: string[];
-  emptied: string[];
 };
 
 // Every project's folder: the hub's list, then the folders factories noted,
@@ -141,7 +136,6 @@ export class ProjectsTidying {
 
   private async tidy(project: string): Promise<TidiedProject> {
     const { say, now, inUse } = this.options;
-    const low = this.isLow(project);
     const prototypes = await tidyCopies({
       ...closedProjectUpkeep(project),
       ...(say ? { say } : {}),
@@ -149,23 +143,9 @@ export class ProjectsTidying {
       ...(inUse ? { inUse } : {}),
       freeBytes: () => this.free(project),
     });
-    // A build copy no card used for a day (an hour when the disk is short)
-    // gives its packages and build back. A closed factory builds nothing,
-    // so no card holds a copy.
-    const build = await emptyIdleCopies({
-      source: project,
-      copies: copiesFolder(project),
-      cardsInUse: () => Promise.resolve(new Set<number>()),
-      working: () => [],
-      after: low ? HOUR_MS : DAY_MS,
-      ...(say ? { say } : {}),
-      ...(now ? { now } : {}),
-      ...(inUse ? { inUse } : {}),
-    });
     return {
       project,
       removed: prototypes.removed,
-      emptied: build.emptied,
     };
   }
 }

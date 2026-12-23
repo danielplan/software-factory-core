@@ -81,7 +81,7 @@ export function Frame({
 }: Readonly<{
   data: ThingData;
   // Its own width, for a card that sizes itself to what it shows (a
-  // diagram); others take their kind's width (nodes.ts).
+  // diagram, a sketch); others take their kind's width (nodes.ts).
   width?: number;
   title?: string;
   // After the kind, in its badge: the prototype's letter.

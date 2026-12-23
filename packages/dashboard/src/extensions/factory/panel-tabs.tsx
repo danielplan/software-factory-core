@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { CardPanel as Panel } from "@/api/schemas/factory";
+import { HammerSign } from "@/components/hammer-sign";
 import { cn } from "@/lib/utils";
 
 import type { FactoryCard } from "@/api/schemas/factory";
@@ -109,10 +110,7 @@ function TabList({
     >
       {working && (
         <Tabs.Trigger value="live" className={TRIGGER}>
-          <span
-            aria-hidden
-            className="size-1.5 rounded-full bg-blue motion-safe:animate-pulse"
-          />
+          <HammerSign />
           {t("factory.panel.tabs.live")}
         </Tabs.Trigger>
       )}

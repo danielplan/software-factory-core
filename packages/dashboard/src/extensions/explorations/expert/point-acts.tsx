@@ -3,6 +3,7 @@
 // is a remark), Leave it (with why, optional: it may become a house rule)
 // and Why? (the Expert answers in the chat).
 
+import { CircleHelp, Play, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -39,6 +40,7 @@ export function Acts({ id, point }: Readonly<{ id: string; point: Point }>) {
               void act("do");
             }}
           >
+            <Play aria-hidden />
             {t("expert.doIt")}
           </Button>
         )}
@@ -49,6 +51,7 @@ export function Acts({ id, point }: Readonly<{ id: string; point: Point }>) {
             setKeeping((now) => !now);
           }}
         >
+          <X aria-hidden />
           {t("expert.leave")}
         </Button>
         <Button
@@ -58,6 +61,7 @@ export function Acts({ id, point }: Readonly<{ id: string; point: Point }>) {
             void act("why");
           }}
         >
+          <CircleHelp aria-hidden />
           {t("expert.why")}
         </Button>
       </div>
@@ -79,6 +83,7 @@ export function Acts({ id, point }: Readonly<{ id: string; point: Point }>) {
             className="min-w-0 flex-1 rounded-lg border border-border bg-card px-2 py-1 text-[12.5px]"
           />
           <Button size="xs" type="submit">
+            <X aria-hidden />
             {t("expert.leave")}
           </Button>
         </form>

@@ -1,11 +1,11 @@
 // The label on a thing the Expert added or changed for a point the team said
-// Do it to: "Expert · added ⌄", small, in its colour. Opened, it says in a
+// Do it to: "Added by the Expert ⌄", small, in its colour. Opened, it says in a
 // few words what the Expert did, links back to the point in the chat, and
 // offers Keep and Undo. Undo puts the thing back (a prototype's change is
 // gone back through its versions, so it only has Keep). A label no one
 // decided counts as kept once the exploration moves on: then it is not shown.
 
-import { ChevronDown } from "lucide-react";
+import { Check, ChevronDown, Undo2 } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -75,6 +75,7 @@ export function ExpertLabel({ data }: Readonly<{ data: ThingData }>) {
               void act("keep-change");
             }}
           >
+            <Check aria-hidden />
             {t("expert.label.keep")}
           </Button>
           {entry && entry.act !== "prototype" && (
@@ -85,6 +86,7 @@ export function ExpertLabel({ data }: Readonly<{ data: ThingData }>) {
                 void act("undo");
               }}
             >
+              <Undo2 aria-hidden />
               {t("expert.label.undo")}
             </Button>
           )}

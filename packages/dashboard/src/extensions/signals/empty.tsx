@@ -277,7 +277,7 @@ function Handled() {
           <span className="grid min-w-0 flex-1">
             <span className="truncate">{signal.text}</span>
             <span className="text-[12.5px] text-muted-foreground">
-              {whoOf(signal, t)} · {statusWords(signal, t)}
+              {whoOf(signal, t)}, {statusWords(signal, t)}
             </span>
           </span>
           <TypeChip type={signal.type} />

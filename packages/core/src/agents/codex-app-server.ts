@@ -4,6 +4,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { createInterface } from "node:readline";
 
 import type { Mcp, RunOptions } from "./claude.ts";
+import { usesRestrictedPermissions } from "./codex-limits.ts";
 
 export type Wire = {
   id?: number;
@@ -17,12 +18,6 @@ type Pending = {
   resolve(value: Wire): void;
   reject(error: Error): void;
 };
-
-export function usesRestrictedPermissions(options?: RunOptions): boolean {
-  return Boolean(
-    options?.readOnly && options.editFolder && !options.codexFullAccess,
-  );
-}
 
 export class CodexAppServer {
   private readonly child: ChildProcessWithoutNullStreams;
@@ -155,7 +150,8 @@ function mcpConfig(server: Mcp): string {
     "enabled = true",
     'default_tools_approval_mode = "approve"',
   ];
-  return `mcp_servers.${toml(server.name)} = { ${fields.join(", ")} }`;
+  // The name stays bare: Codex splits the key at dots and keeps any quotes.
+  return `mcp_servers.${server.name} = { ${fields.join(", ")} }`;
 }
 
 function toml(value: string): string {

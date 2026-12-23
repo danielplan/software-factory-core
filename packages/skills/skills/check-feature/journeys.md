@@ -54,6 +54,9 @@ journeys above are final.
   your prompt gives in the run's folder
   (`…/factory/runs/issue-<card>-<situation>.png`), then open that same path
   with Read to look at it. Never write a script or edit a test to take one.
+- **A page of your own** (a mock, a trial page) is one file, opened straight
+  from disk, with no server: see
+  [building-screens.md](../factory/building-screens.md#a-page-of-your-own).
 - **No browser this turn.** When your prompt says the browser did not
   start (under "No screenshots this turn"), there are no browser tools and
   no screenshots. Reading the code and running the product's tests do not

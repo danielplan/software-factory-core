@@ -107,6 +107,26 @@ test("the gallery has a sketch with open spots and tappable answers", () => {
   );
 });
 
+test("the gallery has sketches that need their card to grow, and a small one", () => {
+  const all = drawings().map(htmlOf);
+  assert.ok(
+    all.some((html) => (html.match(/min-width:0/g) ?? []).length >= 6),
+    "six boxes in a row that may shrink to nothing",
+  );
+  assert.ok(
+    all.some((html) => /data-new="[^"]{20,}"/.test(html)),
+    "a long label on a small box",
+  );
+  assert.ok(
+    all.some((html) => /<td data-new=/.test(html) && /a{40}/.test(html)),
+    "a marked table cell and a very long address",
+  );
+  assert.ok(
+    all.some((html) => html.length < 60),
+    "a small thing",
+  );
+});
+
 test("the gallery has stacked ways: several drawings, each its own way", () => {
   const ways = drawings()
     .map((drawing) => drawing.way)

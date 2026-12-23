@@ -13,7 +13,8 @@ its title, what happened in plain words, and under **Your move** what the
 owner does next. It also shows what the finish said: why the builder cannot
 decide and what is finished (Needs you, each answer with what it means), what
 it tried (Factory problem), what is done and missing (Could not finish). A
-coloured chip, icon and left stripe name its kind:
+coloured chip, icon and left stripe name its kind (one colour per kind, and a
+chip means one situation only; `stuck-kind.tsx`):
 
 | Kind                    | When                                        | Your move                                    |
 | ----------------------- | ------------------------------------------- | -------------------------------------------- |
@@ -24,8 +25,8 @@ coloured chip, icon and left stripe name its kind:
 
 Sending posts the answer and moves the card to To do. At the foot of each
 card are the button on the left and small icon buttons on the right (Ask
-Sprocket, Take it back, Close card). Unfinished work stays on the branch in
-the factory's copy. A plan that still leaves a decision to the owner puts its
+Sprocket, Take it back, Close card). Unfinished work is saved
+([the builder's working copies](build-copies.md)). A plan that still leaves a decision to the owner puts its
 card here before the builder takes it: [ready cards](ready-cards.md).
 
 ## How a build session ends

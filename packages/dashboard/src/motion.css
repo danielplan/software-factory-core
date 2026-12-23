@@ -1,5 +1,5 @@
 /* Motion shared by the pages, as rules every page uses (docs/reference/
-   design-system.md, Motion): a row coming in fades and rises a little, a row
+   ui/foundations/movement.md): a row coming in fades and rises a little, a row
    that goes (handed off, explored, dismissed) slides away; the stack of new
    signals shuffles while Sieve reads it. All are off under
    prefers-reduced-motion (index.css turns every animation off). */

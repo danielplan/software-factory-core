@@ -106,10 +106,7 @@ test("the copy makes its own settings files from the project's examples, never t
   git(project, "checkout", "-q", "main");
   writeFileSync(join(project, ".env"), "PORT=the-owners\n");
   const copy = await makeTryCopy(project, 9, tools());
-  assert.equal(
-    readFileSync(join(copy.folder, ".env"), "utf8"),
-    "PORT=3000\n",
-  );
+  assert.equal(readFileSync(join(copy.folder, ".env"), "utf8"), "PORT=3000\n");
 });
 
 test("the copy goes with what its products made beside it, and nothing else", async () => {

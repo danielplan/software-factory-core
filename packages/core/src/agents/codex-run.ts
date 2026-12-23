@@ -14,11 +14,12 @@ import { dirname, join } from "node:path";
 import { generalRoot, kobbleHome } from "../projects/home.ts";
 
 import type { ClaudeResult } from "./events.ts";
+import { CodexAppServer, type Wire } from "./codex-app-server.ts";
 import {
-  CodexAppServer,
+  RESTRICTED_PROFILE,
+  restrictedProfile,
   usesRestrictedPermissions,
-  type Wire,
-} from "./codex-app-server.ts";
+} from "./codex-limits.ts";
 import type { RunOptions } from "./claude.ts";
 
 export type ActiveCodex = {
@@ -37,7 +38,7 @@ export async function runCodex(
   const sessionKey = options.session?.id;
   try {
     server = await CodexAppServer.start(executable, options);
-    const threadId = await threadFor(server, options, threads);
+    const threadId = await threadFor(server, executable, options, threads);
     if (sessionKey) {
       threads.set(sessionKey, threadId);
       storeThread(sessionKey, threadId, options.env);
@@ -55,6 +56,7 @@ export async function runCodex(
 
 async function threadFor(
   server: CodexAppServer,
+  executable: string,
   options: RunOptions,
   threads: Map<string, string>,
 ): Promise<string> {
@@ -62,7 +64,7 @@ async function threadFor(
   const remembered = session?.resume
     ? (threads.get(session.id) ?? storedThread(session.id, options.env))
     : undefined;
-  const profile = restrictedProfile(options);
+  const profile = restrictedProfile(executable, options);
   let sandbox = "workspace-write";
   if (options.readOnly) sandbox = "read-only";
   if (options.codexFullAccess) sandbox = "danger-full-access";
@@ -129,7 +131,7 @@ async function beginTurn(
     ...(options.model ? { model: options.model } : {}),
     ...(options.effort ? { effort: options.effort } : {}),
     approvalPolicy: "never",
-    ...(restrictedProfile(options)
+    ...(usesRestrictedPermissions(options)
       ? { permissions: RESTRICTED_PROFILE }
       : { sandboxPolicy: sandboxFor(options) }),
   });
@@ -171,8 +173,9 @@ function streamText(
 function streamActivity(item: unknown, options: RunOptions): void {
   if (!item || typeof item !== "object") return;
   const activity = item as { type?: string };
+  // Its own words are no action: "Writing …" would read as a changed file.
+  if (activity.type === "agentMessage") return;
   const labels: Record<string, string> = {
-    agentMessage: "Writing an update",
     reasoning: "Thinking through the next step",
     commandExecution: "Running a command",
     fileChange: "Updating files",
@@ -225,28 +228,6 @@ function timeLimit(
   }, options.timeLimitMs);
   timer.unref();
   return timer;
-}
-
-const RESTRICTED_PROFILE = "factory-restricted";
-
-function restrictedProfile(options: RunOptions) {
-  if (!options.editFolder || !usesRestrictedPermissions(options))
-    return undefined;
-  return {
-    permissions: RESTRICTED_PROFILE,
-    config: {
-      permissions: {
-        [RESTRICTED_PROFILE]: {
-          filesystem: {
-            ":minimal": "read",
-            [options.cwd]: "read",
-            [options.editFolder]: "write",
-          },
-          network: { enabled: false },
-        },
-      },
-    },
-  };
 }
 
 function sandboxFor(options: RunOptions): Record<string, unknown> {

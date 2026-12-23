@@ -24,9 +24,9 @@ export function setBrand(
 ): void {
   const own = brand?.factory ?? null;
   const next: Names = {
-    // Kobble's own project is called Kobble: not "Kobble · Kobble".
+    // Kobble's own project is called Kobble: not "Kobble (Kobble)".
     factory:
-      own ?? (company && company !== "Kobble" ? `${company} · Kobble` : null),
+      own ?? (company && company !== "Kobble" ? `${company} (Kobble)` : null),
     own,
     kobold: brand?.kobold ?? KOBOLD_NAME,
   };

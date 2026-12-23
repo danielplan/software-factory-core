@@ -72,7 +72,7 @@ test("the picture is drawn in the board's document: the drawing's token colour a
   assert.match(page, /Content-Security-Policy/);
   // Not clickable: no pointer on a picture.
   assert.doesNotMatch(page, /cursor:pointer/);
-  assert.match(asked[0]?.size ?? "", /^480,/);
+  assert.match(asked[0]?.size ?? "", /^454,/);
 });
 
 test("the same drawing with other tokens is another picture: the file's name follows the tokens", async () => {

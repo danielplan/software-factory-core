@@ -38,7 +38,7 @@ export type FlowLink = {
   to: string;
   out: Side;
   into: Side;
-  // What a failure is, on an arrow it takes ("conflict", "bug · ≤2").
+  // What a failure is, on an arrow it takes ("conflict", "bug, ≤2").
   label: string | null;
   fail: boolean;
   // How far an arrow over the top goes up.
@@ -88,7 +88,7 @@ function fixersOf(view: FlowView, spots: FlowSpot[]) {
     const fixed = spots.find((spot) => spot.id === fixer.fixes?.step);
     if (!fixed || !fixer.fixes) return [];
     const rounds =
-      fixer.fixes.rounds > 1 ? ` · ≤${String(fixer.fixes.rounds)}` : "";
+      fixer.fixes.rounds > 1 ? `, ≤${String(fixer.fixes.rounds)}` : "";
     return [
       {
         spot: { id: fixer.id, step: fixer, x: fixed.x, y: FIXER_Y },
@@ -121,7 +121,7 @@ function backLinks(line: FlowStep[]): FlowLink[] {
       ...along(step.id, step.fail?.back ?? ""),
       out: "t",
       into: "t",
-      label: `${step.fail?.when ?? ""} · ≤${String(step.fail?.rounds ?? 1)}`,
+      label: `${step.fail?.when ?? ""}, ≤${String(step.fail?.rounds ?? 1)}`,
       fail: true,
       offset: 34 + index * 18,
     }));

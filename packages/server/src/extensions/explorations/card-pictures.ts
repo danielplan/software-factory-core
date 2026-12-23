@@ -48,7 +48,7 @@ const cell = (words: string) => words.replace(/\|/g, "\\|").replace(/\n/g, " ");
 function decisionSpec(choice: Choice): string[] {
   const chosen = (key: string) => key === choice.chosen;
   const head = choice.options.map(
-    (o) => `${o.key} · ${cell(o.name)}${chosen(o.key) ? " ✓" : ""}`,
+    (o) => `${o.key}: ${cell(o.name)}${chosen(o.key) ? " ✓" : ""}`,
   );
   const rows = (choice.points ?? []).map(
     (point) =>

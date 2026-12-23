@@ -3,7 +3,7 @@
     "steps_one": "1 passo",
     "steps_other": "{{count}} passi",
     "steps_many": "{{count}} passi",
-    "live": " · dal vivo",
+    "live": "dal vivo",
     "nothingYet": "Ancora niente."
   },
   "stuck": {

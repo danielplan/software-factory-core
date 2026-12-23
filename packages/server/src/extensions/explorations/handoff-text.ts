@@ -31,7 +31,7 @@ export function chosenVariant(agreed: Made) {
 
 function agreedLine(agreed: Made): string {
   const chosen = chosenVariant(agreed) ?? agreed;
-  return [`${chosen.key} · ${chosen.name}.`, chosen.difference]
+  return [`${chosen.key}: ${chosen.name}.`, chosen.difference]
     .filter(Boolean)
     .join(" ");
 }

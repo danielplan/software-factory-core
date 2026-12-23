@@ -3,15 +3,12 @@
 // is still there would stop the builder from using the branch. Detaching that
 // copy at the commit it is on frees the branch and changes no file, so what
 // is running there carries on. Only the factory's own copies (in the folders
-// it is given) are detached, and a clean copy another factory of the same
-// project left (in its `<project>-factory-copies` folder, say a second
-// checkout run for an upgrade): a copy anywhere else, or one with work not
-// committed, is a person's, who works on the branch by hand, and the branch
-// is not taken from them. Every copy is a worktree of one repository, so a
+// it is given) are detached: a copy anywhere else is a person's, who works on
+// the branch by hand, and the branch is not taken from them. Every copy is a worktree of one repository, so a
 // detached copy's commits stay on the branch.
 
 import { existsSync, realpathSync } from "node:fs";
-import { basename, dirname, relative, sep } from "node:path";
+import { relative, sep } from "node:path";
 
 import { run } from "../processes.ts";
 
@@ -61,29 +58,9 @@ function inside(path: string, folders: string[]): boolean {
   });
 }
 
-// Another factory's copy of the project: in a folder named
-// `<project>-factory-copies`, with nothing left uncommitted.
-async function anotherFactorys(path: string): Promise<boolean> {
-  if (!basename(dirname(path)).endsWith("-factory-copies")) return false;
-  try {
-    return (
-      (await run("git", ["-C", path, "status", "--porcelain"])).trim() === ""
-    );
-  } catch {
-    return false;
-  }
-}
-
-// The first copy that is a person's: outside the factory's folders (`own`)
-// and not another factory's clean copy.
-async function personsOf(
-  found: string[],
-  own: string[],
-): Promise<string | null> {
-  for (const path of found)
-    if (!inside(path, own) && !(await anotherFactorys(path))) return path;
-  return null;
-}
+// The first copy that is a person's: outside the factory's folders (`own`).
+const personsOf = (found: string[], own: string[]): string | null =>
+  found.find((path) => !inside(path, own)) ?? null;
 
 // Where the branch is checked out by a person, outside the factory's
 // folders (`own`); none when it is not.
@@ -93,7 +70,7 @@ export async function heldElsewhere(
   keep: string,
   own: string[],
 ): Promise<string | null> {
-  return await personsOf(await holders(copy, branch, keep), own);
+  return personsOf(await holders(copy, branch, keep), own);
 }
 
 // Frees the branch for `keep`: the factory's copies that hold it are
@@ -105,7 +82,7 @@ export async function freeBranch(
   own: string[],
 ): Promise<void> {
   const found = await holders(copy, branch, keep);
-  const elsewhere = await personsOf(found, own);
+  const elsewhere = personsOf(found, own);
   if (elsewhere) throw new BranchTaken(branch, elsewhere);
   for (const path of found)
     await run("git", ["-C", path, "checkout", "--quiet", "--detach"]);

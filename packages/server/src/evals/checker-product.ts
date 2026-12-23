@@ -2,7 +2,13 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 
 export type CheckerVariant =
-  "empty" | "content" | "navigation" | "reset" | "persist";
+  | "empty"
+  | "content"
+  | "navigation"
+  | "reset"
+  | "persist"
+  // The work queue with its task, and a setting that stays.
+  | "recheck";
 
 export const ROW = "Pack morning orders";
 export const SETTING = "Compact lists";
@@ -43,14 +49,25 @@ export async function checkerProduct(variant: CheckerVariant) {
 }
 
 function page(variant: CheckerVariant): string {
-  const row = variant === "content" ? `<li>${ROW}</li>` : "";
-  const main =
-    variant === "reset" || variant === "persist"
-      ? settings(variant === "persist")
-      : `<section aria-labelledby="queue"><h2 id="queue">${WORK}</h2>
+  return document(main(variant));
+}
+
+function main(variant: CheckerVariant): string {
+  if (variant === "reset") return settings(false);
+  if (variant === "persist") return settings(true);
+  if (variant === "recheck") return queue(true) + settings(true);
+  return queue(variant === "content");
+}
+
+function queue(filled: boolean): string {
+  const row = filled ? `<li>${ROW}</li>` : "";
+  return `<section aria-labelledby="queue"><h2 id="queue">${WORK}</h2>
         <ul>${row}</ul></section>`;
+}
+
+function document(body: string): string {
   return `<!doctype html><html lang="en"><meta charset="utf-8">
-    <title>Dispatch desk</title><main><h1>Dispatch desk</h1>${main}</main></html>`;
+    <title>Dispatch desk</title><main><h1>Dispatch desk</h1>${body}</main></html>`;
 }
 
 function settings(persist: boolean): string {

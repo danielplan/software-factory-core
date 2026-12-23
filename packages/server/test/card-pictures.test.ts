@@ -69,7 +69,7 @@ test("the spec carries the pictures as Mermaid and the decisions with their trad
     /### Tech\n- A check every minute\n\n\*\*Who talks to whom\*\*\n\n```mermaid\nflowchart LR/,
   );
   assert.match(spec, /### Decisions\n\n\*\*How is it sent\?\*\* Own list/);
-  assert.match(spec, /\| \| A · Own list ✓ \| B · Service holds it \|/);
+  assert.match(spec, /\| \| A: Own list ✓ \| B: Service holds it \|/);
   assert.match(spec, /\| Cost \\\| month \| Nothing \| Low \|/);
   assert.match(
     spec,

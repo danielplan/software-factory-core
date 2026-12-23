@@ -61,7 +61,7 @@ test("work found already: one plain line, and Explore becomes Add to", () => {
   });
   assert.deepEqual(alreadyLine(explored), {
     words: "Already explored in",
-    what: "X-2 · Hours for the accountant",
+    what: "X-2 Hours for the accountant",
     column: null,
   });
   assert.equal(exploreWords(explored), "Add to X-2");
@@ -71,7 +71,7 @@ test("work found already: one plain line, and Explore becomes Add to", () => {
   });
   assert.deepEqual(alreadyLine(fixed), {
     words: "Already fixed in",
-    what: "#41 · Email",
+    what: "#41 Email",
     column: "(Done)",
   });
   assert.equal(exploreWords(fixed), "Explore");
@@ -123,7 +123,7 @@ test("times are said plainly, and the sync line says where it stands", () => {
       { connected: true, address: null, last: null, next: null, problem: null },
       NOW,
     ),
-    "Not synced with the live app yet · every 30 min",
+    "Not synced with the live app yet. It syncs every 30 min.",
   );
   assert.equal(
     syncLine(
@@ -136,7 +136,7 @@ test("times are said plainly, and the sync line says where it stands", () => {
       },
       NOW,
     ),
-    "Synced with the live app 10 min ago · every 30 min",
+    "Synced with the live app 10 min ago, and again every 30 min",
   );
 });
 

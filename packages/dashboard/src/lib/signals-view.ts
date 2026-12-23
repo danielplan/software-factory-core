@@ -43,7 +43,7 @@ export function exploreWords(
 }
 
 // The one plain line about work that exists already ("Already explored in"
-// and "X-1 · its title"), or null.
+// and "X-1 its title"), or null.
 export function alreadyLine(
   signal: Pick<Signal, "already" | "workColumn">,
   m: Words = W,
@@ -55,7 +55,7 @@ export function alreadyLine(
       already.kind === "exploration"
         ? m("words.alreadyExplored")
         : m("words.alreadyFixed"),
-    what: `${already.id} · ${already.title}`,
+    what: `${already.id} ${already.title}`,
     column:
       already.kind === "work" && signal.workColumn
         ? `(${signal.workColumn})`

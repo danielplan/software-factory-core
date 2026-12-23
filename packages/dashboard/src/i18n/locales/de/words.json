@@ -33,8 +33,8 @@
   },
   "sync": {
     "notConnected": "Nicht mit der Live-App verbunden",
-    "notYet": "Noch nicht mit der Live-App abgeglichen · alle 30 Min.",
-    "synced": "Mit der Live-App abgeglichen {{ago}} · alle 30 Min."
+    "notYet": "Noch nicht mit der Live-App abgeglichen. Das geschieht alle 30 Min.",
+    "synced": "Mit der Live-App abgeglichen {{ago}}, und wieder alle 30 Min."
   },
   "signalCount_one": "1 Signal",
   "signalCount_other": "{{count}} Signale",

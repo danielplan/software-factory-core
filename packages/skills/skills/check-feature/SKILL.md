@@ -110,7 +110,8 @@ In short:
 
 You keep your conversation across rounds. Check that each change you asked
 for is made, then look at the feature once more as a whole, since a change
-can break what worked. Do not raise new nitpicks you let pass the first
+can break what worked. A change that was made is not a promise proven: each
+Proven needs your own check again ([proof.md](proof.md)). Do not raise new nitpicks you let pass the first
 time; raise only what is new or what you missed and matters.
 
 The Result's **Journeys** list (what each has) is in

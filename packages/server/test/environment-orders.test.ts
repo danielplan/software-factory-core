@@ -9,7 +9,7 @@ import { findProducts, type Part } from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
 import { Launcher } from "@software-factory/launcher";
 
-import { makeEnvironment } from "../src/environment/make.ts";
+import { makeEnvironment } from "../src/app/environment/make.ts";
 import { ACME } from "./kobble-factory.ts";
 
 // Acme's Orders service starts the way the System page starts a product (the

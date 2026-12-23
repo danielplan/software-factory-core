@@ -145,8 +145,3 @@ async function refusal(done: Promise<string>): Promise<string | null> {
     return message.replace(/^git .*? failed: /, "");
   }
 }
-
-// The working copy of a lane's place: "build", then "build-2", "build-3" ….
-export function copyName(lane: "chat" | "build", place: number): string {
-  return place === 1 ? lane : `${lane}-${String(place)}`;
-}

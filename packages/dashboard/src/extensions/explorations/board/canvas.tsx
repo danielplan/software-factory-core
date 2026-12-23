@@ -54,6 +54,7 @@ import { AddToolbar } from "./mine/add-toolbar";
 import { MineLayer } from "./mine/mine-layer";
 import { MineProvider } from "./mine/mine-state";
 import { ToolLayer } from "./mine/tool-layer";
+import { SketchWidthsProvider } from "./sketch-widths-provider";
 import { useAdding, useBoardPoint } from "./use-adding";
 import { useBoardNodes } from "./use-board-nodes";
 import { useBoardView } from "./use-board-view";
@@ -135,7 +136,9 @@ export function Board(props: BoardProps) {
         exploration={props.page.exploration.id}
         things={props.page.board.things}
       >
-        <Canvas {...props} />
+        <SketchWidthsProvider>
+          <Canvas {...props} />
+        </SketchWidthsProvider>
       </MineProvider>
     </ReactFlowProvider>
   );
