@@ -328,11 +328,11 @@ export class Workspace {
     if (await linkedToGit(this.path)) return;
     mkdirSync(this.settings.workspaces, { recursive: true });
     // A copy that lost its link to git is set aside, never deleted: it may
-    // hold work that was not committed. Then git forgets it and it is made
-    // again as a first copy is.
+    // hold work that was not committed. Then it is made again as a first copy
+    // is. `--force` takes over git's entry for a copy that is gone (set
+    // aside or deleted), this one only.
     if (keepsFiles(this.path)) {
       const kept = setAside(this.path, this.settings.workspaces);
-      await run("git", ["-C", this.settings.source, "worktree", "prune"]);
       (this.settings.onRemade ?? tellRemade)(this.path, kept);
     }
     await run("git", [
@@ -340,6 +340,7 @@ export class Workspace {
       this.settings.source,
       "worktree",
       "add",
+      "--force",
       "--detach",
       this.path,
       await latestOf(this.settings.source, this.settings.baseBranch),

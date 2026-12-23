@@ -277,3 +277,27 @@ test("packages lent over a node_modules that is a link replace the link, not wha
   );
   assert.deepEqual(ran, []);
 });
+
+test("borrowed packages that cannot be put in place are installed the normal way", async () => {
+  const { project, copy } = setup();
+  mkdirSync(join(project, "packages", "a", "node_modules", "dep"), {
+    recursive: true,
+  });
+  const { ran, shell } = calls();
+  // The second folder of packages is gone when it should take its place.
+  let cloned = 0;
+  const clone = (from: string, to: string) => {
+    if (cloned++ === 0) cpSync(from, to, { recursive: true });
+    return Promise.resolve();
+  };
+
+  const done = await installIfStale(copy, copy, shell, false, tools({ clone }));
+
+  assert.equal(done.ok, true);
+  assert.deepEqual(ran, ["npm ci"]);
+  assert.equal(
+    readFileSync(join(copy, "node_modules", "left-pad", "index.js"), "utf8"),
+    "npm's",
+  );
+  assert.equal(existsSync(join(copy, ".kobble-cloning")), false);
+});

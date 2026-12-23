@@ -43,3 +43,10 @@
   setting at 0 keeps unused prototype copies only while the disk has room;
   below 10 GB an hour unused is enough (decision 0054, now also the hub).
   Say so when the setting is explained.
+- **A deleted folder still holds its branch for git.** Git keeps listing a
+  worktree whose folder is gone and refuses to check its branch out anywhere
+  else. `git worktree add --force` takes over only the entry of the same path,
+  so with one folder per card, a deleted older folder still blocked the card.
+  Keep: when freeing a branch, look at every entry git lists, not only folders
+  that exist, and forget only the factory's own
+  ([card 777](../../../factory/runs/issue-777-sync-step-deleted-copy.md)).
