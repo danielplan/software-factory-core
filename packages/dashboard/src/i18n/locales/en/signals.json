@@ -52,6 +52,7 @@
       "dismiss": "Dismiss"
     },
     "handOff": "Hand off",
+    "handingOff": "Handing off…",
     "addTo": "Add to #{{number}}",
     "explore": "Explore",
     "planning": "Bolt is planning it…",

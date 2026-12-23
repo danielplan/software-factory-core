@@ -4,14 +4,18 @@
 
 **Type:** Reference · Answers: which traps have we hit with rows that act, leave and animate on Signals and the board's lists, and what do we keep doing because of them?
 
-- **A row that leaves slides out from the press, not from its removal.**
-  The list refresh can drop the row before the server's answer arrives,
-  which cuts a slide that waits for it. Keep: the row's hook sets
-  "leaving" at the click (`use-thing-act.ts`), the row takes
-  `animate-thing-out` at once and goes back to `animate-thing-in` if the
-  call fails. Under reduced motion `index.css` turns every animation off, so
-  the row simply stays until the list drops it
-  ([run](../../../runs/issue-554-quicker-hand-off-on-signals.md)).
+- **A row whose action takes long stays until it is done.** Sliding out at
+  the press left an empty gap while the card was made. Keep: Hand off and
+  Dismiss hold the row, working; only Explore, which opens at once, slides at
+  the press. The server says what is being worked on (`working.ts`), so it
+  shows after leaving the page, and the page slides out the rows that are
+  gone and new in Done (`leaving.ts`), after the list was read again
+  ([run](../../../factory/runs/issue-688-hand-off-waits-on-the-signal.md)).
+- **A signal that has its card drops out of the view.** The page shows only new
+  signals, so a row held for a batch loses its words, and the page turns to
+  "all quiet", unless the view keeps them (`heldSignals`). Go through them,
+  pressed during a batch, can still drop one early
+  ([run](../../../factory/runs/issue-688-hand-off-waits-on-the-signal.md)).
 - **One row, one acting hook.** The opened part of a Signals row made its
   own `useThingAct`, so a press inside it did not slide the row out and the
   pills stayed usable, so a second press could hand off twice. Keep: the row
@@ -22,10 +26,17 @@
   the row never left; the card said it opens an exploration. Keep: read what
   each prototype button calls, compare with the card's words, and say any
   difference in the run.
-- **Bulk actions on the board's cards run one after the other.** Each hand-off
-  makes a card and rewrites Sieve's file; Hand off N calls the route once
-  per ready thing in a loop and stops at the first failure
-  (`hand-off-ready.ts`), not with `Promise.all`.
+- **Bulk actions run one after the other, on the server.** Each hand-off makes
+  a card and rewrites Sieve's file, so never `Promise.all`. A loop in the page
+  forgets the rest when the team leaves; Hand off N bugs is one request
+  (`handOffGroups` in `hand-off.ts`).
+- **The demo's board makes cards at once, so waiting cannot be seen.** Keep:
+  add a temporary wait and failure to the copy's server code, read from a file
+  in `factory/scratch/`, restart it through the step's restart address (the
+  demo's Sieve file survived), and take it out with `git checkout`. A signal
+  record edited by hand back to new needs `"to": null`, or the whole page
+  fails to read
+  ([run](../../../factory/runs/issue-688-hand-off-waits-on-the-signal.md)).
 - **New animations go to `motion.css`, not `index.css`.** `index.css` is far
   over the size limit and may not grow; Tailwind's `@theme` block works in an
   imported file. The shared rules are on

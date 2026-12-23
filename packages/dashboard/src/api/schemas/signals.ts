@@ -56,6 +56,10 @@ const sortingViewSchema = z.object({
   at: z.string().nullable(),
   groups: z.array(sortGroupSchema),
   planning: z.array(z.string()),
+  // Missing from a factory that is not restarted yet.
+  working: z
+    .array(z.object({ id: z.string(), did: z.enum(["handoff", "dismiss"]) }))
+    .default([]),
   done: z.array(
     z.object({
       did: z.enum(["card", "added", "moved", "exploration", "dismissed"]),

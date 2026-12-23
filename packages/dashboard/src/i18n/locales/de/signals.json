@@ -52,6 +52,7 @@
       "dismiss": "Verwerfen"
     },
     "handOff": "Übergeben",
+    "handingOff": "Wird übergeben…",
     "addTo": "Zu #{{number}} hinzufügen",
     "explore": "Erkunden",
     "planning": "Bolt plant es…",

@@ -52,6 +52,7 @@
       "dismiss": "Scarta"
     },
     "handOff": "Affida",
+    "handingOff": "Passaggio in corso…",
     "addTo": "Aggiungi a #{{number}}",
     "explore": "Esplora",
     "planning": "Bolt lo sta pianificando…",

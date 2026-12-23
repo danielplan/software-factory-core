@@ -8,6 +8,7 @@
 // slot.
 
 import { defineExtension } from "@software-factory/core";
+import { z } from "zod";
 
 import type { Route } from "../../http.ts";
 import { kept } from "../../kobble/records.ts";
@@ -223,6 +224,8 @@ function idsOf(body: unknown): string[] {
   return [field(body, "id")];
 }
 
+const handOffAllSchema = z.object({ groups: z.array(z.string()).min(1) });
+
 // Sieve: Go through them, and what a person does with one of its things
 // (Hand off, Explore, Dismiss, and the menu's other kinds).
 function groupRoutes(host: Host, sorter: Sorter): Record<string, Route> {
@@ -236,6 +239,10 @@ function groupRoutes(host: Host, sorter: Sorter): Record<string, Route> {
     "POST /api/kobble/signals/group/handoff": changing(async (body) => ({
       done: await sorter.handOff(id(body), host.cards),
     })),
+    "POST /api/kobble/signals/group/handoff-all": changing(async (body) => {
+      const { groups } = handOffAllSchema.parse(body);
+      return { done: await sorter.handOffAll(groups, host.cards) };
+    }),
     "POST /api/kobble/signals/group/explore": changing((body) => ({
       done: sorter.explore(id(body), host.plug("ideas")),
     })),

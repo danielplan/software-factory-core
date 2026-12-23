@@ -12,8 +12,19 @@
       transform: translateY(4px);
     }
   }
-  /* A thing handed off or explored slides away. */
-  --animate-thing-out: thing-out 0.35s ease-in forwards;
+  /* A thing handed off, dismissed or explored slides away; one handed off or
+     dismissed also closes the gap it leaves. */
+  --animate-thing-out: thing-out 0.2s ease-out forwards;
+  --animate-thing-close: thing-close 0.25s ease-in-out forwards;
+  @keyframes thing-close {
+    from {
+      grid-template-rows: 1fr;
+    }
+    to {
+      grid-template-rows: 0fr;
+      margin-top: -8px;
+    }
+  }
   @keyframes thing-out {
     to {
       opacity: 0;

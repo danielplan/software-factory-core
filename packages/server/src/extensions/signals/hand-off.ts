@@ -18,7 +18,7 @@ export type HandedOff = {
   to: string | null;
 };
 
-export async function handOffGroup(
+async function handOffGroup(
   group: SortGroup,
   on: { store: KobbleStore; project: string; cards: () => Cards },
 ): Promise<HandedOff> {
@@ -53,4 +53,23 @@ export async function handOffGroup(
     more,
   );
   return { did: "card", to: first?.to ?? null };
+}
+
+// One after the other, as each makes a card and changes the list. `finish`
+// takes them off the page together when the run ends; the first that fails
+// stops the rest, and the ones with a card leave all the same.
+export async function handOffGroups<Done>(
+  groups: readonly SortGroup[],
+  on: { store: KobbleStore; project: string; cards: () => Cards },
+  finish: (group: SortGroup, handed: HandedOff) => Done,
+): Promise<Done[]> {
+  const handed: [SortGroup, HandedOff][] = [];
+  const done: Done[] = [];
+  try {
+    for (const group of groups)
+      handed.push([group, await handOffGroup(group, on)]);
+  } finally {
+    for (const [group, one] of handed) done.push(finish(group, one));
+  }
+  return done;
 }

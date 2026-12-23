@@ -73,8 +73,11 @@ export function SieveView({
   // ones that came in since.
   const byId = new Map(data.signals.map((one) => [one.id, one]));
   const bugs = bugsOf(onlyFrom(sorting.groups, byId, source), sorting.planning);
+  // The ones already being worked on are not sent again.
+  const taken = new Set(sorting.working.map((one) => one.id));
+  const free = bugs.filter((group) => !taken.has(group.id));
   const handAll = useHandOffAll(
-    bugs.map((group) => group.id),
+    free.map((group) => group.id),
     onSaid,
   );
   const waiting = new Set(sorting.unsorted);
@@ -87,7 +90,7 @@ export function SieveView({
         right={
           <>
             {right}
-            <HandOffAll bugs={bugs} all={handAll} />
+            <HandOffAll bugs={handAll.busy ? bugs : free} all={handAll} />
             <AddButton onClick={onAdd} />
           </>
         }
@@ -109,7 +112,7 @@ export function SieveView({
           sorting={sorting}
           byId={byId}
           waiting={news.length > 0}
-          handingOff={handAll.busy ? bugs.map((group) => group.id) : []}
+          handingOff={handAll.going}
           source={source}
           onSaid={onSaid}
         />

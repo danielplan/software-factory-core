@@ -1,30 +1,28 @@
-// Hand off all, as a button's state: the ready things go one after the
-// other (hand-off-ready.ts); a thing that fails says why, and the rest stay.
+// Hand off all, as a button's state: the ready things go in one run, which
+// the server works through; a thing that fails says why, and the rest stay.
 
 import { useState } from "react";
 
 import { messageOf, post } from "@/api/client";
 
-import { handOffAll } from "./hand-off-ready";
-
 export function useHandOffAll(
   ids: readonly string[],
   onSaid: (said: string) => void,
 ) {
-  const [busy, setBusy] = useState(false);
+  // The ids pressed, until the answer: the server says so itself once the
+  // page has read it again.
+  const [going, setGoing] = useState<readonly string[]>([]);
   const go = () => {
-    setBusy(true);
-    handOffAll(ids, (id) =>
-      post("/api/kobble/signals/group/handoff", { group: id }),
-    ).then(
+    setGoing(ids);
+    post("/api/kobble/signals/group/handoff-all", { groups: ids }).then(
       () => {
-        setBusy(false);
+        setGoing([]);
       },
       (error: unknown) => {
-        setBusy(false);
+        setGoing([]);
         onSaid(messageOf(error));
       },
     );
   };
-  return { busy, go };
+  return { busy: going.length > 0, going, go };
 }

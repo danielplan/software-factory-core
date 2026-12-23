@@ -16,7 +16,7 @@ import { ThingOpen } from "./thing-open";
 import { QuickActions } from "./thing-quick";
 import { TypeIcon } from "./thing-type";
 import { TryOutHintPill } from "./try-out-hint";
-import { useThingAct } from "./use-thing-act";
+import { type Doing, useThingAct } from "./use-thing-act";
 
 function ThingWords({
   group,
@@ -60,25 +60,25 @@ export function ThingRow({
   group,
   signals,
   planning,
-  leaving = false,
+  working,
   onSaid,
 }: Readonly<{
   group: SortGroup;
   signals: SignalRow[];
   planning: boolean;
-  // Handed off along with all the bugs: sliding away already.
-  leaving?: boolean;
+  // What is being done with it now (handed off along with all the bugs, too).
+  working: Doing | null;
   onSaid: (said: string) => void;
 }>) {
   const [open, setOpen] = useState(false);
-  const acting = useThingAct(group, onSaid);
-  const { busy, leaving: going, act } = acting;
+  const acting = useThingAct(group, working, onSaid);
+  const { busy, doing, leaving, act } = acting;
   return (
     <article
       aria-label={group.title}
       className={cn(
         "group overflow-hidden rounded-[14px] border border-border bg-panel",
-        going || leaving ? "animate-thing-out" : "animate-thing-in",
+        leaving ? "animate-thing-out" : "animate-thing-in",
       )}
     >
       <div className="flex items-center gap-3 px-4 py-3 hover:bg-hover">
@@ -99,6 +99,7 @@ export function ThingRow({
           group={group}
           handOff={canHandOff(group, planning)}
           disabled={busy || leaving}
+          doing={doing}
           act={act}
         />
       </div>
