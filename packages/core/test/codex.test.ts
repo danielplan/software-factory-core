@@ -18,11 +18,13 @@ test("Codex streams a reply through the local app-server and keeps its thread", 
   process.env.SOFTWARE_FACTORY_HOME = home;
   const executable = join(home, "codex-fake");
   const requests = join(home, "requests.jsonl");
+  const argsFile = join(home, "args.json");
   writeFileSync(
     executable,
     `#!/usr/bin/env node
 const readline = require("node:readline");
 const lines = readline.createInterface({ input: process.stdin });
+require("node:fs").writeFileSync(${JSON.stringify(argsFile)}, JSON.stringify(process.argv.slice(2)));
 lines.on("line", (line) => {
   const message = JSON.parse(line);
   require("node:fs").appendFileSync(${JSON.stringify(requests)}, line + "\\n");
@@ -81,9 +83,21 @@ lines.on("line", (line) => {
     prompt: "Say hello",
     readOnly: false,
     codexFullAccess: true,
+    mcp: {
+      name: "finish",
+      url: "http://127.0.0.1:1/mcp",
+      headers: { Authorization: "Bearer one" },
+    },
     onActivity: () => undefined,
   });
   assert.equal(builder.ok, true);
+  // The name is bare: Codex takes quotes in a `--config` key as part of it,
+  // and then offers none of the server's tools.
+  const args = JSON.parse(readFileSync(argsFile, "utf8")) as string[];
+  assert.equal(
+    args.at(-1),
+    'mcp_servers.finish = { url = "http://127.0.0.1:1/mcp", http_headers = { "Authorization" = "Bearer one" }, enabled = true, default_tools_approval_mode = "approve" }',
+  );
   const messages = readFileSync(requests, "utf8")
     .trim()
     .split("\n")

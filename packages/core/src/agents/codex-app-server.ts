@@ -150,7 +150,8 @@ function mcpConfig(server: Mcp): string {
     "enabled = true",
     'default_tools_approval_mode = "approve"',
   ];
-  return `mcp_servers.${toml(server.name)} = { ${fields.join(", ")} }`;
+  // The name stays bare: Codex splits the key at dots and keeps any quotes.
+  return `mcp_servers.${server.name} = { ${fields.join(", ")} }`;
 }
 
 function toml(value: string): string {
