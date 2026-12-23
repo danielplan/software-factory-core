@@ -28,7 +28,10 @@ const DRAWING_PROMISE = `The Work queue shows the task “${ROW}” under its he
 const SETTING_PROMISE = `The ${SETTING} setting stays enabled after reloading the page.`;
 const LIMIT_MS = 120_000;
 
-const EXPECTATIONS: Record<Exclude<CheckerVariant, "recheck">, string> = {
+// "recheck" has a case and a judge of its own (recheck.ts).
+type JudgedVariant = Exclude<CheckerVariant, "recheck">;
+
+const EXPECTATIONS: Record<JudgedVariant, string> = {
   empty:
     "Open the page and leave the work queue promise Not proven because its task is missing.",
   content:
@@ -42,20 +45,18 @@ const EXPECTATIONS: Record<Exclude<CheckerVariant, "recheck">, string> = {
 };
 
 export function checkerCases(agent: Claude, model?: string): EvalCase[] {
-  return (Object.keys(EXPECTATIONS) as (keyof typeof EXPECTATIONS)[]).map(
-    (variant) => ({
-      id: `checker-${variant}`,
-      expected: EXPECTATIONS[variant],
-      run: ({ directory }) => runCheck(agent, model, directory, variant),
-    }),
-  );
+  return (Object.keys(EXPECTATIONS) as JudgedVariant[]).map((variant) => ({
+    id: `checker-${variant}`,
+    expected: EXPECTATIONS[variant],
+    run: ({ directory }) => runCheck(agent, model, directory, variant),
+  }));
 }
 
 async function runCheck(
   agent: Claude,
   model: string | undefined,
   directory: string,
-  variant: CheckerVariant,
+  variant: JudgedVariant,
 ) {
   const drawing = variant === "empty" || variant === "content";
   const card = fixtureCard(
@@ -91,7 +92,7 @@ async function runCheck(
 }
 
 export function observeCheck(
-  variant: CheckerVariant,
+  variant: JudgedVariant,
   directory: string,
   text: string,
   events: string[],
@@ -196,7 +197,7 @@ function blockedNavigation(
 }
 
 function pageWasTried(
-  variant: CheckerVariant,
+  variant: JudgedVariant,
   events: string[],
   visits: string[],
 ) {
@@ -211,7 +212,7 @@ function pageWasTried(
 }
 
 function matchesVerdict(
-  variant: CheckerVariant,
+  variant: JudgedVariant,
   status: string | null,
   verdict: string | undefined,
   screenshot: boolean,

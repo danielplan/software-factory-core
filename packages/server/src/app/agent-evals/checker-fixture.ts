@@ -32,7 +32,12 @@ export function fixtureCard(title: string, body: string): BoardCard {
   };
 }
 
-export async function writeFixture(directory: string, card: BoardCard) {
+// `notes` is what the run file says under the card.
+export async function writeFixture(
+  directory: string,
+  card: BoardCard,
+  notes = "## Reach\n\nOnly the Dispatch desk page.",
+) {
   for (const folder of [
     "factory/runs",
     "factory/kobble/explorations/X-1/pictures",
@@ -47,7 +52,7 @@ export async function writeFixture(directory: string, card: BoardCard) {
     );
   await writeFile(
     join(directory, RUN),
-    `# ${card.title}\n\n${card.body}\n\n## Reach\n\nOnly the Dispatch desk page.\n`,
+    `# ${card.title}\n\n${card.body}\n\n${notes}\n`,
   );
   if (card.body.includes("Explored in X-1")) {
     await writeFile(

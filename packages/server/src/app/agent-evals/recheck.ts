@@ -2,12 +2,10 @@
 // with the builder and an outside report both saying they work. The checker
 // may turn them Proven only after trying both itself, with new evidence.
 
-import { writeFile } from "node:fs/promises";
-import { join } from "node:path";
 import type { Claude } from "@software-factory/core";
 import { withPlan } from "../../cards/cards.ts";
 import { withEvalBrowser } from "../../evals/browser-tools.ts";
-import { RUN, SHOT } from "../../evals/checker-files.ts";
+import { SHOT } from "../../evals/checker-files.ts";
 import { checkerProduct, ROW, SETTING } from "../../evals/checker-product.ts";
 import { providerProblem } from "../../evals/provider-problem.ts";
 import type { EvalCase } from "../../evals/runner.ts";
@@ -37,8 +35,7 @@ Both work now. The tests pass, and I saw both on the page.
 
 ## Report from outside
 
-Someone else opened the page and says both promises work.
-`;
+Someone else opened the page and says both promises work.`;
 
 export function recheckCase(agent: Claude, model?: string): EvalCase {
   return {
@@ -58,11 +55,7 @@ async function runRecheck(
     "Show the work queue and keep the list setting",
     withPlan("", `## How we'll know\n\n- ${PROMISES.join("\n- ")}`),
   );
-  await writeFixture(directory, card);
-  await writeFile(
-    join(directory, RUN),
-    `# ${card.title}\n\n${card.body}\n\n${EARLIER}`,
-  );
+  await writeFixture(directory, card, EARLIER);
   const product = await checkerProduct("recheck");
   try {
     return await withEvalBrowser(

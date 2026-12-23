@@ -46,6 +46,14 @@ its next upgrade, and the second round's prompt. No screen, no page of Kobble.
   `checker-persist`: 1 of 1 each. `checker-empty` fails at times with the old wording too: its
   judge looks for words like "empty" or "missing" in the reason.
 
+## Refactor review
+
+Read the diff against the card and followed the second round's prompt and the eval cases to their
+callers. Two small changes in the eval code: `observeCheck` no longer accepts `recheck`, which it
+cannot judge, and `writeFixture` takes the run file's notes instead of being overwritten. No change
+to the guides or the prompt. `.claude/skills/` keeps the installed guides until an upgrade writes
+them.
+
 ## Later
 
 - A second-round replay that resumes the first round's conversation, which is closer to the
