@@ -50,3 +50,52 @@ ways' shared width. No library was added.
 
 - Two marked boxes that are not inline (not chips), side by side and both narrower than their labels,
   could still have labels that overlap.
+
+## Feature check, round 1: back to the builder
+
+Tried in the copy's page: the Board gallery, an exploration X-7 drawn by the real Doodle, and sketches
+written into X-7's `board.json` for the hard cases. Cases 1a to 1c break "nothing covers anything else"
+and "not cut off at the edge of the sketch". Test each in the real browser test.
+
+### Change list
+
+1. **Labels still cover and get cut** (`drawing-document.ts`, `BASE`).
+   - a. Marked box at the right edge of a row is cut off ("New: cha"), the card grown to 720 and zoomed.
+     Sketch: `<div style="display:flex;gap:8px"><div style="flex:1">Delivery address and day</div><div data-new="New: change the delivery day" style="width:34px;border:1px solid var(--line)">Day</div></div>`
+     The label must count as part of the sketch wherever the box sits; a wider card or zoom does not help
+     a box pinned to the right.
+     ![right edge](issue-846-check-right-edge.png)
+   - b. Two marked narrow boxes side by side: one label covers the other ("New: rememb").
+     Sketch: two `width:60px` divs in a flex row, `data-new="New: remember the basket for a month"` and
+     `data-open="Which reminder do we send first?"`.
+   - c. Marked table cell: the label covers the row above ("Standard delivery"), since a cell takes no
+     margin. Sketch: a two-row table with `data-new="New: evening slot"` on the second row's first `td`.
+     ![two boxes and a table](issue-846-check-labels.png)
+   - While there: in Doodle's row of seven equal steps the marked step is pushed 20 px down and is
+     shorter than its neighbours. Keep the room for the label without knocking one step out of line
+     if the chosen fix allows it.
+     ![Doodle's flow](issue-846-check-doodle.png)
+2. **A very long address shrinks the whole sketch to half size** instead of breaking: in a flex row
+   `overflow-wrap:break-word` never breaks it (the box's smallest width is the whole word), so everything
+   in the sketch becomes unreadable. The plan says such a word may break; let it (only very long runs,
+   never ordinary words). Sketch: two `flex:1;min-width:0` boxes, one holding
+   `https://example.com/` and 200 letters.
+   ![long address](issue-846-check-wide-address.png)
+
+### Fixed while checking
+
+- Doodle's `draw` note said "480 to 840 px" as if the sketch could be 840 wide; the real Doodle set
+  `width:840px` and was scaled to 93 %. It now says its own width goes up to 790 px.
+
+### Seen working so far (not to redo by the builder)
+
+- Gallery: no split word, no card over another; all open ways 600 wide; six-step flow 720.
+  ![row](issue-846-check-row.png) ![ways](issue-846-check-ways.png)
+- A card grew from 480 to 840 while the board was open, as Doodle redrew it.
+  ![grown](issue-846-check-grown.png)
+- A 1400 px sketch is scaled on the board at computer width, without scrolling.
+- Phone (390 px): cards 366 wide, sketches scaled.
+  ![phone flow](issue-846-check-phone-flow.png) ![phone cards](issue-846-check-phone-cards.png)
+
+Still to see in the next round: the pictures a real hand-off makes (the copy's server stopped answering
+before it; X-1 in the demo now holds the three gallery sketches and is ready to hand off).
