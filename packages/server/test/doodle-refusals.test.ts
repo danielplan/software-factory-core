@@ -81,6 +81,9 @@ test("a refusal that is the protection working is not filed: the product's folde
     { tool: "Edit", path: "/work/shop-prototypes/X-1/.env.production" },
     { tool: "Bash", path: "git push origin main" },
     { tool: "Bash", path: "git -C /work/shop-prototypes/X-1 push" },
+    { tool: "Bash", path: "sleep 30" },
+    { tool: "Bash", path: "npm run dev & sleep 5; curl localhost" },
+    { tool: "Bash", path: "for i in 1 2; do sleep 1; done" },
   ]);
   assert.deepEqual(filed, []);
 });

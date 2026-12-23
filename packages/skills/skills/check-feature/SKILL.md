@@ -67,6 +67,8 @@ answer is never proof of what a person sees: the proof is the screen.
    when a promise, the diff or what you see makes it relevant. For example,
    after changing how a form saves, reopen the saved item and check its values.
    A wording change may only need the journey that shows the new wording.
+   Wait for a slow run on screen, in short rounds, 10 minutes in all, then
+   call the promise Not proven ([how](../factory/session.md#time-and-waiting)).
 6. **Follow what you find.** Watch how the product responds as you go.
    Check the console and failed requests at meaningful checkpoints, such as
    after saving, and whenever the screen behaves unexpectedly. If something

@@ -29,6 +29,16 @@ clicked through to the end and every promise of the card was proven on screen
   against what the card says. Small things it changes itself and lists under
   "Fixed while checking".
 
+## Waiting for slow work
+
+A trial or demo run is watched on screen in rounds of 30 seconds, until it
+shows success or failure, for at most 10 minutes in all; then the promise is
+Not proven. Every agent of the factory is refused `sleep`
+(`core/src/agents/claude.ts`; Claude Code only, Codex has no such list), and
+the guide says how to wait, in building too
+([session.md](../../../packages/skills/skills/factory/session.md), card #775).
+The 10 minutes are the guide's rule; no program counts them.
+
 ## Repeatable agent evals
 
 The saved cases for the checker, the builder, explorations, hand-off and

@@ -92,6 +92,22 @@ test("the builder's guide says to start no command with a folder change", () => 
   assert.match(session, /The same goes for the feature check/);
 });
 
+// Card #775: a check spent most of an hour asleep, waiting for a trial run.
+
+test("building and checking wait in the browser, in short rounds, 10 minutes in all", () => {
+  const page = (...path: string[]) =>
+    readFileSync(join(skillsFolder, ...path), "utf8").replace(/\s+/g, " ");
+  const session = page("factory", "session.md");
+  assert.match(session, /`browser_wait_for`/);
+  assert.match(session, /`textGone`/);
+  assert.match(session, /10 minutes of waiting in all/);
+  assert.match(session, /Not proven/);
+  assert.match(session, /Never restart a product to keep/);
+  const check = page("check-feature", "SKILL.md");
+  assert.match(check, /session\.md#time-and-waiting/);
+  assert.match(check, /Not proven/);
+});
+
 // A tool that keeps failing ends the card with a setup stop, not endless tries.
 
 test("the builder tries a failing tool twice, then stops with setup", () => {

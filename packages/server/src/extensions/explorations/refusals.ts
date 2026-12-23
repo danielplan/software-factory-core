@@ -5,14 +5,14 @@
 // while Signals is not installed. The same refusal in the same exploration
 // is filed once. A refusal that is the protection working is not a bug and
 // is not filed: a command naming the product's main folder, a `.env` file, a
-// push (the rules in turn-prompt.ts, `rightsFor`). Doodle is told to read the
-// product with its reading tools instead.
+// push (the rules in turn-prompt.ts, `rightsFor`), a `sleep` (refused to every
+// agent). Doodle is told to read the product with its reading tools instead.
 
 import type { Refusal } from "@software-factory/core";
 
 import type { SignalsPlug } from "../../plugs/signals.ts";
 
-// Whether the refusal is one `rightsFor` gives on purpose, for this product.
+// Whether the refusal is one Doodle is given on purpose, for this product.
 function isExpected(refusal: Refusal, project: string): boolean {
   const { tool, path } = refusal;
   if (SECRET_FILE.test(path)) return true;
@@ -21,14 +21,17 @@ function isExpected(refusal: Refusal, project: string): boolean {
     path.includes(`${project}/`) ||
     path.includes(`${project} `) ||
     path.endsWith(project) ||
-    PUSH.test(path)
+    PUSH.test(path) ||
+    SLEEP.test(path)
   );
 }
 
 // A `.env` file, after a space, a slash, a quote or `=`, or first (never
-// `process.env`); and `git push`, also as `git -C <folder> push`.
+// `process.env`); `git push`, also as `git -C <folder> push`; and `sleep` as a
+// command of its own, also behind `;`, `&` or `do`.
 const SECRET_FILE = /(^|[\s/"'=])\.env/;
 const PUSH = /(^|[\s;&|])git(\s+-C\s+\S+)?\s+push\b/;
+const SLEEP = /(^|[;&|(\n]|\bdo )[ \t]*sleep\s/;
 
 export function fileRefusals(
   signals: () => SignalsPlug | null,
