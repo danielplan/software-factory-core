@@ -45,34 +45,7 @@ export const Column = memo(function Column({
         borderColor: `color-mix(in srgb, ${colour} 16%, #e6e6ea)`,
       }}
     >
-      {/* In a narrow column Review's pill goes under the name. */}
-      <header
-        className={cn(
-          "flex items-center justify-between gap-2 px-3.5 pt-3 pb-2.5",
-          column.id === "review" && "flex-wrap",
-        )}
-      >
-        <h2 className="flex items-center gap-2 text-[13px] font-semibold">
-          <ColumnIcon column={column.id} />
-          <span style={{ color: colour }}>
-            {t(`factory.columns.${column.id}`)}
-          </span>
-          {/* The count pops when it changes. */}
-          <span
-            key={own.length}
-            className="grid h-5 min-w-5 place-items-center rounded-md px-1.5 text-[11px] font-semibold motion-safe:animate-pop"
-            style={{
-              color: colour,
-              backgroundColor: `color-mix(in srgb, ${colour} 14%, transparent)`,
-            }}
-          >
-            {own.length}
-          </span>
-        </h2>
-        {column.id === "building" && <HowItBuildsButton />}
-        {column.id === "review" && <AutoMerge />}
-      </header>
-      {column.id === "review" && <MergeLine cards={own.length} />}
+      <ColumnHead column={column.id} count={own.length} />
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">
         {column.id === "todo" && <PlannedCards cards={planned} />}
         {cards.map((card, at) => (
@@ -103,3 +76,48 @@ export const Column = memo(function Column({
     </section>
   );
 });
+
+// The column's icon, name and count, what stands at its right, and Review's
+// line under them.
+function ColumnHead({
+  column,
+  count,
+}: Readonly<{
+  column: FactoryView["columns"][number]["id"];
+  count: number;
+}>) {
+  const t = useTranslation().t;
+  const colour = COLUMN_COLOURS[column];
+  return (
+    <>
+      {/* In a narrow column Review's pill goes under the name. */}
+      <header
+        className={cn(
+          "flex items-center justify-between gap-2 px-3.5 pt-3 pb-2.5",
+          column === "review" && "flex-wrap",
+        )}
+      >
+        <h2 className="flex items-center gap-2 text-[13px] font-semibold">
+          <ColumnIcon column={column} />
+          <span style={{ color: colour }}>
+            {t(`factory.columns.${column}`)}
+          </span>
+          {/* The count pops when it changes. */}
+          <span
+            key={count}
+            className="grid h-5 min-w-5 place-items-center rounded-md px-1.5 text-[11px] font-semibold motion-safe:animate-pop"
+            style={{
+              color: colour,
+              backgroundColor: `color-mix(in srgb, ${colour} 14%, transparent)`,
+            }}
+          >
+            {count}
+          </span>
+        </h2>
+        {column === "building" && <HowItBuildsButton />}
+        {column === "review" && <AutoMerge />}
+      </header>
+      {column === "review" && <MergeLine cards={count} />}
+    </>
+  );
+}

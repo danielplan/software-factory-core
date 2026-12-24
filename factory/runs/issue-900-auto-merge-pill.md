@@ -58,6 +58,9 @@ Reviewed the diff against the plan and the callers of what changed.
   `useStateRead` (`api/live.ts`), and the page's stream keeps it up to date.
 - Fixed: only Review's head wraps; Building's stays as it was.
 - Comments say "Auto-merge" as the screens do.
+- A column's head is its own component (`ColumnHead`): `Column` had grown past the lint's limit.
+- Checked after: type check, lint, unused code, borders, the page's build, the page's tests and the
+  merge tests (494 passed).
 - Not looked at again in a browser: no product runs in this step.
 
 ## Later
