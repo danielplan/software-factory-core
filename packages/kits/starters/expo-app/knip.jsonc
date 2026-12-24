@@ -13,6 +13,20 @@
     "scripts/*.ts",
     "prototype/**/*.ts",
   ],
+  // The factory's scratch folder: throwaway files, project copies too.
+  "ignoreIssues": {
+    "**/factory/scratch/**": [
+      "files",
+      "dependencies",
+      "devDependencies",
+      "unlisted",
+      "binaries",
+      "unresolved",
+      "exports",
+      "types",
+      "duplicates",
+    ],
+  },
   "ignoreExportsUsedInFile": true,
   "ignoreDependencies": [
     // Expo's own runtime for fonts and images; `expo install --check` and

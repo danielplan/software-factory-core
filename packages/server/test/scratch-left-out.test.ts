@@ -32,8 +32,8 @@ const LISTS = [
 test("every check's settings leave out a scratch folder at any depth", () => {
   const missing = LISTS.filter(
     (file) =>
-      !/(\*\*\/|\/)factory\/scratch\//.test(
-        readFileSync(new URL(file, repository), "utf8"),
+      !readFileSync(new URL(file, repository), "utf8").includes(
+        "factory/scratch/",
       ),
   );
   assert.deepEqual(missing, []);

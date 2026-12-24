@@ -13,6 +13,18 @@
   // component; the parts nobody uses yet stay, so the files can be compared
   // with shadcn's own. Whole unused files are still reported.
   "ignoreIssues": {
+    // The factory's scratch folder: throwaway files, project copies too.
+    "**/factory/scratch/**": [
+      "files",
+      "dependencies",
+      "devDependencies",
+      "unlisted",
+      "binaries",
+      "unresolved",
+      "exports",
+      "types",
+      "duplicates",
+    ],
     "src/components/ui/**": ["exports"],
   },
   // Loaded by src/theme.css (@import "tailwindcss"), which knip does not read.

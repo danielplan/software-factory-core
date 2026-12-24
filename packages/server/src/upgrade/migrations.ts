@@ -28,6 +28,7 @@ import { kindsKitsNowKnow } from "./kinds-kits.ts";
 import { knowledgeShape } from "./knowledge-shape.ts";
 import { onePagePerStage } from "./one-page-per-stage.ts";
 import { prototypeResetSaid } from "./prototype-reset.ts";
+import { scratchLeftOutSaid } from "./scratch-left-out.ts";
 
 export type UpgradeContext = {
   // The project, and its factory folder in it.
@@ -197,6 +198,12 @@ export const MIGRATIONS: Migration[] = [
     about:
       "Signals takes in interviews; Explorations shows only open boards: waiting ones become signals, ones kept for later Planned cards",
     run: onePagePerStage,
+  },
+  {
+    version: "0.16.5",
+    about:
+      "Checks and tests leave the factory's scratch folder out: each product's own settings say so",
+    run: scratchLeftOutSaid,
   },
 ];
 
