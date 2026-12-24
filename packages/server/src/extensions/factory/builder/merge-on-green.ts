@@ -21,6 +21,7 @@ import { pushBranch, pushProblem } from "./branches.ts";
 import { checksFor, runChecks, type Shell } from "./checks.ts";
 import { WAITING_TURN } from "./checks-turn.ts";
 import type { BoardCard } from "./decide.ts";
+import { builtWords, uncheckedReason } from "./no-checks.ts";
 import { markComment, type Note, readNote } from "./protocol.ts";
 
 // How many times a card goes back to be built again on the newest main
@@ -57,11 +58,14 @@ export async function mergeOnGreen(
 ): Promise<"merged" | "reverted" | "left" | "again"> {
   const { card, codeHost } = tools;
   const merge = codeHost.merge;
+  // What the card says of the checks: that none ran, when none did.
+  const none = uncheckedReason(tools.copy, tools.available, tools.changed);
   if (!merge)
     return await leaveForReview(
       tools,
       pullRequest,
       `${codeHost.name} cannot merge it by itself`,
+      none,
     );
   tools.onActivity("Merging the pull request");
   let commit: string;
@@ -70,19 +74,23 @@ export async function mergeOnGreen(
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     if ((await mainMovedOn(tools.copy)) && timesAgain(tools.card) < MERGE_AGAIN)
-      return await buildAgain(tools, pullRequest, message);
+      return await buildAgain(tools, pullRequest, message, none);
     return await leaveForReview(
       tools,
       pullRequest,
       `${codeHost.name} did not merge it (${message})`,
+      none,
     );
   }
   await tools.cards.move(card.number, "done");
   tools.onActivity("Checking main after the merge");
   const failed = await checkMainAt(tools, commit);
   if (failed === null) {
+    const { advice } = builtWords(none);
     await tools.say(
-      `Built, every check passes, and ${pullRequest.url} is merged: the team chose to merge on green. Main passes its checks after it.`,
+      none === null
+        ? `Built, every check passes, and ${pullRequest.url} is merged: the team chose to merge on green. Main passes its checks after it.`
+        : `Built, and ${pullRequest.url} is merged: the team chose to merge on green. No checks ran (${none}), so nothing was checked before the merge or on main after it.${advice}`,
       "merged",
     );
     return "merged";
@@ -122,9 +130,11 @@ async function buildAgain(
   tools: MergeTools,
   pullRequest: { url: string },
   why: string,
+  none: string | null,
 ): Promise<"again"> {
+  const { says, then } = builtWords(none, "passed");
   await tools.say(
-    `Built, and every check passed, but ${pullRequest.url} could not be merged: main moved on while it was built (${why}). It goes back to be built again on the newest main.`,
+    `${says}, ${then} ${pullRequest.url} could not be merged: main moved on while it was built (${why}). It goes back to be built again on the newest main.`,
     "merge-again",
   );
   await tools.cards.move(tools.card.number, "todo");
@@ -137,9 +147,11 @@ async function leaveForReview(
   tools: MergeTools,
   pullRequest: { url: string },
   why: string,
+  none: string | null,
 ): Promise<"left"> {
+  const { says, advice } = builtWords(none);
   await tools.say(
-    `Built, and every check passes: ${pullRequest.url} is ready for your review. ${why}, so it waits for you.`,
+    `${says}: ${pullRequest.url} is ready for your review. ${why}, so it waits for you.${advice}`,
     "review-ready",
   );
   await tools.cards.move(tools.card.number, "review");

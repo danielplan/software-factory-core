@@ -84,8 +84,8 @@ Try it yourself before you merge.
 ## Checks, round 1
 
 `situation-switch.test.ts` failed in the full run: it read the file the reset
-command writes before the words were in it. It passes alone and now waits for
-the words; the assertion is unchanged.
+command writes before the words were in it. Main fixed the same test meanwhile
+(card 677); its version is the one kept when main was brought in.
 
 ## Checks, round 2
 

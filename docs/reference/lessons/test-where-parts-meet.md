@@ -76,11 +76,17 @@
 - **The pretend Claude takes a bare tag for a placeholder.** In a call's
   arguments it replaces `<word>` with a saved path, so a sketch written into
   a test loses its `<b>`. Keep: give the tags in such HTML an attribute.
-- **A file that exists may still be empty.** A test waited for the file a
-  shell redirect writes, then read it: the shell makes the file first and
-  writes after, so a full run read nothing. Keep: wait for the words, not for
-  the file
-  ([run #756](../../../factory/runs/issue-756-run-folders.md)).
+- **A file a command writes can be there and still empty.** The shell makes it
+  before it writes into it, so a test that waited for the file read nothing on
+  a busy computer and passed alone. Keep: wait for what the command says after
+  writing (here the run shown as running), not for the file
+  ([card 677](../../../factory/runs/issue-677-checks-that-ran.md)).
+- **A `product.json` field has several readers.** `alsoChecks` was read by the
+  push hook and not by the builder, so a card on a shared package ran no check
+  and said every check passed. A note's kind cannot say a check passed either.
+  Keep: search every reader of the field, and every sentence and page word
+  that claims the result
+  ([card 677](../../../factory/runs/issue-677-checks-that-ran.md)).
 - **A free port on `127.0.0.1` may be taken on `::1`.** A test's server
   listened on the first, the test asked `localhost`, which gave the second
   first, and another program answered `400 Invalid request`. Keep: the test

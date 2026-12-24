@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
@@ -158,16 +158,18 @@ test("switching a situation starts the prototype again through its reset command
       situation: "first-visit",
     });
     assert.equal(switched.status, 200);
-    // The shell makes the file before it writes into it: wait for the words.
-    const file = join(copy, "situation.txt");
-    const told = () =>
-      existsSync(file) ? readFileSync(file, "utf8").trim() : "";
-    while (told() === "")
+    // It shows the new situation once it runs again: the command says its
+    // address only after it wrote what it was told. The file alone is too
+    // early a sign, since the shell makes it before it writes into it.
+    let now = await run();
+    while (now?.state !== "running" || now.situation !== "first-visit") {
       await new Promise((resolve) => setTimeout(resolve, 20));
-    assert.equal(told(), "first-visit");
-    while ((await run())?.state !== "running")
-      await new Promise((resolve) => setTimeout(resolve, 20));
-    assert.equal((await run())?.situation, "first-visit");
+      now = await run();
+    }
+    assert.equal(
+      readFileSync(join(copy, "situation.txt"), "utf8").trim(),
+      "first-visit",
+    );
     // A situation nobody named is refused, and the prototype stays in it.
     const refused = await factory.post("/api/kobble/explorations/situation", {
       id: "X-1",
