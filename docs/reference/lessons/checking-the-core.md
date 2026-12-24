@@ -120,3 +120,8 @@
   Keep: search every reader of the field, and every sentence and page word
   that claims the result
   ([card 677](../../../factory/runs/issue-677-checks-that-ran.md)).
+- **A test's fixed port can be taken by chance.** A port made from the process
+  id between 40000 and 60000 lies where Linux hands ports out itself, and one
+  full run met `EADDRINUSE`. Keep: a test that must name its port first asks
+  `ownPorts()` (`packages/server/test/own-ports.ts`) for a free block
+  ([card 813](../../../factory/runs/issue-813-explorations-in-the-copy.md)).

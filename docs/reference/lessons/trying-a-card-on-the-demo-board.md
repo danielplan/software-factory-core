@@ -60,6 +60,15 @@
   screenshot, set `.react-flow__viewport`'s transform to minus the card's
   node position, at scale 1
   ([card 848](../../../factory/runs/issue-848-doodle-draws-notes-by-hand.md)).
+- **A builder's note can be tried without running the builder.** Write its
+  text to a file, ending in its mark (`<!-- software-factory:not-started -->`),
+  and post it with `card comment <number> --body-file <file>`, run with the
+  demo project as the working folder and `KOBBLE_STAND_IN_BOARD=1`. Then open
+  the card's Activity tab: it shows a note's line only, unless `IN_FULL` in
+  `card-history.tsx` names the note, so text put in a comment is not read in
+  Kobble by itself. Nor in the card's "not proven" line, which is cut at 500
+  characters (`uncheckedResult`)
+  ([card 620](../../../factory/runs/issue-620-copy-start.md)).
 - **A language is tried in a context of its own.** The page takes its language
   from the browser: a second browser context with `locale: "de-DE"` shows the
   German words and a phone width in one go.

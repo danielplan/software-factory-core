@@ -167,6 +167,7 @@
     "reviewReady": "Ready for review",
     "merged": "Merged by itself",
     "fixed": "Answered the review",
+    "notStarted": "The copy did not start",
     "checksFailed": "Some checks still fail",
     "outOfSessions": "Out of sessions",
     "paused": "Paused, it carries on by itself",

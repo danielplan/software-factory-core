@@ -10,21 +10,11 @@ import { partSchema, type Part } from "@software-factory/core";
 
 import { Launcher } from "../src/index.ts";
 import { failLight, newPartLight, viewOf } from "../src/part-light.ts";
+import { FAKE, part } from "./fixtures/parts.ts";
 import { freePort, until } from "./fixtures/waiting.ts";
 
 // The launcher with real programs: a pretend program (fixtures) that
 // serves, crashes, hangs or works as a preparation step.
-
-const FAKE = join(import.meta.dirname, "fixtures", "fake-program.ts");
-
-const part = (fields: Partial<Part> & { id: string }): Part =>
-  partSchema.parse({
-    name: fields.id,
-    area: "products",
-    does: "Something.",
-    start: "auto",
-    ...fields,
-  });
 
 const serving = (id: string, port: number, more: Partial<Part> = {}) =>
   part({

@@ -167,6 +167,7 @@
     "reviewReady": "Bereit zur Prüfung",
     "merged": "Von selbst zusammengeführt",
     "fixed": "Die Prüfung beantwortet",
+    "notStarted": "Die Kopie ist nicht gestartet",
     "checksFailed": "Einige Prüfungen schlagen noch fehl",
     "outOfSessions": "Sitzungen aufgebraucht",
     "paused": "Pausiert, macht von selbst weiter",

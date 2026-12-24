@@ -75,35 +75,12 @@ listed with steps to reproduce and a screenshot, as a change list.
 The factory starts the copy's products with a screen on the copy's own ports
 before the step and stops them after it (`builder/copy-servers.ts`).
 
-- **Own ports.** Each copy holds one of 120 places on the computer
-  (`placeOf` in `builder/copy-env.ts`), a hundred ports each. A place whose
-  copy is gone is free again, and a real copy takes back a place that a copy
-  in the temporary folder holds (tests' leftovers once held all 120, and
-  copies then started on the usual ports).
-- **Every product moves.** A product with a `port` moves to the copy's, other
-  code too: its part gets the port and `PORT` (`other-code` kit), which the
-  start command reads.
-- **Products find each other.** A product's `copyEnv` is added in the copy,
-  so `"{port:<id>}"` points it at another product's moved port (Kobble's own
-  page: `KOBBLE_API_PORT`, read by its dev server's `/api` proxy).
+Each copy has ports of its own, so two copies never meet
+([starting a copy's products](copy-start.md)).
 
 The check's copy has none of the owner's keys: what it cannot reach is made up
 (`standIns`) or, for the AI, the real one is used (`realAi`)
 ([what the copy has instead of keys](feature-check-copy.md)).
-
-## When the products do not start
-
-The factory starts the products before the agent runs. When one does not
-answer, the step stops there and the agent is not run: the card says what the
-launcher reported and the last 15 lines of each failing product's output. The owner's answer then
-resumes at the check, not at Implement: a job that ended with a step stopped
-for the owner goes on at that step once they answer, and the agent's steps
-before it are not run again (`stoppedAtStep` in `builder/build-runs.ts`,
-`resumeAt` of `walkLine`). A copy's screen that does not start is
-`ScreensDidNotStart` (`builder/screens-failed.ts`)
-([card 527](../../../runs/issue-527-servers-always-up-retries-resume-at-the-check.md)).
-A product that makes its own folder inside a copy's `{data}` starts because
-the factory makes `{data}` itself first (`withEnv` in `builder/copy-servers.ts`).
 
 ## When no screen can be reached
 

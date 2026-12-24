@@ -57,6 +57,15 @@ export const productSchema = z.object({
   type: z.enum(PART_TYPES).optional(),
   // Where it answers while it runs on this computer, when it answers at all.
   port: z.number().int().min(1024).max(65535).optional(),
+  // Other ports it uses besides `port`, each by the setting that tells it
+  // which one, with the usual number: `{ "METRICS_PORT": 9100 }`. A working
+  // copy gives each one a number of its own, so two copies never meet on it.
+  extraPorts: z
+    .record(
+      z.string().regex(/^[A-Z][A-Z0-9_]*$/, "capitals, digits and _"),
+      z.number().int().positive().max(65_535),
+    )
+    .optional(),
   // The local path that answers when a running service is ready.
   health: z
     .string()
