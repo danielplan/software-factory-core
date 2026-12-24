@@ -7,6 +7,7 @@ import type { AddressInfo } from "node:net";
 import { test } from "node:test";
 
 import { limitedBrowser, type Running } from "../src/kobble/browser-limit.ts";
+import { call } from "./mcp-call.ts";
 
 type Said = {
   id?: number;
@@ -62,23 +63,6 @@ async function pretend(number: number, ended: number[]): Promise<Running> {
   };
   const { port } = server.address() as AddressInfo;
   return { url: `http://127.0.0.1:${String(port)}/mcp`, close: end, kill: end };
-}
-
-async function call(url: string, session: string, body: object) {
-  const got = await fetch(url, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      accept: "application/json, text/event-stream",
-      ...(session ? { "mcp-session-id": session } : {}),
-    },
-    body: JSON.stringify({ jsonrpc: "2.0", ...body }),
-    signal: AbortSignal.timeout(10_000),
-  });
-  return {
-    id: got.headers.get("mcp-session-id") ?? session,
-    said: await got.text(),
-  };
 }
 
 const tool = (id: number, name: string) => ({
