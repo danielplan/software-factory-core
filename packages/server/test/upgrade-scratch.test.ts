@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { MIGRATIONS } from "../src/upgrade/migrations.ts";
 import { scratchLeftOutSaid } from "../src/upgrade/scratch-left-out.ts";
 
-// 0.16.5: a product's check settings are its own, so the upgrade says in one
+// 0.16.6: a product's check settings are its own, so the upgrade says in one
 // line what to add to those that do not name the scratch folder.
 
 // A project whose product in app/ has the given check settings.
@@ -25,10 +25,10 @@ function rootWith(products?: string[], knip?: string): string {
   return root;
 }
 
-test("the migration is part of 0.16.5", () => {
+test("the migration is part of 0.16.6", () => {
   assert.ok(
     MIGRATIONS.some(
-      (m) => m.version === "0.16.5" && m.run === scratchLeftOutSaid,
+      (m) => m.version === "0.16.6" && m.run === scratchLeftOutSaid,
     ),
   );
 });

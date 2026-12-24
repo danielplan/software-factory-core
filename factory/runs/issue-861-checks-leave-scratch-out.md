@@ -27,7 +27,7 @@ you". No screen.
 - knip uses `ignoreIssues`: `ignore` prints "Remove from ignore" whenever the folder is empty.
 - `test:file` is `scripts/test-file.mjs`: flags read from `test`, so they cannot drift.
 - The upgrade's line is said only when a product's settings do not name the folder.
-- `CORE_VERSION` is 0.16.5, for the migration.
+- `CORE_VERSION` is 0.16.6, for the migration (0.16.5 was released without this card).
 
 ## Refactor
 
@@ -37,3 +37,11 @@ members, namespace exports and types, and cycles (an unused enum member in a scr
 reported in a small project outside git's ignore). Added in all four settings, with a test.
 Nothing else worth changing: the list is repeated per settings file because each starter is a
 product of its own.
+
+## Feature check
+
+Throwaway files in the root and a nested `factory/scratch/`, real problems beside them: every check
+here and in the three starters (installed in a temporary folder) left the throwaway ones out and
+reported the real ones. A real `upgrade` from 0.16.5 said the line once and left the settings as
+they were. Moved the release to 0.16.6: 0.16.5 was released without this card. A starter's
+structure test walks `src/`, so a scratch folder made inside `src/` would fail it; none belongs there.

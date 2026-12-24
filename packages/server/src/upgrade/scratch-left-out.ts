@@ -1,4 +1,4 @@
-// 0.16.5: the factory's scratch folder holds throwaway files, project copies
+// 0.16.6: the factory's scratch folder holds throwaway files, project copies
 // too, and a product's checks and tests picked them up. Their settings are
 // the project's own, so the upgrade says what to add, in a line, when some do not
 // name the folder yet.

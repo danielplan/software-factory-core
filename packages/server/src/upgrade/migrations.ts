@@ -200,7 +200,7 @@ export const MIGRATIONS: Migration[] = [
     run: onePagePerStage,
   },
   {
-    version: "0.16.5",
+    version: "0.16.6",
     about:
       "Checks and tests leave the factory's scratch folder out: each product's own settings say so",
     run: scratchLeftOutSaid,
