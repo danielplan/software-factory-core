@@ -6,8 +6,8 @@ import { test } from "node:test";
 
 import type { Part } from "@software-factory/core";
 
+import { onOwnPorts } from "../src/extensions/factory/builder/copy-ports.ts";
 import {
-  onOwnPorts,
   withCopyEnv,
   withScreens,
 } from "../src/extensions/factory/builder/copy-servers.ts";

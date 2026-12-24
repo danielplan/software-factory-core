@@ -105,7 +105,7 @@ test("a copy nobody uses for an hour stops by itself; using it starts the hour a
     project: "/nowhere/project",
     factory: REPO + "/factory",
     available,
-    after: 40,
+    after: 1000,
     using: {
       copy: () =>
         Promise.resolve({ folder: "/nowhere/p/try-1", commit: "abc" }),
@@ -130,11 +130,13 @@ test("a copy nobody uses for an hour stops by itself; using it starts the hour a
   await settledState(tries, 9);
   const until = tries.view(9).until;
   assert.ok(until);
-  await new Promise((done) => setTimeout(done, 25));
+  // Past the first hour only when both waits are added up, with room for a
+  // busy computer to be late on each.
+  await new Promise((done) => setTimeout(done, 600));
   tries.touch(9);
-  await new Promise((done) => setTimeout(done, 25));
+  await new Promise((done) => setTimeout(done, 600));
   assert.equal(tries.view(9).state, "running");
-  await new Promise((done) => setTimeout(done, 60));
+  await new Promise((done) => setTimeout(done, 1200));
   assert.equal(tries.view(9).state, "idle");
   assert.deepEqual(log, ["stopped"]);
 });
