@@ -36,3 +36,12 @@ for the checks, one list of what must be proven, Done newest first.
 - The map: chart, step panel, run history, team lines.
 - Words: finish tool, check-feature and factory skills, builder setting's help.
 - Published: flow step `ends`, `fail.then`, `decision` icon; `reverted` deprecated.
+
+## Main brought in (2026-12-24)
+
+- The card's decision is 0112 (main took 0110 and 0111).
+- Main's "no checks ran" words (#677) are said by `proven-step.ts` and `merge-step.ts`;
+  its GitHub retries (#849) are in `checks-step.ts`, its `question` stop (#879) in `stopping.ts`.
+- A card with no `verify` command to run still merges when the feature check proved
+  everything, and says no checks ran: #883 reads "proven" from the check's result only.
+- The Refactor step of this card has not run yet (`/tmp` was full).
