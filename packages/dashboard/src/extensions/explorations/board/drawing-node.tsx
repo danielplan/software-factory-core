@@ -7,6 +7,7 @@
 // this way, for one of a few ways), said to Doodle at once.
 
 import type { NodeProps } from "@xyflow/react";
+import type { TFunction } from "i18next";
 import { Check } from "lucide-react";
 import { use, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -70,10 +71,7 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
     void act("board", { do: { act: "pick-way", id: thing.id } });
   };
   const interactive = isInteractive(thing);
-  const wayTag = thing.technical ? "sketch.way.technicalTag" : "sketch.way.tag";
-  const tag = thing.way
-    ? t(wayTag, { way: thing.way })
-    : t(`sketch.forms.${thing.drawing.form}`);
+  const tag = tagOf(t, thing);
   return (
     <Frame
       data={data}
@@ -150,6 +148,17 @@ function Answering({
     return <WayPick picked={thing.reaction === "yes"} pick={pickWay} />;
   if (interactive) return null;
   return <LooksRight agreed={thing.reaction === "yes"} agree={agree} />;
+}
+
+// After its kind: the way it is, or its older form; a sketch with its own
+// control is just a sketch.
+function tagOf(t: TFunction, thing: DrawingThing): string | undefined {
+  if (thing.way) {
+    const key = thing.technical ? "sketch.way.technicalTag" : "sketch.way.tag";
+    return t(key, { way: thing.way });
+  }
+  if (isInteractive(thing)) return undefined;
+  return t(`sketch.forms.${thing.drawing.form}`);
 }
 
 // The drawing itself: an interactive sketch, one in HTML, or an older form.
