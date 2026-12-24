@@ -9,7 +9,7 @@ allows, so you never spend a turn on a command it refuses.
 
 - Never use `gh` and never `git push`: the factory does every write on
   GitHub. Nothing in your work needs them: a run is named after its card
-  (`runs/issue-<card number>-…`), a new decision takes the next free number
+  (`factory/runs/issue-<card number>-…`), a new decision takes the next free number
   in `docs/decisions/` (a clash with main is settled when main is brought
   in), and cards are read with `npx software-factory card show <number>`
   or `card list`.

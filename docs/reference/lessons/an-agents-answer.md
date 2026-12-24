@@ -12,6 +12,12 @@
   through a tool that refuses what is missing while the agent can still correct
   it; Markdown is written from it for people, never read back
   ([decision 0107](../../decisions/0107-every-step-ends-with-a-typed-finish.md)).
+- **An agent told a folder by its short name may write in another one.** A
+  project can hold both `factory/runs/` and `runs/`, and a complete run file
+  in the one not read looked missing. Keep: the builder and the feature check
+  are told the run file's full path, and run files are looked for in both
+  folders (`packages/server/src/extensions/factory/builder/run-folder.ts`,
+  [run #756](../../../factory/runs/issue-756-run-folders.md)).
 - **An answer with a status is not an answer with a reason.** A stopped
   feature check put only what it was about to do on its card. Keep: each stop
   has fields for what happened, what was tried and what is needed
