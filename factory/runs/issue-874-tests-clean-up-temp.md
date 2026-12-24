@@ -40,6 +40,11 @@ done
 - The sweep reads a temporary folder of 408,000 entries in 0.3 s (1.3 s the
   first time).
 
+Refactor: reviewed the setup file, its test and who relies on them (the three
+test commands, `leftRunning`, `test/stage.ts`). Only the setup file's comments
+changed. It stays one file, as the card asks, with no new library: Node's own
+`mkdtempSync` and `rmSync` cover it.
+
 ## Later
 
 - A failed `after` hook (programs left running) is printed but the run still

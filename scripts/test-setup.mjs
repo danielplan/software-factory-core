@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after } from "node:test";
 
-// Loaded before every test (`--import`).
+// Loaded before every test (`--import`): what each test run gets of its own.
 
 // Each test run has one temporary folder of its own, and everything the tests
 // and the programs they start make goes in it: they all ask for the temporary
@@ -47,12 +47,12 @@ function remove(folder) {
   }
 }
 
-// The tests make their own git
-// repositories in temporary folders. When git itself runs the tests (a hook
-// on commit or push), it sets variables that point at the real repository;
-// a test's git command would inherit them and act on the real repository
-// instead of its own (in a linked worktree this once made the fixtures commit
-// and push to the real one). The tests never use these, so they go.
+// The tests make their own git repositories in temporary folders. When git
+// itself runs the tests (a hook on commit or push), it sets variables that
+// point at the real repository; a test's git command would inherit them and
+// act on the real repository instead of its own (in a linked worktree this once
+// made the fixtures commit and push to the real one). The tests never use
+// these, so they go.
 for (const name of [
   "GIT_DIR",
   "GIT_WORK_TREE",
