@@ -1,0 +1,35 @@
+# Card #764: a parked idea keeps its title
+
+## Request
+
+[Card #764](https://github.com/danielplan/software-factory-core/issues/764):
+a parked idea's card was named after the text's first sentence, not the idea's
+title.
+
+## Plan and checks
+
+- A signal gets an optional `title`; parking an idea keeps it.
+- Fix names the card: the agreed plan's title, else the signal's title, else
+  the first sentence of its words.
+- Check: `packages/server/test/parked-idea.test.ts` parks an idea and fixes
+  it, with and without a plan.
+
+### Reach
+
+- Card titles: `fixSignals` (`signals/actions.ts`), used by Sprocket, the
+  Signals page and Sieve's hand-off. A Sieve group without a plan takes the
+  first signal's title when it has one.
+- No screen shows the signal's title; the Signals page shows its words as before.
+
+## Later
+
+- Explore on a parked idea still names the exploration from the text
+  (`explorations/ideas.ts`), not from the signal's title.
+- Sprocket has no button to make a card directly or to rename one (left out by
+  the plan).
+
+## Traps
+
+- `/tmp` on the computer had no free inodes, so tests and the copy's products
+  could not make temporary folders. The tests ran with `TMPDIR` set to a
+  folder in the copy's `factory/scratch`.
