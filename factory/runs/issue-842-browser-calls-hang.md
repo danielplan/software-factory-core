@@ -32,3 +32,17 @@ personas (their recorder sits in front of it) and `evals/browser-tools.ts`.
    at 124 s with the message, the next snapshot answered (blank page), and a
    second page opened and was read.
 5. `docs/reference/features/feature-check-browser.md`.
+
+## Refactor review
+
+Reviewed the diff against the card and followed the callers of
+`playwrightBrowser`, `mcpProxy` and `itsOwn`: limit, restart and the reopened
+session each have one owner, and the hard kill reuses `listPrograms`, `signal`
+and the launcher's `stopTree`. No code change; only a docs line rewrapped.
+
+## Later
+
+- `kobble/browser.ts` is close to the 400-line limit: its server start
+  (`startServer`, `answering`, `freePort`) can move to a file of its own when
+  it next grows.
+

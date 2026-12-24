@@ -23,8 +23,8 @@ Each turn gets a browser of its own (Playwright's MCP server, headless).
   short name (`list.png`) in the copy's top folder and an unnamed picture in
   `factory/scratch/browser/`, naming both from there; agents looked in the
   run's folder and found nothing. The builder's and the check's browser has its
-  screenshots named by the factory (`kobble/shot-names.ts`): a short name goes to
-  the run's folder, and every screenshot's answer says its full path.
+  screenshots named by the factory (`kobble/shot-names.ts`): a short name goes
+  to the run's folder, and every screenshot's answer says its full path.
 - **The guides say how to show a page an agent made** (the factory skill's
   `building-screens.md`, "A page of your own", which the check's
   `journeys.md` points to): one file opened straight from disk, never a server
