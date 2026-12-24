@@ -20,6 +20,8 @@ import { Markdown } from "@/components/markdown";
 import { stopWords } from "@/i18n/server-texts";
 import { waitingFrom } from "@/lib/waiting-words";
 
+import { isQuestion } from "../../../../core/src/kobble/ask.ts";
+
 import { AskWidget } from "./ask-widget";
 import { ExpertSaid } from "./expert/expert-said";
 import { ExpertThinking } from "./expert/expert-thinking";
@@ -206,7 +208,6 @@ function Writing({ talk }: Readonly<{ talk: ExplorationPage["talk"] }>) {
 
 // The last question asked in the chat.
 function lastQuestion(page: ExplorationPage) {
-  return page.talk.messages.findLast(
-    (one) => one.ask?.kind === "answers" || one.ask?.kind === "sketch",
-  )?.ask?.id;
+  return page.talk.messages.findLast((one) => one.ask && isQuestion(one.ask))
+    ?.ask?.id;
 }

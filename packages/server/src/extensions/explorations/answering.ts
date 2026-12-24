@@ -1,19 +1,14 @@
 // How a question is answered (decisions 0029, 0110): a tap, checked and shown
 // on the board too, or the team's own words.
 
-import type { KobbleStore } from "@software-factory/core";
+import { type Ask, isQuestion, type KobbleStore } from "@software-factory/core";
 
 import type { CoachMessage } from "../../api.ts";
 import type { Talk } from "../../coach/talk.ts";
 import { logged } from "../../kobble/logged-store.ts";
 import { askAnsweredEvent } from "../../kobble/usage-log.ts";
 import { Refused } from "../../refused.ts";
-import {
-  type Ask,
-  isQuestion,
-  settledInWords,
-  tapped,
-} from "./question-board.ts";
+import { settledInWords, tapped } from "./question-board.ts";
 
 type Chat = { store: KobbleStore; talk: Talk; exploration: string };
 

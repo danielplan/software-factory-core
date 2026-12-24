@@ -4,26 +4,19 @@
 // with each other: the answers the board gives a question, the board after a
 // tap, and after the team's own words.
 
-import type { Board, Said, Thing } from "@software-factory/core";
+import {
+  type Ask,
+  type Board,
+  isQuestion,
+  type Thing,
+} from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
 import { applyAct } from "./board-acts.ts";
 
-export type Ask = NonNullable<Said["ask"]>;
-export type Question = Extract<Ask, { kind: "answers" | "sketch" }>;
-
 type Chip = Extract<Ask, { kind: "answers" }>["chips"][number];
 type Choice = Extract<Thing, { kind: "choice" }>;
 type Drawing = Extract<Thing, { kind: "drawing" }>;
-
-export const isQuestion = (ask: Ask): ask is Question =>
-  ask.kind === "answers" || ask.kind === "sketch";
-
-// The words a tap sends to the chat: "about: answer", or the answers alone.
-export function pickedWords(ask: Ask, picked: string[]): string {
-  const words = picked.join(", ");
-  return ask.kind === "answers" && ask.about ? `${ask.about}: ${words}` : words;
-}
 
 function named(board: Board, id: string): Thing {
   const thing = board.things.find((one) => one.id === id);

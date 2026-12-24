@@ -4,17 +4,15 @@
 
 import type { ExplorationPage } from "@/api/client";
 
+import { isQuestion } from "../../../../../core/src/kobble/ask.ts";
+
 export type Waiting = "waiting" | "answered";
 
 // The last question naming the thing, if one does.
 export function questionOf(page: ExplorationPage, thing: string) {
   return page.talk.messages
     .map((one) => one.ask)
-    .findLast(
-      (ask) =>
-        (ask?.kind === "answers" || ask?.kind === "sketch") &&
-        ask.shows?.includes(thing),
-    );
+    .findLast((ask) => ask && isQuestion(ask) && ask.shows?.includes(thing));
 }
 
 export const waitingWords = {

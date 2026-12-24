@@ -185,7 +185,7 @@ function Answered({
           key={label}
           className={cn(ANSWER, "border-[#b9e4da] bg-[#e3f5ee]")}
         >
-          <span className={cn(NUMBER, "bg-[#12a594] text-white")}>
+          <span className={cn(NUMBER, "bg-success text-white")}>
             <Check aria-hidden className="size-3.5" />
           </span>
           <strong className="min-w-0 text-[13.5px] font-semibold break-words">

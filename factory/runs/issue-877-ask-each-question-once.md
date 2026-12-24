@@ -68,7 +68,18 @@ chat left the board no height at all.
 Not tried: Firefox, WebKit, a real phone or touch; dragging parts of a drawn
 screen and a two-handled day bar made by the real AI.
 
+Refactor: reviewed the question's record from tool to board and page, the
+sketch's frame and Send, and the docs. "Is this a question" and the words a
+tap sends were each written twice (server and page): now once, in the core's
+`ask.ts`. Three pages still named the removed `choice` tool: fixed. One new
+green uses Kobble's `success` name. Tests near the change, types, lint,
+borders, dead code, docs and a page build pass; not looked at in the running
+page again (it was not running).
+
 ## Later
+
+- The agreed look's other new colours are written as values (`#e3f5ee`,
+  `#0b7a6d`, `#d5d9e4`), some used before this card too: give them names.
 
 - A product's pale `--muted` and `--accent` tokens make labels in sketches hard
   to read (the drawing frame's own colours are overridden).

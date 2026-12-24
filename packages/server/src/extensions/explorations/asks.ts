@@ -9,19 +9,19 @@
 
 import { randomUUID } from "node:crypto";
 
-import type { Board, KobbleStore } from "@software-factory/core";
+import {
+  type Ask,
+  type Board,
+  isQuestion,
+  type KobbleStore,
+} from "@software-factory/core";
 
 import type { Talk } from "../../coach/talk.ts";
 import { Refused, refuseAny } from "../../refused.ts";
 import { openChoice } from "./choice-rules.ts";
 import { ideasHeldBack } from "./card.ts";
 import { waysWaiting } from "./drawings.ts";
-import {
-  type Ask,
-  boardAnswers,
-  isQuestion,
-  sketchShown,
-} from "./question-board.ts";
+import { boardAnswers, sketchShown } from "./question-board.ts";
 import {
   answerAsk,
   answeredInOwnWords,

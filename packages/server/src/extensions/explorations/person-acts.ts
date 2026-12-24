@@ -10,6 +10,7 @@ import {
   DRAWING_REACTIONS,
   type KobbleStore,
   type Thing,
+  pickedWords as askSaid,
 } from "@software-factory/core";
 import { z } from "zod";
 
@@ -21,7 +22,6 @@ import type { LineAct } from "./card.ts";
 import { answerWords } from "./choice-modes.ts";
 import { pickedPartWords, reactionWords, saidWords } from "./drawings.ts";
 import { personWords } from "./person-words.ts";
-import { pickedWords as askPickedWords } from "./question-board.ts";
 import { sendActSchema, sketchSent } from "./sketch-send.ts";
 import type { ExplorationTalks } from "./talks.ts";
 
@@ -209,7 +209,7 @@ function answeredOnBoard(
   if (before && "picked" in before && before.picked.includes(label))
     return true;
   talks.asking.tapped(id, ask.id, [label], before !== undefined);
-  void talks.say(id, askPickedWords(ask, [label]));
+  void talks.say(id, askSaid(ask, [label]));
   return true;
 }
 

@@ -121,3 +121,16 @@ export const askSchema = z.discriminatedUnion("kind", [
   }),
 ]);
 export type Ask = z.infer<typeof askSchema>;
+
+// A question put to the team, on the chat and, when it names them, on the
+// board's things (decision 0110).
+export type Question = Extract<Ask, { kind: "answers" | "sketch" }>;
+
+export const isQuestion = (ask: Ask): ask is Question =>
+  ask.kind === "answers" || ask.kind === "sketch";
+
+// The words a tap sends to the chat: "about: answer", or the answers alone.
+export function pickedWords(ask: Ask, picked: string[]): string {
+  const words = picked.join(", ");
+  return ask.kind === "answers" && ask.about ? `${ask.about}: ${words}` : words;
+}
