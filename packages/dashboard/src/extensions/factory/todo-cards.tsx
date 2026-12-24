@@ -43,35 +43,47 @@ export function TodoCards({
     }
     done();
   };
-  return cards.map((card, at) => (
+  if (cards.length === 0) return null;
+  // The whole list takes the drop, the space between and below the cards
+  // too: the card lands where the line shows.
+  return (
     <div
-      key={card.number}
-      draggable
-      onDragStart={(event) => {
-        event.dataTransfer.effectAllowed = "move";
-        event.dataTransfer.setData("text/plain", `#${String(card.number)}`);
-        setDragged(card.number);
-      }}
-      onDragEnd={done}
+      className="flex grow flex-col gap-2"
       onDragOver={(event) => {
-        over(event, card.number);
+        if (dragged !== null) event.preventDefault();
       }}
       onDrop={drop}
-      className={cn(
-        "relative grid flex-none cursor-grab",
-        dragged === card.number && "opacity-50",
-      )}
     >
-      {target?.number === card.number && dragged !== card.number && (
-        <span
-          aria-hidden
+      {cards.map((card, at) => (
+        <div
+          key={card.number}
+          draggable
+          onDragStart={(event) => {
+            event.dataTransfer.effectAllowed = "move";
+            event.dataTransfer.setData("text/plain", `#${String(card.number)}`);
+            setDragged(card.number);
+          }}
+          onDragEnd={done}
+          onDragOver={(event) => {
+            over(event, card.number);
+          }}
           className={cn(
-            "absolute inset-x-1 h-0.5 rounded-full bg-blue",
-            target.below ? "-bottom-[5px]" : "-top-[5px]",
+            "relative grid flex-none cursor-grab",
+            dragged === card.number && "opacity-50",
           )}
-        />
-      )}
-      <Card card={card} at={at} now={now[card.number] ?? null} />
+        >
+          {target?.number === card.number && dragged !== card.number && (
+            <span
+              aria-hidden
+              className={cn(
+                "absolute inset-x-1 h-0.5 rounded-full bg-blue",
+                target.below ? "-bottom-[5px]" : "-top-[5px]",
+              )}
+            />
+          )}
+          <Card card={card} at={at} now={now[card.number] ?? null} />
+        </div>
+      ))}
     </div>
-  ));
+  );
 }
