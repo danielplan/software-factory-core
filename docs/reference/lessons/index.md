@@ -29,7 +29,7 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   names a commit, never the branch, and which commit.
 - [Checking the core](checking-the-core.md): what `npm run verify` does not
   check here, running the tests by package, the example company's test, lint
-  limits, TypeScript that is only stripped.
+  limits, TypeScript that is only stripped, [test ports](ports-in-tests.md).
 - [A reused copy's server](servers-in-a-reused-copy.md): old code.
 - [The states of a prototype](prototype-states.md): states that look the same
   are left out, a slow state needs the screens to start from loading, the

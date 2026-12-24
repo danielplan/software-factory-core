@@ -35,7 +35,7 @@ function nameSituations(root: string, base: string): void {
       ...company,
       prototype: {
         ...company.prototype,
-        reset: `sh -c 'echo "$FACTORY_SITUATION" > situation.txt; echo FACTORY_URL=${base}; exec sleep 600'`,
+        reset: `sh -c 'echo "$FACTORY_SITUATION" > situation.tmp; mv situation.tmp situation.txt; echo FACTORY_URL=${base}; exec sleep 600'`,
         situations: [
           { key: "ordinary-day", name: "An ordinary day" },
           { key: "first-visit", name: "A first visit" },

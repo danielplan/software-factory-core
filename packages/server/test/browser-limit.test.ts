@@ -4,9 +4,12 @@
 import assert from "node:assert/strict";
 import { createServer, type IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 
 import { limitedBrowser, type Running } from "../src/kobble/browser-limit.ts";
+import { shotsNamed } from "../src/kobble/shot-names.ts";
 import { call } from "./mcp-call.ts";
 
 type Said = {
@@ -42,7 +45,8 @@ async function pretend(number: number, ended: number[]): Promise<Running> {
       }
       response.writeHead(200, { "content-type": "text/event-stream" });
       response.flushHeaders();
-      if (said.params?.name === "hang") return;
+      const { name } = said.params ?? {};
+      if (name === "hang" || name === "browser_take_screenshot") return;
       const answer = {
         jsonrpc: "2.0",
         id: said.id,
@@ -116,4 +120,27 @@ test("a call that is not answered ends with a plain message, and the next one wo
   }
   await new Promise((resolve) => setImmediate(resolve));
   assert.deepEqual(ended, [1, 2]);
+});
+
+test("a screenshot stopped at the limit says no picture was saved", async () => {
+  const root = join(tmpdir(), "shots-limit");
+  const browser = await shotsNamed(
+    await limitedBrowser(() => pretend(1, []), 300),
+    { root, short: root, unnamed: root },
+  );
+  try {
+    const { id } = await call(browser.url, "", {
+      id: 1,
+      method: "initialize",
+    });
+    const { said } = await call(
+      browser.url,
+      id,
+      tool(2, "browser_take_screenshot"),
+    );
+    assert.match(said, /No picture was saved at .*page-.*\.png/);
+    assert.match(said, /browser stopped answering/);
+  } finally {
+    browser.close();
+  }
 });

@@ -29,6 +29,12 @@ for (const name of [
 ])
   delete process.env[name];
 
+// A factory server listens on 127.0.0.1 and gives its address as
+// "localhost", which this computer may resolve to ::1 first. Another program
+// there on the same port number (a kobold's browser, say) would answer in the
+// server's place, so the tests ask 127.0.0.1 first.
+setDefaultResultOrder("ipv4first");
+
 // The copies the tests make take their places (copy-env.ts) in a folder of
 // this run's own, removed at the end, never in the computer's: those copies
 // stay in the temporary folder and would hold every place a real factory
