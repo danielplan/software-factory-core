@@ -3,19 +3,13 @@ import { chmodSync, existsSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { withPlan } from "../src/cards/cards.ts";
 import { cardCopyName } from "../src/extensions/factory/builder/card-copies.ts";
 import { TRYING_AGAIN } from "../src/extensions/factory/builder/code-host-calls.ts";
 import type { JobsOptions } from "../src/extensions/factory/builder/jobs.ts";
 import { readNote } from "../src/extensions/factory/builder/protocol.ts";
 import { Slow } from "../src/refused.ts";
-import {
-  type Kept,
-  pretendClaude,
-  project,
-  settled,
-  setUp,
-} from "./builder-stage.ts";
+import { cardFour, project, settled, setUp } from "./builder-stage.ts";
+import { cardFour } from "./card-four.ts";
 
 // GitHub not answering for a moment while the card's work is checked and
 // pushed: asked again, the card goes on. Only a GitHub that stays silent
@@ -29,21 +23,7 @@ type Misses = { copy?: number; base?: number; claim?: number };
 
 async function checksWith(misses: Misses) {
   const made = await project();
-  const kept = new Map<number, Kept>([
-    [
-      4,
-      {
-        title: "Four",
-        stage: "todo",
-        body: withPlan("Four.", "Add FOUR.md."),
-        comments: [],
-      },
-    ],
-  ]);
-  const { claude } = pretendClaude((options) => {
-    writeFileSync(join(options.cwd, "app", "FOUR.md"), "x");
-    return "Built.\nSTATUS: done";
-  });
+  const { kept, claude } = cardFour();
   let clock = 0;
   const activity: string[] = [];
   const missed = (what: keyof Misses) => {
