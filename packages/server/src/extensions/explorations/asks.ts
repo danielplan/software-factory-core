@@ -376,7 +376,7 @@ export class Asking {
   noQuestionWaiting(id: string): void {
     if (this.waiting(id) || waitingSketches(this.on.store().board(id))[0])
       throw new Refused(
-        "A question already waits for the team. One question at a time: add the choice once it is answered.",
+        "A question already waits for the team. One question at a time: add it once that is answered, or change the one that waits (draw with its id).",
       );
   }
 

@@ -149,3 +149,27 @@ test("the hand-off's picture of a sketch with no picture kept runs it, apart, in
     await factory.close();
   }
 });
+
+test("a second sketch is not drawn while one waits: each would block the other's question", async () => {
+  const factory = await explorationsFactory([
+    {
+      calls: [
+        ["draw", { ...draw }],
+        ["draw", { ...draw, title: "Quiet hours" }],
+        ["draw", { ...draw, id: "drawing-1", title: "How many?" }],
+      ],
+      reply: "Try it.",
+    },
+  ]);
+  try {
+    await factory.press("/say", { id: "X-3", text: "Reminders" });
+    const done = await factory.settled("X-3");
+    const sketches = done.board.things.filter((one) => one.kind === "drawing");
+    assert.deepEqual(
+      sketches.map((one) => one.title),
+      ["How many?"],
+    );
+  } finally {
+    await factory.close();
+  }
+});
