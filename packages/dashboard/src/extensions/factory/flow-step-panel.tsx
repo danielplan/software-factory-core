@@ -17,7 +17,7 @@ import { Markdown } from "@/components/markdown";
 import { cn } from "@/lib/utils";
 
 import { AutoMerge } from "./auto-merge";
-import { outcomesOf, type StepMark } from "./flow-layout";
+import { asksToMerge, outcomesOf, type StepMark } from "./flow-layout";
 import { whenWords } from "./flow-words";
 
 const CHIP =
@@ -185,7 +185,7 @@ export function FlowStepPanel({
         </p>
       )}
       {step.skill && <SkillBox key={step.skill} name={step.skill} />}
-      {step.id === "proven" && <AutoMerge />}
+      {asksToMerge(step) && <AutoMerge />}
       <Lines title={t("factory.flow.outcomes")} items={outcomes} />
       <Lines
         title={t("factory.flow.limit")}

@@ -1,6 +1,7 @@
 // A step of the build line: what the builder does to a card between To do
 // and where it ends, Review or Done. The drawn line is the whole logic: what
-// is not a step or an arrow of it, the builder does not do. The runner walks the steps in order. A runner step is the
+// is not a step or an arrow of it, the builder does not do. The runner walks
+// the steps in order. A runner step is the
 // factory's own code (take the card, sync with main, run the checks, open
 // the pull request); an agent step is Claude Code following one skill. Each
 // step passes or fails, and says what a failure does: a fixer step runs

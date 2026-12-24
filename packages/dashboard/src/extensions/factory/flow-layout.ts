@@ -182,7 +182,7 @@ function reviewOf(line: FlowStep[], spots: FlowSpot[], auto: boolean) {
   };
   const links = ending.map((step, index): FlowLink => {
     const when = step.ends.find((end) => end.to === "review")?.when ?? "";
-    const off = !auto && step.icon === "decision";
+    const off = !auto && asksToMerge(step);
     return {
       ...along(step.id, TO_REVIEW),
       out: "b",
@@ -193,11 +193,14 @@ function reviewOf(line: FlowStep[], spots: FlowSpot[], auto: boolean) {
   return { spots: [spot], links };
 }
 
+// The step that asks whether to merge: the "Merge by itself" switch is its.
+export const asksToMerge = (step: FlowStep) => step.id === "proven";
+
 // What the arrow along the line says: a decision's yes (with Merge by itself
 // off, only the owner's Merge), and how the last step ends a card.
 function alongLabel(step: FlowStep | null, auto: boolean, last: boolean) {
   if (!step) return null;
-  if (step.icon === "decision") return label(auto ? "yes" : "only your Merge");
+  if (asksToMerge(step)) return label(auto ? "yes" : "only your Merge");
   const done = step.ends.find((end) => end.to === "done");
   return last && done ? label(done.when) : null;
 }
@@ -226,6 +229,7 @@ export function flowLayout(view: FlowView, auto = true): FlowLayout {
     phases,
   };
 }
+
 // Whether the builder can stop on this step and ask the owner: at once, or
 // once the rounds back are used up.
 export const asksOwner = (step: FlowStep) =>

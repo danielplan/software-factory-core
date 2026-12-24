@@ -1,11 +1,12 @@
 // Factory's build line: what the builder does to a card from To do until it
-// ends in Review or Done, step by step (core flow-step.ts). The runner takes the card and
-// syncs it with main; the agent looks whether main already fixed it, implements it and refactors it; a checker
-// with fresh eyes, in a conversation of its own, checks the feature once;
-// the agent records what it learned; the runner runs the checks on all of
-// it, opens the pull request, asks whether everything is proven and merges.
-// A conflict and red checks each have a
-// fixer beside the line. Other extensions add their steps around these.
+// ends in Review or Done, step by step (core flow-step.ts). The runner takes
+// the card and syncs it with main; the agent looks whether main already fixed
+// it, implements it and refactors it; a checker with fresh eyes, in a
+// conversation of its own, checks the feature once; the agent records what it
+// learned; the runner runs the checks on all of it, opens the pull request,
+// asks whether everything is proven and merges. A conflict and red checks
+// each have a fixer beside the line. Other extensions add their steps around
+// these.
 
 import type { FlowStepFile } from "@software-factory/core";
 

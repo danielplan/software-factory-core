@@ -44,4 +44,16 @@ for the checks, one list of what must be proven, Done newest first.
   its GitHub retries (#849) are in `checks-step.ts`, its `question` stop (#879) in `stopping.ts`.
 - A card with no `verify` command to run still merges when the feature check proved
   everything, and says no checks ran: #883 reads "proven" from the check's result only.
-- The Refactor step of this card has not run yet (`/tmp` was full).
+
+## Refactor (2026-12-24)
+
+- One "does the branch hold the newest main?" for the line and the owner's Merge
+  (`merge-step.ts`), one "which step asks to merge?" for the map and its panel
+  (`asksToMerge`), and two comments put right.
+- Checked: type check, lint, unused code, copy-paste, import borders; the layout,
+  Merge button, merge step, drawing and flow view tests.
+
+## Later
+
+- `hand-over.ts` also reads what the feature check found, for three steps; a file of
+  its own if another step needs it.

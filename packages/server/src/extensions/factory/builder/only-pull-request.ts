@@ -21,7 +21,7 @@ import { readNote } from "./protocol.ts";
 
 // The line of that job: taking the card (it is in progress already), then
 // handing it over, with the checks before it for a merge that finds main
-// moved (the first round passes without running them: build-line.ts). A line
+// moved (the first round passes without running them: checks-step.ts). A line
 // without a pull-request step stays as it is.
 const HANDING = ["take", "checks", "pull-request", "proven", "merge"];
 export function openingOnly(flow: FlowLine): FlowLine {

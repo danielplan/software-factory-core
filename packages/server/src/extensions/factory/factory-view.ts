@@ -187,8 +187,6 @@ export function factoryView(
   };
 }
 
-// What a card in Review or being settled shows: a clash with main (Resolve),
-// the builder settling it, and something not proven (Merge asks first).
 // Done shows the newest cards first (the highest number); every other column
 // keeps the board's order, the cards handed back with a hint first.
 function ordered(column: Column, cards: FactoryCard[]): FactoryCard[] {
@@ -197,6 +195,8 @@ function ordered(column: Column, cards: FactoryCard[]): FactoryCard[] {
     : cards.sort((a, b) => Number(b.hint) - Number(a.hint));
 }
 
+// What a card in Review or being settled shows: a clash with main (Resolve),
+// the builder settling it, and something not proven (Merge asks first).
 function marksOf(card: CardView, column: Column | null) {
   const clashes = card.conflict ?? false;
   return {

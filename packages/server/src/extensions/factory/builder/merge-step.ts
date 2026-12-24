@@ -75,10 +75,11 @@ export async function mergeCard(
   });
 }
 
-// Whether main has no commit the checked branch lacks.
+// Whether main has no commit the checked branch (`ref`) lacks.
 export async function holdsNewestMain(
   copy: string,
   base: string,
+  ref = "HEAD",
 ): Promise<boolean> {
   await run("git", ["-C", copy, "fetch", "--quiet", "origin"]);
   try {
@@ -88,7 +89,7 @@ export async function holdsNewestMain(
       "merge-base",
       "--is-ancestor",
       `origin/${base}`,
-      "HEAD",
+      ref,
     ]);
     return true;
   } catch {

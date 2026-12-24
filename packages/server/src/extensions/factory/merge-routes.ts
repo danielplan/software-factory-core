@@ -7,11 +7,11 @@
 // does it for every card in Review, one after the other.
 
 import type { Route } from "../../http.ts";
-import { run } from "@software-factory/core";
 
 import { branchOf, type Cards } from "../../cards/cards.ts";
 import type { PullRequests } from "../../code-host.ts";
 import { Refused } from "../../refused.ts";
+import { holdsNewestMain } from "./builder/merge-step.ts";
 import { notProvenIn } from "./builder/not-seen.ts";
 import { MERGE_ASK } from "./builder/pull-requests.ts";
 
@@ -108,16 +108,9 @@ export async function branchHoldsMain(
   base: string,
   number: number,
 ): Promise<boolean> {
-  const git = (...args: string[]) => run("git", ["-C", project, ...args]);
   try {
-    await git("fetch", "--quiet", "origin");
-    await git(
-      "merge-base",
-      "--is-ancestor",
-      `origin/${base}`,
-      `origin/${branchOf(number)}`,
-    );
-    return true;
+    const ref = `origin/${branchOf(number)}`;
+    return await holdsNewestMain(project, base, ref);
   } catch {
     return false;
   }
