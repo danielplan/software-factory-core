@@ -45,16 +45,27 @@ export function signOf(
 ): BuildSign | null {
   if (card.stage !== "doing" || card.closed) return null;
   const start = claimingStart(card.thread);
-  const claim = start ? builderOf(start.body) : null;
-  const here = claim === null || claim === tools.me;
-  const status = statusOf(card.statuses ?? [], claim);
-  const base = baseOf(here, start, status);
+  const { status, base } = claimedBy(card, start, tools.me);
   return (
     waitingSign(card, base, tools.now) ??
-    (here
+    (base.here
       ? builtHere(base, start, tools.local ?? null)
       : builtElsewhere(base, start, status, tools.now))
   );
+}
+
+// Who has the card by its start: the status its builder last wrote, and what
+// every sign says of it. A start that names no factory is an older
+// factory's, taken as this one's.
+function claimedBy(
+  card: BoardCard,
+  start: (Start & { body: string }) | undefined,
+  me: string | undefined,
+): { status: BuildStatus | null; base: Seen } {
+  const claim = start ? builderOf(start.body) : null;
+  const status = statusOf(card.statuses ?? [], claim);
+  const here = claim === null || claim === me;
+  return { status, base: baseOf(here, start, status) };
 }
 
 // What every sign says: where it is built and its last sign of life.
@@ -142,13 +153,7 @@ function lastStartOf(
   const last = card.thread.findLastIndex((m) => readNote(m.body) === "started");
   const start = claimingStart(card.thread.slice(0, last + 1));
   if (!start) return null;
-  const claim = builderOf(start.body);
-  const status = statusOf(card.statuses ?? [], claim);
-  const { here, computer, account } = baseOf(
-    claim === null || claim === me,
-    start,
-    status,
-  );
+  const { here, computer, account } = claimedBy(card, start, me).base;
   return { here, computer, account };
 }
 

@@ -8,10 +8,7 @@
 import { Laptop } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { KoboldHead } from "@/components/kobold-face";
-import { KOBOLDS } from "@/lib/kobolds";
-
-const BOLT = KOBOLDS.find((one) => one.id === "builder");
+import { BOLT_NAME, BoltFace } from "./bolt";
 
 export function BoltSays({ step }: Readonly<{ step: string }>) {
   const t = useTranslation().t;
@@ -38,15 +35,13 @@ function HammeringBolt() {
       height={31}
       viewBox="0 0 68 44"
       role="img"
-      aria-label={BOLT?.name}
+      aria-label={BOLT_NAME}
       className="flex-none overflow-visible"
     >
       <g className="motion-safe:animate-hammer-step">
         <g className="origin-[22px_39px] motion-safe:animate-hammer-lean">
-          <KoboldHead
+          <BoltFace
             size={44}
-            hat={BOLT?.hat ?? "trucker"}
-            color={BOLT?.color}
             eyesClassName="origin-[22px_29px] motion-safe:animate-blink"
           />
         </g>

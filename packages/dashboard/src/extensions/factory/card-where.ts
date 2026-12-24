@@ -23,15 +23,16 @@ export function whereLine(
   here: boolean,
   t: TFunction,
 ): { words: string; title: string } | null {
-  const started = card.sign ? null : card.startedOn;
-  const where =
-    card.sign ??
-    (here ? { here: true, computer: null, account: null } : started);
+  // In Building: what the sign says, or this computer's job before the board
+  // was read again. Else where the card was last started.
+  const building =
+    card.sign ?? (here ? { here: true, computer: null, account: null } : null);
+  const where = building ?? card.startedOn;
   if (!where) return null;
   const computer = where.computer ?? "";
   const elsewhere = computer ? "computer" : "elsewhere";
   const which = where.here ? "here" : elsewhere;
-  const key = where === started ? "startedOn" : "on";
+  const key = building ? "on" : "startedOn";
   return {
     words: t(`factory.where.${key}.${which}`, { computer }),
     title: whereBuilt(where, t),

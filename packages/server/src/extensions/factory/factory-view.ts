@@ -167,7 +167,7 @@ export function factoryView(
         planned: card.planned ?? false,
         estimate: card.estimate ?? null,
         waitsForKobble: keptWaiting(card, column),
-        ...whileBuilding(card, column),
+        ...builderMarks(card, column),
       },
     };
   });
@@ -204,7 +204,7 @@ function marksOf(card: CardView, column: Column | null) {
 
 // Who builds a card and what the builder does on it: shown only while it
 // is in Building. In To do, where it was last started.
-function whileBuilding(card: CardView, column: Column | null) {
+function builderMarks(card: CardView, column: Column | null) {
   const building = column === "building";
   return {
     builtBy: building ? (card.builtBy ?? null) : null,

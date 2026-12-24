@@ -22,6 +22,11 @@ Card: [#894](https://github.com/danielplan/software-factory-core/issues/894). Th
 - In the browser with a made-up board (the answers of `/api/kobble/factory` rewritten in the page): computer and phone width, the three languages, long name and long step, "Getting started", reduced motion.
 - Not seen: a real job of this computer's builder on a card, and two real computers.
 
+## Refactor
+
+Reviewed the diff and its callers; four small changes, no new behaviour: the "which computer" reading is in one place (`claimedBy` in `build-sign.ts`), Bolt on the card is `BoltFace` from `bolt.tsx`, the card's line says plainly whether it is in Building or To do, and two misplaced or outdated names and comments are fixed.
+Lint, type check, format, size and the nearby tests (489) pass. Not looked at again in a browser: this step had no running products.
+
 ## Later
 
 - At phone width the builder switch at the top of the Factory page widens the page in German and Italian (466 and 423 px of 390), also without this change.
