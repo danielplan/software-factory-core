@@ -21,6 +21,13 @@ Card: https://github.com/danielplan/software-factory-core/issues/832
 - `prototypes/packages.ts` (prototypes' and try copies' clone) removes its
   passing folder the same unguarded way: left, see Later.
 
+## Refactor
+
+Read the diff against its caller. No code change: `sweep` reuses the helper the
+failed put-in-place already had, and no other code calls it. Sharing that helper
+with `prototypes/packages.ts` would change how that path behaves, so it stays
+under Later. No new library.
+
 ## Later
 
 - `bringPackages` (`prototypes/packages.ts`) says it never fails, but a
