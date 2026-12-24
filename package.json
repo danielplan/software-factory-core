@@ -13,7 +13,7 @@
   "scripts": {
     "prepare": "node -e \"const {execSync: run} = require('node:child_process'); try { run('git rev-parse --git-dir', {stdio: 'ignore'}) } catch { process.exit(0) } run('lefthook install', {stdio: 'inherit'})\"",
     "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test-isolation=none --test-force-exit --test-timeout=120000 --import ./scripts/test-setup.mjs --test \"packages/*/test/**/*.test.ts\"",
-    "test:file": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test-isolation=none --test-force-exit --test-timeout=120000 --import ./scripts/test-setup.mjs --test",
+    "test:file": "node scripts/test-file.mjs",
     "eval:agents": "node --experimental-strip-types packages/server/bin/agent-evals.ts",
     "test:coverage": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test-isolation=none --test-force-exit --test-timeout=120000 --import ./scripts/test-setup.mjs --experimental-test-coverage --test-coverage-include=\"packages/*/src/**\" --test-coverage-lines=90 --test-coverage-branches=85 --test-coverage-functions=90 --test \"packages/*/test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit && tsc --noEmit -p packages/dashboard",

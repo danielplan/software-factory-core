@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {
+  chmodSync,
   cpSync,
   existsSync,
   lstatSync,
@@ -11,7 +12,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 
 import type { Shell } from "../src/extensions/factory/builder/checks.ts";
@@ -277,6 +278,47 @@ test("packages lent over a node_modules that is a link replace the link, not wha
   );
   assert.deepEqual(ran, []);
 });
+
+// Leaves a folder beside the clone that cannot be removed, as when something
+// still writes in it ("Directory not empty").
+function stuck(passing: string): string {
+  const folder = join(dirname(passing), "stuck");
+  mkdirSync(folder);
+  writeFileSync(join(folder, "file"), "");
+  chmodSync(folder, 0o500);
+  return folder;
+}
+
+for (const [when, clones, ran] of [
+  ["after the packages arrived", true, []],
+  ["after a clone that failed", false, ["npm ci"]],
+] as const)
+  test(`a passing folder that cannot be removed ${when} never stops the install`, async () => {
+    const { copy } = setup();
+    const npm = calls();
+    let left = "";
+    const clone = (from: string, to: string) => {
+      cpSync(from, to, { recursive: true });
+      left = stuck(to);
+      return clones ? Promise.resolve() : Promise.reject(new Error("half"));
+    };
+
+    const done = await installIfStale(
+      copy,
+      copy,
+      npm.shell,
+      false,
+      tools({ clone }),
+    );
+    chmodSync(left, 0o700);
+
+    assert.equal(done.ok, true);
+    assert.deepEqual(npm.ran, ran);
+    assert.equal(
+      readFileSync(join(copy, "node_modules", "left-pad", "index.js"), "utf8"),
+      clones ? "the project's" : "npm's",
+    );
+  });
 
 test("borrowed packages that cannot be put in place are installed the normal way", async () => {
   const { project, copy } = setup();
