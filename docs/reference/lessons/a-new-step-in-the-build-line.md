@@ -55,3 +55,8 @@
   `git diff <merge base> MERGE_HEAD -- <old file>` and carry each change to the
   file that does that job now
   ([card 883](../../../factory/runs/issue-883-merge-only-when-proven.md)).
+- **A renamed or moved step breaks tests quietly.** The pretend agent of the
+  builder's tests picks its answer by the step's name ("Your step: Try it"),
+  so an old name is answered with a plain done and the test fails far from the
+  cause: search the tests for the name first
+  ([card 940](../../../factory/runs/issue-940-four-steps.md)).
