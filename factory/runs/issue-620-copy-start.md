@@ -24,3 +24,13 @@ The card's agreed plan.
 - Every start through `openOwnedScreens` retries: Implement, the feature check,
   a try-out, a card's Try it.
 - The System page shows the longer problem text as written; titles unchanged.
+
+## Where it stands (2026-12-24)
+
+- All four steps are built and the latest main is merged in.
+- The owner's later comment (a fixed port held from another folder, S-0011) is
+  answered by the plan's steps 3 and 4: main ports already moved per copy,
+  declared extra ports now do too, and a clash names the port and folder.
+  A port a program opens without declaring it still cannot be moved.
+- Not seen on screen: a start that times out, on the System page or a card
+  (launcher and server tests cover the text).
