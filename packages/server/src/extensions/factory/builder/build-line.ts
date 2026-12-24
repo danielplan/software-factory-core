@@ -216,13 +216,43 @@ export class BuildLine {
     const continued =
       card.stage === "doing" ||
       card.thread.some((m) => readNote(m.body) === "started");
-    let sessions = 0;
     this.keeping.set({ built: undefined });
-    const before = await this.code();
-    const { answer, gaveUp } = await runSessions(continued, {
+    let sessions = 0;
+    const [{ answer, gaveUp }, changed] = await this.watched(() =>
+      this.sessions(continued, input, () => (sessions += 1)),
+    );
+    if (gaveUp !== null)
+      return { kind: "stop", text: gaveUp.text, note: gaveUp.note };
+    if (answer.status === ALREADY_DONE) {
+      const ended = await doneAlready(this.tools, answer.text);
+      if (ended) return ended;
+      answer.status = "done";
+    }
+    if (answer.status === "done") {
+      this.description = answer.text;
+      // Every doubt said on the card stays open until the check answers it.
+      this.notProven = [
+        ...new Set([...this.notProven, ...(answer.notProven ?? [])]),
+      ];
+      this.tools.onDoubts?.(this.notProven);
+      const [, keptMore] = await this.watched(() => this.keepKnowledge());
+      // What it built now is tried afresh.
+      if (changed || keptMore) this.keeping.set({ tried: undefined });
+      this.keeping.set({ built: { description: this.description } });
+    }
+    return outcomeOf(answer);
+  }
+
+  private async sessions(
+    continued: boolean,
+    input: StepInput,
+    started: () => number,
+  ) {
+    const { card } = this.tools;
+    return await runSessions(continued, {
       session: async (earlier) => {
-        sessions += 1;
-        if (sessions > 1) this.tools.onSession?.(sessions, CONTINUE_SESSIONS);
+        const nth = started();
+        if (nth > 1) this.tools.onSession?.(nth, CONTINUE_SESSIONS);
         const copy = (await this.tools.at.build()).path;
         const work = earlier ? earlierWork(copy, card.number) : null;
         return withImplementProducts(
@@ -238,38 +268,27 @@ export class BuildLine {
           "progress",
         ),
     });
-    if (gaveUp !== null)
-      return { kind: "stop", text: gaveUp.text, note: gaveUp.note };
-    if (answer.status === ALREADY_DONE) {
-      const ended = await doneAlready(this.tools, answer.text);
-      if (ended) return ended;
-      answer.status = "done";
-    }
-    if (answer.status === "done") {
-      this.description = answer.text;
-      // Every doubt said on the card stays open until the check answers it.
-      this.notProven = [
-        ...new Set([...this.notProven, ...(answer.notProven ?? [])]),
-      ];
-      this.tools.onDoubts?.(this.notProven);
-      await this.keepKnowledge();
-      // What it built now is tried afresh.
-      if ((await this.code()) !== before)
-        this.keeping.set({ tried: undefined });
-      this.keeping.set({ built: { description: this.description } });
-    }
-    return outcomeOf(answer);
   }
 
   private async fixChecks(input: StepInput): Promise<Outcome> {
     const { card } = this.tools;
     const rounds = 3;
-    const before = await this.code();
-    const answer = await this.turn(
-      fixChecksPrompt(card, input.report ?? "", input.round, rounds),
+    const [answer] = await this.watched(() =>
+      this.turn(fixChecksPrompt(card, input.report ?? "", input.round, rounds)),
     );
-    if ((await this.code()) !== before) this.keeping.changedSinceTried();
     return outcomeOf(answer);
+  }
+
+  // Work that may change the product, and whether it did. What was tried
+  // counts as changed while it runs, so a job cut off halfway looks again.
+  private async watched<T>(work: () => Promise<T>): Promise<[T, boolean]> {
+    const { tried } = this.keeping.kept;
+    this.keeping.changedSinceTried();
+    const before = await this.code();
+    const result = await work();
+    const changed = (await this.code()) !== before;
+    if (!changed) this.keeping.set({ tried });
+    return [result, changed];
   }
 
   // One more round when the branch still owes the knowledge base

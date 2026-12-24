@@ -105,6 +105,17 @@ async function keptBy(
   return kept;
 }
 
+// The step of today's line where a run that stopped carries on. Before 0.16.6
+// (a run that kept nothing) the feature check came before the tests.
+function carriesOnAt(
+  stopped: string | null,
+  last: CardRun | undefined,
+): string | null {
+  if (stopped === null) return null;
+  if (stopped === "check-feature" && !last?.kept) return "checks";
+  return RETIRED.get(stopped) ?? stopped;
+}
+
 // What the card's last run (the runs file's; none: nothing) leaves for the
 // job that follows: the steps it passed before it closed, and whether only
 // the pull request is left, with the description it was to have, and the
@@ -133,7 +144,7 @@ export async function earlierRun(
   return {
     passedBefore,
     opening,
-    stoppedAt: stopped === null ? null : (RETIRED.get(stopped) ?? stopped),
+    stoppedAt: carriesOnAt(stopped, last),
     doubts: doubtsOf(runs, card.number),
     kept,
     builtBefore:

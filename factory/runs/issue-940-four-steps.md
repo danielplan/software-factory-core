@@ -35,3 +35,24 @@ Not measured: no real card has gone through the new line yet. Those cards spent 
 ## Screenshots
 
 The map with everything in view: `issue-940-map-en.png`, `issue-940-map-de.png`, `issue-940-map-it.png`, and at phone width `issue-940-map-phone.png` (it pans).
+
+## Fixed while checking
+
+- A factory restart during Build or Fix the checks could leave changed code untried: it now counts as changed while those run (`build-line.ts`, `watched`).
+- A card from before 0.16.6 stopped at the feature check would have been tried before its tests: it now runs All tests first (`only-pull-request.ts`).
+- The builder's guide (`factory/board.md`) still told Build to run the whole verify command, against the card's "only the tests near its change".
+- "goes back to implementing" in Try it's description; "Implement and Refactor are skipped" in `review-answer.md`.
+- Tests added to `four-steps.test.ts`: a clash with main, restarts after All tests and after Try it, a card stopped at the old feature check.
+
+## Journeys
+
+1. **The map.** How it builds, at 1700 and 390 px, in English, German and Italian (panned to see all of it). Build, All tests, Try it, Merge and the five ways back are there; no console errors (one React Flow attribution warning).
+2. **A small server-only card in the demo** (#913, "unknown paths answer not found"), real Claude. Build (2.7 min, ending with tidying and the knowledge pages), All tests, Try it (50 s, proofs name tests, no screenshots; it found and fixed a `//` crash), then the pull request refused the changed code, All tests again, Try it passed by ("tried already"). Orders has no `verify` command, so All tests ran no test there and the card waits in Review.
+3. **A team line naming Refactor and Record learnings** in the demo's `factory/lines.json`: it loaded and showed under How it builds; the upgrade step took the names out and said so in one line.
+4. **An unreliable test**, a temporary one that fails only the first time, with this product's real `testFile` command and the factory's own code: passed, one Backlog card after two failures; red when it fails both times.
+
+## Later
+
+- A clash found just before All tests hands the fixer a prompt with no open merge and no file names (`newest-main.ts` with `build-agent.ts`'s `prepared: true`); main does the same.
+- A clash settled through the card's Resolve button walks only the runner's steps, so Try it does not look again (as before this card).
+- The full map is wider than the dialog at 1700 px: Merge and Done need a drag.

@@ -70,8 +70,6 @@ first, and the agent, then the owner, only see what is left
    request: the card goes to Done with what the builder found. Nothing runs
    after a merge.
 
-The line as drawn (**How it builds**) is all the builder does.
-
 ## The same code is never tested twice
 
 What passed the tests is kept with the card's run as a fingerprint of the
@@ -88,6 +86,8 @@ checks, a clash with main): then it looks again at what that change touches
 
 The run also keeps what Build said, so a job that goes on after the factory
 closed does not run a finished Build again (`builder/only-pull-request.ts`).
+Cut off while changing the product, it is tried again; a card from before
+0.16.6 stopped at the feature check is tested first.
 
 ## An unreliable test
 
@@ -118,8 +118,8 @@ saying what it is for, and the agent steps of the default line it leaves out.
 }
 ```
 
-A card carrying the label `line: short` walks that line; every other card
-walks the default one. The runner's steps (take the card, sync, the checks,
+A card labelled `line: short` walks that line, every other card the default
+one. The runner's steps (take the card, sync, the checks,
 the pull request) are never left out, so every card is still checked and
 goes through a pull request; neither is a step another kept step goes back
 to (Try it goes back to Build), and a fixer goes with the step

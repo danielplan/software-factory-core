@@ -57,11 +57,9 @@ own working copy; it has its own settings files, made from the examples.
   every state it lists: [from-a-prototype.md](from-a-prototype.md) says how.
 - Commit as you go (`git commit` only); leave nothing uncommitted.
 - Install packages where they are missing before running anything.
-- Check lightly while you build, fully once. While building, run the tests
-  for what you changed and the type check; run the product's full verify
-  command (its `product.json`) once, when the scope is built. The factory
-  runs it again before the pull request, so never run it twice for the same
-  code, and in a round of fixing run only the check that failed.
+- Check lightly: run the tests near what you changed and the type check. The
+  factory runs the full check next, on all of it, so in a round of fixing
+  run only the check that failed.
 - Words people see, every state a screen can be in, and screenshots:
   [building-screens.md](building-screens.md).
 - Stop only for a real problem that only the owner can solve, and decide the rest yourself: [stopping.md](stopping.md) says which is which.
