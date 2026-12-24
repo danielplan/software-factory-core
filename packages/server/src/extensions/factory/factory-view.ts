@@ -156,7 +156,8 @@ export function factoryView(
         number: card.number,
         title: card.title,
         url: card.url,
-        waitsFor: card.waitsFor ?? [],
+        // Said on a card in To do only: there it decides what is built.
+        waitsFor: column === "todo" ? (card.waitsFor ?? []) : [],
         from: made
           ? { exploration: made.exploration, title: made.title, key: made.key }
           : null,
@@ -175,10 +176,7 @@ export function factoryView(
     };
   });
   return {
-    connected: work !== null,
-    problem: work?.problem ?? null,
-    read: work?.read ?? null,
-    orders: work?.orders ?? false,
+    ...readingOf(work),
     waiting: [...(work?.asking ?? [])].sort((a, b) => a.number - b.number),
     stuck: work?.stuck ?? [],
     columns: FACTORY_COLUMNS.map((column) => ({
@@ -190,6 +188,17 @@ export function factoryView(
     })),
     builder: builderOf(work),
     hold: holdOf(work),
+  };
+}
+
+// Whether a board is connected, the last reading of it, and whether it
+// keeps To do in an order that can be changed.
+function readingOf(work: WorkView | null) {
+  return {
+    connected: work !== null,
+    problem: work?.problem ?? null,
+    read: work?.read ?? null,
+    orders: work?.orders ?? false,
   };
 }
 

@@ -45,9 +45,7 @@ export function localCards(store: () => KobbleStore): Cards {
     move: later((number: number, stage: Stage) => {
       cards.move(number, stage);
     }),
-    place: later((number: number, after: number | null) => {
-      cards.place(number, after);
-    }),
+    place: later(cards.place.bind(cards)),
     comment: later((number: number, text: string) => {
       cards.comment(number, text);
     }),

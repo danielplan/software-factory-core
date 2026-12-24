@@ -74,6 +74,7 @@ export const Card = memo(function Card({
         <NotSeenLine seen={card.notSeen} />
       )}
       <Learned rules={card.learned} />
+      <WaitsFor cards={card.waitsFor} />
       {chip?.kind === "building" && <Building now={now ?? ""} />}
       <PullRequest card={card} building={building} />
     </div>
@@ -109,6 +110,18 @@ function Learned({ rules }: Readonly<{ rules: FactoryCard["learned"] }>) {
       {t("factory.card.learned", { rule })}
     </span>
   ));
+}
+
+// The open cards a card of To do waits for, in a line.
+function WaitsFor({ cards }: Readonly<{ cards: FactoryCard["waitsFor"] }>) {
+  const t = useTranslation().t;
+  if (cards.length === 0) return null;
+  const list = cards.map((one) => `#${String(one)}`).join(", ");
+  return (
+    <span className="text-xs leading-[1.4] text-muted-foreground">
+      {t("factory.card.waitsFor", { cards: list })}
+    </span>
+  );
 }
 
 // The card's type as a small coloured icon beside its number; its name is
@@ -198,6 +211,7 @@ function PullRequestLink({
   return (
     <a
       href={url}
+      draggable={false}
       target="_blank"
       rel="noreferrer"
       title={state ? t(`factory.prStates.${state}`) : undefined}

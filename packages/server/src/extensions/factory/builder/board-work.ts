@@ -41,6 +41,7 @@ import {
   addStep,
   hasPlace,
   inLane,
+  messageOf,
   type Running,
   workingOf,
 } from "./running.ts";
@@ -386,6 +387,3 @@ export class BoardWork {
       });
   }
 }
-
-const messageOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);

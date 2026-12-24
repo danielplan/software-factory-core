@@ -3,7 +3,8 @@
 // in a column.
 
 import { statusOf } from "./board-setup.ts";
-import { answer } from "../../github-cli.ts";
+import type { Stage, StageMap } from "../../api.ts";
+import { answer, ownerOf } from "../../github-cli.ts";
 import type { Cli } from "../../github-cli.ts";
 import { Refused } from "../../refused.ts";
 
@@ -109,5 +110,20 @@ export async function putInColumn(
       "-f",
       `query=mutation { updateProjectV2ItemFieldValue(input: {projectId: ${JSON.stringify(at.projectId)}, itemId: ${JSON.stringify(at.itemId)}, fieldId: ${JSON.stringify(status.id)}, value: ${value}}) { projectV2Item { id } } }`,
     ]),
+  );
+}
+
+// Puts the item in the column of the stage, as board.json matches them.
+export function putInStage(
+  cli: Cli,
+  on: { repository: string; board: number; stages: StageMap },
+  { projectId, itemId }: Place,
+  stage: Stage,
+): Promise<void> {
+  const owner = ownerOf(on.repository);
+  return putInColumn(
+    cli,
+    { owner, board: on.board, column: on.stages[stage], stage },
+    { projectId, itemId },
   );
 }

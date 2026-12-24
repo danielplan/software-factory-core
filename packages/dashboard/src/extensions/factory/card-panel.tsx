@@ -19,7 +19,7 @@ import {
 } from "@/api/schemas/factory";
 import { type CardType, TypeMenu } from "@/components/card-type";
 
-import { CardMenu } from "./card-menu";
+import { type BuildNext, CardMenu } from "./card-menu";
 import { type Chip, chipOf } from "./card-chip";
 import { type Known, Tabbed } from "./panel-tabs";
 import { StatusSign } from "./status-sign";
@@ -31,6 +31,7 @@ export function CardPanel({
   number,
   site,
   known,
+  buildNext,
   onClose,
   onDelete,
 }: Readonly<{
@@ -39,6 +40,7 @@ export function CardPanel({
   // none for a board kept on this computer.
   site: string | null;
   known: Known;
+  buildNext: BuildNext | null;
   onClose: () => void;
   onDelete: () => void;
 }>) {
@@ -70,6 +72,7 @@ export function CardPanel({
           problem={problem}
           chip={chip}
           pick={pick}
+          buildNext={buildNext}
           onClose={onClose}
           onDelete={onDelete}
         />
@@ -92,6 +95,7 @@ function PanelTop({
   problem,
   chip,
   pick,
+  buildNext,
   onClose,
   onDelete,
 }: Readonly<{
@@ -102,6 +106,7 @@ function PanelTop({
   problem: string | null;
   chip: Chip | null;
   pick: (type: CardType | null) => void;
+  buildNext: BuildNext | null;
   onClose: () => void;
   onDelete: () => void;
 }>) {
@@ -118,6 +123,7 @@ function PanelTop({
             <CardMenu
               number={number}
               building={panel.building}
+              buildNext={buildNext}
               onDelete={onDelete}
             />
           )

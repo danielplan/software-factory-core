@@ -1,0 +1,11 @@
+{
+  "top": "{{name}} comincia dall'alto.",
+  "buildNext": "Costruisci per prima",
+  "already": "È già la prima",
+  "goesFirst_one": "Passa per prima quando {{cards}} è finita.",
+  "goesFirst_other": "Passa per prima quando {{cards}} sono finite.",
+  "goesFirst_many": "Passa per prima quando {{cards}} sono finite.",
+  "failed": "Non è stato possibile salvare l'ordine: {{why}}",
+  "notInTodo": "#{{number}} non è in Da fare.",
+  "waitsFor": "Aspetta {{cards}}"
+}

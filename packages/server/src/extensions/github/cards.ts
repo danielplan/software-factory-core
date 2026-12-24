@@ -11,14 +11,14 @@ import type { Card, CardDetail, Cards, CardType } from "../../cards/cards.ts";
 import {
   addToBoard,
   type Place,
-  putAfter,
-  putInColumn,
+  putInStage,
   type Waiting,
   WAITING,
 } from "./on-board.ts";
 import { blockedBy, relationsOf } from "./relations.ts";
 import { type Budget, cardOf, readProject } from "./items.ts";
 import { limited } from "./limit.ts";
+import { placeCard } from "./place.ts";
 import { KeptComments } from "./kept-comments.ts";
 import { type CardTexts, cardTexts } from "./card-texts.ts";
 import { type Closing, removeCard, replaceCard } from "./closing.ts";
@@ -134,20 +134,15 @@ class GitHubCards {
 
   async move(number: number, stage: Stage): Promise<void> {
     const { projectId, itemId } = await this.placeOf(number);
-    await this.setColumn(projectId, itemId, stage);
+    await putInStage(this.cli, this.board, { projectId, itemId }, stage);
   }
 
   async place(number: number, after: number | null): Promise<void> {
-    // Both items from one reading of the board.
-    const { id, items } = await this.project();
-    const itemOf = (one: number) => {
-      const found = items.find((i) => cardOf(i, this.board)?.number === one);
-      const itemId = this.added.get(one)?.itemId ?? found?.id;
-      if (itemId) return itemId;
-      throw new Refused(`There is no card #${String(one)} on the board.`);
-    };
-    const at = { projectId: id, itemId: itemOf(number) };
-    await putAfter(this.cli, at, after === null ? null : itemOf(after));
+    const project = await this.project();
+    await placeCard(this.cli, this.board, project, this.added, {
+      number,
+      after,
+    });
   }
 
   async comment(number: number, text: string): Promise<void> {
@@ -180,7 +175,7 @@ class GitHubCards {
     await this.written.body(number, body);
     const place = await this.addToBoard(number, url);
     this.added.set(number, place);
-    await this.setColumn(place.projectId, place.itemId, stage);
+    await putInStage(this.cli, this.board, place, stage);
     return {
       number,
       title,
@@ -371,15 +366,5 @@ class GitHubCards {
   private project() {
     const read = readProject(this.gh.bind(this), this.owner, this.board.board);
     return limited(this.cli, this.budget, read);
-  }
-
-  // Puts the item in the column of the stage, as board.json matches them.
-  private setColumn(projectId: string, itemId: string, stage: Stage) {
-    const { board, stages } = this.board;
-    return putInColumn(
-      this.cli,
-      { owner: this.owner, board, column: stages[stage], stage },
-      { projectId, itemId },
-    );
   }
 }
