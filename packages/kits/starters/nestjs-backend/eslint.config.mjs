@@ -24,7 +24,14 @@ const banned = [
 
 export default tseslint.config(
   {
-    ignores: ["node_modules/**", "dist/**", "coverage/**", "drizzle/**"],
+    ignores: [
+      "node_modules/**",
+      "dist/**",
+      "coverage/**",
+      "drizzle/**",
+      // The factory's scratch folder: throwaway files, project copies too.
+      "**/factory/scratch/**",
+    ],
   },
   {
     linterOptions: {

@@ -32,7 +32,8 @@ and the docs following the code. The pre-push hook runs it; the pre-commit
 hook checks the format of what is staged.
 
 One test file:
-`npm run test:file -- packages/core/test/some.test.ts`, with the same limits and
+`npm run test:file -- packages/core/test/some.test.ts` (it refuses to run
+without a file, and a pattern leaves out `factory/scratch/`), with the same limits and
 setup as the full run: a test is stopped after 2 minutes, and the run ends even
 when something is left open.
 

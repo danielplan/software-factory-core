@@ -14,6 +14,8 @@ factory releases like any other.
 1. **Migrations.** Every change a company would have to make by hand has its
    migration in `packages/server/src/upgrade/migrations.ts`, for this
    version. What it cannot decide alone it leaves to the owner, in a line.
+   A migration's version is never above `CORE_VERSION`
+   (`upgrade.test.ts`), so the change that adds one raises it.
 2. **Merge what is to ship.** `npm run verify`, commit on a branch and open
    a pull request; work reaches main only through one. Merge it.
 3. **The number.** Nothing to do by hand: `CORE_VERSION` in
