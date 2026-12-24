@@ -11,11 +11,19 @@ Each turn gets a browser of its own (Playwright's MCP server, headless).
   `file://` address. Their agent reads files anyway. The switch also lifts the
   rule that a screenshot stays inside the copy. Doodle's, the personas' and
   signal try-outs' browsers do not get it.
+- **A call that is not answered ends after 2 minutes** (card #842). This is
+  true for every kobold's browser, not only the check's. Each one is reached
+  through the factory (`kobble/browser-limit.ts`): past the limit the call ends
+  saying the browser stopped answering, and the browser's server is killed with
+  everything it started and started again. The kobold carries on in the same
+  conversation and opens the page again; what was on it is lost. Calls that
+  answer in time pass through unchanged. Why a browser stops answering is not
+  known.
 - **A screenshot is where the agent looks** (card #812). Playwright saves a
   short name (`list.png`) in the copy's top folder and an unnamed picture in
   `factory/scratch/browser/`, naming both from there; agents looked in the
-  run's folder and found nothing. The builder's and the check's browser is now
-  reached through the factory (`kobble/shot-names.ts`): a short name goes to
+  run's folder and found nothing. The builder's and the check's browser has its
+  screenshots named by the factory (`kobble/shot-names.ts`): a short name goes to
   the run's folder, and every screenshot's answer says its full path.
 - **The guides say how to show a page an agent made** (the factory skill's
   `building-screens.md`, "A page of your own", which the check's
