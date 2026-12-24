@@ -143,7 +143,7 @@ export async function alreadyHandedOff(
 export function settling(
   on: { store: () => KobbleStore; cards: () => Cards },
   handOffs: { has: (id: string) => boolean },
-  prototypes: { removeAll: (id: string) => Promise<unknown> },
+  prototypes: { removeAll: (id: string) => Promise<void> },
 ): (ids: string[]) => Promise<void> {
   return (ids) =>
     settleExplorations(
@@ -151,9 +151,7 @@ export function settling(
         store: on.store,
         cards: on.cards,
         handingOff: (id) => handOffs.has(id),
-        settled: async (id) => {
-          await prototypes.removeAll(id);
-        },
+        settled: (id) => prototypes.removeAll(id),
       },
       ids,
     );

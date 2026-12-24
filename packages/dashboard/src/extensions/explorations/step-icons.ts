@@ -30,7 +30,6 @@ const ICONS: Record<string, LucideIcon> = {
   decide: ListChecks,
   pick_way: ListChecks,
   remove: Trash2,
-  drop: Trash2,
   arrange: GitBranch,
   plan: ClipboardList,
   add_note: StickyNote,

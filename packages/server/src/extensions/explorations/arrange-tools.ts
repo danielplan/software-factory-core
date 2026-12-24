@@ -56,7 +56,7 @@ export const ARRANGE_TOOLS: BoardTool[] = [
   {
     name: "remove",
     description:
-      "Take a thing off the board, with its arrows. A prototype too, once the team says it is not to be built: its app stops, its copy of the code is not deleted. This does not drop the exploration (that is `drop`).",
+      "Take a thing off the board, with its arrows. A prototype too, once the team says it is not to be built.",
     input: { id: z.string() },
     act: (a) => ({ act: "remove", id: String(a.id) }),
   },

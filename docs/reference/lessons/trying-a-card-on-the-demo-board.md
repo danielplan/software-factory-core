@@ -59,9 +59,3 @@
   German words and a phone width in one go.
 
 ([card 638](../../../factory/runs/issue-638-building-card-shows-its-step.md))
-
-- **The demo's prototype copies are never removed.** Its `shop/node_modules/`
-  is untracked, so a copy counts as holding changes. Keep: judge copy removal
-  by a test's clean project. Ask the real Doodle by typing in the page: a POST
-  from a shell is refused
-  ([card 878](../../../factory/runs/issue-878-drop-an-exploration.md)).

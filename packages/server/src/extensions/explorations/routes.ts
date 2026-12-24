@@ -248,7 +248,8 @@ function buttonRoutes(
       talks.window.canvas(id(body));
     }),
     "POST /api/kobble/explorations/drop": button(async (body) => {
-      await dropExploration(store(), field(body, "id"), prototypes);
+      const dropped = dropExploration(store(), field(body, "id"));
+      await prototypes.removeAll(dropped.id);
     }),
     ...situationRoutes(button, on, { id, key }),
     ...runRoutes(button, prototypes, on.keeper, { id, key }),

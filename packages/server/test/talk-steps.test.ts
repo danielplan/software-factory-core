@@ -256,23 +256,6 @@ test("words after a quick question that was shown are dropped, live and kept; st
   assert.equal(talk.messages.at(-1)?.text, "Thanks.");
 });
 
-test("a drop that did not happen is not shown as dropped", async () => {
-  const held = reporting();
-  const talk = new Talk({
-    claude: held.claude,
-    cwd: "/p",
-    onChange: () => {},
-  });
-  talk.keepSteps();
-  const turn = talk.answer("Drop it", undefined, RIGHTS);
-  held.report("Using drop (setup)");
-  held.report("A tool failed: Dropping failed, X-1 is still open");
-  held.write("It is still open.");
-  held.end({ ok: true, text: "It is still open." });
-  await turn;
-  assert.equal(talk.messages.at(-1)?.text, "It is still open.");
-});
-
 test("a turn of only a question keeps no words, and words after a refused question stay", async () => {
   const held = reporting();
   const talk = new Talk({
