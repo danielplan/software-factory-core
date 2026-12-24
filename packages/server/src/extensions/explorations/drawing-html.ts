@@ -208,11 +208,28 @@ function refuseForgetful(html: string): void {
 
 const SLIDER = /<input\b[^>]*\btype\s*=\s*["']?range\b/i;
 
+// Whether the drawing begins with the box of its control and draws the screen
+// after it, outside: its own tags are counted to find where it ends.
+function boxedFirst(html: string): boolean {
+  const bare = withoutElements(withoutComments(html)).trim();
+  const [box, name] =
+    /^<([a-z][a-z0-9-]*)\b[^>]*\sdata-control\b[^>]*>/i.exec(bare) ?? [];
+  if (!box || !name) return false;
+  let depth = 1;
+  const tags = new RegExp(`<(/?)${name}\\b[^>]*>`, "gi");
+  tags.lastIndex = box.length;
+  for (let tag = tags.exec(bare); tag; tag = tags.exec(bare)) {
+    depth += tag[1] ? -1 : 1;
+    if (depth === 0) return /<[a-z]/i.test(bare.slice(tags.lastIndex));
+  }
+  return false;
+}
+
 // A slider is no part of the screen it changes: it sits in a box of its own.
 function refuseLooseSlider(html: string): void {
-  if (SLIDER.test(html) && !/<[a-z][^>]*\sdata-control\b/i.test(html))
+  if (SLIDER.test(html) && !boxedFirst(html))
     throw new Refused(
-      "Put the slider in <div data-control>…</div> above the drawn screen, so it is told apart from the screen.",
+      "Begin the drawing with <div data-control>…</div> holding the slider alone, then draw the screen after it, outside: so the two are told apart.",
     );
 }
 

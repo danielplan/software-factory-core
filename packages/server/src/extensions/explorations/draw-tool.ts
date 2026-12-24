@@ -48,7 +48,7 @@ const DESCRIPTION = [
   "A way still waiting for its pick sends nothing from its picture: only Pick this way is clicked.",
   "Make a screen usable with HTML and CSS alone where it shows how it works: tabs (radio inputs), switches and checkboxes, details, links to #ids to walk a flow of screens.",
   "interactive true: when the answer is more than a tap (how many, which order, sorting, trying something out). Write the control the question needs with inline script, and let the sketch itself change as it is tried (a slider adds reminders, a drag moves a section, a switch turns a part off).",
-  "Put a slider, a picker or any control that is not itself part of the screen in <div data-control>…</div> above the drawn screen: Kobble draws it as a light blue box of its own, told apart from the screen.",
+  "Begin with <div data-control>…</div> for a slider, a picker or any control that is not itself part of the screen: it holds the control alone, and the screen you draw comes after it, outside. Kobble draws the box light blue, so give it no look of your own.",
   "starts: the answer it holds before it is touched, in words, matching what your script first shows.",
   "It must work with a mouse, a finger and the keyboard. Call kobble.answer(words, state) on load and on every change: words say the answer as it would be read (“5 reminders”), state is what your script needs to draw it again; on load start from kobble.state when it is not null.",
   "Draw no send button: Kobble puts Send under the sketch and only that sends. Then `ask` with kind sketch naming it.",

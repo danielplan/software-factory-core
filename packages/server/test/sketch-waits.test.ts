@@ -34,10 +34,13 @@ test("an interactive sketch says the answer it holds before it is touched, and a
   assert.ok(made.act === "drawing" && made.drawing.form === "html");
   assert.equal(made.drawing.starts, "3 reminders");
   assert.throws(() => drawAct({ ...draw, starts: " " }), /starts/);
-  assert.throws(
-    () => drawAct({ ...draw, html: SKETCH.replace(" data-control", "") }),
-    /data-control/,
-  );
+  // The box comes first and holds the control only: the screen is outside it.
+  for (const html of [
+    SKETCH.replace(" data-control", ""),
+    `<div class="screen">${SKETCH}</div>`,
+    SKETCH.replace('</div><div id="rows"></div>', '<div id="rows"></div></div>'),
+  ])
+    assert.throws(() => drawAct({ ...draw, html }), /data-control/);
 });
 
 test("a sketch nothing was sent from is the open question: no other is asked until it is answered", async () => {
@@ -68,7 +71,7 @@ test("a sketch drawn again keeps the answer sent, and stays one that can be sent
   const again = {
     ...draw,
     id: "drawing-1",
-    html: `<b class="new">New</b>${SKETCH}`,
+    html: `${SKETCH}<b class="new">New</b>`,
   };
   const factory = await explorationsFactory([
     {
