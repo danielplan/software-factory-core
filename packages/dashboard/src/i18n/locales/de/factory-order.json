@@ -1,0 +1,10 @@
+{
+  "top": "{{name}} beginnt oben.",
+  "buildNext": "Als Nächstes bauen",
+  "already": "Steht schon oben",
+  "goesFirst_one": "Kommt zuerst dran, sobald {{cards}} fertig ist.",
+  "goesFirst_other": "Kommt zuerst dran, sobald {{cards}} fertig sind.",
+  "failed": "Die Reihenfolge ließ sich nicht speichern: {{why}}",
+  "notInTodo": "#{{number}} ist nicht in „Zu erledigen“.",
+  "waitsFor": "Wartet auf {{cards}}"
+}

@@ -69,8 +69,30 @@
   Kobble by itself. Nor in the card's "not proven" line, which is cut at 500
   characters (`uncheckedResult`)
   ([card 620](../../../factory/runs/issue-620-copy-start.md)).
+- **To do cards for the stand-in board are made with the card command.** Run
+  `card new`, `move`, `depends` and `order` with the demo project as the
+  working folder (`project` in `/api/state`); the page shows them after **Read
+  it again**. A drag is tried with Playwright's `dragTo`, its `targetPosition`
+  choosing above or below the card
+  ([card 942](../../../factory/runs/issue-942-order-to-do.md)).
 - **A language is tried in a context of its own.** The page takes its language
   from the browser: a second browser context with `locale: "de-DE"` shows the
   German words and a phone width in one go.
 
 ([card 638](../../../factory/runs/issue-638-building-card-shows-its-step.md))
+
+- **Which checks a card runs is tried with real demo cards.** Keep: one card
+  in a file in no product gets "no checks ran". For `alsoChecks`, a first card
+  gives a demo product a `verify` command and names a shared folder, and is
+  merged; a second changes only that folder. The page shows a builder's note by
+  its kind, so read its words with `software-factory card show`
+  ([card 677](../../../factory/runs/issue-677-checks-that-ran.md)).
+- **A demo card's feature check may find its port taken.** A program of a
+  deleted demo copy still held it, and the demo card's products did not start.
+  Why it was left running was not looked into
+  ([card 677](../../../factory/runs/issue-677-checks-that-ran.md)).
+- **The demo's prototype copies are never removed.** Its `shop/node_modules/`
+  is untracked, so a copy counts as holding changes. Keep: judge copy removal
+  by a test's clean project. Ask the real Doodle by typing in the page: a POST
+  from a shell is refused
+  ([card 878](../../../factory/runs/issue-890-first-build-under-878.md)).

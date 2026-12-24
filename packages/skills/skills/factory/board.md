@@ -44,7 +44,7 @@ signal to fix. You are on the card's branch in the factory's
 own working copy; it has its own settings files, made from the examples.
 
 - Follow the factory's workflow: open the run file with the agreed plan
-  (`runs/issue-<card number>-short-name.md`, linking the card), then `implement`, `refactor`
+  (`factory/runs/issue-<card number>-short-name.md`, linking the card), then `implement`, `refactor`
   and `record-learnings`, one step per turn as the prompt says. Between
   them a checker that did not build it (`check-feature`) tries the
   feature in its own conversation; what it sends back is a change list
@@ -95,10 +95,9 @@ own working copy; it has its own settings files, made from the examples.
   numbers), what was not checked and why. Whatever you did not test or
   could not see on screen that touches a promise of the card (a state, a
   width, data that changes, "not opened in a browser") goes in `not_proven`, a
-  line each with why, and not in the description: the factory lists it there.
-  It also hands that list to the feature check, which settles each one; only
-  the check's promises set the yellow mark (a card with no feature check shows
-  your list). What this last session fixed belongs in the run file, not here.
+  line each with why, not in the description: the feature check gives a
+  verdict on every line, and a card merges by itself only when all its
+  promises are proven. What this session fixed belongs in the run file.
 - Say plainly what is not done. When you report progress or stop early,
   list the plan's stages as done, partly done or not started; never call
   part of the scope finished.

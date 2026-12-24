@@ -1,6 +1,7 @@
 // Codex through its local app-server and the user's existing sign-in.
 
 import type { Claude, RunOptions } from "./claude.ts";
+import { commandProblem } from "./claude-command.ts";
 import { CodexAppServer } from "./codex-app-server.ts";
 import { runCodex, type ActiveCodex } from "./codex-run.ts";
 
@@ -41,6 +42,10 @@ export class Codex implements Claude {
         response.result?.authMode !== undefined,
       account: typeof account?.email === "string" ? account.email : null,
     };
+  }
+
+  async problem(): Promise<string | null> {
+    return await commandProblem(this.executable);
   }
 
   run(options: RunOptions) {

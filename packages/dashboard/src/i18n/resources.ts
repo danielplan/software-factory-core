@@ -9,11 +9,14 @@ import connectEn from "./locales/en/connect.json" with { type: "json" };
 import exploreEn from "./locales/en/explore.json" with { type: "json" };
 import expertEn from "./locales/en/expert.json" with { type: "json" };
 import factoryEn from "./locales/en/factory.json" with { type: "json" };
+import flowEn from "./locales/en/factory-flow.json" with { type: "json" };
 import historyEn from "./locales/en/factory-history.json" with { type: "json" };
+import whereEn from "./locales/en/factory-where.json" with { type: "json" };
 import feedbackEn from "./locales/en/feedback.json" with { type: "json" };
 import homeEn from "./locales/en/home.json" with { type: "json" };
 import marketEn from "./locales/en/market.json" with { type: "json" };
 import meetEn from "./locales/en/meet.json" with { type: "json" };
+import orderEn from "./locales/en/factory-order.json" with { type: "json" };
 import personasEn from "./locales/en/personas.json" with { type: "json" };
 import projectsEn from "./locales/en/projects.json" with { type: "json" };
 import releasesEn from "./locales/en/releases.json" with { type: "json" };
@@ -38,11 +41,14 @@ import connectIt from "./locales/it/connect.json" with { type: "json" };
 import exploreIt from "./locales/it/explore.json" with { type: "json" };
 import expertIt from "./locales/it/expert.json" with { type: "json" };
 import factoryIt from "./locales/it/factory.json" with { type: "json" };
+import flowIt from "./locales/it/factory-flow.json" with { type: "json" };
 import historyIt from "./locales/it/factory-history.json" with { type: "json" };
+import whereIt from "./locales/it/factory-where.json" with { type: "json" };
 import feedbackIt from "./locales/it/feedback.json" with { type: "json" };
 import homeIt from "./locales/it/home.json" with { type: "json" };
 import marketIt from "./locales/it/market.json" with { type: "json" };
 import meetIt from "./locales/it/meet.json" with { type: "json" };
+import orderIt from "./locales/it/factory-order.json" with { type: "json" };
 import personasIt from "./locales/it/personas.json" with { type: "json" };
 import projectsIt from "./locales/it/projects.json" with { type: "json" };
 import releasesIt from "./locales/it/releases.json" with { type: "json" };
@@ -67,11 +73,14 @@ import connectDe from "./locales/de/connect.json" with { type: "json" };
 import exploreDe from "./locales/de/explore.json" with { type: "json" };
 import expertDe from "./locales/de/expert.json" with { type: "json" };
 import factoryDe from "./locales/de/factory.json" with { type: "json" };
+import flowDe from "./locales/de/factory-flow.json" with { type: "json" };
 import historyDe from "./locales/de/factory-history.json" with { type: "json" };
+import whereDe from "./locales/de/factory-where.json" with { type: "json" };
 import feedbackDe from "./locales/de/feedback.json" with { type: "json" };
 import homeDe from "./locales/de/home.json" with { type: "json" };
 import marketDe from "./locales/de/market.json" with { type: "json" };
 import meetDe from "./locales/de/meet.json" with { type: "json" };
+import orderDe from "./locales/de/factory-order.json" with { type: "json" };
 import personasDe from "./locales/de/personas.json" with { type: "json" };
 import projectsDe from "./locales/de/projects.json" with { type: "json" };
 import releasesDe from "./locales/de/releases.json" with { type: "json" };
@@ -97,7 +106,13 @@ const en = {
   connect: connectEn,
   explore: exploreEn,
   expert: expertEn,
-  factory: { ...factoryEn, history: historyEn },
+  factory: {
+    ...factoryEn,
+    flow: flowEn,
+    history: historyEn,
+    order: orderEn,
+    where: whereEn,
+  },
   feedback: feedbackEn,
   home: homeEn,
   market: marketEn,
@@ -127,7 +142,13 @@ const it = {
   connect: connectIt,
   explore: exploreIt,
   expert: expertIt,
-  factory: { ...factoryIt, history: historyIt },
+  factory: {
+    ...factoryIt,
+    flow: flowIt,
+    history: historyIt,
+    order: orderIt,
+    where: whereIt,
+  },
   feedback: feedbackIt,
   home: homeIt,
   market: marketIt,
@@ -157,7 +178,13 @@ const de = {
   connect: connectDe,
   explore: exploreDe,
   expert: expertDe,
-  factory: { ...factoryDe, history: historyDe },
+  factory: {
+    ...factoryDe,
+    flow: flowDe,
+    history: historyDe,
+    order: orderDe,
+    where: whereDe,
+  },
   feedback: feedbackDe,
   home: homeDe,
   market: marketDe,

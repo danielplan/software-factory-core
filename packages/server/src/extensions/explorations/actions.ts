@@ -189,8 +189,18 @@ export function freshExploration(
 
 export const NEW_TITLE = "New idea";
 
-export function dropExploration(store: KobbleStore, id: string): Exploration {
-  return store.put("explorations", { ...open(store, id), status: "dropped" });
+// Dropped, by the Drop button or by Doodle on the team's word: its
+// prototypes stop, their copies go, then it says Dropped. When that fails it
+// stays open. The copies kept for changes their branch lacks.
+export async function dropExploration(
+  store: KobbleStore,
+  id: string,
+  prototypes: { removeAll: (id: string) => Promise<string[]> },
+): Promise<string[]> {
+  open(store, id);
+  const kept = await prototypes.removeAll(id);
+  store.put("explorations", { ...open(store, id), status: "dropped" });
+  return kept;
 }
 
 // Hand off: the agreed prototype becomes a GitHub issue on the connected

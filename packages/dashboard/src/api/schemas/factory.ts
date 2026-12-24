@@ -4,7 +4,11 @@
 
 import { z } from "zod";
 
-import { buildSignSchema, pauseReasonSchema } from "./build-sign.ts";
+import {
+  buildSignSchema,
+  pauseReasonSchema,
+  startedOnSchema,
+} from "./build-sign.ts";
 import type {
   Asking as ServedAsking,
   Finish as ServedFinish,
@@ -29,6 +33,7 @@ const factoryCardSchema = z.object({
   number: z.number(),
   title: z.string(),
   url: z.string(),
+  waitsFor: z.array(z.number()),
   from: z
     .object({
       exploration: z.string(),
@@ -62,6 +67,7 @@ const factoryCardSchema = z.object({
   waitsForKobble: z.boolean(),
   builtBy: z.object({ who: z.string(), here: z.boolean() }).nullable(),
   sign: buildSignSchema.nullable(),
+  startedOn: startedOnSchema.nullable(),
 }) satisfies z.ZodType<ServedCard>;
 
 // A card where the factory waits for the owner, and the question it asks.
@@ -136,6 +142,7 @@ export const factoryViewSchema = z.object({
   connected: z.boolean(),
   problem: z.string().nullable(),
   read: z.string().nullable(),
+  orders: z.boolean(),
   columns: z.array(
     z.object({
       id: z.enum(["todo", "building", "review", "done"]),

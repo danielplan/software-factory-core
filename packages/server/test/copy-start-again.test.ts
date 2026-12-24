@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -14,7 +14,7 @@ import {
 import { productSettingsOf } from "../src/extensions/factory/builder/copy-settings.ts";
 import { ScreensDidNotStart } from "../src/extensions/factory/builder/screens-failed.ts";
 import { available, copyWithShop } from "./copy-with-shop.ts";
-import { ownPorts } from "./own-ports.ts";
+import { ownPorts } from "../../../scripts/test-ports.ts";
 
 // A start that does not work is tried once more, and a product's second port
 // gets a number of each copy's own (#620).
@@ -88,7 +88,7 @@ http.createServer((q, s) => s.end("metrics"))
   .listen(Number(process.env.METRICS_PORT), "127.0.0.1");
 `;
 
-function copyWithTwoPorts(number: number) {
+function copyWithTwoPorts() {
   const copy = copyWithShop();
   const shop = join(copy, "shop");
   writeFileSync(
@@ -107,19 +107,13 @@ function copyWithTwoPorts(number: number) {
       copyEnv: { SHOP_METRICS: "{port:shop:METRICS_PORT}" },
     }),
   );
-  const places = process.env.KOBBLE_COPY_PLACES ?? "";
-  mkdirSync(places, { recursive: true });
-  writeFileSync(join(places, String(number)), copy);
   assert.ok(placeOf(copy));
   return copy;
 }
 
 test("two copies of a product with a second port both start, each on ports of its own", async () => {
-  // From place 61 up: the factory gives real copies the lowest free place, so
-  // a low one here would take the ports of a copy running on this computer.
-  const first = 61 + (process.pid % 30);
-  const one = copyWithTwoPorts(first);
-  const two = copyWithTwoPorts(first + 30);
+  const one = copyWithTwoPorts();
+  const two = copyWithTwoPorts();
   const metricsOf = async (address: string) =>
     await (await fetch(address)).text();
   await withCopyProducts(

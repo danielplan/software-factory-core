@@ -4,3 +4,5 @@ node_modules
 dist-*
 coverage
 package-lock.json
+# The factory's scratch folder: throwaway files.
+**/factory/scratch/

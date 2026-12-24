@@ -1,8 +1,9 @@
-// A disk with too little room for a copy of the code and its packages: the
-// factory waits, every card with it, and carries on by itself once there is
-// room. It is a pause, not a stuck card: nothing is wrong with the card, and
-// what is done so far is kept. The card says why once; the minutes that
-// follow, while the disk is still short, add nothing to its thread.
+// A disk with too little room for a card's copy, its packages and its
+// checks: the factory waits, every card with it, and carries on by itself
+// once there is room. It is a pause, not a stuck card: nothing is wrong with
+// the card, and what is done so far is kept. The card says why once; the
+// minutes that follow, while the disk is still short, add nothing to its
+// thread.
 
 import { ENOUGH_ROOM_BYTES, gigabytes } from "../../../disk-room.ts";
 import { ownerSpokeAfter } from "./decide.ts";
@@ -12,16 +13,47 @@ import { clockOf, Paused } from "./usage-limit.ts";
 // How long the factory waits before it looks at the disk again.
 export const DISK_WAIT_MS = 10 * 60_000;
 
-// The card waits (in To do, when it is not taken yet) while the disk has too
-// little room for its copy and packages.
-export async function waitForRoom(tools: {
+// What looking at the disk needs.
+export type Disk = {
+  // The free bytes when there is too little room, after tidying; null: there
+  // is room.
   room?: () => Promise<number | null>;
+  // Whether there is too little room this moment, before any tidying.
+  full?: () => boolean;
   now?: () => Date;
-  card: { thread: readonly { body: string }[] };
-}): Promise<void> {
+  card?: { thread?: readonly { body: string }[] };
+};
+
+// How often work that failed on a full disk is run again within one job.
+const DISK_RERUNS = 2;
+
+// The card waits (in To do, when it is not taken yet) while the disk has too
+// little room.
+export async function waitForRoom(tools: Disk): Promise<void> {
   const free = await tools.room?.();
   if (free === null || free === undefined) return;
-  throw diskFullPause(free, tools.now?.() ?? new Date(), tools.card.thread);
+  throw diskFullPause(free, tools.now?.() ?? new Date(), tools.card?.thread);
+}
+
+// Runs checks with room on the disk: waits first while there is too little. A
+// failure with the disk full by then does not count: the work runs again once
+// tidying made room, else the card waits.
+export async function withRoom<T>(
+  disk: Disk,
+  work: () => Promise<T>,
+  failed: (result: T) => boolean,
+): Promise<T> {
+  await waitForRoom(disk);
+  for (let n = 0; n < DISK_RERUNS; n++) {
+    try {
+      const result = await work();
+      if (!failed(result) || !disk.full?.()) return result;
+    } catch (error) {
+      if (error instanceof Paused || !disk.full?.()) throw error;
+    }
+    await waitForRoom(disk);
+  }
+  return await work();
 }
 
 export function diskFullPause(
@@ -34,7 +66,7 @@ export function diskFullPause(
   const pause = new Paused(
     until,
     [
-      `Waiting for room on the disk: ${left} is free, and Kobble needs ${gigabytes(ENOUGH_ROOM_BYTES)} to make a copy of the code and install its packages.`,
+      `Waiting for room on the disk: ${left} is free, and Kobble needs ${gigabytes(ENOUGH_ROOM_BYTES)} to carry on: to copy the code, install its packages and run its checks.`,
       "It tidied the copies nobody uses and there is still too little.",
       `The factory carries on with this card by itself once there is room, looking again at about ${clockOf(until)}; what is done so far is kept.`,
       "Nothing to do; emptying the trash or deleting what you no longer need makes room sooner.",

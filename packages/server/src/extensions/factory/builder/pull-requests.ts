@@ -8,7 +8,7 @@ import { basename, extname, join } from "node:path";
 
 import type { PullRequests } from "../../../code-host.ts";
 import { branchOf } from "../../../cards/cards.ts";
-import { headOf } from "./branches.ts";
+import { headOf } from "../../../push.ts";
 import { changedFiles } from "./checks.ts";
 import { markComment, readNote } from "./protocol.ts";
 import type { BoardCard } from "./decide.ts";
@@ -50,7 +50,12 @@ export function askedToCheckAgain(card: Pick<BoardCard, "thread">): boolean {
   );
 }
 
-const CAUGHT_UP = "Brought in the newest main; every check passes on it.";
+// What is said when main was only brought in: that the checks pass on it, or
+// that none ran.
+const caughtUp = (none: string | null) =>
+  none === null
+    ? "Brought in the newest main; every check passes on it."
+    : `Brought in the newest main; no checks ran on it (${none}).`;
 
 // The pictures the branch adds (the screenshots of its run), at most a
 // dozen: shown in the description, since a picture only named in it is one
@@ -84,6 +89,8 @@ export async function openOrUpdate(
   card: Pick<BoardCard, "number" | "title">,
   text: string,
   at?: { build: () => Promise<{ path: string }> },
+  // Why no check ran on the card's code, when none did (no-checks.ts).
+  none: string | null = null,
 ): Promise<string> {
   const branch = branchOf(card.number);
   const base = await pullRequests.baseBranch();
@@ -102,7 +109,7 @@ export async function openOrUpdate(
   if (found?.state === "OPEN") {
     await pullRequests.update(found.number, null, false);
     // Only main brought in, nothing clashed: no step said anything.
-    const said = text.trim() || CAUGHT_UP;
+    const said = text.trim() || caughtUp(none);
     await pullRequests.comment(
       found.number,
       markComment(`${said}${shown}`, "fixed"),

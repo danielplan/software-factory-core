@@ -133,3 +133,47 @@ test("a card this factory built that left In progress has its account taken off"
   assert.deepEqual(unassigned, [1]);
   assert.equal(seen.of(1).builtBy, null);
 });
+
+test("Done shows the newest cards first; Review keeps the board's order", () => {
+  const card = (number: number, stage: "done" | "review") => ({
+    number,
+    title: `Card ${String(number)}`,
+    stage,
+    column: stage,
+    url: "",
+    pullRequest: null,
+    closed: stage === "done",
+    asks: false,
+    builtBy: null,
+  });
+  const view = factoryView(
+    {
+      cards: [
+        card(3, "done"),
+        card(9, "done"),
+        card(5, "done"),
+        card(4, "review"),
+        card(8, "review"),
+      ],
+      problem: null,
+      read: null,
+      asking: [],
+      stuck: [],
+      builder: {
+        on: true,
+        working: null,
+        also: [],
+        activity: null,
+        steps: [],
+        problem: null,
+      },
+      coach: { on: false, working: null, also: [], steps: [] },
+    },
+    { ideas: null, signals: null },
+  );
+  const shown = Object.fromEntries(
+    view.columns.map((one) => [one.id, one.cards.map((c) => c.number)]),
+  );
+  assert.deepEqual(shown.done, [9, 5, 3]);
+  assert.deepEqual(shown.review, [4, 8]);
+});

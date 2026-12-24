@@ -36,6 +36,6 @@
 - **Two tests failed for reasons that were not the change.**
   `explorations.test.ts` ("people agree, choose, add pictures and remove
   their own", `X-7` for `X-6`) fails on main too, and `hand-off-check.test.ts`
-  passes alone but can fail when many test files share one process (it waits
-  by polling for Doodle's reply). Keep: run a failing test alone, and on a
+  passed alone but could fail while all test files shared one process (it
+  waits by polling for Doodle's reply). Keep: run a failing test alone, and on a
   clean tree, before blaming the change.

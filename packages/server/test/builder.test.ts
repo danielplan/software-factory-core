@@ -72,7 +72,6 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
   work.switch("build", true);
   await settled(work);
 
-  // The run is kept step by step: the checks failed once, then passed.
   const kept2 = readRuns(runs).find((one) => one.card === 2);
   assert.ok(kept2);
   assert.deepEqual(
@@ -89,6 +88,7 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
       "fix-checks:passed",
       "checks:passed",
       "pull-request:passed",
+      "proven:passed",
     ],
   );
   assert.notEqual(kept2.ended, null);
@@ -459,7 +459,7 @@ test("the feature check runs in a conversation of its own and sends a change lis
   assert.equal(checker[1].id, checker[0].id);
   assert.ok(builder.every((one) => one.id !== checker[0]?.id));
   const rebuild = prompts.filter((p) => p.includes("building card"))[1] ?? "";
-  assert.match(rebuild, /no way to add the first item/);
+  assert.match(rebuild, /no way to add the first item[\s\S]*## The run file/);
   const again = prompts.filter((p) => p.includes("Check the feature"))[1] ?? "";
   assert.match(again, /Check that each change you asked for is made/);
 });

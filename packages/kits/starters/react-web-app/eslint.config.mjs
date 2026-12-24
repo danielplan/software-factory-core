@@ -32,6 +32,8 @@ export default tseslint.config(
   {
     ignores: [
       "node_modules/**",
+      // The factory's scratch folder: throwaway files, project copies too.
+      "**/factory/scratch/**",
       "dist/**",
       "coverage/**",
       "dist-prototype/**",

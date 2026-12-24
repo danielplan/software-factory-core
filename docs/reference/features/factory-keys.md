@@ -21,8 +21,8 @@ page never gets the value back: a key that is set leaves the list.
 **Change** opens the same popup, and a new key replaces the one saved.
 
 - The builder never pushes to main and never skips the git hooks. It merges
-  only with merge on green, only its own pull request, and only once every
-  check passes.
+  only with Merge by itself or your Merge, only its own pull request, and
+  only once every check passes on the newest main.
 - Nothing in the builder, the card panel or Resolve names a code host.
 - Work whose checks fail is never pushed.
 - A product's key never reaches an agent: it is only in the owner's

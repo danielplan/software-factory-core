@@ -52,6 +52,26 @@ error of a run still stops the build.
 A card another computer's factory holds, and cannot work on, is taken over
 with **Build here**: [taking over a card](taking-over-a-card.md).
 
+## When git or Claude Code cannot be run
+
+Before a card is taken, before each step and again when a step fails, the
+factory asks `git --version` and the builder's agent command (`claude`, or
+`codex` when chosen) for theirs (`builder/tools-pause.ts`). When one does not
+run (Apple's licence not accepted after an update, a program gone), every card
+waits as `tool-missing`, keeping its work: its note says what to do, once, and
+the factory carries on by itself, looking again every five minutes. A card not
+yet taken waits in To do and its panel says the same, without Carry on now. Each
+look that still finds it missing moves the note's time on in place, and the
+board is read as a shared wait ends, so the page never loses the reason.
+
+Claude Code is looked for on the PATH, then in its usual install folder
+(`~/.local/bin`, `~/.claude/local`); `CLAUDE_PATH` is used as it is.
+
+A branch opened by hand after its card was taken is found at Sync with main:
+the card goes to Backlog, stuck, saying where the branch is and how to free
+it, as when it is found at the start. Its box in Stuck says the two ways to free
+it: **Take it back**, or switch that folder to another branch and send.
+
 A card in Building shows what the builder does on it (also while paused, held
 or stuck) as a sign: [the status sign](building-status.md).
 
@@ -83,6 +103,8 @@ going to Stuck with its folder; Carry on now refused on a card that is not
 paused and ending the shared wait (`builder-lanes.test.ts`); the reasons on
 the sign (`build-sign.test.ts`, `usage-limit.test.ts`); Take it back on a clean copy, refused on one
 with changes; Close card (`card-controls.test.ts`); the panel's words
-(`card-view.test.ts`, `stuck-view.test.ts` in the page); what a stopped step
+(`card-view.test.ts`, `stuck-view.test.ts` in the page); a missing git or
+Claude Code and a branch opened meanwhile (`tools-wait.test.ts`,
+`claude-command.test.ts` in the core); what a stopped step
 says (`builder-check-blocked.test.ts`, `stuck-view.test.ts`). Not tried by a test: the buttons in a browser. A factory that restarts forgets a Pause on
 its way ([decision 0071](../../decisions/0071-the-owner-pauses-and-takes-back-cards.md)).

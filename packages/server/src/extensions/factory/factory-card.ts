@@ -3,6 +3,8 @@
 // notes in words), the pull request, and its type, which can be changed;
 // a card not wanted any more is deleted (closed, off the board).
 
+import { dirname } from "node:path";
+
 import type { Route } from "../../http.ts";
 import { field } from "../../asked.ts";
 import { branchOf } from "../../cards/cards.ts";
@@ -33,7 +35,7 @@ import { cardsFor, type TaskBoards } from "../../cards/cards-for.ts";
 import { Refused } from "../../refused.ts";
 import { answerRoutes } from "./answer-routes.ts";
 import { backToTodo } from "./back-to-todo.ts";
-import { mergeRoutes } from "./merge-routes.ts";
+import { branchHoldsMain, mergeRoutes } from "./merge-routes.ts";
 import type { TryIts } from "./try-it/run.ts";
 import { stoppingWhenDecided, tryItRoutes } from "./try-it/routes.ts";
 import { stepsOf, type TryStep } from "./try-it/steps.ts";
@@ -98,7 +100,7 @@ const STATUS: Partial<Record<Note, string>> = {
   "moved-back": "Moved back to To do",
   "review-ready": "Built: the pull request is ready for your review",
   tried: "Built, and you tried it: ready to merge",
-  merged: "Built and merged: every check passed",
+  merged: "Built and merged by itself",
   fixed: "Review comments answered",
   "checks-failed": "Built, but some checks still fail",
   "out-of-sessions":
@@ -138,7 +140,10 @@ export function factoryCardRoutes(
         line: lineName(card.labels),
       });
     },
-    ...mergeRoutes(connected, codeHost),
+    ...mergeRoutes(connected, codeHost, async (number) => {
+      const base = await codeHost().baseBranch();
+      return await branchHoldsMain(dirname(factory), base, number);
+    }),
     ...answerRoutes(connected, codeHost),
     ...typeRoute(connected),
     // Resolve: the owner's ask on the card, and the card back in To do;
@@ -251,12 +256,14 @@ function reviewPart(
   };
 }
 
-function pauseShown(
-  card: CardDetail,
+// A card waits for a pause to end in Building, or in To do before it is
+// taken.
+export function pauseShown(
+  card: Pick<CardDetail, "stage">,
   comments: CardDetail["comments"],
 ): CardPanel["pause"] {
-  const pause =
-    card.stage === "doing" ? waitingPause(comments, new Date()) : null;
+  const waits = card.stage === "doing" || card.stage === "todo";
+  const pause = waits ? waitingPause(comments, new Date()) : null;
   return pause
     ? { until: pause.until.toISOString(), reason: pause.reason }
     : null;

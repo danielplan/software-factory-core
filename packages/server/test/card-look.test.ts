@@ -50,6 +50,15 @@ test("Sprocket looks at a card: its text, its conversation, and its branch with 
     join(source, "runs", "issue-7-big.md"),
     "# Run\n\nStep 1 done.",
   );
+  mkdirSync(join(source, "factory", "runs"), { recursive: true });
+  writeFileSync(
+    join(source, "factory", "runs", "issue-7-more.md"),
+    "Step 2 done.",
+  );
+  writeFileSync(
+    join(source, "factory", "runs", "issue-7-feature-check.md"),
+    "The check's own file.",
+  );
   writeFileSync(join(source, "app", "BIG.md"), "big");
   await git("add", ".");
   await git("commit", "--quiet", "-m", "#7 Step 1");
@@ -69,6 +78,9 @@ test("Sprocket looks at a card: its text, its conversation, and its branch with 
   assert.match(seen, /#7 Step 1/);
   assert.match(seen, /app\/BIG\.md/);
   assert.match(seen, /### runs\/issue-7-big\.md\n\n# Run\n\nStep 1 done\./);
+
+  assert.match(seen, /### factory\/runs\/issue-7-more\.md\n\nStep 2 done\./);
+  assert.doesNotMatch(seen, /The check's own file/);
 
   // Work not pushed is read from the factory's own branch.
   assert.match(seen, /on this computer, as the builder left it/);

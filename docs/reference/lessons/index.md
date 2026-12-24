@@ -4,16 +4,14 @@
 
 **Type:** Index · Answers: which traps have we hit, and how do we avoid them?
 
-One bullet per lesson: what went wrong, what we keep doing and the decision
-it led to. A feature's rule is no lesson: it
-belongs on its [feature page](../features/index.md). Kits keep their own
-lessons (`packages/kits/rules/<kit>/lessons.md`).
+One bullet per lesson: what went wrong, what we keep doing and why. A
+feature's rule is no lesson: it belongs on its [feature page](../features/index.md). Kits have their own
+(`packages/kits/rules/<kit>/lessons.md`).
 
-- [Several projects in one Kobble](several-projects.md): general settings
-  are read through their group, tests keep their own Kobble home, the hub's
+- [Several projects in one Kobble](several-projects.md): settings read
+  through their group, tests keep their own Kobble home, the hub's
   handlers never reject, every address names the project.
-- [Working on the core](working-on-the-core.md): docs, the knowledge base's
-  shape, paths that go stale, borders between features, the order setup
+- [Working on the core](working-on-the-core.md): docs, their shape, paths that go stale, borders between features, the order setup
   makes products in, a tool's input, saved "working" states.
 - [The builder and its checks](the-builder-and-its-checks.md): runs that
   must end, rechecks, reused copies, size limits, the push's hooks, failures main has too.
@@ -32,12 +30,14 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [Checking the core](checking-the-core.md): what `npm run verify` does not
   check here, running the tests by package, the example company's test, lint
   limits, TypeScript that is only stripped.
+- [Pushing and hooks](pushing-and-hooks.md): the order.
+  limits, TypeScript that is only stripped, [test ports](ports-in-tests.md).
 - [A reused copy's server](servers-in-a-reused-copy.md): old code.
 - [The states of a prototype](prototype-states.md): states that look the same
   are left out, a slow state needs the screens to start from loading, the
   guide's word counts, a switch is offered only when the page shows it.
 - [Running prototypes](running-prototypes.md): a prototype's server outlives
-  the factory; whose program is on a port; testing it with a real server.
+  the factory; whose program is on a port; testing with a real server.
 - [Resuming a stuck card](resuming-a-stuck-card.md): an answer goes on at
   the step the card stopped at; a check does not run without its products;
   Claude out of reach is waited out.
@@ -57,8 +57,8 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   Whisper repeats itself on long recordings unless it gets no earlier text
   (`-mc 0`), the guide counts the team's remarks too and copies quotes exactly,
   the tests never run the real model.
-- [Size limits](size-limits.md): the three limits (files, pages, lines of
-  code), moving parts out before adding, and a new section on a page of its own.
+- [Size limits](size-limits.md): the three limits, moving parts out first, new
+  sections on their own page.
 - [Processes Kobble starts](leaving-nothing-running.md): a restart through a
   supervisor, a relay stopped as a group, sweeps that spare their own window.
 - [The kobolds](kobolds.md): Sprocket, the builder, Doodle, the planning
@@ -68,6 +68,7 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   scripts for the browser go.
 - [Steering a kobold](steering-a-kobold.md): when words told to a turn count as
   taken in, and what a turn's text is after they were.
+- [A wait that repeats](waits-that-repeat.md): keeping its reason.
 - [Ready cards](ready-cards.md): the check that holds a plan with an owner
   decision, and what happens when it cannot answer.
 - [Reading the board](reading-the-board.md): comments of the factory's
@@ -83,8 +84,7 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [Doodle's permissions and refusals](doodles-permissions.md): Bash rules are
   text matches, which refusals are filed as bugs.
 - [Ways on the board](ways-on-the-board.md): the board places the ways,
-  a picked way is no longer one of them, old boards are still read, the
-  guide's length.
+  a picked way stops being one, old boards are still read, the guide's length.
 - [Sketches and the product's look](sketches-and-the-products-look.md): a look
   keeps only what the board takes; refused tools show
   as failed; real parts need data; words and labels need room.
@@ -120,3 +120,5 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [A card in Review, tried for real](trying-a-card-for-real.md): what the check
   is told is what it knows, the check decides and never alone, one start for a
   product, a copy the owner opens is a copy, a tab opens at the press.
+- [The scratch folder](checks-and-scratch.md): checks.
+- [Tests side by side](tests-side-by-side.md), [temporary folders](tests-temporary-folders.md).

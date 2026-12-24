@@ -16,6 +16,8 @@ import type { Cards } from "../../../cards/cards.ts";
 import { FAILING, reportOf, shownOutput } from "./check-report.ts";
 import type { Check, CheckOutcome, CheckResult, Shell } from "./checks.ts";
 import { realShell } from "./shell.ts";
+import { type Disk, withRoom } from "./disk-pause.ts";
+import { Paused } from "./usage-limit.ts";
 import { buildShared } from "./shared-builds.ts";
 import { type MainResult, mainResultOf } from "./main-result.ts";
 
@@ -32,7 +34,9 @@ export type MainOptions = {
   card?: number;
   cards?: Cards;
   shell?: Shell;
-  // Runs checks in a copy of main (checks.ts: runChecks, waiting its turn).
+  // Main is not checked on a full disk: the card waits.
+  disk?: Disk;
+  // Runs checks in a copy of main (checks.ts: runChecks).
   runIn: (folder: string, checks: Check[]) => Promise<CheckOutcome>;
   onActivity: (line: string) => void;
 };
@@ -82,7 +86,8 @@ async function leftForMain(
     let main: MainResult;
     try {
       main = await onMain(options, sha, result);
-    } catch {
+    } catch (error) {
+      if (error instanceof Paused) throw error;
       // Main could not be checked: it is not known to fail.
       continue;
     }
@@ -179,7 +184,12 @@ function onMain(
       onActivity(
         `Checking ${failed.name} on main (${sha.slice(0, 7)}) too, as it fails in files this card did not change`,
       );
-      const ran = await runOnMain(options, sha, failed);
+      // What fails there on a full disk is not kept as main's answer.
+      const ran = await withRoom(
+        options.disk ?? {},
+        () => runOnMain(options, sha, failed),
+        (one) => !one.passed,
+      );
       const main: MainResult = {
         ok: ran.passed,
         files: failingFiles(ran.output, ran.root),
@@ -224,14 +234,18 @@ async function runOnMain(
   };
 }
 
+// Where the copy's check of main is: in the computer's temporary folder.
+export const mainCopyFolder = (copy: string) =>
+  join(
+    tmpdir(),
+    `kobble-main-${createHash("sha256").update(copy).digest("hex").slice(0, 12)}`,
+  );
+
 // Main's commit checked out in a folder of its own for this copy, made once
 // and moved to the newest commit (its packages stay, so they are installed
 // only when main's lock file changes).
 async function mainCopy(copy: string, sha: string): Promise<string> {
-  const folder = join(
-    tmpdir(),
-    `kobble-main-${createHash("sha256").update(copy).digest("hex").slice(0, 12)}`,
-  );
+  const folder = mainCopyFolder(copy);
   const git = (cwd: string, ...args: string[]) =>
     run("git", ["-c", "core.hooksPath=/dev/null", "-C", cwd, ...args]);
   if (existsSync(join(folder, ".git"))) {

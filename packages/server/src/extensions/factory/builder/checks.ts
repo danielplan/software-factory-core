@@ -9,12 +9,12 @@
 
 import { join } from "node:path";
 
-import { inChecksTurn, WAITING_TURN } from "./checks-turn.ts";
+import type { Disk } from "./disk-pause.ts";
 import { checkEnvOf, envOfCopy } from "./copy-env.ts";
 import { type MainOptions, pastMainFailures } from "./main-fails.ts";
 import { installIfStale, runOnce } from "./install.ts";
 import { reportOf } from "./check-report.ts";
-import { touches } from "./touches.ts";
+import { alsoFolders, counts, touchesAny } from "./touches.ts";
 import {
   extensionsReport,
   knowledgeReport,
@@ -36,6 +36,8 @@ import type { Cards } from "../../../cards/cards.ts";
 export type Check = {
   name: string;
   folder: string;
+  // The other folders whose change it also checks (`alsoChecks`).
+  also?: string[];
   command: string;
   // Runs only what failed last time; the command when the product has none.
   recheck?: string;
@@ -76,6 +78,8 @@ type CheckOptions = {
   // The board's cards: a failure main has too is told to the owner on one.
   cards?: Cards;
   shell?: Shell;
+  // The disk the run on main waits for (disk-pause.ts).
+  disk?: Disk;
   onActivity: (line: string) => void;
   // Why the work did not go (who refused it, in their words); null when it
   // went.
@@ -112,17 +116,9 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
     ...withReport(
       await pastMainFailures(
         mainOptionsOf(options, changed),
-        await runChecks(
-          copy,
-          checks,
-          options.shell,
-          (c) => {
-            onActivity(`Checking ${c.name}: ${c.command}`);
-          },
-          () => {
-            onActivity(WAITING_TURN);
-          },
-        ),
+        await runChecks(copy, checks, options.shell, (c) => {
+          onActivity(`Checking ${c.name}: ${c.command}`);
+        }),
       ),
       shared,
     ),
@@ -159,10 +155,8 @@ function mainOptionsOf(options: CheckOptions, changed: string[]): MainOptions {
     ...(options.card !== undefined ? { card: options.card } : {}),
     ...(options.cards ? { cards: options.cards } : {}),
     ...(options.shell ? { shell: options.shell } : {}),
-    runIn: (folder, own) =>
-      runChecks(folder, own, options.shell, undefined, () => {
-        onActivity(WAITING_TURN);
-      }),
+    ...(options.disk ? { disk: options.disk } : {}),
+    runIn: (folder, own) => runChecks(folder, own, options.shell),
     onActivity,
   };
 }
@@ -178,11 +172,14 @@ export function checksFor(
   if ("problem" in loaded) return [];
   return loaded.products.flatMap((product) => {
     const command = product.commands.verify;
-    return touches(copy, product.folder, changed) && command
+    return counts(copy, product, changed) && command
       ? [
           {
             name: product.name,
             folder: product.folder,
+            ...(product.alsoChecks?.length
+              ? { also: alsoFolders(copy, product) }
+              : {}),
             command,
             env: envOfCopy(copy, [checkEnvOf(product)]),
             ...(product.commands.recheck
@@ -211,7 +208,8 @@ export function checksAgain(
           ? { ...check, command: check.recheck, full: check.command }
           : check,
       ];
-    return touches(copy, check.folder, since) ? [check] : [];
+    const folders = [check.folder, ...(check.also ?? [])];
+    return touchesAny(copy, folders, since) ? [check] : [];
   });
 }
 
@@ -253,24 +251,11 @@ const NO_TESTS = /\bno tests found\b/i;
 
 // Runs the checks, each after its packages are there; never throws. A
 // recheck with no tests to run is no failure: the full check runs instead.
-// Real checks wait their turn on this computer (see checks-turn.ts).
 export async function runChecks(
   copy: string,
   checks: Check[],
   shell: Shell = realShell,
   onStep: (check: Check) => void = () => undefined,
-  onWait: () => void = () => undefined,
-): Promise<CheckOutcome> {
-  const work = () => runEach(copy, checks, shell, onStep);
-  if (shell !== realShell || checks.length === 0) return work();
-  return inChecksTurn(work, { onWait });
-}
-
-async function runEach(
-  copy: string,
-  checks: Check[],
-  shell: Shell,
-  onStep: (check: Check) => void,
 ): Promise<CheckOutcome> {
   const results: CheckResult[] = [];
   for (const check of checks) {

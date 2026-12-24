@@ -40,6 +40,9 @@ export const localCardSchema = z.strictObject({
   waitsFor: z.array(number),
   comments: z.array(saidSchema),
   at: time,
+  // Its place in the board's order, once cards were put in order; without
+  // one, its number (a new card comes last).
+  order: z.number().optional(),
 });
 
 export const localRequestSchema = z.strictObject({

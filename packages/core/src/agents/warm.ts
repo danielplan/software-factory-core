@@ -10,6 +10,7 @@
 import { createInterface } from "node:readline";
 
 import { describeEvent } from "./activity.ts";
+import { claudeCommand, commandProblem } from "./claude-command.ts";
 import { type Child, startClaude, type Start } from "./claude-process.ts";
 import { claudeArgs, type RunOptions } from "./claude.ts";
 import {
@@ -128,6 +129,10 @@ export class WarmClaude {
     if (!open || open.closed || !open.turn) return false;
     this.close(session);
     return true;
+  }
+
+  async problem(): Promise<string | null> {
+    return await commandProblem(claudeCommand(this.executable));
   }
 
   // True while any conversation is in a turn.

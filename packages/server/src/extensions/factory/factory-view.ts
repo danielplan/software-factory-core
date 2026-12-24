@@ -3,7 +3,7 @@
 // exploration's handed-off prototype, or a fix of a signal. Read from what
 // the builder last read of the board.
 
-import type { BuildSign } from "../../build-sign-view.ts";
+import type { BuildSign, StartedOn } from "../../build-sign-view.ts";
 import type {
   Asking,
   CardView,
@@ -27,6 +27,8 @@ export type FactoryCard = {
   number: number;
   title: string;
   url: string;
+  // The open cards it waits for.
+  waitsFor: number[];
   // The exploration it was handed off from, with the agreed prototype.
   // Its title is what people see; the id (X-1) and key (B) are for links.
   from: { exploration: string; title: string; key: string | null } | null;
@@ -49,7 +51,7 @@ export type FactoryCard = {
   // It clashes, and the card is back in To do or Building: the builder is
   // settling it, nothing to press.
   resolving: boolean;
-  // Handed back from Stuck with the owner's hint: first in To do.
+  // Handed back from Stuck with the owner's hint.
   hint: boolean;
   // A hand-off made it but did not finish: handing off again finishes it.
   unfinished: boolean;
@@ -65,12 +67,16 @@ export type FactoryCard = {
   // What the builder is doing on it, while it is building (the same on
   // every computer that reads the board): its status sign.
   sign: BuildSign | null;
+  // Where it was last started, while it is in To do or Building.
+  startedOn: StartedOn | null;
 };
 
 export type FactoryView = {
   connected: boolean;
   problem: string | null;
   read: string | null;
+  // To do's cards can be dragged into another order.
+  orders: boolean;
   columns: { id: Column; title: string; cards: FactoryCard[] }[];
   // The cards where the factory waits for the owner, oldest first.
   waiting: Asking[];
@@ -152,6 +158,8 @@ export function factoryView(
         number: card.number,
         title: card.title,
         url: card.url,
+        // Said on a card in To do only: there it decides what is built.
+        waitsFor: column === "todo" ? (card.waitsFor ?? []) : [],
         from: made
           ? { exploration: made.exploration, title: made.title, key: made.key }
           : null,
@@ -165,27 +173,41 @@ export function factoryView(
         planned: card.planned ?? false,
         estimate: card.estimate ?? null,
         waitsForKobble: keptWaiting(card, column),
-        ...whileBuilding(card, column),
+        ...builderMarks(card, column),
       },
     };
   });
   return {
-    connected: work !== null,
-    problem: work?.problem ?? null,
-    read: work?.read ?? null,
+    ...readingOf(work),
     waiting: [...(work?.asking ?? [])].sort((a, b) => a.number - b.number),
     stuck: work?.stuck ?? [],
     columns: FACTORY_COLUMNS.map((column) => ({
       ...column,
-      // The cards handed back with a hint first, else the board's order.
-      cards: cards
-        .filter((one) => one.column === column.id)
-        .map((one) => one.card)
-        .sort((a, b) => Number(b.hint) - Number(a.hint)),
+      cards: ordered(
+        column.id,
+        cards.filter((one) => one.column === column.id).map((one) => one.card),
+      ),
     })),
     builder: builderOf(work),
     hold: holdOf(work),
   };
+}
+
+// Whether a board is connected, the last reading of it, and whether it
+// keeps To do in an order that can be changed.
+function readingOf(work: WorkView | null) {
+  return {
+    connected: work !== null,
+    problem: work?.problem ?? null,
+    read: work?.read ?? null,
+    orders: work?.orders ?? false,
+  };
+}
+
+// Done shows the newest cards first (the highest number); every other column
+// keeps the board's order: To do is built from the top.
+function ordered(column: Column, cards: FactoryCard[]): FactoryCard[] {
+  return column === "done" ? cards.sort((a, b) => b.number - a.number) : cards;
 }
 
 // What a card in Review or being settled shows: a clash with main (Resolve),
@@ -201,12 +223,13 @@ function marksOf(card: CardView, column: Column | null) {
 }
 
 // Who builds a card and what the builder does on it: shown only while it
-// is in Building.
-function whileBuilding(card: CardView, column: Column | null) {
+// is in Building. In Building and To do, where it was last started.
+function builderMarks(card: CardView, column: Column | null) {
   const building = column === "building";
   return {
     builtBy: building ? (card.builtBy ?? null) : null,
     sign: building ? (card.sign ?? null) : null,
+    startedOn: building || column === "todo" ? (card.startedOn ?? null) : null,
   };
 }
 
@@ -247,7 +270,8 @@ function builderOf(work: WorkView | null): FactoryView["builder"] {
     now: Object.fromEntries(
       cards.map((one) => [
         one.number,
-        one.activity ?? `Started ${one.what} it`,
+        // Nothing before its first step: the page says it is getting started.
+        one.activity ?? "",
       ]),
     ),
     working:

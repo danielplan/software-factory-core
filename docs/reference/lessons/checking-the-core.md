@@ -11,11 +11,11 @@
   each check yourself: `npm run lint`, `typecheck`, `format:check`,
   `deadcode`, `check:borders:server`, `check:borders:dashboard`,
   `check:docs-follow`, and the tests.
-- **The whole test run takes longer than ten minutes in an agent's shell**
-  and is stopped (exit 143). Keep: run the tests by package
-  (`packages/core/test`, `packages/server/test`, `packages/dashboard/test`),
-  each in the foreground with a long timeout. The server's 1,000-odd tests
-  take a few minutes.
+- **The whole test run came close to the ten minutes of an agent's shell**
+  while it ran in one process (8.5 minutes with coverage on a busy computer).
+  Side by side it takes about 3 there. Keep: while building, run only the
+  tests near the change
+  ([card 939](../../../factory/runs/issue-939-tests-side-by-side.md)).
 - **A bare `node --test` on one file can hang.** A test that leaves a server
   open (a cleanup that calls a method that does not exist) keeps the run
   going until the shell's limit kills it. Keep: `npm run test:file -- <file>`,
@@ -62,10 +62,6 @@
   were not all changed was committed and only the tests showed it. Keep: run
   `npm run typecheck` before committing a move
   ([card 722](../../../factory/runs/issue-722-implement-started-product.md)).
-- **An old copy's scratch folder floods the unused-code check.** Demo
-  projects left in `factory/scratch/` by earlier cards show as unresolved
-  imports in `npm run deadcode`, and as unformatted files. Keep: read the
-  lines that name your own files; do not delete what you did not put there.
 - **An agent eval that passes with the old instructions proves nothing about
   the new ones.** The replay of a check that marked promises Proven unseen
   passed with the old guides too: a fresh checker on a small page tries
@@ -79,14 +75,6 @@
 - **A type check leaves a tracked file changed.** `tsconfig.tsbuildinfo` is in
   git, so `npx tsc -b` dirties the branch. Keep: restore it with
   `git checkout tsconfig.tsbuildinfo` before committing.
-- **A test that runs checks waits for the check it is part of.** A card's
-  checks run inside the computer's one-at-a-time turn
-  (`packages/server/src/extensions/factory/builder/checks-turn.ts`), so a test
-  that ran real checks asked for the turn its own run held, and timed out,
-  while passing alone. Keep: `scripts/test-setup.mjs` points
-  `KOBBLE_CHECKS_TURN` at a file of the run's own; a timeout that passes alone
-  is not always load, so look for what it waits on
-  ([card 775](../../../factory/runs/issue-775-waiting-without-sleep.md)).
 - **A nearly full disk failed tests that pass alone.** Under 10 GB free,
   Kobble makes no copy of a project's code, so tests of prototypes failed or
   waited out their time, differently on each run. Keep: the test run gives
@@ -118,8 +106,21 @@
   Keep: check `df -i /tmp`, and run tests and commits with `TMPDIR` set to a
   folder of your own in the copy's `factory/scratch/`, removed afterwards
   ([card 759](../../../factory/runs/issue-759-search-tool-refuses-copy.md)).
+  A batch of about 108 server test files also ran past 10 minutes and left no
+  command able to run: run only the files near the change
+  ([card 873](../../../factory/runs/issue-873-folders-go-when-done.md)).
+  After two full runs side by side the agent's own shell could not start a
+  command. Keep: check `df -i /tmp`, and run tests and commits with `TMPDIR`
+  set to a folder of your own in the copy's `factory/scratch/`, removed
+  afterwards; `CLAUDE_CODE_TMPDIR` moves the shell's own folder
+  ([card 759](../../../factory/runs/issue-759-search-tool-refuses-copy.md),
+  [card 883](../../../factory/runs/issue-883-merge-only-when-proven.md)).
 - **A test's fixed port can be taken by chance.** A port made from the process
   id between 40000 and 60000 lies where Linux hands ports out itself, and one
   full run met `EADDRINUSE`. Keep: a test that must name its port first asks
-  `ownPorts()` (`packages/server/test/own-ports.ts`) for a free block
+  `ownPorts()` or `freePort()` (`scripts/test-ports.ts`), which hold it
   ([card 813](../../../factory/runs/issue-813-explorations-in-the-copy.md)).
+- **A file a shell writes is there before its line is.** A test waited for
+  `world.txt` to exist and read it empty on a busy computer: `>` makes the
+  file first. Keep: wait for the content, up to its newline
+  ([card 883](../../../factory/runs/issue-883-merge-only-when-proven.md)).

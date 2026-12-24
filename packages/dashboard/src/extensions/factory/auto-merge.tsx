@@ -1,8 +1,9 @@
-// Merge by itself, in the settings menu at the head of Review (review-settings.tsx): the team's choice of what happens
+// Merge by itself, in the settings menu at the head of Review (review-settings.tsx) and on the
+// "Everything proven?" step of How it builds: the team's choice of what happens
 // when a card passes its checks, the builder's setting of the same name in
 // Settings (merge-switch.ts, decision 0022). On, the builder merges a card's
-// pull request as soon as every check passes, checks main again and takes
-// the change back out when main fails; off, the pull request waits here for
+// pull request when everything is proven and its checks pass on the newest
+// main; off, the pull request waits here for
 // Merge (decision 0070). It changes what happens to cards that pass from now
 // on; the ones already waiting here stay for Merge or Merge all.
 

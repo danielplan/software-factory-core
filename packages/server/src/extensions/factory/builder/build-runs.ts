@@ -67,6 +67,8 @@ export type CardRun = {
   ended: string | null;
   steps: StepRun[];
   pullRequestLeft?: PullRequestLeft;
+  // What the builder said it did not prove, until the check answers it.
+  doubts?: string[];
 };
 
 export const RUN_HISTORY_DAYS = 30;
@@ -202,6 +204,11 @@ export class BuildRun {
     this.save();
   }
 
+  keepDoubts(doubts: string[]): void {
+    this.run.doubts = doubts;
+    this.save();
+  }
+
   // Only the pull request is left to open, on this commit.
   leavePullRequest(left: PullRequestLeft): void {
     this.run.pullRequestLeft = left;
@@ -248,12 +255,24 @@ export function passedBeforeStop(runs: CardRun[], card: number): string[] {
     .map((one) => one.step);
 }
 
+// The card's last run, past those that only waited before reaching the work
+// (no room on the disk yet, GitHub silent): what the run before them left
+// still holds.
+function lastRunThatGotOn(runs: CardRun[], card: number): CardRun | undefined {
+  return runs.findLast((one) => {
+    const step = one.steps.at(-1);
+    const waited =
+      step?.reason === "transient" && ["take", "sync"].includes(step.step);
+    return one.card === card && !waited;
+  });
+}
+
 // The step the card's last run ended on, stopped for the owner (a question,
 // or a person's word needed), so the answer goes on at that step and not at
 // the first agent step (walk.ts). None when the run was closed by the
 // factory (passedBeforeStop), or ended any other way.
 export function stoppedAtStep(runs: CardRun[], card: number): string | null {
-  const last = runs.filter((one) => one.card === card).at(-1);
+  const last = lastRunThatGotOn(runs, card);
   if (!last || last.ended === null) return null;
   const step = last.steps.at(-1);
   return step?.outcome === "stopped" ? step.step : null;
@@ -265,9 +284,13 @@ export function pullRequestLeftBy(
   runs: CardRun[],
   card: number,
 ): PullRequestLeft | null {
-  return (
-    runs.filter((one) => one.card === card).at(-1)?.pullRequestLeft ?? null
-  );
+  return lastRunThatGotOn(runs, card)?.pullRequestLeft ?? null;
+}
+
+// What the card's last run that said any left unproven: a job that goes on
+// later keeps them for the feature check to answer.
+export function doubtsOf(runs: CardRun[], card: number): string[] {
+  return runs.findLast((one) => one.card === card && one.doubts)?.doubts ?? [];
 }
 
 // Each card's last run, and over the last `of` runs, how many failed or
@@ -294,7 +317,8 @@ export function runsView(
 export function recordedOf(
   outcome: Outcome,
 ): [Exclude<StepOutcome, "now">, string | null, RunReason?] {
-  if (outcome.kind === "pass") return ["passed", null];
+  if (outcome.kind === "pass" || outcome.kind === "end")
+    return ["passed", null];
   if (outcome.kind === "fail")
     return ["failed", outcome.report, "check-failed"];
   if (outcome.kind === "stop") {
@@ -305,10 +329,7 @@ export function recordedOf(
         : outcome.text;
     return ["stopped", note, reason];
   }
-  return [
-    "stopped",
-    outcome.why ?? "Left to the person working on it by hand.",
-  ];
+  return ["stopped", "Left to the person working on it by hand."];
 }
 
 function stopReason(note: string): RunReason {

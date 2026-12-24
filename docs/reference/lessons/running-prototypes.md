@@ -47,9 +47,23 @@
   chat change to a known copy uncommitted, and the hand-off removed the copy
   with it. Keep: a turn's end looks at every copy of the exploration
   (`keysWithChanges`), a hand-off keeps what is left and rewrites the card
-  before anything is handed off, and a copy with changes its branch lacks is
-  never removed ([decision 0091](../../decisions/0091-prototype-changes-are-kept-every-turn-and-the-card-follows.md),
+  before anything is handed off, and a copy goes only once its branch has
+  everything ([decision 0091](../../decisions/0091-prototype-changes-are-kept-every-turn-and-the-card-follows.md),
   run `runs/issue-594-prototype-changes-kept.md`).
 - **`removeIdeaCopies` is async.** It asks git about each copy, so a caller or
   a test that does not `await` it passes or fails by timing; lint's
   no-floating-promises finds the ones left.
+- **`lsof` ends with 1 and a complete list.** It does when a program it was
+  asked about has just ended, so on a busy computer the launcher saw nothing
+  running in a copy and started a second server. Keep: take what `lsof` listed
+  when it ends with 1 (`listener.test.ts`,
+  [card 861](../../../factory/runs/issue-861-checks-leave-scratch-out.md)).
+- **What leaves the board still has to be stopped.** `remove` asked to stop a
+  prototype and then saved the board; the stop runs later, looked the prototype
+  up there, failed, and the error was swallowed. Keep: what stops a thing uses
+  what was kept when it started (`broughtUp` in `prototypes/mode.ts`), and a
+  test takes it off the board first
+  ([card 878](../../../factory/runs/issue-890-first-build-under-878.md)).
+- **A turn that closes its exploration still ends.** What follows the turn
+  would commit the copy, make it again and start it. Keep: `finishTurn` lets go
+  of a dropped exploration's builds (same card).

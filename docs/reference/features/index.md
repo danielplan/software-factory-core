@@ -19,7 +19,7 @@ Feature behavior, implementation, and checks. Server test names refer to `packag
 | [A card's steps, live](live-steps.md)                            | A running card's line goes to the page alone                                                 | Factory        | `/factory`           |
 | [Merging](merging.md)                                            | Merge, Merge all, Merge by itself, a clash settled by the builder                            | Factory        | `/factory`           |
 | [Review answer](review-answer.md)                                | Next step                                                                                    | Factory        | `/factory`           |
-| [The builder's checks](factory-checks.md)                        | How a card's checks run, again after a fix, and what a refused push says                     | Factory        | `/factory`           |
+| [The builder's checks](factory-checks.md)                        | [Which run](checks-that-ran.md), reruns, refused pushes                                      | Factory        | `/factory`           |
 | [The feature check](feature-check.md)                            | A checker uses the product like a person: journeys, errors, stand-ins, untestable            | Factory        | `/factory`           |
 | [A copy's own settings](copy-settings.md)                        | A copy's settings, and what the builder is told without an example                           | Factory        | `/factory`           |
 | [Explorations](explorations.md)                                  | Doodle, the whiteboard, the hand-off card                                                    | Explorations   | `/explorations`      |
@@ -42,7 +42,8 @@ Feature behavior, implementation, and checks. Server test names refer to `packag
 | [Interviews](interviews.md)                                      | Interviews put in as audio, video, documents or text, read into signals                      | Signals        | `/signals`           |
 | [Sieve and the Backlog](sieve-backlog.md)                        | What a thing's buttons do to the Backlog's issues in it                                      | Signals        | `/signals`           |
 | [A card of Sieve's things](sieve-rows.md)                        | The quick actions on a card, the ready check, Hand off N                                     | Signals        | `/signals`           |
-| [Planned cards](planned-cards.md)                                | Agreed big work waits in To do under a label until Let in                                    | Factory        | `/factory`           |
+| [Planned cards](planned-cards.md)                                | Big work waits in To do under a label until Let in                                           | Factory        | `/factory`           |
+| [To do](to-do-order.md)                                          | Drag, Build next                                                                             | Factory        | `/factory`           |
 | [Sprocket's action cards](sprocket-cards.md)                     | A signal Sprocket made and a card it paused show as a small card                             | Sprocket       | every page           |
 | [Quiet hand-off](quiet-hand-off.md)                              | A hand-off closes the window; a toast links to the card in To do                             | Explorations   | `/explorations/<id>` |
 | [Unfinished hand-off](unfinished-hand-off.md)                    | A hand-off that stopped part-way, and cards that reach To do another way                     | Explorations   | `/explorations/<id>` |
@@ -57,9 +58,8 @@ Feature behavior, implementation, and checks. Server test names refer to `packag
 | [System](system.md)                                              | The product's parts as a map                                                                 | the core       | `/system`            |
 | [The Marketplace and extensions](marketplace-and-extensions.md)  | Installing extensions, connections, kits, own extensions, stages                             | the core       | `/marketplace`       |
 | [Projects](projects.md)                                          | One Kobble for several projects: the picker, adding one                                      | the core       | the sidebar          |
-| [Settings and updates](settings-and-updates.md)                  | Settings tabs, updates of the folder and of Kobble, the usage log                            | the core       | `/settings`          |
-| [What an update clears](what-an-update-clears.md)                | Files put back or cleared first                                                              | the core       | `/settings`          |
-| [After an update](after-an-update.md)                            | The factory and an open page restarting on the new Kobble                                    | the core       | `/settings`          |
+| [Settings and updates](settings-and-updates.md)                  | Settings tabs, updates and what follows them, the usage log                                  | the core       | `/settings`          |
+| [Kobble's upgrades](kobble-upgrades.md)                          | Its pull request                                                                             | the core       | `/settings`          |
 | [Setup](setup.md)                                                | Setting up a factory with the setup coach                                                    | the core       | before a factory     |
 | [Steering a kobold](steering.md)                                 | Words said while a kobold works show where it took them in                                   | the core       | every chat           |
 | [Voice](voice.md)                                                | Talking instead of typing, on this computer                                                  | the core       | setup, explorations  |

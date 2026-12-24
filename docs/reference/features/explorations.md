@@ -84,9 +84,9 @@ a slim set of tools ([decision 0077](../../decisions/0077-doodle-decides-the-res
 [drawings](drawings.md); `table` for
 [comparing](interactive-sketches.md) two or three ways), `decide`,
 `remove`, `arrange` (arrows, groups, pointing), `look_at_board`,
-`name_exploration`, `ask`, `call_expert`, `add_exploration` (keep another
-idea as a signal in Signals), `plan`, `world`, `change_world` and
-`hand_off`, plus the prototype tools Doodle builds with itself
+`name_exploration`, `ask`, `call_expert`, `add_exploration` (a signal for
+another idea), `plan`, `world`, `change_world`, `hand_off` and `drop`
+([dropping](dropping.md)), plus the prototype tools Doodle builds with itself
 ([decision 0079](../../decisions/0079-doodle-builds-the-prototypes-itself.md)). The tools hold the limits
 and refuse in a sentence. It also puts **web pages** on the board (`add_web_page`): a link
 card with the page's address and a short line on what to look at there

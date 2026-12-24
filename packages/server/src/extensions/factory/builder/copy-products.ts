@@ -24,6 +24,7 @@ import {
   standInsSection,
   tryItSection,
 } from "./copy-stand-ins.ts";
+import { runFileSection, runFoldersOf, runsFolderOf } from "./run-folder.ts";
 import {
   addressOf,
   type Available,
@@ -70,14 +71,6 @@ ${intro} These are the addresses: never read the factory's settings or list the 
 ${lines.join("\n")}
 ${standInsSection(copy, available, started)}${step === "check" ? realAiSection(copy, available, started) + tryItSection(copy, available, started) : ""}
 An address not listed here (the owner's app at its usual port, another card's) is not your copy's: do not check the feature there; say what you could not try and why when you finish.`;
-}
-
-// The run's folder in the copy, by its full path: the factory's own
-// (`factory/runs/`), or the project's `runs/` where the factory keeps none.
-export function runsFolderOf(copy: string): string {
-  const factory = join(copy, FACTORY_FOLDER, "runs");
-  const project = join(copy, "runs");
-  return existsSync(factory) || !existsSync(project) ? factory : project;
 }
 
 // Where a turn with a browser saves its screenshots: a full path in the
@@ -145,23 +138,24 @@ export function withScreenshots(
 // The pictures the builder left for the card: those saved in the run's
 // folder (`issue-<card>-….png`), and those its run file names that are not
 // there (never saved, or not carried into the copy). The check was told
-// neither, and opened a missing one three times (#415). The run file is
-// looked for in the factory's folder and in the project's own `runs/`.
+// neither, and opened a missing one three times (#415). Both are looked for
+// in the factory's folder and in the project's own `runs/`.
 export function builderScreenshots(
   copy: string,
   card: number,
 ): { saved: string[]; missing: string[] } {
   const runs = runsFolderOf(copy);
   const own = `issue-${String(card)}-`;
+  const folders = runFoldersOf(copy);
   const filesOf = (folder: string) =>
     (existsSync(folder) ? readdirSync(folder) : [])
       .filter((name) => name.startsWith(own))
       .sort((a, b) => a.localeCompare(b))
       .map((name) => join(folder, name));
-  const saved = filesOf(runs).filter((path) => IMAGE.test(path));
+  const saved = folders.flatMap(filesOf).filter((path) => IMAGE.test(path));
   const named = [
     ...new Set(
-      [join(copy, FACTORY_FOLDER, "runs"), join(copy, "runs")]
+      folders
         .flatMap(filesOf)
         .filter((path) => path.endsWith(".md"))
         .flatMap((path) =>
@@ -221,20 +215,20 @@ function builderScreenshotsSection(
 ${saved}${missing}`;
 }
 
-// What the builder said it did not prove: the check settles each one. It
-// either proves it, or lists it in its Proof as a promise not proven, with
-// why; a doubt that touches no promise of the card (a file near its size
-// limit) goes under "Later" and never sets the mark.
+// What the builder said it did not prove: each is one more thing the check
+// must answer, and its finish is refused while one has no verdict.
 export function doubtsSection(doubts: string[]): string {
   if (doubts.length === 0) return "";
-  const list = doubts.map((line) => `- ${line}`).join("\n");
+  const list = doubts
+    .map((line, at) => `${String(at + 1)}. ${line}`)
+    .join("\n");
   return `## The builder's doubts
 
-The builder wrote that it did not prove these. Only your Proof decides what the owner is told was not seen, so settle each one:
+The builder wrote that it did not prove these. They are part of what must be proven: give every one a verdict in \`promises\`, naming its number in \`doubts\` (\`doubts: [1]\`; one promise may answer several). Your finish is refused while one has none.
 
 ${list}
 
-Try each. When it touches a promise of the card, prove that promise, or report it as \`not-proven\` (with \`why\`, \`look_at\` and \`try_it\`, as proof.md says). A doubt that touches no promise of the card goes under "Later" in the run file, never among the promises.`;
+Try each, and prove it or report it as \`not-proven\` (with \`why\`, \`look_at\` and \`try_it\`, as proof.md says).`;
 }
 
 // The prompt of a step in a conversation of its own (the feature check),
@@ -262,14 +256,23 @@ export async function ownStepPrompt(
     builderScreenshots(copy, tools.card.number),
     copy,
   );
+  const run = runFileSection(copy, tools.card.number);
   const products = beforeAnswer(
-    beforeAnswer(prompt, shots),
+    beforeAnswer(beforeAnswer(prompt, run), shots),
     productsSection(copy, tools.available, started),
   );
   return step.skill === "check-feature"
     ? beforeAnswer(products, doubtsSection(tools.doubts?.() ?? []))
     : products;
 }
+
+// What a turn needs besides its prompt: a browser, what its session is told
+// (env), and the builder's doubts its finish must answer.
+export type StepNeeds = {
+  browser: boolean;
+  env?: Record<string, string>;
+  doubts?: string[];
+};
 
 // The step's turn in its own conversation, its copy's products with a
 // screen running meanwhile, started and stopped by the factory
@@ -282,7 +285,7 @@ export async function ownStepTurn<A>(
       prompt: string,
       conversation: { id: string; resume: boolean },
       clashes: undefined,
-      needs: { browser: boolean; env?: Record<string, string> },
+      needs: StepNeeds,
       ending: Ending,
     ) => Promise<A>;
   },
@@ -317,6 +320,9 @@ export async function ownStepTurn<A>(
               {
                 browser: open.started.some((one) => one.screen),
                 ...(control ? { env: control.env } : {}),
+                ...(step.skill === "check-feature" && tools.doubts
+                  ? { doubts: tools.doubts() }
+                  : {}),
               },
               ending,
             ),

@@ -44,6 +44,7 @@ import {
   type Running,
   workingOf,
 } from "./running.ts";
+import { messageOf } from "./message-of.ts";
 import { reviewMarks, reviewMarksIn } from "./review-cards.ts";
 import { Unplaced } from "./unplaced.ts";
 import { SharedWait } from "./usage-limit.ts";
@@ -139,11 +140,11 @@ export class BoardWork {
       hold: this.holding.view(this.running.keys()),
     };
     const waiting = this.waiting();
-    const signs = this.signs.of(this.options, this.now());
+    const signsOn = this.signs.reader(this.options, this.now());
     return {
       cards: this.cards.map((card) => ({
         ...card,
-        sign: signs.get(card.number) ?? null,
+        ...signsOn(card.number),
         asks:
           (this.asked.has(card.number) || this.decided.has(card.number)) &&
           waiting.has(card.number),
@@ -158,6 +159,7 @@ export class BoardWork {
       // Not one a job is on: it is being built.
       stuck: this.stuck.filter((one) => !this.running.has(one.number)),
       builder,
+      orders: this.options.cards.place !== undefined,
       coach: {
         on: this.on.chat,
         working: planning[0]?.job.number ?? null,
@@ -226,6 +228,7 @@ export class BoardWork {
   }
 
   stop(): void {
+    this.wait.forget();
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
   }
@@ -286,12 +289,7 @@ export class BoardWork {
 
   private show(listed: Card[]): void {
     this.asked = askingIfItWorked(listed, this.waiting());
-    this.cards = cardViewsOf(
-      listed,
-      this.seen,
-      (number) => this.options.jobs.wasReverted(number),
-      this.estimates,
-    );
+    this.cards = cardViewsOf(listed, this.seen, this.estimates);
     this.problem = this.limit.words(this.now());
     this.read = this.now().toISOString();
     this.options.onChange();
@@ -353,6 +351,7 @@ export class BoardWork {
     const running: Running = { job, title: card.title, steps: [] };
     this.running.set(job.number, running);
     this.options.onChange();
+    const again = () => void this.refresh();
     void this.options.jobs
       .run(
         card,
@@ -365,13 +364,11 @@ export class BoardWork {
           // Set at once, before the card's note goes: a reading meanwhile
           // starts no other card that could not run either.
           onPause: (pause) => {
-            this.wait.set(pause);
+            this.wait.set(pause, again);
           },
           // The card may have moved (taking it) and no event of a board on
           // this computer says so: it is read again at each step.
-          onStep: () => {
-            void this.refresh();
-          },
+          onStep: again,
         },
       )
       .catch((error: unknown) => {
@@ -381,10 +378,7 @@ export class BoardWork {
         this.running.delete(job.number);
         this.endedWhileReading.add(job.number);
         this.options.onChange();
-        void this.refresh();
+        again();
       });
   }
 }
-
-const messageOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);

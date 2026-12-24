@@ -21,6 +21,8 @@ export const CORE_STEPS = [
   "checks",
   "fix-checks",
   "pull-request",
+  "proven",
+  "merge",
 ] as const;
 
 type CoreStep = (typeof CORE_STEPS)[number];

@@ -60,16 +60,22 @@ nothing.
 a hidden block. Only that block is read back, so a heading, a verdict word or a
 sentence in Markdown decides nothing, there or in the run file.
 
+**Which run folder.** A project may hold both `factory/runs/` and `runs/`.
+The factory looks for a card's run files in both (for the `Learned:` lines, the
+builder's pictures and what Sprocket sees of a card), and tells the builder and
+the check the run file's full path under "The run file"
+(`builder/run-folder.ts`).
+
 **In Review.** What was not seen rides on the card's review-ready note as hidden
 marks: the promises, the check's [answer](review-answer.md) and what it did not
 check. A card handed over before the file existed keeps the proof on its note.
 Only the check's promises and the owner's word decide what was not proven
 (`notProvenFor`). The builder's own doubts (`not_proven` in its finish, listed
 in the pull request's description) go to the check in its prompt
-(`doubtsSection`), to prove or to report; one that touches no promise goes under
-"Later" in the run file. A card with no feature check keeps the builder's list.
+numbered (`doubtsSection`); it gives each a verdict in its promises
+(`doubts`), and its finish is refused while one has none. A card with no feature check keeps the builder's list.
 Each promise not proven has `look_at` (a few words, the product's own), `try_it`
 (one or two steps) and `should_see`. The opened card folds them under the
-answer, "1 of 10 not seen"; the card does not merge on green, and Merge, Merge
+answer, "1 of 10 not seen"; the card does not merge by itself, and Merge, Merge
 all and Sprocket's Merge ask first unless the answer is Merge's own
 ([merging](merging.md)).

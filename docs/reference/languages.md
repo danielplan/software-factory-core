@@ -51,6 +51,9 @@ English.
   fails on the form its language lacks.
 - **A new area**: write `locales/<language>/<area>.json` in the three
   languages and add them to `resources.ts`.
+- **A full area file**: `factory.json` is at the size limit, so its new words
+  go in a file of their own, nested under the area: `factory-order.json` is
+  `factory.order.*` in `resources.ts`, as `factory-history.json` is.
 - **A new language**: add its code to `LOCALES` and its own name to
   `OWN_NAME` (`locale.ts`), its files under `locales/` and in
   `resources.ts`, and its name for the kobolds in

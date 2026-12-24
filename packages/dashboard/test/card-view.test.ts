@@ -183,7 +183,7 @@ test("each builder note is one short line that never repeats its text", () => {
       "Session 2 of 3 done",
       "Asked you a question",
       "",
-      "Checks passed",
+      "Ready for review",
       "Some checks still fail",
       "Answered the review",
       "Update",
@@ -266,6 +266,20 @@ test("a paused card's line says why and when it carries on; with no reason, only
     /^Paused, carries on by itself at about \d\d:\d\d( [AP]M)?$/,
   );
   assert.equal(noteLine(said, 1, en), "Paused, it carries on by itself");
+});
+
+test("a card waiting in To do says the same why as a building one", () => {
+  const words = statusOf(
+    {
+      place: "todo",
+      building: false,
+      planned: true,
+      said: [factory("paused")],
+      pause: { until: "2026-12-12T17:45:00Z", reason: "tool-missing" },
+    },
+    en,
+  ).words;
+  assert.match(words, /^Paused: .*git.*Carries on by itself at about/);
 });
 
 test("Carry on now shows only on a card that waits for a pause to end", () => {

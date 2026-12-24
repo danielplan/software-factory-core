@@ -44,7 +44,7 @@ export async function worldFactory(turns: Turn[] = []) {
       // address nothing answers at kept the check before "ready" waiting a
       // minute, and the test ran out of time under coverage.
       prototype: {
-        start: `sh -c 'echo "$FACTORY_WORLD_URL" > world.txt; echo FACTORY_URL=${staged.base}'`,
+        start: `sh -c 'echo "$FACTORY_WORLD_URL" > world.tmp; mv world.tmp world.txt; echo FACTORY_URL=${staged.base}'`,
       },
     }),
   );
