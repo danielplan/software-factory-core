@@ -13,9 +13,11 @@ import { test } from "node:test";
 import { run } from "@software-factory/core";
 
 import { STUCK_LABEL } from "../src/cards/cards.ts";
+import type { CodeHost } from "../src/code-host.ts";
 import { CardCopies } from "../src/extensions/factory/builder/card-copies.ts";
 import { emptyIdleFolder } from "../src/extensions/factory/builder/card-folders.ts";
 import { mainCopyFolder } from "../src/extensions/factory/builder/main-fails.ts";
+import { roomFor } from "../src/extensions/factory/builder/tidy-copies.ts";
 import { homeOf } from "../src/prototypes/copies.ts";
 import { git } from "./git-project.ts";
 import { board, BRANCH, idle, twoComputers } from "./two-computers.ts";
@@ -94,6 +96,13 @@ test("a stuck card's folder stays after 30 days; only its packages and build go,
   assert.equal(readFileSync(join(copy, "half.txt"), "utf8"), "half");
 
   await a.cards.settle(stuck, idle);
+  // A nearly full disk: making room leaves the card's folder.
+  const merged = { find: () => Promise.resolve({ state: "MERGED" }) };
+  await roomFor(
+    { project: a.source, now: later },
+    a.copies,
+    merged as unknown as CodeHost,
+  )(() => 0);
   assert.equal(readFileSync(join(copy, "half.txt"), "utf8"), "half");
 });
 
