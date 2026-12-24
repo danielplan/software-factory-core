@@ -33,9 +33,11 @@ check, lint, unused code, server borders and 163 nearby tests pass.
 
 ## Fix the checks
 The real-browser screenshot test failed in the full run: its socket path was too long
-inside the tests' temporary folder. `scripts/test-setup.mjs` now keeps browser sockets
-in the computer's own temporary folder. One drawing-ways test failed once
-("Invalid request") and passed alone and in the next full run.
+inside the tests' own temporary folder (core #874). Main has since taken #874 back, so
+`scripts/test-setup.mjs` is main's and the test passes without a fix. A test run in one
+folder of its own would have to keep browser sockets outside it (`PWTEST_SOCKETS_DIR`).
+One drawing-ways test failed once ("Invalid request") and passed alone and in the next
+full run.
 
 ## Result (feature check)
 
