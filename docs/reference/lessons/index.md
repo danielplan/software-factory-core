@@ -5,8 +5,8 @@
 **Type:** Index · Answers: which traps have we hit, and how do we avoid them?
 
 One bullet per lesson: what went wrong, what we keep doing and why. A
-feature's rule is no lesson: it belongs on its [feature page](../features/index.md). Kits keep their own
-lessons (`packages/kits/rules/<kit>/lessons.md`).
+feature's rule is no lesson: it belongs on its [feature page](../features/index.md). Kits have their own
+(`packages/kits/rules/<kit>/lessons.md`).
 
 - [Several projects in one Kobble](several-projects.md): general settings
   are read through their group, tests keep their own Kobble home, the hub's
@@ -31,6 +31,7 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [Checking the core](checking-the-core.md): what `npm run verify` does not
   check here, running the tests by package, the example company's test, lint
   limits, TypeScript that is only stripped.
+- [Pushing and hooks](pushing-and-hooks.md): the order.
 - [A reused copy's server](servers-in-a-reused-copy.md): old code.
 - [The states of a prototype](prototype-states.md): states that look the same
   are left out, a slow state needs the screens to start from loading, the
