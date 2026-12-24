@@ -17,10 +17,11 @@ const firstLine = (text: string): string =>
     .map((part) => part.replace(/\s+/g, " ").trim())
     .find(Boolean) ?? "";
 
-// The four kinds of stop: the builder needs the owner's answer, the factory
-// itself failed, the builder really gave up, or it only ran out of sessions
+// The kinds of stop: the builder needs the owner to pick an answer, or to
+// answer a question that has none ready, the factory itself failed, the builder really gave up, or it only ran out of sessions
 // (paused: it did not fail).
-export type StuckKind = "needs-you" | "factory-problem" | "gave-up" | "paused";
+export type StuckKind =
+  "needs-you" | "needs-answer" | "factory-problem" | "gave-up" | "paused";
 
 export function kindOf(stuck: Stuck): StuckKind {
   // By the note, not the finish: sessions that added nothing also end with
@@ -31,8 +32,8 @@ export function kindOf(stuck: Stuck): StuckKind {
     stuck.finish?.result === "factory_problem"
   )
     return "factory-problem";
-  if (stuck.ask !== null) return "needs-you";
-  return "gave-up";
+  if (stuck.ask === null) return "gave-up";
+  return stuck.ask.answers.length > 0 ? "needs-you" : "needs-answer";
 }
 
 // Whether this stop's problem went to Kobble: only then does the card say so.
@@ -40,11 +41,17 @@ export function reported({ finish }: Stuck): boolean {
   return finish?.result === "factory_problem" && Boolean(finish.sent);
 }
 
-// The count under the list's heading: a paused card did not fail, so it is
-// counted apart from the cards the builder could not finish.
+// Whether the card waits for the owner's word on a question.
+export const isQuestion = (kind: StuckKind): boolean =>
+  kind === "needs-you" || kind === "needs-answer";
+
+// The count under the list's heading: a question and a paused card did not
+// fail, so they are counted apart from the cards the builder could not finish.
 export function tallyOf(shown: Stuck[]) {
-  const paused = shown.filter((one) => kindOf(one) === "paused").length;
-  return { unfinished: shown.length - paused, paused };
+  const kinds = shown.map(kindOf);
+  const paused = kinds.filter((kind) => kind === "paused").length;
+  const asking = kinds.filter(isQuestion).length;
+  return { unfinished: shown.length - paused - asking, paused, asking };
 }
 
 // What the builder's finish says, in one line; none without one.

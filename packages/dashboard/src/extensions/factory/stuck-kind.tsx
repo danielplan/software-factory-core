@@ -29,6 +29,16 @@ export const KIND = {
     ButtonIcon: Send,
     hint: "builder.stuck.placeholder",
   },
+  // A question with no ready answers: the owner writes one.
+  "needs-answer": {
+    colour: "#2f6fdb",
+    Icon: MessageCircleQuestion,
+    chip: "builder.kind.needsAnswer",
+    move: "builder.stuck.moveAnswer",
+    button: "builder.stuck.send",
+    ButtonIcon: Send,
+    hint: "builder.stuck.placeholder",
+  },
   "factory-problem": {
     colour: "#c27a0e",
     Icon: TriangleAlert,
