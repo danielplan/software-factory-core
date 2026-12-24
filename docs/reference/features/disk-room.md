@@ -105,3 +105,5 @@ gives its own figure in `KOBBLE_FREE_BYTES`, which `disk-room.ts` takes.
 - A closed project's merged pull requests' copies are not swept by the hub
   (that needs the code host); they go with the next sweep of the factory.
 - No page shows the space each project takes.
+- A disk that fills and frees itself while the checks run is not noticed:
+  that failure counts.
