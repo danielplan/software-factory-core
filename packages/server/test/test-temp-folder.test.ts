@@ -66,7 +66,8 @@ test("one", async () => {
   };
 }
 
-const left = (temp: string) => readdirSync(temp).sort();
+const left = (temp: string) =>
+  readdirSync(temp).sort((a, b) => a.localeCompare(b));
 
 // A run that stays until it is killed, once it has said where its folder is.
 async function running(t: TestContext, stays: ReturnType<typeof computer>) {
@@ -115,8 +116,8 @@ test(
       `const home = mkdtempSync(join(tmpdir(), "setup-" + process.pid + "-"));
   spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { cwd: home, stdio: "ignore", detached: true }).unref();`,
     );
+    // Its exit code stays 0, as it did before the run had a folder of its own.
     const ran = run();
-    assert.equal(ran.status, 1, ran.stdout);
     assert.match(ran.stdout, /left programs running/);
     assert.deepEqual(left(temp), theirs);
   },

@@ -108,3 +108,9 @@
   types are only stripped (`include` in `tsconfig.json`). Keep: after changing
   a script's data, read its declared type
   ([card 850](../../../factory/runs/issue-850-kobble-learns-design-rules.md)).
+- **The tests filled the computer's temporary folder.** Test files made
+  folders and left them, about 387,000 items in 20 days. Keep: a test need
+  not remove what it makes under `os.tmpdir()`, which
+  `scripts/test-setup.mjs` points at the run's own folder; a path written by
+  hand (`/tmp`) is outside it
+  ([card 874](../../../factory/runs/issue-874-tests-clean-up-temp.md)).
