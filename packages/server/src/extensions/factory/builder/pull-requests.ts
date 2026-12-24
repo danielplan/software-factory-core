@@ -8,7 +8,7 @@ import { basename, extname, join } from "node:path";
 
 import type { PullRequests } from "../../../code-host.ts";
 import { branchOf } from "../../../cards/cards.ts";
-import { headOf } from "./branches.ts";
+import { headOf } from "../../../push.ts";
 import { changedFiles } from "./checks.ts";
 import { markComment, readNote } from "./protocol.ts";
 import type { BoardCard } from "./decide.ts";

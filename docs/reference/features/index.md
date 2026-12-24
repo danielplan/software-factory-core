@@ -57,7 +57,8 @@ Feature behavior, implementation, and checks. Server test names refer to `packag
 | [System](system.md)                                              | The product's parts as a map                                                                 | the core       | `/system`            |
 | [The Marketplace and extensions](marketplace-and-extensions.md)  | Installing extensions, connections, kits, own extensions, stages                             | the core       | `/marketplace`       |
 | [Projects](projects.md)                                          | One Kobble for several projects: the picker, adding one                                      | the core       | the sidebar          |
-| [Settings and updates](settings-and-updates.md)                  | Settings tabs, updates of the folder and of Kobble, the usage log                            | the core       | `/settings`          |
+| [Settings and updates](settings-and-updates.md)                  | Settings tabs, updates, the usage log                                                        | the core       | `/settings`          |
+| [Kobble's upgrades](kobble-upgrades.md)                          | Its pull request                                                                             | the core       | `/settings`          |
 | [What an update clears](what-an-update-clears.md)                | Files put back or cleared first                                                              | the core       | `/settings`          |
 | [After an update](after-an-update.md)                            | The factory and an open page restarting on the new Kobble                                    | the core       | `/settings`          |
 | [Setup](setup.md)                                                | Setting up a factory with the setup coach                                                    | the core       | before a factory     |

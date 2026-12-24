@@ -46,7 +46,7 @@ function seenOf(view: WorkView | null): Seen {
 
 // What happened to the cards between two looks at the board: each card
 // the builder started, that reached Review or Done, whose pull request was
-// merged (or, merged on green, taken back out), or that the builder got
+// merged ("reverted" is deprecated and never happens now), or that the builder got
 // stuck on.
 export function cardEvents(
   before: WorkView | null,

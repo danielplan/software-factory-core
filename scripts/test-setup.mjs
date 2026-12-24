@@ -1,12 +1,66 @@
 import { spawnSync } from "node:child_process";
 import { setDefaultResultOrder } from "node:dns";
-import { mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after } from "node:test";
 
-// Loaded before every test (`--import`). The tests make their own git
-// repositories in temporary folders. When git itself runs the tests (a hook
+import { holdPlaces } from "./test-ports.ts";
+
+// Loaded before every test (`--import`): what each test process gets of its own.
+
+// The tests' servers listen on 127.0.0.1 and are asked for as `localhost`,
+// which may also mean ::1, where another program (a kobold's browser, say)
+// can hold the same port number and answer in the server's place: try IPv4
+// first, so a test never talks to a stranger.
+setDefaultResultOrder("ipv4first");
+
+// Each test process has one temporary folder of its own (the full run starts
+// one for each test file), and everything its tests and the programs they
+// start make goes in it: they all ask for the temporary folder (os.tmpdir()),
+// which these settings name. It is deleted when the process ends. A run that
+// was killed leaves its folders, and a later run deletes them. The name is
+// short, because the path of a socket has a length limit on macOS.
+const computer = tmpdir();
+const RUN_FOLDER = /^kobtest-(\d+)-\w{6}$/;
+const runFolder = mkdtempSync(
+  join(computer, `kobtest-${String(process.pid)}-`),
+);
+for (const name of ["TMPDIR", "TEMP", "TMP"]) process.env[name] = runFolder;
+// A real browser's sockets are the exception: inside the run folder their
+// paths are too long for macOS, so they stay in the computer's own.
+process.env.PWTEST_SOCKETS_DIR = computer;
+// At the very end, after every `after` below, also when one of them failed or
+// `--test-force-exit` ends the run.
+process.on("exit", () => {
+  remove(runFolder);
+});
+for (const entry of readdirSync(computer, { withFileTypes: true })) {
+  const pid = RUN_FOLDER.exec(entry.name)?.[1];
+  if (pid && entry.isDirectory() && !isGoing(Number(pid)))
+    remove(join(computer, entry.name));
+}
+
+function isGoing(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    // Another user's program answers "not allowed": it is going.
+    return error.code !== "ESRCH";
+  }
+}
+
+// A folder that cannot be removed never fails the run: a later run tries again.
+function remove(folder) {
+  try {
+    rmSync(folder, { recursive: true, force: true, maxRetries: 3 });
+  } catch (error) {
+    console.warn(`The tests could not remove ${folder}: ${error.message}`);
+  }
+}
+
+// The tests make their own git repositories in temporary folders. When git itself runs the tests (a hook
 // on commit or push), it sets variables that point at the real repository;
 // a test's git command would inherit them and act on the real repository
 // instead of its own (in a linked worktree this once made the fixtures commit
@@ -22,20 +76,14 @@ for (const name of [
 ])
   delete process.env[name];
 
-// The tests' servers listen on 127.0.0.1 and are asked at `localhost`, which
-// may give ::1 first: another program on ::1 with the same port then answered
-// in the server's place. A free port on one is not free on the other.
-setDefaultResultOrder("ipv4first");
-
 // The copies the tests make take their places (copy-env.ts) in a folder of
-// this run's own, removed at the end, never in the computer's: those copies
-// stay in the temporary folder and would hold every place a real factory
-// on this computer needs.
+// this run's own, never in the computer's: those copies stay in the temporary
+// folder and would hold every place a real factory on this computer needs.
 const places = mkdtempSync(join(tmpdir(), "kobble-copy-places-test-"));
 process.env.KOBBLE_COPY_PLACES = places;
-after(() => {
-  rmSync(places, { recursive: true, force: true });
-});
+// Each test process has places of its own in it, so test files running side
+// by side never give two copies the same ports.
+await holdPlaces(places);
 
 // The tests make small copies of made-up projects, and never depend on how
 // full this computer's disk is: Kobble takes this as the free space
@@ -46,30 +94,16 @@ process.env.KOBBLE_FREE_BYTES = String(100 * 1024 ** 3);
 // What main said to a check (builder/main-result.ts) is kept in a folder of
 // this run's own too, so a test never reads or leaves an answer in the
 // computer's.
-const mainChecks = mkdtempSync(join(tmpdir(), "kobble-main-checks-test-"));
-process.env.KOBBLE_MAIN_CHECKS = mainChecks;
-after(() => {
-  rmSync(mainChecks, { recursive: true, force: true });
-});
-
-// The one-at-a-time turn for checks (builder/checks-turn.ts) is a file of
-// this run's own too: when the factory runs these tests as a card's check it
-// holds the computer's turn, and a test that runs checks would wait for it
-// until its time limit.
-const turnFolder = mkdtempSync(join(tmpdir(), "kobble-checks-turn-test-"));
-process.env.KOBBLE_CHECKS_TURN = join(turnFolder, "turn");
-after(() => {
-  rmSync(turnFolder, { recursive: true, force: true });
-});
+process.env.KOBBLE_MAIN_CHECKS = mkdtempSync(
+  join(tmpdir(), "kobble-main-checks-test-"),
+);
 
 // Kobble's home folder (its list of projects, what is set once for every
 // project) is a folder of this run's own too: a test never reads or changes
 // the computer's.
-const home = mkdtempSync(join(tmpdir(), "kobble-home-test-"));
-process.env.SOFTWARE_FACTORY_HOME = home;
-after(() => {
-  rmSync(home, { recursive: true, force: true });
-});
+process.env.SOFTWARE_FACTORY_HOME = mkdtempSync(
+  join(tmpdir(), "kobble-home-test-"),
+);
 
 // A test that starts programs stops them, also when it fails: programs left
 // running in a test factory's folder (`setup-<this run>-…`, test/stage.ts)

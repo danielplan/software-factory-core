@@ -50,10 +50,10 @@ export type JobsOptions = {
   timeLimitMs?: number;
   // The builder's model, read for each job; none: the factory's own.
   model?: () => string | undefined;
-  // Whether the team chose merge on green, read for each pull request;
-  // none: it waits for review.
+  // Whether the team chose Merge by itself, read for each card; none: it
+  // waits for review.
   mergeOnGreen?: () => boolean;
-  // Signals' report, when it is installed (merge on green's failures).
+  // Signals' report, when it is installed (the factory's own problems).
   signals?: () => { report: (signals: NewSignal[]) => KobbleSignal[] } | null;
   // Sends a problem with Kobble itself to its board (feedback/sender.ts);
   // none: nothing is sent.
@@ -93,5 +93,16 @@ export function reportersOf({
   return {
     ...(signals ? { signals } : {}),
     ...(toKobble ? { toKobble } : {}),
+  };
+}
+
+// What the build line is given as the jobs were given it, when set.
+export function passedOn(options: JobsOptions) {
+  const { shell, mergeOnGreen, builder, wait } = options;
+  return {
+    ...(shell ? { shell } : {}),
+    ...(mergeOnGreen ? { mergeOnGreen } : {}),
+    ...(builder ? { me: builder } : {}),
+    ...(wait ? { wait } : {}),
   };
 }

@@ -12,7 +12,7 @@
 //   full, unless it was used in the last hour.
 //
 // A copy goes only when nothing can be lost: it has no changes (no new
-// files either), no program runs in it and the factory is not making or
+// files either), its commits are on the code host, no program runs in it and the factory is not making or
 // running it; a locked one is left alone. Its branch stays, here and on
 // origin, so opening the prototype again makes the copy again from it
 // (with a fresh install). Its other files beside it stay too (the maker's
@@ -30,7 +30,7 @@ import { join } from "node:path";
 
 import { run } from "@software-factory/core";
 
-import { changesIn, removeCopy } from "../copy-changes.ts";
+import { changesIn, removeCopy, unpushedIn } from "../copy-changes.ts";
 import { ENOUGH_ROOM_BYTES, freeOn, gigabytes } from "../disk-room.ts";
 import { runningIn } from "../running-in.ts";
 import { homeOf, removeIdeaCopies } from "./copies.ts";
@@ -57,6 +57,8 @@ export type UpkeepOptions = {
   // Said for each copy taken away and what was freed in all; a line on the
   // server's log unless given.
   say?: (line: string) => void;
+  // What was already said as kept, so it is said once.
+  told?: Set<string>;
   now?: () => number;
   // Free space on the disk the copies are on (the tests give their own).
   freeBytes?: () => number;
@@ -145,7 +147,13 @@ async function removeFinished(
 ): Promise<void> {
   const folder = join(homeOf(options.project), idea);
   const size = await sizeOf(folder);
-  await removeIdeaCopies(options.project, idea);
+  for (const one of await removeIdeaCopies(options.project, idea)) {
+    tidied.kept.push(one);
+    const line = `Kept the copy ${one.path}: ${one.why}.`;
+    if (options.told?.has(line)) continue;
+    options.told?.add(line);
+    sayOf(options)(line);
+  }
   if (existsSync(folder)) return;
   tidied.removed.push(...inside.map((one) => one.path));
   tidied.freed += size;
@@ -159,13 +167,16 @@ async function told(
   await run("git", ["-C", options.project, "worktree", "prune"]).catch(
     () => "",
   );
-  const say = options.say ?? ((line) => process.stdout.write(`${line}\n`));
+  const say = sayOf(options);
   for (const path of tidied.removed) say(`Took away the copy ${path}.`);
   const why = low ? " (the disk was nearly full)" : "";
   say(
     `Prototype copies taken away: ${String(tidied.removed.length)}, about ${gigabytes(tidied.freed)} freed${why}.`,
   );
 }
+
+const sayOf = (options: UpkeepOptions) =>
+  options.say ?? ((line: string) => process.stdout.write(`${line}\n`));
 
 async function removeUnused(
   options: UpkeepOptions,
@@ -206,7 +217,10 @@ async function keptBecause(
   )
     return "a program is running in it";
   if (await locked(options.project, copy.path)) return "it is locked";
-  return (await changesIn(copy.path)) ? "it has changes not committed" : null;
+  if (await changesIn(copy.path)) return "it has changes not committed";
+  return (await unpushedIn(copy.path))
+    ? "it has commits that are not on the code host"
+    : null;
 }
 
 const busyIn =
@@ -291,7 +305,7 @@ export class CopyUpkeep {
   private looking: Promise<Tidied> | null = null;
 
   constructor(options: UpkeepOptions) {
-    this.options = options;
+    this.options = { told: new Set(), ...options };
   }
 
   due(): void {

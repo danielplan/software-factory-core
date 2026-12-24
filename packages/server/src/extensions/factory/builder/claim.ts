@@ -11,7 +11,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import type { Cards } from "../../../cards/cards.ts";
-import { type CodeHostCall, directly } from "./code-host-calls.ts";
+import { type CodeHostCall, directly } from "../../../code-host-calls.ts";
 import { readNote, REPORTS } from "./protocol.ts";
 
 const BUILDER = /<!-- software-factory:builder (\S+) -->/;

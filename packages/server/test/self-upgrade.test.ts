@@ -131,14 +131,20 @@ test("Kobble pins the release in a copy of its own, upgrades, pushes the branch 
     said.push(stage),
   );
   assert.equal(made.number, 7);
-  assert.deepEqual(said, ["copy", "install", "upgrade", "push", "open"]);
+  assert.deepEqual(said, [
+    "copy",
+    "install",
+    "upgrade",
+    "check",
+    "push",
+    "open",
+  ]);
   assert.deepEqual(done, [
     "npm install --no-audit --no-fund",
     "npm install --package-lock-only --ignore-scripts --no-audit --no-fund",
     "npx --no-install software-factory upgrade",
     "git diff",
     "git commit",
-    "git push",
   ]);
   const pushed = (file: string) =>
     where.git(where.origin, "show", `${upgradeBranch("0.12.0")}:${file}`);
@@ -194,12 +200,14 @@ test("a failing upgrade.after hook stops the upgrade before anything is pushed",
       upgrade: { after: "node -e \"console.log('no row'); process.exit(3)\"" },
     }),
   });
-  const { steps: real, done, opened } = steps(where);
+  const { steps: real, opened } = steps(where);
   await assert.rejects(
     upgradeKobble("0.11.1", "0.12.0", real),
     /failed \(exit 3\):\nno row/,
   );
-  assert.equal(done.includes("git push"), false);
+  assert.throws(() =>
+    where.git(where.origin, "rev-parse", "--verify", "kobble/upgrade-0.12.0"),
+  );
   assert.equal(opened.length, 0);
 });
 

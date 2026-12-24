@@ -87,8 +87,10 @@
   Keep: search every reader of the field, and every sentence and page word
   that claims the result
   ([card 677](../../../factory/runs/issue-677-checks-that-ran.md)).
-- **A free port on `127.0.0.1` may be taken on `::1`.** A test's server
-  listened on the first, the test asked `localhost`, which gave the second
-  first, and another program answered `400 Invalid request`. Keep: the test
-  setup resolves to IPv4 first (`scripts/test-setup.mjs`)
-  ([run #756](../../../factory/runs/issue-756-run-folders.md)).
+- **A sign that says "here" may only mean "nobody else is named".** A card
+  with no start that still holds it (never started, asking, given up) reads as
+  this computer's, so a card another computer asked about said "On this
+  computer", and tests of freshly started cards stayed green. Keep: say where
+  a card is from its last start (`startedOn`) or from this computer's own job,
+  and test a fact read from a card also with a note after the start
+  ([card 894](../../../factory/runs/issue-894-where-a-card-is-built.md)).

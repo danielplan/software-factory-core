@@ -68,6 +68,12 @@ function folders(): Promise<string> {
   });
 }
 
+// Waits until the programs are gone, or `until` has come: most end at once.
+async function ended(pids: number[], until: number): Promise<void> {
+  while (pids.some(alive) && Date.now() < until)
+    await new Promise((resolve) => setTimeout(resolve, 50));
+}
+
 // Stops what still runs in the copy or its demos (which may outlive the copy);
 // says how many it stopped.
 export async function stopLeftovers(copy: string): Promise<number> {
@@ -80,7 +86,7 @@ export async function stopLeftovers(copy: string): Promise<number> {
   const pids = programsIn(await folders(), folder, new Set([process.pid]));
   if (pids.length === 0) return 0;
   for (const pid of pids) signal(pid, "SIGTERM");
-  await new Promise((resolve) => setTimeout(resolve, GRACE_MS));
+  await ended(pids, Date.now() + GRACE_MS);
   for (const pid of pids.filter(alive)) signal(pid, "SIGKILL");
   return pids.length;
 }

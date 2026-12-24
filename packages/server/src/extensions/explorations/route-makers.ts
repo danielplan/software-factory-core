@@ -6,7 +6,7 @@ import { askOverMinutes, type KobbleStore } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
 import { addressSet } from "./address.ts";
-import { explorationOf } from "./actions.ts";
+import { dropExploration, explorationOf } from "./actions.ts";
 import { type HandedOff, handOffAnswer } from "./hand-off-result.ts";
 import { notStartingIn, type PrototypeKeeper } from "./keeper.ts";
 import type { Makers } from "./makers.ts";
@@ -67,6 +67,11 @@ export function makersFor(
         await handOffNow(id, { split: split === true }),
         askOverMinutes(options.root),
       );
+    },
+    drop: async (id) => {
+      const kept = await dropExploration(store(), id, prototypes);
+      options.onChange();
+      return kept;
     },
     release: (id, thing) => {
       const made = store()

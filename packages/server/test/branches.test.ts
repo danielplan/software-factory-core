@@ -16,9 +16,9 @@ import { GIT } from "@software-factory/knowledge-base";
 import {
   commitLeft,
   publishBranch,
-  pushBranch,
   pushProblem,
 } from "../src/extensions/factory/builder/branches.ts";
+import { pushBranch } from "../src/push.ts";
 import { githubOriginProblem as originProblem } from "../src/extensions/github/code-host.ts";
 import { Slow } from "../src/refused.ts";
 

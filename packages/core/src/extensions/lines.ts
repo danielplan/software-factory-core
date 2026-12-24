@@ -79,7 +79,7 @@ export function narrowFlow(flow: FlowLine, line: TeamLine): FlowLine {
 }
 
 // The line a card walks when it is built already and only main moved
-// (Resolve, or merge on green that found main moved on): the runner's
+// (Resolve, or the owner's Merge when main moved on since the checks): the runner's
 // steps, with the fixers of those (resolve the clash, fix the checks). No
 // agent step builds, refactors or checks the feature again: the clash is
 // settled, the checks run on all of it, and the pull request is updated.

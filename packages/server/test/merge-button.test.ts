@@ -42,6 +42,9 @@ import { finishing, withFinish } from "./pretend-finish.ts";
 // it and merges by itself. A clash left after the turn gets one more go
 // before the owner is asked, and a run that failed is no question.
 
+// The pushed branch holds the newest main: the usual case.
+const holdsMain = () => Promise.resolve(true);
+
 function board() {
   const said: { number: number; text: string }[] = [];
   const moved: { number: number; stage: string }[] = [];
@@ -75,10 +78,26 @@ function host(pr: Partial<PullRequest> | null, refuse = false) {
   return { pullRequests, merged };
 }
 
+test("Merge: main moved on since its checks, so the card goes through the line again", async () => {
+  const { cards, said, moved } = board();
+  const { pullRequests, merged } = host({});
+  const behind = () => Promise.resolve(false);
+  assert.deepEqual(
+    await mergeOne({ cards, host: pullRequests, holdsMain: behind }, 4),
+    { moved: "todo" },
+  );
+  assert.deepEqual(merged, []);
+  assert.deepEqual(said, [{ number: 4, text: MERGE_ASK }]);
+  assert.deepEqual(moved, [{ number: 4, stage: "todo" }]);
+});
+
 test("Merge: merged at once when it can", async () => {
   const { cards, said } = board();
   const { pullRequests, merged } = host({});
-  assert.deepEqual(await mergeOne(cards, pullRequests, 4), { merged: 9 });
+  assert.deepEqual(
+    await mergeOne({ cards: cards, host: pullRequests, holdsMain }, 4),
+    { merged: 9 },
+  );
   assert.deepEqual(merged, [9]);
   assert.deepEqual(said, []);
 });
@@ -90,15 +109,21 @@ test("Merge: a clash, or a merge GitHub refuses, goes back to To do with the mer
   ] as const) {
     const { cards, said, moved } = board();
     const { pullRequests, merged } = host(pr, refuse);
-    assert.deepEqual(await mergeOne(cards, pullRequests, 4), {
-      moved: "todo",
-    });
+    assert.deepEqual(
+      await mergeOne({ cards: cards, host: pullRequests, holdsMain }, 4),
+      {
+        moved: "todo",
+      },
+    );
     assert.deepEqual(merged, []);
     assert.deepEqual(said, [{ number: 4, text: MERGE_ASK }]);
     assert.deepEqual(moved, [{ number: 4, stage: "todo" }]);
   }
   const { cards } = board();
-  await assert.rejects(mergeOne(cards, host(null).pullRequests, 4), Refused);
+  await assert.rejects(
+    mergeOne({ cards: cards, host: host(null).pullRequests, holdsMain }, 4),
+    Refused,
+  );
 });
 
 const owner = (body: string) => ({
@@ -248,11 +273,14 @@ test("Merge: a card with something not proven is refused with the line, and merg
   const { cards, moved } = unprovenBoard();
   const { pullRequests, merged } = host({});
   await assert.rejects(
-    mergeOne(cards, pullRequests, 4),
+    mergeOne({ cards: cards, host: pullRequests, holdsMain }, 4),
     /The data changes on screen\./,
   );
   assert.deepEqual(merged, []);
   assert.deepEqual(moved, []);
-  assert.deepEqual(await mergeOne(cards, pullRequests, 4, true), { merged: 9 });
+  assert.deepEqual(
+    await mergeOne({ cards: cards, host: pullRequests, holdsMain }, 4, true),
+    { merged: 9 },
+  );
   assert.deepEqual(merged, [9]);
 });

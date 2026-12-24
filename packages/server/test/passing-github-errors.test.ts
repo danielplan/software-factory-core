@@ -10,7 +10,7 @@ import {
   passing,
   RETRY_WAITS_MS,
   TRYING_AGAIN,
-} from "../src/extensions/factory/builder/code-host-calls.ts";
+} from "../src/code-host-calls.ts";
 import { onlyPullRequestLeft } from "../src/extensions/factory/builder/only-pull-request.ts";
 import {
   markComment,
@@ -270,7 +270,7 @@ test("a pull request GitHub still cannot open pauses the card, and the next try 
   assert.equal(first.steps.at(-1)?.outcome, "stopped");
   assert.deepEqual(
     second.steps.map((one) => one.step),
-    ["take", "pull-request"],
+    ["take", "checks", "pull-request", "proven"],
   );
   assert.equal(second.pullRequestLeft, undefined);
 });

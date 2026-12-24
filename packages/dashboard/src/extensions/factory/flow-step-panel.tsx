@@ -16,7 +16,15 @@ import {
 import { Markdown } from "@/components/markdown";
 import { cn } from "@/lib/utils";
 
-import { outcomesOf, type StepMark } from "./flow-layout";
+import { AutoMerge } from "./auto-merge";
+import {
+  asksOwner,
+  asksToMerge,
+  outcomesOf,
+  type StepMark,
+} from "./flow-layout";
+import { whenWords } from "./flow-words";
+import { stepName } from "./step-names";
 
 const CHIP =
   "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] [&_svg]:size-3";
@@ -45,20 +53,24 @@ function useOutcomes(step: FlowStep, view: FlowView): string[] {
   const t = useTranslation().t;
   const fixed = view.line.find((one) => one.id === step.fixes?.step);
   const index = view.line.findIndex((one) => one.id === step.id);
-  const next = fixed
-    ? fixed.name
-    : (view.line[index + 1]?.name ?? t("factory.columns.review"));
+  const after = view.line[index + 1]?.name;
+  const next = fixed ? fixed.name : after;
   return [
-    t("factory.flow.passes", { next }),
-    ...outcomesOf(step, view).map((out) =>
-      out.to === null
-        ? t("factory.flow.asks", { when: out.when })
-        : t("factory.flow.goesTo", {
-            when: out.when,
-            to: out.to,
-            count: out.rounds ?? 1,
-          }),
+    ...(next ? [t("factory.flow.passes", { next })] : []),
+    ...step.ends.map((end) =>
+      t("factory.flow.endsIn", {
+        when: whenWords(end.when, t),
+        to: t(`factory.columns.${end.to}`),
+      }),
     ),
+    ...outcomesOf(step, view).map((out) => {
+      const when = whenWords(out.when, t);
+      if (out.to === null) return t("factory.flow.asks", { when });
+      const said = { when, to: out.to, count: out.rounds ?? 1 };
+      if (!out.then) return t("factory.flow.goesTo", said);
+      const then = t(`factory.columns.${out.then}`);
+      return t("factory.flow.goesToThen", { ...said, then });
+    }),
   ];
 }
 
@@ -88,7 +100,7 @@ function Chips({ step, from }: Readonly<{ step: FlowStep; from: string }>) {
             })
           : t("factory.flow.addedBy", { extension: from })}
       </span>
-      {step.fail && (
+      {asksOwner(step) && (
         <span className={cn(CHIP, "bg-warning/10 text-foreground")}>
           <Hand aria-hidden className="text-warning" />
           {t("factory.flow.canAsk")}
@@ -163,7 +175,7 @@ export function FlowStepPanel({
         <X aria-hidden className="size-4" />
       </button>
       <div className="grid gap-2">
-        <h3 className="pr-8 text-base font-semibold">{step.name}</h3>
+        <h3 className="pr-8 text-base font-semibold">{stepName(step, t)}</h3>
         <Chips step={step} from={from} />
         <p className="text-[13.5px] text-muted-foreground">{step.about}</p>
       </div>
@@ -179,6 +191,7 @@ export function FlowStepPanel({
         </p>
       )}
       {step.skill && <SkillBox key={step.skill} name={step.skill} />}
+      {asksToMerge(step) && <AutoMerge />}
       <Lines title={t("factory.flow.outcomes")} items={outcomes} />
       <Lines
         title={t("factory.flow.limit")}

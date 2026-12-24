@@ -67,7 +67,6 @@
     "hint": "Suggerimento inviato",
     "waiting": "In attesa",
     "unfinished": "Non finita",
-    "now": "Ora: {{step}}",
     "notSeen_one": "{{count}} su {{of}} non visto",
     "notSeen_many": "{{count}} su {{of}} non visti",
     "notSeen_other": "{{count}} su {{of}} non visti",
@@ -119,7 +118,7 @@
   },
   "conflict": {
     "clashes": "In conflitto con main",
-    "asked": "Di nuovo in Da fare: il costruttore lo risolve e unisce",
+    "asked": "Di nuovo in Da fare: il costruttore prende main, controlla e unisce",
     "resolving": "Il costruttore sta risolvendo il conflitto con main",
     "merge": "Unisci"
   },
@@ -185,60 +184,6 @@
     "held": "In pausa",
     "tried": "L'hai provata: funziona"
   },
-  "flow": {
-    "open": "Come costruisce",
-    "title": "Come il costruttore costruisce una scheda",
-    "about": "Come il costruttore porta una scheda da «Da fare» a «Da rivedere», passo dopo passo, dalle estensioni installate.",
-    "from": "da {{extension}}",
-    "phases": {
-      "prepare": "Prepara",
-      "build": "Costruisci",
-      "verify": "Verifica",
-      "test": "Prova",
-      "hand-over": "Consegna"
-    },
-    "legend": {
-      "agent": "Agente: Claude Code che segue una skill",
-      "runner": "Runner: il codice della fabbrica",
-      "asks": "Può fermarsi e chiederti"
-    },
-    "agent": "Agente: Claude Code",
-    "runner": "Runner: il codice della fabbrica",
-    "addedBy": "Aggiunto da {{extension}}",
-    "addedInstead": "Aggiunto da {{extension}}, al posto di {{step}}",
-    "canAsk": "Può fermarsi e chiederti",
-    "skillAbout": "La skill che l'agente segue in questo passo.",
-    "outcomes": "Dove va",
-    "limit": "Limite",
-    "does": "Cosa fa il runner",
-    "passes": "passa → {{next}}",
-    "asks": "{{when}} → si ferma e ti chiede sulla scheda",
-    "goesTo_one": "{{when}} → {{to}} (una volta, poi ti chiede)",
-    "goesTo_other": "{{when}} → {{to}} (fino a {{count}} volte, poi ti chiede)",
-    "goesTo_many": "{{when}} → {{to}} (fino a {{count}} volte, poi ti chiede)",
-    "close": "Chiudi",
-    "readSkill": "Leggi cosa dice",
-    "hideSkill": "Nascondi",
-    "lines": "Linee",
-    "everyCard": "Ogni scheda",
-    "lineAbout": "Le schede con l’etichetta «{{label}}» seguono questa linea. Salta: {{steps}}.",
-    "failed_one": "fallito {{count}}×",
-    "failed_many": "fallito {{count}}×",
-    "failed_other": "fallito {{count}}×",
-    "ofRuns": "{{n}} su 10",
-    "modes": {
-      "line": "La linea",
-      "card": "Giro di #{{n}}",
-      "failures": "Errori, ultimi 10 giri"
-    },
-    "inRun": {
-      "now": "In #{{n}}: in corso",
-      "passed": "In #{{n}}: superato",
-      "failed": "In #{{n}}: fallito",
-      "stopped": "In #{{n}}: fermato"
-    },
-    "seeRun": "Guarda dov'è sulla linea"
-  },
   "change": {
     "title": "Chiedi una modifica",
     "about": "Di' cosa cambiare. La scheda torna in «Da fare», e il costruttore la modifica sullo stesso branch e aggiorna questa pull request.",
@@ -263,7 +208,7 @@
     "replaces": "Una nuova chiave sostituisce quella salvata, che non viene mai mostrata. Resta solo su questo computer; l'IA non la vede mai."
   },
   "autoMerge": {
-    "on": "Si unisce da sola quando i controlli passano",
+    "on": "Si unisce da sola quando tutto è provato",
     "off": "Aspetta che la unisci tu"
   },
   "proof": {
@@ -289,7 +234,7 @@
   },
   "mergeAll": {
     "button": "Unisci tutte",
-    "done": "{{merged}} unite, {{resolving}} di nuovo in Da fare da risolvere e unire."
+    "done": "{{merged}} unite, {{resolving}} di nuovo in Da fare per prendere main, controllare e unire."
   },
   "pause": {
     "pause": "Metti in pausa",
@@ -307,7 +252,8 @@
       "github-limit": "il limite orario di GitHub è esaurito",
       "claude-unreachable": "Claude non è raggiungibile",
       "disk-full": "Non c'è abbastanza spazio sul disco",
-      "folder-busy": "Un programma è ancora in esecuzione nella vecchia cartella della scheda"
+      "folder-busy": "Un programma è ancora in esecuzione nella vecchia cartella della scheda",
+      "tool-missing": "git o l'app dell'IA (Claude Code o Codex) non si avvia. Controlla che entrambi partano in un terminale; su Mac forse va accettata la licenza Apple"
     }
   },
   "sign": {
@@ -349,7 +295,9 @@
       "record-learnings": "Annota cosa si è imparato",
       "checks": "Esegui i controlli",
       "fix-checks": "Correggi i controlli",
-      "pull-request": "Apri la pull request"
+      "pull-request": "Apri la pull request",
+      "proven": "Tutto provato?",
+      "merge": "Unisci"
     },
     "does": {
       "take": "Sposta la scheda in In costruzione e prepara la sua copia e il suo branch.",
@@ -362,7 +310,9 @@
       "record-learnings": "Scrive cosa ha insegnato questa scheda, per la prossima.",
       "checks": "Esegue tutti i controlli su tutto ciò che la scheda ha cambiato e lo invia.",
       "fix-checks": "Corregge alla radice ciò che i controlli hanno trovato rosso.",
-      "pull-request": "Apre la pull request e sposta la scheda in Da rivedere."
+      "pull-request": "Apre la pull request, con ciò che è ancora aperto.",
+      "proven": "Se sì la scheda passa all'unione, altrimenti aspetta in Da rivedere con ciò che è aperto.",
+      "merge": "Unisce finché il ramo controllato contiene l'ultimo main, e la scheda è Fatta."
     }
   },
   "answer": {

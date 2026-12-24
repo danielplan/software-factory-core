@@ -6,6 +6,7 @@
 
 import {
   type Extension,
+  type FlowEnd,
   type FlowPhase,
   FLOW_ICONS,
   lineLabel,
@@ -27,9 +28,17 @@ export type FlowStepView = {
   does: string[];
   limit: string | null;
   // What a failure does: back to a step (up to `rounds` times), or ask.
-  fail: { when: string; back: string | null; rounds: number | null } | null;
+  // `then`: the card ends there once the rounds are used up.
+  fail: {
+    when: string;
+    back: string | null;
+    rounds: number | null;
+    then: FlowEnd | null;
+  } | null;
   // Another way it ends that stops the card and asks the owner.
   asksWhen: string | null;
+  // The ways it ends the card, and where.
+  ends: { when: string; to: FlowEnd }[];
   // For a fixer: the step it fixes, when, and how many rounds.
   fixes: { step: string; when: string; rounds: number } | null;
   // The name of the step it takes the place of.
@@ -56,8 +65,13 @@ function failOf(step: PlacedStep): FlowStepView["fail"] {
   const fail = step.fail;
   if (!fail) return null;
   if ("back" in fail)
-    return { when: fail.when, back: fail.back, rounds: fail.rounds };
-  return { when: fail.when, back: null, rounds: null };
+    return {
+      when: fail.when,
+      back: fail.back,
+      rounds: fail.rounds,
+      then: fail.then ?? null,
+    };
+  return { when: fail.when, back: null, rounds: null, then: null };
 }
 
 function stepView(step: PlacedStep, all: PlacedStep[]): FlowStepView {
@@ -74,6 +88,7 @@ function stepView(step: PlacedStep, all: PlacedStep[]): FlowStepView {
     limit: step.limit ?? null,
     fail: failOf(step),
     asksWhen: step.asksWhen ?? null,
+    ends: step.ends,
     fixes: step.fixes ?? null,
     replaces: all.find((one) => one.id === step.replaces)?.name ?? null,
   };

@@ -38,12 +38,13 @@ const ADD_A_CHECK =
 // passes" when checks ran, "Built, but no checks ran (why)" when none did;
 // `then` joins what follows ("but" after a pass, "and" after no checks); the
 // advice goes at the end of the sentence.
-export function builtWords(
-  none: string | null,
-  tense: "passes" | "passed" = "passes",
-): { says: string; then: string; advice: string } {
+export function builtWords(none: string | null): {
+  says: string;
+  then: string;
+  advice: string;
+} {
   return none === null
-    ? { says: `Built, and every check ${tense}`, then: "but", advice: "" }
+    ? { says: "Built, and every check passes", then: "but", advice: "" }
     : {
         says: `Built, but no checks ran (${none})`,
         then: "and",

@@ -80,3 +80,29 @@ test("why a copy could not be made is said in plain words", () => {
     "disk full",
   );
 });
+
+test("a dropped exploration's unsaved and unpushed work is on the code host before its copy goes", async () => {
+  const project = join(mkdtempSync(join(tmpdir(), "copies-")), "shop");
+  mkdirSync(project);
+  writeFileSync(join(project, "README.md"), "Shop\n");
+  const origin = inGit(project);
+  const git = (cwd: string, ...args: string[]) =>
+    execFileSync(GIT, args, { cwd, encoding: "utf8" });
+  const copy = join(homeOf(project), "X-1", "a");
+  git(project, "worktree", "add", "--quiet", "-b", "proto/X-1-a", copy, "main");
+  writeFileSync(join(copy, "idea.txt"), "unfinished\n");
+  // The code host cannot be reached: the copy stays, with why.
+  git(project, "remote", "set-url", "origin", `${origin}-gone`);
+  const kept = await removeIdeaCopies(project, "X-1");
+  assert.deepEqual(
+    kept.map((one) => one.path),
+    [copy],
+  );
+  assert.match(kept[0]?.why ?? "", /could not be pushed to proto\/X-1-a/);
+  assert.ok(existsSync(copy));
+  git(project, "remote", "set-url", "origin", origin);
+
+  assert.deepEqual(await removeIdeaCopies(project, "X-1"), []);
+  assert.equal(existsSync(copy), false);
+  assert.equal(git(origin, "show", "proto/X-1-a:idea.txt"), "unfinished\n");
+});

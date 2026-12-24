@@ -60,7 +60,7 @@
   cause, not a measured one: the company's run file was not available.
   Keep: the push of the commit the checks passed on goes with the hooks
   skipped, and a later commit is checked only for what changed since
-  (`pushBranch` in `packages/server/src/extensions/factory/builder/branches.ts`,
+  (`pushBranch` in `packages/server/src/push.ts`,
   `verifyPushed` in `packages/server/src/verify-command.ts`). A test that
   needs the push hooks to run must first make a commit hook change the work,
   or call `pushBranch` without a checked commit
@@ -103,3 +103,7 @@
   grow (a migrations file at its line limit, a test file over 400 lines)
   gets the new code in a file of its own, and the old helpers move out
   beside it ([card 468](../../../runs/issue-468-each-factory-names-its-design-pages.md)).
+- **A change taken back out of main stays merged for git.** Merging its branch
+  again brings nothing. Keep: revert the revert or take its files, and check
+  whether main's failure has been fixed since
+  ([card 893](../../../factory/runs/issue-893-tests-clean-up-temp-again.md)).

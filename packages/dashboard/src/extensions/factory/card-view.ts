@@ -253,7 +253,7 @@ export function statusOf(
   card: Card,
   m: TFunction = ENGLISH,
 ): { words: string; where: Where } {
-  if (card.pause && card.building)
+  if (card.pause)
     return {
       words: pauseLine(card.pause, m),
       where: "other",

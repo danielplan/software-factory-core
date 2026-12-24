@@ -31,7 +31,7 @@ board (`packages/server/src/app/plug-board.ts`).
 | `code`  | where branches, pull requests and releases go | GitHub or This computer (`fills: ["code"]`), the tracker's when it keeps code | Factory (the builder, the card panel, Resolve), Releases, Settings › Updates (Kobble's notes)    | `CodeHost` in `packages/server/src/code-host.ts`                                                               |
 | `tasks` | where work is tracked                         | the company's tracker: GitHub board, Jira or This computer (`tracker: true`)  | Factory, Signals (Fix makes a card), Explorations (the hand-off card), Releases (its repository) | `Cards` in `packages/server/src/cards/cards.ts`, made by `TasksOf` in `packages/server/src/cards/cards-for.ts` |
 
-A code host may merge a pull request (`merge`, used by merge on green);
+A code host may merge a pull request (`merge`, used by the build line's Merge step);
 one that cannot leaves the builder's pull requests for review. It may also
 say who is signed in (`signedIn`, for "Agreed by" on a card), give its
 issues (`issues`, the feedback board), its live events (`live`, so the

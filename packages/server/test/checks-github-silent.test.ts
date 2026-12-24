@@ -3,8 +3,8 @@ import { chmodSync, existsSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { cardCopyName } from "../src/extensions/factory/builder/card-copies.ts";
-import { TRYING_AGAIN } from "../src/extensions/factory/builder/code-host-calls.ts";
+import { TRYING_AGAIN } from "../src/code-host-calls.ts";
+import { cardCopyName } from "../src/extensions/factory/builder/card-folders.ts";
 import type { JobsOptions } from "../src/extensions/factory/builder/jobs.ts";
 import { readNote } from "../src/extensions/factory/builder/protocol.ts";
 import { Slow } from "../src/refused.ts";

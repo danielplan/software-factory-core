@@ -98,7 +98,7 @@
   few times and then pauses the card, a pause at the pull request keeps the
   checked commit so the next job only opens it, and a limit is counted on
   the clock from the call, never from the timer's start
-  (`packages/server/src/extensions/factory/builder/code-host-calls.ts`,
+  (`packages/server/src/code-host-calls.ts`,
   `packages/server/src/time-limit.ts`; [card 431](../../../runs/issue-431-a-passing-github-error-no-longer-ends-a-run.md),
   [when GitHub hiccups](../features/github-hiccups.md)). That a stale timer
   caused the instant timeouts is a guess: they were not reproduced. Two

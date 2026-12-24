@@ -18,6 +18,7 @@ import {
   ListChecks,
   type LucideIcon,
   Sparkles,
+  Split,
   SquareKanban,
   UserRound,
   Wrench,
@@ -47,12 +48,15 @@ const ICONS: Record<FlowIcon, LucideIcon> = {
   person: UserRound,
   book: BookMarked,
   "pull-request": GitPullRequest,
+  decision: Split,
 };
 
 export type DotData = {
   step: FlowStep | null;
-  // For To do and Review, their name.
+  // The step's name, or the column of a spot without a step.
   name: string;
+  // The ways it ends the card early, in words.
+  early: string[];
   // The extension that adds the step, when it is not Factory.
   from: string | null;
   chosen: boolean;
@@ -103,22 +107,37 @@ function Handles() {
   ));
 }
 
+// A decision is a diamond: a square turned, its icon upright.
+function Diamond() {
+  return (
+    <span
+      aria-hidden
+      style={{ width: DOT * 0.72, height: DOT * 0.72 }}
+      className="absolute rotate-45 rounded-md border border-border bg-ground"
+    />
+  );
+}
+
+// The shape of a step by who does it; the decision is a diamond.
+function shapeOf(step: FlowStep | null): string {
+  if (!step)
+    return "rounded-full border-transparent bg-ground text-muted-foreground";
+  if (step.who === "agent")
+    return "rounded-full border-wash-foreground bg-wash-foreground text-white";
+  if (step.icon === "decision") return "border-transparent text-foreground";
+  return "rounded-lg border-border bg-ground text-foreground";
+}
+
 function Shape({ step }: Readonly<{ step: FlowStep | null }>) {
   const Icon = step ? ICONS[step.icon] : SquareKanban;
+  const decision = step?.icon === "decision";
   return (
     <span
       style={{ width: DOT, height: DOT }}
-      className={cn(
-        "relative grid place-items-center border",
-        !step &&
-          "rounded-full border-transparent bg-ground text-muted-foreground",
-        step?.who === "agent" &&
-          "rounded-full border-wash-foreground bg-wash-foreground text-white",
-        step?.who === "runner" &&
-          "rounded-lg border-border bg-ground text-foreground",
-      )}
+      className={cn("relative grid place-items-center border", shapeOf(step))}
     >
-      <Icon aria-hidden className="size-5" strokeWidth={1.75} />
+      {decision && <Diamond />}
+      <Icon aria-hidden className="relative size-5" strokeWidth={1.75} />
       {step && asksOwner(step) && (
         <span className="absolute -top-1 -right-1 grid size-5 place-items-center rounded-full bg-card text-warning shadow-card">
           <Hand aria-hidden className="size-3" />
@@ -180,9 +199,7 @@ export function Dot({ data }: NodeProps<DotNode>) {
         <Shape step={step} />
         <Marked mark={data.mark} failures={data.failures} />
       </span>
-      <span className="text-xs leading-tight font-medium">
-        {step?.name ?? data.name}
-      </span>
+      <span className="text-xs leading-tight font-medium">{data.name}</span>
       {step?.skill && (
         <span className="-mt-1 font-mono text-[10px] text-wash-foreground">
           {step.skill}
@@ -193,6 +210,11 @@ export function Dot({ data }: NodeProps<DotNode>) {
           {t("factory.flow.failed", { count: data.mark.fails })}
         </span>
       )}
+      {data.early.map((words) => (
+        <span key={words} className="-mt-0.5 text-[10px] text-success">
+          {words}
+        </span>
+      ))}
       {data.from && (
         <span className="-mt-0.5 rounded bg-ground px-1.5 text-[10px] font-medium text-muted-foreground">
           {t("factory.flow.from", { extension: data.from })}

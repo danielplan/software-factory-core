@@ -215,20 +215,20 @@ function builderScreenshotsSection(
 ${saved}${missing}`;
 }
 
-// What the builder said it did not prove: the check settles each one. It
-// either proves it, or lists it in its Proof as a promise not proven, with
-// why; a doubt that touches no promise of the card (a file near its size
-// limit) goes under "Later" and never sets the mark.
+// What the builder said it did not prove: each is one more thing the check
+// must answer, and its finish is refused while one has no verdict.
 export function doubtsSection(doubts: string[]): string {
   if (doubts.length === 0) return "";
-  const list = doubts.map((line) => `- ${line}`).join("\n");
+  const list = doubts
+    .map((line, at) => `${String(at + 1)}. ${line}`)
+    .join("\n");
   return `## The builder's doubts
 
-The builder wrote that it did not prove these. Only your Proof decides what the owner is told was not seen, so settle each one:
+The builder wrote that it did not prove these. They are part of what must be proven: give every one a verdict in \`promises\`, naming its number in \`doubts\` (\`doubts: [1]\`; one promise may answer several). Your finish is refused while one has none.
 
 ${list}
 
-Try each. When it touches a promise of the card, prove that promise, or report it as \`not-proven\` (with \`why\`, \`look_at\` and \`try_it\`, as proof.md says). A doubt that touches no promise of the card goes under "Later" in the run file, never among the promises.`;
+Try each, and prove it or report it as \`not-proven\` (with \`why\`, \`look_at\` and \`try_it\`, as proof.md says).`;
 }
 
 // The prompt of a step in a conversation of its own (the feature check),
@@ -266,6 +266,14 @@ export async function ownStepPrompt(
     : products;
 }
 
+// What a turn needs besides its prompt: a browser, what its session is told
+// (env), and the builder's doubts its finish must answer.
+export type StepNeeds = {
+  browser: boolean;
+  env?: Record<string, string>;
+  doubts?: string[];
+};
+
 // The step's turn in its own conversation, its copy's products with a
 // screen running meanwhile, started and stopped by the factory
 // (copy-servers.ts). When they do not start, the turn is not taken: `stopped`
@@ -277,7 +285,7 @@ export async function ownStepTurn<A>(
       prompt: string,
       conversation: { id: string; resume: boolean },
       clashes: undefined,
-      needs: { browser: boolean; env?: Record<string, string> },
+      needs: StepNeeds,
       ending: Ending,
     ) => Promise<A>;
   },
@@ -312,6 +320,9 @@ export async function ownStepTurn<A>(
               {
                 browser: open.started.some((one) => one.screen),
                 ...(control ? { env: control.env } : {}),
+                ...(step.skill === "check-feature" && tools.doubts
+                  ? { doubts: tools.doubts() }
+                  : {}),
               },
               ending,
             ),

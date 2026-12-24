@@ -232,3 +232,33 @@ test("the upkeep looks at most once an hour, every five minutes when the disk is
   await upkeep.now();
   assert.equal(looked, 3, "asked to look now, it looks");
 });
+
+test("a prototype with a commit that was not pushed stays", async () => {
+  const { source, copy } = await project();
+  const a = await copy("X-4/a", "proto/X-4-a");
+  const origin = `${source}-origin.git`;
+  await git("init", "--quiet", "--bare", origin);
+  await git("-C", source, "remote", "add", "origin", origin);
+  await git("-C", source, "push", "--quiet", "origin", "main", "proto/X-4-a");
+  await git(
+    "-C",
+    a,
+    "-c",
+    "user.name=t",
+    "-c",
+    "user.email=t@t",
+    "commit",
+    "--allow-empty",
+    "-qm",
+    "Not pushed",
+  );
+
+  const kept = await tidyCopies(options(source));
+  assert.deepEqual(kept.removed, []);
+  assert.deepEqual(kept.kept, [
+    { path: a, why: "it has commits that are not on the code host" },
+  ]);
+
+  await git("-C", a, "push", "--quiet", "origin", "HEAD:proto/X-4-a");
+  assert.deepEqual((await tidyCopies(options(source))).removed, [a]);
+});
