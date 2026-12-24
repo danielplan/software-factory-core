@@ -38,8 +38,8 @@ const ALL_PROVEN = checkOf([proven("It works.")]);
 test("the check gets the builder's doubts to settle, in its prompt", () => {
   assert.equal(doubtsSection([]), "");
   const text = doubtsSection(["The release was never published."]);
-  assert.match(text, /- The release was never published\./);
-  assert.match(text, /Later/);
+  assert.match(text, /1\. The release was never published\./);
+  assert.match(text, /doubts: \[1\]/);
   assert.match(text, /`try_it`/);
 });
 

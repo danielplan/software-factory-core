@@ -5,10 +5,11 @@
 // report and is tried again, up to the fixer's rounds; one that goes back
 // sends the report to the earlier step and walks on from there, up to its
 // rounds, passing by a step that runs once; any other failure, or rounds
-// used up, stops the card. Kept apart
+// used up, stops the card. A step may also end the card itself (Review or
+// Done): nothing runs after it. Kept apart
 // from what each step does (build-line.ts), so it is checked on its own.
 
-import type { FlowLine, PlacedStep } from "@software-factory/core";
+import type { FlowEnd, FlowLine, PlacedStep } from "@software-factory/core";
 
 import type { RunReason } from "./build-runs.ts";
 import { type Note, ownerAsk } from "./protocol.ts";
@@ -17,9 +18,10 @@ export type Outcome =
   | { kind: "pass" }
   | { kind: "fail"; report: string }
   | { kind: "stop"; text: string; note: Note; reason?: RunReason }
-  // Nothing more for the builder: a person works on it by hand, or the card
-  // was done already; why, for the card's run.
-  | { kind: "left"; why?: string };
+  // The step ended the card: it is in Review or Done now.
+  | { kind: "end"; to: FlowEnd }
+  // Nothing more for the builder: a person works on it by hand.
+  | { kind: "left" };
 
 // An agent's answer as the step's outcome.
 export function outcomeOf(
@@ -58,6 +60,7 @@ export type Walked =
   | { kind: "done" }
   | { kind: "stop"; text: string; note: Note; reason?: RunReason }
   | { kind: "left" }
+  | { kind: "end"; to: FlowEnd }
   // Rounds used up, or a failure with nowhere to go: the step, its report.
   | { kind: "failed"; step: PlacedStep; report: string };
 

@@ -172,7 +172,7 @@ There is no button.
   `software-factory prototype #7`) goes once nobody used it for a while
   (Settings › Prototypes, "Take away an unused prototype's copy after", 14
   days; 0 keeps them), or after an hour unused while the disk is nearly
-  full. A copy goes only with no changes in it (no new files either, but
+  full. A copy goes only with all on the code host (no changes, but
   `node_modules`), no program running in it, the factory not making or
   running it, and not locked; its branch stays, so opening it again makes
   the copy again, and its other files beside it stay but `<copy>.used`. A

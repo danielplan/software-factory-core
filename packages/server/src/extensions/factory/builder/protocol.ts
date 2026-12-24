@@ -18,11 +18,10 @@ export const NOTES = [
   "progress",
   "moved-back",
   "review-ready",
-  // Merged on green: the builder merged it itself.
+  // Merged by the builder: everything proven, or the owner pressed Merge.
   "merged",
-  // Merge on green could not merge it because main moved on while it was
-  // built (another card merged first): it goes back to To do, to be built
-  // again on the newest main.
+  // Written by earlier releases when main had moved on and the card went
+  // back to To do; still read on those cards, never written now.
   "merge-again",
   "fixed",
   "checks-failed",

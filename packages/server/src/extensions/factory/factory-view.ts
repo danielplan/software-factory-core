@@ -183,10 +183,10 @@ export function factoryView(
     stuck: work?.stuck ?? [],
     columns: FACTORY_COLUMNS.map((column) => ({
       ...column,
-      // The board's order: To do is built from the top.
-      cards: cards
-        .filter((one) => one.column === column.id)
-        .map((one) => one.card),
+      cards: ordered(
+        column.id,
+        cards.filter((one) => one.column === column.id).map((one) => one.card),
+      ),
     })),
     builder: builderOf(work),
     hold: holdOf(work),
@@ -202,6 +202,12 @@ function readingOf(work: WorkView | null) {
     read: work?.read ?? null,
     orders: work?.orders ?? false,
   };
+}
+
+// Done shows the newest cards first (the highest number); every other column
+// keeps the board's order: To do is built from the top.
+function ordered(column: Column, cards: FactoryCard[]): FactoryCard[] {
+  return column === "done" ? cards.sort((a, b) => b.number - a.number) : cards;
 }
 
 // What a card in Review or being settled shows: a clash with main (Resolve),

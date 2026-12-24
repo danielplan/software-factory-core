@@ -16,6 +16,7 @@ import {
   ProjectsTidying,
   projectsToTidy,
 } from "../src/app/hub/tidy-projects.ts";
+import type { TaskBoards } from "../src/cards/cards-for.ts";
 import { noteFactory, notedFolders } from "../src/known-folders.ts";
 import { homeOf } from "../src/prototypes/copies.ts";
 
@@ -61,7 +62,7 @@ async function shop(name: string, parent = tmpdir()) {
       join(homeOf(source), `issue-${String(n)}`),
       `factory/issue-${String(n)}`,
     );
-  return { source, prototype };
+  return { source, copyAt, prototype };
 }
 
 function tidying(
@@ -181,4 +182,58 @@ test("it looks at most once an hour, every five minutes while the disk is nearly
   tidy.due();
   await tidy.settled();
   assert.equal(existsSync(second), false);
+});
+
+test("a closed project's merged card goes with its data; without the board to say so, nothing does", async () => {
+  const { source, copyAt } = await shop("closed");
+  const home = mkdtempSync(join(tmpdir(), "kobble-"));
+  addProject(home, source);
+  const copy = await copyAt(
+    join(`${source}-factory-copies`, "card-7"),
+    "factory/issue-7",
+  );
+  mkdirSync(`${copy}-data`);
+  const tidy = (boards: TaskBoards) =>
+    new ProjectsTidying({
+      home,
+      boards,
+      say: () => undefined,
+      inUse: () => Promise.resolve([]),
+    }).tidyAll();
+  const root = join(source, "factory");
+  mkdirSync(root);
+  writeFileSync(
+    join(root, "factory.json"),
+    JSON.stringify({ name: "Shop", about: "Sells things.", tracker: "github" }),
+  );
+  writeFileSync(
+    join(root, "board.json"),
+    JSON.stringify({
+      github: {
+        repository: "a/b",
+        number: 1,
+        owner: "a",
+        label: "*",
+        stages: {},
+      },
+    }),
+  );
+  const boardOf = (list: () => Promise<unknown>): TaskBoards => ({
+    github: () => ({
+      cards: { list, show: () => Promise.reject(new Error("no")) } as never,
+      repository: "a/b",
+    }),
+  });
+
+  await tidy(boardOf(() => Promise.reject(new Error("down"))));
+  assert.equal(existsSync(copy), true);
+  assert.equal(existsSync(`${copy}-data`), true);
+
+  await tidy(
+    boardOf(() =>
+      Promise.resolve([{ number: 7, stage: "done", closed: true, labels: [] }]),
+    ),
+  );
+  assert.equal(existsSync(copy), false);
+  assert.equal(existsSync(`${copy}-data`), false);
 });

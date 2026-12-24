@@ -54,7 +54,7 @@ export const builderSettings: SettingGroup = {
     {
       key: MERGE_ON_GREEN_KEY,
       label: "When a card passes its checks",
-      help: "Merge it at once: the builder merges its own pull request, checks main again, and takes the change back out (with a new stuck card saying why) when main fails. Wait for your review: the pull request waits in Review until you press Merge.",
+      help: "Merge it at once: a card is merged by itself only when everything is proven and its checks pass on the newest main; anything open waits in Review. Wait for your review: every card waits in Review until you press Merge.",
       kind: "choice",
       default: "",
       choices: [
@@ -104,7 +104,7 @@ export function askOverMinutes(root: string | null): number {
     : ASK_OVER_DEFAULT;
 }
 
-// Whether the builder merges its own pull request once every check passes
+// Whether the builder merges its own pull request when everything is proven
 // (merge on green); off unless the team chose it (decision 0070): the owner's
 // Merge, or Merge all, is what puts work into main.
 export function mergesOnGreen(root: string | null): boolean {

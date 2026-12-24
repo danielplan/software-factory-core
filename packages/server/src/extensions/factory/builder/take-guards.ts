@@ -51,7 +51,7 @@ export async function beforeTaking(tools: Guarding): Promise<Outcome | null> {
   if (why === null) return null;
   await call(() => tools.say(why, "nothing-to-change"));
   await call(() => tools.cards.move(card.number, "done"));
-  return { kind: "left", why };
+  return { kind: "end", to: "done" };
 }
 
 // Why a card with no new request is finished already: its own pull request
@@ -114,5 +114,5 @@ export async function doneAlready(
   const why = `${text.trim()}\n\nThe builder found nothing to build, so there is no pull request, and the card goes to Done. If it still happens for you, say how in a comment and move the card to **To do**.`;
   await tools.say(why, "nothing-to-change");
   await tools.cards.move(tools.card.number, "done");
-  return { kind: "left", why };
+  return { kind: "end", to: "done" };
 }
