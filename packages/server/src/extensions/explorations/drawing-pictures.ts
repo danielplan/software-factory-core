@@ -23,6 +23,7 @@ import {
   notesScript,
   PICTURE_FIT,
   pictureDocument,
+  sketchPictureDocument,
   type Thing,
 } from "@software-factory/core";
 
@@ -67,6 +68,9 @@ const DRAW_MS = 60_000;
 // window.
 const SIZE = `${String(HTML_FRAME_WIDTH)},1`;
 
+// Doodle's notes on a sketch run for its picture, as on the other pictures.
+const NOTES = { new: "New: {label}", open: "? {label}", hidden: false };
+
 // What drawing one picture needs: where it is kept, the browser, and how long
 // the browser may take.
 type DrawingWork = {
@@ -75,6 +79,17 @@ type DrawingWork = {
   photograph: Photograph;
   waitMs?: number;
 };
+
+// An interactive sketch is pictured in the state that was sent: from the
+// picture taken then, or, with none kept, by running it as far apart as the
+// board does.
+function sketchRun(thing: DrawingThing, drawing: HtmlDrawing): string | null {
+  if (!drawing.interactive || thing.sent?.html) return null;
+  return sketchPictureDocument(drawing.html, drawing.tokens ?? {}, {
+    state: thing.sent?.state ?? null,
+    notes: NOTES,
+  });
+}
 
 // One drawing's picture in the exploration's folder (the one kept by an
 // earlier hand-off when the drawing is the same).
@@ -87,11 +102,10 @@ async function drawn(
   // follows all of it: the drawing's tokens too, how it is fitted and how
   // Doodle's notes are drawn (a picture kept before either changed is drawn
   // again).
-  // An interactive sketch is pictured in the state that was sent, from the
-  // picture taken then: no script runs for it.
+  const run = sketchRun(thing, drawing);
   const html = thing.sent?.html ?? drawing.html;
   const hash = createHash("sha1")
-    .update(frameDocument(html, drawing.tokens, false))
+    .update(run ?? frameDocument(html, drawing.tokens, false))
     .update(`${SIZE}${PICTURE_FIT}${notesScript()}`)
     .digest("hex")
     .slice(0, 8);
@@ -100,7 +114,7 @@ async function drawn(
   const folder = mkdtempSync(join(tmpdir(), "drawing-"));
   try {
     const file = join(folder, "drawing.html");
-    writeFileSync(file, pictureDocument(html, drawing.tokens));
+    writeFileSync(file, run ?? pictureDocument(html, drawing.tokens));
     const shot = join(folder, "drawing.png");
     const limit = AbortSignal.timeout(on.waitMs ?? DRAW_MS);
     await Promise.race([

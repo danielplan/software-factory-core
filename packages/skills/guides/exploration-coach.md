@@ -93,8 +93,8 @@ question to the team may be a spot with `data-say="We go with B"`, their
 message on a click. The screen you draw is never one: its buttons stay plain
 picture, even when they look like options. **Looks right** means agreed.
 
-**A control of its own** (`draw`, `interactive`), say for "How many?":
-`<input id="n" type="range" max="6"><ol id="t"></ol><script>if(kobble.state)n.value=kobble.state;(n.oninput=()=>{t.innerHTML="<li>Reminder</li>".repeat(n.value);kobble.answer(n.value+" reminders",n.value)})()</script>`
+**A control of its own** (`draw`, `interactive`, `starts` "3 reminders"):
+`<div data-control><input id="n" type="range" max="6"></div><ol id="t"></ol><script>if(kobble.state)n.value=kobble.state;(n.oninput=()=>{t.innerHTML="<li>Reminder</li>".repeat(n.value);kobble.answer(n.value+" reminders",n.value)})()</script>`
 
 **A pick the team worked past settles itself.** When ways wait and the team
 goes on (a prototype is built on one, or they work in one), that way

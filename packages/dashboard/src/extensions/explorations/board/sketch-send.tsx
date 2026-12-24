@@ -5,23 +5,18 @@
 import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-export type SketchAnswer = { words: string; state: string };
+import { type SketchAnswer, sketchBar } from "./sketch-answer";
 
 export function SketchSend({
-  answer,
-  sent,
   send,
-}: Readonly<{
-  // What the sketch holds now; none before it said.
-  answer: SketchAnswer | null;
-  sent: SketchAnswer | null;
-  send: (answer: SketchAnswer) => void;
-}>) {
+  ...at
+}: Readonly<
+  Parameters<typeof sketchBar>[0] & { send: (answer: SketchAnswer) => void }
+>) {
   const t = useTranslation().t;
-  const now = answer ?? sent;
+  const { now, done } = sketchBar(at);
   if (!now) return null;
-  const done =
-    sent !== null && now.words === sent.words && now.state === sent.state;
+  const { sent } = at;
   const again = sent === null ? t("sketch.send.send") : t("sketch.send.again");
   return (
     <div className="-mx-3 -mb-3 flex items-center justify-between gap-3 border-t border-line-soft px-3 py-2.5">

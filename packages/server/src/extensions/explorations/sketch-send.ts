@@ -50,7 +50,11 @@ export function sketchSent(
   )
     throw new Refused(`${act.id} is not an interactive sketch.`);
   // The same answer twice (two quick presses) is heard once.
-  if (thing.sent?.words === act.words && thing.sent.state === act.state) return;
+  const same =
+    thing.sent?.words === act.words && thing.sent.state === act.state;
+  // Asked about again, the same answer is one to give.
+  const asked = talks.asking.showing(id, act.id);
+  if (same && !(asked && !asked.answered)) return;
   const html = kept(act.picture);
   const sent = {
     words: act.words,
@@ -60,6 +64,9 @@ export function sketchSent(
   const next = { ...thing, sent };
   delete next.ownWords;
   store.saveBoard(id, withThing(board, next));
-  const asked = talks.asking.sketchAnswered(id, act.id, act.words);
-  void talks.say(id, asked ? act.words : `On “${thing.title}”: ${act.words}.`);
+  const answered = talks.asking.sketchAnswered(id, act.id, act.words);
+  void talks.say(
+    id,
+    answered ? act.words : `On “${thing.title}”: ${act.words}.`,
+  );
 }

@@ -48,6 +48,8 @@ const DESCRIPTION = [
   "A way still waiting for its pick sends nothing from its picture: only Pick this way is clicked.",
   "Make a screen usable with HTML and CSS alone where it shows how it works: tabs (radio inputs), switches and checkboxes, details, links to #ids to walk a flow of screens.",
   "interactive true: when the answer is more than a tap (how many, which order, sorting, trying something out). Write the control the question needs with inline script, and let the sketch itself change as it is tried (a slider adds reminders, a drag moves a section, a switch turns a part off).",
+  "Put a slider, a picker or any control that is not itself part of the screen in <div data-control>…</div> above the drawn screen: Kobble draws it as a light blue box of its own, told apart from the screen.",
+  "starts: the answer it holds before it is touched, in words, matching what your script first shows.",
   "It must work with a mouse, a finger and the keyboard. Call kobble.answer(words, state) on load and on every change: words say the answer as it would be read (“5 reminders”), state is what your script needs to draw it again; on load start from kobble.state when it is not null.",
   "Draw no send button: Kobble puts Send under the sketch and only that sends. Then `ask` with kind sketch naming it.",
   "way A, B, C or D: a screen or a flow, for ways that differ in what a person sees or in how it works:",
@@ -75,6 +77,17 @@ function needed(a: Args, name: string): string {
   return value;
 }
 
+// What an interactive sketch has beside its html: Send shows its starting
+// answer before the sketch is touched, whatever its script does.
+function controlled(a: Args) {
+  const starts = text(a, "starts")?.trim();
+  if (!starts)
+    throw new Refused(
+      "An interactive sketch needs starts: the answer it holds before it is touched, in words (“3 reminders”).",
+    );
+  return { interactive: true as const, starts };
+}
+
 // A drawing in HTML or SVG: a new one, or the same one drawn again.
 function htmlAct(a: Args): Act {
   const note = text(a, "note")?.trim();
@@ -82,7 +95,7 @@ function htmlAct(a: Args): Act {
   const drawing = {
     form: "html" as const,
     html: checkHtml(needed(a, "html"), interactive),
-    ...(interactive ? { interactive: true as const } : {}),
+    ...(interactive ? controlled(a) : {}),
     ...(note ? { note } : {}),
   };
   const id = text(a, "id");
@@ -133,6 +146,12 @@ function pageOf(a: Args, on: DrawOn): string {
   });
 }
 
+const STARTS = z
+  .string()
+  .max(300)
+  .optional()
+  .describe("kind html, interactive: the answer it holds untouched, in words.");
+
 export function addDrawTool(server: McpServer, on: DrawOn): void {
   server.registerTool(
     "draw",
@@ -162,6 +181,7 @@ export function addDrawTool(server: McpServer, on: DrawOn): void {
           .describe(
             "kind html: true when its own script makes a control the team tries.",
           ),
+        starts: STARTS,
         note: z
           .string()
           .max(300)

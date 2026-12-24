@@ -89,7 +89,9 @@ const BASE = `
 html,body{margin:0;overflow:hidden}
 body{padding:${PAD}px;background:var(--bg);color:var(--text);font:13px/1.4 var(--font);overflow-wrap:break-word}
 *{box-sizing:border-box}
-svg{max-width:100%;height:auto}`;
+svg{max-width:100%;height:auto}
+[data-control]{background:#f3f6ff;border:1px dashed #3156d866;border-radius:12px;padding:12px;margin-bottom:14px}
+input[type=range]{width:100%;min-height:32px;accent-color:#3156d8}`;
 
 // What a spot that says something (data-say) looks like, only in a sketch that
 // can be clicked: a pointer, a tint on hover, and once said a check after its

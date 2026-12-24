@@ -20,7 +20,7 @@ import type { Talk } from "../../coach/talk.ts";
 import { Refused, refuseAny } from "../../refused.ts";
 import { openChoice } from "./choice-rules.ts";
 import { ideasHeldBack } from "./card.ts";
-import { waysWaiting } from "./drawings.ts";
+import { waitingSketches, waysWaiting } from "./drawings.ts";
 import { boardAnswers, sketchShown } from "./question-board.ts";
 import {
   answerAsk,
@@ -206,8 +206,14 @@ function waitingOnBoard(board: Board, ask: Ask) {
     (one) => one.kind === "drawing" && one.way && shown.has(one.id),
   );
   const ways = covered ? null : waysWaiting(board);
-  return ways ? { what: ways, ways: true } : null;
+  if (ways) return { what: ways, ways: true };
+  const sketch = waitingSketches(board).find((one) => !shown.has(one.id));
+  return sketch ? { what: sketch.title, ways: false, sketch: sketch.id } : null;
 }
+
+// How to put a sketch that waits unasked to the team.
+const askSketch = (id: string) =>
+  ` Ask it with kind sketch naming ${id}, or take it off (remove).`;
 
 // Doodle's questions in each exploration's chat: the one asked in the
 // turn being written, put under that turn's answer once it is over (or as
@@ -260,7 +266,8 @@ export class Asking {
     if (!waiting) return;
     throw new Refused(
       `“${waiting}” is still waiting for the team. One question at a time: ask nothing more until it is answered.` +
-        (onBoard?.ways ? WAYS_WORKED_ON : ""),
+        (onBoard?.ways ? WAYS_WORKED_ON : "") +
+        (onBoard?.sketch ? askSketch(onBoard.sketch) : ""),
     );
   }
 
@@ -298,6 +305,21 @@ export class Asking {
   // question folds as answered in their own words.
   personSaid(id: string): void {
     answeredInOwnWords(this.at(id));
+    this.settleSketches(id);
+  }
+
+  // A sketch that waits without a question naming it is settled by their
+  // words too.
+  private settleSketches(id: string): void {
+    const board = this.on.store().board(id);
+    const waiting = new Set(waitingSketches(board).map((one) => one.id));
+    if (waiting.size === 0) return;
+    const things = board.things.map((one) =>
+      one.kind === "drawing" && waiting.has(one.id)
+        ? { ...one, ownWords: true as const }
+        : one,
+    );
+    this.on.store().saveBoard(id, { ...board, things });
   }
 
   // Hand off pressed: a question only the chat has folds; one the board
@@ -332,10 +354,12 @@ export class Asking {
   // Hand-off waits for the open question.
   refuseOpenQuestion(id: string): void {
     const open = openQuestion(this.on.talk(id));
-    if (open && isQuestion(open))
-      throw new Refused(
-        `“${open.question}” is still waiting for the team's answer.`,
-      );
+    const waiting =
+      open && isQuestion(open)
+        ? open.question
+        : waitingSketches(this.on.store().board(id))[0]?.title;
+    if (waiting)
+      throw new Refused(`“${waiting}” is still waiting for the team's answer.`);
   }
 
   // One question waits for the team at a time: a quick question in the
@@ -350,9 +374,9 @@ export class Asking {
 
   // A new choice on the board, refused while a question waits in the chat.
   noQuestionWaiting(id: string): void {
-    if (this.waiting(id))
+    if (this.waiting(id) || waitingSketches(this.on.store().board(id))[0])
       throw new Refused(
-        "A question already waits for the team in the chat. One question at a time: add the choice once it is answered.",
+        "A question already waits for the team. One question at a time: add the choice once it is answered.",
       );
   }
 

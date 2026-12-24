@@ -20,7 +20,7 @@ import { PartPick, type PartPicked, Say } from "./drawing-part";
 import { WayPick } from "./drawing-way";
 import { HtmlDrawing, SpotAnswers } from "./drawing-html";
 import { InteractiveSketch, type SentAnswer } from "./interactive-sketch";
-import { questionOf, type Waiting } from "./question";
+import { isInteractive, isOpen, waitingOf } from "./question";
 import { ScreenSketch, ScreensFlow, SketchLook } from "./drawing-screen";
 import { PointIcon, Scene } from "./drawing-scene";
 import { OpenSpot } from "./drawing-spots";
@@ -108,27 +108,13 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
               onNeed={onNeed}
               say={waiting ? null : said}
               act={act}
+              open={isOpen(data.page, thing.id)}
             />
           </Say>
         </PartPick>
       </SketchLook>
     </Frame>
   );
-}
-
-// What shows a question: a sketch with its own control until something was
-// sent, and ways the chat asks about until one is picked.
-function waitingOf(
-  page: ThingNode["data"]["page"],
-  thing: DrawingThing,
-): Waiting | undefined {
-  const asked = questionOf(page, thing.id);
-  const interactive = isInteractive(thing);
-  if (!interactive && !asked) return undefined;
-  const done = interactive
-    ? Boolean(thing.sent) || Boolean(asked?.answered)
-    : thing.reaction === "yes";
-  return done || thing.ownWords ? "answered" : "waiting";
 }
 
 // In the card's bar: a way's pick, or Looks right; an interactive sketch is
@@ -168,12 +154,14 @@ function Body({
   onNeed,
   say,
   act,
+  open,
 }: Readonly<{
   thing: DrawingThing;
   notesHidden: boolean;
   onNeed: (need: number) => void;
   say: ((words: string) => void) | null;
   act: ReturnType<typeof useBoardDo>;
+  open: boolean;
 }>) {
   const { drawing } = thing;
   if (drawing.form !== "html") return <DrawingBody drawing={drawing} />;
@@ -199,6 +187,8 @@ function Body({
         html={drawing.html}
         tokens={drawing.tokens}
         sent={thing.sent ?? null}
+        starts={drawing.starts}
+        open={open}
         notesHidden={notesHidden}
         onNeed={onNeed}
         say={say}
@@ -208,9 +198,6 @@ function Body({
     </>
   );
 }
-
-const isInteractive = (thing: DrawingThing) =>
-  thing.drawing.form === "html" && thing.drawing.interactive === true;
 
 // The older, fixed forms; a drawing in HTML has its own body below.
 function DrawingBody({

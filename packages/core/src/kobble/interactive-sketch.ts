@@ -5,7 +5,7 @@
 // go to another address, which the sketch's own policy cannot stop. The page
 // hears from it only by messages, which it checks (sketch-messages.ts).
 
-import { documentWith } from "./drawing-document.ts";
+import { documentWith, HTML_FRAME_WIDTH } from "./drawing-document.ts";
 import { notesScript } from "./drawing-notes.ts";
 
 // The sketch's frame and Kobble's around it: scripts, and nothing else.
@@ -96,12 +96,13 @@ report();
 })()`;
 }
 
-// Kobble's own frame around the sketch: it holds the sketch's frame, and
-// passes its messages on to the page. Only the sketch's frame is heard.
-export function interactiveDocument(
+// Kobble's own frame around the sketch: it holds the sketch's frame and does
+// with its messages what `hears` says. Only the sketch's frame is heard.
+function wrapped(
   html: string,
   tokens: Record<string, string>,
   settings: SketchSettings,
+  frame: { hears: string; style: string },
 ): string {
   const sketch = documentWith(html, tokens, {
     clickable: settings.says,
@@ -110,15 +111,51 @@ export function interactiveDocument(
     tail: `<script data-kobble>${after(settings)}</script>`,
   });
   const relay = `(()=>{const f=document.querySelector("iframe");
-addEventListener("message",(e)=>{if(e.source===f.contentWindow&&e.data&&e.data.kobble===1)parent.postMessage(e.data,"*")});
+addEventListener("message",(e)=>{if(e.source===f.contentWindow&&e.data&&e.data.kobble===1){${frame.hears}}});
 f.srcdoc=${json(sketch)};})()`;
-  const style =
-    "html,body{margin:0;overflow:hidden;height:100%}iframe{display:block;border:0;width:100%;height:100%}";
   return [
     `<!doctype html><html><head><meta charset="utf-8">`,
     `<meta http-equiv="Content-Security-Policy" content="${WRAPPER_POLICY}">`,
-    `<style>${style}</style></head><body>`,
+    `<style>${frame.style}</style></head><body>`,
     `<iframe sandbox="${SKETCH_SANDBOX}" title="sketch"></iframe>`,
     `<script>${relay}</script></body></html>`,
   ].join("");
+}
+
+// The sketch on the board: its messages are passed on to the page.
+export function interactiveDocument(
+  html: string,
+  tokens: Record<string, string>,
+  settings: SketchSettings,
+): string {
+  return wrapped(html, tokens, settings, {
+    hears: 'parent.postMessage(e.data,"*")',
+    style:
+      "html,body{margin:0;overflow:hidden;height:100%}iframe{display:block;border:0;width:100%;height:100%}",
+  });
+}
+
+// The card's widths, narrowest first, and what a card adds around a sketch.
+const CARDS = [480, 600, 720, 840];
+const EDGE = 480 - HTML_FRAME_WIDTH;
+
+// The sketch for a picture of it, in the state sent: it runs as on the board,
+// as far apart, and its frame takes the size the sketch says it needs.
+export function sketchPictureDocument(
+  html: string,
+  tokens: Record<string, string>,
+  settings: Pick<SketchSettings, "state" | "notes">,
+): string {
+  return wrapped(
+    html,
+    tokens,
+    { ...settings, says: false, width: HTML_FRAME_WIDTH },
+    {
+      hears: `const m=e.data;if(m.type!=="size")return;
+const all=${json(CARDS.map((card) => card - EDGE))};
+f.style.width=(m.need<=all[0]?all[0]:all.find(w=>w>=m.need+24)||all[all.length-1])+"px";
+f.style.height=Math.min(Number(m.height)||200,4000)+"px"`,
+      style: `html,body{margin:0}iframe{display:block;border:0;width:${String(HTML_FRAME_WIDTH)}px;height:200px}`,
+    },
+  );
 }

@@ -167,6 +167,10 @@ export const DRAWING_FORMS = [
   "play",
 ] as const;
 
+// How long what an interactive sketch sends may be.
+export const SENT_WORDS_MAX = 300;
+export const SENT_STATE_MAX = 4000;
+
 export const drawingSchema = z.discriminatedUnion("form", [
   // A drawing in HTML or SVG, drawn freely: shown in a sandboxed frame with
   // the product's design tokens. A spot still open carries data-open. The
@@ -177,6 +181,8 @@ export const drawingSchema = z.discriminatedUnion("form", [
     html: z.string().trim().min(1).max(HTML_DRAWING_MAX),
     // It has controls of its own, which run scripts apart from everything.
     interactive: z.literal(true).optional(),
+    // The answer such a sketch holds before it is touched, in words.
+    starts: z.string().trim().min(1).max(SENT_WORDS_MAX).optional(),
     tokens: z.record(lookName, lookValue).optional(),
     // Doodle's own words about it, shown below it, never inside the screen.
     note: z.string().trim().min(1).max(300).optional(),
@@ -290,10 +296,6 @@ export type Drawing = z.infer<typeof drawingSchema>;
 
 export const DRAWING_REACTIONS = ["yes", "change", "no"] as const;
 export type DrawingReaction = (typeof DRAWING_REACTIONS)[number];
-
-// How long what an interactive sketch sends may be.
-export const SENT_WORDS_MAX = 300;
-export const SENT_STATE_MAX = 4000;
 
 // A drawing on the board, beside the fields every thing has and its title
 // (schemas.ts): its form, the team's answer, and its place among a few ways.

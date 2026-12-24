@@ -206,6 +206,16 @@ function refuseForgetful(html: string): void {
       );
 }
 
+const SLIDER = /<input\b[^>]*\btype\s*=\s*["']?range\b/i;
+
+// A slider is no part of the screen it changes: it sits in a box of its own.
+function refuseLooseSlider(html: string): void {
+  if (SLIDER.test(html) && !/<[a-z][^>]*\sdata-control\b/i.test(html))
+    throw new Refused(
+      "Put the slider in <div data-control>…</div> above the drawn screen, so it is told apart from the screen.",
+    );
+}
+
 // The drawing, when it is safe to show: HTML or SVG that cannot reach out, nor
 // run unless it is an interactive sketch. Refused with why otherwise.
 export function checkHtml(html: string, interactive = false): string {
@@ -222,6 +232,9 @@ export function checkHtml(html: string, interactive = false): string {
         `A drawing holds no ${what}: ${interactive ? "it loads nothing and goes nowhere." : "it is shown in a sandbox that runs nothing. Draw it with HTML, CSS and SVG alone, or set interactive for a control of its own."}`,
       );
   refuseOutside(still);
-  if (interactive) refuseForgetful(drawing);
+  if (interactive) {
+    refuseForgetful(drawing);
+    refuseLooseSlider(drawing);
+  }
   return drawing;
 }

@@ -9,7 +9,7 @@ import { explorationsFactory } from "./explorations-factory.ts";
 // Controls made on demand (decision 0110): a sketch with its own script, kept
 // apart from everything, answered only by Send.
 
-const SLIDER = `<label>Reminders <input id="n" type="range" min="1" max="6"></label><div id="rows"></div>
+const SLIDER = `<div data-control><label>Reminders <input id="n" type="range" min="1" max="6"></label></div><div id="rows"></div>
 <script>const n=document.getElementById("n");if(kobble.state)n.value=kobble.state.n;n.oninput=()=>kobble.answer(n.value+" reminders",{n:n.value})</script>`;
 
 test("an interactive sketch may hold its own script and handlers, and still nothing that reaches out", () => {
@@ -65,6 +65,7 @@ test("Send keeps the answer and the state, answers the question once, and can be
             title: "How many reminders?",
             html: SLIDER,
             interactive: true,
+            starts: "3 reminders",
           },
         ],
         [

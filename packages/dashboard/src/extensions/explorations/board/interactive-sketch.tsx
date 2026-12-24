@@ -15,7 +15,8 @@ import {
 } from "../../../../../core/src/kobble/interactive-sketch.ts";
 import { HtmlDrawing } from "./drawing-html";
 import { type SketchMessage, sketchMessage } from "./sketch-messages";
-import { type SketchAnswer, SketchSend } from "./sketch-send";
+import type { SketchAnswer } from "./sketch-answer";
+import { SketchSend } from "./sketch-send";
 import { watchSketch } from "./sketch-watch";
 
 export type SentAnswer = SketchAnswer & { html?: string };
@@ -25,6 +26,9 @@ type Props = Readonly<{
   html: string;
   tokens?: Record<string, string>;
   sent: SentAnswer | null;
+  starts: string | undefined;
+  // A question waits for this sketch's answer.
+  open: boolean;
   notesHidden: boolean;
   onNeed: (need: number) => void;
   say: ((words: string) => void) | null;
@@ -96,6 +100,25 @@ function useDocument({
   return built;
 }
 
+// Stops a sketch gone silent, and starts watching again with a new document.
+function useWatch(
+  stopped: object | null,
+  document: object,
+  heard: { current: number },
+  stop: () => void,
+): void {
+  const latest = useRef(stop);
+  useEffect(() => {
+    latest.current = stop;
+  });
+  useEffect(() => {
+    if (stopped) return;
+    return watchSketch(heard, () => {
+      latest.current();
+    });
+  }, [stopped, document, heard]);
+}
+
 export function InteractiveSketch(props: Props) {
   // A sketch drawn again starts again.
   return <Sketch key={props.html} {...props} />;
@@ -106,6 +129,8 @@ function Sketch({
   html,
   tokens,
   sent,
+  starts,
+  open,
   notesHidden,
   onNeed,
   say,
@@ -119,6 +144,9 @@ function Sketch({
   const [height, setHeight] = useState(200);
   // Stopped, with its last picture.
   const [stopped, setStopped] = useState<{ picture?: string } | null>(null);
+  const stop = () => {
+    setStopped({ picture: picture.current });
+  };
   const built = useDocument({
     html,
     tokens,
@@ -131,9 +159,7 @@ function Sketch({
     beat: () => {
       heard.current = Date.now();
     },
-    failed: () => {
-      setStopped({ picture: picture.current });
-    },
+    failed: stop,
     size: (size) => {
       setHeight(Math.ceil(size.height));
       onNeed(size.need);
@@ -146,12 +172,7 @@ function Sketch({
       setAnswer({ words, state });
     },
   });
-  useEffect(() => {
-    if (stopped) return;
-    return watchSketch(heard, () => {
-      setStopped({ picture: picture.current });
-    });
-  }, [stopped, built]);
+  useWatch(stopped, built, heard, stop);
 
   if (stopped)
     return (
@@ -176,6 +197,8 @@ function Sketch({
       <SketchSend
         answer={answer}
         sent={sent}
+        starts={starts}
+        open={open}
         send={(now) => {
           send(withPicture(now, picture.current));
         }}
