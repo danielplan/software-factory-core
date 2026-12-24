@@ -14,6 +14,7 @@ chat. Doodle may suggest it, never decide it. Both run the same code
   kept, and Doodle names it.
 - It then shows as Dropped, under Done, with its conversation. When stopping
   or removing fails, it stays open, and Doodle says so and names the button.
+  Its prototypes may have stopped already; **Start** runs them again.
 - Doodle's `drop` tool (`drop-tool.ts`) takes the team's words and refuses
   when they did not say them since Doodle's last answer. It checks that the
   words were said, not what they mean.

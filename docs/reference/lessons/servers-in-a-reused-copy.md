@@ -14,6 +14,11 @@
   its products, and fails on a server it did not start
   ([the products running in a step](../features/step-products.md),
   [card 802](../../../factory/runs/issue-802-stale-server-in-the-copy.md)).
+- **A step's server does not reload after code is brought in.** The server was
+  started before the step reapplied the card's work, so the real Doodle said it
+  could not close the exploration. Keep: restart it with the step's restart
+  control before trying a change in the server
+  ([card 890](../../../factory/runs/issue-890-drop-again.md)).
 - **A server in a launcher test counts by its folder.** A test's own server
   on a part's port is "another folder's program" unless the part's `folder` is
   the test's, and only then is it taken as running outside. A part that
