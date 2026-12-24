@@ -216,3 +216,13 @@ git and Claude Code on the running server cannot be broken or hidden.
 - **Say:** A waiting card was seen saying why and carrying on, with a missing
   AI app. Nobody has seen it with git or Claude Code itself failing. If that
   part is wrong, a card stops as it did before; look the next time it happens.
+
+## Learnings
+
+Knowledge base: the lessons page `docs/reference/lessons/waits-that-repeat.md`,
+listed in the lessons index. The behaviour is on the feature page
+`stuck-and-paused-cards.md`; the design rule it follows (the real reason and
+what to do next) was there already.
+
+Suggestion for the factory core: a wait that is tried again keeps one note up to
+date with its new end, so the reason never leaves the screen while it lasts.
