@@ -117,6 +117,11 @@ type Parking = {
   onChange: () => void;
 };
 
+// An idea's title as its signal keeps it: none when it is blank.
+function named(title: string): { title?: string } {
+  return title.trim() ? { title: title.trim() } : {};
+}
+
 // The same, with the signal it made: Sprocket shows it as a card.
 export function keepIdea(
   on: Parking,
@@ -138,7 +143,7 @@ export function keepIdea(
       persona,
       at: now.toISOString(),
       text: idea.idea.trim() || idea.title,
-      ...(idea.title.trim() ? { title: idea.title.trim() } : {}),
+      ...named(idea.title),
       status: "new",
       to: null,
     },
