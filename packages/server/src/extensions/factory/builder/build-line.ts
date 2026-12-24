@@ -78,6 +78,8 @@ export class BuildLine {
   // The same for the calls that make up opening the pull request: each
   // of them may take a minute, so together they get longer.
   private readonly openCall: CodeHostCall;
+  // Tried again like the others, with no time limit of its own.
+  private readonly again: CodeHostCall;
 
   constructor(tools: LineTools) {
     this.tools = { ...tools, doubts: () => this.notProven };
@@ -90,6 +92,7 @@ export class BuildLine {
     };
     this.call = codeHostCall(calls);
     this.openCall = codeHostCall({ ...calls, within: OPEN_WITHIN_MS });
+    this.again = codeHostCall({ ...calls, within: null });
   }
 
   // The step's work, by what it is.
@@ -303,9 +306,11 @@ export class BuildLine {
   }
 
   // On the newest main, the checks, then the push through the git hooks.
+  // What asks GitHub is asked again while it does not answer; the checks
+  // themselves run once.
   private async checks(): Promise<Outcome> {
     const { card, at, codeHost, onActivity } = this.tools;
-    const copy = await at.build();
+    const copy = await this.again(() => at.build());
     const clashed = await onNewestMain(
       copy,
       (prompt) => this.turn(prompt),
@@ -317,14 +322,14 @@ export class BuildLine {
     const checked = await checkOnce({
       copy: copy.path,
       available: this.tools.available,
-      base: await codeHost.baseBranch(),
+      base: await this.again(() => codeHost.baseBranch()),
       card: card.number,
       cards: this.tools.cards,
       ...(this.tools.shell ? { shell: this.tools.shell } : {}),
       onActivity,
       publish: async () => {
-        await this.tools.stillOurs?.();
-        return await publishBranch(copy.path, card);
+        await this.again(async () => this.tools.stillOurs?.());
+        return await publishBranch(copy.path, card, this.again);
       },
       ...(this.earlier ? { earlier: this.earlier } : {}),
     });

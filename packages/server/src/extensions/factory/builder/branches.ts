@@ -5,6 +5,7 @@ import { run, stageAllButSettings } from "@software-factory/core";
 import { branchOf } from "../../../cards/cards.ts";
 import { gitHiccup, Slow } from "../../../refused.ts";
 import { CHECKED_COMMIT } from "../../../verify-command.ts";
+import { type CodeHostCall, directly } from "./code-host-calls.ts";
 
 // The commit the copy is on: a session that moved it did some work.
 export async function headOf(folder: string): Promise<string> {
@@ -67,11 +68,14 @@ export async function pushBranch(
 // it did not go (pushProblem's words), null when it went. It is called
 // right after the checks passed on the copy, so the hooks before the push
 // do not run them again, unless the commit hooks changed what was checked
-// (then only what changed since is checked). A push that failed for another
+// (then only what changed since is checked). A push GitHub did not answer
+// is tried again by `call`, the push alone: the commit is made once, so a
+// later try still runs the hooks on work they changed. A push that failed for another
 // reason than the hooks (the connection, the code host) is tried once more.
 export async function publishBranch(
   folder: string,
   card: { number: number; title: string },
+  call: CodeHostCall = directly,
 ): Promise<string | null> {
   const git = (...args: string[]) => run("git", ["-C", folder, ...args]);
   await stageAllButSettings(folder);
@@ -83,11 +87,13 @@ export async function publishBranch(
   );
   if (refused) return `The git hooks refused the commit:\n\n${refused}`;
   const committedTree = (await git("rev-parse", "HEAD^{tree}")).trim();
-  const push = async () =>
-    await pushBranch(
-      folder,
-      branchOf(card.number),
-      committedTree === checkedTree ? await headOf(folder) : checkedOn,
+  const push = () =>
+    call(async () =>
+      pushBranch(
+        folder,
+        branchOf(card.number),
+        committedTree === checkedTree ? await headOf(folder) : checkedOn,
+      ),
     );
   const first = await push();
   if (first === null) return null;
