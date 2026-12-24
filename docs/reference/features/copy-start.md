@@ -44,7 +44,8 @@ feature check, a try-out and a card's Try it, and stops them afterwards
 - **At the feature check the card goes on to Review, marked not proven**
   (`checkOutcome` in `builder/check-ends.ts`). The message is a comment of its
   own on the card, "The copy did not start", with its lines and code blocks as
-  written. The check's short line on the card only points to it. When the copy
+  written. The check's short line on the card only points to it. The card's
+  history in Kobble shows this note in full, not only its title. When the copy
   also cannot be pushed from, the card stops with the message instead, and the
   owner's answer resumes at the check, not at Implement (`stoppedAtStep` in
   `builder/build-runs.ts`,

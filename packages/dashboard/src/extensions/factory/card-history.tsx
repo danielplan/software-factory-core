@@ -160,6 +160,10 @@ function Dot({
   );
 }
 
+// The notes whose text is read here too, not only their line: what stopped
+// the copy's products, with what they wrote.
+const IN_FULL = new Set(["not-started"]);
+
 // A builder step: an icon, one line, the time at the right. No name.
 function Step({ said, at }: Readonly<{ said: Said[]; at: number }>) {
   const t = useTranslation().t;
@@ -168,7 +172,7 @@ function Step({ said, at }: Readonly<{ said: Said[]; at: number }>) {
   const answered =
     one.note === "question" &&
     said.slice(at + 1).some((later) => later.by === "person");
-  return (
+  const line = (
     <p className="flex min-w-0 items-center gap-2.5">
       <Dot icon={(one.note && ICONS[one.note]) || Info} />
       <span className={cn(STEP, "min-w-0 flex-1 truncate")}>
@@ -181,6 +185,15 @@ function Step({ said, at }: Readonly<{ said: Said[]; at: number }>) {
       </span>
       <Time at={one.at} />
     </p>
+  );
+  if (!one.note || !IN_FULL.has(one.note)) return line;
+  return (
+    <div className="grid min-w-0 gap-1.5">
+      {line}
+      <div className={cn(STEP, "ml-8.5 min-w-0 break-words")}>
+        <Markdown text={one.text} />
+      </div>
+    </div>
   );
 }
 

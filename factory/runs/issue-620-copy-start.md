@@ -136,3 +136,14 @@ No console errors seen that came from the change.
 - On the Try it page the message speaks of "check the feature ... so the check did not run", though the person pressed Try it.
 - A card whose check could not start has no button that only runs the check again; "Send it back" builds again.
 - Why the server was slow in the original report is still unknown.
+
+## Fixes after the feature check (2026-12-24)
+
+- A start failure at the feature check is a `not-started` comment, shown in
+  full in the card's history (`card-history.tsx`, `IN_FULL`); the check's
+  line only points to it. Long code lines scroll sideways.
+- Seen with a sample comment posted on demo card #900
+  (`issue-620-card-comment.png`, `-narrow.png`), not after a real start
+  failure through the builder.
+- `copy-start.md` now says the card goes on to Review marked not proven.
+- The "Later" points above (button names, no check-only retry) are not done.
