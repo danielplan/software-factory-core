@@ -65,6 +65,33 @@ Reviewed the diff against the plan and the callers of what changed.
 
 ## Later
 
+- Seen while checking, all there before this card: Home's "Open" links use `?card=` but the Factory
+  page reads `?open=`; at phone width in German the Stuck box scrolls the page sideways; in Italian
+  at laptop width "Come costruisce" is cut off at the head of Building.
 - `builder-pill.tsx` and `setup-keys.tsx` also open a stream each through `useFactoryState`;
   `useStateRead` would do.
 
+
+## Feature check
+
+### Journeys
+
+1. **Look at Review and switch.** Opened the Factory page: the pill and its line were there off and
+   on, with ten cards and with none (the empty column by changing the page's answer). No settings
+   menu, no Merge all. No console errors.
+   ![off](issue-900-check-off.png) ![on](issue-900-check-on.png) ![empty](issue-900-check-empty-on.png)
+2. **One setting, three places.** Off in Settings showed off on the board and on the map; on at the
+   map showed on on the board and in Settings; off on the board showed in Settings.
+   ![map](issue-900-check-map-off.png) ![settings](issue-900-check-settings-off.png)
+3. **A save that fails** (the browser answered 500), from off and from on: the switch stayed, the
+   problem stood under it, the next press saved.
+   ![failed](issue-900-check-save-failed-on.png)
+4. **Merge on one card.** A made-up pull request added to the panel's answer. Proven (#902): Merge
+   called the server at once. Open (#903): it asked first, then called with "anyway". The server
+   said there is no pull request, so a merge into main was not seen. Auto mode blocks `git push`,
+   so no branch was put in the demo's code. The merge tests pass (merge-step, merge-button).
+   ![asks](issue-900-check-merge-903-ask.png) ![answer](issue-900-check-merge-902-said.png)
+5. **Languages and widths** (en, de, it at 1440, 1100, 390, 320): the pill's words were never cut;
+   it goes under the name where the column is narrow. The sideways scroll in German at phone width
+   stays with Review's head hidden (the Stuck box).
+   ![it](issue-900-check-it-off-1440.png) ![de](issue-900-check-de-on-390.png)
