@@ -56,7 +56,31 @@ the owner should close it.
 
 ## Feature check
 
-All four promises seen working in the app, with the real AI: a parked idea's
-card ("Gift wrapping", full text), an agreed plan's own title winning on the
-Signals page's Fix, and signals without a title (one an older parked idea,
-made as a file) named from their words. No code changed by the check.
+Checked again on 25 December in the app, with the real AI. In the demo project:
+three ideas parked through Doodle (S-0012 to S-0014) and four cards made
+(#913 to #916). The builder was never switched on. No code changed.
+
+### Journeys
+
+1. **A parked idea goes to the builder.** Parked "Gift wrapping" in X-1, asked
+   Sprocket to send S-0012 to the builder. Card #914 in To do is named "Gift
+   wrapping" and holds the full text.
+   ![To do](factory/runs/issue-764-check-todo.png)
+   ![card 914](factory/runs/issue-764-check-card-914.png)
+2. **Fix with an agreed plan.** Parked "Opening hours", pressed Fix, waited for
+   Bolt's plan, "Looks right". Card #915 has the plan's title, "Show when the
+   shop answers the phone".
+   ![the plan](factory/runs/issue-764-check-fix-plan.png)
+3. **A signal without a title** (the demo's S-0010). Card #916 is named from its
+   words, as on main (`titleOf` is unchanged).
+   ![the board](factory/runs/issue-764-check-board-titles.png)
+
+No console errors.
+
+### Seen beside the card (not changed)
+
+- A card named from words whose first line has no full stop takes the next
+  line into its name too (#916).
+- The page in development asks for Bolt's plan twice when Fix opens, so the
+  plan on screen can be swapped for the second one a few seconds later
+  (#913's title differs from the one first shown).
