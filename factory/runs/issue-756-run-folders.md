@@ -55,3 +55,15 @@ done
 
 Tests for the changed parts and the type check pass. The full `verify` is the
 factory's.
+
+### Feature check
+
+All promises proven in the running copy. A demo card (#908) with an unusual
+second run file in `runs/` went from To do to Review in one go, as "Ready to
+merge", and showed the rule read from that file. 'pass', a missing list of
+promises and a real `not-proven` were checked by calling the check's own code.
+
+![card on the board](issue-756-card-on-board.png)
+![the card](issue-756-card-detail.png)
+![its history](issue-756-card-activity.png)
+![Sprocket reads both folders](issue-756-sprocket.png)
