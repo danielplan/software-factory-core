@@ -17,6 +17,7 @@ import type { Act } from "./board-acts.ts";
 import { addWorldTools } from "./world-tools.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
 import { addPlanTool, type CardTools } from "./card-tools.ts";
+import { addDropTool, type Drop } from "./drop-tool.ts";
 import { addHandOffTool, type HandOff } from "./hand-off-tool.ts";
 import { addIdeaTool } from "./idea-tool.ts";
 import { addAskTool, type AskTool } from "./ask-tool.ts";
@@ -46,6 +47,8 @@ export type BoardTools = {
   // The prototype's copy to build in: start, variant, keep.
   prototype: PrototypeTool;
   handOff: HandOff;
+  // Drops the exploration, on the team's own words.
+  drop: Drop;
   // The made-up world its prototypes share, and the exploration's id.
   world: { worlds: ExplorationWorlds; id: string };
 } & CardTools &
@@ -107,6 +110,7 @@ function serverFor(on: BoardTools): McpServer {
   addExpertTool(server, on.askExpert);
   addPrototypeTool(server, on.prototype);
   addHandOffTool(server, on.handOff);
+  addDropTool(server, on.drop);
   addPlanTool(server, on);
   addWorldTools(server, on.world.worlds, on.world.id);
   return server;
