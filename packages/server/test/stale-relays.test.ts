@@ -3,6 +3,8 @@ import { spawn } from "node:child_process";
 import { createServer } from "node:net";
 import { test } from "node:test";
 
+import { freePort } from "../../../scripts/test-ports.ts";
+
 import { stopStaleRelays, staleRelays } from "../src/relay-leftovers.ts";
 import { type Program, programsOf } from "../src/processes.ts";
 
@@ -106,12 +108,8 @@ test(
       listening.listen(0, "127.0.0.1", resolve),
     );
     const alivePort = (listening.address() as { port: number }).port;
-    const closed = createServer();
-    await new Promise<void>((resolve) =>
-      closed.listen(0, "127.0.0.1", resolve),
-    );
-    const deadPort = (closed.address() as { port: number }).port;
-    await new Promise((resolve) => closed.close(resolve));
+    // A port nothing listens on, and nothing else takes meanwhile.
+    const deadPort = await freePort();
     const repository = `acme/relay-${String(process.pid)}`;
     const dead = await startRelay(deadPort, repository);
     const live = await startRelay(alivePort, repository);

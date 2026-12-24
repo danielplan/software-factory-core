@@ -1,12 +1,14 @@
-// `npm run test:file -- <file>…`: the named test files, with the flags of the
-// full run (package.json's `test`). Node's runner searches every folder when
+// `npm run test:file -- <file>…`: the named test files, in one process, with
+// the limits and setup of the full run (test-flags.mjs). Node's runner searches every folder when
 // it gets no file, throwaway project copies in a factory's scratch folder
 // too, so this refuses to run without one, and a pattern never reaches into
 // a scratch folder it did not name itself.
 
 import { spawnSync } from "node:child_process";
-import { globSync, readFileSync, statSync } from "node:fs";
+import { globSync, statSync } from "node:fs";
 import { resolve, sep } from "node:path";
+
+import { TEST_FLAGS } from "./test-flags.mjs";
 
 const LEFT_OUT = [
   `${sep}factory${sep}scratch${sep}`,
@@ -46,15 +48,11 @@ if (files === 0) {
   process.exit(1);
 }
 
-const { scripts } = JSON.parse(
-  readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+const run = spawnSync(
+  process.execPath,
+  [...TEST_FLAGS, "--test-isolation=none", "--test", ...args],
+  {
+    stdio: "inherit",
+  },
 );
-// The full run's command, without `node` and its own list of files.
-const flags = scripts.test
-  .replace(/ "[^"]*"$/, "")
-  .split(" ")
-  .slice(1);
-const run = spawnSync(process.execPath, [...flags, ...args], {
-  stdio: "inherit",
-});
 process.exit(run.status ?? 1);

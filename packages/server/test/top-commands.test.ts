@@ -7,7 +7,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { spawnSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -104,25 +104,37 @@ test("an option a command does not know is said in a line, with its usage, and e
   assert.equal((await said(["check", "--help"], here)).code, 0);
 });
 
-test("the command itself: the version, and an unknown option without a stack trace", () => {
+test("the command itself: the version, and an unknown option without a stack trace", async () => {
   const bin = join(import.meta.dirname, "..", "bin", "software-factory.ts");
-  const run = (...args: string[]) =>
-    spawnSync(process.execPath, [bin, ...args], {
-      cwd: mkdtempSync(join(tmpdir(), "bin-")),
-      encoding: "utf8",
+  // Each call loads the whole command: side by side, not one after another.
+  const run = (args: string[]) =>
+    new Promise<{ status: unknown; stdout: string; stderr: string }>((done) => {
+      execFile(
+        process.execPath,
+        [bin, ...args],
+        { cwd: mkdtempSync(join(tmpdir(), "bin-")) },
+        (error, stdout, stderr) => {
+          done({ status: error ? error.code : 0, stdout, stderr });
+        },
+      );
     });
-  for (const args of [
+  const each = (
+    calls: string[][],
+    check: (args: string[], said: Awaited<ReturnType<typeof run>>) => void,
+  ) =>
+    Promise.all(
+      calls.map(async (args) => {
+        check(args, await run(args));
+      }),
+    );
+  const versions = [
     ["--version"],
     ["card", "-v"],
     ["card", "--version"],
     ["prototype", "-v"],
     ["prototype", "--version"],
-  ]) {
-    const version = run(...args);
-    assert.equal(version.status, 0, args.join(" "));
-    assert.match(version.stdout, /^\d+\.\d+\.\d+\n$/);
-  }
-  for (const args of [
+  ];
+  const wrongs = [
     ["--colour"],
     ["--port"],
     ["--port", "abc"],
@@ -132,12 +144,16 @@ test("the command itself: the version, and an unknown option without a stack tra
     ["card", "list", "--colour"],
     ["card", "list", "--on", "3"],
     ["prototype", "list", "--x"],
-  ]) {
-    const wrong = run(...args);
+  ];
+  await each(versions, (args, version) => {
+    assert.equal(version.status, 0, args.join(" "));
+    assert.match(version.stdout, /^\d+\.\d+\.\d+\n$/);
+  });
+  await each(wrongs, (args, wrong) => {
     assert.equal(wrong.status, 2, args.join(" "));
     assert.match(wrong.stdout, /^There is no option|^The option/);
     assert.doesNotMatch(wrong.stdout + wrong.stderr, /\n {4}at |node:internal/);
-  }
+  });
 });
 
 test("check-docs runs the knowledge base's checks of the project's docs", async () => {

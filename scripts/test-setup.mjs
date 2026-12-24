@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after } from "node:test";
 
+import { holdPlaces } from "./test-ports.ts";
+
 // Loaded before every test (`--import`). The tests make their own git
 // repositories in temporary folders. When git itself runs the tests (a hook
 // on commit or push), it sets variables that point at the real repository;
@@ -27,6 +29,9 @@ for (const name of [
 // on this computer needs.
 const places = mkdtempSync(join(tmpdir(), "kobble-copy-places-test-"));
 process.env.KOBBLE_COPY_PLACES = places;
+// Each test process has places of its own in it, so test files running side
+// by side never give two copies the same ports.
+await holdPlaces(places);
 after(() => {
   rmSync(places, { recursive: true, force: true });
 });
