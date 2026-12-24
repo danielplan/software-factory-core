@@ -110,3 +110,7 @@
   full run met `EADDRINUSE`. Keep: a test that must name its port first asks
   `ownPorts()` (`packages/server/test/own-ports.ts`) for a free block
   ([card 813](../../../factory/runs/issue-813-explorations-in-the-copy.md)).
+- **A file a shell writes is there before its line is.** A test waited for
+  `world.txt` to exist and read it empty on a busy computer: `>` makes the
+  file first. Keep: wait for the content, up to its newline
+  ([card 883](../../../factory/runs/issue-883-merge-only-when-proven.md)).

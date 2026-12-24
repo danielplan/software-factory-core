@@ -200,3 +200,9 @@ Two full check runs at once do not fit this check's command limit.
   moved code must carry main's changes to the old place over by hand.
 - The plan asks for the core's full checks in two copies at once, with the result and
   time in the pull request. No result of that run is written here.
+
+## Checks (round 1)
+
+- `environment-pages.test.ts` expects Done newest first, as the card asks.
+- `worlds.test.ts` waits for the line in `world.txt`, not only for the file.
+- All tests: 2420 passed, 1 failed (the Done order, fixed and passing alone).
