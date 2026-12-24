@@ -7,7 +7,10 @@
 When the builder asks a question, cannot finish, or the checks stay red after
 three rounds, it says why on the card, labels it `factory: stuck` and moves
 it to Backlog. The Factory page shows all of them in one list, **Stuck**, with
-a count of the cards it could not finish (paused ones are counted apart).
+a count of the questions for you, the cards it could not finish and the paused
+ones. A stuck card the board still keeps in Building or Review (a move that
+failed, or a move by hand) is listed too, when the builder's last word on it is
+a stop; one that is being built is not, nor one handed back to To do.
 Each card has its number (a link), how long ago it stopped (`2 h`, `1 d`),
 its title, what happened in plain words, and under **Your move** what the
 owner does next. It also shows what the finish said: why the builder cannot
@@ -16,12 +19,18 @@ it tried (Factory problem), what is done and missing (Could not finish). A
 coloured chip, icon and left stripe name its kind (one colour per kind, and a
 chip means one situation only; `stuck-kind.tsx`):
 
-| Kind                    | When                                        | Your move                                    |
-| ----------------------- | ------------------------------------------- | -------------------------------------------- |
-| Needs you (blue)        | only the owner can decide                   | a lettered answer (one is Suggested), a hint |
-| Factory problem (amber) | a tool, an install or access failed         | **Retry** once it is fixed                   |
-| Could not finish (red)  | it really gave up, or the checks stayed red | a hint, or close                             |
-| Paused (grey)           | it only ran out of sessions                 | **Continue**, a hint optional                |
+| Kind                     | When                                        | Your move                                    |
+| ------------------------ | ------------------------------------------- | -------------------------------------------- |
+| Needs you (blue)         | only the owner can decide                   | a lettered answer (one is Suggested), a hint |
+| Needs your answer (blue) | a question with no ready answers            | **Answer it**; the whole question is shown   |
+| Factory problem (amber)  | a tool, an install or access failed         | **Retry** once it is fixed                   |
+| Could not finish (red)   | it really gave up, or the checks stayed red | a hint, or close                             |
+| Paused (grey)            | it only ran out of sessions                 | **Continue**, a hint optional                |
+
+A comment noted `question` is a question to the owner, with or without
+answers: the check before To do, a card merged into another, and a card main
+fixed already. Any other stop is one only with answers that mean different
+things, so a report with an old ask block stays a failure.
 
 Sending posts the answer and moves the card to To do. At the foot of each
 card are the button on the left and small icon buttons on the right (Ask
