@@ -61,5 +61,7 @@
 - **Merging a reverted card's branch brings nothing back.** Main already holds
   its commits and then their revert, so an "Again" card finds its old work
   gone. Keep: revert the revert (`git revert <the revert>`), settle what main
-  changed since, and read why main failed: later cards may have fixed it
+  changed since, and read why main failed: later cards may have fixed it. The
+  old run file comes back too: name it after the new card (`git mv`) and fix
+  its links, or the checks refuse it
   ([card 890](../../../factory/runs/issue-890-drop-again.md)).
