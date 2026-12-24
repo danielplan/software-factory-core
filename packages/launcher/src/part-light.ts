@@ -41,6 +41,9 @@ export type PartLight = {
   step: string | null;
   problem: Problem | null;
   outside: boolean;
+  // This launcher started its program, now or earlier: it may be restarted
+  // for a check, also after it stopped or failed.
+  launched: boolean;
   program: Program | null;
   stopping: boolean;
   starting: Promise<void> | null;
@@ -52,6 +55,7 @@ export function newPartLight(part: Part): PartLight {
     step: null,
     problem: null,
     outside: false,
+    launched: false,
     program: null,
     stopping: false,
     starting: null,
