@@ -11,11 +11,11 @@
 import type { Cards } from "../../../cards/cards.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
-import { headOf } from "./branches.ts";
+import { headOf } from "../../../push.ts";
 import { changedFiles } from "./checks.ts";
 import type { Shell } from "./checks.ts";
 import { readCheck } from "./check-file.ts";
-import type { CodeHostCall } from "./code-host-calls.ts";
+import type { CodeHostCall } from "../../../code-host-calls.ts";
 import type { BoardCard } from "./decide.ts";
 import { mergeOnGreen, type MergeTools } from "./merge-on-green.ts";
 import { builtWords, uncheckedReason } from "./no-checks.ts";

@@ -5,7 +5,8 @@
 // is the one installed) and the new release's
 // `software-factory upgrade`, then the project's own `upgrade.after` hook
 // (factory-hooks.ts: a team whose git hooks ask for a change-log row writes
-// it there), commits and pushes through the project's git hooks, and opens
+// it there), commits, runs the checks of
+// the hook before a push, pushes the checked commit, and opens
 // the pull request for the team to merge. Once merged,
 // every computer takes it with its next update (served.ts).
 //
@@ -18,9 +19,12 @@ import { stageAllButSettings } from "@software-factory/core";
 import { join } from "node:path";
 
 import type { Opening, PullRequest } from "../code-host.ts";
+import { type CodeHostCall, codeHostCall } from "../code-host-calls.ts";
 import { hookIn, lastLines, runHook } from "../factory-hooks.ts";
 import { CORE_PACKAGE, forgetLockedCore, pinCore } from "../pin-core.ts";
+import { checkBeforePush, pushBranch } from "../push.ts";
 import { packageIn } from "./running-kobble.ts";
+import { ChecksFailed } from "./upgrade-problem.ts";
 
 // The branch of a version's upgrade, the same on every computer.
 export function upgradeBranch(version: string): string {
@@ -32,7 +36,8 @@ export function upgradeTitle(version: string): string {
 }
 
 // Where the upgrade is, for the sidebar while it runs.
-export type UpgradeStage = "copy" | "install" | "upgrade" | "push" | "open";
+export type UpgradeStage =
+  "copy" | "install" | "upgrade" | "check" | "push" | "open";
 
 export type SelfUpgradeSteps = {
   // The pull request from a branch, or null.
@@ -59,6 +64,9 @@ export type SelfUpgradeSteps = {
   // The Kobble installed in a folder, or null; none: read from its
   // node_modules.
   installed?: (folder: string) => string | null;
+  // Tries the push again while the connection drops; none: a few times,
+  // with a growing wait.
+  call?: CodeHostCall;
 };
 
 // The version of the Kobble in a folder's node_modules, or null.
@@ -99,13 +107,17 @@ async function installPinned(
     );
 }
 
-// Commits what the upgrade changed and pushes it to the upgrade's branch;
-// when another computer pushed the same branch meanwhile, its pull request.
+// Commits what the upgrade changed, checks the commit and pushes it to the
+// upgrade's branch; when another computer pushed the same branch meanwhile,
+// its pull request. The checks run before git connects (GitHub hangs up on
+// a connection left silent for minutes), so the push alone is tried again
+// when the connection drops.
 async function commitAndPush(
   folder: string,
   branch: string,
   to: string,
   steps: SelfUpgradeSteps,
+  say: (stage: UpgradeStage) => void,
 ): Promise<PullRequest | null> {
   await (steps.stage ?? stageAllButSettings)(folder);
   // A copy kept from a try that stopped at the push has it committed.
@@ -121,16 +133,22 @@ async function commitAndPush(
       "-m",
       upgradeTitle(to),
     ]);
+  const { checked, failed } = await checkBeforePush(folder, branch);
+  if (failed !== null) throw new ChecksFailed(failed);
+  say("push");
+  const call =
+    steps.call ?? codeHostCall({ within: null, onActivity: () => undefined });
   try {
-    await steps.run(folder, "git", [
-      "push",
-      "--quiet",
-      "origin",
-      `HEAD:refs/heads/${branch}`,
-    ]);
+    await call(async () => {
+      const refused = await pushBranch(folder, branch, checked, {
+        force: false,
+      });
+      if (refused !== null) throw new Error(refused);
+    });
     return null;
   } catch (error) {
-    const theirs = await steps.find(branch);
+    // Asking may fail like the push did; the push's words are what counts.
+    const theirs = await steps.find(branch).catch(() => null);
     if (theirs) return theirs;
     throw error;
   }
@@ -160,8 +178,8 @@ export async function upgradeKobble(
     FACTORY_UPGRADE_FROM: from,
     FACTORY_UPGRADE_TO: to,
   });
-  say("push");
-  const theirs = await commitAndPush(folder, branch, to, steps);
+  say("check");
+  const theirs = await commitAndPush(folder, branch, to, steps, say);
   if (theirs) return theirs;
   say("open");
   return await steps.open({

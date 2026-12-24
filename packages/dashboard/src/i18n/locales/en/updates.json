@@ -33,13 +33,19 @@
     "canUpgrade": "Kobble makes the upgrade's pull request itself: the new version, its migrations and the checks, for the team to merge.",
     "byItself": "Kobble makes the upgrade's pull request by itself, as updates come by themselves here.",
     "stopped": "The upgrade stopped: {{problem}}",
+    "failed": {
+      "checks": "the check {{checks}} failed",
+      "connection": "the connection to GitHub dropped, or GitHub did not answer"
+    },
+    "fullOutput": "Show the full output",
     "upgrade": "Upgrade",
     "tryAgain": "Try again",
     "stage": {
       "copy": "Getting a copy of the project ready…",
       "install": "Installing the new Kobble…",
       "upgrade": "Upgrading the factory's files…",
-      "push": "Committing and pushing the branch…",
+      "check": "Committing, then running the checks…",
+      "push": "Pushing the branch…",
       "open": "Opening the pull request…"
     },
     "waits": "Its pull request #{{number}} waits to be merged",

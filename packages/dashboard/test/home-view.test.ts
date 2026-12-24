@@ -273,6 +273,9 @@ test("the sidebar's update row shows only when something needs the owner", () =>
         ...release,
       },
     });
+  const stopped = (why: "checks" | "connection" | "other", what: string) => ({
+    problem: { why, what, full: what },
+  });
   assert.deepEqual(newer({}), {
     tone: "release",
     title: "Kobble 0.12.0 is out",
@@ -284,11 +287,19 @@ test("the sidebar's update row shows only when something needs the owner", () =>
     title: "Upgrading Kobble to 0.12.0",
     text: "Installing the new Kobble…",
   });
-  assert.deepEqual(newer({ problem: "push refused" }, true), {
+  assert.deepEqual(newer(stopped("other", "push refused"), true), {
     tone: "blocked",
     title: "Kobble 0.12.0: upgrade stopped",
     text: "push refused",
   });
+  assert.equal(
+    newer(stopped("checks", "server: npm run verify"), true)?.text,
+    "the check server: npm run verify failed",
+  );
+  assert.equal(
+    newer(stopped("connection", ""), true)?.text,
+    "the connection to GitHub dropped, or GitHub did not answer",
+  );
   const pullRequest = (state: "OPEN" | "MERGED" | "CLOSED") => ({
     pullRequest: { number: 61, url: "u", state },
   });

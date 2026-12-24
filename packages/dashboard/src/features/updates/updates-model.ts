@@ -163,7 +163,7 @@ function releaseRow(updates: UpdatesState, m: Words): UpdateRow | null {
     return {
       tone: "blocked",
       title: m("updates.row.stopped", { version }),
-      text: release.problem,
+      text: problemLine(release.problem, m),
     };
   const { pullRequest } = release;
   if (pullRequest?.state === "OPEN")
@@ -180,6 +180,18 @@ function releaseRow(updates: UpdatesState, m: Words): UpdateRow | null {
   };
 }
 
+// Why the upgrade stopped, in a line.
+function problemLine(
+  problem: NonNullable<Release["problem"]>,
+  m: Words,
+): string {
+  if (problem.why === "checks")
+    return m("updates.release.failed.checks", { checks: problem.what });
+  if (problem.why === "connection")
+    return m("updates.release.failed.connection");
+  return problem.what;
+}
+
 // Where the upgrade is, in a line: the sidebar row and the dialog.
 export function upgradeLine(
   release: Release,
@@ -188,7 +200,9 @@ export function upgradeLine(
 ): string {
   if (release.upgrading) return m(`updates.release.stage.${release.upgrading}`);
   if (release.problem)
-    return m("updates.release.stopped", { problem: release.problem });
+    return m("updates.release.stopped", {
+      problem: problemLine(release.problem, m),
+    });
   const { pullRequest } = release;
   if (!pullRequest)
     return m(
