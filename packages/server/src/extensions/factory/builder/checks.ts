@@ -7,14 +7,14 @@
 // failed runs again (the product's recheck command, else its verify), with
 // the products the fix touched since: a fix never starts the whole suite over.
 
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 
 import { inChecksTurn, WAITING_TURN } from "./checks-turn.ts";
 import { checkEnvOf, envOfCopy } from "./copy-env.ts";
 import { type MainOptions, pastMainFailures } from "./main-fails.ts";
 import { installIfStale, runOnce } from "./install.ts";
 import { reportOf } from "./check-report.ts";
-import { counts, touches } from "./touches.ts";
+import { alsoFolders, counts, touchesAny } from "./touches.ts";
 import {
   extensionsReport,
   knowledgeReport,
@@ -186,7 +186,7 @@ export function checksFor(
             name: product.name,
             folder: product.folder,
             ...(product.alsoChecks?.length
-              ? { also: product.alsoChecks.map((f) => resolve(copy, f)) }
+              ? { also: alsoFolders(copy, product) }
               : {}),
             command,
             env: envOfCopy(copy, [checkEnvOf(product)]),
@@ -216,11 +216,8 @@ export function checksAgain(
           ? { ...check, command: check.recheck, full: check.command }
           : check,
       ];
-    return [check.folder, ...(check.also ?? [])].some((folder) =>
-      touches(copy, folder, since),
-    )
-      ? [check]
-      : [];
+    const folders = [check.folder, ...(check.also ?? [])];
+    return touchesAny(copy, folders, since) ? [check] : [];
   });
 }
 

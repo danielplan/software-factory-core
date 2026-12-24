@@ -31,7 +31,7 @@ export function uncheckedReason(
 }
 
 // What to add so the next card is checked.
-export const ADD_A_CHECK =
+const ADD_A_CHECK =
   "Add a `verify` command to the product's `product.json` (or name the folder in `alsoChecks` of the product that checks it), so a card is checked before its pull request.";
 
 // The start of the card's sentence about the build: "Built, and every check

@@ -14,6 +14,22 @@ export function touches(
   return changed.some((file) => inside === "" || file.startsWith(`${inside}/`));
 }
 
+// The folders a product also checks, as paths in the copy.
+export function alsoFolders(
+  copy: string,
+  product: Pick<Product, "alsoChecks">,
+): string[] {
+  return (product.alsoChecks ?? []).map((folder) => resolve(copy, folder));
+}
+
+export function touchesAny(
+  copy: string,
+  folders: string[],
+  changed: string[],
+): boolean {
+  return folders.some((folder) => touches(copy, folder, changed));
+}
+
 // Whether a change counts as a change to the product: in its own folder or
 // in one it also checks.
 export function counts(
@@ -21,8 +37,6 @@ export function counts(
   product: Pick<Product, "folder" | "alsoChecks">,
   changed: string[],
 ): boolean {
-  return [
-    product.folder,
-    ...(product.alsoChecks ?? []).map((f) => resolve(copy, f)),
-  ].some((folder) => touches(copy, folder, changed));
+  const folders = [product.folder, ...alsoFolders(copy, product)];
+  return touchesAny(copy, folders, changed);
 }
