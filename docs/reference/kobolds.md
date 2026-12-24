@@ -32,8 +32,8 @@ People meet the team without asking who is who
   and its line above the things it found. Doodle's chat
   header and Sprocket's bar show a face with name and role always written.
   Bolt's face is in the builder pill in the Factory's header ("Building 1
-  card") and over a card's live trace; a board card being built shows only
-  its Building chip and strip.
+  card") and over a card's live trace; a board card this computer is
+  building shows him hammering, saying what he does.
 - **The kobolds' faces** at the foot of the sidebar, pinned above "Open on
   your iPad" under a thin line (on a phone too): one row of faces in the
   team's order, nearly touching, always there. A working face breathes with the small hammer sign; a resting one

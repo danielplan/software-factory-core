@@ -36,13 +36,19 @@
     "canUpgrade": "Kobble prepara da solo la pull request dell'aggiornamento: la nuova versione, le sue migrazioni e i controlli, da unire per il team.",
     "byItself": "Kobble prepara da solo la pull request dell'aggiornamento, perché qui gli aggiornamenti arrivano da soli.",
     "stopped": "L'aggiornamento si è fermato: {{problem}}",
+    "failed": {
+      "checks": "Il controllo {{checks}} non è passato",
+      "connection": "La connessione con GitHub è caduta, o GitHub non ha risposto"
+    },
+    "fullOutput": "Mostra l'output completo",
     "upgrade": "Aggiorna",
     "tryAgain": "Riprova",
     "stage": {
       "copy": "Preparo una copia del progetto…",
       "install": "Installo il nuovo Kobble…",
       "upgrade": "Aggiorno i file della fabbrica…",
-      "push": "Faccio il commit e il push del branch…",
+      "check": "Commit, poi i controlli…",
+      "push": "Push del branch…",
       "open": "Apro la pull request…"
     },
     "waits": "La sua pull request #{{number}} aspetta di essere unita",

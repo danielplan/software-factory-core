@@ -60,7 +60,7 @@
   cause, not a measured one: the company's run file was not available.
   Keep: the push of the commit the checks passed on goes with the hooks
   skipped, and a later commit is checked only for what changed since
-  (`pushBranch` in `packages/server/src/extensions/factory/builder/branches.ts`,
+  (`pushBranch` in `packages/server/src/push.ts`,
   `verifyPushed` in `packages/server/src/verify-command.ts`). A test that
   needs the push hooks to run must first make a commit hook change the work,
   or call `pushBranch` without a checked commit

@@ -161,7 +161,8 @@ export function chipOf(
     );
     return chip(
       sign.state,
-      words.tint,
+      // Built on another computer: nothing to watch here, so it is grey.
+      sign.state === "building" && !sign.here ? "grey" : words.tint,
       parts.main,
       `${words.why} (${words.where})`,
       parts.rest,

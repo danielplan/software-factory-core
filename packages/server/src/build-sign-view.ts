@@ -27,3 +27,7 @@ export type BuildSign = {
   since: string | null;
   last: string | null;
 };
+
+// Where a card was last started: this computer, or another (its name, when
+// it said, and the account it builds as). A card in To do shows it.
+export type StartedOn = Pick<BuildSign, "here" | "computer" | "account">;
