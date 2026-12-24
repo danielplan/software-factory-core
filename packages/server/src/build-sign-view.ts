@@ -17,6 +17,7 @@ export type BuildSign = {
     | "claude-unreachable"
     | "disk-full"
     | "folder-busy"
+    | "tool-missing"
     | null;
   // Where it is built: this computer, or another (its name, when it said,
   // and the account it builds as).

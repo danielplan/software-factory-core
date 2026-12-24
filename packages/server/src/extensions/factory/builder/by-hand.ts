@@ -26,6 +26,7 @@ export async function byHand(
       [
         `The branch \`${branch}\` is open in \`${where}\`, which is not one of the factory's copies:`,
         "someone works on this card by hand there, so the builder leaves it to them.",
+        "To free it, switch that folder to another branch (`git switch main`) and move the card to **To do**, or:",
         "**Take it back** on the Factory page (when that copy has nothing uncommitted) hands it back to the builder;",
         "**Close card** closes it when it is done already or not needed.",
       ].join(" "),

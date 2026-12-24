@@ -13,6 +13,7 @@ export const pauseReasonSchema = z.enum([
   "claude-unreachable",
   "disk-full",
   "folder-busy",
+  "tool-missing",
 ]);
 
 export const buildSignSchema = z.object({

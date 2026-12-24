@@ -295,7 +295,8 @@
       "github-limit": "Das Stundenlimit von GitHub ist aufgebraucht",
       "claude-unreachable": "Claude war nicht erreichbar",
       "disk-full": "Auf dem Laufwerk ist nicht genug Platz",
-      "folder-busy": "Im alten Ordner der Karte läuft noch ein Programm"
+      "folder-busy": "Im alten Ordner der Karte läuft noch ein Programm",
+      "tool-missing": "Ein Programm, das die Factory braucht, lässt sich nicht ausführen"
     }
   },
   "sign": {
