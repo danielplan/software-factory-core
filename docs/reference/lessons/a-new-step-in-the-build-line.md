@@ -40,3 +40,18 @@
 - **A push GitHub does not answer needs no fake git to test.** A `pre-receive`
   hook in the test's origin repository that prints "Internal Server Error" and
   fails is read as a hiccup (`checks-github-silent.test.ts`).
+- **A move of the card is part of the drawing.** A step that ends a card
+  says where in its `ends`, and one that goes back says so in `fail`
+  (`flow-steps.ts`); its arrow's words go in `WHEN`
+  (`packages/dashboard/src/extensions/factory/flow-words.ts`) and the three
+  `factory-flow.json`. `flow-drawing.test.ts` walks every ending and fails a
+  move nobody drew. A step after the pull request also goes in `HANDING`
+  (`only-pull-request.ts`), or a card paused by GitHub skips it
+  ([card 883](../../../factory/runs/issue-883-merge-only-when-proven.md)).
+- **Code a card moves away misses main's changes to it.** Card 883 split the
+  line's last step into new files while main changed the old code; git showed
+  a clash on the old file only, or a deleted one, and settling it by taking the
+  card's side would have dropped main's work. Keep: read
+  `git diff <merge base> MERGE_HEAD -- <old file>` and carry each change to the
+  file that does that job now
+  ([card 883](../../../factory/runs/issue-883-merge-only-when-proven.md)).

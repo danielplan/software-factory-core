@@ -1,8 +1,8 @@
 // A card whose last run built it and passed the checks, and stopped only
-// because GitHub did not answer when its pull request was opened (the card
-// paused). The next job takes it, makes sure its branch is still the
-// commit the checks passed on, and opens the pull request: it builds and
-// checks nothing again.
+// because GitHub did not answer while it was handed over (the card paused).
+// The next job takes it, makes sure its branch is still the commit the
+// checks passed on, and hands it over: it builds nothing again, and checks
+// again only when main moved meanwhile.
 
 import type { FlowLine } from "@software-factory/core";
 
@@ -10,6 +10,7 @@ import { branchOf } from "../../../cards/cards.ts";
 import {
   passedBeforeStop,
   type PullRequestLeft,
+  doubtsOf,
   pullRequestLeftBy,
   readRuns,
   stoppedAtStep,
@@ -18,15 +19,18 @@ import { headOf } from "../../../push.ts";
 import type { BoardCard } from "./decide.ts";
 import { readNote } from "./protocol.ts";
 
-// The line of that job: taking the card (it is in progress already) and
-// opening the pull request. A line without a pull-request step stays as it
-// is.
+// The line of that job: taking the card (it is in progress already), then
+// handing it over, with the checks before it for a merge that finds main
+// moved (the first round passes without running them: checks-step.ts). A line
+// without a pull-request step stays as it is.
+const HANDING = ["take", "checks", "pull-request", "proven", "merge"];
 export function openingOnly(flow: FlowLine): FlowLine {
-  const line = flow.line.filter(
-    (step) => step.id === "take" || step.id === "pull-request",
-  );
+  const line = flow.line.filter((step) => HANDING.includes(step.id));
   return line.some((step) => step.id === "pull-request")
-    ? { line, fixers: [] }
+    ? {
+        line,
+        fixers: flow.fixers.filter((one) => one.fixes?.step === "checks"),
+      }
     : flow;
 }
 
@@ -77,6 +81,7 @@ export async function earlierRun(
   passedBefore: string[];
   opening: PullRequestLeft | null;
   stoppedAt: string | null;
+  doubts: string[];
 }> {
   const runs = file ? readRuns(file) : [];
   const left = pullRequestLeftBy(runs, card.number);
@@ -84,5 +89,6 @@ export async function earlierRun(
     passedBefore: passedBeforeStop(runs, card.number),
     opening: (await onlyPullRequestLeft(card, left, at)) ? left : null,
     stoppedAt: stoppedAtStep(runs, card.number),
+    doubts: doubtsOf(runs, card.number),
   };
 }

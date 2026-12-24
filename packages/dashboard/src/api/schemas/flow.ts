@@ -27,6 +27,7 @@ const flowStepSchema = z.object({
     "person",
     "book",
     "pull-request",
+    "decision",
   ]),
   by: z.string(),
   skill: z.string().nullable(),
@@ -37,9 +38,12 @@ const flowStepSchema = z.object({
       when: z.string(),
       back: z.string().nullable(),
       rounds: z.number().nullable(),
+      // Where the card ends once the rounds are used up.
+      then: z.enum(["review", "done"]).nullable(),
     })
     .nullable(),
   asksWhen: z.string().nullable(),
+  ends: z.array(z.object({ when: z.string(), to: z.enum(["review", "done"]) })),
   fixes: z
     .object({ step: z.string(), when: z.string(), rounds: z.number() })
     .nullable(),

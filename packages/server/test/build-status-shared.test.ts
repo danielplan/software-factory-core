@@ -59,7 +59,7 @@ function watcherB(cards: ReturnType<typeof board>["cards"]) {
   return new BoardWork({
     cards,
     pullRequests: { find: () => Promise.resolve(null) } as never,
-    jobs: { wasReverted: () => false } as unknown as Jobs,
+    jobs: {} as unknown as Jobs,
     onChange: () => undefined,
     builder: "B",
     now,

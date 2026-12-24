@@ -3,6 +3,8 @@
 // notes in words), the pull request, and its type, which can be changed;
 // a card not wanted any more is deleted (closed, off the board).
 
+import { dirname } from "node:path";
+
 import type { Route } from "../../http.ts";
 import { field } from "../../asked.ts";
 import { branchOf } from "../../cards/cards.ts";
@@ -33,7 +35,7 @@ import { cardsFor, type TaskBoards } from "../../cards/cards-for.ts";
 import { Refused } from "../../refused.ts";
 import { answerRoutes } from "./answer-routes.ts";
 import { backToTodo } from "./back-to-todo.ts";
-import { mergeRoutes } from "./merge-routes.ts";
+import { branchHoldsMain, mergeRoutes } from "./merge-routes.ts";
 import type { TryIts } from "./try-it/run.ts";
 import { stoppingWhenDecided, tryItRoutes } from "./try-it/routes.ts";
 import { stepsOf, type TryStep } from "./try-it/steps.ts";
@@ -138,7 +140,10 @@ export function factoryCardRoutes(
         line: lineName(card.labels),
       });
     },
-    ...mergeRoutes(connected, codeHost),
+    ...mergeRoutes(connected, codeHost, async (number) => {
+      const base = await codeHost().baseBranch();
+      return await branchHoldsMain(dirname(factory), base, number);
+    }),
     ...answerRoutes(connected, codeHost),
     ...typeRoute(connected),
     // Resolve: the owner's ask on the card, and the card back in To do;
