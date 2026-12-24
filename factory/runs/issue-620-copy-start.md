@@ -44,23 +44,32 @@ past a limit. One cleanup: the launcher tests take `freePort` straight from
 
 ## Result (feature check, 2026-12-24)
 
-Checked in the demo project, through Try it, the builder and the System page. The
-builder ran the real AI. The broken servers were made up for the check.
+A start that fails now says why: which part did not answer, whether its port
+opened, and the last lines it wrote. It is tried once more first, a second port
+can be declared so that copies do not meet, and a clash names the port and the
+folder.
+
+To try it: build a card whose server never answers, wait until it reaches
+Review, then open its Activity tab, under "The copy did not start".
+
+Checked in two rounds in the demo project, through the builder (real AI), Try it
+and the System page. The broken servers were made up. Promises 1 and 7 were
+checked again after the fix; 2 to 6 and 8 are from the first round, and the
+code behind them has not changed since.
 
 ### Proof
 
-Not proven: promises 1 and 7.
+It works as intended: all 8 promises proven.
 
 1. **Promise:** A start that times out shows the server's last lines on the card.
-   - **Did:** Built card #912, which makes the Orders server print lines and never listen, and opened the card once it reached Review.
+   - **Did:** Built card #912, which makes the Orders server print 31 lines and never listen. Once in Review, opened the card, then its Activity tab, at desktop and phone width.
    - **Mocked:** a demo server that never answers.
-   - **Saw:** The whole message is one run-on paragraph with raw `**` and ``` marks, the two server lines run into one, and it is cut off after "**Shop** (`shop`):". It is cut at 500 characters, so a server writing more than about two lines loses the last ones, which say what went wrong. Try it on card #900 shows the same kind of message correctly, line by line.
-     ![The card](factory/runs/issue-620-card-912-open.png)
-     ![The same on Try it](factory/runs/issue-620-try-900-result.png)
-   - **Verdict:** Not proven: the card does not show the server's last lines.
-   - **Look at:** The card in Review after its copy did not start
-   - **Try it:** Build a card whose server never answers, then open the card
-   - **Should see:** The server's last lines, one under the other
+   - **Saw:** Under "The copy did not start", the message with its lines as written: the first 5, a "…", then the last 10, ending "Error: the database orders_shop refused the connection on port 5432 (last line)". Long lines scroll sideways. The card's short line on the board points to this comment.
+     ![The history](factory/runs/issue-620-activity.png)
+     ![The server's lines](factory/runs/issue-620-activity-end.png)
+     ![On a phone](factory/runs/issue-620-activity-narrow.png)
+     ![The board](factory/runs/issue-620-tile.png)
+   - **Verdict:** Proven: the last line is there, after a real failed start.
 
 2. **Promise:** It says whether the server's port ever opened.
    - **Did:** Card #912 (a server that never listens). Then, on the System page, started an Orders server that listens but never says it is healthy.
@@ -98,12 +107,11 @@ Not proven: promises 1 and 7.
 
 7. **Promise:** A copy whose server never answers is tried twice, and the card shows the server's own output.
    - **Did:** Card #912, as in promise 1.
-   - **Saw:** Tried twice. The output on the card is squeezed into the paragraph and the message is cut off.
-     ![The card](factory/runs/issue-620-card-912-open.png)
-   - **Verdict:** Not proven: the second half fails, see promise 1.
-   - **Look at:** The card of a server that never answers
-   - **Try it:** Build such a card, then open it
-   - **Should see:** The server's own output, readable and complete
+   - **Mocked:** a demo server that never answers.
+   - **Saw:** "Shop did not answer, tried twice"; the check step took 6 minutes, two waits of 180 seconds. The server's own lines are on the card.
+     ![The history](factory/runs/issue-620-activity.png)
+     ![The server's lines](factory/runs/issue-620-activity-end.png)
+   - **Verdict:** Proven: tried twice, and its output is on the card.
 
 8. **Promise:** Two copies of a product with a declared second port both start, and both feature checks run.
    - **Did:** Built cards #913 and #914, each declaring the second port, while card #901's copy (also with it) stayed open through Try it. The demo builder takes one card at a time, so the two checks ran one after the other.
@@ -112,30 +120,32 @@ Not proven: promises 1 and 7.
      ![Second card](factory/runs/issue-620-card-914.png)
    - **Verdict:** Proven: both copies started and both checks ran beside a third.
 
-### Change list
-
-1. **Show the start failure on the card as written** (promises 1 and 7).
-   - Where: the stopped turn goes `build-line.ts` (`ownStep`, `status: "setup"`) to `checkOutcome`, and `uncheckedResult` in `builder/check-result.ts` does `why.replace(/\s+/g, " ").slice(0, 500)`.
-   - What: the card keeps the message's lines and code block, and the server's last lines are never what gets cut. A comment with the full message and a short "could not look" line would do; the board tile and the "What to try" steps should not carry the whole log (today the text appears as the tile's text, the step, its "What to do" and "Not seen working").
-   - Evidence: promise 1's steps and picture; Try it (#900) shows how it should read.
-2. **Docs:** `docs/reference/features/copy-start.md` says the step stops and the owner's answer resumes at the check. In the run above (card #912) the card went on to Review marked not proven. Say what happens there.
-
 ### Journeys
 
-1. **A card whose server never answers** (#912): built with the builder, ended in Review with "3 not seen". Findings in the change list.
-2. **Try it on a card whose server never answers** (#900): the page showed "It could not start", both parts and the server's lines.
-3. **Two copies with a second port** (#901, #902), then a clash (#901): as in promises 4 to 6.
-4. **System page, a server that never gets healthy:** the card on the part said why, with Technical details.
-5. **Two builder cards with a second port** (#913, #914): as in promise 8.
-
-No console errors seen that came from the change.
+1. **A card whose server never answers** (#912): built with the builder, ended in Review. Board tile, card, Activity tab, then a phone width. No console errors.
+2. **Another card's history** (#902, in reach): shows its one line as before.
+3. **Try it on a card whose server never answers** (#900, first round): "It could not start", both parts and the server's lines.
+4. **Two copies with a second port** (#901, #902, first round), then a clash (#901).
+5. **System page, a server that never gets healthy** (first round): the part said why, with Technical details.
+6. **Two builder cards with a second port** (#913, #914, first round).
 
 ### Later
 
-- The start message ends "then press Try again", also where the button is called Try it (the card, the Try it page).
-- On the Try it page the message speaks of "check the feature ... so the check did not run", though the person pressed Try it.
+- The start message ends "then press Try again", also where the button is called Try it.
+- On the Try it page the message speaks of "check the feature ... so the check did not run".
 - A card whose check could not start has no button that only runs the check again; "Send it back" builds again.
-- Why the server was slow in the original report is still unknown.
+- In Kobble the message is under Activity, while the card's line calls it "a comment on this card".
+- The card's "What to try" step for this case repeats the same sentence as its title and its "What to do".
+- Why the server was slow in the original report is still unknown. The new output should show it next time.
+
+### Try it
+
+- **Open:** /factory
+
+### Next step
+
+- **Answer:** Ready to merge
+- **Say:** All 8 points were seen working, with made-up broken servers in the demo.
 
 ## Fixes after the feature check (2026-12-24)
 
