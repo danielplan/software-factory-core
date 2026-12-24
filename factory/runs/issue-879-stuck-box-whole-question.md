@@ -59,3 +59,90 @@ the Stuck tests pass. No new library.
 ## Later
 
 - With the builder and the coach both off, the Stuck box is not read at all.
+
+## Result
+
+The Factory page's Stuck box now shows every question the factory asks in full,
+with its text box, and lists a stuck card that the board still keeps in
+Building. A question with no ready answers is **Needs your answer**.
+
+How to try it: open the Factory page with Bolt or the coach on, and look at
+**Stuck**. The demo has a long question (#910) and a stuck card in Building
+(#911).
+
+### Proof
+
+It works as intended: all 8 promises proven.
+
+1. **Promise:** A question written by the check before To do (#812's case) is on the page whole, as Needs your answer, and can be answered there.
+   - **Did:** Made card #912 in the demo, ran `card agree` with a plan that leaves a decision open (the real AI wrote the question), switched Bolt on, typed an answer in its box and sent it.
+   - **Mocked:** #812 itself is on GitHub; the card is a new demo card whose question was written by the same code.
+   - **Saw:** "Needs your answer", the whole question ("Are these three tests how you want this card checked (…), or what should be changed?"), "Answer it", "1 question for you" counted apart. Send was off while empty. After sending, #912 left the box, went to To do ("Hint sent"), was built and reached Review.
+     ![Stuck box](factory/runs/issue-879-check-box-en.png)
+     ![after answering](factory/runs/issue-879-check-answered.png)
+   - **Verdict:** Proven: whole question shown, and the answer sent the card on.
+2. **Promise:** Every other question the factory writes is shown whole too.
+   - **Did:** #913: the real builder asked through `needs_you` (also the way a permission is asked). #914: a comment "Merged into #44." made the real builder stop with its own question. #914 again: the "main already fixed it" words, two paragraphs.
+   - **Mocked:** for "main already fixed it" only, its wording was put on #914 as a comment (a merge onto the demo's main was not made); `main-check-step.test.ts` runs the real writer.
+   - **Saw:** each question whole, with its paragraphs; #913 with its two answers.
+     ![main fixed it](factory/runs/issue-879-check-main-fixed.png)
+   - **Verdict:** Proven: nothing cut off in any of them.
+3. **Promise:** With ready-made answers it looks as today.
+   - **Did:** Looked at #53 and the real #913; clicked an answer on #913.
+   - **Saw:** "Needs you", lettered answers with one Suggested, "Pick an answer"; the click sent it.
+     ![box](factory/runs/issue-879-check-box-en.png)
+   - **Verdict:** Proven.
+4. **Promise:** The line under "Stuck" does not count a question as a card the builder could not finish.
+   - **Did:** Read the line with several kinds listed.
+   - **Saw:** "5 questions for you, 3 cards the builder could not finish, 1 paused", matching the cards below.
+   - **Verdict:** Proven.
+5. **Promise:** A failed build and an old report with an ask block look as today.
+   - **Did:** Looked at #55 and #911; put a report with an old ask block on #914.
+   - **Saw:** "Could not finish", "Give a hint, or close the card"; no answers offered. Factory problem (#54) and Paused (#56) unchanged.
+     ![old report](factory/runs/issue-879-check-old-report.png)
+   - **Verdict:** Proven.
+6. **Promise:** A stuck card in Building is also in the Stuck box, and keeps its mark in the column.
+   - **Did:** Looked at #911; moved the asking card #913 to In progress, as a person would on the board.
+   - **Saw:** both in the box with text box and buttons; in the column #911 reads "Stuck" and #913 "Asks you" (the column's existing mark for a question, not changed here).
+     ![Building](factory/runs/issue-879-check-building.png)
+   - **Verdict:** Proven.
+7. **Promise:** An answer starts a stuck card in Building again; one being built is not listed.
+   - **Did:** Answered #913 while it stood in In progress, with the real builder.
+   - **Saw:** Bolt "Building #913", gone from the box while built, then in Review.
+   - **Verdict:** Proven.
+8. **Promise:** It reads well at computer and phone width in English, Italian and German, with a long question.
+   - **Did:** Chose each language in Settings and looked at 1440 and 390 wide.
+   - **Saw:** the long question wraps whole; no sideways scroll; the Bolt switch fits on the phone.
+     ![German phone](factory/runs/issue-879-check-de-phone.png)
+     ![German head](factory/runs/issue-879-check-de-phone-head.png)
+     ![German](factory/runs/issue-879-check-de-wide.png)
+     ![Italian phone](factory/runs/issue-879-check-it-phone.png)
+     ![Italian](factory/runs/issue-879-check-it-wide.png)
+   - **Verdict:** Proven.
+
+### Journeys
+
+1. **The owner answers the factory's questions.** As promises 1, 2, 6 and 7:
+   made #912, #913 and #914 in the demo, with real AI runs for #912 and #913,
+   and left Bolt off at the end. No console errors from the product (the three
+   403s were the checker's own direct calls).
+2. **Home, in reach.** Its "waiting for you" lines still list the stuck cards,
+   with the question for #910. Not compared with main side by side.
+
+### Later
+
+- With Bolt and the coach both off, the Stuck box is not read at all (as before
+  this card).
+- "Merged into another" and "main fixed it" read "The builder asks:" before what
+  is a statement.
+- Such a stop written before this change keeps its old note and still shows cut
+  off as Could not finish.
+
+### Try it
+
+- **Open:** /factory
+
+### Next step
+
+- **Answer:** Ready to merge
+- **Say:** Questions now show in full on the Factory page and can be answered there, also for a stuck card in Building. All 8 points were seen working.
