@@ -112,7 +112,7 @@ It works as intended: all 8 promises proven.
    - **Mocked:** the memory disk. The code host is the demo's "This computer".
    - **Saw:** The history shows "Paused, it carries on by itself" at 10:58 and main had not moved. Once freed, it merged without running Implement again.
      ![The history of #914](factory/runs/issue-871-full-before-merge.png)
-   - **Verdict:** Proven: merged only after the room was back.
+   - **Verdict:** Proven: merged only after the room was back. The "Session 1 of 3 done" line in that picture is the old wording, written before the fix below.
 
 7. **Promise:** A disk that fills during the check of main after a merge: the card says it waits, and nothing is taken back out.
    - **Did:** Filled the disk during that check on #914 and #915, then freed it.
