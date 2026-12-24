@@ -44,8 +44,34 @@ Choices made while planning:
 
 ## Status
 
-in progress
+done
 
 ## Result
 
+Built as planned. Checks: the tests the card reaches, lint, types, format,
+borders, dead code and docs checks pass; the factory runs the whole suite.
+
+In the browser (Chromium, the product's stand-ins, the real AI):
+
+- A simple question (X-8) stayed in the chat. A technical trade-off (X-9) gave
+  one table and one question; a tap on a column marked both and Doodle heard it
+  once. A "how many" (X-7) gave one interactive sketch with a slider and no
+  question box; Send said it once.
+- A hostile sketch reached no page, storage, cookie, window or network, and
+  could not leave for another address; an endless one was stopped and the
+  board stayed usable.
+
+Found while checking and fixed: Doodle's sketch ignored `kobble.state`, so it
+started over after a reload (the draw tool now refuses that); on a phone the
+chat left the board no height at all.
+
+Not tried: Firefox, WebKit, a real phone or touch; dragging parts of a drawn
+screen and a two-handled day bar made by the real AI.
+
 ## Later
+
+- A product's pale `--muted` and `--accent` tokens make labels in sketches hard
+  to read (the drawing frame's own colours are overridden).
+- The board's empty-state hint overlapped Doodle's header on a phone before
+  the board got its height; worth a look on main.
+- `packages/dashboard/.env` and `packages/server/.env` have no example file.

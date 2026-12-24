@@ -88,8 +88,8 @@ never to compare ways.
 - It takes more (slider, order, sorting, trying it): `sketch`, answered only
   in the interactive sketch.
 
-A simple question stays in the chat. Trade-offs: `draw` kind `table`. A spot
-for a real question to the team may carry `data-say="We go with B"`, their
+A simple question stays in the chat. Trade-offs: `draw` kind `table`. A real
+question to the team may be a spot with `data-say="We go with B"`, their
 message on a click. The screen you draw is never one: its buttons stay plain
 picture, even when they look like options. **Looks right** means agreed.
 

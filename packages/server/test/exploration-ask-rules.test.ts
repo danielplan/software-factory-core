@@ -111,13 +111,13 @@ test("conversation.md keeps the question with Doodle's message, and the usage lo
   });
 });
 
-test("Doodle's guide: every question in one place, the board or the question box", () => {
+test("Doodle's guide: each question is asked once, a tap or an interactive sketch", () => {
   const coach = readFileSync(
     join(guidesFolder, "exploration-coach.md"),
     "utf8",
-  );
-  assert.match(coach, /\*\*Every question in one place, one at a time\.\*\*/);
-  assert.match(coach, /A choice between ways is\s+picked on the\s+board/);
-  assert.match(coach, /Anything else\s+goes in the question box, once/);
+  ).replace(/\s+/g, " ");
+  assert.match(coach, /\*\*Ask each question once,\*\* one open at a time/);
+  assert.match(coach, /A tap answers it .*: `answers`/);
+  assert.match(coach, /It takes more .*: `sketch`, answered only in the/);
   assert.match(coach, /not in your words/);
 });

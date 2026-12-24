@@ -130,10 +130,7 @@
           "difference": "The price is left off the slip"
         }
       ],
-      "picked": [
-        "A",
-        "C"
-      ],
+      "picked": ["A", "C"],
       "chosen": null,
       "area": "product"
     },
@@ -195,11 +192,7 @@
           "difference": "A switch on the order"
         }
       ],
-      "order": [
-        "C",
-        "A",
-        "B"
-      ],
+      "order": ["C", "A", "B"],
       "chosen": null,
       "area": "tech"
     },
