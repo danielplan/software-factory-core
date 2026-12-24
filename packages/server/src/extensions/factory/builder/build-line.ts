@@ -59,6 +59,8 @@ export class BuildLine {
   private notProven: string[];
   // The pictures Implement gave; none yet: it has not run in this job.
   private pictures: Picture[] | undefined;
+  // The commit this round's Implement started from.
+  private since: string | undefined;
   // The checks round before, while the checks are red: the next round runs
   // only what failed and what changed since.
   private earlier: Earlier | undefined;
@@ -263,12 +265,14 @@ export class BuildLine {
       this.description = answer.text;
       this.notProven = answer.notProven ?? [];
       this.pictures = answer.pictures ?? this.pictures ?? [];
+      this.since = this.builtFrom;
       this.builtFrom = await keepBuilt(
         this.tools,
         {
           description: this.description,
           notProven: this.notProven,
           pictures: this.pictures,
+          since: this.since,
         },
         this.builtFrom,
       );
@@ -285,6 +289,7 @@ export class BuildLine {
     this.description = kept.description;
     this.notProven = kept.notProven;
     this.pictures = kept.pictures;
+    this.since = kept.since;
   }
 
   private async fixChecks(input: StepInput): Promise<Outcome> {
@@ -326,12 +331,23 @@ export class BuildLine {
   // the next job only opens it.
   private async pullRequest(): Promise<void> {
     try {
+      // What this job's own steps said, before what an earlier one kept.
+      const own = this.description;
       await this.restore();
-      const said = {
+      const whole = {
         description: this.description,
         doubts: this.notProven,
         pictures: this.pictures ?? [],
       };
+      const round = this.tools.catchUp
+        ? { text: own, pictures: [], since: undefined, proof: false }
+        : {
+            text: this.description,
+            pictures: whole.pictures,
+            since: this.since,
+            proof: true,
+          };
+      const said = { ...whole, round };
       this.reverted = await handOver(this.tools, said, {
         call: this.call,
         open: this.openCall,

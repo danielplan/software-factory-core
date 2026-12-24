@@ -73,6 +73,9 @@ export type LineTools = {
   // that follows opens it and does nothing else.
   description?: string;
   notProven?: string[];
+  // The card only takes in the newest main (catchUpFlow): the job builds
+  // and checks nothing.
+  catchUp?: boolean;
   // Hears that GitHub did not answer while the pull request was opened:
   // the checks passed on this commit, and only the pull request is left.
   onlyPullRequestLeft?: (left: PullRequestLeft) => void;

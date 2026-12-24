@@ -56,9 +56,18 @@ const caughtUp = (none: string | null) =>
     ? "Brought in the newest main; every check passes on it."
     : `Brought in the newest main; no checks ran on it (${none}).`;
 
-// What the builder said and showed; `round`: the pictures of this round, for
-// the comment on a pull request built again.
-export type Said = { text: string; pictures: Picture[]; round: Picture[] };
+// What this round alone says, for the comment on a pull request built again:
+// its words and pictures, the commit it started from (none: nothing was
+// built), and whether the check's proof is its own.
+export type Round = {
+  text: string;
+  pictures: Picture[];
+  since: string | undefined;
+  proof: boolean;
+};
+
+// What the builder said and showed of the whole card, and of this round.
+export type Said = { text: string; pictures: Picture[]; round: Round };
 
 // What the copy adds to it: the check's proof, the other pictures of the
 // branch, and links to each in the pushed commit (a branch is deleted once
@@ -74,6 +83,7 @@ async function shownFrom(
     return {
       proof: [],
       more: [],
+      moreSince: () => Promise.resolve([]),
       there: () => false,
       link: String,
       same: String,
@@ -102,7 +112,16 @@ async function shownFrom(
   const changed = await changedFiles(copy, base);
   const more = changed.filter((file) => IMAGE.test(file) && there(file));
   const same = (path: string) => held.get(path) ?? path;
-  return { proof, more, there, link, same };
+  // Those of them that changed after a commit: a round's own.
+  const moreSince = async (since: string) => {
+    const later = await run("git", [
+      ...["-C", copy, "diff", "--name-only", "-z"],
+      ...[since, "HEAD"],
+    ]);
+    const changedLater = new Set(later.split("\0"));
+    return more.filter((file) => changedLater.has(file));
+  };
+  return { proof, more, moreSince, there, link, same };
 }
 
 // Opens the card's pull request, or updates the one there is; its address.
@@ -121,7 +140,7 @@ export async function openOrUpdate(
   const branch = branchOf(card.number);
   const base = await pullRequests.baseBranch();
   const copy = at ? (await at.build()).path : null;
-  const { proof, more, there, link, same } = await shownFrom(
+  const { proof, more, moreSince, there, link, same } = await shownFrom(
     copy,
     card.number,
     base,
@@ -135,11 +154,12 @@ export async function openOrUpdate(
   if (found?.state === "OPEN") {
     await pullRequests.update(found.number, null, false);
     // Only main brought in, nothing clashed: no step said anything.
+    const { round } = said;
     const comment = described({
-      text: said.text.trim() || caughtUp(none),
-      pictures: pictured(said.round),
-      proof,
-      more: [],
+      text: round.text.trim() || caughtUp(none),
+      pictures: pictured(round.pictures),
+      proof: round.proof ? proof : [],
+      more: round.since ? await moreSince(round.since) : [],
       link,
       same,
     });

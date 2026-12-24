@@ -72,3 +72,7 @@
   old run file comes back too: name it after the new card (`git mv`) and fix
   its links, or the checks refuse it
   ([card 890](../../../factory/runs/issue-890-drop-again.md)).
+- **What is kept is not what this job did.** Reading the kept words back made a
+  Resolve comment repeat the card's description and an old proof. Keep: the
+  whole card's words (the description) and this round's (the comment) are
+  passed apart, and a job that only catches up says so (`catchUp`).

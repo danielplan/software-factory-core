@@ -24,6 +24,7 @@ import { githubPullRequests } from "../src/extensions/github/pull-requests.ts";
 import { slotFillers } from "../src/plugs/extension.ts";
 import { SeenPullRequests } from "../src/extensions/factory/builder/seen-pull-requests.ts";
 
+import { onlySaid } from "./builder-stage.ts";
 // The builder's pull requests through the GitHub CLI (a stand-in that
 // answers what GitHub would and remembers what it was asked), the checks
 // through the system's shell, and the board work put together from a
@@ -383,11 +384,7 @@ test("built again with its pull request open, the description stays and what the
   const url = await openOrUpdate(
     { ...prs, fileLink: (commit, path) => `${commit}/${path}` },
     { number: 4, title: "A card" },
-    {
-      text: "Brought in main and resolved the clash in a.ts.",
-      pictures: [],
-      round: [],
-    },
+    onlySaid("Brought in main and resolved the clash in a.ts."),
   );
   assert.equal(url, "https://x/pull/9");
   assert.deepEqual(updated, [null]);

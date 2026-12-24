@@ -43,6 +43,7 @@ import {
   askedToCheckAgain,
   askedToMerge,
   openOrUpdate,
+  type Round,
 } from "./pull-requests.ts";
 
 export type HandOverTools = {
@@ -63,14 +64,18 @@ export type HandOverTools = {
 // request as a whole (it asks a few times).
 export type HandOverCalls = { call: CodeHostCall; open: CodeHostCall };
 
+// What was built, of the whole card and of this round.
+export type HandedOver = {
+  description: string;
+  doubts: string[];
+  pictures: Picture[];
+  round: Round;
+};
+
 // Whether the change was merged and then taken back out (merge on green).
 export async function handOver(
   tools: HandOverTools,
-  {
-    description,
-    doubts,
-    pictures = [],
-  }: { description: string; doubts: string[]; pictures?: Picture[] },
+  { description, doubts, pictures, round }: HandedOver,
   { call, open }: HandOverCalls,
 ): Promise<boolean> {
   const { card, cards, codeHost, at } = tools;
@@ -87,7 +92,7 @@ export async function handOver(
     openOrUpdate(
       codeHost,
       card,
-      builtFor(card, description, pictures),
+      builtFor(card, { description, pictures, round }),
       at,
       none,
     ),
@@ -148,10 +153,18 @@ async function nothingToChange(
   await call(() => cards.move(card.number, "done"));
 }
 
-// What the pull request says of the build. Only checked again: the pictures
-// of what was built were shown already.
-function builtFor(card: BoardCard, text: string, pictures: Picture[]) {
-  return { text, pictures, round: askedToCheckAgain(card) ? [] : pictures };
+// What the pull request says of the build. Only checked again: nothing was
+// built in this round, but the proof is its own.
+function builtFor(
+  card: BoardCard,
+  { description, pictures, round }: Omit<HandedOver, "doubts">,
+) {
+  const checked = { text: "", pictures: [], since: undefined, proof: true };
+  return {
+    text: description,
+    pictures,
+    round: askedToCheckAgain(card) ? checked : round,
+  };
 }
 
 // What the feature check found: its result kept with the card's runs. A card

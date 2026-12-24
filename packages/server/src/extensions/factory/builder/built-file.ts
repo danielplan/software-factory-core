@@ -20,6 +20,8 @@ const BUILT = z.object({
   description: z.string(),
   notProven: z.array(z.string()),
   pictures: z.array(PICTURE),
+  // The commit this round's Implement started from.
+  since: z.string().optional(),
 });
 
 export type Built = z.infer<typeof BUILT>;

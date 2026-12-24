@@ -100,7 +100,8 @@ test("main brought in on a pull request: the line says no checks ran when none d
   };
   const card = { number: 2, title: "A" };
   const pullRequests = prs as never;
-  const nothing = { text: "", pictures: [], round: [] };
+  const round = { text: "", pictures: [], since: undefined, proof: false };
+  const nothing = { text: "", pictures: [], round };
   await openOrUpdate(
     pullRequests,
     card,
