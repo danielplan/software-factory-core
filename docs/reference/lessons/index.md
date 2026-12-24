@@ -118,4 +118,4 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   is told is what it knows, the check decides and never alone, one start for a
   product, a copy the owner opens is a copy, a tab opens at the press.
 - [The scratch folder](checks-and-scratch.md): checks.
-- [Tests side by side](tests-side-by-side.md): ports.
+- [Tests side by side](tests-side-by-side.md), [temporary folders](tests-temporary-folders.md).

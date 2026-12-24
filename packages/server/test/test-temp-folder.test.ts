@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 
-// Each test run has one temporary folder of its own (scripts/test-setup.mjs):
+// Each test process has one temporary folder of its own (scripts/test-setup.mjs):
 // tried with real test runs, for which a new folder stands in for the
 // computer's temporary folder.
 
@@ -137,9 +137,9 @@ test("the next run removes a killed run's folder, not a running one's", async (t
   assert.deepEqual(left(stays.temp), stays.theirs);
 });
 
-// The full run starts each test file as a program of its own, all of them
-// loading the setup: together they are still one run, with one folder.
-test("test files run side by side share the run's one folder", () => {
+// The full run starts each test file as a program of its own, each loading
+// the setup: each has a folder of its own, beside the others.
+test("test files run side by side each remove their own folder", () => {
   const { temp, theirs } = computer("");
   const files = mkdtempSync(join(tmpdir(), "s-"));
   for (const name of ["a.test.mjs", "b.test.mjs"])
@@ -169,10 +169,8 @@ test("one", () => {
     (found) => found[1] ?? "",
   );
   assert.equal(folders.length, 2, ran.stdout);
-  assert.equal(folders[0], folders[1]);
-  assert.match(
-    (folders[0] ?? "").slice(temp.length + 1),
-    /^kobtest-\d+-\w{6}$/,
-  );
+  assert.notEqual(folders[0], folders[1]);
+  for (const folder of folders)
+    assert.match(folder.slice(temp.length + 1), /^kobtest-\d+-\w{6}$/);
   assert.deepEqual(left(temp), theirs);
 });

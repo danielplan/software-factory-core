@@ -1,0 +1,25 @@
+# Lessons about the tests' temporary folders
+
+[Knowledge base](../../index.md) · [Reference](../index.md) · [Lessons](index.md)
+
+**Type:** Reference · Answers: which traps have we hit with the folders tests make, and what do we keep doing?
+
+- **`/tmp` can run out of files with space to spare.** On Linux it had no free
+  inodes at a third full, and a copy's server did not start (`ENOSPC`, at
+  `mkdtemp`). Tests' temporary folders are the likely cause, not a proven one.
+  Keep: check `df -i /tmp`. A test run now removes its own folder, but a
+  branch without that change still fills it
+  ([card 759](../../../factory/runs/issue-759-search-tool-refuses-copy.md)).
+- **The tests filled the computer's temporary folder.** Test files made
+  folders and left them, about 387,000 items in 20 days. Keep: a test need
+  not remove what it makes under `os.tmpdir()`, which
+  `scripts/test-setup.mjs` points at the test process's own folder; a path written by
+  hand (`/tmp`) is outside it. To see what a run leaves, give it a new empty
+  folder as `TMPDIR`: other runs fill the computer's own meanwhile, and npm
+  adds `node-compile-cache`
+  ([card 874](../../../factory/runs/issue-874-tests-clean-up-temp.md)).
+- **A run that fails in its closing check can still exit 0.** When the `after`
+  hook in `scripts/test-setup.mjs` throws (programs left running) in a run of
+  one process, the run prints the error and passes. Keep: read the output, and
+  judge such a test by what it prints, not by the exit code
+  ([card 874](../../../factory/runs/issue-874-tests-clean-up-temp.md)).

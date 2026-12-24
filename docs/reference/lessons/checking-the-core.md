@@ -104,12 +104,6 @@
   types are only stripped (`include` in `tsconfig.json`). Keep: after changing
   a script's data, read its declared type
   ([card 850](../../../factory/runs/issue-850-kobble-learns-design-rules.md)).
-- **`/tmp` can run out of files with space to spare.** On Linux it had no free
-  inodes at a third full, and a copy's server did not start (`ENOSPC`, at
-  `mkdtemp`). Tests' temporary folders are the likely cause, not a proven one.
-  Keep: check `df -i /tmp`, and run tests and commits with `TMPDIR` set to a
-  folder of your own in the copy's `factory/scratch/`, removed afterwards
-  ([card 759](../../../factory/runs/issue-759-search-tool-refuses-copy.md)).
 - **A test's fixed port can be taken by chance.** A port made from the process
   id between 40000 and 60000 lies where Linux hands ports out itself, and one
   full run met `EADDRINUSE`. Keep: a test that must name its port first asks
