@@ -51,14 +51,28 @@ already holds, open a new run file from the card's plan and carry on.
 
 ## When the folder goes
 
-After each reading of the board, a card's folder goes once the card is no
-longer in progress (or another factory has it) and everything in it is pushed
-or saved. Programs still running in it, or in the demo factories it made beside
-it (`card-7-demo`, `card-7-demo-server` …), are stopped first, as after each
-turn and before the checks (`builder/leftovers.ts`; a start of the copy's
-products, Sieve's `tryout` and a card's Try it do the same first). When something cannot
-be saved, the folder stays and the server's log says why, once. What git
-ignores (a local database, a build) goes with it.
+After each reading of the board
+([decision 0110](../../decisions/0110-folders-go-when-their-card-is-done.md)):
+
+| Card                         | What goes                                                                                                                                       |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| In progress, paused or stuck | Nothing, but after a day unused its installed packages and build folders, where git ignores them, never while a program runs in it or beside it |
+| Back in To do, or in Review  | The folder and what is beside it, once everything is on the code host; `card-7-data` stays                                                      |
+| Merged or closed             | Everything named `card-7` (never `card-70`), and its prototype's folder, after saving what is not on the code host                              |
+
+"Beside it" is what starts with `card-7-` or `card-7.` (demo factories, data,
+ports), and the check of main in the computer's temporary folder
+(`builder/card-folders.ts`, `builder/finished-cards.ts`). Programs running
+there are stopped first. The code host is fetched again before anything goes;
+when it cannot be reached or saving fails, the folder stays and the server's
+log says why, once. What git ignores (a local database, a build) goes with the
+folder. A card the board no longer lists counts as closed only when the
+tracker says so. The hub does the merged and closed cards, and the emptying,
+for a closed project.
+
+Programs left in a copy or its demos are also stopped after each turn and
+before the checks (`builder/leftovers.ts`; a start of the copy's products,
+Sieve's `tryout` and a card's Try it do the same first).
 
 An older Kobble's folders (`build`, `build-2` …) go the same way, their card's
 work saved first; one in which a program runs, or with work on no card's
@@ -111,7 +125,8 @@ is its packages goes when it is due.
 it), `one-card-one-owner.test.ts` (two builders at the same moment, work saved and
 carried on elsewhere, a folder with unsaved work kept, an older Kobble's
 folders), `builder-run-file.test.ts` and `builder.test.ts` (with and without a
-run file, a pretend builder), `install-clone.test.ts` and `copy-changes.test.ts` in
+run file, a pretend builder), `card-folders.test.ts` (what goes with a card,
+what stays), `tidy-projects.test.ts`, `install-clone.test.ts` and `copy-changes.test.ts` in
 `packages/server/test`, with real git and stand-in computers. Not seen: two
 real computers, GitHub's own handling of these refs, and a disk that cannot
 clone (the fallback is tested with a clone that fails).

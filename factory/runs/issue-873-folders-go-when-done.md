@@ -1,0 +1,33 @@
+# Folders go when their card or exploration is done, never with work still needed
+
+Card: https://github.com/danielplan/software-factory-core/issues/873 (agreed
+plan on the card, 2026-12-23).
+
+## Plan and checks
+
+1. One function takes a card's folder with what is beside it and the check of
+   main: `builder/card-folders.ts`, used by `card-copies.ts`.
+2. Merged or closed cards lose everything (prototype folder too), after saving:
+   `builder/finished-cards.ts`; `-data` stays while the card is open.
+3. Stuck cards keep their folder; idle folders are emptied of packages and
+   build output.
+4. Hub: the same for closed projects (`builder/closed-project.ts`).
+5. Explorations: push before a copy goes; unused copies only with commits on
+   the code host.
+6. Decision 0110 and the pages.
+
+Checks: `card-folders.test.ts`, `prototype-copies.test.ts`,
+`copy-upkeep.test.ts`, `prototype-changes-kept.test.ts`,
+`tidy-projects.test.ts`, all with real git.
+
+## Reach
+
+Board reading (`board-work.ts` calls `settle`), the hub's tidying, Drop and
+Hand off of an exploration, the prototypes' upkeep, saved work. No screen
+changes: what is kept is said in the server's log, as before.
+
+## Later
+
+- An older Kobble's `build-demo…` folders beside `build` still stay.
+- The sweep of merged copies does not check for unpushed commits; the branch
+  stays on the computer.

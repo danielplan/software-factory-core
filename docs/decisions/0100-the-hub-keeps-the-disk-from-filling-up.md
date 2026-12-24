@@ -11,6 +11,8 @@ decision-makers: the maintainer
 > Build copies are no longer emptied: since
 > [decision 0108](0108-one-card-one-owner-one-folder.md) a card's copy goes
 > when the card leaves building.
+> [Decision 0110](0110-folders-go-when-their-card-is-done.md) has the hub look
+> after closed projects' card folders again.
 
 ## Context and Problem Statement
 

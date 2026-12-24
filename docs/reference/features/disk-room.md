@@ -24,8 +24,9 @@ at every project once an hour, every five minutes while a disk has less than
   Settings › Prototypes (14 unless set; 0 never), or after an hour unused
   while the disk is nearly full.
 
-The builder's copies go by themselves once their card leaves building ([the
-builder's working copies](build-copies.md)).
+The builder's copies go by their card ([the builder's working
+copies](build-copies.md)): the hub empties idle ones and takes away those of
+merged or closed cards.
 
 What may go is as before: never a copy with unsaved work (no new files
 either), a running or a locked one. Nothing outside the projects' copies is

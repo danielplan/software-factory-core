@@ -47,8 +47,8 @@
   chat change to a known copy uncommitted, and the hand-off removed the copy
   with it. Keep: a turn's end looks at every copy of the exploration
   (`keysWithChanges`), a hand-off keeps what is left and rewrites the card
-  before anything is handed off, and a copy with changes its branch lacks is
-  never removed ([decision 0091](../../decisions/0091-prototype-changes-are-kept-every-turn-and-the-card-follows.md),
+  before anything is handed off, and a copy goes only once its branch has
+  everything ([decision 0091](../../decisions/0091-prototype-changes-are-kept-every-turn-and-the-card-follows.md),
   run `runs/issue-594-prototype-changes-kept.md`).
 - **`removeIdeaCopies` is async.** It asks git about each copy, so a caller or
   a test that does not `await` it passes or fails by timing; lint's

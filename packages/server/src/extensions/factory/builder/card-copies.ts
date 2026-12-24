@@ -2,23 +2,33 @@
 // card's branch when its build starts and never switched to another card. One
 // factory has the card (claims.ts), so nobody else works in it. Each time
 // the build stops, what is not on the branch where the code lives is saved
-// there (saved-work.ts); once the card leaves building, its folder goes when
-// nothing in it can be lost, and the claim with it.
+// there (saved-work.ts). Once the card leaves building, its folder goes when
+// nothing in it can be lost, and the claim with it; a stuck card keeps it.
+// What is beside the folder goes with it (card-folders.ts), its data only
+// once the card is merged or closed. An idle folder gives its packages back.
 
 import { existsSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
 import { run, type Workspace } from "@software-factory/core";
 
-import { branchOf, type Card } from "../../../cards/cards.ts";
-import { runningIn } from "../../../running-in.ts";
+import { branchOf } from "../../../cards/cards.ts";
 import type { Signed } from "./card-refs.ts";
 import { Claims } from "./claims.ts";
+import {
+  branchIn,
+  confirmed,
+  emptyIdleFolder,
+  isBusy,
+  keepsFolder,
+  type ListedCard,
+  removeCardFolder,
+  removeMainCheck,
+} from "./card-folders.ts";
+import { clearFinished } from "./finished-cards.ts";
 import { folderBusyPause } from "./folder-busy.ts";
 import { cardClaim, claimed, claimsIn } from "./job-claims.ts";
-import { stopLeftovers } from "./leftovers.ts";
 import { holdsOwnWork, SavedWork } from "./saved-work.ts";
-import { realOf, within } from "./sweep.ts";
 import type { BuildCopy } from "./turn.ts";
 
 // A card's folder, and the ones an older Kobble switched from card to card.
@@ -26,6 +36,8 @@ const CARD = /^card-(\d+)$/;
 const SLOT = /^(build|chat)(-\d+)?$/;
 const BUSY = "a program runs in it";
 const NEWER = "it holds work, and other work is saved for its card already";
+// How often idle folders are looked at.
+const EMPTY_EVERY_MS = 60 * 60_000;
 
 export const cardCopyName = (number: number) => `card-${String(number)}`;
 
@@ -36,6 +48,12 @@ type Options = {
   by: () => Signed;
   copyOf: (name: string) => Promise<Workspace>;
   say?: (line: string) => void;
+  // Whether a card the board no longer lists is closed; unknown when not
+  // given, and then nothing of it goes.
+  closed?: (number: number) => Promise<boolean>;
+  now?: () => number;
+  // The folders programs run in; read from the computer when not given.
+  inUse?: () => Promise<string[]>;
 };
 
 export class CardCopies {
@@ -48,6 +66,7 @@ export class CardCopies {
   private readonly putBack = new Set<number>();
   // Nothing here to let go of, as last looked: no need to ask the code host.
   private nothingHere = false;
+  private emptied = Number.NEGATIVE_INFINITY;
 
   constructor(options: Options) {
     this.options = options;
@@ -150,16 +169,18 @@ export class CardCopies {
 
   // After each reading of the board: the cards that left building, and those
   // another factory has now, are let go of here; their folders go when
-  // nothing in them can be lost. Never one a job is on. A card in To do stays
-  // this factory's while it waits its turn (Build here), unless the owner put
-  // it back (letGo).
+  // nothing in them can be lost. Never one a job is on, nor a stuck card's. A
+  // card in To do stays this factory's while it waits its turn (Build here),
+  // unless the owner put it back (letGo).
   async settle(
-    cards: readonly Pick<Card, "number" | "stage" | "closed">[],
+    cards: readonly ListedCard[],
     running: ReadonlySet<number>,
   ): Promise<void> {
+    await this.clearFinished(cards, running);
+    await this.emptyIdle(running);
     if (this.nothingHere) return;
     const { mine, others } = await this.claims.all();
-    const openIn = (stage: Card["stage"]) =>
+    const openIn = (stage: ListedCard["stage"]) =>
       new Set(
         cards
           .filter((card) => card.stage === stage && !card.closed)
@@ -176,9 +197,16 @@ export class CardCopies {
       !atWork(number) && (!building.has(number) || others.has(number));
     // A card whose work could not be saved stays this factory's.
     const unsaved = new Set<number>();
+    const stuck = new Set(
+      cards.filter((card) => keepsFolder(card)).map((card) => card.number),
+    );
     for (const name of this.folders(CARD)) {
       const number = Number(CARD.exec(name)?.[1]);
-      if (left(number) && !(await this.retired(name, number)))
+      if (
+        left(number) &&
+        !stuck.has(number) &&
+        !(await this.retired(name, number, true))
+      )
         unsaved.add(number);
     }
     await this.retireSlots(running);
@@ -190,14 +218,62 @@ export class CardCopies {
       this.folders(CARD).length + this.folders(SLOT).length === 0;
   }
 
+  // The cards merged or closed (finished-cards.ts).
+  async clearFinished(
+    cards: readonly ListedCard[],
+    running: ReadonlySet<number>,
+  ): Promise<void> {
+    const { project, copies, closed } = this.options;
+    await clearFinished(
+      {
+        project,
+        copies,
+        ...(closed ? { closed } : {}),
+        busy: (number) => running.has(number) || this.worksHere(number),
+        retire: async (number) => {
+          await this.retired(cardCopyName(number), number, false);
+        },
+        saved: this.saved,
+        tell: (line) => {
+          this.tell(line);
+        },
+      },
+      cards,
+    );
+  }
+
+  // Idle folders give their installed packages and build output back.
+  async emptyIdle(running: ReadonlySet<number>): Promise<void> {
+    const now = (this.options.now ?? Date.now)();
+    if (now - this.emptied < EMPTY_EVERY_MS) return;
+    this.emptied = now;
+    for (const name of this.folders(CARD)) {
+      const number = Number(CARD.exec(name)?.[1]);
+      if (running.has(number) || this.worksHere(number)) continue;
+      const { now: clock, inUse } = this.options;
+      const went = await emptyIdleFolder(this.at(name), {
+        ...(clock ? { now: clock } : {}),
+        ...(inUse ? { inUse } : {}),
+      }).catch(() => false);
+      if (went)
+        this.say(
+          `Emptied ${this.at(name)}: nobody used it for a day, so its installed packages and build went.`,
+        );
+    }
+  }
+
   private worksHere(number: number): boolean {
     return claimed(join(claimsIn(this.options.copies), cardClaim(number)));
   }
 
   // Whether the folder went; what stopped it is said once.
-  private async retired(name: string, number: number | null) {
+  private async retired(
+    name: string,
+    number: number | null,
+    keepData: boolean,
+  ) {
     try {
-      const why = await this.retire(name, number);
+      const why = await this.retire(name, number, keepData);
       if (why === null) return true;
       this.tell(`Left ${this.at(name)} as it is: ${why}.`);
     } catch (error) {
@@ -211,26 +287,30 @@ export class CardCopies {
   private async retire(
     name: string,
     number: number | null,
+    keepData = true,
   ): Promise<string | null> {
     const path = this.at(name);
     if ((await branchIn(path)) === null) return "it is no copy git knows";
     // An older Kobble may still be at work there, or a person's terminal.
     if (SLOT.test(name) && (await isBusy(path))) return BUSY;
     const copy = await this.options.copyOf(name);
+    // What the code host has now, not what it had: else nothing goes.
+    await confirmed(path);
     if (await holdsOwnWork(copy)) {
       if (number === null) return "it holds work on no card's branch";
       if ((await this.claims.takenBy(number)) !== null)
         return "it holds work, and another factory has its card";
       if (!(await this.saved.save(copy, number))) return NEWER;
     }
-    if (CARD.test(name)) await stopLeftovers(path);
-    await run("git", [
-      "-C",
-      this.options.project,
-      ...["worktree", "remove", "--force", path],
-    ]);
+    const { project } = this.options;
+    if (CARD.test(name)) {
+      await removeCardFolder(project, path, { keepData });
+      return null;
+    }
+    await run("git", ["-C", project, "worktree", "remove", "--force", path]);
     // What a Kobble started in the copy kept beside it.
     rmSync(`${path}-home`, { recursive: true, force: true });
+    await removeMainCheck(project, path);
     return null;
   }
 
@@ -244,13 +324,18 @@ export class CardCopies {
       const number = Number(/^factory\/issue-(\d+)$/.exec(branch ?? "")?.[1]);
       if (branch === null || running.has(number) || this.worksHere(number))
         continue;
-      await this.retired(name, branch === branchOf(number) ? number : null);
+      const card = branch === branchOf(number) ? number : null;
+      await this.retired(name, card, true);
     }
   }
 
   private tell(line: string): void {
     if (this.told.has(line)) return;
     this.told.add(line);
+    this.say(line);
+  }
+
+  private say(line: string): void {
     (this.options.say ?? ((said) => process.stdout.write(`${said}\n`)))(line);
   }
 
@@ -262,18 +347,4 @@ export class CardCopies {
       ? readdirSync(copies).filter((name) => kind.test(name))
       : [];
   }
-}
-
-async function isBusy(path: string): Promise<boolean> {
-  const at = realOf(path);
-  return (await runningIn()).some((one) => within(realOf(one), at));
-}
-
-// The branch a copy is on ("" on none); null when it is no copy.
-async function branchIn(path: string): Promise<string | null> {
-  if (!existsSync(join(path, ".git"))) return null;
-  return await run("git", ["-C", path, "branch", "--show-current"]).then(
-    (out) => out.trim(),
-    () => null,
-  );
 }

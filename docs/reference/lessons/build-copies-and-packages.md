@@ -50,3 +50,10 @@
   Keep: when freeing a branch, look at every entry git lists, not only folders
   that exist, and forget only the factory's own
   ([card 777](../../../factory/runs/issue-777-sync-step-deleted-copy.md)).
+- **What is made beside a folder is the folder's too.** Removing `card-7` and
+  `card-7-home` left demos with their own copies, data and the check of main
+  behind, gigabytes per card. Keep: one function takes a folder with every
+  `<name>-…` and `<name>.…`, and anything new made beside a copy is named so.
+- **"On the code host" means fetched now.** A remote-tracking ref can name a
+  branch that was deleted. Keep: `fetch --prune` before trusting it to delete
+  ([card 873](../../../factory/runs/issue-873-folders-go-when-done.md)).
