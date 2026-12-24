@@ -84,8 +84,6 @@ export type Makers = {
   // A thing taken off the board, when a prototype: refused while Doodle
   // builds it; else what runs of it stops.
   release: (id: string, thing: string) => void;
-  // Dropped, as the Drop button does; the copies kept.
-  drop: (id: string) => Promise<string[]>;
 };
 
 // A variant added: its letter, and the copy to build it in.

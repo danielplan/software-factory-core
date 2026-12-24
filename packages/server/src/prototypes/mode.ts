@@ -47,9 +47,6 @@ export class PrototypeMode {
   readonly options: ModeOptions;
   private readonly runs = new Map<string, VersionRun>();
   private readonly children = new Map<string, ChildProcess>();
-  // The copy each version was brought up in: it still stops once its
-  // prototype is off the board.
-  private readonly broughtUp = new Map<string, PrototypeCopy>();
   // How often it was closed: a start closed on does not run its command.
   private closings = 0;
   private readonly listeners: ModeListener[] = [];
@@ -233,7 +230,6 @@ export class PrototypeMode {
     adopt = false,
   ): Promise<VersionRun> {
     const copy = this.copyOf(idea, version);
-    this.broughtUp.set(keyOf(idea, version), copy);
     const closings = this.closings;
     try {
       const workspace = await versionWorkspace(this.options.project, copy);
@@ -284,9 +280,8 @@ export class PrototypeMode {
   // What the version runs is ended, then the project's stop command run;
   // the lines it printed when it failed, none when it went well.
   private async halt(idea: string, version: string): Promise<string[] | null> {
-    const key = keyOf(idea, version);
-    const copy = this.broughtUp.get(key) ?? this.copyOf(idea, version);
-    this.end(key);
+    const copy = this.copyOf(idea, version);
+    this.end(keyOf(idea, version));
     const stop = companyOf(this.options.root).prototype?.stop;
     if (!stop || !existsSync(copy.folder)) return null;
     const { code, lines } = await finished(spawnIn(copy, stop));

@@ -11,7 +11,6 @@ import type { Act } from "./board-acts.ts";
 import type { BoardTools } from "./board-tools.ts";
 import type { Asking } from "./asks.ts";
 import { lookTokens } from "./design-words.ts";
-import { dropping } from "./drop-tool.ts";
 import type { ExpertInChat } from "./expert.ts";
 import { handingOff } from "./hand-off-tool.ts";
 import type { Makers } from "./makers.ts";
@@ -73,10 +72,6 @@ export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
       },
       on.act,
       ({ split }) => on.makers().handOff(id, split),
-    ),
-    drop: dropping(
-      { id, messages: () => [...on.talk.messages] },
-      (exploration) => on.makers().drop(exploration),
     ),
     rename: (words) => {
       renameExploration(options.store(), id, words);

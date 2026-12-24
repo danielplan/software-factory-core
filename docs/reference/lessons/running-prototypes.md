@@ -53,12 +53,3 @@
 - **`removeIdeaCopies` is async.** It asks git about each copy, so a caller or
   a test that does not `await` it passes or fails by timing; lint's
   no-floating-promises finds the ones left.
-- **What leaves the board still has to be stopped.** `remove` asked to stop a
-  prototype and then saved the board; the stop runs later, looked the prototype
-  up there, failed, and the error was swallowed. Keep: what stops a thing uses
-  what was kept when it started (`broughtUp` in `prototypes/mode.ts`), and a
-  test takes it off the board first
-  ([card 878](../../../factory/runs/issue-878-drop-an-exploration.md)).
-- **A turn that closes its exploration still ends.** What follows the turn
-  would commit the copy, make it again and start it. Keep: `finishTurn` lets go
-  of a dropped exploration's builds (same card).
