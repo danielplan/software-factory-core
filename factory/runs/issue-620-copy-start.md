@@ -34,3 +34,10 @@ The card's agreed plan.
   A port a program opens without declaring it still cannot be moved.
 - Not seen on screen: a start that times out, on the System page or a card
   (launcher and server tests cover the text).
+
+## Refactor review
+
+Looked at the diff against its callers (the steps that start a copy's products,
+`productSettingsOf`, the two places that move ports). No new library and no file
+past a limit. One cleanup: the launcher tests take `freePort` straight from
+`fixtures/waiting.ts`, not handed on by `fixtures/parts.ts`.

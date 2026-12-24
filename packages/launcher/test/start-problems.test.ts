@@ -7,7 +7,8 @@ import { test } from "node:test";
 import type { Part } from "@software-factory/core";
 
 import { Launcher } from "../src/index.ts";
-import { FAKE, freePort, part } from "./fixtures/parts.ts";
+import { FAKE, part } from "./fixtures/parts.ts";
+import { freePort } from "./fixtures/waiting.ts";
 
 // What a start that does not work says (#620): the program's own last lines,
 // whether its port ever opened, and who holds a port it needs.
