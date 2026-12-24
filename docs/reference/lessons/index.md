@@ -32,6 +32,7 @@ feature's rule is no lesson: it belongs on its [feature page](../features/index.
   check here, running the tests by package, the example company's test, lint
   limits, TypeScript that is only stripped.
 - [Pushing and hooks](pushing-and-hooks.md): the order.
+  limits, TypeScript that is only stripped, [test ports](ports-in-tests.md).
 - [A reused copy's server](servers-in-a-reused-copy.md): old code.
 - [The states of a prototype](prototype-states.md): states that look the same
   are left out, a slow state needs the screens to start from loading, the
