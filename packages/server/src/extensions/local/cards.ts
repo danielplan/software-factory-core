@@ -27,6 +27,7 @@ import {
 } from "../../cards/cards.ts";
 import { STAGE_COLUMNS } from "../../connect/stages.ts";
 import { Refused } from "../../refused.ts";
+import { inBoardOrder, placeRecord } from "./order.ts";
 
 // The address of a card on the page: the Factory's board, the card open.
 export const cardUrl = (number: number) => `/factory?card=${String(number)}`;
@@ -42,9 +43,8 @@ export function localCards(store: () => KobbleStore): Cards {
   return {
     list: later(() => cards.list()),
     show: later((number: number) => cards.show(number)),
-    move: later((number: number, stage: Stage) => {
-      cards.move(number, stage);
-    }),
+    move: later(cards.move.bind(cards)),
+    place: later(cards.place.bind(cards)),
     comment: later((number: number, text: string) => {
       cards.comment(number, text);
     }),
@@ -134,6 +134,13 @@ export class LocalCards {
 
   move(number: number, stage: Stage): void {
     this.edit(number, (card) => ({ ...card, stage }));
+  }
+
+  // Right after another card in the board's order, or on top (null).
+  place(number: number, after: number | null): void {
+    const moved = this.find(number);
+    if (after !== null) this.find(after);
+    placeRecord(this.store(), moved, after);
   }
 
   comment(number: number, text: string): void {
@@ -296,7 +303,7 @@ export class LocalCards {
   }
 
   private records(): LocalCard[] {
-    return this.store().all("cards");
+    return inBoardOrder(this.store());
   }
 
   private cardOf(record: LocalCard): Card {

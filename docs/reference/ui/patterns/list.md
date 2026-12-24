@@ -17,4 +17,10 @@
 - No counts anywhere else, such as in filter chips.
 - An overview is read-only. A click opens the thing, in place or in a [side panel](../components/side-panel.md).
 
-**See:** `packages/dashboard/src/extensions/signals/sieve-things.tsx`
+## A list whose order can be changed
+
+- Say under its name what the order means ("Bolt starts at the top.").
+- A card is dragged within the list, and a line shows where it will land. A button does the same for touch and keyboard ("Build next"), greyed out on the top card.
+- It moves at once. When saving fails it goes back, and the list says why under its name.
+
+**See:** `packages/dashboard/src/extensions/signals/sieve-things.tsx`, and for the order `packages/dashboard/src/extensions/factory/todo-cards.tsx`

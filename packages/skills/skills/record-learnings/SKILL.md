@@ -8,7 +8,8 @@ This skill guides the agent's record keeping. Keep durable facts and decisions a
 Follow the knowledge base's page on maintaining it (docs/how-to/maintain-the-knowledge-base.md): it says where each fact goes and how a page is written. In short:
 
 1. **Design rules (how the product looks and talks):** write them only from the team's words and picks on the card, never from what the run added. How, and the `Learned:` line each rule gets in the run file: [design-rules.md](design-rules.md).
-2. **Conventions and lessons (docs/reference/conventions/, docs/reference/lessons/):** when the run set a better pattern for a kind of product, update its conventions page and its "example to copy"; add a trap you hit to the lessons for that kind, linking its run (`runs/issue-<card number>-…`).
+2. **Conventions and lessons (docs/reference/conventions/, docs/reference/lessons/):** when the run set a better pattern for a kind of product, update its conventions page and its "example to copy";
+   add a trap you hit to the lessons for that kind, linking its run (`factory/runs/issue-<card number>-…`).
    Put a lesson under the topic it belongs to, not at the end of one long page: when a lessons page nears 1,200 words, split it by topic into pages of their own and list them in the lessons index.
    When the page is already full, or the lesson would push it past 1,200 words, write the lesson on a new topic page listed in the lessons index; there is no need to split the old page first.
 3. **Decisions, how-to, intent:** a newly accepted choice gets a numbered MADR record in docs/decisions/, as the page on recording a decision says; changes to the products or the factory go to docs/reference/, how to run them to the how-to pages; approved product intent to docs/explanation/. Never edit docs/sources/: add a newly dated source instead.

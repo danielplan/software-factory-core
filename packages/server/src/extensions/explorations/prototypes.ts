@@ -353,14 +353,15 @@ export class ExplorationPrototypes {
   }
 
   // Handed off or dropped: its prototypes stop and their copies go (not one
-  // with changes its branch lacks); the branches stay. Answers with the
-  // copies kept.
+  // whose work could not be saved on its branch); the branches stay. Answers
+  // with the copies kept, each with why.
   async removeAll(exploration: string): Promise<string[]> {
     await stopRuns(this.mode, (run) => run.idea === exploration);
     // What a start left running that nothing tracks.
     for (const folder of ideaCopyFolders(this.options.project, exploration))
       endStrays(folder, undefined);
-    return removeIdeaCopies(this.options.project, exploration);
+    const kept = await removeIdeaCopies(this.options.project, exploration);
+    return kept.map((one) => `${one.path} (${one.why})`);
   }
 
   close(): void {

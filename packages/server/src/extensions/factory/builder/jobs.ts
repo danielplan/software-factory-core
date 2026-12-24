@@ -17,7 +17,7 @@ import { catchUpFlow, type FlowLine } from "@software-factory/core";
 import { OneAtATime } from "../../../prototypes/one-at-a-time.ts";
 
 import { BuildLine } from "./build-line.ts";
-import { cardCopyName } from "./card-copies.ts";
+import { cardCopyName } from "./card-folders.ts";
 import { withJobClaim } from "./job-claims.ts";
 import { FACTORY_LINE } from "./factory-line.ts";
 import { BuildRun, recordedOf, recordRunResponse } from "./build-runs.ts";

@@ -4,6 +4,7 @@
 
 import { basename, dirname, join } from "node:path";
 
+import { ENOUGH_ROOM_BYTES, freeOn } from "../../../disk-room.ts";
 import {
   type Available,
   builderModel,
@@ -101,13 +102,16 @@ export function workFor(
     found.repository,
   );
   if ("problem" in codeHost) return codeHost;
-  const cardCopies = cardCopiesFor(settings, copies, codeHost);
+  const cardCopies = cardCopiesFor(settings, copies, codeHost, async (n) => {
+    return (await found.cards.show(n)).closed;
+  });
   const builder = builderIdIn(copies);
   const room = roomFor(settings, copies, codeHost);
   const jobs: Jobs = new Jobs({
     builder,
     owning: cardCopies,
     room: () => room(),
+    full: () => freeOn(copies)() < ENOUGH_ROOM_BYTES,
     cards: found.cards,
     codeHost,
     claude,
@@ -147,12 +151,14 @@ const cardCopiesFor = (
   { root, project }: WorkSettings,
   copies: string,
   codeHost: CodeHost,
+  closed: (number: number) => Promise<boolean>,
 ) =>
   new CardCopies({
     project,
     copies,
     by: () => ({ builder: builderIdIn(copies), computer: computerName(root) }),
     copyOf: copyMaker(project, copies, codeHost),
+    closed,
   });
 
 // This factory, for the owner's controls: its name and account, and how it

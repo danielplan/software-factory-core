@@ -1,9 +1,10 @@
 // One column of the Factory board: its icon, name and count (no subtitle),
 // and its cards, each rising in after the one above; Done shows its latest
 // cards, the rest under Show all. To do shows the Planned cards above its own
-// (planned-cards.tsx). Building has "How it builds" at its head; Review has
-// the Auto-merge pill at its head and a line saying what waits there
-// (auto-merge.tsx).
+// (planned-cards.tsx); its own are built from the top, and are dragged into
+// another order (todo-cards.tsx). Building has "How it builds" at its head;
+// Review has the Auto-merge pill at its head and a line saying what waits
+// there (auto-merge.tsx).
 
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,9 +14,13 @@ import { cn } from "@/lib/utils";
 
 import { AutoMerge, MergeLine } from "./auto-merge";
 import { Card } from "./board-card";
+import type { MoveCard } from "./card-order";
+import { BOLT_NAME } from "./bolt";
 import { COLUMN_COLOURS, ColumnIcon } from "./column-icon";
 import { HowItBuildsButton } from "./flow-dialog";
 import { PlannedCards } from "./planned-cards";
+import { TodoCards } from "./todo-cards";
+import { orderProblem } from "@/i18n/server-texts";
 
 const DONE_SHOWN = 6;
 
@@ -24,9 +29,15 @@ const DONE_SHOWN = 6;
 export const Column = memo(function Column({
   column,
   now,
+  move,
+  problem = null,
 }: Readonly<{
   column: FactoryView["columns"][number];
   now: FactoryView["builder"]["now"];
+  // Puts a card of To do after another one; none where the order stays.
+  move?: MoveCard;
+  // Why the order could not be saved.
+  problem?: string | null;
 }>) {
   const t = useTranslation().t;
   const [all, setAll] = useState(false);
@@ -46,16 +57,25 @@ export const Column = memo(function Column({
       }}
     >
       <ColumnHead column={column.id} count={own.length} />
+      {problem !== null && (
+        <p role="alert" className="px-3.5 pb-2 text-xs text-destructive">
+          {t("factory.order.failed", { why: orderProblem(problem, t) })}
+        </p>
+      )}
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">
         {column.id === "todo" && <PlannedCards cards={planned} />}
-        {cards.map((card, at) => (
-          <Card
-            key={card.number}
-            card={card}
-            at={at}
-            now={now[card.number] ?? null}
-          />
-        ))}
+        {move ? (
+          <TodoCards cards={cards} now={now} move={move} />
+        ) : (
+          cards.map((card, at) => (
+            <Card
+              key={card.number}
+              card={card}
+              at={at}
+              now={now[card.number] ?? null}
+            />
+          ))
+        )}
         {own.length === 0 && (
           <p className="rounded-lg border border-dashed border-current/15 px-3 py-4 text-center text-xs text-faint">
             {t("factory.nothingHere")}
@@ -77,8 +97,8 @@ export const Column = memo(function Column({
   );
 });
 
-// The column's icon, name and count, what stands at its right, and Review's
-// line under them.
+// The column's icon, name and count, what stands at its right, and the line
+// under them: To do's says the builder starts at the top, Review's what waits.
 function ColumnHead({
   column,
   count,
@@ -117,6 +137,11 @@ function ColumnHead({
         {column === "building" && <HowItBuildsButton />}
         {column === "review" && <AutoMerge />}
       </header>
+      {column === "todo" && (
+        <p className="-mt-1.5 px-3.5 pb-2.5 text-xs text-muted-foreground">
+          {t("factory.order.top", { name: BOLT_NAME })}
+        </p>
+      )}
       {column === "review" && <MergeLine cards={count} />}
     </>
   );

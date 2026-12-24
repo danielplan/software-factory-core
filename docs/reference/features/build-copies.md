@@ -57,25 +57,8 @@ already holds, open a new run file from the card's plan and carry on.
 
 ## When the folder goes
 
-After each reading of the board, a card's folder goes once the card is no
-longer in progress (or another factory has it) and everything in it is pushed
-or saved. Programs still running in it, or in the demo factories it made beside
-it (`card-7-demo`, `card-7-demo-server` …), are stopped first, as after each
-turn and before the checks (`builder/leftovers.ts`; a start of the copy's
-products, Sieve's `tryout` and a card's Try it do the same first). When something cannot
-be saved, the folder stays and the server's log says why, once. What git
-ignores (a local database, a build) goes with it.
-
-An older Kobble's folders (`build`, `build-2` …) go the same way, their card's
-work saved first; one in which a program runs, or with work on no card's
-branch, stays for a person to look at. A card whose work is in a folder where a
-program runs waits, alone, and looks again every ten minutes
-(`builder/folder-busy.ts`).
-
-A copy whose folder was deleted is made again when it is next needed. When
-another of the factory's folders was deleted while on a card's branch (an
-older Kobble's `build`, say), git forgets it, so the card's own folder can
-take the branch.
+A folder goes when its card is done, never with work still needed: see
+[when a copy's folder goes](folder-cleanup.md).
 
 ## Packages come from a clone first
 

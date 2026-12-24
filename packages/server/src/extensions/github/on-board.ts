@@ -3,7 +3,8 @@
 // in a column.
 
 import { statusOf } from "./board-setup.ts";
-import { answer } from "../../github-cli.ts";
+import type { Stage, StageMap } from "../../api.ts";
+import { answer, ownerOf } from "../../github-cli.ts";
 import type { Cli } from "../../github-cli.ts";
 import { Refused } from "../../refused.ts";
 
@@ -63,23 +64,37 @@ export async function addToBoard(
   );
 }
 
-// Puts the item in the column the board matches to the stage (board.json).
-export async function putInColumn(
+// Puts the item right after another one in the board's order, or on top
+// (no `afterId`).
+export async function putAfter(
   cli: Cli,
-  on: {
-    owner: string;
-    board: number;
-    column: string | undefined;
-    stage: string;
-  },
   at: Place,
+  afterId: string | null,
 ): Promise<void> {
-  const { column } = on;
+  const after = afterId ? `, afterId: ${JSON.stringify(afterId)}` : "";
+  answer(
+    await cli.run([
+      "api",
+      "graphql",
+      "-f",
+      `query=mutation { updateProjectV2ItemPosition(input: {projectId: ${JSON.stringify(at.projectId)}, itemId: ${JSON.stringify(at.itemId)}${after}}) { clientMutationId } }`,
+    ]),
+  );
+}
+
+// Puts the item in the column the board matches to the stage (board.json).
+export async function putInStage(
+  cli: Cli,
+  on: { repository: string; board: number; stages: StageMap },
+  at: Place,
+  stage: Stage,
+): Promise<void> {
+  const column: string | undefined = on.stages[stage];
   if (!column)
     throw new Refused(
-      `The board has no column for ${on.stage}: match one on Settings.`,
+      `The board has no column for ${stage}: match one on Settings.`,
     );
-  const status = await statusOf(cli, on.owner, on.board);
+  const status = await statusOf(cli, ownerOf(on.repository), on.board);
   const option = status.options.find((o) => o.name === column);
   if (!option)
     throw new Refused(`The board has no column “${column}” any more.`);

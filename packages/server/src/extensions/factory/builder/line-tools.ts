@@ -52,6 +52,9 @@ export type LineTools = {
   // The free bytes when the disk has too little room for a copy and its
   // packages, after tidying (the job then waits); null: there is room.
   room?: () => Promise<number | null>;
+  // Whether there is too little room this moment, before any tidying: a
+  // check that failed then is run again (disk-pause.ts).
+  full?: () => boolean;
   // Whether the team chose Auto-merge, read when "Everything proven?"
   // asks; none: it waits for review.
   mergeOnGreen?: () => boolean;
