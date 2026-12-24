@@ -16,7 +16,10 @@
 - **A clean-up that throws stops the whole step.** Removing a half-copied
   folder failed with "Directory not empty" and the card's run ended before
   building, though `npm ci` would have worked. Keep: clearing away leftovers
-  after borrowing is best effort (`removeWhatItCan`), never a reason to stop
+  after borrowing is best effort (`removeWhatItCan`), never a reason to stop.
+  Prototypes and try copies clone on their own way
+  (`packages/server/src/prototypes/packages.ts`), which does not yet hold to
+  this
   ([card 832](../../../factory/runs/issue-832-half-copied-packages.md)).
 - **Packages are never unsaved work, and a tracked link by that name is not
   one either.** A project's git may track a link called `node_modules`;
