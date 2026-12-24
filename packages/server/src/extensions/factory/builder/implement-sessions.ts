@@ -2,12 +2,14 @@
 // not finished (sessions.ts), each with the copy's products running
 // (implement-products.ts) and told what an earlier one left.
 
+import { beforeAnswer } from "../../../extension-guides.ts";
 import { headOf } from "../../../push.ts";
 import { withImplementProducts } from "./implement-products.ts";
 import type { Answer, LineTools } from "./line-tools.ts";
 import { buildPrompt } from "./prompts.ts";
 import { readNote } from "./protocol.ts";
 import { earlierWork } from "./run-file.ts";
+import { runFileSection } from "./run-folder.ts";
 import { CONTINUE_SESSIONS, type GaveUp, runSessions } from "./sessions.ts";
 
 type Turn = Parameters<typeof withImplementProducts<Answer>>[2];
@@ -29,9 +31,10 @@ export async function implementSessions(
       if (sessions > 1) tools.onSession?.(sessions, CONTINUE_SESSIONS);
       const copy = (await tools.at.build()).path;
       const work = earlier ? earlierWork(copy, card.number) : null;
+      const task = buildPrompt(card, work, tools.at.name, report);
       return withImplementProducts(
         tools,
-        buildPrompt(card, work, tools.at.name, report),
+        beforeAnswer(task, runFileSection(copy, card.number)),
         turn,
       );
     },

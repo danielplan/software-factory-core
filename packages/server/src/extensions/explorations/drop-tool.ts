@@ -47,7 +47,7 @@ export function dropping(
     }
     const copies =
       kept.length > 0
-        ? `Its prototypes stopped; kept on the disk, with changes their branch lacks: ${kept.join(", ")}.`
+        ? `Its prototypes stopped; kept on the disk, with work that could not be saved: ${kept.join(", ")}.`
         : "Its prototypes stopped and their copies are gone.";
     return `${on.id} is dropped, its conversation kept. ${copies} Say so in one short sentence, with what was found, and end your answer.`;
   };

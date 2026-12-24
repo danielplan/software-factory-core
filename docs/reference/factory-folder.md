@@ -130,6 +130,6 @@ pull request is merged, it has no changes (no new files either; installed
 `node_modules` never count) and no program runs in it; the branch stays, here and on origin. A detached or
 locked copy, and the builder's and the prototypes' own copies, are never
 swept, but a card's prototype (`<project>-prototypes/issue-<n>`), which
-goes once its card's pull request is merged. A card's build
-copy goes once its work is safe
+goes once its card's pull request is merged. A card's folders go by what the
+card is, with everything beside them
 ([working copies](features/build-copies.md)).

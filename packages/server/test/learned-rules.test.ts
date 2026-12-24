@@ -46,6 +46,13 @@ test("each Learned line of the card's run files is one rule, said once", () => {
   assert.deepEqual(learnedIn(copy, 8), []);
 });
 
+test("a run file in the project's own runs/ is read while factory/runs/ exists", () => {
+  const copy = copyWith({ "issue-7-feature-check.md": "x" });
+  mkdirSync(join(copy, "runs"));
+  writeFileSync(join(copy, "runs", "issue-7-card.md"), "Learned: a rule");
+  assert.deepEqual(learnedIn(copy, 7), ["a rule"]);
+});
+
 test("the rules ride on the review-ready note, hidden, and only a card in Review says them", () => {
   const rules = ["Keep a --> b and > as they are"];
   const body = markComment(`Built.\n\n${learnedMark(rules)}`, "review-ready");

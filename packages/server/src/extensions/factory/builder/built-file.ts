@@ -12,8 +12,8 @@ import { z } from "zod";
 import { headOf } from "../../../push.ts";
 import { commitTurn } from "./branches.ts";
 import { changedFiles } from "./checks.ts";
-import { runsFolderOf } from "./copy-products.ts";
 import { keptBlock, readKept } from "./kept-block.ts";
+import { builtFileName, runsFolderOf } from "./run-folder.ts";
 import { PICTURE } from "./pictures.ts";
 
 const BUILT = z.object({
@@ -25,8 +25,6 @@ const BUILT = z.object({
 });
 
 export type Built = z.infer<typeof BUILT>;
-
-export const builtFileName = (card: number) => `issue-${String(card)}-built.md`;
 
 const fileOf = (copy: string, card: number) =>
   join(runsFolderOf(copy), builtFileName(card));

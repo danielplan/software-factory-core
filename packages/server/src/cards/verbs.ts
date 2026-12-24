@@ -16,6 +16,7 @@ import {
   stageNamed,
   stageWord,
 } from "./cards.ts";
+import { orderCard } from "./order.ts";
 import { cardPictures, pictureFolder, picturesSection } from "./pictures.ts";
 import { ownerCheck, readyOrHold } from "./readiness.ts";
 
@@ -29,6 +30,8 @@ export type Options = {
   "found-while"?: string;
   on?: string;
   by?: string;
+  first?: boolean;
+  after?: string;
 };
 export type Context = {
   cards: Cards;
@@ -56,7 +59,7 @@ const BODY = {
 } as const;
 
 // The options whose value is a card's number.
-export const CARD_NUMBERS = ["on", "by", "found-while"] as const;
+export const CARD_NUMBERS = ["on", "by", "found-while", "after"] as const;
 
 // Each card command, in the order the help lists them.
 export const VERBS: Record<string, Verb | undefined> = {
@@ -123,6 +126,21 @@ export const VERBS: Record<string, Verb | undefined> = {
       const stage = stageOrRefuse(rest[1] ?? "");
       await cards.move(number, stage);
       out(`Moved #${String(number)} to ${stageWord(stage)}.`);
+    },
+  },
+  order: {
+    usage: `software-factory card order <number> --first | --after <number>
+                                             where a card stands in ready: the builder
+                                             builds from the top`,
+    options: { first: { type: "boolean" }, after: { type: "string" } },
+    run: async (rest, options, { cards, out }) => {
+      const number = numberOf(rest[0]);
+      if (Boolean(options.first) === (options.after !== undefined))
+        throw new Refused("Say where it goes: --first, or --after <number>.");
+      const after = options.first ? null : numberOf(options.after);
+      await orderCard(cards, number, after);
+      const where = after === null ? "first" : `after #${String(after)}`;
+      out(`#${String(number)} is now ${where} in ${stageWord("todo")}.`);
     },
   },
   comment: {

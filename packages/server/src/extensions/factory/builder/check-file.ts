@@ -12,11 +12,8 @@ import {
   type CheckedPromise,
   type CheckResult,
 } from "./check-result.ts";
-import { runsFolderOf } from "./copy-products.ts";
 import { keptBlock, readKept } from "./kept-block.ts";
-
-export const checkFileName = (card: number) =>
-  `issue-${String(card)}-feature-check.md`;
+import { checkFileName, runsFolderOf } from "./run-folder.ts";
 
 const fileOf = (copy: string, card: number) =>
   join(runsFolderOf(copy), checkFileName(card));

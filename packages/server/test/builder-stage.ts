@@ -20,7 +20,7 @@ import {
   Jobs,
   type JobsOptions,
 } from "../src/extensions/factory/builder/jobs.ts";
-import { cardCopyName } from "../src/extensions/factory/builder/card-copies.ts";
+import { cardCopyName } from "../src/extensions/factory/builder/card-folders.ts";
 import type { Message } from "../src/code-host.ts";
 import { type CodeHost } from "../src/code-host.ts";
 import { githubCodeHost } from "../src/extensions/github/code-host.ts";

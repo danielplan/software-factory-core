@@ -10,8 +10,9 @@ chat. Doodle may suggest it, never decide it. Both run the same code
 (`dropExploration` in `actions.ts`).
 
 - Its prototypes stop, one taken off the board too, and their copies of the
-  code go. The branches stay. A copy with changes its branch does not hold is
-  kept, and Doodle names it.
+  code go. The branches stay. What a copy holds that its branch on the code
+  host does not is committed and pushed there first; a copy that cannot be
+  saved that way is kept, and Doodle names it, with why.
 - It then shows as Dropped, under Done, with its conversation. When stopping
   or removing fails, it stays open, and Doodle says so and names the button.
   Its prototypes may have stopped already; **Start** runs them again.
