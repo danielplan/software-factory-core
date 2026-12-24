@@ -80,3 +80,9 @@ promises and a real `not-proven` were checked by calling the check's own code.
 The feature check could not look at this: The factory could not start the copy's products to check the feature (**Kobble's page** did not answer), so the check did not run. - **Kobble's server** (`server`): Kobble's server stopped while starting. Look at the technical details, then press Try again. ``` node:fs:3152 return binding.mkdtemp(prefix, options.encoding); ^ Error: ENOSPC: no space left on device, mkdtemp '/tmp/environment-starter-XXXXXX' at mkdtempSync (node:fs:3152:18) … at file:///home/planiel/Projects/software-factory-core-f
 Try it yourself before you merge.
 <!-- /software-factory:unchecked -->
+
+## Checks, round 1
+
+`situation-switch.test.ts` failed in the full run: it read the file the reset
+command writes before the words were in it. It passes alone and now waits for
+the words; the assertion is unchanged.

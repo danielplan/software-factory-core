@@ -76,3 +76,8 @@
 - **The pretend Claude takes a bare tag for a placeholder.** In a call's
   arguments it replaces `<word>` with a saved path, so a sketch written into
   a test loses its `<b>`. Keep: give the tags in such HTML an attribute.
+- **A file that exists may still be empty.** A test waited for the file a
+  shell redirect writes, then read it: the shell makes the file first and
+  writes after, so a full run read nothing. Keep: wait for the words, not for
+  the file
+  ([run #756](../../../factory/runs/issue-756-run-folders.md)).

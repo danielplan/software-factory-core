@@ -158,12 +158,13 @@ test("switching a situation starts the prototype again through its reset command
       situation: "first-visit",
     });
     assert.equal(switched.status, 200);
-    while (!existsSync(join(copy, "situation.txt")))
+    // The shell makes the file before it writes into it: wait for the words.
+    const file = join(copy, "situation.txt");
+    const told = () =>
+      existsSync(file) ? readFileSync(file, "utf8").trim() : "";
+    while (told() === "")
       await new Promise((resolve) => setTimeout(resolve, 20));
-    assert.equal(
-      readFileSync(join(copy, "situation.txt"), "utf8").trim(),
-      "first-visit",
-    );
+    assert.equal(told(), "first-visit");
     while ((await run())?.state !== "running")
       await new Promise((resolve) => setTimeout(resolve, 20));
     assert.equal((await run())?.situation, "first-visit");
