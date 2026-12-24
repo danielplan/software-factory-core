@@ -63,7 +63,6 @@
     "hint": "Hinweis gesendet",
     "waiting": "Wartet",
     "unfinished": "Nicht fertig",
-    "now": "Jetzt: {{step}}",
     "notSeen_one": "{{count}} von {{of}} nicht gesehen",
     "notSeen_other": "{{count}} von {{of}} nicht gesehen",
     "notSeenAlone_one": "{{count}} nicht gesehen",
@@ -296,7 +295,8 @@
       "github-limit": "Das Stundenlimit von GitHub ist aufgebraucht",
       "claude-unreachable": "Claude war nicht erreichbar",
       "disk-full": "Auf dem Laufwerk ist nicht genug Platz",
-      "folder-busy": "Im alten Ordner der Karte läuft noch ein Programm"
+      "folder-busy": "Im alten Ordner der Karte läuft noch ein Programm",
+      "tool-missing": "git oder die KI-App (Claude Code oder Codex) lässt sich nicht ausführen. Prüfe, ob beide im Terminal starten; auf einem Mac muss vielleicht die Apple-Lizenz akzeptiert werden"
     }
   },
   "sign": {

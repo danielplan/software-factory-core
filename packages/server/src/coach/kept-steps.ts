@@ -134,12 +134,14 @@ export class KeptSteps {
 
   // A tool answered with an error: when the step before was a drawing, it
   // is kept as one that failed ("Couldn't draw"), not as drawn; when it
-  // was a quick question the box refused, it is not kept at all (the words
-  // that follow stay, as they are the question asked in plain words).
+  // was a quick question the box refused, or a drop that did not happen, it
+  // is not kept at all (the words that follow stay: they are the question
+  // asked in plain words, or say it is still open).
   private failed(): string | null {
-    const refused = /(?:\n\n)?<!-- step: ask(?: \| (?:(?!-->).)*?)? -->$/.exec(
-      this.said,
-    );
+    const refused =
+      /(?:\n\n)?<!-- step: (?:ask|drop)(?: \| (?:(?!-->).)*?)? -->$/.exec(
+        this.said,
+      );
     if (refused) {
       this.said = this.said.slice(0, refused.index);
       this.asked = false;

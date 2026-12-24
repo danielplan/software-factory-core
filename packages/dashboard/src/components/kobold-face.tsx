@@ -45,7 +45,8 @@ function Eye({ x, asleep = false }: Readonly<{ x: number; asleep?: boolean }>) {
 function Head({
   skin,
   asleep = false,
-}: Readonly<{ skin: string; asleep?: boolean }>) {
+  eyesClassName,
+}: Readonly<{ skin: string; asleep?: boolean; eyesClassName?: string }>) {
   return (
     <>
       <path d="M12 22 Q2.5 21 1 35 Q8.5 34.5 13.5 29.5 Z" fill={skin} />
@@ -54,8 +55,10 @@ function Head({
         d="M10 28 Q10 17 22 17 Q34 17 34 28 Q34 39 22 39 Q10 39 10 28 Z"
         fill={skin}
       />
-      <Eye x={17.3} asleep={asleep} />
-      <Eye x={26.7} asleep={asleep} />
+      <g className={eyesClassName}>
+        <Eye x={17.3} asleep={asleep} />
+        <Eye x={26.7} asleep={asleep} />
+      </g>
     </>
   );
 }
@@ -245,6 +248,7 @@ export function KoboldHead({
   color = "#3156d8",
   asleep = false,
   fadeHat = false,
+  eyesClassName,
 }: Readonly<{
   size?: number;
   className?: string;
@@ -254,6 +258,8 @@ export function KoboldHead({
   asleep?: boolean;
   // A new hat fades in instead of cutting in (a kobold that changes hats).
   fadeHat?: boolean;
+  // How its eyes move: a kobold that blinks.
+  eyesClassName?: string;
 }>) {
   return (
     <svg
@@ -263,7 +269,7 @@ export function KoboldHead({
       aria-hidden
       className={cn("flex-none overflow-visible", className)}
     >
-      <Head skin="#c6d3ff" asleep={asleep} />
+      <Head skin="#c6d3ff" asleep={asleep} eyesClassName={eyesClassName} />
       <g
         key={fadeHat ? hat : "own"}
         className={fadeHat ? "meet-hat" : undefined}

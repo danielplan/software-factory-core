@@ -2,7 +2,7 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Lessons](index.md)
 
-**Type:** Reference · Answers: where does a card's job go on after the owner answers or a pause, and why does the check not guess?
+**Type:** Reference · Answers: where does a card's job go on after the owner answers, a pause or a revert, and why does the check not guess?
 
 - **An answer goes on at the step the card stopped at.** A job that ended with
   a step stopped for the owner is recorded in `build-runs.json`; the next job
@@ -65,3 +65,10 @@
   a commit is not building: it moves the commit Implement started from, or a
   check that passed before a restart is run again
   ([card 867](../../../factory/runs/issue-867-before-after.md)).
+- **Merging a reverted card's branch brings nothing back.** Main already holds
+  its commits and then their revert, so an "Again" card finds its old work
+  gone. Keep: revert the revert (`git revert <the revert>`), settle what main
+  changed since, and read why main failed: later cards may have fixed it. The
+  old run file comes back too: name it after the new card (`git mv`) and fix
+  its links, or the checks refuse it
+  ([card 890](../../../factory/runs/issue-890-drop-again.md)).

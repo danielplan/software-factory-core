@@ -48,6 +48,7 @@ export function localCards(store: () => KobbleStore): Cards {
     comment: later((number: number, text: string) => {
       cards.comment(number, text);
     }),
+    keepComment: later(cards.keepComment.bind(cards)),
     create: later(
       (
         title: string,
@@ -140,6 +141,22 @@ export class LocalCards {
       ...card,
       comments: [...card.comments, said(text)],
     }));
+  }
+
+  // The last comment `replaces` says yes to is rewritten; none: added.
+  keepComment(
+    number: number,
+    text: string,
+    replaces: (body: string) => boolean,
+  ): void {
+    this.edit(number, (card) => {
+      const at = card.comments.findLastIndex((one) => replaces(one.body));
+      const old = card.comments[at];
+      const comments = old
+        ? card.comments.with(at, { ...old, body: text })
+        : [...card.comments, said(text)];
+      return { ...card, comments };
+    });
   }
 
   create(

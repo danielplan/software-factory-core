@@ -209,4 +209,7 @@ export interface Claude {
   // True while any conversation is in a turn (an agent at work); none
   // where this Claude Code cannot tell.
   working?(): boolean;
+  // Why the program that answers `agent` cannot be run now; null when it
+  // can. None where it cannot tell.
+  problem?(agent?: AgentId): Promise<string | null>;
 }

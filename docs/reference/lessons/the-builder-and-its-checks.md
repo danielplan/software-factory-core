@@ -103,3 +103,7 @@
   grow (a migrations file at its line limit, a test file over 400 lines)
   gets the new code in a file of its own, and the old helpers move out
   beside it ([card 468](../../../runs/issue-468-each-factory-names-its-design-pages.md)).
+- **A change taken back out of main stays merged for git.** Merging its branch
+  again brings nothing. Keep: revert the revert or take its files, and check
+  whether main's failure has been fixed since
+  ([card 893](../../../factory/runs/issue-893-tests-clean-up-temp-again.md)).

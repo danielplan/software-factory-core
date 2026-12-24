@@ -28,15 +28,21 @@ import { type BoardCard, onlyCatchesUp } from "./decide.ts";
 import { reportFactoryProblem } from "./problem-signal.ts";
 import { askedToCheckAgain, MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
 import { byHand } from "./by-hand.ts";
-import { BACK_ASK, Held, heldText, Holds, RESUME_ASK } from "./holds.ts";
+import { BACK_ASK, Held, Holds, RESUME_ASK } from "./holds.ts";
 import { buildAgent } from "./build-agent.ts";
 import { markComment, type Note } from "./protocol.ts";
 import type { BuildCopy } from "./turn.ts";
-import type { JobsOptions } from "./jobs-options.ts";
+import { type JobsOptions, passedOn } from "./jobs-options.ts";
 import { Owned, TakenOver } from "./owned.ts";
 import { type Pause, Paused, pauseOf } from "./usage-limit.ts";
 import { StatusKeeper } from "./status-keeper.ts";
-import { descriptionOf, endStoppedStep, onlyWaits } from "./stopped-step.ts";
+import { lookingAt, waitForTools, withTools } from "./tools-pause.ts";
+import {
+  descriptionOf,
+  endStoppedStep,
+  type Waiting,
+  waitedOn,
+} from "./stopped-step.ts";
 
 export type { JobsOptions } from "./jobs-options.ts";
 
@@ -81,6 +87,12 @@ export class Jobs {
       onStep?: () => void;
     } = {},
   ): Promise<{ pause: Pause | null }> {
+    // Looked at before the card's copy is made: that needs git too.
+    try {
+      await waitForTools(lookingAt(this.options, card, () => this.now()));
+    } catch (error) {
+      return await this.waited(card, error, { onActivity, ...on });
+    }
     const at: Place = {
       build: () => this.options.copies.build(card.number),
       name: cardCopyName(card.number),
@@ -111,18 +123,17 @@ export class Jobs {
       if (await this.build(card, at, onActivity, onStep))
         this.reverted.add(card.number);
     } catch (error) {
-      return await onlyWaits(error, {
-        onActivity,
-        onPause,
-        held: (at) => this.say(card.number, heldText(card.number, at), "held"),
-        comment: (text) => this.options.cards.comment(card.number, text),
-      });
+      return await this.waited(card, error, { onActivity, onPause });
     } finally {
       await this.owned.save(card.number, onActivity);
       this.holds.end(card.number);
       this.status.end(card.number);
     }
     return { pause: null };
+  }
+
+  private async waited(card: BoardCard, error: unknown, job: Waiting) {
+    return await waitedOn(this.options.cards, card.number, error, job);
   }
 
   // The cards another factory got a moment ago: not tried here yet.
@@ -176,18 +187,6 @@ export class Jobs {
     return this.options.now?.() ?? new Date();
   }
 
-  // What the build line is given as the jobs were given it, when set.
-  private passedOn() {
-    const { shell, mergeOnGreen, signals, builder, wait } = this.options;
-    return {
-      ...(shell ? { shell } : {}),
-      ...(mergeOnGreen ? { mergeOnGreen } : {}),
-      ...(signals ? { signals } : {}),
-      ...(builder ? { me: builder } : {}),
-      ...(wait ? { wait } : {}),
-    };
-  }
-
   // The card's build line, step by step (walk.ts, build-line.ts).
   private async build(
     card: BoardCard,
@@ -230,7 +229,7 @@ export class Jobs {
       ...(this.options.room ? { room: this.options.room } : {}),
       now: () => this.now(),
       passedBefore: earlier.passedBefore,
-      ...this.passedOn(),
+      ...passedOn(this.options),
       ...descriptionOf(earlier.opening),
       onlyPullRequestLeft: (found) => record?.leavePullRequest(found),
     });
@@ -272,7 +271,11 @@ export class Jobs {
           this.status.step(card.number, step.name);
           onStep();
           record?.begin(step.id);
-          const outcome = await line.run(step, input);
+          const run = withTools(
+            lookingAt(this.options, card, () => this.now()),
+            (s, i) => line.run(s, i),
+          );
+          const outcome = await run(step, input);
           record?.end(...recordedOf(outcome));
           return outcome;
         },

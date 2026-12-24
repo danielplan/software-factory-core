@@ -4,6 +4,8 @@
 import { ChildProcess, spawn } from "node:child_process";
 import type { Readable, Writable } from "node:stream";
 
+import { claudeCommand } from "./claude-command.ts";
+
 // The part of a child process used here, so checks can pretend.
 export type Child = {
   stdin: Writable;
@@ -47,7 +49,7 @@ export function agentEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
 // already runs there (issue #406).
 export const startClaude: Start = (executable, args, cwd, env = {}) => {
   const group = process.platform !== "win32";
-  const child = spawn(executable, args, {
+  const child = spawn(claudeCommand(executable), args, {
     cwd,
     windowsHide: true,
     detached: group,
