@@ -296,7 +296,7 @@
       "claude-unreachable": "Claude war nicht erreichbar",
       "disk-full": "Auf dem Laufwerk ist nicht genug Platz",
       "folder-busy": "Im alten Ordner der Karte läuft noch ein Programm",
-      "tool-missing": "Ein Programm, das die Factory braucht, lässt sich nicht ausführen"
+      "tool-missing": "git oder die KI-App (Claude Code oder Codex) lässt sich nicht ausführen. Prüfe, ob beide im Terminal starten; auf einem Mac muss vielleicht die Apple-Lizenz akzeptiert werden"
     }
   },
   "sign": {

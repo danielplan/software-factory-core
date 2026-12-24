@@ -55,3 +55,56 @@ change worth making; `jobs.ts` is close to its line limit.
 
 - The demo board is seeded once; a copy made before a new made-up card does
   not show it until the seed script is run again.
+
+## Feature check, round 2 (on the real builder of the demo project)
+
+### Change list
+
+1. **A card waiting in To do never says why.** This is the "before taking a
+   card" case. Its box only says "Paused, it carries on by itself": no program
+   named, nothing to do. The board shows no chip on it either, and the Stuck
+   box does not list it. The note with the fix is only in the card's comments,
+   which the page does not show.
+   - Steps: Settings, AI models, choose Codex for Bolt (not installed here),
+     move a demo card to To do, switch Bolt on, refresh the board, open the card.
+   - Where: `server/src/extensions/factory/factory-card.ts` `pauseShown` reads
+     a pause only for `stage === "doing"`. A To do card's pause should show the
+     same words as a Building card's. Check what **Carry on now** does there
+     (`card-controls.ts` `pausedOrRefuse`), and show it only if it works.
+     Test first.
+   - ![waiting in To do](factory/runs/issue-693-check-waits-in-to-do.png)
+
+### Fixed while checking
+
+- A Building card only said "A program the factory needs cannot be run". The
+  reason now names git and the AI's app and says what to check (en, de, it).
+  Seen in English; `i18n.test.ts` and `sign-look.test.ts` run.
+
+### Seen working (keep for the next round)
+
+Made with #913 and #914 in the demo project. The missing program was real:
+Codex chosen for Bolt on a computer without it.
+
+- Missing between steps: #913 paused at "Record learnings", kept its commits,
+  carried on by itself after the wait once Claude Code was chosen again, and
+  reached Ready to merge.
+  ![paused mid-build](factory/runs/issue-693-check-waits-mid-build.png)
+  ![carried on](factory/runs/issue-693-check-carried-on.png)
+- Missing before taking: #914 stayed in To do, untaken, and was taken by
+  itself once the program was back.
+- Branch opened by hand after the take (in the demo folder): #914 went to
+  Backlog, Stuck, naming the folder. With the folder clean, the arrow appeared
+  after a board refresh; **Take it back** freed the branch and the card was
+  built to Review.
+  ![open by hand](factory/runs/issue-693-check-open-by-hand.png)
+  ![after Take it back](factory/runs/issue-693-check-taken-back.png)
+
+Not seen on screen: git itself failing (the factory's running server cannot be
+given a broken git; `tools-wait.test.ts` covers it), and Claude Code found in
+its usual folder only (`claude-command.test.ts`).
+
+### Later
+
+- Settings, AI models stays on "Loading available models…" on a computer
+  without Codex: `GET /api/ai/models` did not answer in 40 s. The code that
+  waits on Codex is as on main.
