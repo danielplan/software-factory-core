@@ -33,3 +33,10 @@ Card: https://github.com/danielplan/software-factory-core/issues/849
   would see the tree unchanged and skip the hooks on work they had changed.
 - The restart by hand the card reports was not reproduced: in the test a
   paused card carries on by itself.
+
+## Refactor review
+
+Reviewed the diff against the card and the callers of `publishBranch` and
+`codeHostCall`. The retry reuses the build line's own `codeHostCall`, and
+`directly` stays the default, as in `claim.ts` and `take-guards.ts`. Only two
+comment blocks were reflowed; nothing else to change.

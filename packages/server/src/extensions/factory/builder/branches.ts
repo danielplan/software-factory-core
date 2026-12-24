@@ -70,8 +70,9 @@ export async function pushBranch(
 // do not run them again, unless the commit hooks changed what was checked
 // (then only what changed since is checked). A push GitHub did not answer
 // is tried again by `call`, the push alone: the commit is made once, so a
-// later try still runs the hooks on work they changed. A push that failed for another
-// reason than the hooks (the connection, the code host) is tried once more.
+// later try still runs the hooks on work they changed. A push that failed
+// for another reason than the hooks (the connection, the code host) is tried
+// once more.
 export async function publishBranch(
   folder: string,
   card: { number: number; title: string },
