@@ -47,6 +47,12 @@ Reviewed the diff and the other readers of run files.
   change" written in `factory/runs/` cost an extra round. Fixed, with a test.
 - The two folder names are now in one place (`RUN_FOLDERS`).
 
+## Learned
+
+Added one lesson to `docs/reference/lessons/an-agents-answer.md`. It is not
+committed and the docs and size checks did not run: the disk holding `/tmp` was
+full (ENOSPC), so no command could start.
+
 ## Status
 
 done
@@ -67,3 +73,10 @@ promises and a real `not-proven` were checked by calling the check's own code.
 ![the card](issue-756-card-detail.png)
 ![its history](issue-756-card-activity.png)
 ![Sprocket reads both folders](issue-756-sprocket.png)
+
+### Feature check limited
+
+<!-- software-factory:unchecked -->
+The feature check could not look at this: The factory could not start the copy's products to check the feature (**Kobble's page** did not answer), so the check did not run. - **Kobble's server** (`server`): Kobble's server stopped while starting. Look at the technical details, then press Try again. ``` node:fs:3152 return binding.mkdtemp(prefix, options.encoding); ^ Error: ENOSPC: no space left on device, mkdtemp '/tmp/environment-starter-XXXXXX' at mkdtempSync (node:fs:3152:18) … at file:///home/planiel/Projects/software-factory-core-f
+Try it yourself before you merge.
+<!-- /software-factory:unchecked -->
