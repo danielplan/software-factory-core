@@ -39,6 +39,12 @@ Change list:
 
 Seen working: "On fedora", long name cut, grey chip, "On another computer", "Started on this computer" after a real build and Retry, a real builder job moving only its own card, long step cut with the whole text on hover, "Getting started", en/it/de, reduced motion, phone width in English.
 
+## After the check
+
+Both changes are made: the server sends `startedOn` in Building too, and the card's line is worded from it (or from this computer's job), never from the sign's `here`. Both cases are in `card-where.test.ts`.
+
+Still so, and older than this card: the chip's hover on a card another computer asks about, or gave up on, says "this computer".
+
 ## Later
 
 - At phone width the builder switch at the top of the Factory page widens the page in German and Italian (466 and 423 px of 390), also without this change.

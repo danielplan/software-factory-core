@@ -180,6 +180,18 @@ test("a card moved back while nothing reads To do keeps where it was", () => {
   assert.equal(signs.reader({ builder: "A" }, NOW)(7).startedOn?.here, true);
 });
 
+test("in Building but never started: no line", () => {
+  assert.equal(words(served("doing", [say("Please build this.")])), null);
+});
+
+test("built elsewhere and asking or given up: still that computer", () => {
+  for (const note of ["question", "failed"] as const) {
+    const after = say(markComment("Over to you.", note));
+    const card = served("doing", [started("B"), after], "fedora");
+    assert.equal(words(card), "On fedora", note);
+  }
+});
+
 test("the status comment the name comes from is read", () => {
   assert.match(status("fedora"), /^Building on fedora/);
 });

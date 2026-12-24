@@ -47,7 +47,7 @@ stuck. A card built here with nobody on it (waiting for a free place), and
 every card built elsewhere, stands still. With reduced motion nothing moves;
 the edge, Bolt and the bubble stay.
 
-For To do, the server reads the last start in the card's thread and that
+For the line in Building and To do, the server reads the last start in the card's thread and that
 builder's status comment (`startedOn` on the card), so nothing new is written
 or read on GitHub. With both lanes off To do is not read: a card keeps what
 was last seen of it, and after a restart it has no line until a lane is on.

@@ -65,7 +65,7 @@ export type FactoryCard = {
   // What the builder is doing on it, while it is building (the same on
   // every computer that reads the board): its status sign.
   sign: BuildSign | null;
-  // Where it was last started, while it is back in To do.
+  // Where it was last started, while it is in To do or Building.
   startedOn: StartedOn | null;
 };
 
@@ -203,13 +203,13 @@ function marksOf(card: CardView, column: Column | null) {
 }
 
 // Who builds a card and what the builder does on it: shown only while it
-// is in Building. In To do, where it was last started.
+// is in Building. In Building and To do, where it was last started.
 function builderMarks(card: CardView, column: Column | null) {
   const building = column === "building";
   return {
     builtBy: building ? (card.builtBy ?? null) : null,
     sign: building ? (card.sign ?? null) : null,
-    startedOn: column === "todo" ? (card.startedOn ?? null) : null,
+    startedOn: building || column === "todo" ? (card.startedOn ?? null) : null,
   };
 }
 
