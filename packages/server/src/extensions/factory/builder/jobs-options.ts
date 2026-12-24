@@ -95,3 +95,15 @@ export function reportersOf({
     ...(toKobble ? { toKobble } : {}),
   };
 }
+
+// What the build line is given as the jobs were given it, when set.
+export function passedOn(options: JobsOptions) {
+  const { shell, mergeOnGreen, signals, builder, wait } = options;
+  return {
+    ...(shell ? { shell } : {}),
+    ...(mergeOnGreen ? { mergeOnGreen } : {}),
+    ...(signals ? { signals } : {}),
+    ...(builder ? { me: builder } : {}),
+    ...(wait ? { wait } : {}),
+  };
+}

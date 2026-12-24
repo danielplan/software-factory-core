@@ -108,6 +108,16 @@ function envOf(project: string, branch: string, folder: string) {
   };
 }
 
+// The folders of an idea's copies.
+export function ideaCopyFolders(project: string, idea: string): string[] {
+  if (!/^[A-Za-z0-9][\w-]*$/.test(idea)) return [];
+  const folder = join(homeOf(project), idea);
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder)
+    .map((entry) => join(folder, entry))
+    .filter((copy) => existsSync(join(copy, ".git")));
+}
+
 // An idea's copies, once it is handed off or dropped: what a copy holds that
 // its branch on the code host does not is committed and pushed there first,
 // then each copy is taken off git's list of worktrees (its branch stays),
@@ -123,9 +133,7 @@ export async function removeIdeaCopies(
   const folder = join(homeOf(project), idea);
   if (!existsSync(folder)) return [];
   const unkept: { path: string; why: string }[] = [];
-  for (const entry of readdirSync(folder)) {
-    const copy = join(folder, entry);
-    if (!existsSync(join(copy, ".git"))) continue;
+  for (const copy of ideaCopyFolders(project, idea)) {
     const why = await keptOnHost(project, copy);
     if (why !== null) {
       unkept.push({ path: copy, why });
