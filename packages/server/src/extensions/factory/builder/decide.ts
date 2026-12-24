@@ -31,6 +31,7 @@ import {
   readNote,
   stripMarker,
   untilOf,
+  OWNING_NOTES,
 } from "./protocol.ts";
 
 export type BoardCard = {
@@ -222,11 +223,6 @@ function markStuck(card: BoardCard, found: Found): void {
   found.moves.push({ number: card.number, stage: "backlog" });
   found.stuck.push(card.number);
 }
-
-// The notes that say who has the card: every one but the reports.
-export const OWNING_NOTES: readonly Note[] = NOTES.filter(
-  (n) => n !== "progress" && n !== "paused" && n !== "held" && n !== "replied",
-);
 
 // The builder gave up: the checks still red after its rounds of fixing, or
 // it could not finish, or it used its sessions and is not finished yet.

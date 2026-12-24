@@ -39,13 +39,18 @@ feature check, a try-out and a card's Try it, and stops them afterwards
   whether its port ever opened (`launcher/src/start-part.ts`).
 - **A held port is named,** an extra one too: the port and, when the program on
   it runs in another folder, that folder. The factory never stops it.
-- **The step stops and the agent is not run.** The owner's answer then
-  resumes at the check, not at Implement: a job that ended with a step stopped
-  for the owner goes on at that step once they answer, and the agent's steps
-  before it are not run again (`stoppedAtStep` in `builder/build-runs.ts`,
-  `resumeAt` of `walkLine`). The error is `ScreensDidNotStart`
-  (`builder/screens-failed.ts`)
-  ([card 527](../../../runs/issue-527-servers-always-up-retries-resume-at-the-check.md)).
+- **The agent is not run.** What stops it is `ScreensDidNotStart`
+  (`builder/screens-failed.ts`).
+- **At the feature check the card goes on to Review, marked not proven**
+  (`checkOutcome` in `builder/check-ends.ts`). The message is a comment of its
+  own on the card, "The copy did not start", with its lines and code blocks as
+  written. The check's short line on the card only points to it. When the copy
+  also cannot be pushed from, the card stops with the message instead, and the
+  owner's answer resumes at the check, not at Implement (`stoppedAtStep` in
+  `builder/build-runs.ts`,
+  [card 527](../../../runs/issue-527-servers-always-up-retries-resume-at-the-check.md)).
+- **To check it again,** send the card back; the factory has no button that
+  only runs the check.
 - A product that makes its own folder inside a copy's `{data}` starts because
   the factory makes `{data}` itself first (`withEnv` in
   `builder/copy-servers.ts`).

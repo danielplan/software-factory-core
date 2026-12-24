@@ -54,6 +54,7 @@ const ICONS: Record<string, LucideIcon> = {
   merged: GitMerge,
   fixed: MessageSquareReply,
   "checks-failed": TriangleAlert,
+  "not-started": TriangleAlert,
   "out-of-sessions": CirclePause,
   paused: CirclePause,
   replied: MessageSquareReply,
