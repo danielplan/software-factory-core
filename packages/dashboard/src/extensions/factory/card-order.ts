@@ -7,6 +7,9 @@ import type { FactoryView } from "../../api/schemas/factory.ts";
 // `after` null: on top.
 export type Move = { number: number; after: number | null };
 
+// Asks for a move.
+export type MoveCard = (number: number, after: number | null) => void;
+
 // The cards with one moved; unchanged when it, or the card it goes after, is
 // not among them.
 function placed<T extends { number: number }>(

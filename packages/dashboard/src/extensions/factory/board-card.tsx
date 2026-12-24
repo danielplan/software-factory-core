@@ -119,7 +119,7 @@ function WaitsFor({ cards }: Readonly<{ cards: FactoryCard["waitsFor"] }>) {
   const list = cards.map((one) => `#${String(one)}`).join(", ");
   return (
     <span className="text-xs leading-[1.4] text-muted-foreground">
-      {t("order.waitsFor", { cards: list })}
+      {t("factory.order.waitsFor", { cards: list })}
     </span>
   );
 }

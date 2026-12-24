@@ -8,7 +8,7 @@ import type { FactoryCard } from "@/api/schemas/factory";
 import { cn } from "@/lib/utils";
 
 import { Card } from "./board-card";
-import { dropAfter } from "./card-order";
+import { dropAfter, type MoveCard } from "./card-order";
 
 type Target = { number: number; below: boolean };
 
@@ -19,7 +19,7 @@ export function TodoCards({
 }: Readonly<{
   cards: FactoryCard[];
   now: Record<number, string>;
-  move: (number: number, after: number | null) => void;
+  move: MoveCard;
 }>) {
   const [dragged, setDragged] = useState<number | null>(null);
   const [target, setTarget] = useState<Target | null>(null);

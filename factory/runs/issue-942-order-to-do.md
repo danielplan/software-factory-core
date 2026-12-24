@@ -46,6 +46,15 @@ this computer, two made-up additions: #912 and a dependency):
 ![Italian menu on a phone](issue-942-it-menu.png)
 ![English menu on a phone](issue-942-en-menu-phone.png)
 
+## Review of the code
+
+Read the whole diff with its callers. Tidied, with no new behaviour: the
+words moved to `factory-order.json` under `factory.order.*` (like
+`factory-history`); one `MoveCard` type and one `BOARD_PATH`; `messageOf` in
+its own module; GitHub's two column functions are one (`putInStage`). Type
+check, lint, dead code, borders and the tests near the change pass. Not opened
+in a browser again: the keys are type-checked and the words test passes.
+
 ## Later
 
 - The column head "In costruzione" wraps and "Come costruisce" is cut off at

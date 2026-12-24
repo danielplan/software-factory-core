@@ -57,6 +57,3 @@ export function hasPlace(
 ): boolean {
   return inLane(running, lane).length < Math.max(1, places);
 }
-
-export const messageOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);

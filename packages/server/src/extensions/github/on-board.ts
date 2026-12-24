@@ -83,22 +83,18 @@ export async function putAfter(
 }
 
 // Puts the item in the column the board matches to the stage (board.json).
-export async function putInColumn(
+export async function putInStage(
   cli: Cli,
-  on: {
-    owner: string;
-    board: number;
-    column: string | undefined;
-    stage: string;
-  },
+  on: { repository: string; board: number; stages: StageMap },
   at: Place,
+  stage: Stage,
 ): Promise<void> {
-  const { column } = on;
+  const column: string | undefined = on.stages[stage];
   if (!column)
     throw new Refused(
-      `The board has no column for ${on.stage}: match one on Settings.`,
+      `The board has no column for ${stage}: match one on Settings.`,
     );
-  const status = await statusOf(cli, on.owner, on.board);
+  const status = await statusOf(cli, ownerOf(on.repository), on.board);
   const option = status.options.find((o) => o.name === column);
   if (!option)
     throw new Refused(`The board has no column “${column}” any more.`);
@@ -110,20 +106,5 @@ export async function putInColumn(
       "-f",
       `query=mutation { updateProjectV2ItemFieldValue(input: {projectId: ${JSON.stringify(at.projectId)}, itemId: ${JSON.stringify(at.itemId)}, fieldId: ${JSON.stringify(status.id)}, value: ${value}}) { projectV2Item { id } } }`,
     ]),
-  );
-}
-
-// Puts the item in the column of the stage, as board.json matches them.
-export function putInStage(
-  cli: Cli,
-  on: { repository: string; board: number; stages: StageMap },
-  { projectId, itemId }: Place,
-  stage: Stage,
-): Promise<void> {
-  const owner = ownerOf(on.repository);
-  return putInColumn(
-    cli,
-    { owner, board: on.board, column: on.stages[stage], stage },
-    { projectId, itemId },
   );
 }

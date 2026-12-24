@@ -31,7 +31,8 @@ import { CardPanel, type Known } from "./card-panel";
 import { HowItBuilds } from "./flow-dialog";
 import { HoldLine } from "./hold-line";
 import { useOpenCard } from "./linked-card";
-import { useTodoOrder } from "./todo-order";
+import type { MoveCard } from "./card-order";
+import { BOARD_PATH, useTodoOrder } from "./todo-order";
 import { SetupList } from "./setup-keys";
 import { StuckList } from "./stuck-cards";
 import { WaitingCards } from "./waiting-card";
@@ -141,7 +142,7 @@ function knownOf(view: FactoryView | null | undefined, number: number): Known {
 function buildNextOf(
   view: FactoryView | null,
   number: number,
-  move: (number: number, after: number | null) => void,
+  move: MoveCard,
 ): BuildNext | null {
   const todo = view?.columns.find((one) => one.id === "todo");
   const own = todo?.cards.filter((card) => !card.planned) ?? [];
@@ -175,7 +176,7 @@ function without(view: FactoryView, gone: number[]): FactoryView {
 
 // How To do's order is changed, and why it was not.
 type TodoOrder = {
-  move: (number: number, after: number | null) => void;
+  move: MoveCard;
   problem: string | null;
 };
 
@@ -260,7 +261,7 @@ function NotConnected() {
 // board stays while the next comes in, and when a read fails.
 function useFactoryView(state: FactoryState): Read<FactoryView> {
   const read = state.work?.read ?? "";
-  return useRead(`/api/kobble/factory?read=${read}`, factoryViewSchema, {
+  return useRead(`${BOARD_PATH}read=${read}`, factoryViewSchema, {
     keep: true,
   });
 }

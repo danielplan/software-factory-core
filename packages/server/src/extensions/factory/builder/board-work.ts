@@ -41,10 +41,10 @@ import {
   addStep,
   hasPlace,
   inLane,
-  messageOf,
   type Running,
   workingOf,
 } from "./running.ts";
+import { messageOf } from "./message-of.ts";
 import { reviewMarks, reviewMarksIn } from "./review-cards.ts";
 import { Unplaced } from "./unplaced.ts";
 import { SharedWait } from "./usage-limit.ts";

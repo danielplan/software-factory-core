@@ -10,6 +10,9 @@ import { queryClient } from "../../api/query.ts";
 import type { FactoryView } from "../../api/schemas/factory.ts";
 import { type Move, moved } from "./card-order.ts";
 
+// The address the Factory page reads its board at, before what changes it.
+export const BOARD_PATH = "/api/kobble/factory?";
+
 export function useTodoOrder(data: FactoryView | null) {
   const [pending, setPending] = useState<Move[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
@@ -34,7 +37,6 @@ export function useTodoOrder(data: FactoryView | null) {
 // The board read again, so what shows next is the order as saved.
 async function readBoardAgain(): Promise<void> {
   await queryClient.invalidateQueries({
-    predicate: (query) =>
-      String(query.queryKey[0]).startsWith("/api/kobble/factory?"),
+    predicate: (query) => String(query.queryKey[0]).startsWith(BOARD_PATH),
   });
 }
