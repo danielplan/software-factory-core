@@ -1,10 +1,10 @@
 // Calls to the code host and the board in the build line (taking a card,
-// opening its pull request): a passing error (a TLS handshake that timed
-// out, a 5xx, GitHub silent for a minute, a wake from sleep) is tried
-// again a few times with a growing wait, and only when the host is still
-// down it ends as Slow, which pauses the card ten minutes (usage-limit.ts)
-// instead of ending the run. Anything else (a refusal, the hourly limit)
-// passes through as it is.
+// checking and pushing its work, opening its pull request): a passing error
+// (a TLS handshake that timed out, a 5xx, GitHub silent for a minute, a wake
+// from sleep) is tried again a few times with a growing wait, and only when
+// the host is still down it ends as Slow, which pauses the card ten minutes
+// (usage-limit.ts) instead of ending the run. Anything else (a refusal, the
+// hourly limit) passes through as it is.
 
 import { hiccup, OverLimit, Slow } from "../../../refused.ts";
 import { stopAfter } from "../../../time-limit.ts";
@@ -29,7 +29,9 @@ export type CallOptions = {
   // The clock the deadline is read on, in ms; tests move it.
   now?: () => number;
   wait?: (ms: number) => Promise<void>;
-  within?: number;
+  // Null: no limit of its own, for a call that may take long (a push runs
+  // the git hooks) or has one already.
+  within?: number | null;
   waits?: readonly number[];
 };
 
@@ -46,12 +48,14 @@ export function passing(error: unknown): boolean {
 export function codeHostCall(options: CallOptions): CodeHostCall {
   const now = options.now ?? Date.now;
   const wait = options.wait ?? sleep;
-  const within = options.within ?? CALL_WITHIN_MS;
+  const within = options.within === undefined ? CALL_WITHIN_MS : options.within;
   const waits = options.waits ?? RETRY_WAITS_MS;
   return async (call) => {
     for (let tried = 0; ; tried++) {
       try {
-        return await limited(call, within, now);
+        return within === null
+          ? await call()
+          : await limited(call, within, now);
       } catch (error) {
         if (!passing(error)) throw error;
         const next = waits[tried];
