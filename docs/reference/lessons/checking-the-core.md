@@ -81,10 +81,6 @@
   its own free space (`KOBBLE_FREE_BYTES` in `scripts/test-setup.mjs`); read
   the first refusal in the output before blaming load
   ([card 802](../../../factory/runs/issue-802-stale-server-in-the-copy.md)).
-- **A copy's Sprocket can post publicly.** A made-up wish about Kobble went to
-  GitHub despite the stand-in board. Keep: test with ideas about the demo shop,
-  parked through Doodle
-  ([card 764](../../../factory/runs/issue-764-parked-idea-title.md)).
 - **A busy computer passed a test's one-minute wait.** A Doodle turn that
   takes two seconds alone ran past `until`'s minute in the full run, with 22 GB
   free and no sleep; the next full run passed. Keep: that shared wait has 100
