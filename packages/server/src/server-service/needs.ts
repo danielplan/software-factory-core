@@ -7,6 +7,8 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
+import { claudeCommand } from "@software-factory/core";
+
 export type Ran = { code: number; out: string };
 export type Run = (command: string, args: string[]) => Ran;
 
@@ -25,7 +27,7 @@ const NODE_MAJOR = 24;
 
 export function needs(here: Here): Need[] {
   const { run, env, home } = here;
-  const claude = env.CLAUDE_PATH ?? "claude";
+  const claude = claudeCommand(env.CLAUDE_PATH, env, home);
   return [
     {
       name: "systemd",

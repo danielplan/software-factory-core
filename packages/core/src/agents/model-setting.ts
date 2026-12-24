@@ -232,6 +232,13 @@ export function withChosenModel(
           })
         : running;
     },
+    problem(agent: AgentId = "builder") {
+      const folder = root();
+      const values = folder ? readGroup(modelSettings, folder) : {};
+      const runner =
+        providerOf(agent, values) === "codex" ? codexRunner : claude;
+      return runner?.problem?.() ?? Promise.resolve(null);
+    },
     tell(session: string, message: string) {
       return (
         (runnerBySession.get(session) ?? claude).tell?.(session, message) ??

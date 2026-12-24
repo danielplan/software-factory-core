@@ -57,8 +57,8 @@ feature's rule is no lesson: it belongs on its [feature page](../features/index.
   Whisper repeats itself on long recordings unless it gets no earlier text
   (`-mc 0`), the guide counts the team's remarks too and copies quotes exactly,
   the tests never run the real model.
-- [Size limits](size-limits.md): the three limits (files, pages, lines of
-  code), moving parts out before adding, and a new section on a page of its own.
+- [Size limits](size-limits.md): the three limits, moving parts out first, new
+  sections on their own page.
 - [Processes Kobble starts](leaving-nothing-running.md): a restart through a
   supervisor, a relay stopped as a group, sweeps that spare their own window.
 - [The kobolds](kobolds.md): Sprocket, the builder, Doodle, the planning
@@ -68,6 +68,7 @@ feature's rule is no lesson: it belongs on its [feature page](../features/index.
   scripts for the browser go.
 - [Steering a kobold](steering-a-kobold.md): when words told to a turn count as
   taken in, and what a turn's text is after they were.
+- [A wait that repeats](waits-that-repeat.md): keeping its reason.
 - [Ready cards](ready-cards.md): the check that holds a plan with an owner
   decision, and what happens when it cannot answer.
 - [Reading the board](reading-the-board.md): comments of the factory's

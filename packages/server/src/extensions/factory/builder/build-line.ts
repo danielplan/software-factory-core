@@ -218,7 +218,13 @@ export class BuildLine {
   // an old install (an old Kobble, say) after main moved on.
   private async sync(): Promise<Outcome> {
     const copy = await this.tools.at.build();
-    await copy.prepareSharedBranch(branchOf(this.tools.card.number));
+    try {
+      await copy.prepareSharedBranch(branchOf(this.tools.card.number));
+    } catch (error) {
+      // Opened by hand since the card was taken: left to that person.
+      if (await this.tools.byHand()) return { kind: "left" };
+      throw error;
+    }
     const elsewhere = await this.tools.codeHost.originProblem(copy.path);
     if (elsewhere) return setupStop(elsewhere);
     const clashes = await copy.bringInMain();

@@ -38,6 +38,7 @@
     "moveFactoryProblem": "Nothing yet. Retry once it is fixed.",
     "moveGaveUp": "Give a hint, or close the card.",
     "movePaused": "Continue, with a hint if you like.",
+    "moveByHand": "Free the branch: Take it back (the arrow, when that folder has nothing uncommitted), or switch the folder to another branch and send.",
     "finished": "Finished so far",
     "done": "Done",
     "missing": "Missing",

@@ -295,7 +295,8 @@
       "github-limit": "GitHub's hourly limit is used up",
       "claude-unreachable": "Claude could not be reached",
       "disk-full": "There is not enough room on the disk",
-      "folder-busy": "A program still runs in the card's old folder"
+      "folder-busy": "A program still runs in the card's old folder",
+      "tool-missing": "git or the AI's app (Claude Code or Codex) cannot be run. Check that both start in a terminal; on a Mac, Apple's licence may need accepting"
     }
   },
   "sign": {
