@@ -98,3 +98,8 @@ a stand-in product's file read while still being written (`worlds.test.ts`,
 `situation-switch.test.ts`: now written beside and renamed), and a made-up shop on a real
 copy's port (`implement-products.test.ts`: now takes a high copy place). The port clash is the
 likely cause, seen from the ports the test used (20099, 20199), not reproduced.
+
+Third round: `embedded-start.test.ts` got 400 instead of 409. Reproduced: with a browser server on
+the same port number at `::1`, `localhost` answers `400 Invalid request` (the likely cause too of
+the "Invalid request" seen once in `doodle-tools` and in #812's run). The browser server now
+listens on `127.0.0.1`, and the tests resolve `localhost` to IPv4 first.

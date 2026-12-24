@@ -4,7 +4,9 @@
 
 **Type:** Reference · Answers: where does a turn's browser come from, and what happens to the feature check when there is none?
 
-Each turn gets a browser of its own (Playwright's MCP server, headless).
+Each turn gets a browser of its own (Playwright's MCP server, headless). It listens on
+`127.0.0.1`, like the factory's servers, so it never takes the port number of one
+and answers for it at `localhost`.
 
 - **Local pages open.** The builder's and the check's browser is started
   with `--allow-unrestricted-file-access`, so a page made on disk opens by its
