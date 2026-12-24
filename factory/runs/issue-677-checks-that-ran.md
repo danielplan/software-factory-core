@@ -27,3 +27,9 @@ Carried over from `factory/issue-667`: `counts` (builder reads `alsoChecks`), `n
 ## Later
 
 - A card that changes only `docs/` runs no product's check (it says so).
+
+## Checked
+
+- Affected tests (113, then 151 in 25 server files), dashboard tests and `no-company` (453): all pass. Format, lint, type check, knip, borders, docs checks: pass. The full `verify:all` is left to the factory.
+- Page: the history of demo card #44 with the new note reads "Ready for review" (`issue-677-card-history.png`). The note was written by hand into the demo project (`build-3-demo-server`).
+- The page shows such a note only by its kind: the reason and the advice are in the card's comment, not on the page.
