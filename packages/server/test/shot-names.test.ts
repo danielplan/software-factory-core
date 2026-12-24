@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { playwrightBrowser } from "../src/kobble/browser.ts";
-import { shotPath, withFullPath } from "../src/kobble/shot-names.ts";
+import { shotPath, withFullPath, withNote } from "../src/kobble/shot-names.ts";
 import { call } from "./mcp-call.ts";
 
 // A screenshot is where the agent then looks, and the answer says where.
@@ -33,8 +33,41 @@ test("a short name goes to the run's folder, a path from the copy stays, no name
   );
 });
 
+test("a note goes first in the answer, plain or in a stream, and makes it an error", () => {
+  const answer = {
+    jsonrpc: "2.0",
+    id: 2,
+    result: { content: [{ type: "text", text: "why" }] },
+  };
+  const noted = {
+    ...answer,
+    result: {
+      content: [
+        { type: "text", text: "No picture." },
+        { type: "text", text: "why" },
+      ],
+      isError: true,
+    },
+  };
+  assert.deepEqual(
+    JSON.parse(withNote(JSON.stringify(answer), "No picture.")),
+    noted,
+  );
+  assert.equal(
+    withNote(
+      `event: message\ndata: ${JSON.stringify(answer)}\n\n`,
+      "No picture.",
+    ),
+    `event: message\ndata: ${JSON.stringify(noted)}\n\n`,
+  );
+  assert.equal(
+    withNote('{"id":2,"error":{"code":1,"message":"why"}}', "No picture."),
+    '{"id":2,"error":{"code":1,"message":"No picture. why"}}',
+  );
+});
+
 // The real browser, through the factory, as a session calls it.
-test("named and unnamed screenshots of the real browser are found at the paths it answers", async () => {
+test("screenshots of the real browser are found at the paths it answers, and a failed one says so", async () => {
   const copy = realpathSync(mkdtempSync(join(tmpdir(), "shots-")));
   const runs = join(copy, "factory", "runs");
   mkdirSync(runs, { recursive: true });
@@ -54,23 +87,41 @@ test("named and unnamed screenshots of the real browser are found at the paths i
       },
     });
     await call(browser.url, id, { method: "notifications/initialized" });
+    const take = async (args: object) =>
+      (
+        await call(browser.url, id, {
+          id: 2,
+          method: "tools/call",
+          params: { name: "browser_take_screenshot", arguments: args },
+        })
+      ).said;
     const shoot = async (args: object) => {
-      const { said } = await call(browser.url, id, {
-        id: 2,
-        method: "tools/call",
-        params: { name: "browser_take_screenshot", arguments: args },
-      });
+      const said = await take(args);
       const path = /\[Screenshot[^\]]*\]\(([^)]+?\.png)\)/.exec(said)?.[1];
       assert.ok(path, said);
+      assert.ok(existsSync(path));
+      assert.doesNotMatch(said, /was saved/);
       return path;
     };
+    const full = join(runs, "full.png");
+    assert.equal(await shoot({ filename: full }), full);
     const short = await shoot({ filename: "list.png" });
     assert.equal(short, join(runs, "list.png"));
-    assert.ok(existsSync(short));
     const unnamed = await shoot({});
     assert.ok(unnamed.startsWith(join(copy, "factory", "scratch")));
-    assert.ok(existsSync(unnamed));
     assert.ok(!readdirSync(copy).includes("list.png"));
+    // Forced to fail: no element by that name.
+    const missing = { target: "#nowhere", element: "nothing" };
+    const none = await take({ ...missing, filename: "none.png" });
+    assert.match(none, /"isError":true/);
+    assert.ok(
+      none.includes(`No picture was saved at ${join(runs, "none.png")}`),
+      none,
+    );
+    assert.ok(!existsSync(join(runs, "none.png")));
+    const again = await take({ ...missing, filename: "list.png" });
+    assert.ok(again.includes("No new picture was saved"), again);
+    assert.ok(existsSync(short));
   } finally {
     browser.close();
   }
