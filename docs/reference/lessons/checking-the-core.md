@@ -114,12 +114,6 @@
   Keep: check `df -i /tmp`, and run tests and commits with `TMPDIR` set to a
   folder of your own in the copy's `factory/scratch/`, removed afterwards
   ([card 759](../../../factory/runs/issue-759-search-tool-refuses-copy.md)).
-- **A `product.json` field has several readers.** `alsoChecks` was read by the
-  push hook and not by the builder, so a card on a shared package ran no check
-  and said every check passed. A note's kind cannot say a check passed either.
-  Keep: search every reader of the field, and every sentence and page word
-  that claims the result
-  ([card 677](../../../factory/runs/issue-677-checks-that-ran.md)).
 - **A test's fixed port can be taken by chance.** A port made from the process
   id between 40000 and 60000 lies where Linux hands ports out itself, and one
   full run met `EADDRINUSE`. Keep: a test that must name its port first asks
