@@ -6,6 +6,8 @@ import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
 import { connect } from "node:net";
 
+import { stopTree } from "@software-factory/launcher";
+
 // ps by its full path, so no program of that name earlier in PATH runs
 // instead (macOS and Linux keep it in /bin or /usr/bin).
 const PS = ["/bin/ps", "/usr/bin/ps"].find((path) => existsSync(path)) ?? "ps";
@@ -54,17 +56,23 @@ export function itsOwn(programs: Program[], pid = process.pid): Set<number> {
   const own = new Set<number>([pid]);
   for (let up = parentOf.get(pid); up && !own.has(up); up = parentOf.get(up))
     own.add(up);
-  // What was started from this process, however far down.
+  for (const one of startedBy(programs, pid)) own.add(one);
+  return own;
+}
+
+// Every program started from this one, however far down.
+export function startedBy(programs: Program[], pid: number): number[] {
+  const found = new Set<number>();
   const down = [pid];
   while (down.length > 0) {
     const now = down.pop();
     for (const one of programs)
-      if (one.parent === now && !own.has(one.pid)) {
-        own.add(one.pid);
+      if (one.parent === now && !found.has(one.pid)) {
+        found.add(one.pid);
         down.push(one.pid);
       }
   }
-  return own;
+  return [...found];
 }
 
 // Whether something answers at the address of a link (a port that nobody
@@ -123,4 +131,16 @@ export async function stopPrograms(pids: number[]): Promise<void> {
   for (let waited = 0; waited < GRACE_MS && pids.some(alive); waited += 100)
     await new Promise((resolve) => setTimeout(resolve, 100));
   for (const pid of pids.filter(alive)) signal(pid, "SIGKILL");
+}
+
+// Ends a program and everything it started at once, answering or not. The
+// programs are listed before the first one ends, while their parents still
+// say whose they are.
+export async function killTree(pid: number): Promise<void> {
+  if (process.platform === "win32") {
+    stopTree(pid);
+    return;
+  }
+  const all = [pid, ...startedBy(await listPrograms(), pid)];
+  for (const one of all) signal(one, "SIGKILL");
 }
