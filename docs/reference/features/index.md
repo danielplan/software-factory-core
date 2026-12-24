@@ -17,7 +17,7 @@ Feature behavior, implementation, and checks. Server test names refer to `packag
 | [The status sign on a card](building-status.md)                  | What the builder does on each Building card, from any computer                               | Factory        | `/factory`           |
 | [When GitHub hiccups](github-hiccups.md)                         | Trying again, the ten-minute pause, opening only the pull request next time                  | Factory        | `/factory`           |
 | [A card's steps, live](live-steps.md)                            | A running card's line goes to the page alone                                                 | Factory        | `/factory`           |
-| [Merging](merging.md)                                            | Merge, Merge all, Merge by itself, a clash settled by the builder                            | Factory        | `/factory`           |
+| [Merging](merging.md)                                            | Merge, Auto-merge, a clash settled by the builder                                            | Factory        | `/factory`           |
 | [Review answer](review-answer.md)                                | Next step                                                                                    | Factory        | `/factory`           |
 | [The builder's checks](factory-checks.md)                        | [Which run](checks-that-ran.md), reruns, refused pushes                                      | Factory        | `/factory`           |
 | [The feature check](feature-check.md)                            | A checker uses the product like a person: journeys, errors, stand-ins, untestable            | Factory        | `/factory`           |

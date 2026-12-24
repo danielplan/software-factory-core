@@ -106,7 +106,7 @@ export function askOverMinutes(root: string | null): number {
 
 // Whether the builder merges its own pull request when everything is proven
 // (merge on green); off unless the team chose it (decision 0070): the owner's
-// Merge, or Merge all, is what puts work into main.
+// Merge is what puts work into main.
 export function mergesOnGreen(root: string | null): boolean {
   if (!root) return false;
   return (

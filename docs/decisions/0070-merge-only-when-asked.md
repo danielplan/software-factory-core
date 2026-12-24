@@ -10,7 +10,8 @@ decision-makers: the maintainer
 
 Changed by [decision 0113](0113-the-drawn-line-is-the-whole-logic.md): a card
 merges by itself only when everything is proven, and nothing is checked or
-taken back after a merge.
+taken back after a merge. **Merge all** was removed later: each card is merged
+on its own.
 
 ## Context and Problem Statement
 

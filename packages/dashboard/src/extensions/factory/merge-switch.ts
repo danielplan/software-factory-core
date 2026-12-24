@@ -21,3 +21,9 @@ export function mergeSwitch(state: State | null): { on: boolean } | null {
 export function mergeSwitchSaved(on: boolean) {
   return { group: GROUP, values: { [KEY]: on ? MERGE : "" } };
 }
+
+// The line under Review's name: what the cards there wait for.
+export function mergeLine(on: boolean, cards: number) {
+  if (!on) return "everyCard";
+  return cards > 0 ? "needYou" : "proven";
+}

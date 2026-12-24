@@ -169,7 +169,7 @@ function headline(
   const open = reasons(found);
   if (open.length === 0)
     return off
-      ? `${ready} Merge by itself is off, so it waits for you.${advice}`
+      ? `${ready} Auto-merge is off, so it waits for you.${advice}`
       : `${ready}${advice}`;
   const ask =
     found.limited === null && found.notProven.length === 0

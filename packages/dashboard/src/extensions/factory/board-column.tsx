@@ -2,18 +2,19 @@
 // and its cards, each rising in after the one above; Done shows its latest
 // cards, the rest under Show all. To do shows the Planned cards above its own
 // (planned-cards.tsx). Building has "How it builds" at its head; Review has
-// its settings (Auto-merge, Merge all) in a small dropdown.
+// the Auto-merge pill at its head and a line saying what waits there
+// (auto-merge.tsx).
 
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { FactoryView } from "@/api/schemas/factory";
 
+import { AutoMerge, MergeLine } from "./auto-merge";
 import { Card } from "./board-card";
 import { COLUMN_COLOURS, ColumnIcon } from "./column-icon";
 import { HowItBuildsButton } from "./flow-dialog";
 import { PlannedCards } from "./planned-cards";
-import { ReviewSettings } from "./review-settings";
 
 const DONE_SHOWN = 6;
 
@@ -43,7 +44,8 @@ export const Column = memo(function Column({
         borderColor: `color-mix(in srgb, ${colour} 16%, #e6e6ea)`,
       }}
     >
-      <header className="flex items-center gap-2 px-3.5 pt-3 pb-2.5">
+      {/* In a narrow column what stands at the right goes under the name. */}
+      <header className="flex flex-wrap items-center justify-between gap-2 px-3.5 pt-3 pb-2.5">
         <h2 className="flex items-center gap-2 text-[13px] font-semibold">
           <ColumnIcon column={column.id} />
           <span style={{ color: colour }}>
@@ -61,13 +63,10 @@ export const Column = memo(function Column({
             {own.length}
           </span>
         </h2>
-        <span className="ml-auto flex items-center gap-1">
-          {column.id === "building" && <HowItBuildsButton />}
-          {column.id === "review" && (
-            <ReviewSettings cards={column.cards.length} />
-          )}
-        </span>
+        {column.id === "building" && <HowItBuildsButton />}
+        {column.id === "review" && <AutoMerge />}
       </header>
+      {column.id === "review" && <MergeLine cards={own.length} />}
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">
         {column.id === "todo" && <PlannedCards cards={planned} />}
         {cards.map((card, at) => (
