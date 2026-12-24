@@ -4,6 +4,7 @@
 
 import { basename, dirname, join } from "node:path";
 
+import { ENOUGH_ROOM_BYTES, freeOn } from "../../../disk-room.ts";
 import {
   type Available,
   builderModel,
@@ -108,6 +109,7 @@ export function workFor(
     builder,
     owning: cardCopies,
     room: () => room(),
+    full: () => freeOn(copies)() < ENOUGH_ROOM_BYTES,
     cards: found.cards,
     codeHost,
     claude,

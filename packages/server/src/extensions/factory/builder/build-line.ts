@@ -36,7 +36,7 @@ import { forgetCheck, readCheck } from "./check-file.ts";
 import type { Ending } from "./endings.ts";
 import { readNote } from "./protocol.ts";
 import { readyOnMain } from "./ready-on-main.ts";
-import { waitForRoom } from "./disk-pause.ts";
+import { waitForRoom, withRoom } from "./disk-pause.ts";
 import { waitForFolder } from "./folder-busy.ts";
 import { Paused, pauseOf } from "./usage-limit.ts";
 import { CONTINUE_SESSIONS, runSessions } from "./sessions.ts";
@@ -320,20 +320,24 @@ export class BuildLine {
     );
     if (clashed)
       return { kind: "stop", text: clashed.blocked, note: "blocked" };
-    const checked = await checkOnce({
-      copy: copy.path,
-      available: this.tools.available,
-      base: await this.again(() => codeHost.baseBranch()),
-      card: card.number,
-      cards: this.tools.cards,
-      ...(this.tools.shell ? { shell: this.tools.shell } : {}),
-      onActivity,
-      publish: async () => {
-        await this.again(async () => this.tools.stillOurs?.());
-        return await publishBranch(copy.path, card, this.again);
-      },
-      ...(this.earlier ? { earlier: this.earlier } : {}),
-    });
+    const base = await this.again(() => codeHost.baseBranch());
+    const once = () =>
+      checkOnce({
+        copy: copy.path,
+        available: this.tools.available,
+        base,
+        card: card.number,
+        cards: this.tools.cards,
+        disk: this.tools,
+        ...(this.tools.shell ? { shell: this.tools.shell } : {}),
+        onActivity,
+        publish: async () => {
+          await this.again(async () => this.tools.stillOurs?.());
+          return await publishBranch(copy.path, card, this.again);
+        },
+        ...(this.earlier ? { earlier: this.earlier } : {}),
+      });
+    const checked = await withRoom(this.tools, once, (one) => !one.passed);
     this.earlier =
       !checked.passed && checked.failed && checked.head
         ? { failed: checked.failed, head: checked.head }

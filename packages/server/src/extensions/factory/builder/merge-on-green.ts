@@ -16,11 +16,18 @@ import { run } from "@software-factory/core";
 
 import type { Cards } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
+import { gigabytes } from "../../../disk-room.ts";
 import type { NewSignal } from "../../../plugs/signals.ts";
 import { pushBranch, pushProblem } from "./branches.ts";
 import { checksFor, runChecks, type Shell } from "./checks.ts";
 import { WAITING_TURN } from "./checks-turn.ts";
 import type { BoardCard } from "./decide.ts";
+import {
+  type Disk,
+  DISK_RERUNS,
+  DISK_WAIT_MS,
+  waitForRoom,
+} from "./disk-pause.ts";
 import { builtWords, uncheckedReason } from "./no-checks.ts";
 import { markComment, type Note, readNote } from "./protocol.ts";
 
@@ -43,6 +50,9 @@ export type MergeTools = {
   // Signals' report, when it is installed.
   signals?: () => { report: (signals: NewSignal[]) => KobbleSignal[] } | null;
   now?: () => Date;
+  room?: NonNullable<Disk["room"]>;
+  full?: NonNullable<Disk["full"]>;
+  wait?: (ms: number) => Promise<void>;
 };
 
 // The branch a merged card's change is taken back out on.
@@ -67,6 +77,8 @@ export async function mergeOnGreen(
       `${codeHost.name} cannot merge it by itself`,
       none,
     );
+  // Not merged while main could not be checked after it: the card waits.
+  await waitForRoom(tools);
   tools.onActivity("Merging the pull request");
   let commit: string;
   try {
@@ -84,7 +96,7 @@ export async function mergeOnGreen(
   }
   await tools.cards.move(card.number, "done");
   tools.onActivity("Checking main after the merge");
-  const failed = await checkMainAt(tools, commit);
+  const failed = await checkMainWithRoom(tools, commit);
   if (failed === null) {
     const { advice } = builtWords(none);
     await tools.say(
@@ -156,6 +168,41 @@ async function leaveForReview(
   );
   await tools.cards.move(tools.card.number, "review");
   return "left";
+}
+
+// Main after the merge, never judged on a full disk. The card is merged by
+// now, so the job itself waits for room, and checks main again.
+async function checkMainWithRoom(
+  tools: MergeTools,
+  commit: string,
+): Promise<string | null> {
+  for (let n = 0; ; n++) {
+    await untilRoom(tools);
+    try {
+      const failed = await checkMainAt(tools, commit);
+      if (failed === null || !tools.full?.() || n >= DISK_RERUNS) return failed;
+    } catch (error) {
+      if (!tools.full?.() || n >= DISK_RERUNS) throw error;
+    }
+  }
+}
+
+async function untilRoom(tools: MergeTools): Promise<void> {
+  const wait =
+    tools.wait ??
+    ((ms: number) => new Promise<void>((done) => setTimeout(done, ms)));
+  let said = false;
+  for (;;) {
+    const free = await tools.room?.();
+    if (free === null || free === undefined) return;
+    if (!said)
+      await tools.say(
+        `Merged. Waiting for room on the disk to check main: ${gigabytes(free)} is free. The factory carries on by itself once there is room.`,
+        "progress",
+      );
+    said = true;
+    await wait(DISK_WAIT_MS);
+  }
 }
 
 // Main at the commit that merged the card, checked like the card was: the

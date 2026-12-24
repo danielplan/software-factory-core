@@ -178,13 +178,14 @@ export class Jobs {
 
   // What the build line is given as the jobs were given it, when set.
   private passedOn() {
-    const { shell, mergeOnGreen, signals, builder, wait } = this.options;
+    const { shell, mergeOnGreen, signals, builder, wait, full } = this.options;
     return {
       ...(shell ? { shell } : {}),
       ...(mergeOnGreen ? { mergeOnGreen } : {}),
       ...(signals ? { signals } : {}),
       ...(builder ? { me: builder } : {}),
       ...(wait ? { wait } : {}),
+      ...(full ? { full } : {}),
     };
   }
 

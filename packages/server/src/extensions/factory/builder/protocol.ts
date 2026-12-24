@@ -109,7 +109,7 @@ export const PAUSE_REASONS = [
   "github-slow",
   "github-limit",
   "claude-unreachable",
-  // Too little room on the disk to make a copy or install packages.
+  // Too little room on the disk for a copy, its packages or its checks.
   "disk-full",
   // A program still runs in the folder an older Kobble built the card in.
   "folder-busy",

@@ -10,6 +10,7 @@
 import { join } from "node:path";
 
 import { inChecksTurn, WAITING_TURN } from "./checks-turn.ts";
+import type { Disk } from "./disk-pause.ts";
 import { checkEnvOf, envOfCopy } from "./copy-env.ts";
 import { type MainOptions, pastMainFailures } from "./main-fails.ts";
 import { installIfStale, runOnce } from "./install.ts";
@@ -78,6 +79,8 @@ type CheckOptions = {
   // The board's cards: a failure main has too is told to the owner on one.
   cards?: Cards;
   shell?: Shell;
+  // The disk the run on main waits for (disk-pause.ts).
+  disk?: Disk;
   onActivity: (line: string) => void;
   // Why the work did not go (who refused it, in their words); null when it
   // went.
@@ -161,6 +164,7 @@ function mainOptionsOf(options: CheckOptions, changed: string[]): MainOptions {
     ...(options.card !== undefined ? { card: options.card } : {}),
     ...(options.cards ? { cards: options.cards } : {}),
     ...(options.shell ? { shell: options.shell } : {}),
+    ...(options.disk ? { disk: options.disk } : {}),
     runIn: (folder, own) =>
       runChecks(folder, own, options.shell, undefined, () => {
         onActivity(WAITING_TURN);

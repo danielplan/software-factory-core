@@ -47,6 +47,8 @@ export type JobsOptions = {
   // installed, tidying first when there is too little room: the free bytes
   // when there is still too little, else null. None: not looked at.
   room?: () => Promise<number | null>;
+  // Whether there is too little room this moment, before any tidying.
+  full?: () => boolean;
   timeLimitMs?: number;
   // The builder's model, read for each job; none: the factory's own.
   model?: () => string | undefined;

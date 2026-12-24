@@ -52,6 +52,9 @@ export type HandOverTools = {
   mergeOnGreen?: () => boolean;
   signals?: NonNullable<MergeTools["signals"]>;
   now?: () => Date;
+  room?: NonNullable<MergeTools["room"]>;
+  full?: NonNullable<MergeTools["full"]>;
+  wait?: NonNullable<MergeTools["wait"]>;
 };
 
 // The calls: one for each ask of GitHub, and one for opening the pull
@@ -173,6 +176,9 @@ async function merge(
       say: tools.say,
       ...(tools.signals ? { signals: tools.signals } : {}),
       ...(tools.now ? { now: tools.now } : {}),
+      ...(tools.room ? { room: tools.room } : {}),
+      ...(tools.full ? { full: tools.full } : {}),
+      ...(tools.wait ? { wait: tools.wait } : {}),
     },
     made,
   );

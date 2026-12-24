@@ -10,8 +10,8 @@ A copy of a project's code with its installed packages takes a gigabyte or
 more, and a full disk breaks the whole computer. Two things keep it from
 that ([decision 0100](../../decisions/0100-the-hub-keeps-the-disk-from-filling-up.md)):
 the hub tidies the copies of every project it knows, also while that
-project's factory is closed, and nothing makes a copy before the disk has
-room.
+project's factory is closed, and nothing makes a copy, or runs a card's
+checks, before the disk has room.
 
 ## The hub tidies every project
 
@@ -66,8 +66,30 @@ prototype copies unused for an hour), then looked at again.
 - **The upgrade's copy** (`updates/upgrade-room.ts`): the same words, as the
   upgrade's error; it is tried again later.
 
+## While a card is built
+
+The disk can fill after a card is taken. The builder looks again, tidying first
+as above (`withRoom` and `waitForRoom` in `builder/disk-pause.ts`):
+
+- **Before the checks**, also on the round after a fix: still too little room,
+  and the card waits as above, keeping its work. It goes on at the checks, not
+  at Implement.
+- **When a check fails and the disk is below 10 GB by then**, the failure does
+  not count and no agent is asked to fix it. The checks run again at once when
+  tidying made room, else after the wait. After two such reruns in one job the
+  result counts.
+- **The check on main** ([main check](factory-checks.md)) waits the same way,
+  and what it found on a full disk is not kept.
+- **Before merging** (merge on green) the card waits; once there is room it
+  merges, without building again.
+- **The check of main after the merge**: the card is merged by then, so the job
+  itself waits, says so once on the card, and checks main again. A change is
+  never taken back out for a failure on a full disk.
+
 ## What was checked
 
+`disk-wait-checks.test.ts` and `main-fails.test.ts` (the points above, with a
+pretend disk). Also
 `disk-room.test.ts`, `disk-wait.test.ts` (a card with too little room waits
 in To do, once; the copies are tidied first), `tidy-projects.test.ts`,
 `hub-tidying.test.ts` (a closed project tidied, one with its factory running

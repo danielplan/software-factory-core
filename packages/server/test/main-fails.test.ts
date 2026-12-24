@@ -20,6 +20,7 @@ import {
   type MainOptions,
   pastMainFailures,
 } from "../src/extensions/factory/builder/main-fails.ts";
+import { Paused } from "../src/extensions/factory/builder/usage-limit.ts";
 
 // A failure the card did not cause (in files it did not change) that main has
 // too is checked once on main and shared; the card goes on past it, and one
@@ -149,6 +150,22 @@ test("a failure main has too lets the card through and files one main card", asy
   assert.equal(s.ran.length, 1);
   assert.deepEqual(s.made, ["Main fails web"]);
   assert.ok(s.activity.some((line) => line.startsWith(LEFT_FOR_MAIN)));
+});
+
+test("main is not run on a full disk: the card waits, and nothing is kept for main", async () => {
+  const copy = repo();
+  const full = setup(copy, { ok: false, says: failure });
+  full.options.disk = { room: () => Promise.resolve(1), full: () => true };
+  await assert.rejects(
+    pastMainFailures(full.options, failedOutcome(copy)),
+    Paused,
+  );
+  assert.equal(full.ran.length, 0);
+  assert.deepEqual(full.made, []);
+
+  const roomy = setup(copy, { ok: false, says: failure });
+  await pastMainFailures(roomy.options, failedOutcome(copy));
+  assert.equal(roomy.ran.length, 1);
 });
 
 test("a second card at the same time reuses the result", async () => {

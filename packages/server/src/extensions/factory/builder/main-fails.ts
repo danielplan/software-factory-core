@@ -16,6 +16,8 @@ import type { Cards } from "../../../cards/cards.ts";
 import { FAILING, reportOf, shownOutput } from "./check-report.ts";
 import type { Check, CheckOutcome, CheckResult, Shell } from "./checks.ts";
 import { realShell } from "./shell.ts";
+import { type Disk, withRoom } from "./disk-pause.ts";
+import { Paused } from "./usage-limit.ts";
 import { buildShared } from "./shared-builds.ts";
 import { type MainResult, mainResultOf } from "./main-result.ts";
 
@@ -32,6 +34,8 @@ export type MainOptions = {
   card?: number;
   cards?: Cards;
   shell?: Shell;
+  // Main is not checked on a full disk: the card waits.
+  disk?: Disk;
   // Runs checks in a copy of main (checks.ts: runChecks, waiting its turn).
   runIn: (folder: string, checks: Check[]) => Promise<CheckOutcome>;
   onActivity: (line: string) => void;
@@ -82,7 +86,8 @@ async function leftForMain(
     let main: MainResult;
     try {
       main = await onMain(options, sha, result);
-    } catch {
+    } catch (error) {
+      if (error instanceof Paused) throw error;
       // Main could not be checked: it is not known to fail.
       continue;
     }
@@ -179,7 +184,12 @@ function onMain(
       onActivity(
         `Checking ${failed.name} on main (${sha.slice(0, 7)}) too, as it fails in files this card did not change`,
       );
-      const ran = await runOnMain(options, sha, failed);
+      // What fails there on a full disk is not kept as main's answer.
+      const ran = await withRoom(
+        options.disk ?? {},
+        () => runOnMain(options, sha, failed),
+        (one) => !one.passed,
+      );
       const main: MainResult = {
         ok: ran.passed,
         files: failingFiles(ran.output, ran.root),
