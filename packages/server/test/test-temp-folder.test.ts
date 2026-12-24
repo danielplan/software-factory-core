@@ -1,0 +1,178 @@
+import assert from "node:assert/strict";
+import { spawn, spawnSync } from "node:child_process";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test, type TestContext } from "node:test";
+import { fileURLToPath } from "node:url";
+
+// Each test run has one temporary folder of its own (scripts/test-setup.mjs):
+// tried with real test runs, for which a new folder stands in for the
+// computer's temporary folder.
+
+const SETUP = fileURLToPath(
+  new URL("../../../scripts/test-setup.mjs", import.meta.url),
+);
+
+// A stand-in for the computer's temporary folder, holding somebody else's
+// things, and a test file whose one test makes a folder and then does `then`.
+function computer(then: string, temp = mkdtempSync(join(tmpdir(), "c-"))) {
+  const theirs = ["kobtest-notes", "somebody-else"];
+  for (const name of theirs) mkdirSync(join(temp, name), { recursive: true });
+  const file = join(mkdtempSync(join(tmpdir(), "f-")), "one.test.mjs");
+  writeFileSync(
+    file,
+    `import { spawn, spawnSync } from "node:child_process";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+test("one", async () => {
+  const made = mkdtempSync(join(tmpdir(), "made-"));
+  const child = spawnSync(process.execPath, ["-p", "require('node:os').tmpdir()"], { encoding: "utf8" });
+  console.log("MADE " + made);
+  console.log("CHILD " + child.stdout.trim());
+  ${then}
+});
+`,
+  );
+  const args = [
+    "--test-isolation=none",
+    "--test-force-exit",
+    "--import",
+    SETUP,
+    "--test",
+    file,
+  ];
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    TMPDIR: temp,
+    TEMP: temp,
+    TMP: temp,
+  };
+  // Set by a run that starts each file as a program of its own.
+  delete env.NODE_TEST_CONTEXT;
+  return {
+    temp,
+    theirs,
+    run: () => spawnSync(process.execPath, args, { env, encoding: "utf8" }),
+    start: () => spawn(process.execPath, args, { env }),
+  };
+}
+
+const left = (temp: string) =>
+  readdirSync(temp).sort((a, b) => a.localeCompare(b));
+
+// A run that stays until it is killed, once it has said where its folder is.
+async function running(t: TestContext, stays: ReturnType<typeof computer>) {
+  const run = stays.start();
+  const ended = new Promise((done) => run.once("exit", done));
+  const kill = async () => {
+    run.kill("SIGKILL");
+    await ended;
+  };
+  t.after(kill);
+  let said = "";
+  await new Promise<void>((done, failed) => {
+    run.stdout.on("data", (text) => {
+      said += String(text);
+      if (/^CHILD .+\n/m.test(said)) done();
+    });
+    run.once("exit", () => {
+      failed(new Error(`The run ended:\n${said}`));
+    });
+  });
+  return { made: /^MADE (.+)$/m.exec(said)?.[1] ?? "", kill };
+}
+
+const STAYS = "await new Promise((done) => setTimeout(done, 100_000));";
+
+for (const [how, then, status] of [
+  ["passes", "", 0],
+  ["fails", "throw new Error('no');", 1],
+] as const)
+  test(`a run that ${how} leaves nothing behind`, () => {
+    const { temp, theirs, run } = computer(then);
+    const ran = run();
+    assert.equal(ran.status, status, ran.stdout);
+    const made = /^MADE (.+)$/m.exec(ran.stdout)?.[1] ?? "";
+    const child = /^CHILD (.+)$/m.exec(ran.stdout)?.[1] ?? "";
+    assert.ok(made.startsWith(join(child, "made-")), ran.stdout);
+    assert.match(child.slice(temp.length + 1), /^kobtest-\d+-\w{6}$/);
+    assert.deepEqual(left(temp), theirs);
+  });
+
+test(
+  "a run that left programs running names them and leaves nothing",
+  { skip: process.platform === "win32" },
+  () => {
+    const { temp, theirs, run } = computer(
+      `const home = mkdtempSync(join(tmpdir(), "setup-" + process.pid + "-"));
+  spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { cwd: home, stdio: "ignore", detached: true }).unref();`,
+    );
+    // Its exit code stays 0, as it did before the run had a folder of its own.
+    const ran = run();
+    assert.match(ran.stdout, /left programs running/);
+    assert.deepEqual(left(temp), theirs);
+  },
+);
+
+test("the next run removes a killed run's folder, not a running one's", async (t) => {
+  const stays = computer(STAYS);
+  // Another run with the same temporary folder.
+  const next = computer("", stays.temp);
+  const first = await running(t, stays);
+  assert.equal(next.run().status, 0);
+  assert.ok(existsSync(first.made), "the running run keeps its folder");
+  await first.kill();
+  assert.ok(existsSync(first.made), "a killed run leaves its folder");
+  assert.equal(left(stays.temp).length, stays.theirs.length + 1);
+  assert.equal(next.run().status, 0);
+  assert.deepEqual(left(stays.temp), stays.theirs);
+});
+
+// The full run starts each test file as a program of its own, all of them
+// loading the setup: together they are still one run, with one folder.
+test("test files run side by side share the run's one folder", () => {
+  const { temp, theirs } = computer("");
+  const files = mkdtempSync(join(tmpdir(), "s-"));
+  for (const name of ["a.test.mjs", "b.test.mjs"])
+    writeFileSync(
+      join(files, name),
+      `import { tmpdir } from "node:os";
+import { test } from "node:test";
+test("one", () => {
+  console.log("TEMP " + tmpdir());
+});
+`,
+    );
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    TMPDIR: temp,
+    TEMP: temp,
+    TMP: temp,
+  };
+  delete env.NODE_TEST_CONTEXT;
+  const ran = spawnSync(
+    process.execPath,
+    ["--import", SETUP, "--test", join(files, "*.test.mjs")],
+    { env, encoding: "utf8" },
+  );
+  assert.equal(ran.status, 0, ran.stdout);
+  const folders = [...ran.stdout.matchAll(/TEMP (.+)$/gm)].map(
+    (found) => found[1] ?? "",
+  );
+  assert.equal(folders.length, 2, ran.stdout);
+  assert.equal(folders[0], folders[1]);
+  assert.match(
+    (folders[0] ?? "").slice(temp.length + 1),
+    /^kobtest-\d+-\w{6}$/,
+  );
+  assert.deepEqual(left(temp), theirs);
+});
