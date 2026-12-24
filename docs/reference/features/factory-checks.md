@@ -32,16 +32,13 @@ host, or nobody that said why, with git's words (`pushProblem` in
 `builder/branches.ts`). Only a hook's verdict is something to fix in the
 code.
 
-## Checks one at a time
+## Checks side by side
 
-Checks run one at a time on a computer: the cards of one factory and of
-factories side by side wait for each other (a turn file in the computer's
-temporary folder, taken over when the process holding it is gone; the card
-says "Waiting for another card's checks"). Several whole suites at once made
-tests fail by their time limits at random, and builders then asked the owner
-to raise them. A test that fails by its time limit is a builder's to settle
-(`fix-checks`): it runs the test alone, brings main in, and gives the suite a
-time budget for a busy computer; it never asks the owner about it.
+The checks of several cards run at the same time; none waits for another
+([decision 0110](../../decisions/0110-the-drawn-line-is-the-whole-logic.md)).
+A test that fails by its time limit is a builder's to settle (`fix-checks`):
+it runs the test alone, brings main in, and gives the suite a time budget for
+a busy computer; it never asks the owner about it.
 
 ## A failure main has too
 
@@ -49,8 +46,7 @@ A red check in files the card did not change may be main's: other cards built
 at the same time meet it too (#393). When a check fails and every file its
 failing lines name is a file the card did not change, the factory runs that
 check once on main (the newest main commit the copy knows, in a copy of main
-of its own beside the card's work, with the card's ports and test data, in
-its turn like any check). When main fails it in the same files, the card
+of its own beside the card's work, with the card's ports and test data). When main fails it in the same files, the card
 goes on past that check: its activity says "Main fails this check too; left
 for the main card", and the factory files one card "Main fails <check>" in
 the backlog for the owner, or comments on the open one when main fails it at

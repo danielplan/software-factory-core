@@ -67,3 +67,4 @@ one choice each, with the options considered and the reasons.
 - [0107: Every step of the build ends with a typed finish](0107-every-step-ends-with-a-typed-finish.md)
 - [0108: A card has one owner, one folder, and its work is saved when it stops](0108-one-card-one-owner-one-folder.md)
 - [0109: Design rules come only from what the team said or picked](0109-design-rules-only-from-the-team.md)
+- [0110: The drawn line is the whole logic: merge only when everything is proven](0110-the-drawn-line-is-the-whole-logic.md)

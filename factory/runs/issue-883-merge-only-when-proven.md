@@ -1,0 +1,38 @@
+# #883 The drawn workflow is the whole logic
+
+Card: https://github.com/danielplan/software-factory-core/issues/883
+
+## The agreed plan
+
+The card's text is the plan (it takes the place of #882). In short: merge only when
+everything is proven, the merge is the last step, the map draws every end, no queue
+for the checks, one list of what must be proven, Done newest first.
+
+## Plan and checks
+
+- Every ending of every step walked with stand-ins; each card move is an arrow, every
+  arrow walked (`flow-drawing.test.ts`).
+- Everything proven, each way it is not, main moved, two cards at once, another
+  computer merging in between, the owner's Merge (`merge-step.test.ts`).
+- By eye: the map with the switch on and off, a card at the last steps, Done order,
+  computer and phone width, three languages.
+
+## Decisions taken while building
+
+- The owner's Merge merges at once only when the branch holds the newest main: the
+  steps have nothing left to do then. Else the card goes through the line again.
+- A step that cannot go on stops the card in Backlog; that is said on the map, not
+  drawn as an arrow.
+- Main moved three times: Review.
+- Done's "newest" is the highest card number: a card keeps no date of when it was done.
+- `reverted` in the API and the card events stays, deprecated and never set.
+- Old `merge-again` notes are still read.
+
+## Reach
+
+- The line: walk, jobs, take guards, catch-up line, only-pull-request after a pause.
+- The result of the feature check: review note marks, board chip, Merge and Merge all,
+  Sprocket's Merge.
+- The map: chart, step panel, run history, team lines.
+- Words: finish tool, check-feature and factory skills, builder setting's help.
+- Published: flow step `ends`, `fail.then`, `decision` icon; `reverted` deprecated.

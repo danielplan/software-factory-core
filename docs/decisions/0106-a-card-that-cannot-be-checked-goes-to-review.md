@@ -26,7 +26,8 @@ Chosen: Review, marked not proven. The check writes a
 [limited check](../reference/features/limited-feature-check.md). When it
 ends asking for a setup anyway, or the copy's products do not start, the
 factory writes that section itself. Merge on green does not merge, and Merge
-asks first.
+asks first. ([Decision 0110](0110-the-drawn-line-is-the-whole-logic.md): no
+card with anything open merges by itself.)
 
 ### Consequences
 

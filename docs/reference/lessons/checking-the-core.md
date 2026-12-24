@@ -79,14 +79,6 @@
 - **A type check leaves a tracked file changed.** `tsconfig.tsbuildinfo` is in
   git, so `npx tsc -b` dirties the branch. Keep: restore it with
   `git checkout tsconfig.tsbuildinfo` before committing.
-- **A test that runs checks waits for the check it is part of.** A card's
-  checks run inside the computer's one-at-a-time turn
-  (`packages/server/src/extensions/factory/builder/checks-turn.ts`), so a test
-  that ran real checks asked for the turn its own run held, and timed out,
-  while passing alone. Keep: `scripts/test-setup.mjs` points
-  `KOBBLE_CHECKS_TURN` at a file of the run's own; a timeout that passes alone
-  is not always load, so look for what it waits on
-  ([card 775](../../../factory/runs/issue-775-waiting-without-sleep.md)).
 - **A nearly full disk failed tests that pass alone.** Under 10 GB free,
   Kobble makes no copy of a project's code, so tests of prototypes failed or
   waited out their time, differently on each run. Keep: the test run gives
