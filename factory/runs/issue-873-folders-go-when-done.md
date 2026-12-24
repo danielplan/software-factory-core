@@ -161,6 +161,10 @@ No way to set the situations up: the automatic permission check blocked, twice, 
 
 Made in the demo project: X-1 dropped, `proto/X-1-a` and `refs/kobble/saved/issue-44` on its code host, #44 moved to Done. The builder stayed off.
 
+### Try it
+
+- **Open:** /explorations
+
 ### Later
 
 - The builder's doubts: full verify is the factory's; two computers with GitHub's saved-work refs and finding running programs on a Mac were not tried (Linux only).
