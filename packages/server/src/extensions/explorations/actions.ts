@@ -138,6 +138,7 @@ export function keepIdea(
       persona,
       at: now.toISOString(),
       text: idea.idea.trim() || idea.title,
+      ...(idea.title.trim() ? { title: idea.title.trim() } : {}),
       status: "new",
       to: null,
     },
