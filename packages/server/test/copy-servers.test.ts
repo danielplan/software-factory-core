@@ -15,7 +15,7 @@ import {
   ScreensDidNotStart,
   shortened,
 } from "../src/extensions/factory/builder/screens-failed.ts";
-import { ownPorts } from "./own-ports.ts";
+import { ownPorts } from "../../../scripts/test-ports.ts";
 
 // The feature check's products are started by the factory, on the copy's
 // own ports, and stopped after its step: the agent cannot keep a server

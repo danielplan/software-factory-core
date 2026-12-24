@@ -47,3 +47,15 @@ on 12 idle cores, times before and after.
 
 The time on 12 cores with nothing else running: other cards were always building. With them, four
 of five runs took under 3 minutes and one took 3 min 2 s.
+
+## Refactor
+
+Reviewed the diff against the plan and the callers of what changed.
+
+- `own-ports.ts` only passed on an export: removed, its three tests import `test-ports.ts`.
+- `test-ports.ts` repeats the copy places' port numbers from `copy-env.ts`: `copy-env.test.ts` now
+  fails if they drift apart. Importing the server's code into the test setup was left out: it would
+  load the core in every test process.
+- Comment and import order tidied.
+- Checked after: type check, lint, unused code, copy-paste, the tests of the files touched (31
+  passed). The full run is the factory's.

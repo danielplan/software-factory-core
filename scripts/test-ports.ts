@@ -87,7 +87,7 @@ export async function freePort(): Promise<number> {
 const FIRST_PLACE = 25;
 const PLACES_EACH = 8;
 const LAST_PLACE = 120;
-const portOf = (place: number) => 20_000 + (place - 1) * 100;
+export const portOf = (place: number) => 20_000 + (place - 1) * 100;
 
 // Gives this process a few places of its own in its places folder: every
 // other place is marked as held there.

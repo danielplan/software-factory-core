@@ -9,7 +9,7 @@ import type { Part } from "@software-factory/core";
 
 import { withCheckControl } from "../src/extensions/factory/builder/check-control.ts";
 import { runningOf } from "../src/extensions/factory/builder/copy-servers.ts";
-import { ownPorts } from "./own-ports.ts";
+import { ownPorts } from "../../../scripts/test-ports.ts";
 
 function ownedPart(id: string, port: number, dependsOn: string[]): Part {
   return {

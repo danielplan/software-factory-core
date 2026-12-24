@@ -7,8 +7,8 @@ import { test } from "node:test";
 import { findProducts, type Part } from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
 import { Launcher } from "@software-factory/launcher";
-import { freePort } from "../../../scripts/test-ports.ts";
 
+import { freePort } from "../../../scripts/test-ports.ts";
 import { makeEnvironment } from "../src/app/environment/make.ts";
 import { ACME } from "./kobble-factory.ts";
 

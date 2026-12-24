@@ -14,7 +14,7 @@ import {
 import { productSettingsOf } from "../src/extensions/factory/builder/copy-settings.ts";
 import { ScreensDidNotStart } from "../src/extensions/factory/builder/screens-failed.ts";
 import { available, copyWithShop } from "./copy-with-shop.ts";
-import { ownPorts } from "./own-ports.ts";
+import { ownPorts } from "../../../scripts/test-ports.ts";
 
 // A start that does not work is tried once more, and a product's second port
 // gets a number of each copy's own (#620).

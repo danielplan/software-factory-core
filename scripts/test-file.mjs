@@ -1,8 +1,8 @@
 // `npm run test:file -- <file>…`: the named test files, in one process, with
-// the limits and setup of the full run (test-flags.mjs). Node's runner searches every folder when
-// it gets no file, throwaway project copies in a factory's scratch folder
-// too, so this refuses to run without one, and a pattern never reaches into
-// a scratch folder it did not name itself.
+// the limits and setup of the full run (test-flags.mjs). Node's runner
+// searches every folder when it gets no file, throwaway project copies in a
+// factory's scratch folder too, so this refuses to run without one, and a
+// pattern never reaches into a scratch folder it did not name itself.
 
 import { spawnSync } from "node:child_process";
 import { globSync, statSync } from "node:fs";
