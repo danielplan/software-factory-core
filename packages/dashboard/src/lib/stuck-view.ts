@@ -18,8 +18,9 @@ const firstLine = (text: string): string =>
     .find(Boolean) ?? "";
 
 // The kinds of stop: the builder needs the owner to pick an answer, or to
-// answer a question that has none ready, the factory itself failed, the builder really gave up, or it only ran out of sessions
-// (paused: it did not fail).
+// answer a question that has none ready, the factory itself failed, the
+// builder really gave up, or it only ran out of sessions (paused: it did not
+// fail).
 export type StuckKind =
   "needs-you" | "needs-answer" | "factory-problem" | "gave-up" | "paused";
 

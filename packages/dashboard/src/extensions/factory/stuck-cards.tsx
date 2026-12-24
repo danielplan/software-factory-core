@@ -175,7 +175,7 @@ function StuckCard({
     >
       <StuckHead one={one} now={now} kind={kind} />
       <p className="text-[13px] leading-[1.35]">{one.title}</p>
-      <Reason one={one} />
+      <Reason one={one} kind={kind} />
       <FinishLines one={one} kind={kind} />
       <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
         {t("builder.stuck.moveTitle")}
@@ -276,7 +276,7 @@ function SendButton({
 
 // Why it is stuck, in one plain line, in neutral words; a question with no
 // ready answers is shown whole, with its paragraphs.
-function Reason({ one }: Readonly<{ one: Stuck }>) {
+function Reason({ one, kind }: Readonly<{ one: Stuck; kind: StuckKind }>) {
   const t = useTranslation().t;
   return (
     <div className="text-xs leading-snug break-words text-muted-foreground">
@@ -286,7 +286,7 @@ function Reason({ one }: Readonly<{ one: Stuck }>) {
             ? saidOf(one.text)
             : reasonOf(one, t)
         }
-        inline={kindOf(one) !== "needs-answer"}
+        inline={kind !== "needs-answer"}
       />
     </div>
   );

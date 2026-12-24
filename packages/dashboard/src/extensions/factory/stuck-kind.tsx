@@ -19,25 +19,26 @@ import { useTranslation } from "react-i18next";
 import { Markdown } from "@/components/markdown";
 import { reported, type Stuck, type StuckKind } from "@/lib/stuck-view";
 
+// What the two kinds of question share: they differ in their words only.
+const QUESTION = {
+  colour: "#2f6fdb",
+  Icon: MessageCircleQuestion,
+  button: "builder.stuck.send",
+  ButtonIcon: Send,
+  hint: "builder.stuck.placeholder",
+} as const;
+
 export const KIND = {
   "needs-you": {
-    colour: "#2f6fdb",
-    Icon: MessageCircleQuestion,
+    ...QUESTION,
     chip: "builder.kind.needsYou",
     move: "builder.stuck.moveNeedsYou",
-    button: "builder.stuck.send",
-    ButtonIcon: Send,
-    hint: "builder.stuck.placeholder",
   },
   // A question with no ready answers: the owner writes one.
   "needs-answer": {
-    colour: "#2f6fdb",
-    Icon: MessageCircleQuestion,
+    ...QUESTION,
     chip: "builder.kind.needsAnswer",
     move: "builder.stuck.moveAnswer",
-    button: "builder.stuck.send",
-    ButtonIcon: Send,
-    hint: "builder.stuck.placeholder",
   },
   "factory-problem": {
     colour: "#c27a0e",

@@ -49,6 +49,13 @@ Demo board, coach switch on (it reads the board and starts nothing).
 ![Computer, Italian](issue-879-it-wide.png)
 ![Computer, German](issue-879-de-wide.png)
 
+## Refactor
+
+Read the diff against its callers. Small changes, no new behaviour: the two
+question kinds share their looks (`stuck-kind.tsx`), `Reason` takes the kind
+its card already worked out, one comment rewrapped. Type check, lint, size and
+the Stuck tests pass. No new library.
+
 ## Later
 
 - With the builder and the coach both off, the Stuck box is not read at all.
