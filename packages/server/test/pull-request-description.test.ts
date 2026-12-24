@@ -57,6 +57,19 @@ test("a changed screen is shown before and after side by side, a new one alone, 
   assert.ok(!body.includes("<details>"));
 });
 
+test("a list goes on past item nine, each picture inside its item", () => {
+  const body = described({
+    text: "Built it.",
+    pictures: Array.from({ length: 10 }, (_, at) =>
+      picture(`${String(at + 1)}.png`, "step", "long"),
+    ),
+    proof: [],
+    more: [],
+    link,
+  });
+  assert.ok(body.includes("10. The 10 screen\n\n    ![The 10 screen]"), body);
+});
+
 test("a before picture that could not be taken leaves the after picture alone", () => {
   const body = described({
     text: "Built it.",

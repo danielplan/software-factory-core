@@ -22,7 +22,9 @@ Read this with [board.md](board.md) (Building).
   before picture first**, before you change the screen, as it is on main,
   with the same data and window size as the after one. When it cannot be
   taken, give the after picture alone and say so in its caption. A change
-  with nothing to see gives none. Elsewhere (a card's comment), show one as
+  with nothing to see gives none. On a card that has a pull request already,
+  give only this round's pictures: its comment shows them. Elsewhere (a
+  card's comment), show one as
   `![what it shows](path/in/the/repository.png)`; the factory links it.
   Give the browser's screenshot the full path your prompt names in the
   run's folder (`…/factory/runs/issue-<card>-<what>.png`) and open it from

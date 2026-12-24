@@ -73,7 +73,7 @@ const BUILD = {
     .array(PICTURE)
     .optional()
     .describe(
-      "done: every picture of what changed on screen, also from earlier sessions; none when there is nothing to see.",
+      "done: every picture of what changed on screen, also from earlier sessions; on a card that has a pull request already, only this round's. None when there is nothing to see.",
     ),
   next: field("continue: the next concrete step."),
 };

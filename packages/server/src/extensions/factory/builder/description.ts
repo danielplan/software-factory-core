@@ -40,11 +40,16 @@ function pair(before: Picture, after: Picture, link: Link): string {
   return [...shown, captions].join("\n");
 }
 
+// What a numbered item holds starts under its words, so the list goes on
+// past item 9.
+const under = (number: string) => " ".repeat(number.length + 2);
+
 function steps(flow: Picture[], link: Link): string {
   return flow
     .map((one, at) => {
       const shown = image(one.path, one.caption, link);
-      return `${String(at + 1)}. ${cell(one.caption)}\n\n   ${shown}`;
+      const number = String(at + 1);
+      return `${number}. ${cell(one.caption)}\n\n${under(number)}${shown}`;
     })
     .join("\n\n");
 }
@@ -101,10 +106,10 @@ function promise(
   const saw = one.saw ? ` Seen: ${oneLine(one.saw)}` : "";
   const shown = pictures.map((path, n) => {
     const words = `Proof ${number}, picture ${String(n + 1)}`;
-    return `   ${image(path, words, link)}`;
+    return `${under(number)}${image(path, words, link)}`;
   });
   return [
-    `${number}. **${oneLine(one.promise)}**\n   ${verdictOf(one)}${saw}`,
+    `${number}. **${oneLine(one.promise)}**\n${under(number)}${verdictOf(one)}${saw}`,
     ...shown,
   ].join("\n\n");
 }
