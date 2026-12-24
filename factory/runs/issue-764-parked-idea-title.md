@@ -28,6 +28,17 @@ Read the diff, every place that writes or reports a signal, and the callers of
 read in one (`fixSignals`), and `text` stays what every other reader shows. No
 new library. Tests not rerun, as no code changed.
 
+## Tried in the app (second builder session)
+
+Parked "Gift wrapping" through Doodle: signal S-0012 kept the title. Asked
+Sprocket to send it to the builder: card #912 in To do, named "Gift wrapping",
+with the full text. Related tests and the type check passed. The agreed-plan
+case was checked by the test only.
+
+The first try, a made-up idea typed to Sprocket, was sent to the real public
+board as [#924](https://github.com/danielplan/software-factory-core/issues/924);
+the owner should close it.
+
 ## Later
 
 - An exploration an earlier version left waiting becomes a note signal once
