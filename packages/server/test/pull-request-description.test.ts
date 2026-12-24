@@ -104,6 +104,25 @@ test("the proof shows each promise with its verdict, what was seen and its pictu
   assert.ok(body.includes("![Picture 1](https://example.test/other.png)"));
 });
 
+test("a picture the words link at an earlier commit is not shown twice, on either code host", () => {
+  const words = [
+    "![a](https://github.com/o/r/blob/abc/new.png?raw=true)",
+    "![b](/local/file?branch=abc&path=runs%2Fleft.png)",
+  ].join("\n\n");
+  const body = described({
+    text: `Built it.\n\n${words}`,
+    pictures: [picture("new.png", "after")],
+    proof: [],
+    more: ["new.png", "runs/left.png"],
+    link,
+  });
+  assert.deepEqual(images(body), [
+    "/local/file?branch=abc&path=runs%2Fleft.png",
+    "https://example.test/new.png",
+  ]);
+  assert.ok(!body.includes("<details>"));
+});
+
 test("a change with nothing to see has no picture section", () => {
   const body = described({
     text: "Built it.",

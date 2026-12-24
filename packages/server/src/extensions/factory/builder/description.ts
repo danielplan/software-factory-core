@@ -136,12 +136,20 @@ function folded(more: string[], link: Link): string {
   ].join("\n\n");
 }
 
+const IMAGE_LINK = /!\[[^\]]*\]\(([^)\s]+)\)/g;
+
+// Whether a link in the words is of this picture: written as its path, or
+// linked at any commit by either code host.
+function shows(target: string, path: string): boolean {
+  const plain = target.replace(/\?raw=true$/, "").replaceAll("%2F", "/");
+  return plain === path || ["/", "="].some((by) => plain.endsWith(by + path));
+}
+
 // The builder's words without the pictures the factory shows itself.
-function without(text: string, paths: string[], link: Link): string {
-  const links = paths.flatMap((path) => [path, link(path)]);
+function without(text: string, paths: string[]): string {
   return text
-    .replace(/!\[[^\]]*\]\(([^)\s]+)\)/g, (whole, target: string) =>
-      links.includes(target) ? "" : whole,
+    .replace(IMAGE_LINK, (whole, target: string) =>
+      paths.some((path) => shows(target, path)) ? "" : whole,
     )
     .replace(/\n{3,}/g, "\n\n")
     .trim();
@@ -157,14 +165,15 @@ export function described({
   const shown = new Set(pictures.map((one) => one.path));
   const onScreen = changed(pictures, link);
   const proved = proofSection(proof, shown, link);
-  const words = without(text, [...shown], link);
+  const words = without(text, [...shown]);
   // A picture the words still show is not shown again.
+  const written = [...words.matchAll(IMAGE_LINK)].map(
+    (found) => found[1] ?? "",
+  );
   const rest = [...new Set(more)]
     .filter(
       (path) =>
-        !shown.has(path) &&
-        !words.includes(`(${path})`) &&
-        !words.includes(`(${link(path)})`),
+        !shown.has(path) && !written.some((target) => shows(target, path)),
     )
     .slice(0, MOST_MORE);
   return [words, onScreen, proved, folded(rest, link)]
