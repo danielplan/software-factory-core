@@ -9,7 +9,7 @@ import {
   Paused,
   pauseOf,
 } from "../src/extensions/factory/builder/usage-limit.ts";
-import { cardFour, project, settled, setUp } from "./builder-stage.ts";
+import { project, settled, setUp } from "./builder-stage.ts";
 import { cardFour } from "./card-four.ts";
 
 // GitHub answering too late (a slow network, or GitHub slow for a moment)

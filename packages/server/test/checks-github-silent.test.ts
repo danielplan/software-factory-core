@@ -8,7 +8,7 @@ import { TRYING_AGAIN } from "../src/extensions/factory/builder/code-host-calls.
 import type { JobsOptions } from "../src/extensions/factory/builder/jobs.ts";
 import { readNote } from "../src/extensions/factory/builder/protocol.ts";
 import { Slow } from "../src/refused.ts";
-import { cardFour, project, settled, setUp } from "./builder-stage.ts";
+import { project, settled, setUp } from "./builder-stage.ts";
 import { cardFour } from "./card-four.ts";
 
 // GitHub not answering for a moment while the card's work is checked and
