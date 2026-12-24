@@ -8,13 +8,13 @@
 
 import { basename } from "node:path";
 
-import { FACTORY_FOLDER, run } from "@software-factory/core";
+import { run } from "@software-factory/core";
 
 import type { WorkView } from "../../api.ts";
 import { branchOf } from "../../cards/cards.ts";
 import { withoutStatus } from "./builder/build-status.ts";
 import { isFactory, stripMarker } from "./builder/protocol.ts";
-import { isRunFile } from "./builder/run-folder.ts";
+import { isRunFile, RUN_FOLDERS } from "./builder/run-folder.ts";
 import type { Cards } from "../../cards/cards.ts";
 import { Refused } from "../../refused.ts";
 
@@ -104,7 +104,7 @@ async function branchLook(
     `${base}..${remote}`,
   );
   const changed = await git("diff", "--stat=100", `${base}...${remote}`);
-  const folders = ["runs/", `${FACTORY_FOLDER}/runs/`];
+  const folders = RUN_FOLDERS.map((folder) => `${folder}/`);
   const listed = await git("ls-tree", "--name-only", remote, ...folders);
   const runFiles = listed
     .split("\n")

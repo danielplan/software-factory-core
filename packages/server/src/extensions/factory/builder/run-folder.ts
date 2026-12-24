@@ -11,6 +11,10 @@ import { FACTORY_FOLDER } from "@software-factory/core";
 export const checkFileName = (card: number) =>
   `issue-${String(card)}-feature-check.md`;
 
+// The two places a run's files may be, from the project's top folder, the
+// factory's first.
+export const RUN_FOLDERS = [`${FACTORY_FOLDER}/runs`, "runs"];
+
 // The run's folder in the copy, by its full path: the factory's own
 // (`factory/runs/`), or the project's `runs/` where the factory keeps none.
 export function runsFolderOf(copy: string): string {
@@ -19,9 +23,9 @@ export function runsFolderOf(copy: string): string {
   return existsSync(factory) || !existsSync(project) ? factory : project;
 }
 
-// Both places a run's files may be, the factory's first.
+// Both of them, by their full paths.
 export function runFoldersOf(copy: string): string[] {
-  return [join(copy, FACTORY_FOLDER, "runs"), join(copy, "runs")];
+  return RUN_FOLDERS.map((folder) => join(copy, folder));
 }
 
 // Whether a file's name is one of the card's run files: the factory's own

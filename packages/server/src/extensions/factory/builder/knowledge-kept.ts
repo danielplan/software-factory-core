@@ -9,11 +9,13 @@ import { join } from "node:path";
 import { changedFiles } from "./checks.ts";
 import type { BoardCard } from "./decide.ts";
 import { knowledgePrompt, NOTHING_TO_KEEP } from "./prompts.ts";
+import { RUN_FOLDERS } from "./run-folder.ts";
 
 const KNOWLEDGE = /(?:^|\/)(?:(?:docs|context)\/|(?:BLUEPRINT|AGENTS)\.md$)/;
-const RUN = /^runs\/[^/]+\.md$/;
+const IN_RUNS = `^(?:${RUN_FOLDERS.join("|")})/`;
+const RUN = new RegExp(`${IN_RUNS}[^/]+\\.md$`);
 // Not code: the run's own files, pictures, Markdown such as README.md.
-const NOT_CODE = /^runs\/|\.(md|png|jpe?g|gif|webp)$/i;
+const NOT_CODE = new RegExp(`${IN_RUNS}|\\.(md|png|jpe?g|gif|webp)$`, "i");
 
 // Whether the branch's changes still owe the knowledge base an update.
 export function knowledgeOwed(

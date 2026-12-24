@@ -34,10 +34,18 @@ correct" have nothing left to act on, so they were not built.
 ## Reach
 
 - Run files are read by `run-file.ts`, `learned.ts`, `copy-products.ts`
-  (pictures) and `card-look.ts`: all four now read both folders.
+  (pictures) and `card-look.ts`: they and `knowledge-kept.ts` now read both folders.
 - The factory's own check file is written and read in one folder only
   (`check-file.ts`): unchanged.
 - `record-named.ts` already matches any `runs/`.
+
+## Refactor
+
+Reviewed the diff and the other readers of run files.
+
+- Found: `knowledge-kept.ts` read run files only from `runs/`, so "nothing to
+  change" written in `factory/runs/` cost an extra round. Fixed, with a test.
+- The two folder names are now in one place (`RUN_FOLDERS`).
 
 ## Status
 
