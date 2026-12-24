@@ -23,3 +23,10 @@ check the factory starts reads through `board.md`. The installed copies in
 
 1. A test in `packages/skills/test/skills.test.ts` for the rule.
 2. The rule in `session.md`, and a line in `docs/reference/features/build-copies.md`.
+
+## Refactor review
+
+Reviewed the diff (the guide, its test, the docs line) against the card, and
+the rule against `board.md`, `stopping.md` and the check's skill. No change:
+the rule is said once, in the guide `board.md` sends sessions to, and links
+`stopping.md` for access limits. The test follows the file's other guide tests.
