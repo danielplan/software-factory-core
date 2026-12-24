@@ -93,8 +93,9 @@ test("Fix makes an issue in To do and the signal goes to it; the Factory board s
         column.cards.map((c) => c.number),
       ]),
       [
-        // Handed back with a hint: first.
-        ["todo", [78, 77]],
+        // The board's order, a card handed back with a hint too: that is
+        // the order the builder starts them in.
+        ["todo", [77, 78]],
         ["building", [51]],
         ["review", [12]],
         ["done", [41]],
@@ -112,7 +113,8 @@ test("Fix makes an issue in To do and the signal goes to it; the Factory board s
       title: x1.title,
       key: "B",
     });
-    assert.equal(view.columns[0]?.cards[1]?.fix, true);
+    assert.equal(view.columns[0]?.cards[0]?.fix, true);
+    assert.equal(view.columns[0]?.cards[1]?.hint, true);
     assert.equal(view.builder.working, "#51 Basket");
     assert.deepEqual(view.builder.cards, [51]);
     assert.deepEqual(view.builder.now, { 51: "Running the checks" });

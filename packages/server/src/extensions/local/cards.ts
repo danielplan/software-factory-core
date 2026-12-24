@@ -45,6 +45,9 @@ export function localCards(store: () => KobbleStore): Cards {
     move: later((number: number, stage: Stage) => {
       cards.move(number, stage);
     }),
+    place: later((number: number, after: number | null) => {
+      cards.place(number, after);
+    }),
     comment: later((number: number, text: string) => {
       cards.comment(number, text);
     }),
@@ -133,6 +136,19 @@ export class LocalCards {
 
   move(number: number, stage: Stage): void {
     this.edit(number, (card) => ({ ...card, stage }));
+  }
+
+  // Right after another card in the board's order, or on top (null).
+  place(number: number, after: number | null): void {
+    const moved = this.find(number);
+    if (after !== null) this.find(after);
+    const others = this.records().filter((one) => one.number !== number);
+    const at = others.findIndex((one) => one.number === after) + 1;
+    others.splice(at, 0, moved);
+    const store = this.store();
+    for (const [index, card] of others.entries())
+      if (card.order !== index + 1)
+        store.put("cards", { ...card, order: index + 1 });
   }
 
   comment(number: number, text: string): void {
@@ -278,8 +294,12 @@ export class LocalCards {
     this.store().put("cards", change(this.find(number)));
   }
 
+  // In the board's order.
   private records(): LocalCard[] {
-    return this.store().all("cards");
+    const rank = (one: LocalCard) => one.order ?? one.number;
+    return this.store()
+      .all("cards")
+      .sort((a, b) => rank(a) - rank(b) || a.number - b.number);
   }
 
   private cardOf(record: LocalCard): Card {

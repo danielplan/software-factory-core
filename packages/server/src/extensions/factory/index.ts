@@ -21,6 +21,7 @@ import { LIVE_PATH } from "../../code-host.ts";
 import type { Host, Served } from "../../plugs/extension.ts";
 import type { WorkPlug } from "../../plugs/work.ts";
 import { baseBranchFor } from "../../base-branch.ts";
+import { orderCard } from "../../cards/order.ts";
 import { Refused } from "../../refused.ts";
 import { buildHistory } from "./builder/run-history.ts";
 import { readRuns, runsFileIn, runsView } from "./builder/build-runs.ts";
@@ -132,6 +133,7 @@ export function serve(host: Host): Served {
       ),
       ...cardPictureRoute(host.project),
       ...workRoutes(work),
+      ...orderRoutes(host.cards, work),
       ...cardControlRoutes(() => work.controlsOrRefuse()),
     },
     answers: [
@@ -284,6 +286,26 @@ function workRoutes(work: ConnectedWork): Record<string, Route> {
     },
   };
 }
+
+// A card of To do put on top, or right after another one (the page's drag
+// and Build next); answered once the board is read again.
+function orderRoutes(
+  cards: Host["cards"],
+  work: ConnectedWork,
+): Record<string, Route> {
+  return {
+    "POST /api/work/order": async (body) => {
+      const { number, after } = (body ?? {}) as Record<string, unknown>;
+      if (!isNumber(number) || !(after === null || isNumber(after)))
+        throw new Refused("Say which card goes where.");
+      await orderCard(cards(), number, after);
+      await work.orRefuse().refresh();
+      return { ordered: number };
+    },
+  };
+}
+
+const isNumber = (value: unknown): value is number => Number.isInteger(value);
 
 // An event the code host sent, checked by the host.
 async function answerSignal(

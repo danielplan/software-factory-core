@@ -11,6 +11,7 @@ import type { Card, CardDetail, Cards, CardType } from "../../cards/cards.ts";
 import {
   addToBoard,
   type Place,
+  putAfter,
   putInColumn,
   type Waiting,
   WAITING,
@@ -60,6 +61,7 @@ export function githubCards(
     allowance: () => cards.budget,
     show: (number, listed) => cards.show(number, listed),
     move: (number, stage) => cards.move(number, stage),
+    place: (number, after) => cards.place(number, after),
     comment: (number, text) => cards.comment(number, text),
     ...kept.asCards(),
     ...picturesReader(cli, board.repository, project),
@@ -133,6 +135,19 @@ class GitHubCards {
   async move(number: number, stage: Stage): Promise<void> {
     const { projectId, itemId } = await this.placeOf(number);
     await this.setColumn(projectId, itemId, stage);
+  }
+
+  async place(number: number, after: number | null): Promise<void> {
+    // Both items from one reading of the board.
+    const { id, items } = await this.project();
+    const itemOf = (one: number) => {
+      const found = items.find((i) => cardOf(i, this.board)?.number === one);
+      const itemId = this.added.get(one)?.itemId ?? found?.id;
+      if (itemId) return itemId;
+      throw new Refused(`There is no card #${String(one)} on the board.`);
+    };
+    const at = { projectId: id, itemId: itemOf(number) };
+    await putAfter(this.cli, at, after === null ? null : itemOf(after));
   }
 
   async comment(number: number, text: string): Promise<void> {

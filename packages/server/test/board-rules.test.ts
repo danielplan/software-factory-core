@@ -174,6 +174,16 @@ test("To do builds the card as it is; it waits for the cards it depends on", () 
   );
 });
 
+test("the builder takes To do from the top, passing a card that waits for another", () => {
+  const todo = (number: number, waitsFor: number[] = []) =>
+    card({ number, stage: "todo", waitsFor });
+  const jobs = decide([todo(9, [7]), todo(5), todo(3)], none).jobs;
+  assert.deepEqual(
+    jobs.map((job) => job.number),
+    [5, 3],
+  );
+});
+
 test("a card whose hand-off has not finished waits in To do, not built", () => {
   const left = decide(
     [

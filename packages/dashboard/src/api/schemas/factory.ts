@@ -29,6 +29,7 @@ const factoryCardSchema = z.object({
   number: z.number(),
   title: z.string(),
   url: z.string(),
+  waitsFor: z.array(z.number()),
   from: z
     .object({
       exploration: z.string(),
@@ -136,6 +137,7 @@ export const factoryViewSchema = z.object({
   connected: z.boolean(),
   problem: z.string().nullable(),
   read: z.string().nullable(),
+  orders: z.boolean(),
   columns: z.array(
     z.object({
       id: z.enum(["todo", "building", "review", "done"]),

@@ -20,12 +20,13 @@ export function cardViewsOf(
   estimates: ReadonlyMap<number, string> = new Map(),
 ): CardView[] {
   return listed.map(
-    ({ number, title, stage, column, url, closed, labels }) => ({
+    ({ number, title, stage, column, url, closed, labels, waitsFor }) => ({
       number,
       title,
       stage,
       column,
       url,
+      waitsFor,
       ...seen.of(number),
       closed,
       asks: false,

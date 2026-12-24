@@ -62,6 +62,10 @@ export type Cards = {
   // finds a card by reading the whole board need not read it again.
   show: (number: number, listed?: Card) => Promise<CardDetail>;
   move: (number: number, stage: Stage) => Promise<void>;
+  // Puts the card right after another one in the board's order (the order
+  // `list` answers in), or on top (`after` null). A tracker that cannot order
+  // its cards leaves it out.
+  place?: (number: number, after: number | null) => Promise<void>;
   comment: (number: number, text: string) => Promise<void>;
   // A comment kept up to date: the last one this account wrote for which
   // `replaces` says yes is rewritten in place; none yet: it is added. How a

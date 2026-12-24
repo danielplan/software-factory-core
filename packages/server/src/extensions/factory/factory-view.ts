@@ -27,6 +27,8 @@ export type FactoryCard = {
   number: number;
   title: string;
   url: string;
+  // The open cards it waits for.
+  waitsFor: number[];
   // The exploration it was handed off from, with the agreed prototype.
   // Its title is what people see; the id (X-1) and key (B) are for links.
   from: { exploration: string; title: string; key: string | null } | null;
@@ -49,7 +51,7 @@ export type FactoryCard = {
   // It clashes, and the card is back in To do or Building: the builder is
   // settling it, nothing to press.
   resolving: boolean;
-  // Handed back from Stuck with the owner's hint: first in To do.
+  // Handed back from Stuck with the owner's hint.
   hint: boolean;
   // A hand-off made it but did not finish: handing off again finishes it.
   unfinished: boolean;
@@ -71,6 +73,8 @@ export type FactoryView = {
   connected: boolean;
   problem: string | null;
   read: string | null;
+  // To do's cards can be dragged into another order.
+  orders: boolean;
   columns: { id: Column; title: string; cards: FactoryCard[] }[];
   // The cards where the factory waits for the owner, oldest first.
   waiting: Asking[];
@@ -152,6 +156,7 @@ export function factoryView(
         number: card.number,
         title: card.title,
         url: card.url,
+        waitsFor: card.waitsFor ?? [],
         from: made
           ? { exploration: made.exploration, title: made.title, key: made.key }
           : null,
@@ -173,15 +178,15 @@ export function factoryView(
     connected: work !== null,
     problem: work?.problem ?? null,
     read: work?.read ?? null,
+    orders: work?.orders ?? false,
     waiting: [...(work?.asking ?? [])].sort((a, b) => a.number - b.number),
     stuck: work?.stuck ?? [],
     columns: FACTORY_COLUMNS.map((column) => ({
       ...column,
-      // The cards handed back with a hint first, else the board's order.
+      // The board's order: To do is built from the top.
       cards: cards
         .filter((one) => one.column === column.id)
-        .map((one) => one.card)
-        .sort((a, b) => Number(b.hint) - Number(a.hint)),
+        .map((one) => one.card),
     })),
     builder: builderOf(work),
     hold: holdOf(work),

@@ -63,6 +63,24 @@ export async function addToBoard(
   );
 }
 
+// Puts the item right after another one in the board's order, or on top
+// (no `afterId`).
+export async function putAfter(
+  cli: Cli,
+  at: Place,
+  afterId: string | null,
+): Promise<void> {
+  const after = afterId ? `, afterId: ${JSON.stringify(afterId)}` : "";
+  answer(
+    await cli.run([
+      "api",
+      "graphql",
+      "-f",
+      `query=mutation { updateProjectV2ItemPosition(input: {projectId: ${JSON.stringify(at.projectId)}, itemId: ${JSON.stringify(at.itemId)}${after}}) { clientMutationId } }`,
+    ]),
+  );
+}
+
 // Puts the item in the column the board matches to the stage (board.json).
 export async function putInColumn(
   cli: Cli,

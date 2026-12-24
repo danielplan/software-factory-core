@@ -158,6 +158,7 @@ export class BoardWork {
       // Not one a job is on: it is being built.
       stuck: this.stuck.filter((one) => !this.running.has(one.number)),
       builder,
+      orders: this.options.cards.place !== undefined,
       coach: {
         on: this.on.chat,
         working: planning[0]?.job.number ?? null,
