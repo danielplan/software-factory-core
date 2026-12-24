@@ -65,3 +65,13 @@
   German words and a phone width in one go.
 
 ([card 638](../../../factory/runs/issue-638-building-card-shows-its-step.md))
+- **Which checks a card runs is tried with real demo cards.** Keep: one card
+  in a file in no product gets "no checks ran". For `alsoChecks`, a first card
+  gives a demo product a `verify` command and names a shared folder, and is
+  merged; a second changes only that folder. The page shows a builder's note by
+  its kind, so read its words with `software-factory card show`
+  ([card 677](../../../factory/runs/issue-677-checks-that-ran.md)).
+- **A demo card's feature check may find its port taken.** A program of a
+  deleted demo copy still held it, and the demo card's products did not start.
+  Why it was left running was not looked into
+  ([card 677](../../../factory/runs/issue-677-checks-that-ran.md)).
