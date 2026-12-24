@@ -37,7 +37,7 @@ function writeBuilt(copy: string, card: number, built: Built): void {
   mkdirSync(runsFolderOf(copy), { recursive: true });
   const page = [
     `# What was built for card #${String(card)}`,
-    "The factory keeps this for the pull request.",
+    "The factory writes this file for the pull request. Do not edit it.",
     keptBlock("built", built),
   ];
   writeFileSync(fileOf(copy, card), `${page.join("\n\n")}\n`);
