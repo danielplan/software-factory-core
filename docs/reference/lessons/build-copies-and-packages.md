@@ -13,6 +13,11 @@
   half copy git could see made `git clean` fail and stopped the card. The build the factory keeps in the packages (`.factory-prepared`) is
   not carried: it was made for the lender's code
   ([card 661](../../../factory/runs/issue-661-build-copies-share-packages.md)).
+- **A clean-up that throws stops the whole step.** Removing a half-copied
+  folder failed with "Directory not empty" and the card's run ended before
+  building, though `npm ci` would have worked. Keep: clearing away leftovers
+  after borrowing is best effort (`removeWhatItCan`), never a reason to stop
+  ([card 832](../../../factory/runs/issue-832-half-copied-packages.md)).
 - **Packages are never unsaved work, and a tracked link by that name is not
   one either.** A project's git may track a link called `node_modules`;
   installing replaces it with a folder, which git shows as a change. The
