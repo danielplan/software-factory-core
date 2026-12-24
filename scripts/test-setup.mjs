@@ -7,9 +7,12 @@ import { after } from "node:test";
 
 import { holdPlaces } from "./test-ports.ts";
 
+// Loaded before every test (`--import`): what each test process gets of its own.
+
 // The tests' servers listen on 127.0.0.1 and are asked for as `localhost`,
-// which may also mean ::1, where another program can hold the same port
-// number: try IPv4 first, so a test never talks to a stranger.
+// which may also mean ::1, where another program (a kobold's browser, say)
+// can hold the same port number and answer in the server's place: try IPv4
+// first, so a test never talks to a stranger.
 setDefaultResultOrder("ipv4first");
 
 // Each test process has one temporary folder of its own (the full run starts
@@ -57,8 +60,7 @@ function remove(folder) {
   }
 }
 
-// Loaded before every test (`--import`). The tests make their own git
-// repositories in temporary folders. When git itself runs the tests (a hook
+// The tests make their own git repositories in temporary folders. When git itself runs the tests (a hook
 // on commit or push), it sets variables that point at the real repository;
 // a test's git command would inherit them and act on the real repository
 // instead of its own (in a linked worktree this once made the fixtures commit
@@ -73,12 +75,6 @@ for (const name of [
   "GIT_PREFIX",
 ])
   delete process.env[name];
-
-// A factory server listens on 127.0.0.1 and gives its address as
-// "localhost", which this computer may resolve to ::1 first. Another program
-// there on the same port number (a kobold's browser, say) would answer in the
-// server's place, so the tests ask 127.0.0.1 first.
-setDefaultResultOrder("ipv4first");
 
 // The copies the tests make take their places (copy-env.ts) in a folder of
 // this run's own, never in the computer's: those copies stay in the temporary

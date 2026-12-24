@@ -21,10 +21,24 @@ const SETUP = fileURLToPath(
 );
 
 // A stand-in for the computer's temporary folder, holding somebody else's
-// things, and a test file whose one test makes a folder and then does `then`.
-function computer(then: string, temp = mkdtempSync(join(tmpdir(), "c-"))) {
+// things, and the settings of a test run that takes it for the computer's.
+function standIn(temp = mkdtempSync(join(tmpdir(), "c-"))) {
   const theirs = ["kobtest-notes", "somebody-else"];
   for (const name of theirs) mkdirSync(join(temp, name), { recursive: true });
+  const env: NodeJS.ProcessEnv = {
+    ...process.env,
+    TMPDIR: temp,
+    TEMP: temp,
+    TMP: temp,
+  };
+  // Set by a run that starts each file as a program of its own.
+  delete env.NODE_TEST_CONTEXT;
+  return { temp, theirs, env };
+}
+
+// A stand-in and a test file whose one test makes a folder, then does `then`.
+function computer(then: string, shared?: string) {
+  const { temp, theirs, env } = standIn(shared);
   const file = join(mkdtempSync(join(tmpdir(), "f-")), "one.test.mjs");
   writeFileSync(
     file,
@@ -50,14 +64,6 @@ test("one", async () => {
     "--test",
     file,
   ];
-  const env: NodeJS.ProcessEnv = {
-    ...process.env,
-    TMPDIR: temp,
-    TEMP: temp,
-    TMP: temp,
-  };
-  // Set by a run that starts each file as a program of its own.
-  delete env.NODE_TEST_CONTEXT;
   return {
     temp,
     theirs,
@@ -116,7 +122,7 @@ test(
       `const home = mkdtempSync(join(tmpdir(), "setup-" + process.pid + "-"));
   spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { cwd: home, stdio: "ignore", detached: true }).unref();`,
     );
-    // Its exit code stays 0, as it did before the run had a folder of its own.
+    // Judged by what it prints: the run's exit code stays 0.
     const ran = run();
     assert.match(ran.stdout, /left programs running/);
     assert.deepEqual(left(temp), theirs);
@@ -140,7 +146,7 @@ test("the next run removes a killed run's folder, not a running one's", async (t
 // The full run starts each test file as a program of its own, each loading
 // the setup: each has a folder of its own, beside the others.
 test("test files run side by side each remove their own folder", () => {
-  const { temp, theirs } = computer("");
+  const { temp, theirs, env } = standIn();
   const files = mkdtempSync(join(tmpdir(), "s-"));
   for (const name of ["a.test.mjs", "b.test.mjs"])
     writeFileSync(
@@ -152,13 +158,6 @@ test("one", () => {
 });
 `,
     );
-  const env: NodeJS.ProcessEnv = {
-    ...process.env,
-    TMPDIR: temp,
-    TEMP: temp,
-    TMP: temp,
-  };
-  delete env.NODE_TEST_CONTEXT;
   const ran = spawnSync(
     process.execPath,
     ["--import", SETUP, "--test", join(files, "*.test.mjs")],

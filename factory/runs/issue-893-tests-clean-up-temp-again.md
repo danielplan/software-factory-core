@@ -40,3 +40,10 @@ done
 - `prototype-address.test.ts` 12 times at once: none failed.
 - Type check, lint, docs check.
 - Not run here: the whole suite (the factory's), macOS, Windows.
+
+## Refactor
+
+Reviewed the setup file, its test and who relies on them. Tidied: the setup
+file's opening comment is at the top again, the IPv4 rule is set once (main
+had it twice), and the test builds its stand-in folder in one place. The
+setup stays one file, as in #874.
