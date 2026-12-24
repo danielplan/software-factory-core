@@ -66,3 +66,6 @@
   `press`, `close`), and run a new environment test alone with a `timeout` of
   a few minutes, so a hang shows early
   ([card 690](../../../factory/runs/issue-690-chat-first.md)).
+- **The pretend Claude takes a bare tag for a placeholder.** In a call's
+  arguments it replaces `<word>` with a saved path, so a sketch written into
+  a test loses its `<b>`. Keep: give the tags in such HTML an attribute.
