@@ -231,6 +231,7 @@ function launch(
     env: envOf(part, s.parts, s.root),
   });
   inner.program = program;
+  inner.launched = true;
   void program.finished().then(() => {
     s.programEnded(part, program);
   });

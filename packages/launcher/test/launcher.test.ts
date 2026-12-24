@@ -11,6 +11,7 @@ import { partSchema, type Part } from "@software-factory/core";
 import { Launcher } from "../src/index.ts";
 import { failLight, newPartLight, viewOf } from "../src/part-light.ts";
 import { FAKE, freePort, part } from "./fixtures/parts.ts";
+import { until } from "./fixtures/waiting.ts";
 
 // The launcher with real programs: a pretend program (fixtures) that
 // serves, crashes, hangs or works as a preparation step.
@@ -28,14 +29,6 @@ function launcherWith(parts: Part[], root = mkdtempSync(join(tmpdir(), "l-"))) {
   const launcher = new Launcher({ root, parts, everyMs: 100 });
   const light = (id: string) => launcher.state().find((p) => p.id === id);
   return { launcher, light, root };
-}
-
-async function until(check: () => boolean, ms = 5000): Promise<void> {
-  const end = Date.now() + ms;
-  while (!check()) {
-    if (Date.now() > end) throw new Error("waited too long");
-    await new Promise((done) => setTimeout(done, 50));
-  }
 }
 
 test("a part starts after what it depends on, with its settings, and stops before it", async () => {
