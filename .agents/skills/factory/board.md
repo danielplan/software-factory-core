@@ -14,17 +14,16 @@ same: the [factory](SKILL.md) skill and the skills it routes to.
 - Something you notice outside the card (a bug, a rough edge, an idea):
   name it in your answer under **Noticed**, in a line each, so the owner can
   make it a card; don't fix it on the side.
-- Your turn is the whole job: when it ends, the factory reads your last line,
-  and nothing you started keeps running. Run long checks in the foreground
+- Your turn is the whole job: when it ends, the factory goes on from your
+  finish, and nothing you started keeps running. Run long checks in the foreground
   and wait for them.
 - The product's full check (`verify` in its `product.json`, with its whole
   browser suite) is the factory's: it runs it after your turn, with an hour
   for it, and sends you what fails. Run the tests near your change and the
   type check yourself; never run the whole suite, nor split it into chunks
   to fit your own time limit.
-- End your answer with exactly one last line, `STATUS: <value>`, with one of
-  the values your prompt lists. The factory reads it to move the card, so
-  nothing may follow it.
+- End by calling the `finish` tool with one of the results your prompt lists
+  ([session.md](session.md)). The factory reads it to move the card.
 
 ## Asking the owner
 
@@ -49,12 +48,12 @@ own working copy; it has its own settings files, made from the examples.
   and `record-learnings`, one step per turn as the prompt says. Between
   them a checker that did not build it (`check-feature`) tries the
   feature in its own conversation; what it sends back is a change list
-  to make before anything else. When the prompt says earlier work exists, read
-  the run file first and continue from it.
+  to make before anything else. When the prompt says earlier work exists,
+  follow what it says about the run file.
 - **Look at the card itself before building** ([first-look.md](first-look.md)):
-  whether its problem still happens (`STATUS: already-done`), and whether a
+  whether its problem still happens (`done` with `already_done`), and whether a
   step of its plan is still the owner's call (stop at the start, ask,
-  `STATUS: blocked`).
+  `needs_you`).
 - **A card with a prototype is built from the prototype**, its whole page and
   every state it lists: [from-a-prototype.md](from-a-prototype.md) says how.
 - Commit as you go (`git commit` only); leave nothing uncommitted.
@@ -74,7 +73,7 @@ own working copy; it has its own settings files, made from the examples.
   one of the card's few and has to learn the code again. End early only
   when the session has run long or your context is getting heavy.
 - When you do end before the whole scope is built and nothing is wrong,
-  update the run file and end with `STATUS: continue`: the factory starts the
+  update the run file and finish `continue`: the factory starts the
   next session on the same branch, as a fresh conversation that knows only
   the guide, the card and the run file. Write the run file's handoff for that
   session so it can start building without exploring again: what is done,
@@ -85,27 +84,26 @@ own working copy; it has its own settings files, made from the examples.
   The factory gives a card at most 3 sessions in a row: when the third still
   ends with `continue`, it stops and asks the owner how to go on; the work
   stays on the branch in the factory's copy, not pushed. So build the most
-  important parts first. Your answer on each `continue` becomes a short note
+  important parts first. What you give with each `continue` becomes a short note
   on the card: say what is done and what is next, in a sentence or two, and
   nothing about these instructions (no "this is a progress note").
-- When the agreed scope is built and checked, write the pull request's
-  description, and only that: your whole answer becomes it. It is about the
+- When the agreed scope is built and checked, finish `done`. Its
+  `description` becomes the pull request's description. It is about the
   whole card, every session and every change asked (the run file has them),
   never only what this session did: a heading with the card's title, what
   was built, how to try it, what was checked and measured (with the
   numbers), what was not checked and why. Whatever you did not test or
   could not see on screen that touches a promise of the card (a state, a
-  width, data that changes, "not opened in a browser") goes under its own
-  heading `### Not proven`, a line each with why; leave the heading out when
-  nothing is. The factory hands that list to the feature check, which
-  settles each one; only the check's Proof sets the yellow mark (a card
-  with no feature check shows your list). What this last session fixed
-  belongs in the run file, not here. `STATUS: done`.
+  width, data that changes, "not opened in a browser") goes in `not_proven`, a
+  line each with why, and not in the description: the factory lists it there.
+  It also hands that list to the feature check, which settles each one; only
+  the check's promises set the yellow mark (a card with no feature check shows
+  your list). What this last session fixed belongs in the run file, not here.
 - Say plainly what is not done. When you report progress or stop early,
   list the plan's stages as done, partly done or not started; never call
   part of the scope finished.
 - When you need a decision or authority only the owner can provide, say
-  what is done so far and ask one clear question. `STATUS: blocked`.
+  what is done so far and ask one clear question (`needs_you`).
 
 ## Bringing main in
 
