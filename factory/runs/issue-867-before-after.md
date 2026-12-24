@@ -33,6 +33,13 @@ was only in the first job's memory. Found in the card's history and the code.
 done: built, tests near the change and type check pass. Not yet: the feature
 check, and a real pull request on GitHub.
 
+## Refactor
+
+Read the diff and its callers (`build-line.ts`, `hand-over.ts`, the code
+host's `fileLink`). One change: the pull request now asks one question of
+whether a picture is in the commit, for the leftovers too. No library is
+added or replaced.
+
 ## Result
 
 No earlier work of this card reached this computer, so it was built from the
@@ -41,5 +48,10 @@ start. A sample of the new layout, rendered here (not GitHub):
 
 ## Later
 
+- What a pull request says is described in
+  `docs/reference/features/feature-check-proof.md`, because the features index
+  is at its page limit; a page of its own needs the index split first.
+- An Implement that runs again after a restart writes the kept pictures anew:
+  it relies on the builder giving every picture, as its `finish` asks.
 - `.claude/skills/factory/board.md` here is the installed release, not the
   source in `packages/skills/`.

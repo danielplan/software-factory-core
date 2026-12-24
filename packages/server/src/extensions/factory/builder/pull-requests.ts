@@ -3,9 +3,6 @@
 // what was built, its pictures and the proof (description.ts); and what the
 // owner asks when one clashes (Resolve).
 
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-
 import { run } from "@software-factory/core";
 
 import type { PullRequests } from "../../../code-host.ts";
@@ -59,13 +56,6 @@ const caughtUp = (none: string | null) =>
     ? "Brought in the newest main; every check passes on it."
     : `Brought in the newest main; no checks ran on it (${none}).`;
 
-// The pictures the branch adds or changes (the screenshots of its run).
-async function picturesIn(copy: string, base: string): Promise<string[]> {
-  return (await changedFiles(copy, base)).filter(
-    (file) => IMAGE.test(file) && existsSync(join(copy, file)),
-  );
-}
-
 // What the builder said and showed; `round`: the pictures of this round, for
 // the comment on a pull request built again.
 export type Said = { text: string; pictures: Picture[]; round: Picture[] };
@@ -73,7 +63,7 @@ export type Said = { text: string; pictures: Picture[]; round: Picture[] };
 // What the copy adds to it: the check's proof, the other pictures of the
 // branch, and links to each in the pushed commit (a branch is deleted once
 // merged, and a later change to a picture must not change an older
-// description). Only a picture that is there is linked.
+// description). Only a picture the commit holds is linked.
 async function shownFrom(
   copy: string | null,
   card: number,
@@ -95,7 +85,10 @@ async function shownFrom(
   // opened.
   const commit = await headOf(copy);
   const link = (path: string) => fileLink(commit, path);
-  return { proof, more: await picturesIn(copy, base), there, link };
+  // The pictures the branch adds or changes (the screenshots of its run).
+  const changed = await changedFiles(copy, base);
+  const more = changed.filter((file) => IMAGE.test(file) && there(file));
+  return { proof, more, there, link };
 }
 
 // Opens the card's pull request, or updates the one there is; its address.
