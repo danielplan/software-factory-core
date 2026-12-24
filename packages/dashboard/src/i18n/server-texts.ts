@@ -129,7 +129,5 @@ export function handOffProblem(problem: string, t: TFunction): string {
 // Anything else stays as the server wrote it.
 export function orderProblem(problem: string, t: TFunction): string {
   const found = /^#(\d+) is not in To do\.$/.exec(problem);
-  return found
-    ? t("factory.order.notInTodo", { number: found[1] ?? "" })
-    : problem;
+  return found ? t("order.notInTodo", { number: found[1] ?? "" }) : problem;
 }

@@ -14,6 +14,7 @@ import feedbackEn from "./locales/en/feedback.json" with { type: "json" };
 import homeEn from "./locales/en/home.json" with { type: "json" };
 import marketEn from "./locales/en/market.json" with { type: "json" };
 import meetEn from "./locales/en/meet.json" with { type: "json" };
+import orderEn from "./locales/en/order.json" with { type: "json" };
 import personasEn from "./locales/en/personas.json" with { type: "json" };
 import projectsEn from "./locales/en/projects.json" with { type: "json" };
 import releasesEn from "./locales/en/releases.json" with { type: "json" };
@@ -43,6 +44,7 @@ import feedbackIt from "./locales/it/feedback.json" with { type: "json" };
 import homeIt from "./locales/it/home.json" with { type: "json" };
 import marketIt from "./locales/it/market.json" with { type: "json" };
 import meetIt from "./locales/it/meet.json" with { type: "json" };
+import orderIt from "./locales/it/order.json" with { type: "json" };
 import personasIt from "./locales/it/personas.json" with { type: "json" };
 import projectsIt from "./locales/it/projects.json" with { type: "json" };
 import releasesIt from "./locales/it/releases.json" with { type: "json" };
@@ -72,6 +74,7 @@ import feedbackDe from "./locales/de/feedback.json" with { type: "json" };
 import homeDe from "./locales/de/home.json" with { type: "json" };
 import marketDe from "./locales/de/market.json" with { type: "json" };
 import meetDe from "./locales/de/meet.json" with { type: "json" };
+import orderDe from "./locales/de/order.json" with { type: "json" };
 import personasDe from "./locales/de/personas.json" with { type: "json" };
 import projectsDe from "./locales/de/projects.json" with { type: "json" };
 import releasesDe from "./locales/de/releases.json" with { type: "json" };
@@ -98,6 +101,7 @@ const en = {
   explore: exploreEn,
   expert: expertEn,
   factory: { ...factoryEn, history: historyEn },
+  order: orderEn,
   feedback: feedbackEn,
   home: homeEn,
   market: marketEn,
@@ -128,6 +132,7 @@ const it = {
   explore: exploreIt,
   expert: expertIt,
   factory: { ...factoryIt, history: historyIt },
+  order: orderIt,
   feedback: feedbackIt,
   home: homeIt,
   market: marketIt,
@@ -158,6 +163,7 @@ const de = {
   explore: exploreDe,
   expert: expertDe,
   factory: { ...factoryDe, history: historyDe },
+  order: orderDe,
   feedback: feedbackDe,
   home: homeDe,
   market: marketDe,

@@ -112,16 +112,16 @@ function BuildNextItem({ first, waitsFor, run }: Readonly<BuildNext>) {
       <button
         type="button"
         disabled={first}
-        title={first ? t("factory.order.already") : undefined}
+        title={first ? t("order.already") : undefined}
         onClick={run}
         className={ITEM}
       >
         <ArrowUpToLine aria-hidden className="size-3.5 flex-none" />
         <span className="grid">
-          {t("factory.order.buildNext")}
+          {t("order.buildNext")}
           {!first && waitsFor.length > 0 && (
             <span className="text-xs text-muted-foreground">
-              {t("factory.order.goesFirst", { cards, count: waitsFor.length })}
+              {t("order.goesFirst", { cards, count: waitsFor.length })}
             </span>
           )}
         </span>

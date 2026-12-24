@@ -56,7 +56,7 @@ export const Column = memo(function Column({
       <ColumnHead column={column} count={own.length} />
       {problem !== null && (
         <p role="alert" className="px-3.5 pb-2 text-xs text-destructive">
-          {t("factory.order.failed", { why: orderProblem(problem, t) })}
+          {t("order.failed", { why: orderProblem(problem, t) })}
         </p>
       )}
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2">
@@ -131,7 +131,7 @@ function ColumnHead({
       </div>
       {column.id === "todo" && (
         <p className="mt-1 text-xs text-muted-foreground">
-          {t("factory.order.top", { name: BOLT_NAME })}
+          {t("order.top", { name: BOLT_NAME })}
         </p>
       )}
     </header>
