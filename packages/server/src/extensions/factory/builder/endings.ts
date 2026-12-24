@@ -24,6 +24,7 @@ export const ANSWERS = { min: 2, max: 4 } as const;
 const DONE: Record<Ending, string> = {
   build: [
     "the whole scope is built and checked. `description` is the pull request's description;",
+    "`pictures` holds the pictures of what changed on screen (a before and its after, a new screen, the steps of a flow), each with a caption: the factory lays them out, so `description` holds none;",
     "`not_proven` lists what you did not test or could not see on screen that touches a promise of the card, each with why.",
     "When before building anything you found that the card's problem no longer happens, or what it asks for is there already, on this branch with the newest main: say what you tried and what you saw, with `already_done: true`; the factory then closes the card without a pull request",
   ].join(" "),

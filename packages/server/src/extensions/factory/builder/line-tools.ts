@@ -10,6 +10,7 @@ import type { CheckResult } from "./check-result.ts";
 import type { Shell } from "./checks.ts";
 import type { BoardCard } from "./decide.ts";
 import type { Ending } from "./endings.ts";
+import type { Picture } from "./pictures.ts";
 import type { Note } from "./protocol.ts";
 import type { BuildCopy } from "./turn.ts";
 
@@ -19,6 +20,7 @@ export type Answer = {
   status: string;
   text: string;
   notProven?: string[];
+  pictures?: Picture[];
   check?: CheckResult;
 };
 
@@ -76,6 +78,9 @@ export type LineTools = {
   description?: string;
   checkedHead?: string;
   notProven?: string[];
+  // The card only takes in the newest main (catchUpFlow): the job builds
+  // and checks nothing.
+  catchUp?: boolean;
   // Hears what the builder did not prove, kept with the card's run.
   onDoubts?: (doubts: string[]) => void;
   // Hears that GitHub did not answer while the pull request was opened:

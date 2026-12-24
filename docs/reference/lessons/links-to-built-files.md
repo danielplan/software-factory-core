@@ -24,3 +24,10 @@
   picture again after the change was made. Keep: write only on the prompt of
   the step that builds (`building card`, `asked for a change`)
   ([card 654](../../../factory/runs/issue-654-links-name-a-commit.md)).
+- **One picture has many links and many names.** A picture the builder wrote
+  into its words is linked at its turn's commit, not the pushed one, and the
+  check saves the same screen under a name of its own. Both showed it twice.
+  Keep: a written link is matched by its path, and a picture by what the commit
+  holds (`git ls-files -s`), never by its name or link. In a numbered list, a
+  picture is indented by the number's width, or the list breaks at item 10
+  ([card 867](../../../factory/runs/issue-867-before-after.md)).

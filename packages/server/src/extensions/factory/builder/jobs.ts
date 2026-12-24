@@ -44,6 +44,10 @@ import {
 
 export type { JobsOptions } from "./jobs-options.ts";
 
+// Built already, and asked only to take in the newest main.
+const catchesUp = (card: BoardCard) =>
+  onlyCatchesUp(card, [RESOLVE_ASK, MERGE_ASK, RESUME_ASK, BACK_ASK]);
+
 export class Jobs {
   private readonly options: JobsOptions;
   // Merges one at a time: the second brings the first in (merge-step.ts).
@@ -229,6 +233,7 @@ export class Jobs {
       onDoubts: (doubts) => record?.keepDoubts(doubts),
       ...passedOn(this.options),
       ...descriptionOf(earlier.opening),
+      catchUp: catchesUp(card),
       onlyPullRequestLeft: (found) => record?.leavePullRequest(found),
     });
     try {
@@ -298,9 +303,7 @@ export class Jobs {
   // walks the runner's part of it (catchUpFlow).
   private flow(card: BoardCard): FlowLine {
     const flow = this.options.flow?.(card.labels) ?? FACTORY_LINE;
-    return onlyCatchesUp(card, [RESOLVE_ASK, MERGE_ASK, RESUME_ASK, BACK_ASK])
-      ? catchUpFlow(flow)
-      : flow;
+    return catchesUp(card) ? catchUpFlow(flow) : flow;
   }
 
   // The builder's turn on the card's branch (turn.ts).

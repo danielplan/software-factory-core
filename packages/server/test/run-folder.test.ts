@@ -30,6 +30,7 @@ test("a card's run files are found in both folders, the factory's first", (t) =>
     t,
     "factory/runs/issue-7-list.md",
     "factory/runs/issue-7-feature-check.md",
+    "factory/runs/issue-7-built.md",
     "factory/runs/issue-7-list.png",
     "factory/runs/issue-70-other.md",
     "runs/issue-7.md",
