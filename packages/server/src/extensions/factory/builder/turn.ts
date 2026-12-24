@@ -12,7 +12,8 @@ import { randomUUID } from "node:crypto";
 
 import type { Claude, Mcp } from "@software-factory/core";
 
-import { commitTurn, headOf } from "./branches.ts";
+import { headOf } from "../../../push.ts";
+import { commitTurn } from "./branches.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";

@@ -78,8 +78,14 @@ const GIT_HICCUP_WORDS = new RegExp(
   "i",
 );
 
+// GitHub hanging up on a connection left silent. A hook that refuses a push
+// may print the same words, and then git adds that it failed to push.
+const HUNG_UP = /Connection to github\.com closed by remote host/i;
+const PUSH_REFUSED = /failed to push some refs/;
+
 export function gitHiccup(text: string): boolean {
-  return GIT_HICCUP_WORDS.test(text);
+  if (GIT_HICCUP_WORDS.test(text)) return true;
+  return HUNG_UP.test(text) && !PUSH_REFUSED.test(text);
 }
 
 // The code host did not answer in time (a slow network, or GitHub slow
