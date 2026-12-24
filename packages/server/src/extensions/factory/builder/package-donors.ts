@@ -154,7 +154,7 @@ async function cloneInto(
   const before = marker(donor);
   const made: { passing: string; to: string }[] = [];
   const sweep = () => {
-    for (const one of made) rmSync(dirname(one.passing), SWEEP);
+    removeWhatItCan(made.map((one) => dirname(one.passing)));
   };
   try {
     for (const from of packagesOf(donor)) {
@@ -199,13 +199,15 @@ function putInPlace(home: string, made: { passing: string; to: string }[]) {
   }
 }
 
-// What cannot be removed stays for `npm ci`, which says why if it must.
+// A leftover never stops the card: what cannot be removed stays, said in the
+// log. A passing folder left there is git-ignored, and the next clone that
+// cannot clear it installs with `npm ci` instead.
 function removeWhatItCan(paths: string[]): void {
   for (const path of paths) {
     try {
       rmSync(path, SWEEP);
-    } catch {
-      // Left there.
+    } catch (error) {
+      process.stderr.write(`Left ${path} in place: ${String(error)}\n`);
     }
   }
 }

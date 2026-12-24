@@ -16,10 +16,10 @@ import { join } from "node:path";
 import { Refused } from "../../../refused.ts";
 import {
   copyParts,
-  isScreen,
   openScreens,
   type Started,
 } from "../builder/copy-servers.ts";
+import { isScreen } from "../builder/copy-ports.ts";
 import { ScreensDidNotStart } from "../builder/screens-failed.ts";
 import { shellWithin } from "../builder/shell.ts";
 import { makeTryCopy, removeTryCopy } from "./copy.ts";

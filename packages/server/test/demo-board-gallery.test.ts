@@ -186,3 +186,19 @@ test("the gallery has a prototype card, a Mermaid diagram and a long plan", () =
   );
   assert.ok((plan.pictures ?? []).length > 0, "a picture in the plan");
 });
+
+test("the gallery has a table still waiting and interactive sketches, one sent", () => {
+  assert.ok(
+    choices().some(
+      (choice) => (choice.points ?? []).length > 0 && choice.chosen === null,
+    ),
+    "a table waiting for its pick",
+  );
+  const tried = drawings().filter(
+    (one) => one.drawing.form === "html" && one.drawing.interactive,
+  );
+  assert.ok(tried.some((one) => !one.sent));
+  assert.ok(tried.some((one) => one.sent));
+  for (const one of tried)
+    assert.equal(checkHtml(htmlOf(one), true), htmlOf(one));
+});

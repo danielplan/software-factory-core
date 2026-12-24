@@ -56,8 +56,8 @@
   the page merely saw the change, use words that name none.
 - **A note lets go of a card only when it is not a report.** The card shows
   as built by the first `started` note since the factory's last note that is not a report
-  (`claim.ts`: `started`, `progress`, `paused`, `held` and `replied` only
-  report), so a card another factory paused stayed its own for as long as it
+  (`claim.ts`: `started` and `REPORTS` in `builder/protocol.ts` keep the
+  claim), so a card another factory paused stayed its own for as long as it
   paused, moving it to To do by hand did nothing, and Back to To do wrote a
   comment with no note mark. Keep: a control that hands a card over writes a
   marked `moved-back` note (Build here, Back to To do), and a new note kind

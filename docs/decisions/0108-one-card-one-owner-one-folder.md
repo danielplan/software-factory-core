@@ -9,7 +9,7 @@ decision-makers: the maintainer
 [Knowledge base](../index.md) · [Decisions](index.md)
 
 > When a folder goes, and what goes with it, is extended by
-> [decision 0110](0110-folders-go-when-their-card-is-done.md).
+> [decision 0113](0113-folders-go-when-their-card-is-done.md).
 
 ## Context and Problem Statement
 

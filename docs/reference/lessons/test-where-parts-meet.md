@@ -11,6 +11,13 @@
   test that goes all the way through in the real environment
   ([decision 0083](../../decisions/0083-every-factory-tests-in-a-real-environment-it-keeps-working.md)),
   with only the AI and GitHub faked.
+- **A hand-made input on the reading side hides what the writer sends.** The
+  page's tests gave it an `ask` of their own, the server's tests stopped at the
+  comment, and both stayed green while the question was dropped between them.
+  Keep: take what the real writer wrote through to what the page shows, as
+  `packages/dashboard/test/stuck-questions.test.ts` does (a page test may
+  import the server's writers)
+  ([card 879](../../../factory/runs/issue-879-stuck-box-whole-question.md)).
 - **Two readers of one file need one rule.** The fix of 514 covered the look
   the page shows; the tokens a drawing borrows (core's `designTokens`) kept the
   quote marks, and the first test in the environment found it. A theme file
@@ -66,3 +73,17 @@
   `press`, `close`), and run a new environment test alone with a `timeout` of
   a few minutes, so a hang shows early
   ([card 690](../../../factory/runs/issue-690-chat-first.md)).
+- **The pretend Claude takes a bare tag for a placeholder.** In a call's
+  arguments it replaces `<word>` with a saved path, so a sketch written into
+  a test loses its `<b>`. Keep: give the tags in such HTML an attribute.
+- **A file a command writes can be there and still empty.** The shell makes it
+  before it writes into it, so a test that waited for the file read nothing on
+  a busy computer and passed alone. Keep: wait for what the command says after
+  writing (here the run shown as running), not for the file
+  ([card 677](../../../factory/runs/issue-677-checks-that-ran.md)).
+- **A `product.json` field has several readers.** `alsoChecks` was read by the
+  push hook and not by the builder, so a card on a shared package ran no check
+  and said every check passed. A note's kind cannot say a check passed either.
+  Keep: search every reader of the field, and every sentence and page word
+  that claims the result
+  ([card 677](../../../factory/runs/issue-677-checks-that-ran.md)).

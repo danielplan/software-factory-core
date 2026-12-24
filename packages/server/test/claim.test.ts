@@ -50,6 +50,10 @@ test("the first start since the factory last let go of the card names who has it
     "a",
   );
   assert.equal(
+    claimOf([startBy("a"), note("No copy", "not-started"), startBy("b")]),
+    "a",
+  );
+  assert.equal(
     claimOf([startBy("a"), note("Ready", "review-ready"), startBy("b")]),
     "b",
   );

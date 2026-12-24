@@ -12,7 +12,7 @@ decision-makers: the maintainer
 > [decision 0108](0108-one-card-one-owner-one-folder.md); the clone of the
 > project's own packages stays. The emptying of idle copies is back, for each
 > card's folder, in
-> [decision 0110](0110-folders-go-when-their-card-is-done.md).
+> [decision 0113](0113-folders-go-when-their-card-is-done.md).
 
 ## Context and Problem Statement
 

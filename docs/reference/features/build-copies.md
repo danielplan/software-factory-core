@@ -15,6 +15,12 @@ card](taking-over-a-card.md)). Each folder has its own ports, test data and
 settings ([copy settings](copy-settings.md)). The upgrade's `kobble-upgrade`
 and Sieve's `tryout` sit beside them.
 
+A code search or index tool set up on the computer may not know a new copy.
+Kobble does not add its copies to such tools. The builder's guide
+(`packages/skills/skills/factory/session.md`) tells every session to read and
+search the files directly and carry on, to note that it did, and never to
+stop for this alone.
+
 ## The work is saved each time a build stops
 
 A pause, a question, a failure, a usage limit, and Kobble closing (it waits up
@@ -51,39 +57,8 @@ already holds, open a new run file from the card's plan and carry on.
 
 ## When the folder goes
 
-After each reading of the board
-([decision 0110](../../decisions/0110-folders-go-when-their-card-is-done.md)):
-
-| Card                         | What goes                                                                                                                                       |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| In progress, paused or stuck | Nothing, but after a day unused its installed packages and build folders, where git ignores them, never while a program runs in it or beside it |
-| Back in To do, or in Review  | The folder and what is beside it, once everything is on the code host; `card-7-data` stays                                                      |
-| Merged or closed             | Everything named `card-7` (never `card-70`), and its prototype's folder, after saving what is not on the code host                              |
-
-"Beside it" is what starts with `card-7-` or `card-7.` (demo factories, data,
-ports), and the check of main in the computer's temporary folder
-(`builder/card-folders.ts`, `builder/finished-cards.ts`). Programs running
-there are stopped first. The code host is fetched again before anything goes;
-when it cannot be reached or saving fails, the folder stays and the server's
-log says why, once. What git ignores (a local database, a build) goes with the
-folder. A card the board no longer lists counts as closed only when the
-tracker says so. The hub does the merged and closed cards, and the emptying,
-for a closed project.
-
-Programs left in a copy or its demos are also stopped after each turn and
-before the checks (`builder/leftovers.ts`; a start of the copy's products,
-Sieve's `tryout` and a card's Try it do the same first).
-
-An older Kobble's folders (`build`, `build-2` …) go the same way, their card's
-work saved first; one in which a program runs, or with work on no card's
-branch, stays for a person to look at. A card whose work is in a folder where a
-program runs waits, alone, and looks again every ten minutes
-(`builder/folder-busy.ts`).
-
-A copy whose folder was deleted is made again when it is next needed. When
-another of the factory's folders was deleted while on a card's branch (an
-older Kobble's `build`, say), git forgets it, so the card's own folder can
-take the branch.
+A folder goes when its card is done, never with work still needed: see
+[when a copy's folder goes](folder-cleanup.md).
 
 ## Packages come from a clone first
 
@@ -102,7 +77,8 @@ git ignores as it does any `node_modules`, and moved when whole. The build the
 factory keeps inside the packages (`.factory-prepared`) was made for the
 project's code, so it is not taken: the copy builds its own. Otherwise, when
 the disk cannot clone, or when the cloned packages cannot be put in place,
-`npm ci` runs. A card that changes the lock file installs its own; the
+`npm ci` runs. A leftover passing folder that cannot be removed ("Directory
+not empty") never stops the card: it stays, said in the log. A card that changes the lock file installs its own; the
 project's folder and the other copies stay as
 they are, as does a package file edited in a copy. A lock file for each
 product and workspaces under one at the top both work: a folder's packages
@@ -125,8 +101,7 @@ is its packages goes when it is due.
 it), `one-card-one-owner.test.ts` (two builders at the same moment, work saved and
 carried on elsewhere, a folder with unsaved work kept, an older Kobble's
 folders), `builder-run-file.test.ts` and `builder.test.ts` (with and without a
-run file, a pretend builder), `card-folders.test.ts` (what goes with a card,
-what stays), `tidy-projects.test.ts`, `install-clone.test.ts` and `copy-changes.test.ts` in
+run file, a pretend builder), `install-clone.test.ts` and `copy-changes.test.ts` in
 `packages/server/test`, with real git and stand-in computers. Not seen: two
 real computers, GitHub's own handling of these refs, and a disk that cannot
 clone (the fallback is tested with a clone that fails).

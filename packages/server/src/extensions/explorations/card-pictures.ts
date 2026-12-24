@@ -14,7 +14,7 @@ import {
 
 import { answerWords } from "./choice-modes.ts";
 import { type Pictured, shownDrawings } from "./drawing-pictures.ts";
-import { drawingWords } from "./drawing-words.ts";
+import { drawingWords, sentWords } from "./drawing-words.ts";
 
 type Area = PlanPicture["area"];
 type Choice = Extract<Thing, { kind: "choice" }>;
@@ -109,13 +109,16 @@ export function drawingsSpec(
         "",
         `![${one.title}](${picture.link})`,
         "",
-        `Labels in the drawing: ${drawingWords(one.drawing)}`,
+        `Labels in the drawing: ${drawingWords(one.drawing)}${sentWords(one)}`,
       ];
     const missing =
       one.drawing.form === "html"
         ? " (no picture could be made: look at it in the exploration's board)"
         : "";
-    return ["", `**${one.title}**: ${drawingWords(one.drawing)}${missing}`];
+    return [
+      "",
+      `**${one.title}**: ${drawingWords(one.drawing)}${missing}${sentWords(one)}`,
+    ];
   });
   return things.length > 0 ? ["### Drawings on the board", ...things, ""] : [];
 }

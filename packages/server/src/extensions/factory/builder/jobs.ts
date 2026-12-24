@@ -322,8 +322,8 @@ export class Jobs {
         walked,
         this.now(),
       );
-      if (walked.note === "blocked")
-        await this.stuck(card.number, text, "blocked");
+      if (walked.note === "blocked" || walked.note === "question")
+        await this.stuck(card.number, text, walked.note);
       else await this.giveUp(card, at, text, walked.note, null);
       return;
     }

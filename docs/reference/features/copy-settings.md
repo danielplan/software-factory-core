@@ -14,8 +14,8 @@ It makes its own, and the builder's session gets what a script it runs needs.
   factory (`exampleOf` in `packages/core/src/copies/settings-files.ts`, used
   by `Workspace`).
 - **The session gets each product's copy settings.** A product's `copyEnv`
-  (its database name, its data folder, its own ports) is filled in for the
-  copy and given to the builder's session, so a script it runs (a seed script, a
+  (its database name, its data folder, its own ports) and its
+  [extra ports](copy-start.md) are filled in for the copy and given to the builder's session, so a script it runs (a seed script, a
   migration) reaches the copy's own database and never the owner's. The test
   settings (`checkEnv`) and the copy's place (`FACTORY_COPY`, `FACTORY_PORT`)
   win when a key is in both (`builderEnvOf` in

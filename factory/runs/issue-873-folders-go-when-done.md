@@ -14,7 +14,7 @@ plan on the card, 2026-12-23).
 4. Hub: the same for closed projects (`builder/closed-project.ts`).
 5. Explorations: push before a copy goes; unused copies only with commits on
    the code host.
-6. Decision 0110 and the pages.
+6. Decision 0113 and the pages.
 
 Checks: `card-folders.test.ts`, `prototype-copies.test.ts`,
 `copy-upkeep.test.ts`, `prototype-changes-kept.test.ts`,

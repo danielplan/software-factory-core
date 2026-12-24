@@ -23,8 +23,8 @@ the Expert's points (`expert.md`, [the Expert does its point](expert-does.md)).
 ## The journey
 
 1. **When it asks** (`expert-asks.ts`, `ExpertAsks.gate`). Doodle's first
-   drawing is the moment: a drawing or a choice with its ways (the `draw`
-   and `choice` tools), or a new prototype (`prototype` `start` from a way or
+   drawing is the moment: a drawing or a comparison table (the `draw`
+   tool), or a new prototype (`prototype` `start` from a way or
    a choice). The tool first runs the Expert's ask turn. Once per
    exploration: when the board already has a drawing, a choice or a
    prototype, or a question was asked, nothing is asked. Once more before

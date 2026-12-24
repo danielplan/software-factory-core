@@ -219,7 +219,13 @@ function allParts(
 }
 
 function partsOf(product: KnownProduct, kits: Kit[]): Part[] {
-  return kits.find((kit) => kit.id === product.kit)?.partsFor(product) ?? [];
+  const parts =
+    kits.find((kit) => kit.id === product.kit)?.partsFor(product) ?? [];
+  const { extraPorts } = product;
+  if (!extraPorts) return parts;
+  return parts.map((part) =>
+    part.id === product.id ? { ...part, extraPorts } : part,
+  );
 }
 
 function dependencyProblems(products: KnownProduct[]): string[] {

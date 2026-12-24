@@ -11,11 +11,11 @@
   each check yourself: `npm run lint`, `typecheck`, `format:check`,
   `deadcode`, `check:borders:server`, `check:borders:dashboard`,
   `check:docs-follow`, and the tests.
-- **The whole test run takes longer than ten minutes in an agent's shell**
-  and is stopped (exit 143). Keep: run the tests by package
-  (`packages/core/test`, `packages/server/test`, `packages/dashboard/test`),
-  each in the foreground with a long timeout. The server's 1,000-odd tests
-  take a few minutes.
+- **The whole test run came close to the ten minutes of an agent's shell**
+  while it ran in one process (8.5 minutes with coverage on a busy computer).
+  Side by side it takes about 3 there. Keep: while building, run only the
+  tests near the change
+  ([card 939](../../../factory/runs/issue-939-tests-side-by-side.md)).
 - **A bare `node --test` on one file can hang.** A test that leaves a server
   open (a cleanup that calls a method that does not exist) keeps the run
   going until the shell's limit kills it. Keep: `npm run test:file -- <file>`,
@@ -62,10 +62,6 @@
   were not all changed was committed and only the tests showed it. Keep: run
   `npm run typecheck` before committing a move
   ([card 722](../../../factory/runs/issue-722-implement-started-product.md)).
-- **An old copy's scratch folder floods the unused-code check.** Demo
-  projects left in `factory/scratch/` by earlier cards show as unresolved
-  imports in `npm run deadcode`, and as unformatted files. Keep: read the
-  lines that name your own files; do not delete what you did not put there.
 - **An agent eval that passes with the old instructions proves nothing about
   the new ones.** The replay of a check that marked promises Proven unseen
   passed with the old guides too: a fresh checker on a small page tries
@@ -108,3 +104,14 @@
   types are only stripped (`include` in `tsconfig.json`). Keep: after changing
   a script's data, read its declared type
   ([card 850](../../../factory/runs/issue-850-kobble-learns-design-rules.md)).
+- **`/tmp` can run out of files with space to spare.** On Linux it had no free
+  inodes at a third full, and a copy's server did not start (`ENOSPC`, at
+  `mkdtemp`). Tests' temporary folders are the likely cause, not a proven one.
+  Keep: check `df -i /tmp`, and run tests and commits with `TMPDIR` set to a
+  folder of your own in the copy's `factory/scratch/`, removed afterwards
+  ([card 759](../../../factory/runs/issue-759-search-tool-refuses-copy.md)).
+- **A test's fixed port can be taken by chance.** A port made from the process
+  id between 40000 and 60000 lies where Linux hands ports out itself, and one
+  full run met `EADDRINUSE`. Keep: a test that must name its port first asks
+  `ownPorts()` or `freePort()` (`scripts/test-ports.ts`), which hold it
+  ([card 813](../../../factory/runs/issue-813-explorations-in-the-copy.md)).

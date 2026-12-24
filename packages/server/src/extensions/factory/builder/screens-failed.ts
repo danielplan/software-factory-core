@@ -52,7 +52,7 @@ export function didNotStart(
   const names = failing.map((part) => `**${part.name}**`).join(", ");
   const why = lines.map((line) => `\n\n${line}`).join("");
   return new ScreensDidNotStart(
-    `The factory could not start the copy's products to check the feature (${names} did not answer), so the check did not run.${why}`,
+    `The factory could not start the copy's products to check the feature (${names} did not answer, tried twice), so the check did not run.${why}`,
     why || `${names} did not answer.`,
   );
 }

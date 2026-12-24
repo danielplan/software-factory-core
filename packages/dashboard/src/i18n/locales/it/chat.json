@@ -5,7 +5,7 @@
   "stop": "Ferma",
   "toEnd": "Vai all'ultimo messaggio",
   "ask": {
-    "ownWords": "Con parole tue…",
+    "ownWords": "Oppure dillo con parole tue",
     "send_zero": "Invia",
     "send_one": "Invia {{count}}",
     "send_other": "Invia {{count}}",
@@ -19,7 +19,9 @@
     "ownPlaceholder": "Dillo a modo tuo, Invio per inviare",
     "none": "Nessuna di queste",
     "pickAny": "Scegli quante vuoi",
-    "answered": "Risposto"
+    "answered": "Risposto",
+    "change": "Cambia",
+    "recommended": "Consigliato"
   },
   "pictures": {
     "add": "Aggiungi un'immagine",

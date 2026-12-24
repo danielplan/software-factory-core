@@ -5,7 +5,7 @@
   "stop": "Stopp",
   "toEnd": "Zur neuesten Nachricht",
   "ask": {
-    "ownWords": "Eigene Worte…",
+    "ownWords": "Oder in eigenen Worten sagen",
     "send_zero": "Senden",
     "send_one": "{{count}} senden",
     "send_other": "{{count}} senden",
@@ -18,7 +18,9 @@
     "ownPlaceholder": "In eigenen Worten, Enter sendet",
     "none": "Nichts davon",
     "pickAny": "Beliebig viele wählen",
-    "answered": "Beantwortet"
+    "answered": "Beantwortet",
+    "change": "Ändern",
+    "recommended": "Empfohlen"
   },
   "pictures": {
     "add": "Bild hinzufügen",

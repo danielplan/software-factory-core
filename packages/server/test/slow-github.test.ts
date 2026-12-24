@@ -1,24 +1,16 @@
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { test } from "node:test";
 
 import { answer, type Cli, type Ran } from "../src/github-cli.ts";
 import { githubPullRequests } from "../src/extensions/github/pull-requests.ts";
 import { readNote } from "../src/extensions/factory/builder/protocol.ts";
-import { withPlan } from "../src/cards/cards.ts";
 import { OverLimit, Refused, Slow } from "../src/refused.ts";
 import {
   Paused,
   pauseOf,
 } from "../src/extensions/factory/builder/usage-limit.ts";
-import {
-  type Kept,
-  pretendClaude,
-  project,
-  settled,
-  setUp,
-} from "./builder-stage.ts";
+import { project, settled, setUp } from "./builder-stage.ts";
+import { cardFour } from "./card-four.ts";
 
 // GitHub answering too late (a slow network, or GitHub slow for a moment)
 // is not a card's failure: a pull request it made anyway is found, it is
@@ -117,21 +109,7 @@ test("one already open on the branch is the one, and a slow GitHub that made non
 // with \`refusal\`: the board's card and the builder's view afterwards.
 async function openRefused(refusal: Error) {
   const { copy } = await project();
-  const kept = new Map<number, Kept>([
-    [
-      4,
-      {
-        title: "Four",
-        stage: "todo",
-        body: withPlan("Four.", "Add FOUR.md."),
-        comments: [],
-      },
-    ],
-  ]);
-  const { claude } = pretendClaude((options) => {
-    writeFileSync(join(options.cwd, "app", "FOUR.md"), "x");
-    return "Built.\nSTATUS: done";
-  });
+  const { kept, claude } = cardFour();
   const { work, prs } = setUp(kept, claude, copy, [], 1, {
     wait: () => Promise.resolve(),
   });

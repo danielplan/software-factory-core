@@ -53,3 +53,8 @@
 - **`removeIdeaCopies` is async.** It asks git about each copy, so a caller or
   a test that does not `await` it passes or fails by timing; lint's
   no-floating-promises finds the ones left.
+- **`lsof` ends with 1 and a complete list.** It does when a program it was
+  asked about has just ended, so on a busy computer the launcher saw nothing
+  running in a copy and started a second server. Keep: take what `lsof` listed
+  when it ends with 1 (`listener.test.ts`,
+  [card 861](../../../factory/runs/issue-861-checks-leave-scratch-out.md)).

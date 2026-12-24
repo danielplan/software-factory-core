@@ -3,7 +3,8 @@
 // computer (the launcher, with the kit's command and port), and a browser:
 // Playwright's MCP server, the browser Claude Code's own Playwright
 // integration uses, started headless and without a saved profile, over HTTP
-// on a free port.
+// on a free port. A call it does not answer ends at a limit, and it starts
+// again (browser-limit.ts).
 
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -14,7 +15,9 @@ import { join } from "node:path";
 import { FACTORY_FOLDER, type Mcp } from "@software-factory/core";
 import { type Launcher, resolveCommand } from "@software-factory/launcher";
 
+import { killTree } from "../processes.ts";
 import { NPX } from "../programs.ts";
+import { limitedBrowser, type Running } from "./browser-limit.ts";
 import { REQUEST_WATCH } from "./request-watch.ts";
 import { shotsNamed } from "./shot-names.ts";
 
@@ -120,6 +123,41 @@ export async function playwrightBrowser(
   // A browser that is not there is found out now, not on the first page.
   const choice = await usableBrowser();
   const { wish, own } = withOwnFolder(asked);
+  const cwd = browserFolder(wish);
+  const options = [...choice, ...browserOptions(wish)];
+  const removeOwn = () => {
+    if (own) rmSync(own, { recursive: true, force: true });
+  };
+  let limited: Browser;
+  try {
+    limited = await limitedBrowser(() => startServer(options, cwd));
+  } catch (error) {
+    removeOwn();
+    throw new TestProblem(
+      `Tests need a browser (Playwright's MCP server, via npx ${PLAYWRIGHT_MCP}) and it did not start: ${error instanceof Error ? error.message : String(error)}.`,
+    );
+  }
+  const browser = {
+    url: limited.url,
+    close: () => {
+      limited.close();
+      removeOwn();
+    },
+  };
+  return wish.namesIn && cwd
+    ? await shotsNamed(browser, {
+        root: cwd,
+        short: wish.namesIn,
+        unnamed: ownFilesIn(cwd),
+      })
+    : browser;
+}
+
+// Playwright's MCP server on a free port, once it answers.
+async function startServer(
+  options: string[],
+  cwd: string | undefined,
+): Promise<Running> {
   const port = await freePort();
   // Through Node's own npx script, which Windows finds too.
   const { file, args } = resolveCommand([
@@ -128,12 +166,16 @@ export async function playwrightBrowser(
     PLAYWRIGHT_MCP,
     "--headless",
     "--isolated",
-    ...choice,
+    // On IPv4, like the factory's servers and freePort. Left to itself it
+    // listens on localhost's IPv6 address, where the same port number can
+    // still be free while a factory server holds it on IPv4: what then asks
+    // that server by "localhost" reaches the browser.
+    "--host",
+    "127.0.0.1",
     "--port",
     String(port),
-    ...browserOptions(wish),
+    ...options,
   ]);
-  const cwd = browserFolder(wish);
   const child = spawn(file, args, {
     stdio: "ignore",
     windowsHide: true,
@@ -141,9 +183,8 @@ export async function playwrightBrowser(
   });
   const close = () => {
     child.kill();
-    if (own) rmSync(own, { recursive: true, force: true });
   };
-  const url = `http://localhost:${String(port)}/mcp`;
+  const url = `http://127.0.0.1:${String(port)}/mcp`;
   const failed = new Promise<never>((_, reject) => {
     child.once("error", (error) => {
       reject(error);
@@ -156,18 +197,15 @@ export async function playwrightBrowser(
     await Promise.race([answering(url), failed]);
   } catch (error) {
     close();
-    throw new TestProblem(
-      `Tests need a browser (Playwright's MCP server, via npx ${PLAYWRIGHT_MCP}) and it did not start: ${error instanceof Error ? error.message : String(error)}.`,
-    );
+    throw error;
   }
-  const browser = { url, close };
-  return wish.namesIn && cwd
-    ? await shotsNamed(browser, {
-        root: cwd,
-        short: wish.namesIn,
-        unnamed: ownFilesIn(cwd),
-      })
-    : browser;
+  return {
+    url,
+    close,
+    kill: () => {
+      if (child.pid !== undefined) void killTree(child.pid);
+    },
+  };
 }
 
 // Where each system keeps Google Chrome, the browser the MCP server opens

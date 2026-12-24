@@ -36,6 +36,24 @@
   "ignoreExportsUsedInFile": true,
   // shadcn's generated pieces are kept as generated, with all their parts.
   "ignoreIssues": {
+    // The factory's scratch folder: throwaway files, project copies too.
+    // Not `ignore`, which says to remove itself while the folder is empty.
+    "**/factory/scratch/**": [
+      "files",
+      "dependencies",
+      "devDependencies",
+      "unlisted",
+      "binaries",
+      "unresolved",
+      "exports",
+      "types",
+      "duplicates",
+      "nsExports",
+      "nsTypes",
+      "enumMembers",
+      "namespaceMembers",
+      "cycles",
+    ],
     "packages/dashboard/src/components/ui/**": ["exports", "types"],
   },
 }

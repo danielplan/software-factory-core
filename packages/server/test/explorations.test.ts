@@ -11,6 +11,7 @@ import type { Cards } from "../src/cards/cards.ts";
 import { handOff } from "../src/extensions/explorations/actions.ts";
 import type { ExplorationsView } from "../src/extensions/explorations/views.ts";
 import { inGit } from "./git-project.ts";
+import { table } from "./table-call.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 import { plugsOf } from "./plugs.ts";
 
@@ -71,16 +72,13 @@ test("starting one, the kobold draws on the board with its tools and points at w
   const factory = await explorationsFactory([
     {
       calls: [
-        [
-          "choice",
-          {
-            title: "How do guests know the order worked?",
-            ways: [
-              { name: "A page that says so", means: "Right after paying" },
-              { name: "A text message", means: "Arrives a bit later" },
-            ],
-          },
-        ],
+        table({
+          title: "How do guests know the order worked?",
+          ways: [
+            { name: "A page that says so", means: "Right after paying" },
+            { name: "A text message", means: "Arrives a bit later" },
+          ],
+        }),
         [
           "draw",
           {
@@ -105,7 +103,7 @@ test("starting one, the kobold draws on the board with its tools and points at w
     },
     {
       calls: [
-        ["choice", { id: "choice-1", ways: [{ key: "B", name: "An SMS" }] }],
+        table({ id: "choice-1", ways: [{ key: "B", name: "An SMS" }] }),
         [
           "arrange",
           { group: { title: " What guests see ", ids: ["drawing-1"] } },
