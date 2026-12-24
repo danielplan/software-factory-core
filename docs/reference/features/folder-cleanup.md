@@ -5,7 +5,7 @@
 **Type:** Reference · Answers: when does a card's folder go, what goes with it, and what is kept?
 
 After each reading of the board
-([decision 0113](../../decisions/0113-folders-go-when-their-card-is-done.md)):
+([decision 0114](../../decisions/0114-folders-go-when-their-card-is-done.md)):
 
 | Card                         | What goes                                                                                                                                       |
 | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |

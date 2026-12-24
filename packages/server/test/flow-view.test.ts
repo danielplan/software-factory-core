@@ -28,6 +28,8 @@ test("Factory's line goes from taking the card to the pull request", () => {
       "record-learnings",
       "checks",
       "pull-request",
+      "proven",
+      "merge",
     ],
   );
   assert.deepEqual(
@@ -44,6 +46,7 @@ test("Factory's line goes from taking the card to the pull request", () => {
     when: "blocked",
     back: null,
     rounds: null,
+    then: null,
   });
   const take = stepOf(view, "take");
   assert.equal(take.who, "runner");
@@ -67,6 +70,7 @@ test("the feature check goes back to implementing, and Testing adds no step", ()
     when: "needs changes",
     back: "implement",
     rounds: 2,
+    then: null,
   });
   // It also stops for the owner when it could not click the feature through.
   assert.equal(check.asksWhen, "the card is unclear");

@@ -57,6 +57,8 @@ test("the team's lines from the factory's folder", () => {
       "check-feature",
       "checks",
       "pull-request",
+      "proven",
+      "merge",
     ],
   );
   assert.equal(cardFlow(folder, FLOW, ["type: bug"]), FLOW);

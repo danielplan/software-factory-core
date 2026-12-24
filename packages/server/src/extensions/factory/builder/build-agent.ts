@@ -27,21 +27,25 @@ import { type BuildCopy, builderTurn } from "./turn.ts";
 
 const DEFAULT_TURN_LIMIT = 3 * 60 * 60_000;
 
+type AgentTurn = {
+  card: BoardCard;
+  at: { build: () => Promise<BuildCopy> };
+  prompt: string;
+  onActivity: (line: string) => void;
+  conversation: Conversation;
+  clashes: string[] | undefined;
+  needsBrowser: boolean;
+  // How the session may end (endings.ts).
+  ending: Ending;
+  env?: Record<string, string>;
+  // What the builder did not prove: the check's finish answers each.
+  doubts?: string[];
+};
+
 export async function buildAgent(
   options: JobsOptions,
   holds: Holds,
-  turn: {
-    card: BoardCard;
-    at: { build: () => Promise<BuildCopy> };
-    prompt: string;
-    onActivity: (line: string) => void;
-    conversation: Conversation;
-    clashes: string[] | undefined;
-    needsBrowser: boolean;
-    // How the session may end (endings.ts).
-    ending: Ending;
-    env?: Record<string, string>;
-  },
+  turn: AgentTurn,
 ): Promise<Answer> {
   const { card, at, prompt, onActivity } = turn;
   const copy = await at.build();
@@ -57,7 +61,11 @@ export async function buildAgent(
   const told = await toldOf(options, card, copy.path, [prompt, setup.guide]);
   // Paused meanwhile: the session ends now, and the turn commits what it
   // left before the job stops.
-  const finish = await startFinish({ ending: turn.ending, copy: copy.path });
+  const finish = await startFinish({
+    ending: turn.ending,
+    copy: copy.path,
+    ...(turn.doubts ? { doubts: turn.doubts } : {}),
+  });
   const stop = () => options.claude.interrupt?.(turn.conversation.id);
   try {
     return await holds.turn(card.number, stop, () =>

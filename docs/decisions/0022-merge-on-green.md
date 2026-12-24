@@ -8,6 +8,10 @@ decision-makers: the maintainer
 
 [Knowledge base](../index.md) · [Decisions](index.md)
 
+Changed by [decision 0113](0113-the-drawn-line-is-the-whole-logic.md): a card
+merges by itself only when everything is proven, and nothing is checked or
+taken back after a merge.
+
 ## Context and Problem Statement
 
 Some teams want the factory to work on its own: a card in To do should end

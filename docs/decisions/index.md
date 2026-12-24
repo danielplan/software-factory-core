@@ -70,4 +70,5 @@ one choice each, with the options considered and the reasons.
 - [0110: Each question is asked once, and a control is made on demand, kept apart](0110-each-question-once-and-controls-made-on-demand.md)
 - [0111: A card says "every check passes" only when checks ran](0111-a-card-says-every-check-passes-only-when-checks-ran.md)
 - [0112: The test files run side by side, each in a process of its own](0112-test-files-run-side-by-side.md)
-- [0113: Folders go when their card or exploration is done, never with work still needed](0113-folders-go-when-their-card-is-done.md)
+- [0113: The drawn line is the whole logic: merge only when everything is proven](0113-the-drawn-line-is-the-whole-logic.md)
+- [0114: Folders go when their card or exploration is done, never with work still needed](0114-folders-go-when-their-card-is-done.md)

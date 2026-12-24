@@ -98,15 +98,6 @@ process.env.KOBBLE_MAIN_CHECKS = mkdtempSync(
   join(tmpdir(), "kobble-main-checks-test-"),
 );
 
-// The one-at-a-time turn for checks (builder/checks-turn.ts) is a file of
-// this run's own too: when the factory runs these tests as a card's check it
-// holds the computer's turn, and a test that runs checks would wait for it
-// until its time limit.
-process.env.KOBBLE_CHECKS_TURN = join(
-  mkdtempSync(join(tmpdir(), "kobble-checks-turn-test-")),
-  "turn",
-);
-
 // Kobble's home folder (its list of projects, what is set once for every
 // project) is a folder of this run's own too: a test never reads or changes
 // the computer's.

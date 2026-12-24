@@ -25,6 +25,7 @@ import { RunHistory } from "./run-history";
 import { FlowChart } from "./flow-chart";
 import { LineChoice } from "./flow-lines";
 import { marksOf, narrowed } from "./flow-layout";
+import { mergeSwitch } from "./merge-switch";
 import { FlowStepPanel } from "./flow-step-panel";
 
 function Legend() {
@@ -117,6 +118,9 @@ function cardNumber(params: URLSearchParams): number | null {
   return Number(params.get("card")) || null;
 }
 
+// Whether it merges by itself changes the drawing's last arrows.
+const mergesByItself = (state: FactoryState) => mergeSwitch(state)?.on === true;
+
 function FlowLine({ state }: Readonly<{ state: FactoryState }>) {
   const t = useTranslation().t;
   const box = useRef<HTMLDivElement>(null);
@@ -129,6 +133,7 @@ function FlowLine({ state }: Readonly<{ state: FactoryState }>) {
   const view = narrowed(state.flow, line);
   const nameOf = (id: string) => nameIn(state, id);
   const step = chosenStep(view, chosen);
+  const auto = mergesByItself(state);
   return (
     <div className="grid gap-3">
       <DialogDescription className="flex items-start gap-2 text-[13px] text-muted-foreground">
@@ -156,6 +161,8 @@ function FlowLine({ state }: Readonly<{ state: FactoryState }>) {
           <ReactFlowProvider>
             <FlowChart
               view={view}
+              auto={auto}
+              key={String(auto)}
               names={nameOf}
               shown={{
                 chosen,
@@ -199,7 +206,7 @@ export function HowItBuilds({
         if (!still) void navigate("/factory");
       }}
     >
-      <DialogContent className="max-h-[92vh] gap-3 rounded-[20px] sm:max-w-[min(1280px,94vw)]">
+      <DialogContent className="max-h-[92vh] gap-3 overflow-y-auto rounded-[20px] sm:max-w-[min(1280px,94vw)]">
         <DialogTitle className="flex items-center gap-2 text-[17px]">
           <Workflow aria-hidden className="size-[18px]" />
           {t("factory.flow.title")}

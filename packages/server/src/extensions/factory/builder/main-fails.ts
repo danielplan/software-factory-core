@@ -32,7 +32,7 @@ export type MainOptions = {
   card?: number;
   cards?: Cards;
   shell?: Shell;
-  // Runs checks in a copy of main (checks.ts: runChecks, waiting its turn).
+  // Runs checks in a copy of main (checks.ts: runChecks).
   runIn: (folder: string, checks: Check[]) => Promise<CheckOutcome>;
   onActivity: (line: string) => void;
 };

@@ -14,7 +14,7 @@ plan on the card, 2026-12-23).
 4. Hub: the same for closed projects (`builder/closed-project.ts`).
 5. Explorations: push before a copy goes; unused copies only with commits on
    the code host.
-6. Decision 0113 and the pages.
+6. Decision 0114 and the pages.
 
 Checks: `card-folders.test.ts`, `prototype-copies.test.ts`,
 `copy-upkeep.test.ts`, `prototype-changes-kept.test.ts`,
@@ -32,7 +32,7 @@ changes: what is kept is said in the server's log, as before.
 - The sweep of merged copies does not check for unpushed commits; the branch
   stays on the computer.
 - `docs/decisions/index.md` clashed with main (every decision adds a row): a
-  candidate to split. The card's decision moved from 0110 to 0113.
+  candidate to split. The card's decision moved from 0110 to 0113, then to 0114 (main took 0113).
 - `docs/reference/features/index.md` is at its word limit, so
   `folder-cleanup.md` is linked from `build-copies.md` only.
 

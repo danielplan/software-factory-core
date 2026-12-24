@@ -9,6 +9,7 @@ import {
   narrowed,
   marksOf,
   outcomesOf,
+  TO_DONE,
   TO_REVIEW,
 } from "../src/extensions/factory/flow-layout.ts";
 
@@ -26,6 +27,7 @@ const step = (id: string, more: Partial<FlowStep> = {}): FlowStep => ({
   fail: null,
   fixes: null,
   asksWhen: null,
+  ends: [],
   replaces: null,
   ...more,
 });
@@ -33,12 +35,14 @@ const step = (id: string, more: Partial<FlowStep> = {}): FlowStep => ({
 const VIEW: FlowView = {
   line: [
     step("take", { phase: "prepare", who: "runner" }),
-    step("implement", { fail: { when: "blocked", back: null, rounds: null } }),
+    step("implement", {
+      fail: { when: "blocked", back: null, rounds: null, then: null },
+    }),
     step("checks", { phase: "verify", who: "runner" }),
     step("persona", {
       phase: "test",
       by: "testing",
-      fail: { when: "bug", back: "implement", rounds: 2 },
+      fail: { when: "bug", back: "implement", rounds: 2, then: null },
     }),
   ],
   lines: [],
@@ -46,7 +50,7 @@ const VIEW: FlowView = {
     step("fix", {
       phase: "verify",
       fixes: { step: "checks", when: "red", rounds: 3 },
-      fail: { when: "still red", back: null, rounds: null },
+      fail: { when: "still red", back: null, rounds: null, then: null },
     }),
     step("lost", { fixes: { step: "gone", when: "x", rounds: 1 } }),
   ],
@@ -88,11 +92,14 @@ test("the arrows: along the line, to a fixer and back, and back over the top", (
   assert.equal(of("persona", TO_REVIEW)?.out, "r");
   assert.deepEqual(
     [of("checks", "fix")?.label, of("checks", "fix")?.fail],
-    ["red, ≤3", true],
+    [{ when: "red", rounds: 3, then: null }, true],
   );
   assert.equal(of("fix", "checks")?.fail, false);
   const back = of("persona", "implement");
-  assert.deepEqual([back?.out, back?.into, back?.label], ["t", "t", "bug, ≤2"]);
+  assert.deepEqual(
+    [back?.out, back?.into, back?.label],
+    ["t", "t", { when: "bug", rounds: 2, then: null }],
+  );
   assert.ok((back?.offset ?? 0) > 0);
 });
 
@@ -111,7 +118,7 @@ test("a step with a failure can stop and ask; where each failure goes", () => {
   ]);
   // A step that also asks the owner on a second outcome says both.
   const two = step("two", {
-    fail: { when: "needs changes", back: "implement", rounds: 2 },
+    fail: { when: "needs changes", back: "implement", rounds: 2, then: null },
     asksWhen: "couldn't test",
   });
   assert.deepEqual(outcomesOf(two, VIEW), [
@@ -119,6 +126,12 @@ test("a step with a failure can stop and ask; where each failure goes", () => {
     { when: "couldn't test", to: null, rounds: null },
   ]);
   assert.equal(asksOwner(step("only", { asksWhen: "x" })), true);
+  // A failure that ends in a column once the rounds are used up asks nothing.
+  const merge = { when: "main moved", back: "checks", rounds: 3 };
+  assert.equal(
+    asksOwner(step("merge", { fail: { ...merge, then: "review" } })),
+    false,
+  );
 });
 
 test("a team's line leaves out its steps and their fixers", () => {
@@ -157,4 +170,58 @@ test("a card's run marks each step by how it last went, and its failures", () =>
   ]);
   assert.deepEqual(marks.checks, { outcome: "passed", fails: 1, note: "red" });
   assert.deepEqual(marks.persona, { outcome: "now", fails: 0, note: null });
+});
+
+// The end of the core's line: a decision, Merge, and the two places a card
+// ends.
+const END: FlowView = {
+  line: [
+    step("take", {
+      who: "runner",
+      ends: [{ when: "already merged", to: "done" }],
+    }),
+    step("checks", { who: "runner" }),
+    step("proven", {
+      who: "runner",
+      icon: "decision",
+      ends: [{ when: "no", to: "review" }],
+    }),
+    step("merge", {
+      who: "runner",
+      fail: { when: "main moved", back: "checks", rounds: 3, then: "review" },
+      ends: [
+        { when: "merged", to: "done" },
+        { when: "not merged", to: "review" },
+      ],
+    }),
+  ],
+  lines: [],
+  fixers: [],
+};
+
+test("a card ends in Done at the row's end, or in Review under the decision", () => {
+  const { spots, links } = flowLayout(END);
+  assert.equal(spots.at(-1)?.id, TO_REVIEW);
+  const review = spots.find((spot) => spot.id === TO_REVIEW);
+  assert.equal(review?.x, spots.find((spot) => spot.id === "proven")?.x);
+  assert.ok((review?.y ?? 0) > 0);
+  const of = (from: string, to: string) =>
+    links.find((link) => link.from === from && link.to === to)?.label?.when;
+  assert.equal(of("proven", "merge"), "yes");
+  assert.equal(of("proven", TO_REVIEW), "no");
+  assert.equal(of("merge", TO_DONE), "merged");
+  assert.equal(of("merge", TO_REVIEW), "not merged");
+  assert.equal(of("merge", "checks"), "main moved");
+  // An early ending in Done is said under the step.
+  assert.deepEqual(spots.find((spot) => spot.id === "take")?.early, [
+    "already merged",
+  ]);
+});
+
+test("with Merge by itself off, every card goes to Review but the owner's Merge", () => {
+  const { links } = flowLayout(END, false);
+  const of = (from: string, to: string) =>
+    links.find((link) => link.from === from && link.to === to)?.label?.when;
+  assert.equal(of("proven", "merge"), "only your Merge");
+  assert.equal(of("proven", TO_REVIEW), "every other card");
 });
