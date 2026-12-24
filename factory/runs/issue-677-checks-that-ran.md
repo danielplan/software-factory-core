@@ -106,3 +106,7 @@ Full test suite not run here (the factory runs it).
 
 - **Answer:** Safe to merge, look at one thing after
 - **Say:** Cards now say when nothing was checked, and this was seen working with real demo cards. The full set of Kobble's tests was not run in this check; the factory runs it before the pull request. After merging, look that main still passes.
+
+## Fix the checks (round 1)
+
+`situation-switch.test.ts` read `situation.txt` as soon as it existed, before the reset command had written into it (`'' !== 'first-visit'`). Reproduced with a one-second pause in the stand-in command. The test now waits for the run to show the new situation, then reads the file; its assertions are unchanged.

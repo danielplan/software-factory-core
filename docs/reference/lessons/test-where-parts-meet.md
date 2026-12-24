@@ -76,3 +76,8 @@
 - **The pretend Claude takes a bare tag for a placeholder.** In a call's
   arguments it replaces `<word>` with a saved path, so a sketch written into
   a test loses its `<b>`. Keep: give the tags in such HTML an attribute.
+- **A file a command writes can be there and still empty.** The shell makes it
+  before it writes into it, so a test that waited for the file read nothing on
+  a busy computer and passed alone. Keep: wait for what the command says after
+  writing (here the run shown as running), not for the file
+  ([card 677](../../../factory/runs/issue-677-checks-that-ran.md)).
