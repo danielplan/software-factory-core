@@ -3,7 +3,7 @@
 ## Request
 
 [Card #893](https://github.com/danielplan/software-factory-core/issues/893):
-build [#874](issue-874-tests-clean-up-temp.md) again so that main passes. It
+build [#874](issue-893-tests-clean-up-temp-first-try.md) again so that main passes. It
 was taken back out after main failed on `prototype-address.test.ts`.
 
 ## Why main failed
@@ -136,3 +136,10 @@ In `docs/reference/lessons/`: the runner's process loads no setup and a linked
 temporary folder fails two tests (`tests-temporary-folders.md`); a change taken
 out of main has to be reverted back, not merged again
 (`the-builder-and-its-checks.md`).
+
+## Checks before the pull request, round 1
+
+- `shot-names.test.ts` failed: Chromium's socket path was too long inside the
+  run's folder (the factory's `TMPDIR` is already long). Reproduced with a
+  `TMPDIR` of 43 characters. The test now gives its browser a short folder.
+- #874's record renamed after this card (`…-first-try.md`).

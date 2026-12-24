@@ -17,12 +17,12 @@
   hand (`/tmp`) is outside it. To see what a run leaves, give it a new empty
   folder as `TMPDIR`: other runs fill the computer's own meanwhile, and npm
   adds `node-compile-cache`
-  ([card 874](../../../factory/runs/issue-874-tests-clean-up-temp.md)).
+  ([card 874](../../../factory/runs/issue-893-tests-clean-up-temp-first-try.md)).
 - **A run that fails in its closing check can still exit 0.** When the `after`
   hook in `scripts/test-setup.mjs` throws (programs left running) in a run of
   one process, the run prints the error and passes. Keep: read the output, and
   judge such a test by what it prints, not by the exit code
-  ([card 874](../../../factory/runs/issue-874-tests-clean-up-temp.md)).
+  ([card 874](../../../factory/runs/issue-893-tests-clean-up-temp-first-try.md)).
 - **The test runner's own process does not load `--import`.** With test files
   side by side, only each file's process runs `scripts/test-setup.mjs` (seen on
   Node 24), so there is no one folder for a whole run. Keep: what must happen
@@ -32,4 +32,10 @@
   `codex.test.ts` and `copy-remade.test.ts` failed with one, on main too;
   macOS's own is reached that way, and nothing was run there. Keep: compare
   folders by their real paths
+  ([card 893](../../../factory/runs/issue-893-tests-clean-up-temp-again.md)).
+- **A full Chromium does not start in a long temporary folder.** It makes a
+  socket there, and the run's folder inside the factory's own made the path too
+  long. Keep: a test that starts one gives it a short folder of the computer's
+  and removes it (`packages/server/test/shot-names.test.ts`); run such a test
+  with a long `TMPDIR` too
   ([card 893](../../../factory/runs/issue-893-tests-clean-up-temp-again.md)).
