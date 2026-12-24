@@ -13,6 +13,8 @@ export type Described = {
   // The branch's other pictures.
   more: string[];
   link: (path: string) => string;
+  // What is the same picture under two names; the path, when not said.
+  same?: (path: string) => string;
 };
 
 // The most left-over pictures a description shows.
@@ -114,17 +116,30 @@ function promise(
   ].join("\n\n");
 }
 
+// The paths whose picture was not shown before; they count as shown now.
+function unseen(
+  paths: string[],
+  shown: Set<string>,
+  same: (path: string) => string,
+): string[] {
+  return paths.filter((path) => {
+    const key = same(path);
+    if (shown.has(key)) return false;
+    shown.add(key);
+    return true;
+  });
+}
+
 // Each promise with its own pictures, but none shown before.
 function proofSection(
   proof: CheckedPromise[],
   shown: Set<string>,
-  link: Link,
+  { link, same }: { link: Link; same: (path: string) => string },
 ): string {
   if (proof.length === 0) return "";
   const listed = proof.map((one, at) => {
-    const own = (one.screenshots ?? []).filter((path) => !shown.has(path));
-    for (const path of own) shown.add(path);
-    return promise(one, at, [...new Set(own)], link);
+    const own = unseen(one.screenshots ?? [], shown, same);
+    return promise(one, at, own, link);
   });
   return ["## Proof", ...listed].join("\n\n");
 }
@@ -166,21 +181,21 @@ export function described({
   proof,
   more,
   link,
+  same = (path) => path,
 }: Described): string {
-  const shown = new Set(pictures.map((one) => one.path));
+  const paths = pictures.map((one) => one.path);
+  const shown = new Set(paths.map(same));
   const onScreen = changed(pictures, link);
-  const proved = proofSection(proof, shown, link);
-  const words = without(text, [...shown]);
+  const proved = proofSection(proof, shown, { link, same });
+  const words = without(text, paths);
   // A picture the words still show is not shown again.
   const written = [...words.matchAll(IMAGE_LINK)].map(
     (found) => found[1] ?? "",
   );
-  const rest = [...new Set(more)]
-    .filter(
-      (path) =>
-        !shown.has(path) && !written.some((target) => shows(target, path)),
-    )
-    .slice(0, MOST_MORE);
+  const left = more.filter(
+    (path) => !written.some((target) => shows(target, path)),
+  );
+  const rest = unseen(left, shown, same).slice(0, MOST_MORE);
   return [words, onScreen, proved, folded(rest, link)]
     .filter(Boolean)
     .join("\n\n");

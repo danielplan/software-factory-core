@@ -71,9 +71,22 @@ async function shownFrom(
   fileLink: (commit: string, path: string) => string,
 ) {
   if (copy === null)
-    return { proof: [], more: [], there: () => false, link: String };
-  const held = new Set(
-    (await run("git", ["-C", copy, "ls-files", "-z"])).split("\0"),
+    return {
+      proof: [],
+      more: [],
+      there: () => false,
+      link: String,
+      same: String,
+    };
+  // Each file the commit holds, by its path: what it holds (`ls-files -s`
+  // says "mode blob stage<tab>path").
+  const held = new Map(
+    (await run("git", ["-C", copy, "ls-files", "-s", "-z"]))
+      .split("\0")
+      .map((line) => {
+        const [about = "", path = ""] = line.split("\t");
+        return [path, about.split(" ")[1] ?? path];
+      }),
   );
   const there = (path: string) => held.has(path);
   const promises = readCheck(copy, card)?.promises ?? [];
@@ -88,7 +101,8 @@ async function shownFrom(
   // The pictures the branch adds or changes (the screenshots of its run).
   const changed = await changedFiles(copy, base);
   const more = changed.filter((file) => IMAGE.test(file) && there(file));
-  return { proof, more, there, link };
+  const same = (path: string) => held.get(path) ?? path;
+  return { proof, more, there, link, same };
 }
 
 // Opens the card's pull request, or updates the one there is; its address.
@@ -107,7 +121,7 @@ export async function openOrUpdate(
   const branch = branchOf(card.number);
   const base = await pullRequests.baseBranch();
   const copy = at ? (await at.build()).path : null;
-  const { proof, more, there, link } = await shownFrom(
+  const { proof, more, there, link, same } = await shownFrom(
     copy,
     card.number,
     base,
@@ -127,6 +141,7 @@ export async function openOrUpdate(
       proof,
       more: [],
       link,
+      same,
     });
     await pullRequests.comment(found.number, markComment(comment, "fixed"));
     return found.url;
@@ -139,6 +154,7 @@ export async function openOrUpdate(
     proof,
     more,
     link,
+    same,
   });
   const made = await pullRequests.open({
     branch,

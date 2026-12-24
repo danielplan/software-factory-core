@@ -117,6 +117,27 @@ test("the proof shows each promise with its verdict, what was seen and its pictu
   assert.ok(body.includes("![Picture 1](https://example.test/other.png)"));
 });
 
+test("the same picture under another name is not shown again", () => {
+  const body = described({
+    text: "Built it.",
+    pictures: [picture("new.png", "after")],
+    proof: [
+      {
+        promise: "It greets.",
+        verdict: "proven",
+        screenshots: ["copy.png"],
+      },
+    ],
+    more: ["again.png", "other.png"],
+    link,
+    same: (path) => (path === "other.png" ? path : "one"),
+  });
+  assert.deepEqual(images(body), [
+    "https://example.test/new.png",
+    "https://example.test/other.png",
+  ]);
+});
+
 test("a picture the words link at an earlier commit is not shown twice, on either code host", () => {
   const words = [
     "![a](https://github.com/o/r/blob/abc/new.png?raw=true)",
