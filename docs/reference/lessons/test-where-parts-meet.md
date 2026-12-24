@@ -11,6 +11,13 @@
   test that goes all the way through in the real environment
   ([decision 0083](../../decisions/0083-every-factory-tests-in-a-real-environment-it-keeps-working.md)),
   with only the AI and GitHub faked.
+- **A hand-made input on the reading side hides what the writer sends.** The
+  page's tests gave it an `ask` of their own, the server's tests stopped at the
+  comment, and both stayed green while the question was dropped between them.
+  Keep: take what the real writer wrote through to what the page shows, as
+  `packages/dashboard/test/stuck-questions.test.ts` does (a page test may
+  import the server's writers)
+  ([card 879](../../../factory/runs/issue-879-stuck-box-whole-question.md)).
 - **Two readers of one file need one rule.** The fix of 514 covered the look
   the page shows; the tokens a drawing borrows (core's `designTokens`) kept the
   quote marks, and the first test in the environment found it. A theme file
