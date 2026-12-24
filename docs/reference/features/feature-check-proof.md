@@ -88,7 +88,8 @@ A card's pull request is laid out by the factory, in this order:
 4. **More pictures**: the other pictures the branch adds or changes, at most
    12, folded away.
 
-No picture appears twice, also not the same one under two names. A change with nothing to see has no picture section.
+No picture appears twice, also not the same one under two names. A change with
+nothing to see has no picture section.
 The layout is the factory's (`builder/description.ts`), so it never depends on
 how an agent writes it.
 

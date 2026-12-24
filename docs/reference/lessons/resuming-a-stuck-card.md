@@ -58,3 +58,10 @@
   Comments keep no record of column moves. Keep: read what the builder waits
   for from the last note, not from the column (`stuckOf`)
   ([card 879](../../../factory/runs/issue-879-stuck-box-whole-question.md)).
+- **What a step said is gone with its job.** A job that goes on at a later
+  step skips Implement, so a description kept only in memory came out empty
+  and a pull request had pictures and no words. Keep: what a later step needs
+  is written on the card's branch and read back (`builder/built-file.ts`). Such
+  a commit is not building: it moves the commit Implement started from, or a
+  check that passed before a restart is run again
+  ([card 867](../../../factory/runs/issue-867-before-after.md)).
