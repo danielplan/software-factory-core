@@ -4,19 +4,25 @@
 
 **Type:** Reference · Answers: which traps have we hit running test files side by side, and what do we keep doing?
 
-- **Looking whether a port is free does not make it yours.** With test files
-  side by side, two took the same port between the look and the use. Keep:
+- **Looking whether a port is free does not make it yours.** Another process
+  can take it between the look and the use; this is the likely cause of a test
+  that failed once beside other runs. Keep:
   hold it by listening on something (the block's own mark) for as long as the
   process runs
   ([card 939](../../../factory/runs/issue-939-tests-side-by-side.md)).
 - **A test can cover code only by accident.** In one long process, work a test
-  left running went on during the next tests and was counted as covered. A
-  process per file ends it, so a few functions lost their cover
+  left running most likely went on during the next tests and was counted as
+  covered: with a process per file, a few functions lost their cover
   (`tidy` in `try-copy.ts`). Keep: when a line matters, a test of its own
   reaches it
   ([card 939](../../../factory/runs/issue-939-tests-side-by-side.md)).
 - **`localhost` is two addresses.** A server on `127.0.0.1` and a stranger on
-  `::1` can hold the same port number, and `localhost` tried the stranger
-  first: a test got "Invalid request" from a program that was not Kobble. Keep:
+  `::1` can hold the same port number, and `localhost` tries `::1` first
+  (tried with two small servers). Most likely why a test once got "Invalid
+  request", which Kobble does not say; what answered was not seen. Keep:
   the tests try IPv4 first (`scripts/test-setup.mjs`)
+  ([card 939](../../../factory/runs/issue-939-tests-side-by-side.md)).
+- **The time limit is per test, not per file.** With a process per file, a
+  file whose tests together take longer than `--test-timeout` still passes.
+  Keep: a slow file is not stopped as a whole; look at its single tests
   ([card 939](../../../factory/runs/issue-939-tests-side-by-side.md)).

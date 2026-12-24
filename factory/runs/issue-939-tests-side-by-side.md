@@ -163,3 +163,14 @@ The copy's Kobble page was not opened: the card changes no screen.
 - **Answer:** Ready to merge
 - **Say:** The full checks were seen passing nine times out of nine and take about 3 minutes
   instead of 9 on this computer.
+
+## Learnings
+
+Lessons: `docs/reference/lessons/tests-side-by-side.md`. Decision:
+`docs/decisions/0112-test-files-run-side-by-side.md`. How tests run: the repository conventions.
+
+## Later
+
+- Kobble's server listens on `127.0.0.1` but names itself `localhost`: a program on `::1` with the
+  same port could answer a page that asks for it. Seen only in the tests.
+- The lessons index is close to its 1,200 words; the next lesson page may need the index split.
