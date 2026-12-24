@@ -11,8 +11,8 @@ not limited by an AI: the AI is used for real.
 prompt lists one (a made-up user and password, `standIns.signIn` in the
 product's `product.json`), sign in once with it on the product's real sign-in
 page, click the flows behind it through, take the screenshots after signing
-in and name it in the promise's block (`- **Mocked:** stand-in sign-in`).
-Write no "Feature check limited" section then. You never make an account
+in and name it in the promise's `mocked` ("stand-in sign-in").
+Give no `limited` then. You never make an account
 yourself. If that one sign-in fails (a wrong password, no such user), stop
 there: do not try again, wait on it or look for another way in, and make the
 check limited as below, the reason "stand-in sign-in failed".
@@ -30,22 +30,18 @@ limited. Only what no stand-in and no mock can show is limited. Then:
 
 - Do everything else you can: the pages that can be reached without it,
   the product's tests for the rest, a screenshot of each reachable state.
-  Every promise you can prove is proven in the Proof as usual
+  Every promise you can prove is `proven` as usual
   ([proof.md](proof.md)); a promise behind the account or the live service
-  is **Not proven** there, with "needs sign-in" (or the like) as the reason.
+  is `not-proven`, with "needs sign-in" (or the like) as its `why`.
 - Never stop the run for it, never make an account (a sign-up, a database
   row, a token) and never look for a real key.
-- In the Result add a section **`### Feature check limited`**: the reason in
-  one line (needs sign-in, needs live AI, no emulator), then a list of the parts you could
-  not try, each with how the owner tries it by hand.
-  The factory reads this heading: the pull request is not merged by itself and
-  waits in Review with your list, and the promises Not proven show yellow
-  there, so Merge asks first. This is the only case where a promise Not
-  proven goes with `STATUS: done`.
-  Write it only when the check was limited, never as part of a "holds up".
-- End with `STATUS: done`.
+- Finish `done` with **`limited`**: the reason in one line (needs sign-in,
+  needs live AI, no emulator), then the parts you could not try, each with how
+  the owner tries it by hand. The pull request is then not merged by itself
+  and waits in Review with your words, and the promises `not-proven` show
+  yellow there, so Merge asks first. Give `limited` only when the check was
+  limited, never as part of a "holds up".
 
 When the owner finds an untried part broken, they say so on the card; it comes
 back to the builder as a change to make, and waits for the owner again after
-the next check. When that check is no longer limited (the owner or a stand-in
-now covers it), take the section out of the Result.
+the next check.

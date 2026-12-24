@@ -13,7 +13,7 @@ A file named may also carry conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`) c
 - When the clash is in a file that every card adds to or one past the size limits, settle it, then say so in the run's Later section as a candidate to split (`software-factory check-size` refuses it growing further).
 - Run the tests near the files you settled.
 - Then `git commit` (it finishes the merge, when one is open), and carry on with the task.
-- When the two sides cannot both stay, say how they clash and ask. `STATUS: blocked`.
+- When the two sides cannot both stay, finish `needs_you`: say how they clash and ask.
 
 ## Inside the factory's line, or by hand
 

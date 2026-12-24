@@ -1,24 +1,15 @@
 # Asking the owner
 
-The owner may answer on GitHub or on the factory's Factory page. Whenever
-you end with `STATUS: question` or `STATUS: blocked`, put the question in
-this shape too, as the last thing before the status line, so the page can
-show it with buttons:
+The owner may answer on GitHub or on the factory's Factory page, which shows
+your question with a button for each answer. You ask by ending your step with
+the `finish` tool's `needs_you`:
 
-```
-<!-- software-factory:ask
-{"about": "What the card is about, in one line",
- "where": "Where the work is now, in one line",
- "question": "The question, in plain everyday words",
- "answers": [
-   {"key": "A", "answer": "The first answer", "means": "What it changes in practice, in one line"},
-   {"key": "B", "answer": "The second answer", "means": "…"}
- ],
- "suggested": "A"}
--->
-```
+- `question`: one question, in plain everyday words.
+- `why`: why you cannot decide it yourself, and where the work is now.
+- `answers`: two to four, each with the `answer` and what it `means` in
+  practice, in one line. They must mean different things.
+- `suggested`: the letter (A, B, …) of the one you recommend.
+- `finished`: what is already done, so nothing is lost while the card waits.
 
-Two to four answers; `suggested` is the one you recommend (or leave it
-out). The visible comment above it still says everything in words: the
-block is only for the page. An open question with no sensible answers to
-pick from leaves `answers` empty.
+A question that is no choice between outcomes (an access only the owner can
+give) still has its answers: what happens when they give it, and when not.
