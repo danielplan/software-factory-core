@@ -288,7 +288,7 @@ function workRoutes(work: ConnectedWork): Record<string, Route> {
 }
 
 // A card of To do put on top, or right after another one (the page's drag
-// and Build next); answered once the board is read again.
+// and Build next), answered once the board is read again.
 function orderRoutes(
   cards: Host["cards"],
   work: ConnectedWork,
@@ -298,8 +298,12 @@ function orderRoutes(
       const { number, after } = (body ?? {}) as Record<string, unknown>;
       if (!isNumber(number) || !(after === null || isNumber(after)))
         throw new Refused("Say which card goes where.");
-      await orderCard(cards(), number, after);
-      await work.orRefuse().refresh();
+      // Read again when refused too: a card taken meanwhile leaves To do.
+      try {
+        await orderCard(cards(), number, after);
+      } finally {
+        await work.orRefuse().refresh();
+      }
       return { ordered: number };
     },
   };
