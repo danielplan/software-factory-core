@@ -95,3 +95,23 @@ Reviewed the diff against the plan and the callers of what changed.
    it goes under the name where the column is narrow. The sideways scroll in German at phone width
    stays with Review's head hidden (the Stuck box).
    ![it](issue-900-check-it-off-1440.png) ![de](issue-900-check-de-on-390.png)
+
+### Second round (the first had no Proof)
+
+Walked again in the running page, on the demo board; nothing needed fixing.
+
+1. **Switch and look.** Off, then on; with ten cards and with none (the column emptied in the
+   browser's copy of the page's answer). No settings menu, no Merge all.
+   ![off](issue-900-check2-first.png) ![on](issue-900-check2-on.png) ![empty](issue-900-check2-empty-on.png)
+2. **One setting, three places.** On at the board showed in Settings; off saved in Settings showed
+   on the board and the map; on at the map showed on the board and in Settings.
+   ![map](issue-900-check2-map-on.png) ![settings](issue-900-check2-settings-off.png)
+3. **A save that fails** (answered 500 by the browser), from on and from off: the switch stayed,
+   the problem stood under it, the next press saved. ![failed](issue-900-check2-failed-from-off.png)
+4. **Merge on one card**, with a stand-in pull request on #902 and #903: the real server was asked
+   and refused (no pull request); with a stand-in success the card said Merged. #903 asked first
+   and sent "anyway". Merge tests pass. ![ask](issue-900-check2-merge-903-ask.png) ![merged](issue-900-check2-merge-902-merged.png)
+5. **en, de, it at 1920, 1440, 1100, 390, 320**, on and off: the pill never cut or outside its
+   column. ![de](issue-900-check2-de-1440-on.png) ![it](issue-900-check2-it-320-off.png)
+
+Console errors: only the made-up 500s and the refused merges.
