@@ -6,7 +6,7 @@
 // failing linter or type check is never taken for one.
 
 import { existsSync } from "node:fs";
-import { join, relative, resolve, sep } from "node:path";
+import { relative, resolve, sep } from "node:path";
 
 import type { Cards } from "../../../cards/cards.ts";
 import { reportOf } from "./check-report.ts";
@@ -117,12 +117,12 @@ async function passAlone(
   tests: InCopy[],
 ): Promise<boolean> {
   const shell = options.shell ?? realShell;
-  for (const path of new Set(tests.map((one) => one.path))) {
-    const file = relative(options.copy, path).split(sep).join("/");
+  const files = new Map(tests.map((one) => [one.file, one.path]));
+  for (const [file, path] of files) {
     options.onActivity(`A test failed in ${file}: running it again alone`);
     const command = (result.testFile ?? "").replaceAll(
       "{file}",
-      JSON.stringify(join(path)),
+      JSON.stringify(path),
     );
     const again = await shell(result.folder, command, result.env);
     if (!again.ok) return false;

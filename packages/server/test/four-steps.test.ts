@@ -105,6 +105,10 @@ test("red tests after Try it: it looks again at what the fix touches", async () 
   });
   assert.deepEqual(order, ["tests 1", "try", "tests 2", "tests 3", "try"]);
   assert.match(prompts.at(-1) ?? "", /Look again at what that change touches/);
+  assert.match(
+    prompts.at(-1) ?? "",
+    /git show [0-9a-f]{40}:factory\/runs\/issue-2-feature-check\.md/,
+  );
 });
 
 // A job the factory closed on goes on where it was.

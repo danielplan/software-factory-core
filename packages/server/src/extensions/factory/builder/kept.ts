@@ -28,8 +28,9 @@ export class Keeping {
     this.save = save;
   }
 
-  set(more: Partial<Record<keyof Kept, Kept[keyof Kept] | undefined>>): void {
-    this.kept = { ...this.kept, ...more } as Kept;
+  // A part given as undefined is forgotten.
+  set(more: { [Part in keyof Kept]?: Kept[Part] | undefined }): void {
+    this.kept = { ...this.kept, ...more };
     this.save(this.kept);
   }
 

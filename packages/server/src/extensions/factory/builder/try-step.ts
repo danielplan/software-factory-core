@@ -3,14 +3,15 @@
 // such a change it looks again at what the change touches.
 
 import { randomUUID } from "node:crypto";
+import { join, relative, sep } from "node:path";
 
 import type { PlacedStep } from "@software-factory/core";
 
 import { headOf } from "../../../push.ts";
 import { checkOutcome, nothingToCheck } from "./check-ends.ts";
-import { forgetCheck, readCheck } from "./check-file.ts";
-import { ownStepTurn } from "./copy-products.ts";
-import type { Keeping, Kept } from "./kept.ts";
+import { checkFileName, forgetCheck, readCheck } from "./check-file.ts";
+import { ownStepTurn, runsFolderOf } from "./copy-products.ts";
+import type { Keeping } from "./kept.ts";
 import type { Conversation, LineTools } from "./line-tools.ts";
 import { type Outcome, outcomeOf, type StepInput } from "./walk.ts";
 
@@ -48,6 +49,7 @@ export class OwnSteps {
     }
     if (checking && (await nothingToCheck(this.tools))) return passed();
     this.passedBefore.clear();
+    const told = checking ? await this.lookAgain(input) : input;
     if (checking)
       forgetCheck((await this.tools.at.build()).path, this.tools.card.number);
     const conversation = this.own.get(step.id) ?? {
@@ -57,7 +59,7 @@ export class OwnSteps {
     const turn = await ownStepTurn(
       this.tools,
       step,
-      checking ? lookAgain(input, this.keeping.kept) : input,
+      told,
       conversation,
       checking ? "check" : "step",
     );
@@ -87,7 +89,9 @@ export class OwnSteps {
     const { kept } = this.keeping;
     if (step.id === "check-feature" && kept.tried) {
       const copy = (await this.tools.at.build()).path;
-      return triedAlready(copy, this.tools.card.number, kept)
+      const holds =
+        !kept.tried.stale && readCheck(copy, this.tools.card.number) !== null;
+      return holds
         ? "tried already, and the product was not changed since"
         : null;
     }
@@ -97,7 +101,7 @@ export class OwnSteps {
   }
 
   // Whether the step passed in the job the factory closed on, and this job
-  // has built nothing since (Implement and Refactor committed nothing).
+  // has built nothing since (Build committed nothing).
   // Only for its first round: one sent back is checked again. A feature
   // check whose result was not kept is made again.
   private async checkedBefore(step: PlacedStep): Promise<boolean> {
@@ -111,28 +115,29 @@ export class OwnSteps {
     );
   }
 
+  // After the product changed for the card, what Try it is told besides:
+  // where to see the change, and the result it gave before.
+  private async lookAgain(input: StepInput): Promise<StepInput> {
+    const { tried } = this.keeping.kept;
+    if (!tried?.stale) return input;
+    const copy = (await this.tools.at.build()).path;
+    const file = join(
+      relative(copy, runsFolderOf(copy)),
+      checkFileName(this.tools.card.number),
+    )
+      .split(sep)
+      .join("/");
+    const why = [
+      `You are asked again, whether or not you sent anything back: the card was tried at commit ${tried.at}, and the product was changed for it since (red tests fixed, or a clash with main).`,
+      `Look again at what that change touches (\`git diff ${tried.at} HEAD\`); a promise it does not touch keeps its verdict from the earlier result (\`git show ${tried.at}:${file}\`).`,
+    ].join(" ");
+    return {
+      ...input,
+      report: [input.report, why].filter(Boolean).join("\n\n"),
+    };
+  }
+
   private async head(): Promise<string> {
     return await headOf((await this.tools.at.build()).path);
   }
-}
-
-function triedAlready(copy: string, card: number, kept: Kept): boolean {
-  return (
-    kept.tried !== undefined &&
-    !kept.tried.stale &&
-    readCheck(copy, card) !== null
-  );
-}
-
-function lookAgain(input: StepInput, kept: Kept): StepInput {
-  if (!kept.tried?.stale) return input;
-  const { at } = kept.tried;
-  const why = [
-    `The card was tried at commit ${at}, and the product was changed for it since (red tests fixed, or a clash with main).`,
-    `Look again at what that change touches (\`git diff ${at} HEAD\`); a promise it does not touch keeps its verdict from the earlier result (\`git show ${at}\` has its feature check file).`,
-  ].join(" ");
-  return {
-    ...input,
-    report: [input.report, why].filter(Boolean).join("\n\n"),
-  };
 }
