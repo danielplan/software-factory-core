@@ -11,14 +11,13 @@ import { randomUUID } from "node:crypto";
 
 import type { PlacedStep } from "@software-factory/core";
 
-import { headOf, publishBranch } from "./branches.ts";
+import { headOf } from "./branches.ts";
 import { branchOf } from "../../../cards/cards.ts";
-import { checkOnce, type Earlier } from "./checks.ts";
+import { ChecksStep } from "./checks-step.ts";
 import { ownStepTurn } from "./copy-products.ts";
 import { withImplementProducts } from "./implement-products.ts";
 import { keepKnowledge } from "./knowledge-kept.ts";
 import { lookAtMain } from "./main-check.ts";
-import { onNewestMain } from "./newest-main.ts";
 import {
   buildPrompt,
   fixChecksPrompt,
@@ -28,7 +27,9 @@ import {
 import { earlierWork } from "./run-file.ts";
 import type { Answer, Conversation, LineTools } from "./line-tools.ts";
 import { startCard } from "./claim.ts";
-import { handOver } from "./hand-over.ts";
+import { openPullRequest, type Said } from "./hand-over.ts";
+import { mergeCard } from "./merge-step.ts";
+import { askIfProven, toReview } from "./proven-step.ts";
 import { type CodeHostCall, codeHostCall } from "./code-host-calls.ts";
 import { ALREADY_DONE, beforeTaking, doneAlready } from "./take-guards.ts";
 import { checkOutcome, nothingToCheck } from "./check-ends.ts";
@@ -45,6 +46,18 @@ import { type Outcome, outcomeOf, setupStop, type StepInput } from "./walk.ts";
 export type { Answer, Conversation, LineTools };
 
 const passed = (): Outcome => ({ kind: "pass" });
+
+// The end of the line (hand-over.ts, proven-step.ts, merge-step.ts).
+type EndStep = (
+  tools: LineTools,
+  said: Said,
+  calls: { call: CodeHostCall; open: CodeHostCall },
+) => Promise<Outcome>;
+const END_STEPS = new Map<string, EndStep>([
+  ["pull-request", openPullRequest],
+  ["proven", (tools, said, calls) => askIfProven(tools, said.doubts, calls)],
+  ["merge", (tools, said, calls) => mergeCard(tools, said.doubts, calls)],
+]);
 
 // How long opening the pull request may take in all: it asks GitHub a few
 // times, a minute each at most.
@@ -63,11 +76,8 @@ export class BuildLine {
   private description: string;
   // What it said it did not prove: the feature check settles each.
   private notProven: string[];
-  // The checks round before, while the checks are red: the next round runs
-  // only what failed and what changed since.
-  private earlier: Earlier | undefined;
-  // Merged on green, then taken back out because main failed after it.
-  reverted = false;
+  // The checks, with what their rounds keep (checks-step.ts).
+  private readonly checksStep: ChecksStep;
   // The branch's head when Implement started in this job.
   private builtFrom: string | undefined;
   // The checks the last job passed and this one may skip, until one runs.
@@ -84,6 +94,7 @@ export class BuildLine {
     this.passedBefore = new Set(tools.passedBefore ?? []);
     this.description = tools.description ?? "";
     this.notProven = tools.notProven ?? [];
+    this.checksStep = new ChecksStep(tools, (prompt) => this.turn(prompt));
     const calls = {
       onActivity: tools.onActivity,
       ...(tools.wait ? { wait: tools.wait } : {}),
@@ -108,11 +119,12 @@ export class BuildLine {
     }
     if (step.id === "fix-checks") return await this.fixChecks(input);
     if (step.id === "record-learnings") return await this.learnings(step);
-    if (step.id === "checks") return await this.checks();
-    if (step.id === "pull-request") {
-      await this.pullRequest();
-      return passed();
-    }
+    if (step.id === "checks") return await this.checksStep.run();
+    const atTheEnd = END_STEPS.get(step.id);
+    if (atTheEnd)
+      return await this.handingOver((said, calls) =>
+        atTheEnd(this.tools, said, calls),
+      );
     if (step.conversation === "own") return await this.ownTurn(step, input);
     return outcomeOf(await this.stepTurn(step, input));
   }
@@ -273,7 +285,11 @@ export class BuildLine {
     }
     if (answer.status === "done") {
       this.description = answer.text;
-      this.notProven = answer.notProven ?? [];
+      // Every doubt said on the card stays open until the check answers it.
+      this.notProven = [
+        ...new Set([...this.notProven, ...(answer.notProven ?? [])]),
+      ];
+      this.tools.onDoubts?.(this.notProven);
     }
     return outcomeOf(answer);
   }
@@ -302,49 +318,27 @@ export class BuildLine {
     return outcome;
   }
 
-  // On the newest main, the checks, then the push through the git hooks.
-  private async checks(): Promise<Outcome> {
-    const { card, at, codeHost, onActivity } = this.tools;
-    const copy = await at.build();
-    const clashed = await onNewestMain(
-      copy,
-      (prompt) => this.turn(prompt),
-      card,
-      onActivity,
-    );
-    if (clashed)
-      return { kind: "stop", text: clashed.blocked, note: "blocked" };
-    const checked = await checkOnce({
-      copy: copy.path,
-      available: this.tools.available,
-      base: await codeHost.baseBranch(),
-      card: card.number,
-      cards: this.tools.cards,
-      ...(this.tools.shell ? { shell: this.tools.shell } : {}),
-      onActivity,
-      publish: async () => {
-        await this.tools.stillOurs?.();
-        return await publishBranch(copy.path, card);
-      },
-      ...(this.earlier ? { earlier: this.earlier } : {}),
-    });
-    this.earlier =
-      !checked.passed && checked.failed && checked.head
-        ? { failed: checked.failed, head: checked.head }
-        : undefined;
-    return checked.passed ? passed() : { kind: "fail", report: checked.report };
+  // The card in Review, when it could not be merged after all (walk.ts:
+  // main moved every time).
+  async leaveInReview(why: string): Promise<void> {
+    await toReview(this.tools, this.notProven, this.calls(), why);
   }
 
-  // The pull request opened (hand-over.ts). GitHub not answering (or its
-  // hourly limit) pauses the card; what was built and checked is kept, and
-  // the next job only opens it.
-  private async pullRequest(): Promise<void> {
+  private calls() {
+    return { call: this.call, open: this.openCall };
+  }
+
+  // GitHub not answering (or its hourly limit) pauses the card; what was
+  // built and checked is kept, and the next job only hands it over.
+  private async handingOver(
+    step: (
+      said: Said,
+      calls: ReturnType<BuildLine["calls"]>,
+    ) => Promise<Outcome>,
+  ): Promise<Outcome> {
     try {
       const said = { description: this.description, doubts: this.notProven };
-      this.reverted = await handOver(this.tools, said, {
-        call: this.call,
-        open: this.openCall,
-      });
+      return await step(said, this.calls());
     } catch (error) {
       if (pauseOf(error, new Date()) instanceof Paused)
         this.tools.onlyPullRequestLeft?.({

@@ -1,0 +1,73 @@
+{
+  "open": "Wie er baut",
+  "title": "Wie der Builder eine Karte baut",
+  "about": "Wie der Builder eine Karte Schritt für Schritt von „Zu erledigen“ bis zu ihrem Ende bringt, „Prüfen“ oder „Erledigt“. Die Zeichnung ist alles, was der Builder tut. Ein Schritt, der nicht weiterkommt, hält die Karte an: Sie wartet im Backlog, festgefahren, mit dem Grund.",
+  "from": "aus {{extension}}",
+  "phases": {
+    "prepare": "Vorbereiten",
+    "build": "Bauen",
+    "verify": "Prüfen",
+    "test": "Testen",
+    "hand-over": "Übergeben"
+  },
+  "legend": {
+    "agent": "Agent: Claude Code mit einem Skill",
+    "runner": "Runner: der eigene Code der Fabrik",
+    "asks": "Kann anhalten und dich fragen"
+  },
+  "agent": "Agent: Claude Code",
+  "runner": "Runner: der eigene Code der Fabrik",
+  "addedBy": "Von {{extension}} hinzugefügt",
+  "addedInstead": "Von {{extension}} hinzugefügt, statt {{step}}",
+  "canAsk": "Kann anhalten und dich fragen",
+  "skillAbout": "Der Skill, dem der Agent in diesem Schritt folgt.",
+  "outcomes": "Wohin es geht",
+  "limit": "Grenze",
+  "does": "Was der Runner tut",
+  "passes": "klappt → {{next}}",
+  "asks": "{{when}} → hält an und fragt dich auf der Karte",
+  "goesTo_one": "{{when}} → {{to}} (einmal, dann fragt er dich)",
+  "goesTo_other": "{{when}} → {{to}} (bis zu {{count}} Mal, dann fragt er dich)",
+  "close": "Schließen",
+  "readSkill": "Lesen, was er sagt",
+  "hideSkill": "Ausblenden",
+  "lines": "Linien",
+  "everyCard": "Jede Karte",
+  "lineAbout": "Karten mit dem Label „{{label}}“ laufen diese Linie. Sie lässt aus: {{steps}}.",
+  "failed_one": "{{count}}× gescheitert",
+  "failed_other": "{{count}}× gescheitert",
+  "ofRuns": "{{n}} von 10",
+  "modes": {
+    "line": "Die Linie",
+    "card": "Lauf von #{{n}}",
+    "failures": "Fehler, letzte 10 Läufe"
+  },
+  "inRun": {
+    "now": "In #{{n}}: läuft gerade",
+    "passed": "In #{{n}}: bestanden",
+    "failed": "In #{{n}}: gescheitert",
+    "stopped": "In #{{n}}: angehalten"
+  },
+  "seeRun": "Sehen, wo sie auf der Linie ist",
+  "then": "dann {{to}}",
+  "endsIn": "{{when}} → {{to}}",
+  "endsEarly": "{{when}} → Erledigt",
+  "goesToThen_one": "{{when}} → {{to}} (einmal, dann {{then}})",
+  "goesToThen_other": "{{when}} → {{to}} (bis zu {{count}}-mal, dann {{then}})",
+  "when": {
+    "conflict": "Konflikt",
+    "red": "rot",
+    "needsChanges": "braucht Änderungen",
+    "mainMoved": "main hat sich geändert",
+    "yes": "ja",
+    "no": "nein",
+    "merged": "zusammengeführt",
+    "notMerged": "nicht zusammengeführt",
+    "onlyYourMerge": "nur wenn du zusammenführst",
+    "everyOtherCard": "jede andere Karte",
+    "nothingToChange": "nichts zu ändern",
+    "alreadyMerged": "schon zusammengeführt",
+    "upgradedAlready": "schon aktualisiert",
+    "alreadyDone": "schon erledigt"
+  }
+}

@@ -98,6 +98,9 @@ test("an answer that cannot be right is corrected", () => {
 });
 
 // A review-ready note the way the hand-over writes it.
+// The pushed branch holds the newest main: the usual case.
+const holdsMain = () => Promise.resolve(true);
+
 function note(
   promises: CheckedPromise[],
   written: Parameters<typeof decideAnswer>[1],
@@ -189,17 +192,30 @@ test("Merge: Merge's own answers merge at once, the others ask first", async () 
     tryReal: "",
   });
   const first = board([safe]);
-  assert.deepEqual(await mergeOne(first.cards, first.codeHost(), 4), {
-    merged: 9,
-  });
+  assert.deepEqual(
+    await mergeOne(
+      { cards: first.cards, host: first.codeHost(), holdsMain },
+      4,
+    ),
+    {
+      merged: 9,
+    },
+  );
   const careful = board([note(SOME, null)]);
   await assert.rejects(
-    mergeOne(careful.cards, careful.codeHost(), 4),
+    mergeOne({ cards: careful.cards, host: careful.codeHost(), holdsMain }, 4),
     (error) => error instanceof Refused && /not seen/.test(error.message),
   );
-  assert.deepEqual(await mergeOne(careful.cards, careful.codeHost(), 4, true), {
-    merged: 9,
-  });
+  assert.deepEqual(
+    await mergeOne(
+      { cards: careful.cards, host: careful.codeHost(), holdsMain },
+      4,
+      true,
+    ),
+    {
+      merged: 9,
+    },
+  );
 });
 
 const routes = (b: ReturnType<typeof board>) =>

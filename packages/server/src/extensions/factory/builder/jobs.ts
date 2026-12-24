@@ -14,6 +14,8 @@
 
 import { catchUpFlow, type FlowLine } from "@software-factory/core";
 
+import { OneAtATime } from "../../../prototypes/one-at-a-time.ts";
+
 import { BuildLine } from "./build-line.ts";
 import { cardCopyName } from "./card-copies.ts";
 import { withJobClaim } from "./job-claims.ts";
@@ -21,34 +23,25 @@ import { FACTORY_LINE } from "./factory-line.ts";
 import { BuildRun, recordedOf, recordRunResponse } from "./build-runs.ts";
 import { earlierRun, openingOnly } from "./only-pull-request.ts";
 import { type Walked, walkLine } from "./walk.ts";
-import { giveUpText, HAND_BACK } from "./give-up.ts";
-import { whyFailed } from "./why-failed.ts";
-import { changedFiles } from "./checks.ts";
 import { type BoardCard, onlyCatchesUp } from "./decide.ts";
-import { reportFactoryProblem } from "./problem-signal.ts";
 import { askedToCheckAgain, MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
 import { byHand } from "./by-hand.ts";
 import { BACK_ASK, Held, heldText, Holds, RESUME_ASK } from "./holds.ts";
 import { buildAgent } from "./build-agent.ts";
 import { markComment, type Note } from "./protocol.ts";
-import type { BuildCopy } from "./turn.ts";
 import type { JobsOptions } from "./jobs-options.ts";
 import { Owned, TakenOver } from "./owned.ts";
 import { type Pause, Paused, pauseOf } from "./usage-limit.ts";
 import { StatusKeeper } from "./status-keeper.ts";
+import { type Place, Stopping } from "./stopping.ts";
 import { descriptionOf, endStoppedStep, onlyWaits } from "./stopped-step.ts";
 
 export type { JobsOptions } from "./jobs-options.ts";
 
-// Where one job works: its card's own copy.
-type Place = { build: () => Promise<BuildCopy>; name: string };
-
-const messageOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
-
 export class Jobs {
   private readonly options: JobsOptions;
-  private readonly reverted = new Set<number>();
+  // Merges one at a time: the second brings the first in (merge-step.ts).
+  private readonly merges = new OneAtATime();
   // The owner's Pause on the cards building here (holds.ts).
   readonly holds = new Holds();
   // Which cards this factory has.
@@ -56,8 +49,16 @@ export class Jobs {
   // The status kept on each card building here, for the other computers.
   readonly status: StatusKeeper;
 
+  // What a line that did not get through leaves on its card (stopping.ts).
+  private readonly stopping: Stopping;
+
   constructor(options: JobsOptions) {
     this.options = options;
+    this.stopping = new Stopping(
+      options,
+      () => this.now(),
+      (number, text, note) => this.say(number, text, note),
+    );
     this.owned = new Owned(options.owning);
     this.status = new StatusKeeper({
       cards: options.cards,
@@ -108,8 +109,7 @@ export class Jobs {
     this.holds.begin(card.number);
     this.status.begin(card.number);
     try {
-      if (await this.build(card, at, onActivity, onStep))
-        this.reverted.add(card.number);
+      await this.build(card, at, onActivity, onStep);
     } catch (error) {
       return await onlyWaits(error, {
         onActivity,
@@ -150,15 +150,9 @@ export class Jobs {
     } catch (caught) {
       const error = pauseOf(caught, this.now());
       if (error instanceof Paused || error instanceof TakenOver) throw error;
-      await this.stoppedOn(card.number, error);
+      await this.stopping.onError(card.number, error);
       return false;
     }
-  }
-
-  // Whether the card was merged on green and then taken back out, since
-  // the factory started.
-  wasReverted(number: number): boolean {
-    return this.reverted.has(number);
   }
 
   async handBack(number: number, isDecision: boolean): Promise<void> {
@@ -178,11 +172,10 @@ export class Jobs {
 
   // What the build line is given as the jobs were given it, when set.
   private passedOn() {
-    const { shell, mergeOnGreen, signals, builder, wait } = this.options;
+    const { shell, mergeOnGreen, builder, wait } = this.options;
     return {
       ...(shell ? { shell } : {}),
       ...(mergeOnGreen ? { mergeOnGreen } : {}),
-      ...(signals ? { signals } : {}),
       ...(builder ? { me: builder } : {}),
       ...(wait ? { wait } : {}),
     };
@@ -194,10 +187,10 @@ export class Jobs {
     at: Place,
     onActivity: (line: string) => void,
     onStep: () => void,
-  ): Promise<boolean> {
-    if (!(await this.taken(card))) return false;
-    // The run before stopped only at opening the pull request, because
-    // GitHub did not answer: nothing but that is done now.
+  ): Promise<void> {
+    if (!(await this.taken(card))) return;
+    // The run before stopped only at handing the card over, because GitHub
+    // did not answer: nothing but that is done now.
     const earlier = await earlierRun(this.options.runs, card, at);
     const record = this.options.runs
       ? new BuildRun(this.options.runs, card.number, () => this.now(), at.name)
@@ -219,6 +212,7 @@ export class Jobs {
           clashes,
           needsBrowser: needs?.browser ?? false,
           ...(needs?.env ? { env: needs.env } : {}),
+          ...(needs?.doubts ? { doubts: needs.doubts } : {}),
           ending,
         }),
       say: (text, note) => this.say(card.number, text, note),
@@ -230,18 +224,18 @@ export class Jobs {
       ...(this.options.room ? { room: this.options.room } : {}),
       now: () => this.now(),
       passedBefore: earlier.passedBefore,
+      inMergeTurn: (work) => this.merges.run("main", work),
+      notProven: earlier.doubts,
+      onDoubts: (doubts) => record?.keepDoubts(doubts),
       ...this.passedOn(),
       ...descriptionOf(earlier.opening),
       onlyPullRequestLeft: (found) => record?.leavePullRequest(found),
     });
     try {
       const walked = await this.walk(card, line, record, earlier, onStep);
-      if (walked === null) return false;
+      if (walked === null) return;
       record?.finish();
-      if (walked.kind === "done" || walked.kind === "left")
-        return line.reverted;
-      await this.notBuilt(card, at, walked);
-      return false;
+      await this.stopping.ended(card, at, line, walked);
     } catch (error) {
       // However the job ends, its run does too (but for the owner's Pause,
       // which goes on from the run: holds.ts).
@@ -291,44 +285,9 @@ export class Jobs {
       // like after a restart.
       if (!(error instanceof Held)) record?.finish();
       if (paused) throw error;
-      await this.stoppedOn(card.number, error);
+      await this.stopping.onError(card.number, error);
       return null;
     }
-  }
-
-  private async stoppedOn(number: number, error: unknown): Promise<void> {
-    await this.stuck(
-      number,
-      `The builder stopped on an error: ${messageOf(error)}\n\n${HAND_BACK}`,
-      "failed",
-    );
-  }
-
-  // The line stopped (a question, or a failure) or a step's rounds ran out:
-  // the card waits in Backlog, stuck, with why.
-  private async notBuilt(
-    card: BoardCard,
-    at: Place,
-    walked: Exclude<Walked, { kind: "done" } | { kind: "left" }>,
-  ): Promise<void> {
-    if (walked.kind === "stop") {
-      const { signals, toKobble } = this.options;
-      const text = await reportFactoryProblem(
-        {
-          ...(signals ? { signals } : {}),
-          ...(toKobble ? { toKobble } : {}),
-        },
-        card,
-        walked,
-        this.now(),
-      );
-      if (walked.note === "blocked")
-        await this.stuck(card.number, text, "blocked");
-      else await this.giveUp(card, at, text, walked.note, null);
-      return;
-    }
-    const failed = whyFailed(walked);
-    await this.giveUp(card, at, failed.text, failed.note, failed.report);
   }
 
   // The card's line; a card built already that only needs the newest main
@@ -338,35 +297,6 @@ export class Jobs {
     return onlyCatchesUp(card, [RESOLVE_ASK, MERGE_ASK, RESUME_ASK, BACK_ASK])
       ? catchUpFlow(flow)
       : flow;
-  }
-
-  // The builder is stuck on the card (a question, or it gave up): it says
-  // why, and the card waits in Backlog, marked stuck, for the owner.
-  private async stuck(number: number, text: string, note: Note) {
-    const { cards } = this.options;
-    await this.say(number, text, note);
-    await cards.markStuck?.(number, true);
-    await cards.move(number, "backlog");
-  }
-
-  // The builder gave up: what it did so far is saved, never pushed on the
-  // card's branch while its checks fail; the card waits in Backlog, stuck,
-  // for the owner, with what is wrong.
-  private async giveUp(
-    card: BoardCard,
-    at: Place,
-    text: string,
-    note: Note,
-    report: string | null,
-  ) {
-    const copy = await at.build();
-    const base = await this.options.codeHost.baseBranch();
-    const changed = (await changedFiles(copy.path, base)).length > 0;
-    await this.stuck(
-      card.number,
-      giveUpText(card.number, changed, text, report),
-      note,
-    );
   }
 
   // The builder's turn on the card's branch (turn.ts).

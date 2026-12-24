@@ -1,12 +1,17 @@
-// Factory's build line: what the builder does to a card from To do to
-// Review, step by step (core flow-step.ts). The runner takes the card and
+// Factory's build line: what the builder does to a card from To do until it
+// ends in Review or Done, step by step (core flow-step.ts). The runner takes the card and
 // syncs it with main; the agent looks whether main already fixed it, implements it and refactors it; a checker
 // with fresh eyes, in a conversation of its own, checks the feature once;
 // the agent records what it learned; the runner runs the checks on all of
-// it and opens the pull request. A conflict and red checks each have a
+// it, opens the pull request, asks whether everything is proven and merges.
+// A conflict and red checks each have a
 // fixer beside the line. Other extensions add their steps around these.
 
 import type { FlowStepFile } from "@software-factory/core";
+
+// How often a card goes back to the checks because main moved before it
+// is left in Review.
+export const MERGE_ROUNDS = 3;
 
 export const FACTORY_FLOW: FlowStepFile[] = [
   {
@@ -22,6 +27,8 @@ export const FACTORY_FLOW: FlowStepFile[] = [
       "Moves the card to In progress and says it started",
       "Prepares the card's copy on branch factory/issue-N",
     ],
+    asksWhen: "it was merged into another card",
+    ends: [{ when: "already merged", to: "done" }],
   },
   {
     id: "sync",
@@ -32,6 +39,7 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     who: "runner",
     icon: "merge",
     does: ["git fetch, git merge origin/main"],
+    ends: [{ when: "upgraded already", to: "done" }],
   },
   {
     id: "resolve-conflicts",
@@ -74,6 +82,7 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     skill: "implement",
     limit: "Up to 3 sessions",
     fail: { when: "blocked", ask: true },
+    ends: [{ when: "already done", to: "done" }],
   },
   {
     id: "refactor",
@@ -146,14 +155,49 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     id: "pull-request",
     name: "Open the pull request",
     about:
-      "Opens or updates the pull request with the description and screenshots, says it's ready, and moves the card to Review.",
+      "Opens or updates the pull request with the description, what is still open and the screenshots. A branch with no change from main has nothing to open: the card is Done.",
     phase: "hand-over",
     who: "runner",
     icon: "pull-request",
+    does: ["Opens or updates the pull request"],
+    ends: [{ when: "nothing to change", to: "done" }],
+  },
+  {
+    id: "proven",
+    name: "Everything proven?",
+    about:
+      "Yes only when the feature check proved every promise, looked at all of it and listed nothing as not checked, and Merge by itself is on; your Merge counts as the yes. Else the card is in Review, with what is open.",
+    phase: "hand-over",
+    who: "runner",
+    icon: "decision",
     does: [
-      "Opens or updates the pull request",
-      "Says on the card it's ready for review",
-      "Moves the card to Review",
+      "Reads the feature check's kept result",
+      "Says on the card what is open and why, and moves it to Review",
+    ],
+    ends: [{ when: "no", to: "review" }],
+  },
+  {
+    id: "merge",
+    name: "Merge",
+    about:
+      "Merges the pull request, only while the checked branch holds the newest main. The last step: nothing runs after it.",
+    phase: "hand-over",
+    who: "runner",
+    icon: "merge",
+    does: [
+      "git fetch: does the branch hold the newest main?",
+      "Merges the pull request and moves the card to Done",
+      "When another computer merged in between and the code differs from what was checked, makes a card",
+    ],
+    fail: {
+      when: "main moved",
+      back: "checks",
+      rounds: MERGE_ROUNDS,
+      then: "review",
+    },
+    ends: [
+      { when: "merged", to: "done" },
+      { when: "not merged", to: "review" },
     ],
   },
 ];

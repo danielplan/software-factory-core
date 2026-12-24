@@ -177,11 +177,10 @@ export function factoryView(
     stuck: work?.stuck ?? [],
     columns: FACTORY_COLUMNS.map((column) => ({
       ...column,
-      // The cards handed back with a hint first, else the board's order.
-      cards: cards
-        .filter((one) => one.column === column.id)
-        .map((one) => one.card)
-        .sort((a, b) => Number(b.hint) - Number(a.hint)),
+      cards: ordered(
+        column.id,
+        cards.filter((one) => one.column === column.id).map((one) => one.card),
+      ),
     })),
     builder: builderOf(work),
     hold: holdOf(work),
@@ -190,6 +189,14 @@ export function factoryView(
 
 // What a card in Review or being settled shows: a clash with main (Resolve),
 // the builder settling it, and something not proven (Merge asks first).
+// Done shows the newest cards first (the highest number); every other column
+// keeps the board's order, the cards handed back with a hint first.
+function ordered(column: Column, cards: FactoryCard[]): FactoryCard[] {
+  return column === "done"
+    ? cards.sort((a, b) => b.number - a.number)
+    : cards.sort((a, b) => Number(b.hint) - Number(a.hint));
+}
+
 function marksOf(card: CardView, column: Column | null) {
   const clashes = card.conflict ?? false;
   return {

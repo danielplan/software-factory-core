@@ -1,9 +1,13 @@
 // Where the Flow tab draws the build line: To do, the steps in order left to
-// right (a little more room where a phase ends), Review; each fixer under
-// the step it fixes; the phases' names above their steps. The arrows: along
-// the line, down from a step to its fixer and back, and over the top from a
-// step back to the one a failure returns to. Kept apart from the chart so it
-// is checked on its own.
+// right (a little more room where a phase ends) and the end of the row; each
+// fixer under the step it fixes; the phases' names above their steps. A card
+// ends in Review or Done: the row ends where its last step ends the card,
+// and Review sits under the step that ends it there. The arrows: along the
+// line, down from a step to its fixer and back, down to Review, and over the
+// top from a step back to the one a failure returns to. A step that ends the
+// card early, in Done, says so under itself. Every arrow is data of the
+// line (flow-steps.ts). Kept apart from the chart so it is checked on its
+// own.
 
 import type {
   FlowPhase,
@@ -22,15 +26,26 @@ export const PHASE_Y = -64;
 
 export const FROM_TODO = "from-todo";
 export const TO_REVIEW = "to-review";
+export const TO_DONE = "to-done";
 
 export type Side = "t" | "b" | "l" | "r";
 
 export type FlowSpot = {
   id: string;
-  // The step drawn there; none for To do and Review.
+  // The step drawn there; none for To do, Review and Done.
   step: FlowStep | null;
   x: number;
   y: number;
+  // The ways the step ends the card in Done, when no arrow draws them.
+  early: string[];
+};
+
+// What an arrow says: what happened (a step's `when`), and how often.
+export type FlowLabel = {
+  when: string;
+  rounds: number | null;
+  // Where the card ends once the rounds are used up.
+  then: "review" | "done" | null;
 };
 
 export type FlowLink = {
@@ -38,8 +53,8 @@ export type FlowLink = {
   to: string;
   out: Side;
   into: Side;
-  // What a failure is, on an arrow it takes ("conflict", "bug, ≤2").
-  label: string | null;
+  // What it is, on an arrow a failure or an ending takes.
+  label: FlowLabel | null;
   fail: boolean;
   // How far an arrow over the top goes up.
   offset: number | null;
@@ -63,9 +78,21 @@ const along = (from: string, to: string): FlowLink => ({
   offset: null,
 });
 
-// To do, the steps and Review in a row, and the phases they make.
+const label = (when: string, rounds: number | null = null): FlowLabel => ({
+  when,
+  rounds,
+  then: null,
+});
+
+// Where the row ends: where the line's last step ends a card that passes it.
+const endOfRow = (line: FlowStep[]) =>
+  line.at(-1)?.ends.some((end) => end.to === "done") ? TO_DONE : TO_REVIEW;
+
+// To do, the steps and the row's end, and the phases they make.
 function row(line: FlowStep[]) {
-  const spots: FlowSpot[] = [{ id: FROM_TODO, step: null, x: 0, y: 0 }];
+  const spots: FlowSpot[] = [
+    { id: FROM_TODO, step: null, x: 0, y: 0, early: [] },
+  ];
   const phases: PhaseSpan[] = [];
   let x = STEP_X;
   for (const step of line) {
@@ -75,10 +102,15 @@ function row(line: FlowStep[]) {
       if (last) x += PHASE_GAP;
       phases.push({ phase: step.phase, from: x, to: x + NODE_WIDTH });
     }
-    spots.push({ id: step.id, step, x, y: 0 });
+    const early =
+      step === line.at(-1)
+        ? []
+        : step.ends.filter((end) => end.to === "done").map((end) => end.when);
+    spots.push({ id: step.id, step, x, y: 0, early });
     x += STEP_X;
   }
-  spots.push({ id: TO_REVIEW, step: null, x: x + PHASE_GAP / 2, y: 0 });
+  const end = endOfRow(line);
+  spots.push({ id: end, step: null, x: x + PHASE_GAP / 2, y: 0, early: [] });
   return { spots, phases };
 }
 
@@ -87,17 +119,18 @@ function fixersOf(view: FlowView, spots: FlowSpot[]) {
   return view.fixers.flatMap((fixer) => {
     const fixed = spots.find((spot) => spot.id === fixer.fixes?.step);
     if (!fixed || !fixer.fixes) return [];
-    const rounds =
-      fixer.fixes.rounds > 1 ? `, ≤${String(fixer.fixes.rounds)}` : "";
     return [
       {
-        spot: { id: fixer.id, step: fixer, x: fixed.x, y: FIXER_Y },
+        spot: { id: fixer.id, step: fixer, x: fixed.x, y: FIXER_Y, early: [] },
         links: [
           {
             ...along(fixed.id, fixer.id),
             out: "b" as const,
             into: "t" as const,
-            label: `${fixer.fixes.when}${rounds}`,
+            label: label(
+              fixer.fixes.when,
+              fixer.fixes.rounds > 1 ? fixer.fixes.rounds : null,
+            ),
             fail: true,
           },
           {
@@ -121,27 +154,78 @@ function backLinks(line: FlowStep[]): FlowLink[] {
       ...along(step.id, step.fail?.back ?? ""),
       out: "t",
       into: "t",
-      label: `${step.fail?.when ?? ""}, ≤${String(step.fail?.rounds ?? 1)}`,
+      label: {
+        when: step.fail?.when ?? "",
+        rounds: step.fail?.rounds ?? 1,
+        then: step.fail?.then ?? null,
+      },
       fail: true,
       offset: 34 + index * 18,
     }));
 }
 
-export function flowLayout(view: FlowView): FlowLayout {
+// Review under the first step that ends a card there, when the row does not
+// end in it, and an arrow down from each step that does.
+function reviewOf(line: FlowStep[], spots: FlowSpot[], auto: boolean) {
+  if (endOfRow(line) === TO_REVIEW) return { spots: [], links: [] };
+  const ending = line.filter((step) =>
+    step.ends.some((end) => end.to === "review"),
+  );
+  const under = spots.find((spot) => spot.id === ending[0]?.id);
+  if (!under) return { spots: [], links: [] };
+  const spot = {
+    id: TO_REVIEW,
+    step: null,
+    x: under.x,
+    y: FIXER_Y,
+    early: [],
+  };
+  const links = ending.map((step, index): FlowLink => {
+    const when = step.ends.find((end) => end.to === "review")?.when ?? "";
+    const off = !auto && step.icon === "decision";
+    return {
+      ...along(step.id, TO_REVIEW),
+      out: "b",
+      into: index === 0 ? "t" : "r",
+      label: label(off ? "every other card" : when),
+    };
+  });
+  return { spots: [spot], links };
+}
+
+// What the arrow along the line says: a decision's yes (with Merge by itself
+// off, only the owner's Merge), and how the last step ends a card.
+function alongLabel(step: FlowStep | null, auto: boolean, last: boolean) {
+  if (!step) return null;
+  if (step.icon === "decision") return label(auto ? "yes" : "only your Merge");
+  const done = step.ends.find((end) => end.to === "done");
+  return last && done ? label(done.when) : null;
+}
+
+// `auto`: whether Merge by itself is on.
+export function flowLayout(view: FlowView, auto = true): FlowLayout {
   const { spots, phases } = row(view.line);
-  const ids = spots.map((spot) => spot.id);
   const fixers = fixersOf(view, spots);
+  const review = reviewOf(view.line, spots, auto);
+  const rowLinks = spots.slice(1).map((to, index) => {
+    const from = spots[index];
+    const last = to.step === null;
+    return {
+      ...along(from?.id ?? "", to.id),
+      label: alongLabel(from?.step ?? null, auto, last),
+    };
+  });
   return {
-    spots: [...spots, ...fixers.map((one) => one.spot)],
+    spots: [...spots, ...review.spots, ...fixers.map((one) => one.spot)],
     links: [
-      ...ids.slice(1).map((to, index) => along(ids[index] ?? "", to)),
+      ...rowLinks,
+      ...review.links,
       ...fixers.flatMap((one) => one.links),
       ...backLinks(view.line),
     ],
     phases,
   };
 }
-
 // Whether the builder can stop on this step and ask the owner: at once, or
 // once the rounds back are used up.
 export const asksOwner = (step: FlowStep) =>
@@ -151,7 +235,13 @@ export const asksOwner = (step: FlowStep) =>
 export function outcomesOf(
   step: FlowStep,
   view: FlowView,
-): { when: string; to: string | null; rounds: number | null }[] {
+): {
+  when: string;
+  to: string | null;
+  rounds: number | null;
+  // Where the card ends once the rounds are used up, instead of asking.
+  then?: "review" | "done";
+}[] {
   const all = [...view.line, ...view.fixers];
   const nameOf = (id: string) => all.find((one) => one.id === id)?.name ?? id;
   const fixers = view.fixers
@@ -167,6 +257,7 @@ export function outcomesOf(
           when: step.fail.when,
           to: step.fail.back ? nameOf(step.fail.back) : null,
           rounds: step.fail.rounds,
+          ...(step.fail.then ? { then: step.fail.then } : {}),
         },
       ]
     : [];

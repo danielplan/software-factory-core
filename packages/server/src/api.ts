@@ -104,8 +104,8 @@ export type CardView = {
   // It would start but waits for the hold on new cards (a new Kobble waits
   // for the jobs under way): the builder's `hold` says what for.
   waitsForHold?: boolean;
-  // Merged on green, then taken back out because main failed after it
-  // (since the factory started).
+  // Deprecated, to be removed in a later release: never set now, as the
+  // builder takes no merged change back out.
   reverted?: boolean;
 };
 

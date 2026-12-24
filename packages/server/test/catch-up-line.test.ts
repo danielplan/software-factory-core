@@ -32,7 +32,7 @@ test("the catch-up line keeps the runner's steps and their fixers", () => {
   const flow = catchUpFlow(orderFlow([factory]));
   assert.deepEqual(
     flow.line.map((step) => step.id),
-    ["take", "sync", "checks", "pull-request"],
+    ["take", "sync", "checks", "pull-request", "proven", "merge"],
   );
   assert.deepEqual(
     flow.fixers.map((step) => step.id),
@@ -148,7 +148,7 @@ test("Resolve on a card in Review: main brought in, the checks, the same pull re
     .at(-1);
   assert.deepEqual(
     last?.steps.map((one) => one.step),
-    ["take", "sync", "checks", "pull-request"],
+    ["take", "sync", "checks", "pull-request", "proven"],
   );
   // No agent turn: main went in by itself, nothing was built again.
   assert.equal(prompts.length, turns);

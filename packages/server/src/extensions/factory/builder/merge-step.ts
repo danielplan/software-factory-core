@@ -1,0 +1,123 @@
+// The build line's "Merge" step, its last: merges the card's pull request,
+// only while the branch that passed the checks holds the newest main. Main
+// that moved (another card merged first) sends the card back to the checks,
+// which bring it in (walk.ts, at most MERGE_ROUNDS times, then Review).
+// Cards ready together go one at a time. When another computer merged in
+// between, so the merged code is not what was checked, a card says so;
+// nothing is run again. A code host that cannot merge leaves the card in
+// Review.
+
+import { run } from "@software-factory/core";
+
+import { branchOf } from "../../../cards/cards.ts";
+import { headOf } from "./branches.ts";
+import type { HandOverCalls } from "./hand-over.ts";
+import { type ProvenTools, toReview } from "./proven-step.ts";
+import type { Outcome } from "./walk.ts";
+
+export type MergeStepTools = ProvenTools & {
+  onActivity: (line: string) => void;
+  // Runs one merge at a time in this factory.
+  inMergeTurn: <T>(work: () => Promise<T>) => Promise<T>;
+};
+
+export const MAIN_MOVED = "Main moved on since the checks ran.";
+
+export async function mergeCard(
+  tools: MergeStepTools,
+  doubts: string[],
+  calls: HandOverCalls,
+): Promise<Outcome> {
+  const { card, codeHost, at } = tools;
+  const leave = async (why: string): Promise<Outcome> => {
+    await toReview(tools, doubts, calls, why);
+    return { kind: "end", to: "review" };
+  };
+  const merge = codeHost.merge;
+  if (!merge) return await leave(`${codeHost.name} cannot merge it by itself`);
+  const pr = await calls.call(() => codeHost.find(branchOf(card.number)));
+  if (!pr) return await leave("There is no pull request to merge");
+  const copy = (await at.build()).path;
+  const base = await calls.call(() => codeHost.baseBranch());
+  return await tools.inMergeTurn(async () => {
+    if (!(await holdsNewestMain(copy, base)))
+      return { kind: "fail", report: MAIN_MOVED };
+    tools.onActivity("Merging the pull request");
+    let commit: string;
+    try {
+      commit = await merge(pr.number);
+    } catch (error) {
+      if (!(await holdsNewestMain(copy, base)))
+        return { kind: "fail", report: MAIN_MOVED };
+      const message = error instanceof Error ? error.message : String(error);
+      return await leave(`${codeHost.name} did not merge it (${message})`);
+    }
+    const note = await comparedWithChecked(tools, copy, commit, pr.url);
+    await calls.call(() => tools.cards.move(card.number, "done"));
+    await calls.call(() =>
+      tools.say(
+        [
+          `Built, every check passes, everything is proven or you pressed Merge, and ${pr.url} is merged.`,
+          note,
+        ]
+          .filter(Boolean)
+          .join(" "),
+        "merged",
+      ),
+    );
+    return { kind: "end", to: "done" };
+  });
+}
+
+// Whether main has no commit the checked branch lacks.
+export async function holdsNewestMain(
+  copy: string,
+  base: string,
+): Promise<boolean> {
+  await run("git", ["-C", copy, "fetch", "--quiet", "origin"]);
+  try {
+    await run("git", [
+      "-C",
+      copy,
+      "merge-base",
+      "--is-ancestor",
+      `origin/${base}`,
+      "HEAD",
+    ]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// The code merged, compared with the code that was checked: when they
+// differ, another merge came in between, and a card says so. Nothing is run
+// and the card stays merged.
+async function comparedWithChecked(
+  tools: MergeStepTools,
+  copy: string,
+  commit: string,
+  url: string,
+): Promise<string> {
+  const git = (...args: string[]) => run("git", ["-C", copy, ...args]);
+  const checked = await headOf(copy);
+  try {
+    await git("fetch", "--quiet", "origin");
+    const [merged, proven] = await Promise.all(
+      [commit, checked].map(async (one) =>
+        (await git("rev-parse", `${one}^{tree}`)).trim(),
+      ),
+    );
+    if (merged === proven) return "";
+  } catch {
+    return "The merged code could not be compared with what was checked.";
+  }
+  const { cards, card } = tools;
+  const made = await cards.create(
+    `Check main: ${card.title}`,
+    `#${String(card.number)} was merged (${url}), but another merge came in between, so the code on main (${commit}) is not the code its checks ran on (${checked}).\n\nRun the checks on main, and fix what fails.`,
+    "backlog",
+  );
+  await cards.markStuck?.(made.number, true);
+  return `Another merge came in between, so main is not exactly what was checked: #${String(made.number)} waits in **Backlog** to run the checks on it.`;
+}

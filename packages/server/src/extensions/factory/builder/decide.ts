@@ -289,12 +289,12 @@ export function reviewTimeline(card: BoardCard): Message[] {
 }
 
 // The factory's notes after which a card is built and handed over: in
-// Review, or sent back by merge on green because main moved on.
+// Review, or (written by earlier releases) sent back because main moved on.
 const HANDED_OVER: readonly Note[] = ["review-ready", "merge-again"];
 
 // The card is built already and only needs the newest main: since it was
 // last handed over, the owner said nothing on it but Resolve (or nothing at
-// all, when merge on green sent it back). Any other word is a change, built
+// all, when an earlier release sent it back). Any other word is a change, built
 // on the whole line. (Resolve is only offered on an open pull request.)
 export function onlyCatchesUp(
   card: Pick<BoardCard, "thread">,

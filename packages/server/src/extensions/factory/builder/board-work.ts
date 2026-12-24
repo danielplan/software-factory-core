@@ -285,12 +285,7 @@ export class BoardWork {
 
   private show(listed: Card[]): void {
     this.asked = askingIfItWorked(listed, this.waiting());
-    this.cards = cardViewsOf(
-      listed,
-      this.seen,
-      (number) => this.options.jobs.wasReverted(number),
-      this.estimates,
-    );
+    this.cards = cardViewsOf(listed, this.seen, this.estimates);
     this.problem = this.limit.words(this.now());
     this.read = this.now().toISOString();
     this.options.onChange();

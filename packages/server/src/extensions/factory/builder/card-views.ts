@@ -1,6 +1,5 @@
 // The cards of the board as the Factory page lists them: the tracker's
-// card, the pull request the builder opened for it, whether it was merged
-// and taken back out, and its marks.
+// card, the pull request the builder opened for it, and its marks.
 
 import type { CardView } from "../../../api.ts";
 import {
@@ -16,7 +15,6 @@ import type { SeenPullRequests } from "./seen-pull-requests.ts";
 export function cardViewsOf(
   listed: Card[],
   seen: SeenPullRequests,
-  reverted: (number: number) => boolean,
   estimates: ReadonlyMap<number, string> = new Map(),
 ): CardView[] {
   return listed.map(
@@ -30,7 +28,6 @@ export function cardViewsOf(
       closed,
       asks: false,
       ...marksOf(labels),
-      reverted: reverted(number),
       estimate: estimates.get(number) ?? null,
     }),
   );
