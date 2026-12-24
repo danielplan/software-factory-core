@@ -1,6 +1,7 @@
 # Doodle can drop an exploration when you say so
 
-Card: [#878](https://github.com/danielplan/software-factory-core/issues/878)
+Card: [#890](https://github.com/danielplan/software-factory-core/issues/890). This is the run of its first
+build, under [#878](https://github.com/danielplan/software-factory-core/issues/878), which was taken back out of main.
 
 ## Plan and checks
 

@@ -89,4 +89,4 @@
   is untracked, so a copy counts as holding changes. Keep: judge copy removal
   by a test's clean project. Ask the real Doodle by typing in the page: a POST
   from a shell is refused
-  ([card 878](../../../factory/runs/issue-878-drop-an-exploration.md)).
+  ([card 878](../../../factory/runs/issue-890-first-build-under-878.md)).

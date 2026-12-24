@@ -5,7 +5,7 @@ Card: [#890](https://github.com/danielplan/software-factory-core/issues/890)
 ## Plan and checks
 
 As on the card: bring back the work of
-[card 878](issue-878-drop-an-exploration.md), taken back out because main
+[card 878](issue-890-first-build-under-878.md), taken back out because main
 failed after it, so that main passes. Checks: its tests, the Expert's test
 that failed on main, and one run with the real Doodle.
 

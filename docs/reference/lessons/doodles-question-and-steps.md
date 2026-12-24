@@ -76,4 +76,4 @@
   only `remove`, and wrote "Dropped". Keep: what a person can do by a button and
   may ask Doodle for gets a tool running the same function, and the tool's
   answer is what Doodle says
-  ([card 878](../../../factory/runs/issue-878-drop-an-exploration.md)).
+  ([card 878](../../../factory/runs/issue-890-first-build-under-878.md)).
