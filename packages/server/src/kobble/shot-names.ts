@@ -92,7 +92,7 @@ const writtenAt = (path: string) =>
 
 // What the answer of a screenshot that was to be saved at the path says,
 // once the browser is done: `before` is when a file there was written.
-function answered(said: string, path: string, before?: number): string {
+function checkedAnswer(said: string, path: string, before?: number): string {
   const full = withFullPath(said, path);
   const after = writtenAt(path);
   if (after === undefined)
@@ -121,7 +121,7 @@ function named(body: Buffer, folders: Folders): Passing {
   const before = writtenAt(path);
   return {
     body: Buffer.from(JSON.stringify(message)),
-    change: (said) => answered(said, path, before),
+    change: (said) => checkedAnswer(said, path, before),
   };
 }
 
