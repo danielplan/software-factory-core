@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -11,33 +10,10 @@ import { partSchema, type Part } from "@software-factory/core";
 
 import { Launcher } from "../src/index.ts";
 import { failLight, newPartLight, viewOf } from "../src/part-light.ts";
+import { FAKE, freePort, part } from "./fixtures/parts.ts";
 
 // The launcher with real programs: a pretend program (fixtures) that
 // serves, crashes, hangs or works as a preparation step.
-
-const FAKE = join(import.meta.dirname, "fixtures", "fake-program.ts");
-
-async function freePort(): Promise<number> {
-  return await new Promise((resolve) => {
-    const server = createServer();
-    server.listen(0, "127.0.0.1", () => {
-      const address = server.address();
-      const port = typeof address === "object" && address ? address.port : 0;
-      server.close(() => {
-        resolve(port);
-      });
-    });
-  });
-}
-
-const part = (fields: Partial<Part> & { id: string }): Part =>
-  partSchema.parse({
-    name: fields.id,
-    area: "products",
-    does: "Something.",
-    start: "auto",
-    ...fields,
-  });
 
 const serving = (id: string, port: number, more: Partial<Part> = {}) =>
   part({

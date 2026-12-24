@@ -89,6 +89,13 @@ export function takenByAnotherCopy(
   };
 }
 
+function takenByAnotherProgram(part: Part, port: number): NewProblem {
+  return {
+    title: `Address ${String(port)} is used by another program`,
+    text: `${part.name} needs it. Close the other program (perhaps an older window), then press Try again.`,
+  };
+}
+
 export function folderOf(root: string, part: Part, step?: Step): string {
   return resolve(root, part.folder ?? ".", step?.folder ?? ".");
 }
@@ -141,10 +148,29 @@ async function alreadyAnswers(
     return true;
   }
   if (part.run && port && (await portTaken(port))) {
-    s.fail(inner, {
-      title: `Address ${String(port)} is used by another program`,
-      text: `${part.name} needs it. Close the other program (perhaps an older window), then press Try again.`,
-    });
+    s.fail(inner, takenByAnotherProgram(part, port));
+    return true;
+  }
+  return extraPortHeld(s, part, inner);
+}
+
+// True when one of the part's extra ports is held (a problem): it could not
+// open it, and the factory never stops a program it did not start.
+async function extraPortHeld(
+  s: Starter,
+  part: Part,
+  inner: PartLight,
+): Promise<boolean> {
+  if (!part.run) return false;
+  for (const port of Object.values(part.extraPorts ?? {})) {
+    if (!(await portTaken(port))) continue;
+    const other = foreignFolder(port, folderOf(s.root, part));
+    s.fail(
+      inner,
+      other
+        ? takenByAnotherCopy(part, port, other)
+        : takenByAnotherProgram(part, port),
+    );
     return true;
   }
   return false;
@@ -213,7 +239,8 @@ function launch(
 
 // Waits until the part answers: its health address, else its port, else it
 // keeps running a moment. False when it stopped, was stopped, or did not
-// answer in time (then it shows a problem).
+// answer in time (then it shows a problem, with what the program wrote and
+// whether its port ever opened).
 async function answersInTime(
   s: Starter,
   part: Part,
@@ -221,23 +248,50 @@ async function answersInTime(
 ): Promise<boolean> {
   const ready = readyCheck(s, part);
   const seconds = part.startSeconds ?? DEFAULT_START_SECONDS;
+  const port = portOf(part, s.parts, s.root);
   const until = Date.now() + seconds * 1000;
+  let opened = false;
   while (!(await ready())) {
     if (gaveUp(inner)) return false;
+    opened ||= port !== null && (await portTaken(port));
     if (Date.now() > until) {
-      await inner.program?.stop();
-      inner.program = null;
-      s.fail(inner, {
-        title: `${part.name} did not answer within ${String(seconds)} second${seconds === 1 ? "" : "s"}`,
-        text:
-          part.help?.text ??
-          "It may be stuck. Look at the technical details, then press Try again.",
-      });
+      await timedOut(s, part, inner, opened);
       return false;
     }
     await sleep(300);
   }
   return !gaveUp(inner);
+}
+
+// Stops the program that did not answer, and says what it wrote.
+async function timedOut(
+  s: Starter,
+  part: Part,
+  inner: PartLight,
+  opened: boolean,
+): Promise<void> {
+  const program = inner.program;
+  await program?.stop();
+  inner.program = null;
+  const seconds = part.startSeconds ?? DEFAULT_START_SECONDS;
+  const port = portOf(part, s.parts, s.root);
+  s.fail(inner, {
+    title: `${part.name} did not answer within ${String(seconds)} second${seconds === 1 ? "" : "s"}`,
+    text: [
+      portSaid(part, port, opened),
+      part.help?.text ??
+        "It may be stuck. Look at the technical details, then press Try again.",
+    ]
+      .filter(Boolean)
+      .join(" "),
+    details: program?.log ?? [],
+  });
+}
+
+function portSaid(part: Part, port: number | null, opened: boolean): string {
+  if (port === null) return "";
+  if (!opened) return `Its port ${String(port)} never opened.`;
+  return `Its port ${String(port)} opened, but ${part.health ?? "/"} never answered.`;
 }
 
 function readyCheck(s: Starter, part: Part): () => Promise<boolean> {

@@ -91,3 +91,37 @@ test("in a working copy, the products run on moved ports with their copy setting
     API_URL: "http://127.0.0.1:3101",
   });
 });
+
+test("a product's extra ports reach its part, move with a copy and can be named", () => {
+  const root = factory();
+  const available = { kits: [site], extensions: [] };
+  writeFileSync(
+    join(root, "products", "web", "product.json"),
+    JSON.stringify({
+      id: "web",
+      name: "web",
+      kind: "site",
+      code: "../../../web",
+      extraPorts: { METRICS_PORT: 9100 },
+      copyEnv: { METRICS: "{port:web:METRICS_PORT}" },
+    }),
+  );
+  const own = loadFactory(root, available);
+  assert.ok(!("problem" in own));
+  const ownWeb = own.parts.find((p) => p.id === "web");
+  assert.deepEqual(ownWeb?.extraPorts, { METRICS_PORT: 9100 });
+  // The owner's own run keeps what the product's settings say.
+  assert.equal(ownWeb.env?.METRICS_PORT, undefined);
+
+  const copy = loadFactory(root, available, {
+    folder: "/copies/7",
+    data: "/copies/.data/7",
+    shift: 100,
+  });
+  assert.ok(!("problem" in copy));
+  const web = copy.parts.find((p) => p.id === "web");
+  assert.ok(web);
+  const env = envOf(web, copy.parts, root);
+  assert.equal(env?.METRICS_PORT, "9200");
+  assert.equal(env.METRICS, "9200");
+});

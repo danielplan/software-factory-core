@@ -126,7 +126,7 @@ test("a copy that cannot be made, packages that do not install, products that do
         products: () =>
           Promise.reject(
             new ScreensDidNotStart(
-              "The factory could not start the copy's products to check the feature (**Shop** did not answer), so the check did not run.\n\n- **Shop** (`shop`): Did not start. Port in use.",
+              "The factory could not start the copy's products to check the feature (**Shop** did not answer, tried twice), so the check did not run.\n\n- **Shop** (`shop`): Did not start. Port in use.",
             ),
           ),
       },
