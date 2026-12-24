@@ -17,6 +17,9 @@ const runFolder = mkdtempSync(
   join(computer, `kobtest-${String(process.pid)}-`),
 );
 for (const name of ["TMPDIR", "TEMP", "TMP"]) process.env[name] = runFolder;
+// A real browser's sockets are the exception: inside the run folder their
+// paths are too long for macOS, so they stay in the computer's own.
+process.env.PWTEST_SOCKETS_DIR = computer;
 // At the very end, after every `after` below, also when one of them failed or
 // `--test-force-exit` ends the run.
 process.on("exit", () => {

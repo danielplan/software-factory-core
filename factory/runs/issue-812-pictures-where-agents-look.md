@@ -31,6 +31,12 @@ check, lint, unused code, server borders and 163 nearby tests pass.
 ## Later
 - Kobble's card panel could fetch attached pictures through the factory.
 
+## Fix the checks
+The real-browser screenshot test failed in the full run: its socket path was too long
+inside the tests' temporary folder. `scripts/test-setup.mjs` now keeps browser sockets
+in the computer's own temporary folder. One drawing-ways test failed once
+("Invalid request") and passed alone and in the next full run.
+
 ## Result (feature check)
 
 What was built: at hand-off the drawing pictures go with the card (attached on
