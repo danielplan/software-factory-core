@@ -1,6 +1,348 @@
 {
   "releases": [
     {
+      "version": "0.16.5",
+      "date": "2026-12-24",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "Each card has one owner and one folder.",
+            "text": "Only one factory can take a card, and each card is built in a folder of its own, so two builds no longer end up in the same place. If you use Kobble on more than one computer, update all of them before any of them builds again."
+          },
+          {
+            "kind": "New",
+            "title": "Work is saved when a build stops.",
+            "text": "When a build pauses, asks a question, fails or Kobble closes, its work so far is saved. The next build carries on from there, also on another computer; ignored files and .env files are never saved."
+          },
+          {
+            "kind": "Changed",
+            "title": "Only one Kobble runs on a project at a time.",
+            "text": "If you start a second Kobble on the same project, it says that one is already running and gives you its address. Use that one, or stop it first."
+          },
+          {
+            "kind": "New",
+            "title": "Compare ways and answer in interactive sketches.",
+            "text": "Doodle can show two or three ways side by side in a table, with its recommendation marked. When a tap is not enough, you can answer in a sketch, for example by moving a slider or dragging parts of a screen."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle asks each question once.",
+            "text": "You can answer with a tap in the chat or on the board, and both show your pick. Only one question is open at a time, and the hand-off waits for your answer."
+          },
+          {
+            "kind": "New",
+            "title": "Kobble learns your design rules.",
+            "text": "When you correct something that would hold on other screens too, Doodle notes it and the builder adds it to your design rules. The card in Review shows what was learned, and Doodle asks you if a correction clashes with a rule."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle draws its notes by hand.",
+            "text": "New or open parts of a sketch now get a loose orange line and a small tag, so they no longer look like part of the screen. Click Doodle's face in the corner of the card to hide the notes or bring them back."
+          },
+          {
+            "kind": "Changed",
+            "title": "Sketch cards grow with their sketch.",
+            "text": "A card is now as wide as its sketch needs, up to a limit. Words are no longer split, and labels are no longer cut off or covered."
+          },
+          {
+            "kind": "Changed",
+            "title": "Clearer buttons and a small hammer at work.",
+            "text": "Buttons now have an icon before their words, except Cancel and simple yes or no questions. A small hammer shows which kobold is working, in place of the pulsing dots."
+          },
+          {
+            "kind": "Changed",
+            "title": "Signals stay in view while they are handed off.",
+            "text": "A signal now says \"Handing off…\" and moves to Done only once its card exists. If something fails, the signal stays and the page tells you why."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The Stuck box shows every stuck card.",
+            "text": "Stuck cards that were missing from the box are now listed, and you see the whole question. Questions that looked like failures now show as questions you can answer."
+          },
+          {
+            "kind": "Changed",
+            "title": "The feature check only calls proven what it checked itself.",
+            "text": "It no longer relies on what the builder says, on outside reports or on earlier rounds. What it cannot check again stays Not proven."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The feature check looks at the right version.",
+            "text": "A server left running with another card's code is now stopped before the check starts. If it cannot be stopped, the check does not run and you are told why."
+          },
+          {
+            "kind": "Fixed",
+            "title": "\"Every check passes\" appears only when checks ran.",
+            "text": "A card that changed only shared folders could say this although no check had run. Checks now also run for the shared folders a product names."
+          },
+          {
+            "kind": "Changed",
+            "title": "You see why a copy did not start.",
+            "text": "If a card's copy of the product does not start, Kobble tries once more. If it still fails before the feature check, the card shows the whole message, with the server's last lines."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The feature check can restart a product that crashed.",
+            "text": "It can restart a product it started, also after an unexpected stop. If a restart does not work, it says why in plain words."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Doodle and builds work on Codex again.",
+            "text": "On Codex, Doodle could not start or draw, and a build could not finish. Both now get the access and the tools they need."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Prototypes stay away from your real cards.",
+            "text": "A Kobble started from a prototype could take real cards and disturb work in progress. It now has a separate place of its own."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Builds stop less often for no good reason.",
+            "text": "A card now carries on when its build copy was deleted, when its run file is missing, or when a code search tool does not know the copy."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A short GitHub outage no longer pauses a card during its checks.",
+            "text": "Kobble now asks GitHub again a few times and says so on the card. If GitHub stays silent, the card pauses and carries on by itself ten minutes later."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A browser that hangs no longer holds up a build.",
+            "text": "If the browser does not answer within two minutes, Kobble restarts it and the kobold carries on."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Drawings and screenshots reach the kobolds.",
+            "text": "The drawings of a card now travel with it when it is handed off, and the kobolds get them as files. If a drawing is missing, the card says which one."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "Ogni scheda ha un solo responsabile e una sola cartella.",
+            "text": "Solo una factory può prendere una scheda, e ogni scheda viene costruita in una cartella tutta sua, così due lavori non finiscono più nello stesso posto. Se usi Kobble su più computer, aggiornali tutti prima che uno di loro ricominci a costruire."
+          },
+          {
+            "kind": "New",
+            "title": "Il lavoro viene salvato quando una costruzione si ferma.",
+            "text": "Quando una costruzione va in pausa, fa una domanda, fallisce o Kobble si chiude, il lavoro fatto fin lì viene salvato. La costruzione successiva riparte da quel punto, anche su un altro computer; i file ignorati e i file .env non vengono mai salvati."
+          },
+          {
+            "kind": "Changed",
+            "title": "Su un progetto gira un solo Kobble alla volta.",
+            "text": "Se avvii un secondo Kobble sullo stesso progetto, ti dice che ce n'è già uno attivo e ti dà il suo indirizzo. Usa quello, oppure fermalo prima."
+          },
+          {
+            "kind": "New",
+            "title": "Confronta le alternative e rispondi negli schizzi interattivi.",
+            "text": "Doodle può mostrarti due o tre alternative affiancate in una tabella, con quella consigliata in evidenza. Quando un tocco non basta, puoi rispondere in uno schizzo, per esempio muovendo un cursore o trascinando parti di una schermata."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle fa ogni domanda una volta sola.",
+            "text": "Puoi rispondere con un tocco nella chat o sulla lavagna, e la tua scelta appare in entrambe. È aperta una sola domanda alla volta, e il passaggio di consegne aspetta la tua risposta."
+          },
+          {
+            "kind": "New",
+            "title": "Kobble impara le tue regole di design.",
+            "text": "Quando correggi qualcosa che vale anche per altre schermate, Doodle lo annota e chi costruisce lo aggiunge alle tue regole di design. La scheda in Review mostra che cosa è stato imparato, e Doodle ti chiede che cosa fare se una correzione contraddice una regola."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle disegna le sue note a mano.",
+            "text": "Le parti nuove o ancora aperte di uno schizzo hanno ora una linea arancione a mano libera e una piccola etichetta, così non sembrano più parte della schermata. Fai clic sulla faccia di Doodle nell'angolo della scheda per nascondere le note o farle riapparire."
+          },
+          {
+            "kind": "Changed",
+            "title": "Le schede degli schizzi crescono con lo schizzo.",
+            "text": "Una scheda è ora larga quanto serve al suo schizzo, fino a un limite. Le parole non vengono più spezzate e le etichette non sono più tagliate o coperte."
+          },
+          {
+            "kind": "Changed",
+            "title": "Pulsanti più chiari e un piccolo martello al lavoro.",
+            "text": "I pulsanti hanno ora un'icona prima del testo, tranne Annulla e le semplici domande sì o no. Un piccolo martello mostra quale coboldo sta lavorando, al posto dei puntini lampeggianti."
+          },
+          {
+            "kind": "Changed",
+            "title": "I segnali restano visibili mentre vengono passati.",
+            "text": "Un segnale ora mostra che il passaggio è in corso e si sposta tra quelli conclusi solo quando la sua scheda esiste. Se qualcosa va storto, il segnale resta e la pagina ti dice perché."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il riquadro delle schede bloccate le mostra tutte.",
+            "text": "Le schede bloccate che mancavano ora sono nell'elenco, e vedi la domanda per intero. Le domande che sembravano errori ora appaiono come domande a cui puoi rispondere."
+          },
+          {
+            "kind": "Changed",
+            "title": "Il controllo della funzione dichiara provato solo ciò che ha verificato di persona.",
+            "text": "Non si affida più a ciò che dice chi ha costruito, a rapporti esterni o a controlli precedenti. Ciò che non può verificare di nuovo resta non provato."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il controllo della funzione guarda la versione giusta.",
+            "text": "Un server rimasto acceso con il codice di un'altra scheda viene ora fermato prima del controllo. Se non si riesce a fermarlo, il controllo non parte e ti viene detto perché."
+          },
+          {
+            "kind": "Fixed",
+            "title": "La scheda dice che tutti i controlli passano solo se sono stati eseguiti.",
+            "text": "Una scheda che cambiava solo cartelle condivise poteva dirlo anche se nessun controllo era stato eseguito. Ora i controlli partono anche per le cartelle condivise indicate da un prodotto."
+          },
+          {
+            "kind": "Changed",
+            "title": "Vedi perché una copia non si è avviata.",
+            "text": "Se la copia del prodotto di una scheda non si avvia, Kobble riprova una volta. Se non riesce nemmeno allora prima del controllo della funzione, la scheda mostra il messaggio completo, con le ultime righe del server."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il controllo della funzione può riavviare un prodotto che si è bloccato.",
+            "text": "Può riavviare un prodotto che ha avviato, anche dopo un arresto imprevisto. Se il riavvio non riesce, spiega perché in parole semplici."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Doodle e le costruzioni funzionano di nuovo su Codex.",
+            "text": "Su Codex, Doodle non riusciva ad avviarsi né a disegnare, e una costruzione non poteva finire. Ora entrambi hanno gli accessi e gli strumenti che servono."
+          },
+          {
+            "kind": "Fixed",
+            "title": "I prototipi stanno lontani dalle tue schede vere.",
+            "text": "Un Kobble avviato da un prototipo poteva prendere schede vere e disturbare il lavoro in corso. Ora ha un posto separato tutto suo."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le costruzioni si fermano meno spesso senza un buon motivo.",
+            "text": "Una scheda ora va avanti anche quando la sua copia di lavoro è stata cancellata, quando manca il file con il diario del lavoro o quando uno strumento di ricerca nel codice non conosce la copia."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una breve assenza di GitHub non mette più in pausa una scheda durante i controlli.",
+            "text": "Kobble ora riprova alcune volte a contattare GitHub e lo scrive sulla scheda. Se GitHub continua a non rispondere, la scheda va in pausa e riparte da sola dopo dieci minuti."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Un browser bloccato non ferma più una costruzione.",
+            "text": "Se il browser non risponde entro due minuti, Kobble lo riavvia e il coboldo va avanti."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Disegni e schermate arrivano ai coboldi.",
+            "text": "I disegni di una scheda ora viaggiano con lei quando viene passata, e i coboldi li ricevono come file. Se manca un disegno, la scheda dice quale."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Jede Karte hat einen Besitzer und einen Ordner.",
+            "text": "Nur eine Factory kann eine Karte übernehmen, und jede Karte wird in ihrem eigenen Ordner gebaut, sodass zwei Builds nicht mehr am selben Ort landen. Wenn du Kobble auf mehreren Computern nutzt, aktualisiere alle, bevor einer davon wieder baut."
+          },
+          {
+            "kind": "New",
+            "title": "Die Arbeit wird gespeichert, wenn ein Build anhält.",
+            "text": "Wenn ein Build pausiert, eine Frage stellt, fehlschlägt oder Kobble geschlossen wird, wird die bisherige Arbeit gespeichert. Der nächste Build macht dort weiter, auch auf einem anderen Computer; ignorierte Dateien und .env-Dateien werden nie gespeichert."
+          },
+          {
+            "kind": "Changed",
+            "title": "Pro Projekt läuft nur ein Kobble gleichzeitig.",
+            "text": "Wenn du ein zweites Kobble für dasselbe Projekt startest, sagt es dir, dass schon eines läuft, und nennt dir die Adresse. Nutze dieses oder beende es zuerst."
+          },
+          {
+            "kind": "New",
+            "title": "Vergleiche Wege und antworte in interaktiven Skizzen.",
+            "text": "Doodle kann zwei oder drei Wege nebeneinander in einer Tabelle zeigen und markiert seine Empfehlung. Wenn ein Tippen nicht reicht, kannst du in einer Skizze antworten, zum Beispiel mit einem Schieberegler oder indem du Teile eines Bildschirms verschiebst."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle stellt jede Frage nur einmal.",
+            "text": "Du kannst mit einem Tippen im Chat oder auf dem Board antworten, und deine Wahl erscheint an beiden Stellen. Es ist immer nur eine Frage offen, und die Übergabe wartet auf deine Antwort."
+          },
+          {
+            "kind": "New",
+            "title": "Kobble lernt deine Designregeln.",
+            "text": "Wenn du etwas korrigierst, das auch für andere Bildschirme gilt, merkt Doodle es sich und der Builder ergänzt deine Designregeln. Die Karte in Review zeigt, was gelernt wurde, und Doodle fragt dich, wenn eine Korrektur einer Regel widerspricht."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle zeichnet seine Notizen von Hand.",
+            "text": "Neue oder noch offene Teile einer Skizze bekommen jetzt eine lockere orange Linie und ein kleines Schild, damit sie nicht mehr wie ein Teil des Bildschirms aussehen. Klicke auf Doodles Gesicht in der Ecke der Karte, um die Notizen aus- oder wieder einzublenden."
+          },
+          {
+            "kind": "Changed",
+            "title": "Skizzenkarten wachsen mit ihrer Skizze.",
+            "text": "Eine Karte ist jetzt so breit, wie ihre Skizze es braucht, bis zu einer Obergrenze. Wörter werden nicht mehr getrennt, und Beschriftungen werden nicht mehr abgeschnitten oder verdeckt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Klarere Schaltflächen und ein kleiner Hammer bei der Arbeit.",
+            "text": "Schaltflächen haben jetzt ein Symbol vor dem Text, außer Abbrechen und einfachen Ja-oder-Nein-Fragen. Ein kleiner Hammer zeigt statt der pulsierenden Punkte, welcher Kobold gerade arbeitet."
+          },
+          {
+            "kind": "Changed",
+            "title": "Signale bleiben sichtbar, während sie übergeben werden.",
+            "text": "Ein Signal zeigt jetzt an, dass die Übergabe läuft, und wandert erst zu den erledigten, wenn seine Karte existiert. Wenn etwas schiefgeht, bleibt das Signal stehen und die Seite sagt dir, warum."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Der Bereich für festhängende Karten zeigt sie alle.",
+            "text": "Festhängende Karten, die bisher fehlten, sind jetzt aufgeführt, und du siehst die ganze Frage. Fragen, die wie Fehler aussahen, erscheinen jetzt als Fragen, die du beantworten kannst."
+          },
+          {
+            "kind": "Changed",
+            "title": "Die Funktionsprüfung nennt nur bewiesen, was sie selbst geprüft hat.",
+            "text": "Sie verlässt sich nicht mehr auf Aussagen des Builders, auf Berichte von außen oder auf frühere Runden. Was sie nicht erneut prüfen kann, bleibt unbewiesen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Funktionsprüfung sieht die richtige Version.",
+            "text": "Ein Server, der noch mit dem Code einer anderen Karte läuft, wird jetzt vor der Prüfung beendet. Lässt er sich nicht beenden, startet die Prüfung nicht, und du erfährst, warum."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Eine Karte meldet nur dann bestandene Prüfungen, wenn welche gelaufen sind.",
+            "text": "Eine Karte, die nur gemeinsame Ordner änderte, konnte das melden, obwohl keine Prüfung gelaufen war. Jetzt laufen die Prüfungen auch für die gemeinsamen Ordner, die ein Produkt nennt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Du siehst, warum eine Kopie nicht gestartet ist.",
+            "text": "Wenn die Produktkopie einer Karte nicht startet, versucht Kobble es noch einmal. Klappt es vor der Funktionsprüfung auch dann nicht, zeigt die Karte die ganze Meldung mit den letzten Zeilen des Servers."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Funktionsprüfung kann ein abgestürztes Produkt neu starten.",
+            "text": "Sie kann ein Produkt, das sie gestartet hat, auch nach einem unerwarteten Ende neu starten. Klappt der Neustart nicht, sagt sie in einfachen Worten, warum."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Doodle und Builds funktionieren wieder mit Codex.",
+            "text": "Mit Codex konnte Doodle weder starten noch zeichnen, und ein Build konnte nicht fertig werden. Beide bekommen jetzt den Zugriff und die Werkzeuge, die sie brauchen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Prototypen lassen deine echten Karten in Ruhe.",
+            "text": "Ein Kobble, das aus einem Prototyp gestartet wurde, konnte echte Karten übernehmen und laufende Arbeit stören. Es hat jetzt einen eigenen, getrennten Platz."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Builds halten seltener ohne guten Grund an.",
+            "text": "Eine Karte macht jetzt weiter, wenn ihre Arbeitskopie gelöscht wurde, wenn ihre Datei mit dem Arbeitsverlauf fehlt oder wenn ein Werkzeug zur Codesuche die Kopie nicht kennt."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein kurzer Ausfall von GitHub pausiert eine Karte während der Prüfungen nicht mehr.",
+            "text": "Kobble fragt jetzt mehrmals bei GitHub nach und zeigt das auf der Karte an. Bleibt GitHub stumm, pausiert die Karte und macht nach zehn Minuten von selbst weiter."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein hängender Browser hält keinen Build mehr auf.",
+            "text": "Wenn der Browser nicht innerhalb von zwei Minuten antwortet, startet Kobble ihn neu, und der Kobold macht weiter."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Zeichnungen und Screenshots kommen bei den Kobolden an.",
+            "text": "Die Zeichnungen einer Karte reisen jetzt bei der Übergabe mit, und die Kobolde bekommen sie als Dateien. Fehlt eine Zeichnung, sagt die Karte, welche."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.16.4",
       "date": "2026-12-22",
       "notes": {
