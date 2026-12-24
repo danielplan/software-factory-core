@@ -33,13 +33,19 @@
     "canUpgrade": "Kobble macht den Pull Request für das Update selbst: die neue Version, ihre Migrationen und die Prüfungen, zum Zusammenführen fürs Team.",
     "byItself": "Kobble macht den Pull Request für das Update von selbst, weil Updates hier von selbst kommen.",
     "stopped": "Das Update hat angehalten: {{problem}}",
+    "failed": {
+      "checks": "Die Prüfung {{checks}} ist fehlgeschlagen",
+      "connection": "Die Verbindung zu GitHub ist abgebrochen, oder GitHub hat nicht geantwortet"
+    },
+    "fullOutput": "Ganze Ausgabe zeigen",
     "upgrade": "Updaten",
     "tryAgain": "Nochmal versuchen",
     "stage": {
       "copy": "Eine Kopie des Projekts wird vorbereitet…",
       "install": "Das neue Kobble wird installiert…",
       "upgrade": "Die Dateien der Fabrik werden aktualisiert…",
-      "push": "Der Branch wird committet und gepusht…",
+      "check": "Commit, dann laufen die Prüfungen…",
+      "push": "Branch wird gepusht…",
       "open": "Der Pull Request wird geöffnet…"
     },
     "waits": "Sein Pull Request #{{number}} wartet aufs Zusammenführen",
