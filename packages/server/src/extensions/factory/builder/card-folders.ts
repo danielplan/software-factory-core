@@ -9,12 +9,15 @@ import { basename, dirname, join } from "node:path";
 import { run } from "@software-factory/core";
 
 import { type Card, isStuck } from "../../../cards/cards.ts";
+import { hasOrigin } from "../../../copy-changes.ts";
 import { runningIn } from "../../../running-in.ts";
 import { lastUsed } from "../../../prototypes/upkeep.ts";
 import { stopLeftovers } from "./leftovers.ts";
 import { mainCopyFolder } from "./main-fails.ts";
 import { packagesOf } from "./package-donors.ts";
 import { realOf, within } from "./sweep.ts";
+
+export const cardCopyName = (number: number) => `card-${String(number)}`;
 
 // A card's folder, or anything beside it: `card-7`, `card-7-data`,
 // `card-7.ports.json`, never `card-70`.
@@ -151,13 +154,10 @@ export const keepsFolder = (card: ListedCard) =>
 // The copy's view of the code host, fetched again. Throws when it cannot be
 // reached, so nothing is taken as being there that may not be.
 export async function confirmed(path: string): Promise<void> {
-  const git = (...args: string[]) =>
-    run("git", ["-C", path, ...args], { env: { GIT_TERMINAL_PROMPT: "0" } });
-  const origin = await git("remote", "get-url", "origin").then(
-    () => true,
-    () => false,
-  );
-  if (origin) await git("fetch", "--quiet", "--prune", "origin");
+  if (!(await hasOrigin(path))) return;
+  await run("git", ["-C", path, "fetch", "--quiet", "--prune", "origin"], {
+    env: { GIT_TERMINAL_PROMPT: "0" },
+  });
 }
 
 export async function isBusy(path: string): Promise<boolean> {

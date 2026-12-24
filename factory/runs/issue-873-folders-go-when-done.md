@@ -41,3 +41,14 @@ changes: what is kept is said in the server's log, as before.
 Type check, lint, unused code, copy-paste, server module borders, format,
 docs-follow, the size and docs checks, and the test files near the change
 pass. The full verify is the factory's.
+
+## Refactor (2026-12-24)
+
+Reviewed the diff and its callers (board reading, hub tidying, Drop and Hand
+off, upkeep). The card folder's name (`cardCopyName`, now in
+`card-folders.ts`) and "does the project have an origin" (`hasOrigin` in
+`copy-changes.ts`) are each written once. No behaviour changed; type check,
+lint, unused code, copy-paste, module borders and 66 tests nearby pass.
+
+Later: a finished card whose folder has to stay is tried again, with a fetch,
+at every board reading.

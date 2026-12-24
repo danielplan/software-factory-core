@@ -12,6 +12,7 @@ import { cardCopy, homeOf } from "../../../prototypes/copies.ts";
 import {
   besideOf,
   CARD_ENTRY,
+  cardCopyName,
   confirmed,
   isBusy,
   type ListedCard,
@@ -43,7 +44,7 @@ export async function clearFinished(
 ): Promise<void> {
   for (const number of numbersWithFolders(on.project, on.copies)) {
     if (on.busy(number) || !(await finished(on, number, cards))) continue;
-    const folder = join(on.copies, `card-${String(number)}`);
+    const folder = join(on.copies, cardCopyName(number));
     if (existsSync(folder)) await on.retire(number);
     else await clearBeside(on, folder);
     await clearPrototype(on, number);

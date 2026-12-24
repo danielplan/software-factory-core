@@ -46,15 +46,19 @@ export async function removeCopy(source: string, copy: string): Promise<void> {
   }
 }
 
+// Whether the folder's repository knows a code host.
+export const hasOrigin = (folder: string): Promise<boolean> =>
+  run("git", ["-C", folder, "remote", "get-url", "origin"]).then(
+    () => true,
+    () => false,
+  );
+
 // Whether the copy has commits the code host does not. A project without an
 // origin has them on its own branches. When git cannot tell, it has.
 export async function unpushedIn(copy: string): Promise<boolean> {
   const git = (...args: string[]) => run("git", ["-C", copy, ...args]);
   try {
-    const known = await git("remote", "get-url", "origin").then(
-      () => "--remotes=origin",
-      () => "--branches",
-    );
+    const known = (await hasOrigin(copy)) ? "--remotes=origin" : "--branches";
     return (await git("rev-list", "-1", "HEAD", "--not", known)).trim() !== "";
   } catch {
     return true;

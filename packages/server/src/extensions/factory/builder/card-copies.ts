@@ -17,6 +17,7 @@ import type { Signed } from "./card-refs.ts";
 import { Claims } from "./claims.ts";
 import {
   branchIn,
+  cardCopyName,
   confirmed,
   emptyIdleFolder,
   isBusy,
@@ -38,8 +39,6 @@ const BUSY = "a program runs in it";
 const NEWER = "it holds work, and other work is saved for its card already";
 // How often idle folders are looked at.
 const EMPTY_EVERY_MS = 60 * 60_000;
-
-export const cardCopyName = (number: number) => `card-${String(number)}`;
 
 type Options = {
   project: string;
