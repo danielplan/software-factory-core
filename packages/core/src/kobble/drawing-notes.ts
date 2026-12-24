@@ -298,7 +298,10 @@ export function drawNotes(doc: NoteDocument, options: NoteOptions): void {
 }
 
 // The same notes for a picture, finished, as a script of its own document.
-export function notesScript(): string {
+export function notesScript(
+  // In a frame the page cannot reach into: the team's words, kept moving.
+  frame?: { words: NoteOptions["words"]; hidden: boolean },
+): string {
   const functions = [
     seeded,
     penLine,
@@ -313,7 +316,8 @@ export function notesScript(): string {
   ];
   // The picture is read by the builder and on the card, which speak English.
   const options: NoteOptions = {
-    words: { new: "New: {label}", open: "? {label}" },
+    words: frame?.words ?? { new: "New: {label}", open: "? {label}" },
+    hidden: frame?.hidden ?? false,
     elapsed: 0,
     still: true,
     color: DOODLE_COLOR,

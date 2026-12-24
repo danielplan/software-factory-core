@@ -86,7 +86,41 @@ export function drawingActed(
   };
   // A new drawing is answered again.
   delete next.reaction;
+  if (act.drawing) redrawnAnswer(thing, next);
   return { board: withThing(board, next), said: `Redrew ${act.id}.` };
+}
+
+const interactive = (thing: DrawingThing) =>
+  thing.drawing.form === "html" && thing.drawing.interactive === true;
+
+// What the team answered, after the drawing was drawn again. A sketch with a
+// control keeps the answer sent (the picture of the drawing before goes), and
+// stays one, so it can be changed and sent again.
+function redrawnAnswer(before: DrawingThing, next: DrawingThing): void {
+  if (interactive(before) && interactive(next)) {
+    if (before.sent)
+      next.sent = { words: before.sent.words, state: before.sent.state };
+    return;
+  }
+  if (before.sent)
+    throw new Refused(
+      `The team answered in ${before.id}: draw it again with interactive true, so their answer stays and can be sent again, or draw something new.`,
+    );
+  delete next.ownWords;
+}
+
+// A sketch with a control that nothing was sent from and no words settled:
+// it waits for the team, as an asked question does. Ways are picked instead.
+export function waitingSketches(board: Board): DrawingThing[] {
+  return board.things.filter(
+    (one): one is DrawingThing =>
+      one.kind === "drawing" &&
+      interactive(one) &&
+      !one.way &&
+      !one.aside &&
+      !one.sent &&
+      !one.ownWords,
+  );
 }
 
 // A way of the set of technical ways, or of the set of product ways.
@@ -132,6 +166,7 @@ export function waysWaiting(board: Board): string | null {
       (one) =>
         one.kind === "drawing" &&
         one.reaction !== "yes" &&
+        !one.ownWords &&
         inSet(one, technical),
     ).length >= 2;
   if (waiting(false)) return "the ways side by side";

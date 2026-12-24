@@ -8,6 +8,7 @@ import {
   readQuestion,
 } from "../src/extensions/explorations/expert-asks.ts";
 import { experts, until } from "./expert-helpers.ts";
+import { table } from "./table-call.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // The Expert asks the team one question about their own business before
@@ -35,7 +36,7 @@ const ways = [
   { name: "In the order list", means: "Seen when looking" },
 ];
 const choice = { title: "Where does it show?", ways };
-const draws = { calls: [["choice", choice]] as [string, typeof choice][] };
+const draws = { calls: [table(choice)] as [string, typeof choice][] };
 
 test("the question is read, and said wrong when it is too long or names a letter", () => {
   assert.equal(
@@ -147,8 +148,8 @@ test(
       [
         {
           calls: [
-            ["choice", choice],
-            ["choice", { id: "choice-1", title: "Where does it show now?" }],
+            table(choice),
+            table({ id: "choice-1", title: "Where does it show now?" }),
           ],
           reply: "Two ways.",
         },
@@ -183,10 +184,7 @@ test(
     const factory = await explorationsFactory(
       [
         {
-          calls: [
-            ["choice", choice],
-            ["choice", choice],
-          ],
+          calls: [table(choice), table(choice)],
           reply: "Waiting.",
         },
         { calls: [], reply: ASKS },

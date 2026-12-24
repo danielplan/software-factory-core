@@ -5,7 +5,7 @@
   "stop": "Stop",
   "toEnd": "Go to the newest message",
   "ask": {
-    "ownWords": "Own words…",
+    "ownWords": "Or say it in your own words",
     "send_zero": "Send",
     "send_one": "Send {{count}}",
     "send_other": "Send {{count}}",
@@ -18,7 +18,9 @@
     "ownPlaceholder": "Say it your way, Enter sends",
     "none": "None of these",
     "pickAny": "Pick any",
-    "answered": "Answered"
+    "answered": "Answered",
+    "change": "Change",
+    "recommended": "Recommended"
   },
   "pictures": {
     "add": "Add a picture",

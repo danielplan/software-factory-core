@@ -14,9 +14,24 @@ export type Passing = {
   body: Buffer;
   answered?: (said: string) => void;
   change?: (said: string) => string;
+  // Where it goes, and with which headers, when not as it came.
+  to?: URL;
+  headers?: Record<string, string>;
+  // Given the answer's headers; says which of them the client gets instead.
+  heard?: (headers: Headers) => Record<string, string>;
+  // When the signal aborts, the wait ends and the client gets `instead`.
+  signal?: AbortSignal;
+  instead?: string;
+  // The message was answered, or given up on.
+  over?: () => void;
 };
 
 export type McpProxy = { url: string; close: () => void };
+
+type On = (
+  body: Buffer,
+  headers: Record<string, string>,
+) => Passing | Promise<Passing>;
 
 // Headers the proxy sets itself (the body is passed on as it comes).
 const OWN_HEADERS = new Set([
@@ -28,10 +43,7 @@ const OWN_HEADERS = new Set([
   "keep-alive",
 ]);
 
-export async function mcpProxy(
-  target: URL,
-  on: (body: Buffer) => Passing,
-): Promise<McpProxy> {
+export async function mcpProxy(target: URL, on: On): Promise<McpProxy> {
   const server = createServer((request, response) => {
     void pass(target, on, request, response);
   });
@@ -50,31 +62,68 @@ export async function mcpProxy(
 
 async function pass(
   target: URL,
-  on: (body: Buffer) => Passing,
+  on: On,
   request: IncomingMessage,
   response: ServerResponse,
 ): Promise<void> {
+  let passing: Passing | undefined;
   try {
     const pieces: Buffer[] = [];
     for await (const piece of request) pieces.push(piece as Buffer);
-    const passing = on(Buffer.concat(pieces));
-    const answer = await fetch(new URL(request.url ?? "/", target), {
+    passing = await on(Buffer.concat(pieces), headersOf(request));
+    await passTo(target, passing, request, response);
+  } catch {
+    givenUp(passing, response);
+  } finally {
+    passing?.over?.();
+  }
+}
+
+async function passTo(
+  target: URL,
+  passing: Passing,
+  request: IncomingMessage,
+  response: ServerResponse,
+): Promise<void> {
+  const answer = await fetch(
+    new URL(request.url ?? "/", passing.to ?? target),
+    {
       method: request.method ?? "GET",
-      headers: headersOf(request),
+      headers: { ...headersOf(request), ...passing.headers },
       ...(passing.body.length > 0
         ? { body: new Uint8Array(passing.body) }
         : {}),
-    });
-    response.writeHead(answer.status, responseHeaders(answer));
-    if (passing.change) response.end(passing.change(await answer.text()));
-    else {
-      const said = await passOn(answer, response, !!passing.answered);
-      response.end();
-      passing.answered?.(said);
-    }
-  } catch {
+      ...(passing.signal ? { signal: passing.signal } : {}),
+    },
+  );
+  const headers = {
+    ...responseHeaders(answer),
+    ...passing.heard?.(answer.headers),
+  };
+  if (passing.change) {
+    const said = passing.change(await answer.text());
+    response.writeHead(answer.status, headers);
+    response.end(said);
+    return;
+  }
+  response.writeHead(answer.status, headers);
+  const said = await passOn(answer, response, !!passing.answered);
+  response.end();
+  passing.answered?.(said);
+}
+
+// A message that got no answer: the words for it when it was given up on
+// (as one more event when a stream had already begun), else an error.
+function givenUp(passing: Passing | undefined, response: ServerResponse): void {
+  const instead = passing?.signal?.aborted ? passing.instead : undefined;
+  if (instead === undefined) {
     if (!response.headersSent) response.writeHead(502);
     response.end();
+  } else if (response.headersSent)
+    response.end(`\n\nevent: message\ndata: ${instead}\n\n`);
+  else {
+    response.writeHead(200, { "content-type": "application/json" });
+    response.end(instead);
   }
 }
 

@@ -22,7 +22,8 @@ export type InCopy = { folder: string; data: string; shift: number };
 
 // The factory, with every problem found; it cannot be loaded at all
 // without a readable company file. In a working copy, each product's port
-// is moved by the copy's shift and its copy settings (copyEnv) are added.
+// and extra port is moved by the copy's shift and its copy settings
+// (copyEnv) are added.
 export function loadFactory(
   root: string,
   available: Available,
@@ -63,17 +64,37 @@ function movedPort(product: Product, available: Available, copy: InCopy) {
   const port =
     product.port ??
     available.kits.find((kit) => kit.kind === product.kind)?.port;
-  return port ? { ...product, port: port + copy.shift } : product;
+  const extraPorts =
+    product.extraPorts &&
+    Object.fromEntries(
+      Object.entries(product.extraPorts).map(([setting, usual]) => [
+        setting,
+        usual + copy.shift,
+      ]),
+    );
+  return {
+    ...product,
+    ...(port ? { port: port + copy.shift } : {}),
+    ...(extraPorts ? { extraPorts } : {}),
+  };
 }
 
 function withCopyEnv(part: Part, products: Product[], copy: InCopy): Part {
   const env = products.find((product) => product.id === part.id)?.copyEnv;
-  if (!env || Object.keys(env).length === 0) return part;
-  const filled = Object.fromEntries(
-    Object.entries(env).map(([key, value]) => [
-      key,
-      value.replaceAll("{copy}", copy.folder).replaceAll("{data}", copy.data),
-    ]),
+  const extra = Object.entries(part.extraPorts ?? {});
+  if (extra.length === 0 && Object.keys(env ?? {}).length === 0) return part;
+  const moved = extra.map(
+    ([setting, port]) => [setting, String(port)] as const,
   );
-  return { ...part, env: { ...part.env, ...filled } };
+  const filled = Object.entries(env ?? {}).map(
+    ([key, value]) =>
+      [
+        key,
+        value.replaceAll("{copy}", copy.folder).replaceAll("{data}", copy.data),
+      ] as const,
+  );
+  return {
+    ...part,
+    env: { ...part.env, ...Object.fromEntries([...moved, ...filled]) },
+  };
 }

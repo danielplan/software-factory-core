@@ -2,11 +2,11 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md)
 
-**Type:** Index · Answers: which traps have we already hit, and how do we avoid them?
+**Type:** Index · Answers: which traps have we hit, and how do we avoid them?
 
-One bullet per lesson: what went wrong, and what we keep doing because of
-it, with the decision it led to. A rule of a feature is not a lesson: it
-belongs on its [feature page](../features/index.md). The kits keep their own
+One bullet per lesson: what went wrong, what we keep doing and the decision
+it led to. A feature's rule is no lesson: it
+belongs on its [feature page](../features/index.md). Kits keep their own
 lessons (`packages/kits/rules/<kit>/lessons.md`).
 
 - [Several projects in one Kobble](several-projects.md): general settings
@@ -85,9 +85,11 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [Ways on the board](ways-on-the-board.md): the board places the ways,
   a picked way is no longer one of them, old boards are still read, the
   guide's length.
-- [Sketches and the product's look](sketches-and-the-products-look.md): the
-  a look keeps only what the board takes; refused tools show
+- [Sketches and the product's look](sketches-and-the-products-look.md): a look
+  keeps only what the board takes; refused tools show
   as failed; real parts need data; words and labels need room.
+- [Sketches that run](sketches-that-run.md): frames apart, the
+  real AI.
 - [The skills outside the line](the-skills-outside-the-line.md): a skill
   that leaves the checks to the line says what to do when a person uses it
   by hand.

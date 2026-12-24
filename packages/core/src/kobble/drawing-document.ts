@@ -59,6 +59,16 @@ function unsqueezed(html: string): string {
     .replace(/(minmax\(\s*)0(?:px)?(?=\s*,)/gi, "$1auto");
 }
 
+// The sketch with its words kept readable; its own scripts stay as written.
+const SCRIPT = /(<script\b[^>]*>[\s\S]*?<\/script\s*>)/gi;
+
+function readable(html: string): string {
+  return html
+    .split(SCRIPT)
+    .map((part, at) => (at % 2 === 0 ? breakable(unsqueezed(part)) : part))
+    .join("");
+}
+
 // The look a drawing can borrow: colours, the corner radius and the font.
 export const FRAME_TOKENS: Record<string, string> = {
   "--bg": "#ffffff",
@@ -79,7 +89,9 @@ const BASE = `
 html,body{margin:0;overflow:hidden}
 body{padding:${PAD}px;background:var(--bg);color:var(--text);font:13px/1.4 var(--font);overflow-wrap:break-word}
 *{box-sizing:border-box}
-svg{max-width:100%;height:auto}`;
+svg{max-width:100%;height:auto}
+[data-control]{background:#f3f6ff!important;border:1px dashed #3156d866!important;border-radius:12px!important;padding:12px!important;margin:0 0 14px!important}
+input[type=range]{width:100%;min-height:32px;accent-color:#3156d8}`;
 
 // What a spot that says something (data-say) looks like, only in a sketch that
 // can be clicked: a pointer, a tint on hover, and once said a check after its
@@ -128,7 +140,7 @@ export function frameDocument(
   own: Record<string, string> = {},
   clickable = true,
 ): string {
-  return documentOf(html, own, clickable);
+  return documentWith(html, own, { clickable, policy: POLICY });
 }
 
 // The same document for a picture: the one script that fits it and draws
@@ -138,14 +150,25 @@ export function pictureDocument(
   html: string,
   own: Record<string, string> = {},
 ): string {
-  return documentOf(html, own, false, globalThis.crypto.randomUUID());
+  const nonce = globalThis.crypto.randomUUID();
+  return documentWith(html, own, {
+    clickable: false,
+    policy: `${POLICY}; script-src 'nonce-${nonce}'`,
+    tail: `<script nonce="${nonce}">${PICTURE_FIT};${notesScript()}</script>`,
+  });
 }
 
-function documentOf(
+// The document of a drawing, under a policy, with what runs before and after
+// it.
+export function documentWith(
   html: string,
   own: Record<string, string>,
-  clickable: boolean,
-  nonce?: string,
+  frame: {
+    clickable: boolean;
+    policy: string;
+    head?: string;
+    tail?: string;
+  },
 ): string {
   const product = Object.entries(own).filter(
     ([name, value]) =>
@@ -156,9 +179,6 @@ function documentOf(
   const tokens = [...Object.entries(FRAME_TOKENS), ...product]
     .map(([name, value]) => `${name}:${value}`)
     .join(";");
-  const policy = nonce ? `${POLICY}; script-src 'nonce-${nonce}'` : POLICY;
-  const fit = nonce
-    ? `<script nonce="${nonce}">${PICTURE_FIT};${notesScript()}</script>`
-    : "";
-  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${policy}"><style>:root{${tokens}}${BASE}${clickable ? SAYS : ""}</style></head><body>${breakable(unsqueezed(html))}${fit}</body></html>`;
+  const style = `<style data-kobble>:root{${tokens}}${BASE}${frame.clickable ? SAYS : ""}</style>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${frame.policy}">${style}${frame.head ?? ""}</head><body>${readable(html)}${frame.tail ?? ""}</body></html>`;
 }

@@ -51,7 +51,8 @@ export function talkRoutes(
         ? asked.picked.filter((one): one is string => typeof one === "string")
         : [];
       const words = field(body, "text");
-      talks.asking.tapped(id(body), field(body, "ask"), picked);
+      const change = (body as { change?: unknown } | null)?.change === true;
+      talks.asking.tapped(id(body), field(body, "ask"), picked, change);
       void talks.say(id(body), words);
     }),
     // Hand off pressed (the top bar, the wrap-up, Sprocket's window): a turn
@@ -63,7 +64,7 @@ export function talkRoutes(
       if (exploration.status !== "exploring")
         throw new Refused(`${exploration.id} is not open any more.`);
       const words = text(body, "text").trim() || HAND_OFF_PRESSED;
-      talks.asking.personSaid(exploration.id);
+      talks.asking.handOffAsked(exploration.id);
       talks.personDid(exploration.id, HAND_OFF_NEWS);
       void talks.say(exploration.id, words);
     }),

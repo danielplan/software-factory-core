@@ -203,7 +203,10 @@
       "goBack": "Zu dieser Idee zurück",
       "goBackHint": "Diese Idee wird wieder zum Prototyp; jede spätere Idee verschwindet, wie beim Rückgängigmachen",
       "kept": "{{kept}} statt {{over}} behalten"
-    }
+    },
+    "waitingForYou": "Wartet auf dich",
+    "answered": "Beantwortet",
+    "comparison": "Vergleich"
   },
   "doing": {
     "start": "Denkt darüber nach",
