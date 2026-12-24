@@ -5,6 +5,8 @@
 // board with the owner in the factory's first setup (board-setup.ts,
 // through the setup plug).
 
+import { dirname } from "node:path";
+
 import { defineExtension } from "@software-factory/core";
 
 import { stagesOf, field, labelOf } from "../../connect/fields.ts";
@@ -42,10 +44,10 @@ export function githubAddOn(cli: Cli = realCli()): ExtensionModule {
     }),
     codeHost: (repository) => githubCodeHost(cli, repository),
     setup: githubSetup(cli),
-    tasks: (entry) => {
+    tasks: (entry, factory) => {
       const board = entry as GitHubBoard;
       const cards = {
-        ...githubCards(cli, board),
+        ...githubCards(cli, board, undefined, dirname(factory)),
         addLabels: (number: number, labels: string[]) =>
           addIssueLabels(cli, board.repository, number, labels),
         removeLabels: (number: number, labels: string[]) =>

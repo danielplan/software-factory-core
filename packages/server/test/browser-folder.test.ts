@@ -103,5 +103,10 @@ test("only a browser asked for local files opens them: the builder's and the che
     "/copies/build-1",
     () => undefined,
   );
-  assert.deepEqual(asked, { saveIn: "/copies/build-1", localFiles: true });
+  // Short picture names go to the run's folder (shot-names.ts).
+  assert.deepEqual(asked, {
+    saveIn: "/copies/build-1",
+    localFiles: true,
+    namesIn: join("/copies/build-1", "factory", "runs"),
+  });
 });

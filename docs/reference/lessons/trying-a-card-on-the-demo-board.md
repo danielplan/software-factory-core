@@ -50,6 +50,12 @@
   script on the copy's own demo project (`<copy>-demo-server`), then restart
   the server
   ([card 850](../../../factory/runs/issue-850-kobble-learns-design-rules.md)).
+- **The Stuck box is empty until the builder or the coach is on.** The board's
+  cards are only judged while one of them works. Keep: switch the coach on,
+  which starts no job (the builder would build the demo's To do cards), by
+  `POST /api/coach-in-cards` with `{"on":true}` and the header
+  `x-software-factory: 1`, sent from the open page
+  ([card 879](../../../factory/runs/issue-879-stuck-box-whole-question.md)).
 - **A board card outside the view photographs blank.** Keep: before the
   screenshot, set `.react-flow__viewport`'s transform to minus the card's
   node position, at scale 1

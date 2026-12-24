@@ -101,7 +101,12 @@ test("a stuck card is one of four kinds: a card that only ran out of sessions is
     ),
     "paused",
   );
-  assert.equal(kindOf(stuck({ note: "blocked", ask })), "needs-you");
+  assert.equal(kindOf(stuck({ note: "blocked", ask })), "needs-answer");
+  const answers = [{ key: "A", answer: "Yes", means: "They are shown." }];
+  assert.equal(
+    kindOf(stuck({ note: "blocked", ask: { ...ask, answers } })),
+    "needs-you",
+  );
   assert.equal(kindOf(stuck({ note: "setup-failed" })), "factory-problem");
   assert.equal(
     kindOf(
@@ -249,6 +254,7 @@ test("the count line leaves paused cards out of what it could not finish", () =>
   assert.deepEqual(tallyOf([paused, stuck({ note: "failed" }), stuck({})]), {
     unfinished: 2,
     paused: 1,
+    asking: 0,
   });
 });
 

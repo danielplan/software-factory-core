@@ -30,6 +30,7 @@ import {
   type PauseReason,
   pausedComment,
 } from "../packages/server/src/extensions/factory/builder/protocol.ts";
+import { seedStuck } from "./kobble-demo-stuck.ts";
 
 const project = process.argv[2];
 if (!project) throw new Error("Say the demo project's folder.");
@@ -355,3 +356,5 @@ reviewed.forEach((card, index) => {
     at: ago(8),
   });
 });
+
+await seedStuck(store, ago);

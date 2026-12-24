@@ -4,11 +4,12 @@
 // Only a picture file under the factory's own folder is given: nothing else
 // of the project, and nothing a link in the folder points out to.
 
-import { existsSync, realpathSync, statSync } from "node:fs";
-import { extname, isAbsolute, join, relative, sep } from "node:path";
+import { existsSync, statSync } from "node:fs";
+import { extname, isAbsolute, join } from "node:path";
 
 import { FACTORY_FOLDER } from "@software-factory/core";
 
+import { inFactory } from "../../cards/pictures.ts";
 import { PICTURE_TYPES } from "../../coach/pictures.ts";
 import { asked } from "../../asked.ts";
 import { FileAnswer, type Route } from "../../http.ts";
@@ -25,9 +26,7 @@ export function pictureOfFactory(project: string, path: string): FileAnswer {
   const file = join(project, path);
   if (!existsSync(root) || !existsSync(file) || !statSync(file).isFile())
     throw new Refused(`There is no picture ${path}.`);
-  // Where it really is, past any link: inside the factory's folder.
-  const inside = relative(realpathSync(root), realpathSync(file));
-  if (inside === ".." || inside.startsWith(`..${sep}`) || isAbsolute(inside))
+  if (!inFactory(project, file))
     throw new Refused(`${path} is not in the factory's folder.`);
   if (statSync(file).size > LARGEST)
     throw new Refused(`${path} is too large to show.`);

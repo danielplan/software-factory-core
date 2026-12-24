@@ -16,6 +16,7 @@ import { type Launcher, resolveCommand } from "@software-factory/launcher";
 
 import { NPX } from "../programs.ts";
 import { REQUEST_WATCH } from "./request-watch.ts";
+import { shotsNamed } from "./shot-names.ts";
 
 // A reason a test cannot go on, said in plain words.
 export class TestProblem extends Error {}
@@ -48,6 +49,9 @@ export type BrowserWish = {
   // builder's and the check's only, whose agent reads files anyway. One that
   // visits web pages for others (Doodle, personas, try-outs) never gets it.
   localFiles?: boolean;
+  // Where a picture given a short name goes (shot-names.ts): the run's
+  // folder, where an agent looks for it.
+  namesIn?: string;
   locale?: string | null;
   timeZone?: string | null;
 };
@@ -156,7 +160,14 @@ export async function playwrightBrowser(
       `Tests need a browser (Playwright's MCP server, via npx ${PLAYWRIGHT_MCP}) and it did not start: ${error instanceof Error ? error.message : String(error)}.`,
     );
   }
-  return { url, close };
+  const browser = { url, close };
+  return wish.namesIn && cwd
+    ? await shotsNamed(browser, {
+        root: cwd,
+        short: wish.namesIn,
+        unnamed: ownFilesIn(cwd),
+      })
+    : browser;
 }
 
 // Where each system keeps Google Chrome, the browser the MCP server opens

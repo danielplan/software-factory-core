@@ -52,3 +52,9 @@
   the build line looks in the copy (`builder/run-file.ts`) and the prompt says
   what to do when the file is not there
   ([card 729](../../../factory/runs/issue-729-resumed-without-run-file.md)).
+- **The stuck mark does not say which column the card is in.** A stop writes
+  its comment, sets the mark and moves the card to Backlog, each a call of its
+  own, and a person can move a card too, so a stuck card may sit in Building.
+  Comments keep no record of column moves. Keep: read what the builder waits
+  for from the last note, not from the column (`stuckOf`)
+  ([card 879](../../../factory/runs/issue-879-stuck-box-whole-question.md)).
