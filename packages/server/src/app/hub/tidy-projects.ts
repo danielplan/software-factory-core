@@ -6,8 +6,9 @@
 //
 // What it does for a project is what the factory itself does, with the
 // project's own settings (after how many days an unused prototype's copy goes,
-// 0 for never): the prototypes' upkeep. What may go stays as it is: never unsaved work,
-// never a running or locked copy. A project with its own factory running is
+// 0 for never): the prototypes' upkeep, and the cards' folders (idle ones
+// give their packages back, those of merged or closed cards go). What may go
+// stays as it is: never unsaved work, never a running or locked copy. A project with its own factory running is
 // left to that factory, so two never tidy the same copies at once. Nothing
 // outside the projects' copies is touched: no caches, downloads or Docker.
 // When the disk is nearly full it looks every five minutes, and what was
@@ -18,11 +19,15 @@ import { join, resolve } from "node:path";
 
 import { FACTORY_FOLDER, listProjects } from "@software-factory/core";
 
+import type { TaskBoards } from "../../cards/cards-for.ts";
 import { ENOUGH_ROOM_BYTES, freeOn } from "../../disk-room.ts";
 import { closedProjectUpkeep } from "../../extensions/explorations/copy-upkeep.ts";
+import { tidyClosedCardFolders } from "../../extensions/factory/builder/closed-project.ts";
 import { notedFolders } from "../../known-folders.ts";
 import { runningPort } from "../../owner/running.ts";
+import { slotFillers } from "../../plugs/extension.ts";
 import { tidyCopies } from "../../prototypes/upkeep.ts";
+import { addOnModules } from "../modules.ts";
 
 const HOUR_MS = 3_600_000;
 const LOW_EVERY_MS = 5 * 60_000;
@@ -42,6 +47,9 @@ export type TidyingOptions = {
   running?: (project: string) => boolean;
   // The folders programs run in (the tests give none).
   inUse?: () => Promise<string[]>;
+  // The trackers' boards, to know which cards are finished (the add-ons'
+  // own unless given).
+  boards?: TaskBoards;
 };
 
 export type TidiedProject = {
@@ -68,6 +76,8 @@ export class ProjectsTidying {
   private timer: NodeJS.Timeout | null = null;
   private last = Number.NEGATIVE_INFINITY;
   private looking: Promise<TidiedProject[]> | null = null;
+  // What was kept and why, said once.
+  private readonly told = new Set<string>();
 
   constructor(options: TidyingOptions) {
     this.options = options;
@@ -142,6 +152,18 @@ export class ProjectsTidying {
       ...(now ? { now } : {}),
       ...(inUse ? { inUse } : {}),
       freeBytes: () => this.free(project),
+      told: this.told,
+    });
+    await tidyClosedCardFolders({
+      project,
+      boards: this.options.boards ?? slotFillers(addOnModules()).tasks,
+      say: (line) => {
+        if (this.told.has(line)) return;
+        this.told.add(line);
+        (say ?? ((said) => process.stdout.write(`${said}\n`)))(line);
+      },
+      ...(now ? { now } : {}),
+      ...(inUse ? { inUse } : {}),
     });
     return {
       project,

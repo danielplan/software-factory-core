@@ -12,13 +12,11 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, rmSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 
-import {
-  changedFiles,
-  type Company,
-  readCompany,
-} from "@software-factory/core";
+import { type Company, readCompany, Workspace } from "@software-factory/core";
 import { GIT } from "@software-factory/knowledge-base";
 
+import { baseBranchOf } from "../base-branch.ts";
+import { changesIn, unpushedIn } from "../copy-changes.ts";
 import { Refused } from "../refused.ts";
 
 export type PrototypeCopy = {
@@ -120,25 +118,25 @@ export function ideaCopyFolders(project: string, idea: string): string[] {
     .filter((copy) => existsSync(join(copy, ".git")));
 }
 
-// An idea's copies, once it is handed off or dropped: each copy taken off
-// git's list of worktrees (its branch stays, on this computer and on
-// origin), then the idea's folder with what the project's commands left
-// beside them (a demo project, say). A copy with changes its branch does not
-// hold yet is never removed (decision 0091): it stays, with the idea's
-// folder, and its folder is named in what comes back.
+// An idea's copies, once it is handed off or dropped: what a copy holds that
+// its branch on the code host does not is committed and pushed there first,
+// then each copy is taken off git's list of worktrees (its branch stays),
+// then the idea's folder goes with what the project's commands left beside
+// them (a demo project, say). A copy that cannot be kept that way is never
+// removed (decision 0091): it stays, with the idea's folder, and is named in
+// what comes back, with why.
 export async function removeIdeaCopies(
   project: string,
   idea: string,
-): Promise<string[]> {
+): Promise<{ path: string; why: string }[]> {
   if (!/^[A-Za-z0-9][\w-]*$/.test(idea)) return [];
   const folder = join(homeOf(project), idea);
   if (!existsSync(folder)) return [];
-  const unkept: string[] = [];
+  const unkept: { path: string; why: string }[] = [];
   for (const copy of ideaCopyFolders(project, idea)) {
-    // When git cannot say, the copy is taken as holding changes.
-    const changes = await changedFiles(copy).catch(() => ["?"]);
-    if (changes.length > 0) {
-      unkept.push(copy);
+    const why = await keptOnHost(project, copy);
+    if (why !== null) {
+      unkept.push({ path: copy, why });
       continue;
     }
     try {
@@ -155,6 +153,40 @@ export async function removeIdeaCopies(
     // Nothing to forget.
   }
   return [];
+}
+
+// Puts what the copy holds on its branch on the code host (a project without
+// an origin: on its own branch). Null when it is all there; else why not.
+async function keptOnHost(
+  project: string,
+  copy: string,
+): Promise<string | null> {
+  try {
+    const workspace = new Workspace(
+      {
+        source: project,
+        workspaces: dirname(copy),
+        baseBranch: await baseBranchOf(project),
+      },
+      basename(copy),
+    );
+    const changed = await changesIn(copy);
+    if (!changed && !(await unpushedIn(copy))) return null;
+    const branch = git(copy, ["branch", "--show-current"]).trim();
+    if (branch === "") return "it holds work on no branch";
+    if (changed)
+      await workspace.commitAll(
+        `Kept before the copy of ${branch} was taken away`,
+      );
+    if (!(await unpushedIn(copy))) return null;
+    const why = await workspace.pushBranch(branch);
+    return why === null
+      ? null
+      : `its work could not be pushed to ${branch} (${why.split("\n")[0] ?? why})`;
+  } catch (error) {
+    const said = error instanceof Error ? error.message : String(error);
+    return `its work could not be saved (${said.split("\n")[0] ?? said})`;
+  }
 }
 
 // Why git could not make a copy, in plain words: the two a new project

@@ -119,16 +119,16 @@ test("a hand-off keeps what is left in the copy first, and stops with a plain li
   });
 });
 
-test("a copy with changes not kept is not removed", async () => {
-  await inPrototype(async ({ prototypes, copy }, factory) => {
+test("a copy with changes is pushed before it goes; one that cannot be stays", async () => {
+  await inPrototype(async ({ prototypes, origin, copy, onOrigin }, factory) => {
     writeFileSync(join(copy, "screen.txt"), "unkept");
+    git(factory.project, "remote", "set-url", "origin", `${origin}-gone`);
     await prototypes.removeAll("X-1");
-    assert.ok(existsSync(copy));
     assert.equal(readFileSync(join(copy, "screen.txt"), "utf8"), "unkept");
-    // Kept, it goes (its branch stays).
-    await prototypes.keepAll("X-1");
+    git(factory.project, "remote", "set-url", "origin", origin);
     await prototypes.removeAll("X-1");
     assert.equal(existsSync(copy), false);
+    assert.equal(onOrigin("screen.txt"), "unkept");
     assert.match(
       git(factory.project, "branch", "--list", "proto/X-1-a"),
       /proto\/X-1-a/,

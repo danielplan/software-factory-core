@@ -99,6 +99,12 @@
 - **`/tmp` can run out of files with space to spare.** On Linux it had no free
   inodes at a third full, and a copy's server did not start (`ENOSPC`, at
   `mkdtemp`). Tests' temporary folders are the likely cause, not a proven one.
+  Keep: check `df -i /tmp`, and run tests and commits with `TMPDIR` set to a
+  folder of your own in the copy's `factory/scratch/`, removed afterwards
+  ([card 759](../../../factory/runs/issue-759-search-tool-refuses-copy.md)).
+  A batch of about 108 server test files also ran past 10 minutes and left no
+  command able to run: run only the files near the change
+  ([card 873](../../../factory/runs/issue-873-folders-go-when-done.md)).
   After two full runs side by side the agent's own shell could not start a
   command. Keep: check `df -i /tmp`, and run tests and commits with `TMPDIR`
   set to a folder of your own in the copy's `factory/scratch/`, removed

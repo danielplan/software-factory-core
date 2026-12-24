@@ -9,6 +9,7 @@
 import { putBack, run, snapshotOf, Workspace } from "@software-factory/core";
 
 import { branchOf } from "../../../cards/cards.ts";
+import { unpushedIn } from "../../../copy-changes.ts";
 import { CardRefs, type Signed, signed } from "./card-refs.ts";
 import { SavedMarks } from "./saved-marks.ts";
 
@@ -95,13 +96,7 @@ export async function holdsOwnWork(copy: Copy): Promise<boolean> {
   const changed = (await copy.uncommitted()).filter(
     (file) => !/(^|\/)node_modules(\.cloning)?(\/|$)/.test(file),
   );
-  if (changed.length > 0) return true;
-  const git = (...args: string[]) => run("git", ["-C", copy.path, ...args]);
-  const known = await git("remote", "get-url", "origin").then(
-    () => "--remotes=origin",
-    () => "--branches",
-  );
-  return (await git("rev-list", "-1", "HEAD", "--not", known)).trim() !== "";
+  return changed.length > 0 || (await unpushedIn(copy.path));
 }
 
 // Whether the card's branch went on, or another way, after the work was
