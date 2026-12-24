@@ -165,3 +165,11 @@ It works as intended: all 8 promises proven.
   uses `REPORTS` from `protocol.ts` (test in `claim.test.ts`).
 - Written down: the demo-board lesson (trying a builder's note), the side
   panel's UI page and the reading-the-board lesson.
+
+## Checks, round 1
+
+Two tests depended on the computer's state; both pass alone before the fix.
+`copy-start-again.test.ts` took low copy places, so it met another running
+copy's ports (now from 61 up, and `ownPorts()` for named ports).
+`try-it-run.test.ts` had 15 ms of slack on its idle timer (times widened, same
+assertions).

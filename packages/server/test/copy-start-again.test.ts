@@ -14,6 +14,7 @@ import {
 import { productSettingsOf } from "../src/extensions/factory/builder/copy-settings.ts";
 import { ScreensDidNotStart } from "../src/extensions/factory/builder/screens-failed.ts";
 import { available, copyWithShop } from "./copy-with-shop.ts";
+import { ownPorts } from "./own-ports.ts";
 
 // A start that does not work is tried once more, and a product's second port
 // gets a number of each copy's own (#620).
@@ -33,7 +34,7 @@ else setInterval(() => {}, 1000);
 
 async function start(answersFrom: number) {
   const root = mkdtempSync(join(tmpdir(), "start-again-"));
-  const port = 40_000 + (process.pid % 200) * 100 + 60 + answersFrom;
+  const port = (await ownPorts()) + (answersFrom === 2 ? 1 : 2);
   const web: Part = {
     id: "web",
     name: "Web",
@@ -114,7 +115,9 @@ function copyWithTwoPorts(number: number) {
 }
 
 test("two copies of a product with a second port both start, each on ports of its own", async () => {
-  const first = 1 + (process.pid % 30);
+  // From place 61 up: the factory gives real copies the lowest free place, so
+  // a low one here would take the ports of a copy running on this computer.
+  const first = 61 + (process.pid % 30);
   const one = copyWithTwoPorts(first);
   const two = copyWithTwoPorts(first + 30);
   const metricsOf = async (address: string) =>
