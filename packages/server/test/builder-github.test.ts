@@ -383,7 +383,11 @@ test("built again with its pull request open, the description stays and what the
   const url = await openOrUpdate(
     { ...prs, fileLink: (commit, path) => `${commit}/${path}` },
     { number: 4, title: "A card" },
-    "Brought in main and resolved the clash in a.ts.",
+    {
+      text: "Brought in main and resolved the clash in a.ts.",
+      pictures: [],
+      round: [],
+    },
   );
   assert.equal(url, "https://x/pull/9");
   assert.deepEqual(updated, [null]);

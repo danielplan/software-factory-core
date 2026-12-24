@@ -100,14 +100,15 @@ test("main brought in on a pull request: the line says no checks ran when none d
   };
   const card = { number: 2, title: "A" };
   const pullRequests = prs as never;
+  const nothing = { text: "", pictures: [], round: [] };
   await openOrUpdate(
     pullRequests,
     card,
-    "",
+    nothing,
     undefined,
     "App has no verify command",
   );
-  await openOrUpdate(pullRequests, card, "", undefined, null);
+  await openOrUpdate(pullRequests, card, nothing, undefined, null);
   assert.match(
     comments[0] ?? "",
     /no checks ran on it \(App has no verify command\)/,

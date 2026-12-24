@@ -88,17 +88,16 @@ own working copy; it has its own settings files, made from the examples.
   on the card: say what is done and what is next, in a sentence or two, and
   nothing about these instructions (no "this is a progress note").
 - When the agreed scope is built and checked, finish `done`. Its
-  `description` becomes the pull request's description. It is about the
-  whole card, every session and every change asked (the run file has them),
-  never only what this session did: a heading with the card's title, what
-  was built, how to try it, what was checked and measured (with the
-  numbers), what was not checked and why. Whatever you did not test or
-  could not see on screen that touches a promise of the card (a state, a
-  width, data that changes, "not opened in a browser") goes in `not_proven`, a
-  line each with why, and not in the description: the factory lists it there.
-  It also hands that list to the feature check, which settles each one; only
-  the check's promises set the yellow mark (a card with no feature check shows
-  your list). What this last session fixed belongs in the run file, not here.
+  `description` opens the pull request: a heading with the card's title, what
+  was built, how to try it, what was checked and measured (with numbers) and
+  why something was not, about the whole card (every session and change, as
+  the run file has them). The factory adds what changed on screen, from your
+  `pictures` ([building-screens.md](building-screens.md)), and the feature
+  check's proof: write neither. What you did not test or see that touches a
+  promise (a state, a width, data that changes) goes in `not_proven`, a line
+  each with why: the factory lists it and gives it to the check to settle
+  (only its promises set the yellow mark; without a check, your list does).
+  What this last session fixed belongs in the run file.
 - Say plainly what is not done. When you report progress or stop early,
   list the plan's stages as done, partly done or not started; never call
   part of the scope finished.

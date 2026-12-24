@@ -12,14 +12,14 @@ import { randomUUID } from "node:crypto";
 import type { PlacedStep } from "@software-factory/core";
 
 import { headOf } from "../../../push.ts";
-import { publishBranch } from "./branches.ts";
+import { keepBuilt, readBuilt } from "./built-file.ts";
 import { branchOf } from "../../../cards/cards.ts";
-import { checkOnce, type Earlier } from "./checks.ts";
+import type { Earlier } from "./checks.ts";
 import { ownStepTurn } from "./copy-products.ts";
 import { withImplementProducts } from "./implement-products.ts";
+import { checksStep } from "./checks-step.ts";
 import { keepKnowledge } from "./knowledge-kept.ts";
 import { lookAtMain } from "./main-check.ts";
-import { onNewestMain } from "./newest-main.ts";
 import {
   buildPrompt,
   fixChecksPrompt,
@@ -35,6 +35,7 @@ import { ALREADY_DONE, beforeTaking, doneAlready } from "./take-guards.ts";
 import { checkOutcome, nothingToCheck } from "./check-ends.ts";
 import { forgetCheck, readCheck } from "./check-file.ts";
 import type { Ending } from "./endings.ts";
+import type { Picture } from "./pictures.ts";
 import { readNote } from "./protocol.ts";
 import { readyOnMain } from "./ready-on-main.ts";
 import { waitForRoom } from "./disk-pause.ts";
@@ -64,6 +65,8 @@ export class BuildLine {
   private description: string;
   // What it said it did not prove: the feature check settles each.
   private notProven: string[];
+  // The pictures Implement gave; none yet: it has not run in this job.
+  private pictures: Picture[] | undefined;
   // The checks round before, while the checks are red: the next round runs
   // only what failed and what changed since.
   private earlier: Earlier | undefined;
@@ -131,6 +134,7 @@ export class BuildLine {
   // on the next, so it knows what it found before; its copy's products with
   // a screen run while it works (copy-servers.ts).
   private async ownTurn(step: PlacedStep, input: StepInput): Promise<Outcome> {
+    await this.restore();
     if (await this.checkedBefore(step)) {
       this.tools.onActivity(
         `${step.name}: passed before the factory restarted, nothing built since`,
@@ -279,8 +283,29 @@ export class BuildLine {
     if (answer.status === "done") {
       this.description = answer.text;
       this.notProven = answer.notProven ?? [];
+      this.pictures = answer.pictures ?? this.pictures ?? [];
+      this.builtFrom = await keepBuilt(
+        this.tools,
+        {
+          description: this.description,
+          notProven: this.notProven,
+          pictures: this.pictures,
+        },
+        this.builtFrom,
+      );
     }
     return outcomeOf(answer);
+  }
+
+  // What an earlier job built, when this one did not run Implement.
+  private async restore(): Promise<void> {
+    if (this.pictures !== undefined) return;
+    const copy = (await this.tools.at.build()).path;
+    const kept = readBuilt(copy, this.tools.card.number);
+    if (!kept) return;
+    this.description = kept.description;
+    this.notProven = kept.notProven;
+    this.pictures = kept.pictures;
   }
 
   private async fixChecks(input: StepInput): Promise<Outcome> {
@@ -307,39 +332,14 @@ export class BuildLine {
     return outcome;
   }
 
-  // On the newest main, the checks, then the push through the git hooks.
-  // What asks GitHub is asked again while it does not answer; the checks
-  // themselves run once.
   private async checks(): Promise<Outcome> {
-    const { card, at, codeHost, onActivity } = this.tools;
-    const copy = await this.again(() => at.build());
-    const clashed = await onNewestMain(
-      copy,
-      (prompt) => this.turn(prompt),
-      card,
-      onActivity,
-    );
-    if (clashed)
-      return { kind: "stop", text: clashed.blocked, note: "blocked" };
-    const checked = await checkOnce({
-      copy: copy.path,
-      available: this.tools.available,
-      base: await this.again(() => codeHost.baseBranch()),
-      card: card.number,
-      cards: this.tools.cards,
-      ...(this.tools.shell ? { shell: this.tools.shell } : {}),
-      onActivity,
-      publish: async () => {
-        await this.again(async () => this.tools.stillOurs?.());
-        return await publishBranch(copy.path, card, this.again);
-      },
-      ...(this.earlier ? { earlier: this.earlier } : {}),
+    const { outcome, earlier } = await checksStep(this.tools, {
+      again: this.again,
+      turn: (prompt) => this.turn(prompt),
+      earlier: this.earlier,
     });
-    this.earlier =
-      !checked.passed && checked.failed && checked.head
-        ? { failed: checked.failed, head: checked.head }
-        : undefined;
-    return checked.passed ? passed() : { kind: "fail", report: checked.report };
+    this.earlier = earlier;
+    return outcome;
   }
 
   // The pull request opened (hand-over.ts). GitHub not answering (or its
@@ -347,7 +347,12 @@ export class BuildLine {
   // the next job only opens it.
   private async pullRequest(): Promise<void> {
     try {
-      const said = { description: this.description, doubts: this.notProven };
+      await this.restore();
+      const said = {
+        description: this.description,
+        doubts: this.notProven,
+        pictures: this.pictures ?? [],
+      };
       this.reverted = await handOver(this.tools, said, {
         call: this.call,
         open: this.openCall,

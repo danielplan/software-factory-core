@@ -15,6 +15,7 @@ import {
 import { ANSWERS, type Ending, ENDINGS, type StepResult } from "./endings.ts";
 import { type Finish, finishBlock } from "./finish-mark.ts";
 import type { Answer } from "./line-tools.ts";
+import { type Picture, pictureProblems, picturesOf } from "./pictures.ts";
 import { type Ask, askMark } from "./protocol.ts";
 
 // How a step ended: a stop as the Factory page knows it, or a result only
@@ -28,6 +29,8 @@ export type StepEnd =
       already?: boolean;
       // What the builder says it did not prove.
       notProven?: string[];
+      // The pictures of what changed on screen.
+      pictures?: Picture[];
       // What the feature check found.
       check?: CheckResult;
     }
@@ -39,6 +42,7 @@ export type FinishInput = CheckInput & {
   description?: string;
   already_done?: boolean;
   not_proven?: string[];
+  pictures?: Picture[];
   changes?: string;
   done?: string;
   next?: string;
@@ -107,6 +111,8 @@ function missingOf(
     .map(([field, what]) => `\`${field}\`: ${what}`);
   if (result === "needs_you") lacking.push(...answersProblems(input));
   if (result === "factory_problem") lacking.push(...kobbleProblems(input));
+  if (result === "done" && ending === "build")
+    lacking.push(...pictureProblems(input.pictures, copy));
   if (result === "done" && ending === "check")
     lacking.push(...checkProblems(input, copy));
   return lacking;
@@ -165,6 +171,9 @@ function doneOf(input: FinishInput, { ending, copy }: Session): StepEnd {
     description: t(input.description),
     ...(ending === "build" && input.already_done ? { already: true } : {}),
     ...(ending === "build" && notProven.length > 0 ? { notProven } : {}),
+    ...(ending === "build" && input.pictures?.length
+      ? { pictures: picturesOf(input.pictures, copy) }
+      : {}),
     ...(ending === "check" ? { check: checkResultOf(input, copy) } : {}),
   };
 }
@@ -239,6 +248,7 @@ export function finishAnswer(finish: StepEnd): Answer {
         status: finish.already ? "already-done" : "done",
         text: withDoubts(finish.description, finish.notProven),
         ...(finish.notProven ? { notProven: finish.notProven } : {}),
+        ...(finish.pictures ? { pictures: finish.pictures } : {}),
         ...(finish.check ? { check: finish.check } : {}),
       };
     case "back":

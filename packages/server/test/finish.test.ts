@@ -165,3 +165,18 @@ test("what the builder did not prove is kept, and listed in the pull request's d
     "Added a greeting.\n\n### Not proven\n\n- The page on a phone, not opened.",
   );
 });
+
+test("a picture is refused when it is not in the copy, is captioned with its file name, or is a before with nothing it belongs to", () => {
+  const done = { result: "done", description: "Built." };
+  const picture = { path: "a.png", caption: "a.png", kind: "before" as const };
+  assert.throws(
+    () => endBuild({ ...done, pictures: [picture] }),
+    (error) => {
+      assert.ok(error instanceof Refused);
+      assert.match(error.message, /`a\.png` is not in your copy/);
+      assert.match(error.message, /not the file's name/);
+      assert.match(error.message, /`group`/);
+      return true;
+    },
+  );
+});

@@ -1,6 +1,6 @@
 // The build line's last step: opens the card's pull request (or updates the
-// one there is) with Implement's description and the screenshots the branch
-// adds, says it is ready and moves the card to Review; or merges it, when
+// one there is) with Implement's description and pictures and the check's
+// proof, says it is ready and moves the card to Review; or merges it, when
 // the team chose merge on green (not when the feature check could only look
 // at part of the card: check-result.ts). A branch with no change from main has
 // nothing to open: the builder found the card done already, says so, and
@@ -38,7 +38,12 @@ import {
 import { realAiOf } from "./copy-servers.ts";
 import { learnedIn } from "./learned.ts";
 import { answerOf, decideAnswer, isCheckAgain } from "./review-answer.ts";
-import { askedToMerge, openOrUpdate } from "./pull-requests.ts";
+import type { Picture } from "./pictures.ts";
+import {
+  askedToCheckAgain,
+  askedToMerge,
+  openOrUpdate,
+} from "./pull-requests.ts";
 
 export type HandOverTools = {
   card: BoardCard;
@@ -61,7 +66,11 @@ export type HandOverCalls = { call: CodeHostCall; open: CodeHostCall };
 // Whether the change was merged and then taken back out (merge on green).
 export async function handOver(
   tools: HandOverTools,
-  { description, doubts }: { description: string; doubts: string[] },
+  {
+    description,
+    doubts,
+    pictures = [],
+  }: { description: string; doubts: string[]; pictures?: Picture[] },
   { call, open }: HandOverCalls,
 ): Promise<boolean> {
   const { card, cards, codeHost, at } = tools;
@@ -69,24 +78,19 @@ export async function handOver(
   const base = await call(() => codeHost.baseBranch());
   const changed = await changedFiles(copy, base);
   if (changed.length === 0) {
-    await call(() =>
-      tools.say(
-        [
-          "Nothing to change: the builder made no change for this card, so there is no pull request.",
-          description.trim(),
-        ]
-          .filter(Boolean)
-          .join("\n\n"),
-        "nothing-to-change",
-      ),
-    );
-    await call(() => cards.move(card.number, "done"));
+    await nothingToChange(tools, description, call);
     return false;
   }
   // A card says "every check passes" only when checks ran.
   const none = uncheckedReason(copy, tools.available, changed);
   const url = await open(() =>
-    openOrUpdate(codeHost, card, description, at, none),
+    openOrUpdate(
+      codeHost,
+      card,
+      builtFor(card, description, pictures),
+      at,
+      none,
+    ),
   );
   // The owner's own "merge" still merges; merge on green does not, when the
   // check could only look at part of the card, left a promise not proven or
@@ -122,6 +126,32 @@ export async function handOver(
   );
   await call(() => cards.move(card.number, "review"));
   return false;
+}
+
+// A branch with no change from main: said, and the card is done.
+async function nothingToChange(
+  { card, cards, say }: HandOverTools,
+  description: string,
+  call: CodeHostCall,
+): Promise<void> {
+  await call(() =>
+    say(
+      [
+        "Nothing to change: the builder made no change for this card, so there is no pull request.",
+        description.trim(),
+      ]
+        .filter(Boolean)
+        .join("\n\n"),
+      "nothing-to-change",
+    ),
+  );
+  await call(() => cards.move(card.number, "done"));
+}
+
+// What the pull request says of the build. Only checked again: the pictures
+// of what was built were shown already.
+function builtFor(card: BoardCard, text: string, pictures: Picture[]) {
+  return { text, pictures, round: askedToCheckAgain(card) ? [] : pictures };
 }
 
 // What the feature check found: its result kept with the card's runs. A card

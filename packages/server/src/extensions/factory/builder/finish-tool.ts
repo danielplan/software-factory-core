@@ -12,6 +12,7 @@ import { toolAnswer } from "../../../mcp.ts";
 import { CHECK_FIELDS } from "./check-result.ts";
 import { type Ending, ENDINGS, resultLines } from "./endings.ts";
 import { checkFinish, type Session, type StepEnd } from "./finish.ts";
+import { PICTURE } from "./pictures.ts";
 
 export type FinishTool = {
   mcp: Mcp;
@@ -68,6 +69,12 @@ const BUILD = {
     .array(z.string())
     .optional()
     .describe("done: what you did not prove of the card, each with why."),
+  pictures: z
+    .array(PICTURE)
+    .optional()
+    .describe(
+      "done: every picture of what changed on screen, also from earlier sessions; none when there is nothing to see.",
+    ),
   next: field("continue: the next concrete step."),
 };
 

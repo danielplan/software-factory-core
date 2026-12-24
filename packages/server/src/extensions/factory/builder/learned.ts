@@ -19,7 +19,8 @@ export function learnedIn(copy: string, card: number): string[] {
         name.startsWith(own) &&
         name.endsWith(".md") &&
         // What the checker wrote is its own words, not the team's rules.
-        name !== `${own}feature-check.md`,
+        name !== `${own}feature-check.md` &&
+        name !== `${own}built.md`,
     )
     .sort((a, b) => a.localeCompare(b))
     .flatMap((name) =>

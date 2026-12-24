@@ -5,11 +5,9 @@
 // for Try it. The factory decides from this and nothing else (not-proven.ts);
 // it is kept with the card's runs (check-file.ts).
 
-import { existsSync } from "node:fs";
-import { isAbsolute, join, relative } from "node:path";
-
 import { z } from "zod";
 
+import { pictureIn } from "./pictures.ts";
 import { ANSWER_KINDS } from "./review-marks.ts";
 
 const words = (what: string) => z.string().trim().describe(what);
@@ -67,14 +65,6 @@ export const CHECK_RESULT = z.object(CHECK_FIELDS);
 export type CheckInput = z.infer<typeof CHECK_RESULT>;
 export type CheckedPromise = z.infer<typeof promise>;
 export type CheckResult = CheckInput & { promises: CheckedPromise[] };
-
-// A picture's path from the copy's top folder; null when it is not a file
-// there.
-function pictureIn(copy: string, path: string): string | null {
-  const own = isAbsolute(path) ? relative(copy, path) : path;
-  if (own === "" || own.startsWith("..") || isAbsolute(own)) return null;
-  return existsSync(join(copy, own)) ? own.replaceAll("\\", "/") : null;
-}
 
 function promiseProblems(
   copy: string,

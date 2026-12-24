@@ -10,6 +10,7 @@ import type { Shell } from "./checks.ts";
 import type { BoardCard } from "./decide.ts";
 import type { Ending } from "./endings.ts";
 import type { MergeTools } from "./merge-on-green.ts";
+import type { Picture } from "./pictures.ts";
 import type { Note } from "./protocol.ts";
 import type { BuildCopy } from "./turn.ts";
 
@@ -19,6 +20,7 @@ export type Answer = {
   status: string;
   text: string;
   notProven?: string[];
+  pictures?: Picture[];
   check?: CheckResult;
 };
 
