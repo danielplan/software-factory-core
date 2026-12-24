@@ -3,7 +3,7 @@
   "minTokens": 60,
   "reporters": ["console"],
   "format": ["typescript", "tsx"],
-  "ignore": ["**/node_modules/**", "**/dist/**"],
+  "ignore": ["**/node_modules/**", "**/dist/**", "**/factory/scratch/**"],
   "absolute": false,
   "gitignore": true
 }

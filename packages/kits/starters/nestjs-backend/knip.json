@@ -2,5 +2,23 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["src/main.ts", "scripts/*.ts", "test/**/*.ts"],
   "project": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts"],
+  "ignoreIssues": {
+    "**/factory/scratch/**": [
+      "files",
+      "dependencies",
+      "devDependencies",
+      "unlisted",
+      "binaries",
+      "unresolved",
+      "exports",
+      "types",
+      "duplicates",
+      "nsExports",
+      "nsTypes",
+      "enumMembers",
+      "namespaceMembers",
+      "cycles"
+    ]
+  },
   "ignoreExportsUsedInFile": true
 }

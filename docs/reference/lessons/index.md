@@ -4,9 +4,8 @@
 
 **Type:** Index · Answers: which traps have we hit, and how do we avoid them?
 
-One bullet per lesson: what went wrong, what we keep doing and the decision
-it led to. A feature's rule is no lesson: it
-belongs on its [feature page](../features/index.md). Kits keep their own
+One bullet per lesson: what went wrong, what we keep doing and why. A
+feature's rule is no lesson: it belongs on its [feature page](../features/index.md). Kits keep their own
 lessons (`packages/kits/rules/<kit>/lessons.md`).
 
 - [Several projects in one Kobble](several-projects.md): general settings
@@ -37,7 +36,7 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   are left out, a slow state needs the screens to start from loading, the
   guide's word counts, a switch is offered only when the page shows it.
 - [Running prototypes](running-prototypes.md): a prototype's server outlives
-  the factory; whose program is on a port; testing it with a real server.
+  the factory; whose program is on a port; testing with a real server.
 - [Resuming a stuck card](resuming-a-stuck-card.md): an answer goes on at
   the step the card stopped at; a check does not run without its products;
   Claude out of reach is waited out.
@@ -84,8 +83,7 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [Doodle's permissions and refusals](doodles-permissions.md): Bash rules are
   text matches, which refusals are filed as bugs.
 - [Ways on the board](ways-on-the-board.md): the board places the ways,
-  a picked way is no longer one of them, old boards are still read, the
-  guide's length.
+  a picked way stops being one, old boards are still read, the guide's length.
 - [Sketches and the product's look](sketches-and-the-products-look.md): a look
   keeps only what the board takes; refused tools show
   as failed; real parts need data; words and labels need room.
@@ -121,3 +119,4 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [A card in Review, tried for real](trying-a-card-for-real.md): what the check
   is told is what it knows, the check decides and never alone, one start for a
   product, a copy the owner opens is a copy, a tab opens at the press.
+- [The scratch folder](checks-and-scratch.md): checks.

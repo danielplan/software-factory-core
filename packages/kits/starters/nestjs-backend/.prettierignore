@@ -2,3 +2,5 @@ node_modules
 .logs
 data
 package-lock.json
+# The factory's scratch folder: throwaway files.
+**/factory/scratch/
