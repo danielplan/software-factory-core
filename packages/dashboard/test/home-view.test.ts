@@ -294,11 +294,11 @@ test("the sidebar's update row shows only when something needs the owner", () =>
   });
   assert.equal(
     newer(stopped("checks", "server: npm run verify"), true)?.text,
-    "the check server: npm run verify failed",
+    "The check server: npm run verify failed",
   );
   assert.equal(
     newer(stopped("connection", ""), true)?.text,
-    "the connection to GitHub dropped, or GitHub did not answer",
+    "The connection to GitHub dropped, or GitHub did not answer",
   );
   const pullRequest = (state: "OPEN" | "MERGED" | "CLOSED") => ({
     pullRequest: { number: 61, url: "u", state },

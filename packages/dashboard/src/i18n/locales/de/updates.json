@@ -34,8 +34,8 @@
     "byItself": "Kobble macht den Pull Request für das Update von selbst, weil Updates hier von selbst kommen.",
     "stopped": "Das Update hat angehalten: {{problem}}",
     "failed": {
-      "checks": "die Prüfung {{checks}} ist fehlgeschlagen",
-      "connection": "die Verbindung zu GitHub ist abgebrochen, oder GitHub hat nicht geantwortet"
+      "checks": "Die Prüfung {{checks}} ist fehlgeschlagen",
+      "connection": "Die Verbindung zu GitHub ist abgebrochen, oder GitHub hat nicht geantwortet"
     },
     "fullOutput": "Ganze Ausgabe zeigen",
     "upgrade": "Updaten",

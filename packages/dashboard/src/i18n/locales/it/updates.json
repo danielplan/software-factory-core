@@ -37,8 +37,8 @@
     "byItself": "Kobble prepara da solo la pull request dell'aggiornamento, perché qui gli aggiornamenti arrivano da soli.",
     "stopped": "L'aggiornamento si è fermato: {{problem}}",
     "failed": {
-      "checks": "il controllo {{checks}} non è passato",
-      "connection": "la connessione con GitHub è caduta, o GitHub non ha risposto"
+      "checks": "Il controllo {{checks}} non è passato",
+      "connection": "La connessione con GitHub è caduta, o GitHub non ha risposto"
     },
     "fullOutput": "Mostra l'output completo",
     "upgrade": "Aggiorna",
