@@ -70,13 +70,12 @@ test("the team's Drop it drops the exploration: its prototype stops, its copy go
     assert.equal(statusOf(factory, "X-1"), "dropped");
     assert.equal(existsSync(folder), false);
     assert.equal(await stopped(url), true);
-    assert.equal(
-      page.talk.messages.at(-1)?.text,
-      "Dropped: we found it is not worth it.",
-    );
-    assert.equal(
+    // The pretend Claude writes only the first letters of its reply.
+    const last = page.talk.messages.at(-1);
+    assert.match(last?.text ?? "", /step: drop[^]*Dropp/);
+    assert.deepEqual(
       factory.store.conversation("X-1").messages.at(-1)?.text,
-      "Dropped: we found it is not worth it.",
+      last?.text,
     );
   } finally {
     await factory.close();
@@ -194,10 +193,7 @@ test("dropped in the turn that builds it: the turn's end does not bring the copy
     assert.match(factory.answers[0]?.[1] ?? "", /X-1 is dropped/);
     await new Promise((resolve) => setTimeout(resolve, 500));
     assert.equal(statusOf(factory, "X-1"), "dropped");
-    assert.equal(
-      existsSync(join(homeOf(factory.project), "X-1", "a")),
-      false,
-    );
+    assert.equal(existsSync(join(homeOf(factory.project), "X-1", "a")), false);
     assert.deepEqual(
       page.runs.filter((run) => run.making || run.state === "running"),
       [],

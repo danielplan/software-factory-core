@@ -53,6 +53,22 @@ export async function finishTurn(
 ): Promise<string[]> {
   const prefix = `${exploration.id}/`;
   const kept: string[] = [];
+  // Dropped in this turn: nothing is finished, which would make the copy
+  // again and start it.
+  if (on.store().get("explorations", exploration.id)?.status === "dropped") {
+    for (const at of [...building.keys()]) {
+      if (!at.startsWith(prefix)) continue;
+      building.delete(at);
+      const key = at.slice(prefix.length);
+      on.mark(exploration.id, key, {});
+      on.mode.set(exploration.id, key, {
+        making: false,
+        activity: null,
+        doing: null,
+      });
+    }
+    return kept;
+  }
   for (const [at, built] of [...building]) {
     if (!at.startsWith(prefix)) continue;
     building.delete(at);

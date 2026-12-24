@@ -27,6 +27,7 @@
   "make_world": "Ha inventato i dati per le situazioni",
   "add_state": "Ha aggiunto una situazione",
   "drop_state": "Ha tolto una situazione",
+  "drop": "Ha abbandonato l'esplorazione",
   "hand_off": "L'ha passato avanti",
   "add_exploration": "Ha tenuto da parte un'idea come segnale",
   "prototype_made": "Ha finito il prototipo",
