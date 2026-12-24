@@ -28,6 +28,14 @@ Type check, lint and the docs checks pass. The Doodle, Expert, chat,
 exploration, prototype and hand-off tests pass (4 Expert tests are skipped by
 `ASKS_ABOUT_BUSINESS`). The full verify is the factory's.
 
+Refactor: reviewed the callers of `removeAll` and `dropExploration`, and how
+words sent by a tap (card 877, merged after card 878) reach `drop`: they are
+the team's message with the picked label in it, so the tool accepts them (read
+in the code, not tried live). Unused code, copy-paste, border and format checks
+pass; no change. Later: `prototypes/mode.ts` (397 lines),
+`explorations/prototypes.ts` (395) and `actions.ts` (391) are close to the
+limit.
+
 Real Doodle on the demo's X-2: dropped on the team's words, gone from "Being
 explored" (`issue-890-after-drop.png`). Before the copy's server was restarted
 it had no drop tool yet.
