@@ -27,3 +27,7 @@
   one of the two `implement-products` tests failed because it wanted the port
   of that copy's running server
   ([card 802](../../../factory/runs/issue-802-stale-server-in-the-copy.md)).
+- **A test's copy takes a high place.** Its places are in a folder of the run's
+  own, so place 1 or 2 there means the same ports as a real copy running now.
+  Keep: a test whose copy starts servers writes its place from 61 up
+  ([card 620](../../../factory/runs/issue-620-copy-start.md)).

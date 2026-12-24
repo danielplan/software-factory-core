@@ -173,6 +173,7 @@
     "reviewReady": "Controlli superati",
     "merged": "Controlli superati, unita",
     "fixed": "Ha risposto alla revisione",
+    "notStarted": "La copia non si è avviata",
     "checksFailed": "Alcuni controlli falliscono ancora",
     "outOfSessions": "Sessioni finite",
     "paused": "In pausa, riprende da sola",

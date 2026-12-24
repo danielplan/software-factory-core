@@ -9,6 +9,7 @@ import type { Part } from "@software-factory/core";
 
 import { withCheckControl } from "../src/extensions/factory/builder/check-control.ts";
 import { runningOf } from "../src/extensions/factory/builder/copy-servers.ts";
+import { ownPorts } from "./own-ports.ts";
 
 function ownedPart(id: string, port: number, dependsOn: string[]): Part {
   return {
@@ -60,7 +61,7 @@ test("a product found running already is marked as not the step's", () => {
 });
 
 test("a check restarts its own backend and keeps the browser-facing fixture running", async () => {
-  const port = 40_070 + (process.pid % 200) * 100;
+  const port = (await ownPorts()) + 70;
   const root = mkdtempSync(join(tmpdir(), "restart-check-"));
   const parts = [
     ownedPart("api", port, []),

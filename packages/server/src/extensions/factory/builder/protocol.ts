@@ -11,6 +11,9 @@ export const NOTES = [
   "blocked",
   "setup-failed",
   "failed",
+  // The copy's products did not start, so the feature check did not run:
+  // what stopped them and what they wrote (check-ends.ts).
+  "not-started",
   "started",
   "progress",
   "moved-back",
@@ -49,6 +52,18 @@ export const NOTES = [
   "tried",
 ] as const;
 export type Note = (typeof NOTES)[number];
+
+// The notes that say who has the card: every one but the reports.
+export const REPORTS: readonly Note[] = [
+  "progress",
+  "not-started",
+  "paused",
+  "held",
+  "replied",
+];
+export const OWNING_NOTES: readonly Note[] = NOTES.filter(
+  (note) => !REPORTS.includes(note),
+);
 
 // Notes in the planning conversation. "moved-back", "progress" and "started" only
 // announce, so they are not the factory's last word.
