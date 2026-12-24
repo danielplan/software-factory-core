@@ -5,6 +5,7 @@ import {
   mkdtempSync,
   readdirSync,
   realpathSync,
+  rmSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -66,11 +67,26 @@ test("a note goes first in the answer, plain or in a stream, and makes it an err
   );
 });
 
+// A full Chromium makes a socket in the temporary folder, and a socket's path
+// is short: inside the test run's own folder it does not start. Its folder is
+// one of the computer's (PWTEST_SOCKETS_DIR, scripts/test-setup.mjs), removed
+// after the test.
+function shortTemp(): () => void {
+  const own = tmpdir();
+  const folder = mkdtempSync(join(process.env.PWTEST_SOCKETS_DIR ?? own, "b-"));
+  Object.assign(process.env, { TMPDIR: folder });
+  return () => {
+    Object.assign(process.env, { TMPDIR: own });
+    rmSync(folder, { recursive: true, force: true, maxRetries: 3 });
+  };
+}
+
 // The real browser, through the factory, as a session calls it.
-test("screenshots of the real browser are found at the paths it answers, and a failed one says so", async () => {
+test("screenshots of the real browser are found at the paths it answers, and a failed one says so", async (t) => {
   const copy = realpathSync(mkdtempSync(join(tmpdir(), "shots-")));
   const runs = join(copy, "factory", "runs");
   mkdirSync(runs, { recursive: true });
+  t.after(shortTemp());
   const browser = await playwrightBrowser({
     saveIn: copy,
     localFiles: true,
