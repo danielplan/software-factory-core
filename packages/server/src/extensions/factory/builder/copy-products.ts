@@ -24,6 +24,7 @@ import {
   standInsSection,
   tryItSection,
 } from "./copy-stand-ins.ts";
+import { runFileSection, runFoldersOf, runsFolderOf } from "./run-folder.ts";
 import {
   addressOf,
   type Available,
@@ -70,14 +71,6 @@ ${intro} These are the addresses: never read the factory's settings or list the 
 ${lines.join("\n")}
 ${standInsSection(copy, available, started)}${step === "check" ? realAiSection(copy, available, started) + tryItSection(copy, available, started) : ""}
 An address not listed here (the owner's app at its usual port, another card's) is not your copy's: do not check the feature there; say what you could not try and why when you finish.`;
-}
-
-// The run's folder in the copy, by its full path: the factory's own
-// (`factory/runs/`), or the project's `runs/` where the factory keeps none.
-export function runsFolderOf(copy: string): string {
-  const factory = join(copy, FACTORY_FOLDER, "runs");
-  const project = join(copy, "runs");
-  return existsSync(factory) || !existsSync(project) ? factory : project;
 }
 
 // Where a turn with a browser saves its screenshots: a full path in the
@@ -143,23 +136,24 @@ export function withScreenshots(
 // The pictures the builder left for the card: those saved in the run's
 // folder (`issue-<card>-….png`), and those its run file names that are not
 // there (never saved, or not carried into the copy). The check was told
-// neither, and opened a missing one three times (#415). The run file is
-// looked for in the factory's folder and in the project's own `runs/`.
+// neither, and opened a missing one three times (#415). Both are looked for
+// in the factory's folder and in the project's own `runs/`.
 export function builderScreenshots(
   copy: string,
   card: number,
 ): { saved: string[]; missing: string[] } {
   const runs = runsFolderOf(copy);
   const own = `issue-${String(card)}-`;
+  const folders = runFoldersOf(copy);
   const filesOf = (folder: string) =>
     (existsSync(folder) ? readdirSync(folder) : [])
       .filter((name) => name.startsWith(own))
       .sort((a, b) => a.localeCompare(b))
       .map((name) => join(folder, name));
-  const saved = filesOf(runs).filter((path) => IMAGE.test(path));
+  const saved = folders.flatMap(filesOf).filter((path) => IMAGE.test(path));
   const named = [
     ...new Set(
-      [join(copy, FACTORY_FOLDER, "runs"), join(copy, "runs")]
+      folders
         .flatMap(filesOf)
         .filter((path) => path.endsWith(".md"))
         .flatMap((path) =>
@@ -260,8 +254,9 @@ export async function ownStepPrompt(
     builderScreenshots(copy, tools.card.number),
     copy,
   );
+  const run = runFileSection(copy, tools.card.number);
   const products = beforeAnswer(
-    beforeAnswer(prompt, shots),
+    beforeAnswer(beforeAnswer(prompt, run), shots),
     productsSection(copy, tools.available, started),
   );
   return step.skill === "check-feature"

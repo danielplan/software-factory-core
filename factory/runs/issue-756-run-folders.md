@@ -1,0 +1,49 @@
+# #756 The feature check stopped a card for a word, not a real problem
+
+Card: https://github.com/danielplan/software-factory-core/issues/756
+
+## Request
+
+The agreed plan on the card: a card with everything proven must not stop because
+of how the Proof is written, or because the run file is in `runs/` while
+`factory/runs/` exists.
+
+State of main when this run started: "Every build step ends with a typed finish"
+(decision 0107, commit 9fb47272) had landed. The Proof is no longer read from
+Markdown.
+
+## Plan and checks
+
+- Already true on main, so nothing built: a second Proof heading, a missing
+  Proof, 'pass' for 'Proven' and a leftover "not proven" note can no longer stop
+  a card. The verdict is a typed field (`proven` or `not-proven`), a finish with
+  something missing is refused in the same session, and only its promises
+  decide (`check-result.test.ts`, `not-proven.test.ts`,
+  `proof-hand-over.test.ts`, `finish.test.ts`). A real `not-proven` still stops
+  the card.
+- Built: look for a card's run files in `factory/runs/` and `runs/`
+  (`builder/run-folder.ts`): Learned lines, builder's pictures, earlier work,
+  Sprocket's card look.
+- Built: tell the builder and the check the run file's full path.
+- Built: the guides name `factory/runs/`, with `runs/` where there is no
+  `factory/runs/`.
+
+The plan's "read the latest Proof with verdicts" and "ask the checker once to
+correct" have nothing left to act on, so they were not built.
+
+## Reach
+
+- Run files are read by `run-file.ts`, `learned.ts`, `copy-products.ts`
+  (pictures) and `card-look.ts`: all four now read both folders.
+- The factory's own check file is written and read in one folder only
+  (`check-file.ts`): unchanged.
+- `record-named.ts` already matches any `runs/`.
+
+## Status
+
+done
+
+## Result
+
+Tests for the changed parts and the type check pass. The full `verify` is the
+factory's.

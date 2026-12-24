@@ -60,6 +60,12 @@ nothing.
 a hidden block. Only that block is read back, so a heading, a verdict word or a
 sentence in Markdown decides nothing, there or in the run file.
 
+**Which run folder.** A project may hold both `factory/runs/` and `runs/`.
+The factory looks for a card's run files in both (for the `Learned:` lines, the
+builder's pictures and what Sprocket sees of a card), and tells the builder and
+the check the run file's full path under "The run file"
+(`builder/run-folder.ts`).
+
 **In Review.** What was not seen rides on the card's review-ready note as hidden
 marks: the promises, the check's [answer](review-answer.md) and what it did not
 check. A card handed over before the file existed keeps the proof on its note.
