@@ -94,7 +94,8 @@ git ignores as it does any `node_modules`, and moved when whole. The build the
 factory keeps inside the packages (`.factory-prepared`) was made for the
 project's code, so it is not taken: the copy builds its own. Otherwise, when
 the disk cannot clone, or when the cloned packages cannot be put in place,
-`npm ci` runs. A card that changes the lock file installs its own; the
+`npm ci` runs. A leftover passing folder that cannot be removed ("Directory
+not empty") never stops the card: it stays, said in the log. A card that changes the lock file installs its own; the
 project's folder and the other copies stay as
 they are, as does a package file edited in a copy. A lock file for each
 product and workspaces under one at the top both work: a folder's packages
