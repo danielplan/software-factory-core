@@ -38,6 +38,7 @@
     "moveFactoryProblem": "Noch nichts. Versuche es erneut, sobald es behoben ist.",
     "moveGaveUp": "Gib einen Hinweis, oder schließe die Karte.",
     "movePaused": "Weiter, mit einem Hinweis, wenn du magst.",
+    "moveByHand": "Gib den Branch frei: Zurückholen (der Pfeil, wenn in dem Ordner nichts Uncommittetes liegt), oder wechsle im Ordner den Branch und sende.",
     "finished": "Bisher fertig",
     "done": "Erledigt",
     "missing": "Fehlt",

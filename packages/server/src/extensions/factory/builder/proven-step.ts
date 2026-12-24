@@ -6,7 +6,7 @@
 // (hand-over.ts).
 
 import { branchOf } from "../../../cards/cards.ts";
-import { headOf } from "./branches.ts";
+import { headOf } from "../../../push.ts";
 import { changedFiles } from "./checks.ts";
 import { realAiOf } from "./copy-servers.ts";
 import {

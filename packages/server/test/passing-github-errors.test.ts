@@ -10,7 +10,7 @@ import {
   passing,
   RETRY_WAITS_MS,
   TRYING_AGAIN,
-} from "../src/extensions/factory/builder/code-host-calls.ts";
+} from "../src/code-host-calls.ts";
 import { onlyPullRequestLeft } from "../src/extensions/factory/builder/only-pull-request.ts";
 import {
   markComment,

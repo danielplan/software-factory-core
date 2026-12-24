@@ -2,8 +2,8 @@
 // top right, only when the card is in a special case (building, asking,
 // paused, held, stuck, a clash, a hint sent, waiting). The column names the
 // stage, so a plain card shows none. Where it is built and the whole
-// sentence are on hover. It pops in; the Building hammer bobs (only with
-// motion allowed).
+// sentence are on hover. It pops in (only with motion allowed) and then
+// stands still: what moves on the board is Bolt on a card built here.
 
 import {
   CircleAlert,
@@ -65,14 +65,7 @@ export function StatusSign({
         className,
       )}
     >
-      <Icon
-        aria-hidden
-        strokeWidth={2.2}
-        className={cn(
-          "size-3.5 flex-none",
-          chip.kind === "building" && "motion-safe:animate-bob",
-        )}
-      />
+      <Icon aria-hidden strokeWidth={2.2} className="size-3.5 flex-none" />
       <span className="truncate">
         {chip.parts.main}
         {chip.parts.rest !== null && (

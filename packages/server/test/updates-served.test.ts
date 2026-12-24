@@ -152,7 +152,7 @@ test("where updates come by themselves, Kobble makes the upgrade's pull request 
   letGo();
   await settled(releases);
   assert.deepEqual(stages, ["install"]);
-  assert.equal(releases.view().problem, "The push was refused.");
+  assert.equal(releases.view().problem?.what, "The push was refused.");
   // A stopped upgrade is not tried again by itself, only on a press.
   await releases.look();
   assert.deepEqual(made, ["0.11.1→0.12.0"]);
@@ -198,7 +198,7 @@ test("where updates come by themselves, Kobble merges its upgrade's pull request
   await new Promise((resolve) => setImmediate(resolve));
   // The merge was refused: said, and tried again at the next look.
   assert.match(
-    releases.view().problem ?? "",
+    releases.view().problem?.what ?? "",
     /could not merge.*checks are not done/,
   );
   found = UPGRADE_PR;

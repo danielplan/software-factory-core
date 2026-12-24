@@ -20,7 +20,7 @@ Each call the take step makes (reading the card, moving it, saying it
 started, looking for its pull request) and each call that opens the pull
 request is asked up to four times, waiting 5, 15 and 45 seconds in between;
 the card's activity says "GitHub did not answer, trying again"
-(`codeHostCall` in `builder/code-host-calls.ts`). Still failing, the card
+(`codeHostCall` in `packages/server/src/code-host-calls.ts`). Still failing, the card
 pauses ten minutes, never stuck, and the factory carries on with it by
 itself, like after Claude's usage limit; a comment on the card makes it try
 sooner. Its run is closed at once, with the step that failed `stopped`.
@@ -28,7 +28,11 @@ sooner. Its run is closed at once, with the step that failed `stopped`.
 The Run the checks step asks the same way for what it needs from GitHub: the
 repository's main branch, whether this factory still has the card, and the
 push of the checked work. Only the call that got no answer is made again: the
-checks run once, and the card's work is committed once.
+checks run once, and the card's work is committed once. The push of Kobble's
+own upgrade is tried again the same way, and goes through the same code as a
+card's (`packages/server/src/push.ts`). GitHub hanging up on the connection
+("closed by remote host") counts as a hiccup, unless git also says it failed
+to push some refs: then a hook only printed those words.
 
 ## The time limit
 

@@ -7,7 +7,7 @@
 
 import type { PullRequests } from "../../../code-host.ts";
 import { changedFiles } from "./checks.ts";
-import { type CodeHostCall, directly } from "./code-host-calls.ts";
+import { type CodeHostCall, directly } from "../../../code-host-calls.ts";
 import { branchOf, type Cards } from "../../../cards/cards.ts";
 import type { BoardCard } from "./decide.ts";
 import type { Note } from "./protocol.ts";

@@ -12,7 +12,12 @@
 import { AddressWatch } from "../../prototypes/address-watch.ts";
 import type { Claude, Exploration, KobbleStore } from "@software-factory/core";
 
-import { removeIdeaCopies, versionCopy } from "../../prototypes/copies.ts";
+import {
+  ideaCopyFolders,
+  removeIdeaCopies,
+  versionCopy,
+} from "../../prototypes/copies.ts";
+import { endStrays } from "../../prototypes/strays.ts";
 import { versionWorkspace } from "../../prototypes/workspace.ts";
 import { upkeepOf as copyUpkeepOf } from "./copy-upkeep.ts";
 import { PrototypeMode, type VersionRun } from "../../prototypes/mode.ts";
@@ -348,10 +353,14 @@ export class ExplorationPrototypes {
   }
 
   // Handed off or dropped: its prototypes stop and their copies go (not one
-  // with changes its branch lacks); the branches stay.
-  async removeAll(exploration: string): Promise<void> {
+  // with changes its branch lacks); the branches stay. Answers with the
+  // copies kept.
+  async removeAll(exploration: string): Promise<string[]> {
     await stopRuns(this.mode, (run) => run.idea === exploration);
-    await removeIdeaCopies(this.options.project, exploration);
+    // What a start left running that nothing tracks.
+    for (const folder of ideaCopyFolders(this.options.project, exploration))
+      endStrays(folder, undefined);
+    return removeIdeaCopies(this.options.project, exploration);
   }
 
   close(): void {

@@ -264,13 +264,29 @@ export type Pause = { until: Date; why: string };
 // at once (card-controls.ts).
 export class SharedWait {
   private pause: Pause | null = null;
+  private timer: NodeJS.Timeout | null = null;
 
-  set(pause: Pause): void {
+  // `over` is called as the wait ends, so the cards are tried again then
+  // and their notes never run out before the next timed reading.
+  set(pause: Pause, over?: () => void): void {
+    this.clear();
     this.pause = pause;
+    const ms = pause.until.getTime() - Date.now();
+    if (!over || ms <= 0) return;
+    this.timer = setTimeout(over, ms);
+    this.timer.unref();
   }
 
   clear(): void {
+    this.forget();
     this.pause = null;
+  }
+
+  // The reading at the end is not made (the board's work stops); the wait
+  // itself stays.
+  forget(): void {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
   }
 
   // The Factory page's words while every card waits; null once it is over.

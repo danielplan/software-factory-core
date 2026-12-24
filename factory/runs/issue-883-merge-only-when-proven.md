@@ -45,6 +45,15 @@ for the checks, one list of what must be proven, Done newest first.
 - A card with no `verify` command to run still merges when the feature check proved
   everything, and says no checks ran: #883 reads "proven" from the check's result only.
 
+## Main brought in again (2026-12-24, asked by the owner)
+
+- Main moved `headOf`, `pushBranch` and `code-host-calls.ts` out of the builder to `src/`; the
+  card's `checks-step.ts`, `proven-step.ts` and `merge-step.ts` import them from there.
+- Main's wait for missing tools (#693) is kept in `jobs.ts`, beside the card's `stopping.ts`.
+- `merge-on-green.ts` stays deleted: main had only changed its imports.
+- Checked: type check, lint, format, unused code, copy-paste, import borders, docs checks,
+  and the builder, merge, flow and waiting tests (198 passed).
+
 ## Refactor (2026-12-24)
 
 - One "does the branch hold the newest main?" for the line and the owner's Merge

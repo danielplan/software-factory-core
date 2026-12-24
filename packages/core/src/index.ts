@@ -173,6 +173,7 @@ export {
   PERSONAL_FILE,
   TEAM_FILE,
 } from "./settings/team-file.ts";
+export { claudeCommand, commandProblem } from "./agents/claude-command.ts";
 export {
   agentEnv,
   SHELL_LIMIT_MS,

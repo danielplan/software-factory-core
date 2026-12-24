@@ -15,7 +15,7 @@ import {
   readRuns,
   stoppedAtStep,
 } from "./build-runs.ts";
-import { headOf } from "./branches.ts";
+import { headOf } from "../../../push.ts";
 import type { BoardCard } from "./decide.ts";
 import { readNote } from "./protocol.ts";
 

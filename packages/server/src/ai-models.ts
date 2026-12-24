@@ -3,6 +3,7 @@ import { promisify } from "node:util";
 
 import {
   AGENTS,
+  claudeCommand,
   type Claude,
   type Codex,
   type CodexModel,
@@ -65,7 +66,7 @@ export async function aiModelCatalog(
 
 async function claudeSignIn(): Promise<boolean | null> {
   try {
-    const { stdout } = await exec(process.env.CLAUDE_PATH ?? "claude", [
+    const { stdout } = await exec(claudeCommand(), [
       "auth",
       "status",
       "--json",

@@ -3,7 +3,7 @@
 // exploration's handed-off prototype, or a fix of a signal. Read from what
 // the builder last read of the board.
 
-import type { BuildSign } from "../../build-sign-view.ts";
+import type { BuildSign, StartedOn } from "../../build-sign-view.ts";
 import type {
   Asking,
   CardView,
@@ -65,6 +65,8 @@ export type FactoryCard = {
   // What the builder is doing on it, while it is building (the same on
   // every computer that reads the board): its status sign.
   sign: BuildSign | null;
+  // Where it was last started, while it is in To do or Building.
+  startedOn: StartedOn | null;
 };
 
 export type FactoryView = {
@@ -165,7 +167,7 @@ export function factoryView(
         planned: card.planned ?? false,
         estimate: card.estimate ?? null,
         waitsForKobble: keptWaiting(card, column),
-        ...whileBuilding(card, column),
+        ...builderMarks(card, column),
       },
     };
   });
@@ -208,12 +210,13 @@ function marksOf(card: CardView, column: Column | null) {
 }
 
 // Who builds a card and what the builder does on it: shown only while it
-// is in Building.
-function whileBuilding(card: CardView, column: Column | null) {
+// is in Building. In Building and To do, where it was last started.
+function builderMarks(card: CardView, column: Column | null) {
   const building = column === "building";
   return {
     builtBy: building ? (card.builtBy ?? null) : null,
     sign: building ? (card.sign ?? null) : null,
+    startedOn: building || column === "todo" ? (card.startedOn ?? null) : null,
   };
 }
 
@@ -254,7 +257,8 @@ function builderOf(work: WorkView | null): FactoryView["builder"] {
     now: Object.fromEntries(
       cards.map((one) => [
         one.number,
-        one.activity ?? `Started ${one.what} it`,
+        // Nothing before its first step: the page says it is getting started.
+        one.activity ?? "",
       ]),
     ),
     working:

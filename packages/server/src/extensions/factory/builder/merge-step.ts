@@ -10,7 +10,7 @@
 import { run } from "@software-factory/core";
 
 import { branchOf } from "../../../cards/cards.ts";
-import { headOf } from "./branches.ts";
+import { headOf } from "../../../push.ts";
 import { changedFiles } from "./checks.ts";
 import type { HandOverCalls } from "./hand-over.ts";
 import { builtWords, uncheckedReason } from "./no-checks.ts";

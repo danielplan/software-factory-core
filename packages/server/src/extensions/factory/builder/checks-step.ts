@@ -1,9 +1,10 @@
 // Run the checks: on the newest main, each product's verify and the reports,
 // then the push through the git hooks.
 
-import { headOf, publishBranch } from "./branches.ts";
+import { headOf } from "../../../push.ts";
+import { publishBranch } from "./branches.ts";
 import { checkOnce, type Earlier } from "./checks.ts";
-import { codeHostCall, type CodeHostCall } from "./code-host-calls.ts";
+import { codeHostCall, type CodeHostCall } from "../../../code-host-calls.ts";
 import type { Answer, LineTools } from "./line-tools.ts";
 import { onNewestMain } from "./newest-main.ts";
 import type { Outcome } from "./walk.ts";
