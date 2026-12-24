@@ -5,10 +5,9 @@
 // is the one installed) and the new release's
 // `software-factory upgrade`, then the project's own `upgrade.after` hook
 // (factory-hooks.ts: a team whose git hooks ask for a change-log row writes
-// it there), commits, runs the checks of
-// the hook before a push, pushes the checked commit, and opens
-// the pull request for the team to merge. Once merged,
-// every computer takes it with its next update (served.ts).
+// it there), commits, runs the checks of the hook before a push, pushes the
+// checked commit, and opens the pull request for the team to merge. Once
+// merged, every computer takes it with its next update (served.ts).
 //
 // The branch is the same for everyone, so the upgrade is never made twice:
 // a pull request already there (another computer, an earlier run) is taken

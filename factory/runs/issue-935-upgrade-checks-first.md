@@ -34,7 +34,18 @@ in one line what went wrong, with the full output one press away.
   `issue-935-dialog.png`; taken before the line got its capital letter).
 - No migration: nothing for a company to do.
 
+## Refactor
+
+Reviewed the diff against the plan and the push's callers: one push for cards, merge on green and
+the upgrade; the retry helper and the push are in the core, so no extension is reached into; the
+server's blueprint needs no change. No new library. Only a comment rewrapped.
+
 ## Later
+
+- `self-upgrade.test.ts` and `self-upgrade-push.test.ts` each set up their own small git project;
+  a shared fixture is worth it with a third user.
+- A project whose pre-push hook is set in git's config (git 2.54's `hook.<name>.command`), not as
+  a hook file, would not be run ahead of the push. The factory's hooks are files.
 
 - A connection that drops after git has started sending may also say "failed to push some refs";
   that one is not tried again by itself.
