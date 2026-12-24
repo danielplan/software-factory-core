@@ -1,10 +1,16 @@
 import { spawnSync } from "node:child_process";
+import { setDefaultResultOrder } from "node:dns";
 import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after } from "node:test";
 
 import { holdPlaces } from "./test-ports.ts";
+
+// The tests' servers listen on 127.0.0.1 and are asked for as `localhost`,
+// which may also mean ::1, where another program can hold the same port
+// number: try IPv4 first, so a test never talks to a stranger.
+setDefaultResultOrder("ipv4first");
 
 // Loaded before every test (`--import`). The tests make their own git
 // repositories in temporary folders. When git itself runs the tests (a hook
