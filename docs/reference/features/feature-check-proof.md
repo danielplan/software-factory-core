@@ -79,3 +79,51 @@ Each promise not proven has `look_at` (a few words, the product's own), `try_it`
 answer, "1 of 10 not seen"; the card does not merge by itself, and Merge, Merge
 all and Sprocket's Merge ask first unless the answer is Merge's own
 ([merging](merging.md)).
+
+## What the pull request says
+
+A card's pull request is laid out by the factory, in this order:
+
+1. **What was built**, in the builder's words (its `finish`), then what is
+   still open, made from the check's result: not proven, not checked.
+2. **What changed on screen**: a changed screen before and after, side by side
+   in a two-column table; a new screen or a state as one picture; a flow step
+   by step. Each has a caption.
+3. **Proof**: each promise of the card with its verdict, what was seen and its
+   own pictures, from the kept result of the check.
+4. **More pictures**: the other pictures the branch adds or changes, at most
+   12, folded away.
+
+No picture appears twice, also not the same one under two names. A change with
+nothing to see has no picture section.
+The layout is the factory's (`builder/description.ts`), so it never depends on
+how an agent writes it.
+
+### The builder's pictures
+
+The builder gives them as data with its finish: `path`, `caption`, `kind`
+(`before`, `after`, `step`, `state`) and `group` for what belongs together
+(`builder/pictures.ts`). The finish is refused when a picture is not in the
+copy or is in the scratch folder, its caption is a file name, or a `before` or
+`step` has no `group`. The before picture is the screen as it is on main, taken
+before it is changed.
+
+### Kept for a job that goes on later
+
+A job may stop after Implement and another go on at a later step, or on
+another computer. The factory keeps the description, the pictures and
+`not_proven` beside the card's run files, committed on its branch
+(`issue-<card>-built.md`, `builder/built-file.ts`), and reads them back when
+this job did not run Implement. A pull request is never opened without words:
+with none kept (a card built before), it says which card it builds, and its
+pictures are folded under **More pictures**.
+
+### Built again
+
+The description of an open pull request stays about the card. The comment on it
+shows the same layout with what this round made: its pictures, the branch's
+pictures that changed since the round started (folded), and the proof. A card
+that was only checked again shows only the check's proof. A card that only took
+in the newest main (Resolve, Merge), or is handed over a second time because
+main moved before [Merge](merging.md), built nothing, so its comment has words
+alone.

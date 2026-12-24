@@ -12,6 +12,7 @@ import { toolAnswer } from "../../../mcp.ts";
 import { CHECK_FIELDS } from "./check-result.ts";
 import { type Ending, ENDINGS, resultLines } from "./endings.ts";
 import { checkFinish, type Session, type StepEnd } from "./finish.ts";
+import { PICTURE } from "./pictures.ts";
 
 export type FinishTool = {
   mcp: Mcp;
@@ -69,6 +70,12 @@ const BUILD = {
     .optional()
     .describe(
       "done: only what touches a promise of the card and you did not prove, each with why.",
+    ),
+  pictures: z
+    .array(PICTURE)
+    .optional()
+    .describe(
+      "done: every picture of what changed on screen, also from earlier sessions; on a card that has a pull request already, only this round's. None when there is nothing to see.",
     ),
   next: field("continue: the next concrete step."),
 };

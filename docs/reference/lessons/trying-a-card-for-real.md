@@ -57,3 +57,9 @@
   copy's page runs takes its dev server down with it, and the rest of the check
   cannot be clicked. Fixes wait until the check has looked; then the check
   starts again from fresh products ([run of #686](../../../factory/runs/issue-686-try-it.md)).
+- **A pull request can be seen in a copy.** The demo's builder with the real
+  AI opens its merge request on this computer's code host; render its
+  description as GitHub-flavoured Markdown to look at it at both widths. It
+  stands in for GitHub, so say so. A file the checker swaps to take a "before"
+  picture is committed if the card is paused meanwhile: put it back at once
+  ([card 867](../../../factory/runs/issue-867-before-after.md)).
