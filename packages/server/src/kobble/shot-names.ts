@@ -3,9 +3,11 @@
 // unnamed picture in its output folder, and names both by a path from there;
 // an agent then looks for them in the run's folder and does not find them.
 // So a short name is put in the run's folder, and every answer says the
-// picture's full path.
+// picture's full path. A screenshot that failed, or was stopped at the time
+// limit, saved no picture: its answer says that too, first, so the agent does
+// not try to open one.
 
-import { mkdirSync } from "node:fs";
+import { mkdirSync, statSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 
 import { mcpProxy, type Passing } from "./mcp-proxy.ts";
@@ -52,6 +54,57 @@ export function withFullPath(said: string, path: string): string {
   );
 }
 
+type Answer = {
+  result?: { content?: object[]; isError?: boolean };
+  error?: { message: string };
+};
+
+function noted(json: string, note: string): string {
+  let answer: Answer;
+  try {
+    answer = JSON.parse(json) as Answer;
+  } catch {
+    return json;
+  }
+  const { result, error } = answer;
+  if (result) {
+    result.content = [{ type: "text", text: note }, ...(result.content ?? [])];
+    result.isError = true;
+  } else if (error) error.message = `${note} ${error.message}`;
+  else return json;
+  return JSON.stringify(answer);
+}
+
+// The answer with the note in it, as an error: sent as JSON, or as the
+// events of a stream.
+export function withNote(said: string, note: string): string {
+  return /^data: /m.test(said)
+    ? said.replace(
+        /^data: (.*)$/gm,
+        (_, json: string) => `data: ${noted(json, note)}`,
+      )
+    : noted(said, note);
+}
+
+// When the file was last written; nothing when there is none.
+const writtenAt = (path: string) =>
+  statSync(path, { throwIfNoEntry: false })?.mtimeMs;
+
+// What the answer of a screenshot that was to be saved at the path says,
+// once the browser is done: `before` is when a file there was written.
+function answered(said: string, path: string, before?: number): string {
+  const full = withFullPath(said, path);
+  const after = writtenAt(path);
+  if (after === undefined)
+    return withNote(full, `No picture was saved at ${path}: don't open it.`);
+  if (after === before)
+    return withNote(
+      full,
+      `No new picture was saved: the file at ${path} is from an earlier screenshot.`,
+    );
+  return full;
+}
+
 function named(body: Buffer, folders: Folders): Passing {
   let message: Message;
   try {
@@ -65,9 +118,10 @@ function named(body: Buffer, folders: Folders): Passing {
   const path = shotPath(params.arguments ?? {}, folders);
   mkdirSync(resolve(path, ".."), { recursive: true });
   params.arguments = { ...params.arguments, filename: path };
+  const before = writtenAt(path);
   return {
     body: Buffer.from(JSON.stringify(message)),
-    change: (said) => withFullPath(said, path),
+    change: (said) => answered(said, path, before),
   };
 }
 

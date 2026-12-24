@@ -50,6 +50,10 @@
   lands where the agent will look
   ([the factory's way](../features/feature-check-browser.md),
   [card 812](../../../factory/runs/issue-812-pictures-where-agents-look.md)).
+  A full path is not proof the file is there: a screenshot that fails saves
+  nothing. Keep: the factory looks for the file after the call and says when
+  it saved none
+  ([card 852](../../../factory/runs/issue-852-no-picture-saved.md)).
 - **A missing Chrome was found out on the first page, and the check passed
   unseen.** The MCP server counts as started once it answers, and opens
   Google Chrome only on the first page, so with no Chrome the agent's browser
