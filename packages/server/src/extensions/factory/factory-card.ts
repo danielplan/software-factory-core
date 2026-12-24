@@ -98,7 +98,7 @@ const STATUS: Partial<Record<Note, string>> = {
   "moved-back": "Moved back to To do",
   "review-ready": "Built: the pull request is ready for your review",
   tried: "Built, and you tried it: ready to merge",
-  merged: "Built and merged: every check passed",
+  merged: "Built and merged by itself",
   fixed: "Review comments answered",
   "checks-failed": "Built, but some checks still fail",
   "out-of-sessions":

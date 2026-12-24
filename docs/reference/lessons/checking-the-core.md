@@ -62,10 +62,6 @@
   were not all changed was committed and only the tests showed it. Keep: run
   `npm run typecheck` before committing a move
   ([card 722](../../../factory/runs/issue-722-implement-started-product.md)).
-- **An old copy's scratch folder floods the unused-code check.** Demo
-  projects left in `factory/scratch/` by earlier cards show as unresolved
-  imports in `npm run deadcode`, and as unformatted files. Keep: read the
-  lines that name your own files; do not delete what you did not put there.
 - **An agent eval that passes with the old instructions proves nothing about
   the new ones.** The replay of a check that marked promises Proven unseen
   passed with the old guides too: a fresh checker on a small page tries
