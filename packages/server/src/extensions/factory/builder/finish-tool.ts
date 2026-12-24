@@ -68,7 +68,9 @@ const BUILD = {
   not_proven: z
     .array(z.string())
     .optional()
-    .describe("done: what you did not prove of the card, each with why."),
+    .describe(
+      "done: only what touches a promise of the card and you did not prove, each with why.",
+    ),
   pictures: z
     .array(PICTURE)
     .optional()

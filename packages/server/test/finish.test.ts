@@ -151,7 +151,7 @@ test("each ending offers its own results", () => {
   assert.throws(() => checkFinish(question, main), /done, already_fixed/);
 });
 
-test("what the builder did not prove is kept, and listed in the pull request's description", () => {
+test("what the builder did not prove is kept for the feature check, not written into the description", () => {
   const made = finishAnswer(
     endBuild({
       result: "done",
@@ -160,10 +160,7 @@ test("what the builder did not prove is kept, and listed in the pull request's d
     }),
   );
   assert.deepEqual(made.notProven, ["The page on a phone, not opened."]);
-  assert.equal(
-    made.text,
-    "Added a greeting.\n\n### Not proven\n\n- The page on a phone, not opened.",
-  );
+  assert.equal(made.text, "Added a greeting.");
 });
 
 test("a picture is refused when it is not in the copy, is captioned with its file name, or is a before with nothing it belongs to", () => {

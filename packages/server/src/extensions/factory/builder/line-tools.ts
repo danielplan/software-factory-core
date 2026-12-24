@@ -5,11 +5,11 @@ import type { Available } from "@software-factory/core";
 import type { Cards } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import type { PullRequestLeft } from "./build-runs.ts";
+import type { StepNeeds } from "./copy-products.ts";
 import type { CheckResult } from "./check-result.ts";
 import type { Shell } from "./checks.ts";
 import type { BoardCard } from "./decide.ts";
 import type { Ending } from "./endings.ts";
-import type { MergeTools } from "./merge-on-green.ts";
 import type { Picture } from "./pictures.ts";
 import type { Note } from "./protocol.ts";
 import type { BuildCopy } from "./turn.ts";
@@ -42,7 +42,7 @@ export type LineTools = {
     prompt: string,
     conversation: Conversation,
     clashes?: string[],
-    needs?: { browser: boolean; env?: Record<string, string> },
+    needs?: StepNeeds,
     // How it may end (endings.ts); none: as a task.
     ending?: Ending,
   ) => Promise<Answer>;
@@ -54,10 +54,11 @@ export type LineTools = {
   // The free bytes when the disk has too little room for a copy and its
   // packages, after tidying (the job then waits); null: there is room.
   room?: () => Promise<number | null>;
-  // Whether the team chose to merge on green (merge-on-green.ts), read
-  // when the pull request is open; none: it waits for review.
+  // Whether the team chose Merge by itself, read when "Everything proven?"
+  // asks; none: it waits for review.
   mergeOnGreen?: () => boolean;
-  signals?: NonNullable<MergeTools["signals"]>;
+  // Runs one merge at a time in this factory (merge-step.ts).
+  inMergeTurn: <T>(work: () => Promise<T>) => Promise<T>;
   now?: () => Date;
   // The steps the card's last job passed before the factory closed on it
   // (build-runs.ts): a check in a conversation of its own that passed then
@@ -69,13 +70,16 @@ export type LineTools = {
   stillOurs?: () => Promise<void>;
   wait?: (ms: number) => Promise<void>;
   // The pull request's description when the run before built and checked
-  // everything and stopped only at opening it (build-runs.ts): the line
-  // that follows opens it and does nothing else.
+  // everything and stopped only at handing it over (build-runs.ts): the line
+  // that follows hands it over and does nothing else.
   description?: string;
+  checkedHead?: string;
   notProven?: string[];
   // The card only takes in the newest main (catchUpFlow): the job builds
   // and checks nothing.
   catchUp?: boolean;
+  // Hears what the builder did not prove, kept with the card's run.
+  onDoubts?: (doubts: string[]) => void;
   // Hears that GitHub did not answer while the pull request was opened:
   // the checks passed on this commit, and only the pull request is left.
   onlyPullRequestLeft?: (left: PullRequestLeft) => void;

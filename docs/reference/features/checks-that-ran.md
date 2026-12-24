@@ -12,8 +12,7 @@ A product can also name other folders in `alsoChecks` in its `product.json`:
 folders from the project's top (`"."` is all of it) whose change its `verify`
 command checks too, such as the shared packages it builds on. Optional; a
 product without it is checked for its own folder alone, as before. The push
-hook (`software-factory verify --pushed`) reads the same field, and merge on
-green runs the same checks on main.
+hook (`software-factory verify --pushed`) reads the same field.
 
 A fix after a red round runs the check again when a file changed since in its
 folder or in one it also checks ([the builder's checks](factory-checks.md)).
@@ -29,10 +28,10 @@ what to add, in every sentence that said it before:
   `verify` command to the product's `product.json`;
 - not merged by itself (the feature check saw only part, or something was not
   proven): the same start, then why it waits;
-- merged on green, or left for review when it cannot merge, or sent to be built
-  again when main moved on: the same words (`no-checks.ts`: `uncheckedReason`,
-  `builtWords`), and a merge on green says nothing was checked before the merge
-  or on main after it;
+- merged, or left for review when it cannot merge or main moved every time:
+  the same words (`no-checks.ts`: `uncheckedReason`, `builtWords`). No verify
+  command is not an open point of the feature check: a card with everything
+  [proven](merging.md) still merges, and says that no checks ran;
 - main brought in on a pull request: "no checks ran on it (why)".
 
 The words the page and the card panel put on a note by its kind alone (a

@@ -58,13 +58,16 @@ pass: [Merging](merging.md).
 
 **How it builds**, at the head of Building, opens the build line in a large
 dialog (`/factory/flow`): what the
-builder does to a card from To do to Review, step by step, left to right in
+builder does to a card from To do to where it ends, step by step, left to right in
 five phases (Prepare, Build, Verify, Test, Hand over). An agent step
 (Claude Code following one skill) is a blue circle with its skill under its
 name; a runner step (the factory's own code) is a grey square. A fixer
 (Resolve conflicts, Fix the checks) sits under the step it fixes; red dashed
 arrows say what a failure does, and a hand marks a step that can stop and
-ask. Choosing a step opens what it is over the chart: who does it, which
+ask. **Everything proven?** is a diamond; Review and Done are both drawn as
+ends, and an arrow goes back from Merge when main moved. With Merge by itself
+off the map shows that every card goes to Review; the switch is on the
+decision step. Choosing a step opens what it is over the chart: who does it, which
 extension adds it, its skill, its limit, where it goes when it passes or
 fails, and what the runner does. The steps are data the extensions declare
 (`flow` in their declaration, core `flow-step.ts`, ordered by `flow.ts`):
@@ -147,10 +150,10 @@ card instead of looking for a way around it.
    merged into another card ("merged into #12", "duplicate of #12") is not
    taken, and waits in Backlog, stuck, with a question. A card that is built already and only needs the newest main
    (since it was handed over the owner said only Resolve's or Merge's
-   words, or merge on green sent it back)
+   words)
    walks just the runner's steps and their fixers (`catchUpFlow`,
    `onlyCatchesUp`): sync, Resolve conflicts when it clashes, the checks,
-   the pull request. The copy's
+   the pull request, Everything proven?, Merge. The copy's
    packages follow main's lock file, cloned or installed ([the builder's working copies](build-copies.md)). An install that stops on
    links leading round in a circle (`ELOOP`) removes the copy's
    `node_modules` folders and installs once more. An upgrade card from an
@@ -192,24 +195,16 @@ card instead of looking for a way around it.
    Red goes to **Fix the checks** (`fix-checks`), up to three
    rounds. Only work whose checks pass is pushed; there are no draft pull
    requests ([decision 0007](../../decisions/0007-push-only-passing-work.md)).
-6. **Open the pull request** where the code lives (the `code` slot), and the
-   card goes to Review. A branch with no change from main has no pull
-   request: the builder found the card done already, says so with what it
-   found ("nothing-to-change"), and the card goes to Done. It never merges, unless the team chose **merge on
-   green** (Settings › Builder, "When a card passes its checks"): then it
-   merges its own pull request, the card goes to Done ("merged", unless the check was limited), and it
-   checks main again at the commit that merged it, with the checks of the
-   products the card changed. When main fails there, it takes the change
-   back out through a pull request of its own, merged at once
-   (`factory/revert-<number>`), and makes a new card, "Again: …", stuck in
-   Backlog with what failed, plus a signal when Signals is installed
-   (`builder/merge-on-green.ts`,
-   [decision 0022](../../decisions/0022-merge-on-green.md)). A code host
-   that cannot merge leaves the pull request for review. When the merge
-   fails because main moved on while the card was built (cards built side
-   by side, another merged first), the card goes back to To do
-   ("merge-again") and is built again on the newest main, at most twice;
-   then its pull request waits for review.
+6. **Open the pull request** where the code lives (the `code` slot). A branch
+   with no change from main has no pull request: the builder found the card
+   done already, says so with what it found ("nothing-to-change"), and the
+   card goes to Done.
+7. **Everything proven?** then **Merge**: the card goes to Done merged, or
+   to Review with what is open ([merging](merging.md)). Nothing runs after it.
+
+The line as drawn (**How it builds**) is all the builder does: a step ends a
+card only where an arrow goes, Review or Done, and a step that cannot go on
+stops it in Backlog.
 
 A step that asks, or rounds used up, stop the card (below).
 So does a step that throws (the code host refuses, say): its run ends as

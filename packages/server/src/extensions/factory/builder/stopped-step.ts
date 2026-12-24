@@ -11,11 +11,15 @@ import { type Pause, Paused } from "./usage-limit.ts";
 const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
-// What the run before leaves for opening the pull request.
+// What the run before leaves for handing the card over.
 export function descriptionOf(left: PullRequestLeft | null) {
   if (left === null) return {};
-  const { description, notProven } = left;
-  return { description, ...(notProven ? { notProven } : {}) };
+  const { description, notProven, head } = left;
+  return {
+    description,
+    checkedHead: head,
+    ...(notProven ? { notProven } : {}),
+  };
 }
 
 export function endStoppedStep(

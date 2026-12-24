@@ -2,11 +2,12 @@
 
 Read this with [proof.md](proof.md).
 
-Your prompt may list what the builder said it did not prove. Settle each one:
-prove the promise it touches, or report that promise as `not-proven` with why.
-A doubt that touches no promise of the card (a file near its size limit, a
-tidy-up) goes under "Later" in the run file, never among the promises. Only
-your `promises` decide what the owner is told was not seen.
+Your prompt may list what the builder said it did not prove, numbered. Each is
+part of what must be proven: give every one a verdict in `promises` (prove it,
+or report it `not-proven` with why) and name its number in that promise's
+`doubts`; one promise may answer several. Your finish is refused while one has
+none. Only your `promises` decide what the owner is told was not seen, and a
+card merges by itself only when all of them are proven.
 
 The factory decides from your finish alone: a `done` with a promise
 `not-proven` does not move on, unless it has `limited`, `waived`

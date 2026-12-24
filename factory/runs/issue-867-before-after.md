@@ -32,6 +32,12 @@ was only in the first job's memory. Found in the card's history and the code.
 
 done: built and feature-checked. Not yet: a real pull request on GitHub.
 
+**Main brought in (#883):** the end of the line is now three steps. The
+pictures and this round's part go through "Open the pull request"; a second
+handover, main having moved before Merge, comments with words alone. The open
+list in the description is main's. The type check, lint and the tests near the
+merge pass; the feature was not looked at again on screen after it.
+
 ## Refactor
 
 Read the diff and its callers (`build-line.ts`, `hand-over.ts`, the code

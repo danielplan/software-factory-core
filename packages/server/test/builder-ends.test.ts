@@ -139,7 +139,7 @@ test("a built card's run ends the moment its pull request is open, with the card
   assert.equal(prs.made.length, 1);
   const [made] = readRuns(runs).filter((one) => one.card === 6);
   const last = made?.steps.at(-1);
-  assert.equal(last?.step, "pull-request");
+  assert.equal(last?.step, "proven");
   assert.equal(last.outcome, "passed");
   assert.ok(made?.ended);
   assert.ok(last.ended);
@@ -204,7 +204,7 @@ test("an earlier Kobble's upgrade card, for a release main already has, is answe
   const made = steps(runs, 9);
   assert.equal(made.length, 1);
   assert.notEqual(made[0]?.ended, null);
-  assert.deepEqual(made[0]?.steps, ["take:passed", "sync:stopped"]);
+  assert.deepEqual(made[0]?.steps, ["take:passed", "sync:passed"]);
   // A card for a newer release than main has is left as it is.
   assert.equal(kept.get(10)?.stage, "backlog");
 });
@@ -242,5 +242,5 @@ test("a card whose problem no longer happens ends at Implement: Done, no pull re
   assert.equal(readNote(last), "nothing-to-change");
   assert.match(last, /the list stays still/);
   assert.match(last, /nothing to build/);
-  assert.equal(steps(runs, 6)[0]?.steps.at(-1), "implement:stopped");
+  assert.equal(steps(runs, 6)[0]?.steps.at(-1), "implement:passed");
 });

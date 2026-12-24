@@ -66,11 +66,11 @@ check. A card handed over before the file existed keeps the proof on its note.
 Only the check's promises and the owner's word decide what was not proven
 (`notProvenFor`). The builder's own doubts (`not_proven` in its finish, listed
 in the pull request's description) go to the check in its prompt
-(`doubtsSection`), to prove or to report; one that touches no promise goes under
-"Later" in the run file. A card with no feature check keeps the builder's list.
+numbered (`doubtsSection`); it gives each a verdict in its promises
+(`doubts`), and its finish is refused while one has none. A card with no feature check keeps the builder's list.
 Each promise not proven has `look_at` (a few words, the product's own), `try_it`
 (one or two steps) and `should_see`. The opened card folds them under the
-answer, "1 of 10 not seen"; the card does not merge on green, and Merge, Merge
+answer, "1 of 10 not seen"; the card does not merge by itself, and Merge, Merge
 all and Sprocket's Merge ask first unless the answer is Merge's own
 ([merging](merging.md)).
 
@@ -78,8 +78,8 @@ all and Sprocket's Merge ask first unless the answer is Merge's own
 
 A card's pull request is laid out by the factory, in this order:
 
-1. **What was built**, in the builder's words (its `finish`), with its
-   `### Not proven` list.
+1. **What was built**, in the builder's words (its `finish`), then what is
+   still open, made from the check's result: not proven, not checked.
 2. **What changed on screen**: a changed screen before and after, side by side
    in a two-column table; a new screen or a state as one picture; a flow step
    by step. Each has a caption.
@@ -118,5 +118,6 @@ The description of an open pull request stays about the card. The comment on it
 shows the same layout with what this round made: its pictures, the branch's
 pictures that changed since the round started (folded), and the proof. A card
 that was only checked again shows only the check's proof. A card that only took
-in the newest main (Resolve, Merge) built and checked nothing, so its comment
-has words alone.
+in the newest main (Resolve, Merge), or is handed over a second time because
+main moved before [Merge](merging.md), built nothing, so its comment has words
+alone.

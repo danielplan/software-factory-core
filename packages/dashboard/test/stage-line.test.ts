@@ -31,6 +31,7 @@ const step = (
   limit: null,
   fail: null,
   asksWhen: null,
+  ends: [],
   fixes: null,
   replaces: null,
   ...over,

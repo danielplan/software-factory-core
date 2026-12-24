@@ -20,6 +20,10 @@ const promise = z.object({
   did: maybe("The exact steps, in the running product."),
   saw: maybe("What happened on screen. Needed when proven."),
   mocked: maybe("A stand-in you made: what, and how it differs."),
+  doubts: z
+    .array(z.number().int().positive())
+    .optional()
+    .describe("The numbers of the builder's doubts this promise answers."),
   screenshots: z
     .array(z.string().trim())
     .optional()
@@ -105,8 +109,26 @@ function nextStepProblems(input: CheckInput): string[] {
 // A page of the product, never an address of another site.
 const PATH = /^\/(?!\/)\S*$/;
 
+// The builder's doubts no promise answers, a line each.
+function doubtProblems(input: CheckInput, doubts: string[]): string[] {
+  const answered = new Set(
+    (input.promises ?? []).flatMap((one) => one.doubts ?? []),
+  );
+  return doubts.flatMap((doubt, at) =>
+    answered.has(at + 1)
+      ? []
+      : [
+          `\`promises\`: a verdict for the builder's doubt ${String(at + 1)} ("${doubt}"), with \`doubts: [${String(at + 1)}]\` on the promise that answers it`,
+        ],
+  );
+}
+
 // What a check's `done` still lacks, a line each; none: it is whole.
-export function checkProblems(input: CheckInput, copy: string): string[] {
+export function checkProblems(
+  input: CheckInput,
+  copy: string,
+  doubts: string[] = [],
+): string[] {
   const promises = input.promises ?? [];
   const open = input.try_it?.open;
   return [
@@ -114,6 +136,7 @@ export function checkProblems(input: CheckInput, copy: string): string[] {
       ? ["`promises`: every promise of the card, each with a verdict"]
       : []),
     ...promises.flatMap((one, at) => promiseProblems(copy, one, at)),
+    ...doubtProblems(input, doubts),
     ...nextStepProblems(input),
     ...(open && !PATH.test(open)
       ? ["`try_it`: `open` is a path of the product, starting with /"]

@@ -18,7 +18,7 @@ export async function readyOnMain(
   if (done !== null) {
     await say(done, "nothing-to-change");
     await cards.move(card.number, "done");
-    return { kind: "left", why: done };
+    return { kind: "end", to: "done" };
   }
   const installed = await readyCopy(copy, tools);
   if (installed.ok) return { kind: "pass" };

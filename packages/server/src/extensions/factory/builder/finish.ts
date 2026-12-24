@@ -61,7 +61,12 @@ export type FinishInput = CheckInput & {
 };
 
 // The session that ends: which results it may end with, and its copy.
-export type Session = { ending: Ending; copy: string };
+export type Session = {
+  ending: Ending;
+  copy: string;
+  // The builder's doubts a feature check must answer.
+  doubts?: string[];
+};
 
 // What each result must have, by field, with what it is.
 const REQUIRED: Record<StepResult, Record<string, string>> = {
@@ -103,7 +108,7 @@ const has = (value: unknown): boolean =>
 function missingOf(
   input: FinishInput,
   result: StepResult,
-  { ending, copy }: Session,
+  { ending, copy, doubts }: Session,
 ): string[] {
   const record = input as Record<string, unknown>;
   const lacking = Object.entries(REQUIRED[result])
@@ -114,7 +119,7 @@ function missingOf(
   if (result === "done" && ending === "build")
     lacking.push(...pictureProblems(input.pictures, copy));
   if (result === "done" && ending === "check")
-    lacking.push(...checkProblems(input, copy));
+    lacking.push(...checkProblems(input, copy, doubts));
   return lacking;
 }
 
@@ -246,7 +251,7 @@ export function finishAnswer(finish: StepEnd): Answer {
     case "done":
       return {
         status: finish.already ? "already-done" : "done",
-        text: withDoubts(finish.description, finish.notProven),
+        text: finish.description,
         ...(finish.notProven ? { notProven: finish.notProven } : {}),
         ...(finish.pictures ? { pictures: finish.pictures } : {}),
         ...(finish.check ? { check: finish.check } : {}),
@@ -258,13 +263,6 @@ export function finishAnswer(finish: StepEnd): Answer {
     default:
       return stopAnswer(finish);
   }
-}
-
-// The pull request's description, with what the builder did not prove.
-function withDoubts(description: string, doubts: string[] = []): string {
-  if (doubts.length === 0) return description;
-  const list = doubts.map((line) => `- ${line}`).join("\n");
-  return `${description}\n\n### Not proven\n\n${list}`;
 }
 
 function stopAnswer(finish: Exclude<Finish, { result: "done" }>): Answer {

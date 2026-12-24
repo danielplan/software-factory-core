@@ -95,9 +95,9 @@ own working copy; it has its own settings files, made from the examples.
   `pictures` ([building-screens.md](building-screens.md)), and the feature
   check's proof: write neither. What you did not test or see that touches a
   promise (a state, a width, data that changes) goes in `not_proven`, a line
-  each with why: the factory lists it and gives it to the check to settle
-  (only its promises set the yellow mark; without a check, your list does).
-  What this last session fixed belongs in the run file.
+  each with why, not in the description: the feature check gives a verdict on
+  every line, and a card merges by itself only when all its promises are
+  proven. What this session fixed belongs in the run file.
 - Say plainly what is not done. When you report progress or stop early,
   list the plan's stages as done, partly done or not started; never call
   part of the scope finished.
