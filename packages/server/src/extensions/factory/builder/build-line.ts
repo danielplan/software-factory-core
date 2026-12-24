@@ -16,17 +16,11 @@ import { keepBuilt, readBuilt } from "./built-file.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import type { Earlier } from "./checks.ts";
 import { ownStepTurn } from "./copy-products.ts";
-import { withImplementProducts } from "./implement-products.ts";
+import { implementSessions } from "./implement-sessions.ts";
 import { checksStep } from "./checks-step.ts";
 import { keepKnowledge } from "./knowledge-kept.ts";
 import { lookAtMain } from "./main-check.ts";
-import {
-  buildPrompt,
-  fixChecksPrompt,
-  resolvePrompt,
-  stepPrompt,
-} from "./prompts.ts";
-import { earlierWork } from "./run-file.ts";
+import { fixChecksPrompt, resolvePrompt, stepPrompt } from "./prompts.ts";
 import type { Answer, Conversation, LineTools } from "./line-tools.ts";
 import { startCard } from "./claim.ts";
 import { handOver } from "./hand-over.ts";
@@ -36,12 +30,10 @@ import { checkOutcome, nothingToCheck } from "./check-ends.ts";
 import { forgetCheck, readCheck } from "./check-file.ts";
 import type { Ending } from "./endings.ts";
 import type { Picture } from "./pictures.ts";
-import { readNote } from "./protocol.ts";
 import { readyOnMain } from "./ready-on-main.ts";
 import { waitForRoom } from "./disk-pause.ts";
 import { waitForFolder } from "./folder-busy.ts";
 import { Paused, pauseOf } from "./usage-limit.ts";
-import { CONTINUE_SESSIONS, runSessions } from "./sessions.ts";
 import { type Outcome, outcomeOf, setupStop, type StepInput } from "./walk.ts";
 
 export type { Answer, Conversation, LineTools };
@@ -255,30 +247,11 @@ export class BuildLine {
   // products running (implement-products.ts); what it says when it
   // is becomes the pull request's description.
   private async implement(input: StepInput): Promise<Outcome> {
-    const { card } = this.tools;
-    const continued =
-      card.stage === "doing" ||
-      card.thread.some((m) => readNote(m.body) === "started");
-    let sessions = 0;
-    const { answer, gaveUp } = await runSessions(continued, {
-      session: async (earlier) => {
-        sessions += 1;
-        if (sessions > 1) this.tools.onSession?.(sessions, CONTINUE_SESSIONS);
-        const copy = (await this.tools.at.build()).path;
-        const work = earlier ? earlierWork(copy, card.number) : null;
-        return withImplementProducts(
-          this.tools,
-          buildPrompt(card, work, this.tools.at.name, input.report),
-          (prompt, needs) => this.turn(prompt, undefined, needs, "build"),
-        );
-      },
-      head: async () => headOf((await this.tools.at.build()).path),
-      progress: (n, of, text) =>
-        this.tools.say(
-          `Session ${String(n)} of ${String(of)} done:\n\n${text}`,
-          "progress",
-        ),
-    });
+    const { answer, gaveUp } = await implementSessions(
+      this.tools,
+      input.report,
+      (prompt, needs) => this.turn(prompt, undefined, needs, "build"),
+    );
     if (gaveUp !== null)
       return { kind: "stop", text: gaveUp.text, note: gaveUp.note };
     if (answer.status === ALREADY_DONE) {
