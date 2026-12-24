@@ -179,3 +179,8 @@ in a browser again: the keys are type-checked and the words test passes.
   1400px (not from this card).
 - A change made on the board outside Kobble shows with the next reading.
 - Server refusals other than "not in To do" show in English, as elsewhere.
+
+## Learnings
+
+Knowledge base: the order's feature page, the list pattern (changing an
+order), languages (a full words file) and the demo board lessons.
