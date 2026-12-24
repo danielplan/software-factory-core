@@ -4,7 +4,7 @@
 import type { BuildRun, PullRequestLeft } from "./build-runs.ts";
 import type { Cards } from "../../../cards/cards.ts";
 import { Held, heldText } from "./holds.ts";
-import { markComment } from "./protocol.ts";
+import { markComment, readNote, reasonOf } from "./protocol.ts";
 import { TakenOver } from "./owned.ts";
 import { type Pause, Paused } from "./usage-limit.ts";
 
@@ -42,6 +42,8 @@ export async function onlyWaits(
     onPause: (pause: Pause) => void;
     held: (at: Held["at"]) => Promise<void>;
     comment: (text: string) => Promise<unknown>;
+    // The wait already said is written again with its new end.
+    renew: (text: string) => Promise<unknown>;
   },
 ): Promise<{ pause: Pause | null }> {
   if (error instanceof TakenOver) {
@@ -59,9 +61,16 @@ export async function onlyWaits(
   if (pause) job.onPause(pause);
   // Over GitHub's limit the note may not get through: the card carries on all
   // the same once the pause ends (its last note is "started").
-  if (!error.quiet) await job.comment(error.comment()).catch(() => undefined);
+  // Said already: the page reads why from the note while its time runs, so a
+  // program still missing has the note's time moved on.
+  const write = error.quiet ? job.renew : job.comment;
+  if (!error.quiet || error.reason === "tool-missing")
+    await write(error.comment()).catch(() => undefined);
   return { pause };
 }
+
+const isToolWait = (body: string) =>
+  readNote(body) === "paused" && reasonOf(body) === "tool-missing";
 
 export type Waiting = {
   onActivity: (line: string) => void;
@@ -70,7 +79,7 @@ export type Waiting = {
 
 // A job that only waits (onlyWaits), with what it says on its card.
 export async function waitedOn(
-  cards: Pick<Cards, "comment">,
+  cards: Pick<Cards, "comment" | "keepComment">,
   number: number,
   error: unknown,
   { onActivity, onPause = () => undefined }: Waiting,
@@ -82,5 +91,8 @@ export async function waitedOn(
       await cards.comment(number, markComment(heldText(number, at), "held"));
     },
     comment: (text) => cards.comment(number, text),
+    renew: async (text) => {
+      await cards.keepComment?.(number, text, isToolWait);
+    },
   });
 }

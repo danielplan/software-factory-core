@@ -108,3 +108,20 @@ its usual folder only (`claude-command.test.ts`).
 - Settings, AI models stays on "Loading available models…" on a computer
   without Codex: `GET /api/ai/models` did not answer in 40 s. The code that
   waits on Codex is as on main.
+
+## Sent back after round 2: a To do card said no reason (fixed)
+
+- The card panel reads a pause in To do as in Building (`factory-card.ts`
+  `pauseShown`, `card-view.ts` `statusOf`). No Carry on now there: it refuses a
+  card that is not in Building.
+- Found on the way: a repeat wait wrote nothing, so after five minutes no page
+  said why. The note is now rewritten in place with its new end
+  (`stopped-step.ts`), the local board keeps a comment up to date, GitHub's
+  remembered comment id is used only for the same kind of comment, and the
+  board is read as a shared wait ends (`SharedWait`), not at the next timer.
+- Seen on the demo's real builder with Codex chosen and not installed: #914
+  waiting in To do, and still saying why after a retry nobody triggered
+  (`issue-693-waits-in-to-do.png`, `issue-693-waits-after-retry.png`).
+- While setting that up, a demo card (#913) was built by the real Claude: the
+  provider was first written in the demo project instead of the demo's home
+  (`build-2-demo-home/general/settings/`), where AI settings live.

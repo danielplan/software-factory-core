@@ -59,7 +59,10 @@ factory asks `git --version` and the builder's agent command (`claude`, or
 `codex` when chosen) for theirs (`builder/tools-pause.ts`). When one does not
 run (Apple's licence not accepted after an update, a program gone), every card
 waits as `tool-missing`, keeping its work: its note says what to do, once, and
-the factory carries on by itself, looking again every five minutes.
+the factory carries on by itself, looking again every five minutes. A card not
+yet taken waits in To do and its panel says the same, without Carry on now. Each
+look that still finds it missing moves the note's time on in place, and the
+board is read as a shared wait ends, so the page never loses the reason.
 
 Claude Code is looked for on the PATH, then in its usual install folder
 (`~/.local/bin`, `~/.claude/local`); `CLAUDE_PATH` is used as it is.

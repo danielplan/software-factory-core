@@ -251,12 +251,14 @@ function reviewPart(
   };
 }
 
-function pauseShown(
-  card: CardDetail,
+// A card waits for a pause to end in Building, or in To do before it is
+// taken.
+export function pauseShown(
+  card: Pick<CardDetail, "stage">,
   comments: CardDetail["comments"],
 ): CardPanel["pause"] {
-  const pause =
-    card.stage === "doing" ? waitingPause(comments, new Date()) : null;
+  const waits = card.stage === "doing" || card.stage === "todo";
+  const pause = waits ? waitingPause(comments, new Date()) : null;
   return pause
     ? { until: pause.until.toISOString(), reason: pause.reason }
     : null;

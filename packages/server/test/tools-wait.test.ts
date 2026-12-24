@@ -7,9 +7,12 @@ import { test } from "node:test";
 import { run } from "@software-factory/core";
 
 import { waitingPause } from "../src/extensions/factory/builder/decide.ts";
+import { SharedWait } from "../src/extensions/factory/builder/usage-limit.ts";
+import { pauseShown } from "../src/extensions/factory/factory-card.ts";
 import { toolsPause } from "../src/extensions/factory/builder/tools-pause.ts";
 import {
   markComment,
+  pausedComment,
   readNote,
 } from "../src/extensions/factory/builder/protocol.ts";
 import {
@@ -78,6 +81,12 @@ test("Claude Code that cannot be run: the card waits in To do, untaken, and is b
   await second.work.refresh();
   await settled(second.work);
   assert.equal(kept.get(2)?.comments.length, said);
+  // The note's time is moved on, so the page keeps saying why.
+  const stillWaits = waitingPause(
+    kept.get(2)?.comments ?? [],
+    new Date(Date.now() + 60 * 60_000),
+  );
+  assert.equal(stillWaits?.reason, "tool-missing");
 
   missing = null;
   const third = setUp(kept, claude, copy, [], 1, ...later(2));
@@ -223,4 +232,38 @@ test("a wait is written again when what is missing changes, even back to an earl
   const second = { body: pauseFor("claude", [first]).comment() };
   assert.equal(pauseFor("claude", [first, second]).quiet, true);
   assert.equal(pauseFor("git", [first, second]).quiet, false);
+});
+
+test("a card waiting in To do tells the opened card why, like a building one", () => {
+  const until = new Date(Date.now() + 60_000);
+  const comments = [
+    {
+      author: "me",
+      body: pausedComment("Waiting.", until, "tool-missing"),
+      at: now(),
+      where: "card" as const,
+    },
+  ];
+  for (const stage of ["todo", "doing"] as const)
+    assert.equal(pauseShown({ stage }, comments)?.reason, "tool-missing");
+  assert.equal(pauseShown({ stage: "review" }, comments), null);
+});
+
+test("the board is read again the moment a shared wait ends, not at its next timed reading", async () => {
+  let read = 0;
+  const wait = new SharedWait();
+  const set = (ms: number) => {
+    wait.set({ until: new Date(Date.now() + ms), why: "w" }, () => {
+      read += 1;
+    });
+  };
+  set(10);
+  await new Promise((done) => setTimeout(done, 60));
+  assert.equal(read, 1);
+  // Ended at once by the owner (Carry on now), or over already: no reading.
+  set(10);
+  wait.clear();
+  set(-10);
+  await new Promise((done) => setTimeout(done, 60));
+  assert.equal(read, 1);
 });
