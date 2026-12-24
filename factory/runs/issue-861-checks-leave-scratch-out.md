@@ -95,3 +95,12 @@ It works as intended: all 6 promises proven.
 
 Lessons: `docs/reference/lessons/checks-and-scratch.md`; the release how-to says that a migration
 raises `CORE_VERSION`.
+
+## Checks before the pull request, round 1
+
+- `prototype-address.test.ts` failed: `portsRunningIn` threw away `lsof`'s whole answer when it
+  ended with 1 (a listed program had just ended). Fixed in `packages/launcher/src/listener.ts`,
+  with `listener.test.ts`. Under 30 parallel runs: 26 failures before, 1 after (a single-port
+  lookup, probably the 2 s limit).
+- A second test ("expected 8", name cut from the report) passed in a full run (2403 pass, 0 fail)
+  and in repeated runs of the likely files under load.
