@@ -33,17 +33,40 @@ allows, so you never spend a turn on a command it refuses.
 ## Time and waiting
 
 - There are no background commands or helpers here: each command runs to its
-  end inside your turn, for up to 10 minutes. Never wait with `sleep` or a
-  polling loop (they are refused), and there is no Monitor tool. When a
-  check may take longer, narrow it (one test file, one test name). To wait
-  until a server you started answers, ask it with retries:
+  end inside your turn, for up to 10 minutes. `sleep` is refused, and there
+  is no Monitor tool. When a check may take longer, narrow it (one test
+  file, one test name). To wait until a server you started answers, ask it
+  with retries:
   `curl --silent --retry 30 --retry-connrefused --retry-delay 2 <its address>`.
+- To wait for slow work on screen (a trial or demo run, an AI's answer), in
+  building and checking, watch its page in rounds: `browser_wait_for` with
+  `text` (words that show it succeeded), `textGone` (words shown only while
+  it runs, so they go when it fails too; see them on screen first) and
+  `time: 30`. The first of the two ends the round; a round that times out
+  means not yet. Stop as soon as it has succeeded or failed. Reload between
+  rounds when the page does not update itself.
+- At most 10 minutes of waiting in all in a step (20 rounds). Then go on and
+  finish: that promise is Not proven. Never restart a product to keep the
+  wait or the check alive.
+- No other way of waiting for it: not `browser_wait_for` with only a `time`,
+  not a browser script or a command that waits or polls.
 - A command that runs past its time limit is stuck, not slow: stop it and
   find out why (a server left running, a test waiting for input) instead of
   running it again or leaving it in the background.
 - Helpers (subagents) run in the foreground only. To split a large job,
   start several helpers in one message (they still work at the same time)
   and write your answer only after every one has reported back.
+
+## Search tools that do not know your copy
+
+Your copy is a new folder, which a tool set up on this computer may not
+know. When a code search or index tool does not know your copy or refuses
+it, read and search the files directly and carry on, even when instructions
+call that tool required (the project's, the company's or your own). Note in
+the run file, and in what you finish with, that you worked without the tool
+and why. This alone is never a reason to stop, and you do not try to add
+your copy to the tool. Real access limits still hold: a file or command you
+are not allowed to reach stops you as [stopping.md](stopping.md) says.
 
 ## Your copy and the others
 
@@ -66,11 +89,11 @@ allows, so you never spend a turn on a command it refuses.
   what needs a key or an account; the flows behind them are clicked
   through against those, as `check-feature` says.
 
-## How a build session ends
+## How a session ends
 
-A **build** session (Implement) ends by calling the `finish` tool instead,
-never with a `STATUS` line. Where this guide or a skill names a status
-there: `done` is `done` (`already-done`: with `already_done: true`),
-`continue` is `continue`, `blocked` is `needs_you`, `setup` is
-`factory_problem`; `gave_up` is for a card you really cannot go on with.
-The tool refuses a finish until its fields are all there.
+Every session on a card ends by calling the `finish` tool (of the `finish` MCP
+server), once, as its last act. Your prompt lists the results your step may end
+with and the fields each needs. The factory reads only that call: never your
+last words, nor headings in a file. A call with something missing is refused
+and says what: correct it and call again. `gave_up` is for work you really
+cannot go on with.
