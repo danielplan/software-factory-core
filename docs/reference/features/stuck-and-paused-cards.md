@@ -66,7 +66,8 @@ Claude Code is looked for on the PATH, then in its usual install folder
 
 A branch opened by hand after its card was taken is found at Sync with main:
 the card goes to Backlog, stuck, saying where the branch is and how to free
-it, as when it is found at the start.
+it, as when it is found at the start. Its box in Stuck says the two ways to free
+it: **Take it back**, or switch that folder to another branch and send.
 
 A card in Building shows what the builder does on it (also while paused, held
 or stuck) as a sign: [the status sign](building-status.md).

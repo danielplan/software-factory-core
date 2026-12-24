@@ -26,6 +26,11 @@ Card: https://github.com/danielplan/software-factory-core/issues/693
   en, de, it), a made-up paused card on the stand-in board.
 - Sync with main leaves a branch opened by hand, as Take does.
 
+- The Stuck box of a card open by hand says how to free it; stand-in card #912
+  shows it, #6 shows a card waiting for git (both were "the build is wrong" /
+  not seen in an earlier attempt). The Stuck box is read only while the builder
+  or the coach is on.
+
 ## Reach
 
 - Every Claude Code start (builder, coaches, Settings' sign-in look, the Linux

@@ -210,7 +210,7 @@ test("a card whose branch is opened by hand after it is taken goes to Backlog, s
   assert.equal(kept.get(2)?.stage, "backlog");
   assert.ok(kept.get(2)?.labels?.includes(STUCK_LABEL));
   assert.equal(readNote(lastWords(kept)), "by-hand");
-  assert.match(lastWords(kept), /git switch main/);
+  assert.match(lastWords(kept), /git switch/);
   assert.ok(lastWords(kept).includes(source));
   assert.equal(prompts.length, 0);
 });
