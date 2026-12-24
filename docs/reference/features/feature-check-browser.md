@@ -11,6 +11,12 @@ Each turn gets a browser of its own (Playwright's MCP server, headless).
   `file://` address. Their agent reads files anyway. The switch also lifts the
   rule that a screenshot stays inside the copy. Doodle's, the personas' and
   signal try-outs' browsers do not get it.
+- **A screenshot is where the agent looks** (card #812). Playwright saves a
+  short name (`list.png`) in the copy's top folder and an unnamed picture in
+  `factory/scratch/browser/`, naming both from there; agents looked in the
+  run's folder and found nothing. The builder's and the check's browser is now
+  reached through the factory (`kobble/shot-names.ts`): a short name goes to
+  the run's folder, and every screenshot's answer says its full path.
 - **The guides say how to show a page an agent made** (the factory skill's
   `building-screens.md`, "A page of your own", which the check's
   `journeys.md` points to): one file opened straight from disk, never a server

@@ -16,6 +16,7 @@ import {
   stageNamed,
   stageWord,
 } from "./cards.ts";
+import { cardPictures, pictureFolder, picturesSection } from "./pictures.ts";
 import { ownerCheck, readyOrHold } from "./readiness.ts";
 
 type Out = (line: string) => void;
@@ -74,8 +75,10 @@ export const VERBS: Record<string, Verb | undefined> = {
     usage: `software-factory card show <number>          a card: its text, comments, agreed plan
                                              (also one closed or off the board)`,
     options: {},
-    run: async (rest, _options, { cards, out }) => {
+    run: async (rest, _options, { cards, project, out }) => {
       const card = await cards.show(numberOf(rest[0]));
+      const into = pictureFolder(project, card.number);
+      const pictures = await cardPictures(cards, project, card, into);
       out(
         [
           line(card),
@@ -85,6 +88,7 @@ export const VERBS: Record<string, Verb | undefined> = {
           "",
           card.body.trim() || "(no text)",
           ...card.comments.map((c) => `\n— ${c.author}:\n${c.body.trim()}`),
+          ...(pictures.length > 0 ? ["", picturesSection(pictures)] : []),
         ].join("\n"),
       );
     },
