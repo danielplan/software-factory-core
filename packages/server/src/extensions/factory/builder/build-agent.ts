@@ -1,4 +1,9 @@
 import {
+  cardExplorations,
+  explorationFolder,
+  explorationsSection,
+} from "../../../cards/explorations.ts";
+import {
   cardPictures,
   pictureFolder,
   picturesSection,
@@ -83,8 +88,9 @@ export async function buildAgent(
   }
 }
 
-// What the turn is told: its task, with the card's drawings and screenshots
-// saved where the session reads them, and the settings its copy lacks.
+// What the turn is told: its task, with the card's explorations, drawings and
+// screenshots saved where the session reads them, and the settings its copy
+// lacks.
 async function toldOf(
   { cards, project, available }: JobsOptions,
   card: BoardCard,
@@ -100,6 +106,16 @@ async function toldOf(
         pictureFolder(copy, number),
       ).catch(() => [])
     : [];
-  const parts = [prompt, picturesSection(found), guide].filter(Boolean);
+  const texts = [body, ...comments.map((one) => one.body)];
+  let explored = "";
+  if (project) {
+    const into = explorationFolder(copy);
+    explored = explorationsSection(
+      cardExplorations(project, copy, texts, into),
+    );
+  }
+  const parts = [prompt, explored, picturesSection(found), guide].filter(
+    Boolean,
+  );
   return await withMissingSettings(parts.join("\n\n"), copy, available);
 }
