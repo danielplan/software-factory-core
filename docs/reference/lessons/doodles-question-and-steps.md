@@ -72,3 +72,8 @@
   The server's `begin` guard still has a gap for two calls at once (see the
   run's Later)
   ([card 690](../../../factory/runs/issue-690-chat-first.md)).
+- **An answer Doodle offers needs a tool behind it.** It offered "Drop it", had
+  only `remove`, and wrote "Dropped". Keep: what a person can do by a button and
+  may ask Doodle for gets a tool running the same function, and the tool's
+  answer is what Doodle says
+  ([card 878](../../../factory/runs/issue-878-drop-an-exploration.md)).
