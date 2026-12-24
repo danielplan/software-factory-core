@@ -32,3 +32,9 @@ under Later. No new library.
 
 - `bringPackages` (`prototypes/packages.ts`) says it never fails, but a
   passing folder it cannot remove throws.
+
+## Feature check (2026-12-24)
+
+All promises proven in the running product; no code changed. Seen there too: a
+prototype does not start when the same kind of folder is left
+(`issue-832-prototype-stopped.png`), the path listed under Later.
