@@ -40,6 +40,10 @@ file and no second run gets it; each process also has copy places of its own.
 A test never asks the system for a free port and lets go of it before using
 it, and waits for a file's words, not only for the file.
 
+Each test process has a temporary folder of its own (`os.tmpdir()`, set by
+`scripts/test-setup.mjs`) and removes it when it ends, so a test need not
+remove what it makes there. A path written by hand (`/tmp`) is outside it.
+
 One test file:
 `npm run test:file -- packages/core/test/some.test.ts` (it refuses to run
 without a file, and a pattern leaves out `factory/scratch/`), with the same limits and

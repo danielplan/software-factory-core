@@ -15,7 +15,7 @@ When the code shows the behaviour is made somewhere other than the plan names, c
 
 Before building, make sure there is something to build: other work may have fixed the problem or added the feature since the request was made.
 Spend a few minutes: try the problem as described (the narrowest test, the code it names, the product when cheap to start), or look for the feature where it belongs.
-When the problem no longer happens or the feature is there already, build nothing and say what you tried and saw; in the factory, end with `STATUS: already-done`.
+When the problem no longer happens or the feature is there already, build nothing and say what you tried and saw; in the factory, finish `done` with `already_done: true`.
 When you are not sure there is something to build, build as asked.
 
 **When the card is unclear, look, then ask** ([unclear.md](unclear.md)): a name it does not explain, a part the prototype lacks, a drawing that differs from the text. Read the exploration, then build what it settles or ask on the card.
