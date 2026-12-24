@@ -90,3 +90,11 @@ six screenshot calls), built by the demo's builder, then paused and the builder 
 ### Try it
 
 - **Open:** /factory
+
+## Fix the checks
+
+Tests outside this card's change failed in the factory's full runs, from two causes:
+a stand-in product's file read while still being written (`worlds.test.ts`,
+`situation-switch.test.ts`: now written beside and renamed), and a made-up shop on a real
+copy's port (`implement-products.test.ts`: now takes a high copy place). The port clash is the
+likely cause, seen from the ports the test used (20099, 20199), not reproduced.

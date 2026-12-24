@@ -115,3 +115,9 @@
   full run met `EADDRINUSE`. Keep: a test that must name its port first asks
   `ownPorts()` (`packages/server/test/own-ports.ts`) for a free block
   ([card 813](../../../factory/runs/issue-813-explorations-in-the-copy.md)).
+- **A test's made-up copy shares ports with real ones.** A run's copy places
+  start at 1, so a shop it starts takes a port a real copy's server uses, and
+  a product meant to fail can look running. Keep: a test that starts a copy's
+  products takes a high place first (`takeHighPlace` in
+  `packages/server/test/copy-with-shop.ts`)
+  ([card 852](../../../factory/runs/issue-852-no-picture-saved.md)).
