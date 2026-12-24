@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { run } from "@software-factory/core";
 
 import { waitingPause } from "../src/extensions/factory/builder/decide.ts";
+import { toolsPause } from "../src/extensions/factory/builder/tools-pause.ts";
 import {
   markComment,
   readNote,
@@ -213,4 +214,13 @@ test("a card whose branch is opened by hand after it is taken goes to Backlog, s
   assert.match(lastWords(kept), /git switch/);
   assert.ok(lastWords(kept).includes(source));
   assert.equal(prompts.length, 0);
+});
+
+test("a wait is written again when what is missing changes, even back to an earlier one", () => {
+  const pauseFor = (program: string, thread: { body: string }[]) =>
+    toolsPause({ program, said: "gone", fix: "Fix it." }, new Date(0), thread);
+  const first = { body: pauseFor("git", []).comment() };
+  const second = { body: pauseFor("claude", [first]).comment() };
+  assert.equal(pauseFor("claude", [first, second]).quiet, true);
+  assert.equal(pauseFor("git", [first, second]).quiet, false);
 });

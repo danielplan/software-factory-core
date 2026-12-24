@@ -65,3 +65,10 @@ test(
     );
   },
 );
+
+test("CLAUDE_PATH is read from the environment it is given", () => {
+  assert.equal(
+    claudeCommand(undefined, { CLAUDE_PATH: "/opt/claude" }, home()),
+    "/opt/claude",
+  );
+});

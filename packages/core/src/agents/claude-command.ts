@@ -14,14 +14,15 @@ const exec = promisify(execFile);
 // How long a program may take to say its version.
 const VERSION_MS = 30_000;
 
-// `configured` (CLAUDE_PATH) is used as it is. Otherwise `claude` from the
-// PATH, else the one in its usual install folder.
+// A command chosen (`configured`, else CLAUDE_PATH) is used as it is.
+// Otherwise `claude` from the PATH, else the one in its usual install folder.
 export function claudeCommand(
-  configured: string | undefined = process.env.CLAUDE_PATH,
+  configured?: string,
   env: NodeJS.ProcessEnv = process.env,
   home: string = homedir(),
 ): string {
-  if (configured && configured !== "claude") return configured;
+  const chosen = configured ?? env.CLAUDE_PATH;
+  if (chosen && chosen !== "claude") return chosen;
   const name = process.platform === "win32" ? "claude.exe" : "claude";
   const onPath = (env.PATH ?? env.Path ?? "")
     .split(delimiter)

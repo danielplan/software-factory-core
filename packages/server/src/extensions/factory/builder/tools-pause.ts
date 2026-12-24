@@ -7,6 +7,7 @@
 import { type Claude, commandProblem } from "@software-factory/core";
 
 import { saidAlready } from "./disk-pause.ts";
+import { readNote } from "./protocol.ts";
 import { clockOf, Paused } from "./usage-limit.ts";
 import type { RunStep, Outcome } from "./walk.ts";
 
@@ -54,9 +55,9 @@ export function toolsPause(
     "tool-missing",
   );
   // Said once, and again when what is missing changes.
+  const last = thread.findLast((m) => readNote(m.body) === "paused");
   pause.quiet =
-    saidAlready(thread, "tool-missing") &&
-    thread.findLast((m) => m.body.includes(what)) !== undefined;
+    saidAlready(thread, "tool-missing") && (last?.body.includes(what) ?? false);
   return pause;
 }
 

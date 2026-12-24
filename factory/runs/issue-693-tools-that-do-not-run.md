@@ -25,7 +25,6 @@ Card: https://github.com/danielplan/software-factory-core/issues/693
 - `server/.../builder/tools-pause.ts`, pause reason `tool-missing` (words in
   en, de, it), a made-up paused card on the stand-in board.
 - Sync with main leaves a branch opened by hand, as Take does.
-
 - The Stuck box of a card open by hand says how to free it; stand-in card #912
   shows it, #6 shows a card waiting for git (both were "the build is wrong" /
   not seen in an earlier attempt). The Stuck box is read only while the builder
@@ -44,6 +43,13 @@ Card: https://github.com/danielplan/software-factory-core/issues/693
 - A real unaccepted Apple licence, macOS and Windows: git was made to fail
   with a shim in a test.
 - A real computer without Claude Code, and Codex missing: a pretend agent.
+
+## Refactor review
+
+Reviewed the diff and its callers. Fixed, test first: a wait could stay silent
+when what was missing changed back to an earlier one; the command lookup read
+`CLAUDE_PATH` from the process, not the environment it was given. No other
+change worth making; `jobs.ts` is close to its line limit.
 
 ## Later
 
