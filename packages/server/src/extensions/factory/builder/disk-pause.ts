@@ -25,7 +25,7 @@ export type Disk = {
 };
 
 // How often work that failed on a full disk is run again within one job.
-export const DISK_RERUNS = 2;
+const DISK_RERUNS = 2;
 
 // The card waits (in To do, when it is not taken yet) while the disk has too
 // little room.
@@ -35,15 +35,17 @@ export async function waitForRoom(tools: Disk): Promise<void> {
   throw diskFullPause(free, tools.now?.() ?? new Date(), tools.card?.thread);
 }
 
-// Runs checks with room on the disk: the card waits first while there is too
-// little. A failure with the disk full by then does not count: the work runs
-// again once tidying made room, else the card waits.
+// Runs checks with room on the disk: waits first while there is too little. A
+// failure with the disk full by then does not count: the work runs again once
+// there is room. `wait` is how to wait: the card's pause, unless the job has
+// to wait itself (merge-on-green.ts).
 export async function withRoom<T>(
   disk: Disk,
   work: () => Promise<T>,
   failed: (result: T) => boolean,
+  wait: (disk: Disk) => Promise<void> = waitForRoom,
 ): Promise<T> {
-  await waitForRoom(disk);
+  await wait(disk);
   for (let n = 0; n < DISK_RERUNS; n++) {
     try {
       const result = await work();
@@ -51,7 +53,7 @@ export async function withRoom<T>(
     } catch (error) {
       if (error instanceof Paused || !disk.full?.()) throw error;
     }
-    await waitForRoom(disk);
+    await wait(disk);
   }
   return await work();
 }

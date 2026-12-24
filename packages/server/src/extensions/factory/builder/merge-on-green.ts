@@ -24,9 +24,9 @@ import { WAITING_TURN } from "./checks-turn.ts";
 import type { BoardCard } from "./decide.ts";
 import {
   type Disk,
-  DISK_RERUNS,
   DISK_WAIT_MS,
   waitForRoom,
+  withRoom,
 } from "./disk-pause.ts";
 import { builtWords, uncheckedReason } from "./no-checks.ts";
 import { markComment, type Note, readNote } from "./protocol.ts";
@@ -50,10 +50,8 @@ export type MergeTools = {
   // Signals' report, when it is installed.
   signals?: () => { report: (signals: NewSignal[]) => KobbleSignal[] } | null;
   now?: () => Date;
-  room?: NonNullable<Disk["room"]>;
-  full?: NonNullable<Disk["full"]>;
   wait?: (ms: number) => Promise<void>;
-};
+} & Pick<Disk, "room" | "full">;
 
 // The branch a merged card's change is taken back out on.
 export function revertBranchOf(number: number): string {
@@ -176,15 +174,12 @@ async function checkMainWithRoom(
   tools: MergeTools,
   commit: string,
 ): Promise<string | null> {
-  for (let n = 0; ; n++) {
-    await untilRoom(tools);
-    try {
-      const failed = await checkMainAt(tools, commit);
-      if (failed === null || !tools.full?.() || n >= DISK_RERUNS) return failed;
-    } catch (error) {
-      if (!tools.full?.() || n >= DISK_RERUNS) throw error;
-    }
-  }
+  return await withRoom(
+    tools,
+    () => checkMainAt(tools, commit),
+    (failed) => failed !== null,
+    () => untilRoom(tools),
+  );
 }
 
 async function untilRoom(tools: MergeTools): Promise<void> {

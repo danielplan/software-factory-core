@@ -52,10 +52,8 @@ export type HandOverTools = {
   mergeOnGreen?: () => boolean;
   signals?: NonNullable<MergeTools["signals"]>;
   now?: () => Date;
-  room?: NonNullable<MergeTools["room"]>;
-  full?: NonNullable<MergeTools["full"]>;
   wait?: NonNullable<MergeTools["wait"]>;
-};
+} & Pick<MergeTools, "room" | "full">;
 
 // The calls: one for each ask of GitHub, and one for opening the pull
 // request as a whole (it asks a few times).
