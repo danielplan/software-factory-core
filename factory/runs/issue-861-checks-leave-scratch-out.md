@@ -28,3 +28,12 @@ you". No screen.
 - `test:file` is `scripts/test-file.mjs`: flags read from `test`, so they cannot drift.
 - The upgrade's line is said only when a product's settings do not name the folder.
 - `CORE_VERSION` is 0.16.5, for the migration.
+
+## Refactor
+
+Reviewed the diff against the plan: the check settings, `scripts/test-file.mjs` and the upgrade's
+step. One defect: knip's `ignoreIssues` lists finding types by name and lacked enum and namespace
+members, namespace exports and types, and cycles (an unused enum member in a scratch file was
+reported in a small project outside git's ignore). Added in all four settings, with a test.
+Nothing else worth changing: the list is repeated per settings file because each starter is a
+product of its own.

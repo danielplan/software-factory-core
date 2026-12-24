@@ -38,3 +38,31 @@ test("every check's settings leave out a scratch folder at any depth", () => {
   );
   assert.deepEqual(missing, []);
 });
+
+// Knip's leaves out by issue type, so a type it is not told of still shows.
+test("the unused-code check leaves out every kind of finding in a file", () => {
+  const types = [
+    "files",
+    "unlisted",
+    "binaries",
+    "unresolved",
+    "exports",
+    "types",
+    "nsExports",
+    "nsTypes",
+    "enumMembers",
+    "namespaceMembers",
+    "duplicates",
+    "cycles",
+  ];
+  for (const file of LISTS.filter((name) => name.includes("knip"))) {
+    const read = readFileSync(new URL(file, repository), "utf8");
+    const list = read.slice(read.indexOf('"**/factory/scratch/**": ['));
+    const named = list.slice(0, list.indexOf("]"));
+    assert.deepEqual(
+      types.filter((type) => !named.includes(`"${type}"`)),
+      [],
+      file,
+    );
+  }
+});

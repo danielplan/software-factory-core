@@ -12,7 +12,12 @@
       "unresolved",
       "exports",
       "types",
-      "duplicates"
+      "duplicates",
+      "nsExports",
+      "nsTypes",
+      "enumMembers",
+      "namespaceMembers",
+      "cycles"
     ]
   },
   "ignoreExportsUsedInFile": true
