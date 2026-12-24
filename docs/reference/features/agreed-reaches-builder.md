@@ -35,10 +35,18 @@ reached the builder as its labels, and nothing asked.
   folder, no link out of it), a link on the web as it is, a picture that
   cannot be found says so in a few words, and a Mermaid block is drawn as the
   diagram (`lib/diagram.ts`, the one the explorations use).
-- **A GitHub card's page shows the picture** from
-  `https://github.com/<repository>/blob/HEAD/<path>?raw=true` (`pictureLink` of
-  the board's cards), so it shows once the exploration's folder is on the
-  default branch; a board without a link says the path.
+- **The pictures go with the card** (card #812). The card's text names each
+  by its path in the project; a GitHub board then puts them on the issue
+  (`extensions/github/carry-pictures.ts`), for drawings and for what Sieve saw
+  (a board kept on this computer keeps the paths):
+  - **Attached** with `gh ... --attach` (GitHub CLI 2.99 or newer, push access,
+    not GitHub Enterprise Server), which puts the upload's address where the
+    path was.
+  - **Else on the branch `factory/pictures`**, which holds only pictures and is
+    added to without touching the project's files or branch. The card links
+    there, pinned to the commit.
+  - **Else the card says which drawing is missing**, and where it is in the
+    project. The hand-off goes through either way.
 - **The card names its exploration** ("Explored in X-32: read
   `factory/kobble/explorations/X-32/` …"), so the builder can read the
   conversation, the board and the pictures.
@@ -47,6 +55,21 @@ reached the builder as its labels, and nothing asked.
 
 ## In the build
 
+- **The builder gets the pictures as files** (card #812). No agent can open an
+  attachment of a private repository by its address, so before each turn, and
+  in `software-factory card show`, they are saved in the copy's
+  `factory/scratch/card-pictures/issue-<n>/` and their paths are said
+  (`cards/pictures.ts`). An attachment is downloaded from the short-lived
+  address in GitHub's rendering of the issue; a picture on the branch is read
+  with git; a path is copied from the project. One that cannot be had is said.
+- **The builder gets the explorations as folders** (card #813). A build's copy
+  has only what is committed, so before each turn every exploration the card or
+  a comment names (by its folder, or by the hand-off's mark) is copied afresh
+  from the project into the copy's `factory/scratch/card-explorations/<id>/`,
+  a folder that ignores itself in git, and its path is said (`cards/explorations.ts`). No link out
+  of the factory's folder is followed. One the project lacks but the copy has
+  committed is read there; one on neither is said, so the builder goes by the
+  card and says what it could not see.
 - **Look, then ask** (`implement/unclear.md`, `factory/first-look.md`). When the card names
   something it does not explain, the prototype lacks a part the card describes,
   or a drawing and the text differ, the builder reads the exploration first.

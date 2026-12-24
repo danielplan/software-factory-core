@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { experts, type Factory, said, until } from "./expert-helpers.ts";
+import { table } from "./table-call.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // The team presses Do it on the Expert's point and the Expert makes the
@@ -71,7 +72,7 @@ const DOES: Call[] = [
       from: "diagram-1",
     },
   ],
-  ["choice", { id: "choice-1", title: "Something else" }],
+  table({ id: "choice-1", title: "Something else" }),
 ];
 
 test("Do it: the Expert changes only what its point is about, labels each thing, and the chat gets one quiet line", async () => {

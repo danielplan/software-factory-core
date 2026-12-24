@@ -22,7 +22,9 @@ export function TalkPanel({
   const [refused, setRefused] = useState<string | null>(null);
   const open = page.exploration.status === "exploring";
   return (
-    <aside className="flex min-h-0 w-[23rem] flex-none flex-col border-l border-border bg-card max-lg:w-full max-lg:border-t max-lg:border-l-0">
+    // Narrow, the panel sits below the board and leaves it room: a question
+    // answered on the board is seen there too.
+    <aside className="flex min-h-0 w-[23rem] flex-none flex-col border-l border-border bg-card max-lg:h-[55%] max-lg:w-full max-lg:border-t max-lg:border-l-0">
       <Who page={page} />
       <ChatTab
         page={page}

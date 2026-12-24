@@ -31,6 +31,7 @@ import {
   readNote,
   stripMarker,
   untilOf,
+  OWNING_NOTES,
 } from "./protocol.ts";
 
 export type BoardCard = {
@@ -223,11 +224,6 @@ function markStuck(card: BoardCard, found: Found): void {
   found.stuck.push(card.number);
 }
 
-// The notes that say who has the card: every one but the reports.
-export const OWNING_NOTES: readonly Note[] = NOTES.filter(
-  (n) => n !== "progress" && n !== "paused" && n !== "held" && n !== "replied",
-);
-
 // The builder gave up: the checks still red after its rounds of fixing, or
 // it could not finish, or it used its sessions and is not finished yet.
 export const GAVE_UP: readonly Note[] = [
@@ -252,18 +248,27 @@ export function handedBack(
   );
 }
 
-// Where a stuck card waits for the owner (Backlog), with the builder's last
-// word on it: the question it asks, or why it gave up, and since when.
+// The notes after which the builder waits for the owner.
+const STOPPED: readonly Note[] = ["blocked", "question", "by-hand", ...GAVE_UP];
+
+// A stuck card waiting for the owner, with the builder's last word on it: the
+// question it asks, or why it gave up, and since when. It waits in Backlog;
+// the board may also keep it in Building or Review (a move that failed, or a
+// person's own), where it counts only when that last word is a stop, so not
+// one that is being built. In To do it is handed back already.
 export function stuckOf(
   card: Pick<BoardCard, "stage" | "closed" | "stuck" | "thread">,
 ): Omit<StuckView, "number" | "title" | "url"> | null {
-  if (!card.stuck || card.closed || card.stage !== "backlog") return null;
+  const { stage } = card;
+  if (!card.stuck || card.closed || stage === "todo" || stage === "done")
+    return null;
   const last = card.thread.findLast((m) => {
     const note = readNote(m.body);
     return note !== null && OWNING_NOTES.includes(note);
   });
   const note = last ? readNote(last.body) : null;
   if (!last || !note) return null;
+  if (stage !== "backlog" && !STOPPED.includes(note)) return null;
   return {
     note,
     text: stripMarker(last.body),

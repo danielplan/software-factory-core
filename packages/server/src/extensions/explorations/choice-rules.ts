@@ -1,4 +1,4 @@
-// What a choice must be (the choice tool, board-acts.ts): two or three ways
+// What a table of ways must be (table-draw.ts, board-acts.ts): two or three ways
 // with really different results, each with one line on what it means for the
 // product, and only one open at a time. The tools refuse the rest with why,
 // so the guide does not have to say it twice.
@@ -13,10 +13,12 @@ type Choice = Extract<Thing, { kind: "choice" }>;
 
 export const WAYS = { min: 2, max: 3 };
 
-// The choice nobody answered yet, if there is one.
+// The choice nobody answered yet, on the board or in their own words, if
+// there is one.
 export function openChoice(board: Board): Choice | undefined {
   return board.things.find(
-    (one): one is Choice => one.kind === "choice" && answerWords(one) === null,
+    (one): one is Choice =>
+      one.kind === "choice" && !one.ownWords && answerWords(one) === null,
   );
 }
 

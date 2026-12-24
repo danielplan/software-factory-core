@@ -3,6 +3,7 @@
 
 import { headOf, publishBranch } from "./branches.ts";
 import { checkOnce, type Earlier } from "./checks.ts";
+import { codeHostCall, type CodeHostCall } from "./code-host-calls.ts";
 import type { Answer, LineTools } from "./line-tools.ts";
 import { onNewestMain } from "./newest-main.ts";
 import type { Outcome } from "./walk.ts";
@@ -17,15 +18,24 @@ export class ChecksStep {
   // request is left to open: the checks do not run again on it.
   private checkedHead: string | undefined;
 
+  // What asks GitHub is asked again while it does not answer, with no time
+  // limit of its own; the checks themselves run once.
+  private readonly again: CodeHostCall;
+
   constructor(tools: LineTools, turn: ChecksStep["turn"]) {
     this.tools = tools;
     this.turn = turn;
     this.checkedHead = tools.checkedHead;
+    this.again = codeHostCall({
+      onActivity: tools.onActivity,
+      ...(tools.wait ? { wait: tools.wait } : {}),
+      within: null,
+    });
   }
 
   async run(): Promise<Outcome> {
     const { card, at, codeHost, onActivity } = this.tools;
-    const copy = await at.build();
+    const copy = await this.again(() => at.build());
     const checked = this.checkedHead;
     this.checkedHead = undefined;
     if (checked !== undefined && (await headOf(copy.path)) === checked)
@@ -36,14 +46,14 @@ export class ChecksStep {
     const outcome = await checkOnce({
       copy: copy.path,
       available: this.tools.available,
-      base: await codeHost.baseBranch(),
+      base: await this.again(() => codeHost.baseBranch()),
       card: card.number,
       cards: this.tools.cards,
       ...(this.tools.shell ? { shell: this.tools.shell } : {}),
       onActivity,
       publish: async () => {
-        await this.tools.stillOurs?.();
-        return await publishBranch(copy.path, card);
+        await this.again(async () => this.tools.stillOurs?.());
+        return await publishBranch(copy.path, card, this.again);
       },
       ...(this.earlier ? { earlier: this.earlier } : {}),
     });

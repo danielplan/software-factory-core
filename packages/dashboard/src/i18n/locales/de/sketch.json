@@ -46,5 +46,13 @@
     "open": "? {{label}}",
     "hide": "Notizen von {{name}} ausblenden",
     "show": "Notizen von {{name}} einblenden"
+  },
+  "send": {
+    "sends": "Sendet:",
+    "sentWords": "Gesendet:",
+    "send": "Senden",
+    "again": "Erneut senden",
+    "sent": "Gesendet",
+    "stopped": "Diese Skizze funktioniert nicht mehr. Sag deine Antwort in eigenen Worten im Chat."
   }
 }

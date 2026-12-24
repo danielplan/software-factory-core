@@ -3,7 +3,7 @@
 // (the stage line of #581 reached the builder as "✓ | 🔨 | 3 | 4"). At
 // hand-off each such drawing is drawn by the browser the factory already
 // uses and kept in the exploration's pictures/ folder, where the builder
-// reads it and the card's page links to it. The ways not picked, and drawings
+// reads it and the card carries it. The ways not picked, and drawings
 // the team turned down, are left out. A drawing that cannot be drawn stays as
 // its labels, and the card says so.
 
@@ -23,6 +23,7 @@ import {
   notesScript,
   PICTURE_FIT,
   pictureDocument,
+  sketchPictureDocument,
   type Thing,
 } from "@software-factory/core";
 
@@ -32,7 +33,7 @@ type DrawingThing = Extract<Thing, { kind: "drawing" }>;
 type HtmlDrawing = Extract<DrawingThing["drawing"], { form: "html" }>;
 
 // A drawing's picture: its file in the exploration's pictures/ folder and
-// the address the card shows it from.
+// the path the card names it by (the board takes it to where the card is).
 export type Pictured = Map<string, { file: string; link: string }>;
 
 // The board's drawings that show what was agreed: not one set aside, not
@@ -66,6 +67,12 @@ const DRAW_MS = 60_000;
 // whole page is taken, so the picture is as big as the drawing is, not as the
 // window.
 const SIZE = `${String(HTML_FRAME_WIDTH)},1`;
+// A sketch that is run sits in a frame apart, which the browser draws only
+// where the window shows it: its window holds the tallest frame there is.
+export const sketchWindow = `${String(HTML_FRAME_WIDTH)},4000`;
+
+// Doodle's notes on a sketch run for its picture, as on the other pictures.
+const NOTES = { new: "New: {label}", open: "? {label}", hidden: false };
 
 // What drawing one picture needs: where it is kept, the browser, and how long
 // the browser may take.
@@ -75,6 +82,17 @@ type DrawingWork = {
   photograph: Photograph;
   waitMs?: number;
 };
+
+// An interactive sketch is pictured in the state that was sent: from the
+// picture taken then, or, with none kept, by running it as far apart as the
+// board does.
+function sketchRun(thing: DrawingThing, drawing: HtmlDrawing): string | null {
+  if (!drawing.interactive || thing.sent?.html) return null;
+  return sketchPictureDocument(drawing.html, drawing.tokens ?? {}, {
+    state: thing.sent?.state ?? null,
+    notes: NOTES,
+  });
+}
 
 // One drawing's picture in the exploration's folder (the one kept by an
 // earlier hand-off when the drawing is the same).
@@ -87,8 +105,10 @@ async function drawn(
   // follows all of it: the drawing's tokens too, how it is fitted and how
   // Doodle's notes are drawn (a picture kept before either changed is drawn
   // again).
+  const run = sketchRun(thing, drawing);
+  const html = thing.sent?.html ?? drawing.html;
   const hash = createHash("sha1")
-    .update(frameDocument(drawing.html, drawing.tokens, false))
+    .update(run ?? frameDocument(html, drawing.tokens, false))
     .update(`${SIZE}${PICTURE_FIT}${notesScript()}`)
     .digest("hex")
     .slice(0, 8);
@@ -97,11 +117,16 @@ async function drawn(
   const folder = mkdtempSync(join(tmpdir(), "drawing-"));
   try {
     const file = join(folder, "drawing.html");
-    writeFileSync(file, pictureDocument(drawing.html, drawing.tokens));
+    writeFileSync(file, run ?? pictureDocument(html, drawing.tokens));
     const shot = join(folder, "drawing.png");
     const limit = AbortSignal.timeout(on.waitMs ?? DRAW_MS);
     await Promise.race([
-      on.photograph(pathToFileURL(file).href, shot, SIZE, true),
+      on.photograph(
+        pathToFileURL(file).href,
+        shot,
+        run ? sketchWindow : SIZE,
+        true,
+      ),
       new Promise<never>((_, reject) => {
         limit.addEventListener("abort", () => {
           reject(new Error("The browser took too long."));
@@ -123,11 +148,7 @@ async function drawn(
 // Each agreed drawing in HTML drawn and kept; one the browser cannot draw is
 // left out (its labels carry it).
 export async function pictureDrawings(
-  on: DrawingWork & {
-    board: Board | undefined;
-    // The address a picture is shown from on the card; none: its path.
-    link?: (path: string) => string;
-  },
+  on: DrawingWork & { board: Board | undefined },
 ): Promise<Pictured> {
   const made: Pictured = new Map();
   for (const thing of agreedDrawings(on.board)) {
@@ -135,7 +156,7 @@ export async function pictureDrawings(
     try {
       const file = await drawn(on, thing, thing.drawing);
       const path = pictureWhere(on.exploration, file);
-      made.set(thing.id, { file, link: on.link ? on.link(path) : path });
+      made.set(thing.id, { file, link: path });
     } catch {
       // Left as its labels.
     }

@@ -8,6 +8,8 @@
 // that follow (proven-step.ts, merge-step.ts). Each call to GitHub is tried
 // again when it fails for a moment (code-host-calls.ts).
 
+import type { Available } from "@software-factory/core";
+
 import type { Cards } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import { headOf } from "./branches.ts";
@@ -15,6 +17,7 @@ import { changedFiles } from "./checks.ts";
 import { readCheck } from "./check-file.ts";
 import type { CodeHostCall } from "./code-host-calls.ts";
 import type { BoardCard } from "./decide.ts";
+import { uncheckedReason } from "./no-checks.ts";
 import { notProvenFor, proofOf } from "./not-proven.ts";
 import { lastReviewReady } from "./not-seen.ts";
 import {
@@ -32,6 +35,8 @@ export type HandOverTools = {
   card: BoardCard;
   cards: Cards;
   codeHost: CodeHost;
+  // The kits and extensions, to say when no check ran (no-checks.ts).
+  available: Available;
   at: { build: () => Promise<{ path: string }> };
   say: (text: string, note: Note) => Promise<void>;
 };
@@ -53,7 +58,8 @@ export async function openPullRequest(
   const { card, cards, codeHost, at } = tools;
   const copy = (await at.build()).path;
   const base = await call(() => codeHost.baseBranch());
-  if ((await changedFiles(copy, base)).length === 0) {
+  const changed = await changedFiles(copy, base);
+  if (changed.length === 0) {
     await call(() =>
       tools.say(
         [
@@ -68,6 +74,8 @@ export async function openPullRequest(
     await call(() => cards.move(card.number, "done"));
     return { kind: "end", to: "done" };
   }
+  // A card says "every check passes" only when checks ran.
+  const none = uncheckedReason(copy, tools.available, changed);
   // The proof pictures are linked in the commit that was pushed, so they
   // open after the branch is deleted.
   const pushed = await headOf(copy);
@@ -77,7 +85,7 @@ export async function openPullRequest(
   const text = [withoutOpenList(description), ...openSections(found)]
     .filter(Boolean)
     .join("\n\n");
-  await open(() => openOrUpdate(codeHost, card, text, at));
+  await open(() => openOrUpdate(codeHost, card, text, at, none));
   return { kind: "pass" };
 }
 

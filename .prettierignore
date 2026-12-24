@@ -11,5 +11,5 @@ factory/factory.json
 factory/runs/
 runs/
 # Throwaway files git ignores: agents' scripts and what their browser saves.
-factory/scratch/
+**/factory/scratch/
 .playwright-mcp/

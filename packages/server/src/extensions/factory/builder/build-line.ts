@@ -163,12 +163,13 @@ export class BuildLine {
     );
     // The products did not start: the agent did not run, and the card says
     // why (the launcher's words and the products' last output).
+    const stopped = "stopped" in turn ? turn.stopped : undefined;
     const answer =
       "stopped" in turn ? { status: "setup", text: turn.stopped } : turn.answer;
     if (!("stopped" in turn))
       this.own.set(step.id, { ...conversation, resume: true });
     return checking
-      ? await checkOutcome(this.tools, answer)
+      ? await checkOutcome(this.tools, answer, stopped)
       : outcomeOf(answer, "proof-tooling");
   }
 

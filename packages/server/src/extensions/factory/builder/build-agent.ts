@@ -1,3 +1,13 @@
+import {
+  cardExplorations,
+  explorationFolder,
+  explorationsSection,
+} from "../../../cards/explorations.ts";
+import {
+  cardPictures,
+  pictureFolder,
+  picturesSection,
+} from "../../../cards/pictures.ts";
 import { browserMcp } from "../../../kobble/browser.ts";
 import { guidesFor, withGuides } from "../../../extension-guides.ts";
 import type { Answer, Conversation } from "./line-tools.ts";
@@ -48,11 +58,7 @@ export async function buildAgent(
   const missing = browserMissing(opened, turn.needsBrowser);
   if (missing) return missing;
   const { available } = options;
-  const told = await withMissingSettings(
-    [prompt, setup.guide].filter(Boolean).join("\n\n"),
-    copy.path,
-    available,
-  );
+  const told = await toldOf(options, card, copy.path, [prompt, setup.guide]);
   // Paused meanwhile: the session ends now, and the turn commits what it
   // left before the job stops.
   const finish = await startFinish({
@@ -88,4 +94,35 @@ export async function buildAgent(
     opened.browser?.close();
     await finish.close();
   }
+}
+
+// What the turn is told: its task, with the card's explorations, drawings and
+// screenshots saved where the session reads them, and the settings its copy
+// lacks.
+async function toldOf(
+  { cards, project, available }: JobsOptions,
+  card: BoardCard,
+  copy: string,
+  [prompt, guide]: string[],
+): Promise<string> {
+  const { number, body, thread: comments } = card;
+  const found = project
+    ? await cardPictures(
+        cards,
+        project,
+        { number, body, comments },
+        pictureFolder(copy, number),
+      ).catch(() => [])
+    : [];
+  const texts = [body, ...comments.map((one) => one.body)];
+  const explored = project
+    ? cardExplorations(project, copy, texts, explorationFolder(copy))
+    : [];
+  const parts = [
+    prompt,
+    explorationsSection(explored),
+    picturesSection(found),
+    guide,
+  ].filter(Boolean);
+  return await withMissingSettings(parts.join("\n\n"), copy, available);
 }

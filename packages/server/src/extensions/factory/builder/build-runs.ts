@@ -323,7 +323,7 @@ export function recordedOf(
 }
 
 function stopReason(note: string): RunReason {
-  if (note === "blocked") return "owner-decision";
+  if (note === "blocked" || note === "question") return "owner-decision";
   if (note === "setup-failed") return "environment";
   if (note === "out-of-sessions") return "exhausted";
   if (note === "checks-failed") return "check-failed";

@@ -46,5 +46,13 @@
     "open": "? {{label}}",
     "hide": "Hide {{name}}'s notes",
     "show": "Show {{name}}'s notes"
+  },
+  "send": {
+    "sends": "Sends:",
+    "sentWords": "Sent:",
+    "send": "Send",
+    "again": "Send again",
+    "sent": "Sent",
+    "stopped": "This sketch stopped working. Say your answer in your own words in the chat."
   }
 }

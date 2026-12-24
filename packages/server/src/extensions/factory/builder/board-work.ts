@@ -155,7 +155,8 @@ export class BoardWork {
       problem: this.problem,
       read: this.read,
       asking: this.asking,
-      stuck: this.stuck,
+      // Not one a job is on: it is being built.
+      stuck: this.stuck.filter((one) => !this.running.has(one.number)),
       builder,
       coach: {
         on: this.on.chat,

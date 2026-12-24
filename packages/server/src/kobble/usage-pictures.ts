@@ -15,7 +15,7 @@ const SIZES = [
   { name: "phone", size: "390,844" },
 ];
 
-// `full`: the whole page, however tall, not only the first screen.
+// `full`: the whole page, however tall or short, not only the first screen.
 export type Photograph = (
   url: string,
   file: string,
@@ -26,6 +26,10 @@ export type Photograph = (
 // How long a page has to load, then to settle before its picture.
 const LOAD_MS = 60_000;
 const SETTLE_MS = 3000;
+
+// The page's content: as wide as it scrolls, as tall as its body.
+const PAGE_AREA = `({x:0,y:0,width:document.documentElement.scrollWidth,
+height:Math.ceil(document.body.getBoundingClientRect().bottom)})`;
 
 // With the computer's Chrome first (no browser to download), else with
 // Playwright's own browser when it is installed. The page is held still
@@ -52,6 +56,8 @@ export const playwrightPhotograph: Photograph = async (
       await page.screenshot({
         path: file,
         fullPage: full,
+        // In a window taller than the page, no empty space under it.
+        ...(full && height > 1 && { clip: await page.evaluate(PAGE_AREA) }),
         animations: "disabled",
       });
     } finally {

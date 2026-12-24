@@ -32,7 +32,7 @@ import {
   Wallet,
 } from "lucide-react";
 
-import type { ASK_ICONS } from "../../../../core/src/kobble/conversation.ts";
+import type { ASK_ICONS } from "../../../../core/src/kobble/ask.ts";
 
 export type ChoiceIcon = (typeof ASK_ICONS)[number];
 

@@ -42,6 +42,14 @@
   the Result that the browser did not start. The card's activity names the
   reason. Not seen live with a real agent: tested through the prompt and
   `turnBrowser` only ([card 421](../../../factory/runs/issue-421-no-screenshot-tool.md)).
+- **A screenshot was not where the agent looked.** A short name is saved in
+  the folder the browser runs in, not where the prompt's other pictures are,
+  and an unnamed one in its output folder; the answer names both by a path
+  from there, which means nothing from a shell in another folder. Keep: a tool
+  that saves a file for an agent answers with the full path, and a bare name
+  lands where the agent will look
+  ([the factory's way](../features/feature-check-browser.md),
+  [card 812](../../../factory/runs/issue-812-pictures-where-agents-look.md)).
 - **A missing Chrome was found out on the first page, and the check passed
   unseen.** The MCP server counts as started once it answers, and opens
   Google Chrome only on the first page, so with no Chrome the agent's browser
@@ -78,3 +86,12 @@
   that times out shows on the card and its Live tab as "A tool failed: …
   TimeoutError". It means not yet: do not chase it as a broken tool
   ([card 775](../../../factory/runs/issue-775-waiting-without-sleep.md)).
+- **A browser call could stay unanswered for many minutes.** Keep: each tool
+  call ends at [a limit the factory holds](../features/feature-check-browser.md),
+  in front of the browser. Restarting the server there takes two things: the
+  agent keeps the session id it was first given, so the factory opens the
+  conversation again and passes messages on under the new one; and the server
+  runs under `npx`, so its whole tree is killed (`killTree`). To imitate the
+  hang, have `browser_evaluate` run `() => new Promise(() => {})`. The reported
+  hang's cause is unknown
+  ([card 842](../../../factory/runs/issue-842-browser-calls-hang.md)).

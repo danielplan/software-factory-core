@@ -3,7 +3,9 @@
 // that helps; the one the kobold recommends and those with a prototype say
 // so. With its trade-offs (points), the options stand side by side as the
 // columns of a table, a row per point and a cell per option, with lines
-// between the rows and the columns; the chosen one softly green. A choice
+// between the rows and the columns; the chosen one softly green. A table the
+// chat asks about (decision 0110) is one face of that question: a tap on a
+// column answers it, and it says whether it still waits. A choice
 // answered in its own way (several, scope, order, amount) shows its own
 // answer (choice-answers.tsx). Its words are shown whole, wrapped, however
 // long: an option's name and its line, the table's labels and cells.
@@ -15,10 +17,12 @@ import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 
 import { AskExpert, OnOption } from "../expert/ask-expert";
+import { choiceOpen } from "../hand-off-needs";
 import { ChoiceAnswer, ChoiceFoot } from "./choice-answers";
 import { Frame, useBoardDo } from "./frame";
 import { RecommendedBadge } from "./recommended-badge";
 import type { ThingNode } from "./nodes";
+import { questionOf } from "./question";
 
 type Choice = Extract<ThingNode["data"]["thing"], { kind: "choice" }>;
 type Option = Choice["options"][number];
@@ -26,14 +30,17 @@ type Shown = {
   thing: Choice;
   made: Set<string>;
   choose: (key: string) => void;
+  // The chat asks about it.
+  asked: boolean;
 };
 
 const CHOSEN = "bg-[#e3f5ee]";
 // The table's grid: lines between rows and columns, no frame around it.
-const LINE = "border-foreground/15";
+const LINE = "border-foreground/[0.13]";
 const COLUMN_LINE = `border-l ${LINE}`;
 
 export function ChoiceNode({ data }: NodeProps<ThingNode>) {
+  const t = useTranslation().t;
   const { thing, page } = data;
   const act = useBoardDo(page.exploration.id);
   if (thing.kind !== "choice") return null;
@@ -56,12 +63,16 @@ export function ChoiceNode({ data }: NodeProps<ThingNode>) {
       },
     });
   };
-  const shown = { thing, made, choose };
+  const asked = questionOf(page, thing.id) !== undefined;
+  const shown = { thing, made, choose, asked };
   const own = thing.mode !== undefined && thing.mode !== "one";
+  const table = !own && Boolean(thing.points?.length);
   return (
     <Frame
       data={data}
       title={thing.title}
+      kindAs={table ? t("explore.board.comparison") : undefined}
+      waiting={table ? stateOf(thing) : undefined}
       action={
         thing.chosen === null ? (
           <AskExpert
@@ -85,6 +96,9 @@ export function ChoiceNode({ data }: NodeProps<ThingNode>) {
     </Frame>
   );
 }
+
+const stateOf = (thing: Choice) =>
+  choiceOpen(thing) ? ("waiting" as const) : ("answered" as const);
 
 // An option as a row of the list (a choice without points): its name to
 // click, its difference under it.
@@ -145,13 +159,13 @@ function Difference({
   );
 }
 
-function ChoiceTable({ thing, made, choose }: Readonly<Shown>) {
+function ChoiceTable({ thing, made, choose, asked }: Readonly<Shown>) {
   const tint = (key: string) => thing.chosen === key && CHOSEN;
   return (
     <table className="nodrag w-full table-fixed border-collapse text-[12.5px]">
       <thead>
         <tr className={cn("border-b", LINE)}>
-          <th className="w-[92px]" />
+          <th className="w-[90px]" />
           {thing.options.map((option) => (
             <OptionHead
               key={option.key}
@@ -159,6 +173,7 @@ function ChoiceTable({ thing, made, choose }: Readonly<Shown>) {
               thing={thing}
               made={made}
               choose={choose}
+              asked={asked}
             />
           ))}
         </tr>
@@ -168,7 +183,7 @@ function ChoiceTable({ thing, made, choose }: Readonly<Shown>) {
           <tr key={point.label} className={cn("border-t", LINE)}>
             <th
               scope="row"
-              className="py-1.5 pr-2 text-left align-top font-medium break-words text-muted-foreground"
+              className="px-[9px] py-2 text-left align-top font-medium break-words text-muted-foreground"
             >
               {point.label}
             </th>
@@ -176,7 +191,7 @@ function ChoiceTable({ thing, made, choose }: Readonly<Shown>) {
               <td
                 key={option.key}
                 className={cn(
-                  "px-2 py-1.5 align-top",
+                  "px-[9px] py-2 align-top leading-[1.4]",
                   COLUMN_LINE,
                   tint(option.key),
                 )}
@@ -199,37 +214,35 @@ function OptionHead({
   thing,
   made,
   choose,
+  asked,
 }: Shown & { option: Option }) {
   const chosen = thing.chosen === option.key;
   return (
     <th
-      className={cn(
-        "p-0 pb-[7px] align-top font-normal",
-        COLUMN_LINE,
-        chosen && CHOSEN,
-      )}
+      className={cn("p-0 align-top font-normal", COLUMN_LINE, chosen && CHOSEN)}
     >
       <button
         type="button"
         aria-pressed={chosen}
-        className="grid w-full gap-1 px-2 pt-[7px] text-left"
+        className={cn(
+          "grid min-h-[62px] w-full content-start gap-1 px-[9px] py-2 text-left font-semibold",
+          !chosen && "hover:bg-[#f0f4ff]",
+        )}
         onClick={() => {
           choose(option.key);
         }}
       >
-        <span className="flex items-start gap-1.5">
-          <Letter option={option} chosen={chosen} />
-          <span
-            className={cn("min-w-0 break-words", chosen && "font-semibold")}
-          >
-            {option.name}
-          </span>
+        <span className="min-w-0 break-words">
+          {chosen && (
+            <Check aria-hidden className="mr-1 inline size-3.5 align-[-2px]" />
+          )}
+          {option.name}
         </span>
         {thing.recommended === option.key && <RecommendedBadge />}
         {made.has(option.key) && <HasPrototype />}
       </button>
-      <Difference option={option} className="px-2 pt-0.5" />
-      <OnOption text={option.expert} className="mx-2" />
+      {!asked && <Difference option={option} className="px-[9px] pb-1.5" />}
+      <OnOption text={option.expert} className="mx-2 mb-1.5" />
     </th>
   );
 }

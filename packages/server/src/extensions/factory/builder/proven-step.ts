@@ -5,10 +5,9 @@
 // what is open and why. Read from the check's kept result, nowhere else
 // (hand-over.ts).
 
-import type { Available } from "@software-factory/core";
-
 import { branchOf } from "../../../cards/cards.ts";
 import { headOf } from "./branches.ts";
+import { changedFiles } from "./checks.ts";
 import { realAiOf } from "./copy-servers.ts";
 import {
   type Found,
@@ -19,6 +18,7 @@ import {
   listed,
 } from "./hand-over.ts";
 import { learnedIn } from "./learned.ts";
+import { builtWords, uncheckedReason } from "./no-checks.ts";
 import {
   answerMark,
   learnedMark,
@@ -32,7 +32,6 @@ import { decideAnswer, isCheckAgain } from "./review-answer.ts";
 import type { Outcome } from "./walk.ts";
 
 export type ProvenTools = HandOverTools & {
-  available: Available;
   // Whether the team chose Merge by itself, read when the question is asked.
   mergeOnGreen?: () => boolean;
 };
@@ -84,10 +83,13 @@ export async function toReview(
     codeHost.fileLink(commit, file),
   );
   const made = await call(() => codeHost.find(branchOf(card.number)));
+  const base = await call(() => codeHost.baseBranch());
+  const changed = await changedFiles(copy, base);
   await call(() =>
     tools.say(
       reviewNote(made?.url ?? "The pull request", found, {
         why,
+        none: uncheckedReason(copy, tools.available, changed),
         off: !tools.mergeOnGreen?.(),
         learned: learnedIn(copy, card.number),
         answer: decideAnswer(
@@ -111,11 +113,14 @@ function reviewNote(
   found: Found,
   {
     why,
+    none,
     off,
     learned,
     answer,
   }: {
     why: string | null;
+    // Why no check ran, when none did (no-checks.ts).
+    none: string | null;
     off: boolean;
     learned: string[];
     answer: ReviewAnswer | null;
@@ -129,7 +134,7 @@ function reviewNote(
     ...(answer ? [answerMark(answer)] : []),
   ].join("\n");
   return [
-    headline(url, found, why, off),
+    headline(url, found, { why, none, off }),
     ...openSections(found),
     ...listed("Learned", learned),
     marks,
@@ -156,19 +161,19 @@ function reasons(found: Found): string[] {
 function headline(
   url: string,
   found: Found,
-  why: string | null,
-  off: boolean,
+  { why, none, off }: { why: string | null; none: string | null; off: boolean },
 ): string {
-  const ready = `Built, and every check passes: ${url} is ready for your review.`;
-  if (why !== null) return `${ready} ${why}, so it waits for you.`;
+  const { says, then, advice } = builtWords(none);
+  const ready = `${says}: ${url} is ready for your review.`;
+  if (why !== null) return `${ready} ${why}, so it waits for you.${advice}`;
   const open = reasons(found);
   if (open.length === 0)
     return off
-      ? `${ready} Merge by itself is off, so it waits for you.`
-      : ready;
+      ? `${ready} Merge by itself is off, so it waits for you.${advice}`
+      : `${ready}${advice}`;
   const ask =
     found.limited === null && found.notProven.length === 0
       ? "look at what was not checked, and say on the card what is broken, or merge it"
       : "try what was not proven, and say on the card what is broken, or merge it anyway";
-  return `Built, and every check passes, but ${open.join(" and ")}, so it is not merged by itself. ${url} waits for you in Review: ${ask}.`;
+  return `${says}, ${then} ${open.join(" and ")}, so it is not merged by itself. ${url} waits for you in Review: ${ask}.${advice}`;
 }

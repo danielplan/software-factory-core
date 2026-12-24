@@ -9,12 +9,11 @@ import { run } from "@software-factory/core";
 
 import type { CodeHost } from "../../code-host.ts";
 import type { Cli } from "../../github-cli.ts";
+import { fileLink } from "./file-link.ts";
 import { githubIssues, githubLogin } from "./issues.ts";
 import { githubLive } from "./live.ts";
 import { githubPullRequests } from "./pull-requests.ts";
 import { githubReleases } from "./releases.ts";
-
-const PICTURE = /\.(png|jpe?g|gif|webp|svg)$/i;
 
 export function githubCodeHost(cli: Cli, repository: string): CodeHost {
   const pullRequests = githubPullRequests(cli, repository);
@@ -23,8 +22,7 @@ export function githubCodeHost(cli: Cli, repository: string): CodeHost {
     releases: githubReleases(cli, repository, pullRequests.baseBranch),
     name: "GitHub",
     originProblem: (folder) => githubOriginProblem(folder, repository),
-    fileLink: (commit, path) =>
-      `https://github.com/${repository}/blob/${commit}/${path}${PICTURE.test(path) ? "?raw=true" : ""}`,
+    fileLink: (commit, path) => fileLink(repository, commit, path),
     signedIn: () => githubLogin(cli),
     cloneUrl: `https://github.com/${repository}.git`,
     compareLink: (from, to) =>

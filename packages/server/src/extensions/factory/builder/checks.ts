@@ -13,7 +13,7 @@ import { checkEnvOf, envOfCopy } from "./copy-env.ts";
 import { type MainOptions, pastMainFailures } from "./main-fails.ts";
 import { installIfStale, runOnce } from "./install.ts";
 import { reportOf } from "./check-report.ts";
-import { touches } from "./touches.ts";
+import { alsoFolders, counts, touchesAny } from "./touches.ts";
 import {
   extensionsReport,
   knowledgeReport,
@@ -35,6 +35,8 @@ import type { Cards } from "../../../cards/cards.ts";
 export type Check = {
   name: string;
   folder: string;
+  // The other folders whose change it also checks (`alsoChecks`).
+  also?: string[];
   command: string;
   // Runs only what failed last time; the command when the product has none.
   recheck?: string;
@@ -166,11 +168,14 @@ export function checksFor(
   if ("problem" in loaded) return [];
   return loaded.products.flatMap((product) => {
     const command = product.commands.verify;
-    return touches(copy, product.folder, changed) && command
+    return counts(copy, product, changed) && command
       ? [
           {
             name: product.name,
             folder: product.folder,
+            ...(product.alsoChecks?.length
+              ? { also: alsoFolders(copy, product) }
+              : {}),
             command,
             env: envOfCopy(copy, [checkEnvOf(product)]),
             ...(product.commands.recheck
@@ -199,7 +204,8 @@ export function checksAgain(
           ? { ...check, command: check.recheck, full: check.command }
           : check,
       ];
-    return touches(copy, check.folder, since) ? [check] : [];
+    const folders = [check.folder, ...(check.also ?? [])];
+    return touchesAny(copy, folders, since) ? [check] : [];
   });
 }
 

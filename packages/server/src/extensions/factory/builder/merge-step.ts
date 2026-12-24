@@ -11,7 +11,9 @@ import { run } from "@software-factory/core";
 
 import { branchOf } from "../../../cards/cards.ts";
 import { headOf } from "./branches.ts";
+import { changedFiles } from "./checks.ts";
 import type { HandOverCalls } from "./hand-over.ts";
+import { builtWords, uncheckedReason } from "./no-checks.ts";
 import { type ProvenTools, toReview } from "./proven-step.ts";
 import type { Outcome } from "./walk.ts";
 
@@ -39,6 +41,10 @@ export async function mergeCard(
   if (!pr) return await leave("There is no pull request to merge");
   const copy = (await at.build()).path;
   const base = await calls.call(() => codeHost.baseBranch());
+  // A card says "every check passes" only when checks ran.
+  const changed = await changedFiles(copy, base);
+  const none = uncheckedReason(copy, tools.available, changed);
+  const { says, advice } = builtWords(none);
   return await tools.inMergeTurn(async () => {
     if (!(await holdsNewestMain(copy, base)))
       return { kind: "fail", report: MAIN_MOVED };
@@ -57,7 +63,7 @@ export async function mergeCard(
     await calls.call(() =>
       tools.say(
         [
-          `Built, every check passes, everything is proven or you pressed Merge, and ${pr.url} is merged.`,
+          `${says}. ${pr.url} is merged: everything is proven or you pressed Merge.${advice}`,
           note,
         ]
           .filter(Boolean)

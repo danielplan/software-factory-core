@@ -50,12 +50,38 @@
   script on the copy's own demo project (`<copy>-demo-server`), then restart
   the server
   ([card 850](../../../factory/runs/issue-850-kobble-learns-design-rules.md)).
+- **The Stuck box is empty until the builder or the coach is on.** The board's
+  cards are only judged while one of them works. Keep: switch the coach on,
+  which starts no job (the builder would build the demo's To do cards), by
+  `POST /api/coach-in-cards` with `{"on":true}` and the header
+  `x-software-factory: 1`, sent from the open page
+  ([card 879](../../../factory/runs/issue-879-stuck-box-whole-question.md)).
 - **A board card outside the view photographs blank.** Keep: before the
   screenshot, set `.react-flow__viewport`'s transform to minus the card's
   node position, at scale 1
   ([card 848](../../../factory/runs/issue-848-doodle-draws-notes-by-hand.md)).
+- **A builder's note can be tried without running the builder.** Write its
+  text to a file, ending in its mark (`<!-- software-factory:not-started -->`),
+  and post it with `card comment <number> --body-file <file>`, run with the
+  demo project as the working folder and `KOBBLE_STAND_IN_BOARD=1`. Then open
+  the card's Activity tab: it shows a note's line only, unless `IN_FULL` in
+  `card-history.tsx` names the note, so text put in a comment is not read in
+  Kobble by itself. Nor in the card's "not proven" line, which is cut at 500
+  characters (`uncheckedResult`)
+  ([card 620](../../../factory/runs/issue-620-copy-start.md)).
 - **A language is tried in a context of its own.** The page takes its language
   from the browser: a second browser context with `locale: "de-DE"` shows the
   German words and a phone width in one go.
 
 ([card 638](../../../factory/runs/issue-638-building-card-shows-its-step.md))
+
+- **Which checks a card runs is tried with real demo cards.** Keep: one card
+  in a file in no product gets "no checks ran". For `alsoChecks`, a first card
+  gives a demo product a `verify` command and names a shared folder, and is
+  merged; a second changes only that folder. The page shows a builder's note by
+  its kind, so read its words with `software-factory card show`
+  ([card 677](../../../factory/runs/issue-677-checks-that-ran.md)).
+- **A demo card's feature check may find its port taken.** A program of a
+  deleted demo copy still held it, and the demo card's products did not start.
+  Why it was left running was not looked into
+  ([card 677](../../../factory/runs/issue-677-checks-that-ran.md)).

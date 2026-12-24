@@ -3,7 +3,8 @@
 // computer (the launcher, with the kit's command and port), and a browser:
 // Playwright's MCP server, the browser Claude Code's own Playwright
 // integration uses, started headless and without a saved profile, over HTTP
-// on a free port.
+// on a free port. A call it does not answer ends at a limit, and it starts
+// again (browser-limit.ts).
 
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -14,8 +15,11 @@ import { join } from "node:path";
 import { FACTORY_FOLDER, type Mcp } from "@software-factory/core";
 import { type Launcher, resolveCommand } from "@software-factory/launcher";
 
+import { killTree } from "../processes.ts";
 import { NPX } from "../programs.ts";
+import { limitedBrowser, type Running } from "./browser-limit.ts";
 import { REQUEST_WATCH } from "./request-watch.ts";
+import { shotsNamed } from "./shot-names.ts";
 
 // A reason a test cannot go on, said in plain words.
 export class TestProblem extends Error {}
@@ -48,6 +52,9 @@ export type BrowserWish = {
   // builder's and the check's only, whose agent reads files anyway. One that
   // visits web pages for others (Doodle, personas, try-outs) never gets it.
   localFiles?: boolean;
+  // Where a picture given a short name goes (shot-names.ts): the run's
+  // folder, where an agent looks for it.
+  namesIn?: string;
   locale?: string | null;
   timeZone?: string | null;
 };
@@ -116,6 +123,41 @@ export async function playwrightBrowser(
   // A browser that is not there is found out now, not on the first page.
   const choice = await usableBrowser();
   const { wish, own } = withOwnFolder(asked);
+  const cwd = browserFolder(wish);
+  const options = [...choice, ...browserOptions(wish)];
+  const removeOwn = () => {
+    if (own) rmSync(own, { recursive: true, force: true });
+  };
+  let limited: Browser;
+  try {
+    limited = await limitedBrowser(() => startServer(options, cwd));
+  } catch (error) {
+    removeOwn();
+    throw new TestProblem(
+      `Tests need a browser (Playwright's MCP server, via npx ${PLAYWRIGHT_MCP}) and it did not start: ${error instanceof Error ? error.message : String(error)}.`,
+    );
+  }
+  const browser = {
+    url: limited.url,
+    close: () => {
+      limited.close();
+      removeOwn();
+    },
+  };
+  return wish.namesIn && cwd
+    ? await shotsNamed(browser, {
+        root: cwd,
+        short: wish.namesIn,
+        unnamed: ownFilesIn(cwd),
+      })
+    : browser;
+}
+
+// Playwright's MCP server on a free port, once it answers.
+async function startServer(
+  options: string[],
+  cwd: string | undefined,
+): Promise<Running> {
   const port = await freePort();
   // Through Node's own npx script, which Windows finds too.
   const { file, args } = resolveCommand([
@@ -124,12 +166,10 @@ export async function playwrightBrowser(
     PLAYWRIGHT_MCP,
     "--headless",
     "--isolated",
-    ...choice,
     "--port",
     String(port),
-    ...browserOptions(wish),
+    ...options,
   ]);
-  const cwd = browserFolder(wish);
   const child = spawn(file, args, {
     stdio: "ignore",
     windowsHide: true,
@@ -137,7 +177,6 @@ export async function playwrightBrowser(
   });
   const close = () => {
     child.kill();
-    if (own) rmSync(own, { recursive: true, force: true });
   };
   const url = `http://localhost:${String(port)}/mcp`;
   const failed = new Promise<never>((_, reject) => {
@@ -152,11 +191,15 @@ export async function playwrightBrowser(
     await Promise.race([answering(url), failed]);
   } catch (error) {
     close();
-    throw new TestProblem(
-      `Tests need a browser (Playwright's MCP server, via npx ${PLAYWRIGHT_MCP}) and it did not start: ${error instanceof Error ? error.message : String(error)}.`,
-    );
+    throw error;
   }
-  return { url, close };
+  return {
+    url,
+    close,
+    kill: () => {
+      if (child.pid !== undefined) void killTree(child.pid);
+    },
+  };
 }
 
 // Where each system keeps Google Chrome, the browser the MCP server opens

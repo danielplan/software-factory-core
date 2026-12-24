@@ -27,6 +27,7 @@ test("one question waits at a time: none in the chat while a choice waits on the
       }) as unknown as KobbleStore,
     talk: () => talk,
     onChange: () => undefined,
+    point: () => undefined,
   });
   const question = {
     kind: "answers" as const,

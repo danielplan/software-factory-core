@@ -11,6 +11,9 @@ export const NOTES = [
   "blocked",
   "setup-failed",
   "failed",
+  // The copy's products did not start, so the feature check did not run:
+  // what stopped them and what they wrote (check-ends.ts).
+  "not-started",
   "started",
   "progress",
   "moved-back",
@@ -48,6 +51,18 @@ export const NOTES = [
   "tried",
 ] as const;
 export type Note = (typeof NOTES)[number];
+
+// The notes that say who has the card: every one but the reports.
+export const REPORTS: readonly Note[] = [
+  "progress",
+  "not-started",
+  "paused",
+  "held",
+  "replied",
+];
+export const OWNING_NOTES: readonly Note[] = NOTES.filter(
+  (note) => !REPORTS.includes(note),
+);
 
 // Notes in the planning conversation. "moved-back", "progress" and "started" only
 // announce, so they are not the factory's last word.
@@ -234,10 +249,13 @@ export function readAsk(body: string): Ask | null {
   }
 }
 
-// An owner decision has distinct outcomes, or names an authority the
-// factory cannot exercise. Operational reports may carry an older ask block.
+// The question a stuck card puts to the owner. A comment noted `question` is
+// one, with or without answers (its words, when it has no block). Any other
+// note is one only with distinct outcomes, or naming an authority the
+// factory cannot exercise: operational reports may carry an older ask block.
 export function ownerAsk(body: string): Ask | null {
   const ask = readAsk(body);
+  if (readNote(body) === "question") return ask ?? plainAsk(body);
   if (!ask) return null;
   if (ask.needs === "authority" && ask.where.trim()) return ask;
   const outcomes = new Set(
@@ -246,6 +264,16 @@ export function ownerAsk(body: string): Ask | null {
       .filter(Boolean),
   );
   return outcomes.size >= 2 ? ask : null;
+}
+
+function plainAsk(body: string): Ask {
+  return {
+    about: "",
+    where: "",
+    question: stripMarker(body),
+    answers: [],
+    suggested: null,
+  };
 }
 
 export function isFactory(body: string): boolean {

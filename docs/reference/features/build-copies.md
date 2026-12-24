@@ -15,6 +15,12 @@ card](taking-over-a-card.md)). Each folder has its own ports, test data and
 settings ([copy settings](copy-settings.md)). The upgrade's `kobble-upgrade`
 and Sieve's `tryout` sit beside them.
 
+A code search or index tool set up on the computer may not know a new copy.
+Kobble does not add its copies to such tools. The builder's guide
+(`packages/skills/skills/factory/session.md`) tells every session to read and
+search the files directly and carry on, to note that it did, and never to
+stop for this alone.
+
 ## The work is saved each time a build stops
 
 A pause, a question, a failure, a usage limit, and Kobble closing (it waits up
@@ -88,7 +94,8 @@ git ignores as it does any `node_modules`, and moved when whole. The build the
 factory keeps inside the packages (`.factory-prepared`) was made for the
 project's code, so it is not taken: the copy builds its own. Otherwise, when
 the disk cannot clone, or when the cloned packages cannot be put in place,
-`npm ci` runs. A card that changes the lock file installs its own; the
+`npm ci` runs. A leftover passing folder that cannot be removed ("Directory
+not empty") never stops the card: it stays, said in the log. A card that changes the lock file installs its own; the
 project's folder and the other copies stay as
 they are, as does a package file edited in a copy. A lock file for each
 product and workspaces under one at the top both work: a folder's packages

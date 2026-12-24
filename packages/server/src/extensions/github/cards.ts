@@ -19,7 +19,9 @@ import { blockedBy, relationsOf } from "./relations.ts";
 import { type Budget, cardOf, readProject } from "./items.ts";
 import { limited } from "./limit.ts";
 import { KeptComments } from "./kept-comments.ts";
-import { pictureLinkOf } from "./picture-link.ts";
+import { type CardTexts, cardTexts } from "./card-texts.ts";
+import { type Closing, removeCard, replaceCard } from "./closing.ts";
+import { picturesReader } from "./read-pictures.ts";
 import {
   heldArgs,
   labelArgs,
@@ -47,8 +49,11 @@ export function githubCards(
   cli: Cli,
   board: GitHubBoard,
   waiting: Waiting = WAITING,
+  // The project's folder, where the pictures a card names are; none: the
+  // cards' texts are written as they come.
+  project?: string,
 ): Cards {
-  const cards = new GitHubCards(cli, board, waiting);
+  const cards = new GitHubCards(cli, board, waiting, project);
   const kept = new KeptComments(cli, board.repository);
   return {
     list: () => cards.list(),
@@ -57,7 +62,7 @@ export function githubCards(
     move: (number, stage) => cards.move(number, stage),
     comment: (number, text) => cards.comment(number, text),
     ...kept.asCards(),
-    pictureLink: pictureLinkOf(board.repository),
+    ...picturesReader(cli, board.repository, project),
     create: (title, body, stage, made) =>
       cards.create(title, body, stage, made),
     bring: (number) => cards.bring(number),
@@ -88,7 +93,23 @@ class GitHubCards {
   // What GitHub still allows after the last list.
   budget: Budget | null = null;
 
-  constructor(cli: Cli, board: GitHubBoard, waiting: Waiting) {
+  // Run in the project's folder, so the paths a text names are found.
+  private gh = async (args: string[]) => {
+    const where = this.folder ? { cwd: this.folder } : undefined;
+    return answer(await this.cli.run(args, where));
+  };
+  private readonly folder: string | undefined;
+  // What a card says, written with the pictures it names (card-texts.ts).
+  private readonly written: CardTexts;
+
+  constructor(
+    cli: Cli,
+    board: GitHubBoard,
+    waiting: Waiting,
+    folder: string | undefined,
+  ) {
+    this.folder = folder;
+    this.written = cardTexts(this.gh, board.repository, folder);
     this.cli = cli;
     this.board = board;
     this.waiting = waiting;
@@ -115,14 +136,7 @@ class GitHubCards {
   }
 
   async comment(number: number, text: string): Promise<void> {
-    await this.gh([
-      "issue",
-      "comment",
-      String(number),
-      ...this.repo,
-      "--body",
-      text,
-    ]);
+    await this.written.comment(number, text);
   }
 
   // A new card in the stage asked for (the backlog unless said): the issue,
@@ -148,6 +162,7 @@ class GitHubCards {
     ).trim();
     const number = Number(/\/issues\/(\d+)/.exec(url)?.[1]);
     made({ number, url });
+    await this.written.body(number, body);
     const place = await this.addToBoard(number, url);
     this.added.set(number, place);
     await this.setColumn(place.projectId, place.itemId, stage);
@@ -193,11 +208,14 @@ class GitHubCards {
 
   async writePlan(number: number, plan: string): Promise<void> {
     await this.editBody(number, (body) => withPlan(body, plan));
+    const { body } = await this.issue<{ body: string }>(number, "body");
+    await this.written.body(number, body);
   }
 
   // A new title and text for the card, in place of its own.
   async rewrite(number: number, title: string, body: string): Promise<void> {
     await this.edit(number, ["--title", title, "--body", body]);
+    await this.written.body(number, body);
   }
 
   // The card's text, changed by `change`, written back when it differs.
@@ -263,36 +281,22 @@ class GitHubCards {
     await blockedBy(this.cli, this.board.repository, number, on);
   }
 
-  // Closed as not planned, with a note on both cards pointing to the other.
   async replace(number: number, by: number): Promise<void> {
-    if (number === by) throw new Refused("A card can't replace itself.");
-    await this.find(number);
-    await this.find(by);
-    await this.comment(
-      number,
-      `Replaced by #${String(by)}, which does this now.`,
-    );
-    await this.comment(by, `Replaces #${String(number)}.`);
-    await this.close(number);
+    await replaceCard(this.closing, number, by);
   }
 
-  // Closed as not planned and taken off the board; the issue stays on GitHub.
   async remove(number: number): Promise<void> {
-    const { card, item } = await this.find(number);
-    if (card.stage === "doing")
-      throw new Refused(
-        `The builder is on #${String(number)}: stop it before deleting the card.`,
-      );
-    if (!card.closed) await this.close(number);
-    await this.gh([
-      "project",
-      "item-delete",
-      String(this.board.board),
-      "--owner",
-      this.owner,
-      "--id",
-      item.id,
-    ]);
+    const item = [String(this.board.board), "--owner", this.owner];
+    await removeCard(this.closing, number, item);
+  }
+
+  private get closing(): Closing {
+    return {
+      find: (number) => this.find(number),
+      comment: (number, text) => this.comment(number, text),
+      close: (number) => this.close(number),
+      gh: this.gh,
+    };
   }
 
   // The card with that number as the board lists it, or, when the board no
@@ -363,6 +367,4 @@ class GitHubCards {
       { projectId, itemId },
     );
   }
-
-  private gh = async (args: string[]) => answer(await this.cli.run(args));
 }

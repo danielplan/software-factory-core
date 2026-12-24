@@ -133,7 +133,6 @@ test("Hand off on a seen bug: the card has the steps, what happened, the cause a
         made.push({ title, body });
         return Promise.resolve({ number: 77 });
       },
-      pictureLink: (path: string) => `https://example.test/raw/${path}`,
     }) as unknown as Cards;
   await sorter.handOff("G-1", cards);
   const [card] = made;
@@ -142,12 +141,10 @@ test("Hand off on a seen bug: the card has the steps, what happened, the cause a
   assert.match(card.body, /1\. Add gloves\n2\. Reload the page/);
   assert.match(card.body, /What happened: The basket is empty again\./);
   assert.match(card.body, /Likely cause \(in `src\/basket\.ts`\)/);
-  const link = /!\[after\.png\]\((https:\/\/example\.test\/raw\/[^)]+)\)/.exec(
-    card.body,
-  );
+  const link = /!\[after\.png\]\(([^)]+)\)/.exec(card.body);
   assert.ok(link);
   // The picture is kept where the team's git keeps it, for the card's page.
-  const path = (link[1] ?? "").replace("https://example.test/raw/", "");
+  const path = link[1] ?? "";
   assert.match(path, /kobble\/tryouts\/G-1-\d{4}-\d{2}-\d{2}\/after\.png$/);
   assert.equal(readFileSync(join(factory, path), "utf8"), "picture");
 });

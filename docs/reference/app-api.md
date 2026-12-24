@@ -92,7 +92,7 @@ data: {"id":"S-0042","type":"request","source":"usage","text":"…"}
 A card's `what` is `started` (the builder began on it), `review-ready` (it
 reached Review), `merged` (its pull request was merged), `reverted`
 (deprecated, to be removed in a later release: never sent now,
-[decision 0110](../decisions/0110-the-drawn-line-is-the-whole-logic.md)), `stuck` (the
+[decision 0112](../decisions/0112-the-drawn-line-is-the-whole-logic.md)), `stuck` (the
 builder got stuck on it) or `done` (it reached Done). The factory looks
 whenever its state changes, so a card's step is told once the builder or
 the board's next read shows it. What the builder writes line by line goes

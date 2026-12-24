@@ -1,5 +1,7 @@
-// Doodle's `ask` tool: the question box under its message (asks.ts), of two
-// kinds: answers (a question with two or three short taps) and ready (what
+// Doodle's `ask` tool: the question under its message (asks.ts), of three
+// kinds: answers (a question with two or three short taps, which a table or
+// the ways on the board may show too), sketch (answered only in a sketch),
+// and ready (what
 // the team will get, with Hand off and Change something).
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -18,18 +20,30 @@ export function addAskTool(server: McpServer, on: AskTool): void {
     "ask",
     {
       description: [
-        "The question box under your message: one per answer, asked last.",
-        `answers: one question with ${String(ASK_LIMITS.chips.min)} or ${String(ASK_LIMITS.chips.max)} short taps; their own words always count.`,
-        "Never what a choice on the board decides.",
+        "Ask the team, once: the one question, last in your answer. Just a tap: kind answers. Anything more (a slider, an order, sorting, trying it out): kind sketch.",
+        `answers: ${String(ASK_LIMITS.chips.min)} or ${String(ASK_LIMITS.chips.max)} short taps in the chat; their own words always count.`,
+        "When a table or the ways on the board show it, name them in shows (the taps are then theirs): a tap there or in the chat answers it.",
+        "sketch: shows names your interactive drawing; no box in the chat, the board moves to it.",
         `ready: when nothing open matters for the product, ${String(READY_LINES.min)} to ${String(READY_LINES.max)} lines of what they'll get, in the product's words.`,
         "Only the lines: the journeys, needs and settled points stay in the plan, not on the card.",
         "Check every line against the latest decisions in the chat and on the board first; fix a line that contradicts one.",
         "It shows Hand off and Change something.",
-        "Only after your readiness check passes. Refused while a choice is open.",
+        "Only after your readiness check passes. Refused while a question is open.",
       ].join(" "),
       inputSchema: {
-        kind: z.enum(["answers", "ready"]),
-        question: z.string().optional().describe("answers: short, plain."),
+        kind: z.enum(["answers", "sketch", "ready"]),
+        shows: z
+          .array(z.string())
+          .optional()
+          .describe("answers: the table or the ways; sketch: the drawing."),
+        recommended: z
+          .string()
+          .optional()
+          .describe("answers: the label you recommend."),
+        question: z
+          .string()
+          .optional()
+          .describe("answers and sketch: short, plain."),
         about: z
           .string()
           .max(30)

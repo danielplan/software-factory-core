@@ -27,13 +27,21 @@
   a made-up card, one with an exploration that explains the part and one with
   nothing, and watched what each did (text only, nothing built). Keep: say it
   was a stand-in, and leave the real proof to the next builder run.
-- **What a card's page shows is the code host's, not Kobble's.** The image
-  link (`blob/HEAD/<path>?raw=true`) shows once the exploration's folder is on
-  the default branch. Kobble's own card panel shows the picture (a path under
-  the factory's folder, from the factory) and draws the Mermaid diagram
-  ([card 656](../../../factory/runs/issue-656-five-small-fixes.md)). A copy's board is the local
-  one, so the check could not open the GitHub page: it is listed as not proven
-  for the owner to try, as [the limited check](../features/limited-feature-check.md) says.
+- **A link to a file on the default branch is a promise nobody keeps.**
+  Cards linked drawings at `blob/HEAD/…`, a file that never reached main, and
+  agents worked without them (card #812). Keep: what a card shows travels with
+  the card, and an agent gets it as a file, not as an address.
+- **A file given to an agent in its copy ignores itself in git.** A project's
+  ignore file may lack `factory/scratch/` (the example company's does), and
+  the builder then committed the explorations copied there. Keep: what is
+  copied in for reading only brings its own `.gitignore` with `*`, and the
+  test asks `git status` in a repository that ignores nothing. The card's
+  pictures are not covered this way yet
+  ([card 813](../../../factory/runs/issue-813-explorations-in-the-copy.md)).
+- **Kobble's own card panel** shows a picture under the factory's folder from
+  the factory and draws the Mermaid diagram
+  ([card 656](../../../factory/runs/issue-656-five-small-fixes.md)); an
+  attachment of a private repository it cannot show.
 - **A rule that says "build as asked" needs its case named.** `implement` said
   "When you are not sure, build as asked" for any doubt, which is how the stage
   line was built as something else. It now says it for "is there something to
