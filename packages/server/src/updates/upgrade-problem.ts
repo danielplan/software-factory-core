@@ -21,8 +21,8 @@ export class ChecksFailed extends Error {}
 const VERIFY_FAILED = /^\s*✗ (.+?) \(in .*\)\s*$/;
 const JOB_MARK = "🥊 ";
 
-function failedChecks(output: string): string {
-  const lines = stripVTControlCharacters(output).split(/\r?\n/);
+function failedChecks(output: string): string[] {
+  const lines = output.split(/\r?\n/);
   const named = (pattern: RegExp) =>
     lines.flatMap((line) => pattern.exec(line)?.[1] ?? []);
   const products = named(VERIFY_FAILED);
@@ -37,15 +37,22 @@ function failedChecks(output: string): string {
   const jobs = failedJobs.filter(
     (job) => job !== "verify" || products.length === 0,
   );
-  const names = [...new Set([...products, ...jobs])];
-  return names.length > 0 ? names.join(", ") : "pre-push";
+  return [...new Set([...products, ...jobs])];
 }
 
 export function upgradeProblem(error: unknown): UpgradeProblem {
-  const full = error instanceof Error ? error.message : String(error);
-  if (error instanceof ChecksFailed)
-    return { why: "checks", what: failedChecks(full), full };
+  // Without the colours the hooks print: the page shows the text as it is.
+  const full = stripVTControlCharacters(
+    error instanceof Error ? error.message : String(error),
+  );
   if (error instanceof Slow) return { why: "connection", what: "", full };
-  const first = full.split(/\r?\n/).find((line) => line.trim() !== "") ?? "";
-  return { why: "other", what: first.trim(), full };
+  // A check can refuse the commit too, before the hook before a push runs.
+  const failed = failedChecks(full);
+  if (error instanceof ChecksFailed || failed.length > 0)
+    return { why: "checks", what: failed.join(", ") || "pre-push", full };
+  // Where git pushed to is not what went wrong.
+  const first = full
+    .split(/\r?\n/)
+    .find((line) => line.trim() !== "" && !line.startsWith("To "));
+  return { why: "other", what: first?.trim() ?? "", full };
 }

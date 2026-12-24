@@ -200,6 +200,23 @@ test("a failed check of the team's own hooks is named as lefthook names it", () 
   );
 });
 
+test("a check that refuses the commit is named too, without the colours", () => {
+  const problem = upgradeProblem(
+    new Error(
+      "git commit --quiet -m failed: \u001b[38;2;56;56;56m╭──╮\u001b[m\n🥊 format (0.00 seconds)",
+    ),
+  );
+  assert.deepEqual([problem.why, problem.what], ["checks", "format"]);
+  assert.doesNotMatch(problem.full, /\[38;2/);
+});
+
+test("a rejected push says what was rejected, not where it went", () => {
+  const problem = upgradeProblem(
+    new Error("To github.com:acme/shop.git\n ! [rejected] HEAD -> x"),
+  );
+  assert.equal(problem.what, "! [rejected] HEAD -> x");
+});
+
 test("anything else is its first line, with all of it behind", () => {
   assert.deepEqual(upgradeProblem(new Error("\nnpm said no\nand more")), {
     why: "other",
