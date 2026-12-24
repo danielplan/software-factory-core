@@ -76,6 +76,7 @@ type NoteKey =
   | "planAgreed"
   | "blocked"
   | "failed"
+  | "notStarted"
   | "started"
   | "movedBack"
   | "reviewReady"
@@ -97,6 +98,7 @@ const NOTE_WORDS: Record<string, NoteKey | undefined> = {
   blocked: "blocked",
   failed: "failed",
   "setup-failed": "failed",
+  "not-started": "notStarted",
   started: "started",
   "moved-back": "movedBack",
   "review-ready": "reviewReady",

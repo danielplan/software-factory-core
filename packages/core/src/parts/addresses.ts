@@ -50,7 +50,8 @@ export function linkOf(part: Part, parts: Part[], root: string): string | null {
 }
 
 // The part's settings with "{port:<part>}" replaced by that part's port,
-// and "{address:<part>}" by its address.
+// "{address:<part>}" by its address, and "{port:<part>:<SETTING>}" by the
+// extra port that setting names.
 export function envOf(
   part: Part,
   parts: Part[],
@@ -62,10 +63,14 @@ export function envOf(
     Object.entries(part.env).map(([key, value]) => [
       key,
       value.replace(
-        /\{(port|address):([\w-]+)\}/g,
-        (_match, what: string, id: string) => {
+        /\{(port|address):([\w-]+)(?::(\w+))?\}/g,
+        (_match, what: string, id: string, extra: string | undefined) => {
           const found = other(id);
           if (!found) return "";
+          if (extra !== undefined)
+            return what === "port"
+              ? String(found.extraPorts?.[extra] ?? "")
+              : "";
           return what === "port"
             ? String(portOf(found, parts, root) ?? "")
             : (addressOf(found, parts, root) ?? "");

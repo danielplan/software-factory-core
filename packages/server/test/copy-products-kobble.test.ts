@@ -6,9 +6,9 @@ import type { PartView } from "@software-factory/launcher";
 
 import {
   copyParts,
-  isScreen,
   runningOf,
 } from "../src/extensions/factory/builder/copy-servers.ts";
+import { isScreen } from "../src/extensions/factory/builder/copy-ports.ts";
 import { productsSection } from "../src/extensions/factory/builder/copy-products.ts";
 import { available } from "./copy-with-shop.ts";
 

@@ -183,7 +183,7 @@ test("each builder note is one short line that never repeats its text", () => {
       "Session 2 of 3 done",
       "Asked you a question",
       "",
-      "Checks passed",
+      "Ready for review",
       "Some checks still fail",
       "Answered the review",
       "Update",
