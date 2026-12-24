@@ -297,6 +297,8 @@ export const drawingThingFields = {
   madeUp: z.boolean().optional(),
   drawing: drawingSchema,
   reaction: z.enum(DRAWING_REACTIONS).optional(),
+  // Its question was settled by the team's own words in the chat.
+  ownWords: z.literal(true).optional(),
   // One of a few ways side by side (A to D), picked on the board; once one
   // is picked, the others are removed. `aside` is from older boards, which
   // folded them away: the board no longer draws such a way.

@@ -68,7 +68,10 @@ export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
       {
         store: () => options.store(),
         id,
-        before: () => expert.asks.gate(id, "hand-off"),
+        before: () => {
+          asking.refuseOpenQuestion(id);
+          return expert.asks.gate(id, "hand-off");
+        },
       },
       on.act,
       ({ split }) => on.makers().handOff(id, split),

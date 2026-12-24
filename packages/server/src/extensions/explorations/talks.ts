@@ -77,7 +77,13 @@ export class ExplorationTalks {
   constructor(options: TalksOptions) {
     this.options = options;
     this.browsers = new DoodleBrowsers(options.browser);
-    this.asking = new Asking({ ...options, talk: (id) => this.talk(id) });
+    this.asking = new Asking({
+      ...options,
+      talk: (id) => this.talk(id),
+      point: (id, thing) => {
+        this.point(id, thing);
+      },
+    });
     this.expert = new ExpertInChat({
       ...options,
       root: options.root ?? "",

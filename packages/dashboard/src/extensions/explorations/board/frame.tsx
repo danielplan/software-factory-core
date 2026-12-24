@@ -21,6 +21,7 @@ import { BoardProblem } from "./board-problem";
 import { ExpertLabel } from "./expert-label";
 import { TakenIn, YoursTag } from "./mine/tags";
 import { droppedCard, type ThingData } from "./nodes";
+import { type Waiting, waitingWords } from "./question";
 
 // What a person does on the board; why it did not work is said.
 export function useBoardDo(exploration: string) {
@@ -77,6 +78,8 @@ export function Frame({
   glow = false,
   action,
   width,
+  kindAs,
+  waiting,
   children,
 }: Readonly<{
   data: ThingData;
@@ -91,11 +94,15 @@ export function Frame({
   glow?: boolean;
   // On its bar, on the right: what can be done with it.
   action?: ReactNode;
+  // Its kind in other words (a table is a comparison).
+  kindAs?: string;
+  // It shows a question: waiting for the team, or answered.
+  waiting?: Waiting;
   children: ReactNode;
 }>) {
   const t = useTranslation().t;
   const { thing, pointed, attached, placed } = data;
-  const kindName = t(`explore.kinds.${thing.kind}`);
+  const kindName = kindAs ?? t(`explore.kinds.${thing.kind}`);
   // A picture or a file the team put there themselves.
   const yours = thing.by === "person" && droppedCard(thing);
   const looked = useExpertLooksAt(thing.id, thing.kind);
@@ -107,11 +114,19 @@ export function Frame({
         "group/thing relative grid gap-2 rounded-[14px] border p-3 text-left text-[13px] shadow-[0_1px_2px_rgb(20_24_36/0.04)] transition-[opacity,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-14px_rgb(20_24_36/0.35)]",
         outlineOf(thing.kind === "prototype" && thing.agreed, tone, yours),
         marksOf({ pointed, attached, placed, glow, looked }),
+        waiting === "waiting" && "border-blue/50 ring-4 ring-blue/15",
       )}
     >
       {looked && <ExpertReading />}
       <Handle type="target" position={Position.Left} className="opacity-0" />
-      <FrameBar data={data} tag={tag} yours={yours} action={action} />
+      <FrameBar
+        data={data}
+        tag={tag}
+        kindAs={kindAs}
+        yours={yours}
+        action={action}
+        waiting={waiting}
+      />
       {title && (
         <div className="text-[13.5px] font-semibold leading-snug">{title}</div>
       )}
@@ -170,14 +185,19 @@ function ExpertReading() {
 function FrameBar({
   data,
   tag,
+  kindAs,
   yours,
   action,
+  waiting,
 }: Readonly<{
   data: ThingData;
   tag?: string;
+  kindAs?: string;
   yours: boolean;
   action?: ReactNode;
+  waiting?: Waiting;
 }>) {
+  const t = useTranslation().t;
   const { thing } = data;
   return (
     <header className="thing-handle flex min-w-0 cursor-grab items-center gap-1.5 text-[12px] text-muted-foreground active:cursor-grabbing">
@@ -185,10 +205,20 @@ function FrameBar({
         aria-hidden
         className="-ml-1 size-3.5 flex-none text-faint opacity-0 transition-opacity group-hover/thing:opacity-100"
       />
-      <KindBadge kind={thing.kind} tag={tag} />
+      <KindBadge kind={thing.kind} tag={tag} name={kindAs} />
       {yours && <YoursTag />}
       <span className="ml-auto flex items-center gap-1">
         {yours && thing.taken === true && <TakenIn />}
+        {waiting && (
+          <b
+            className={cn(
+              "text-[11.5px] font-semibold",
+              waiting === "waiting" ? "text-blue" : "text-[#0b7a6d]",
+            )}
+          >
+            {t(waitingWords[waiting])}
+          </b>
+        )}
         {action}
         <RemoveButton data={data} />
       </span>
@@ -199,10 +229,15 @@ function FrameBar({
 function KindBadge({
   kind,
   tag,
-}: Readonly<{ kind: ThingData["thing"]["kind"]; tag?: string }>) {
+  name: named,
+}: Readonly<{
+  kind: ThingData["thing"]["kind"];
+  tag?: string;
+  name?: string;
+}>) {
   const t = useTranslation().t;
   const { Icon, tint } = KINDS[kind];
-  const name = t(`explore.kinds.${kind}`);
+  const name = named ?? t(`explore.kinds.${kind}`);
   return (
     <span
       className={cn(

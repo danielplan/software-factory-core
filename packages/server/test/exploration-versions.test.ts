@@ -16,6 +16,7 @@ import {
   shownAddress,
 } from "../src/extensions/explorations/versions.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
+import { table } from "./table-call.ts";
 import { inGit } from "./git-project.ts";
 
 // A new exploration opened at once, and a prototype with variants, switched
@@ -48,16 +49,13 @@ test("a choice's options are the variants of one prototype, switched outside the
   const factory = await explorationsFactory([
     {
       calls: [
-        [
-          "choice",
-          {
-            title: "Where does the button sit?",
-            ways: [
-              { name: "Top", means: "Seen first" },
-              { name: "Bottom", means: "Near the thumb" },
-            ],
-          },
-        ],
+        table({
+          title: "Where does the button sit?",
+          ways: [
+            { name: "Top", means: "Seen first" },
+            { name: "Bottom", means: "Near the thumb" },
+          ],
+        }),
         ["prototype", { action: "start", choice: "choice-2", opens: "#build" }],
       ],
       reply: "Building it.",

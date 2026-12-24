@@ -132,6 +132,7 @@ export function waysWaiting(board: Board): string | null {
       (one) =>
         one.kind === "drawing" &&
         one.reaction !== "yes" &&
+        !one.ownWords &&
         inSet(one, technical),
     ).length >= 2;
   if (waiting(false)) return "the ways side by side";

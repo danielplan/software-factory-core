@@ -16,6 +16,8 @@ type Choice = Extract<Thing, { kind: "choice" }>;
 
 // A choice nobody answered yet, in the way it is answered.
 export function choiceOpen(choice: Choice): boolean {
+  // Settled by the team in the chat, in their own words.
+  if (choice.ownWords) return false;
   switch (choice.mode ?? "one") {
     case "several":
       return choice.picked === undefined;

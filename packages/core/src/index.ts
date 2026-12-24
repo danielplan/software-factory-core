@@ -257,6 +257,7 @@ export * from "./kobble/states-file.ts";
 export * from "./kobble/world.ts";
 export * from "./kobble/local-work.ts";
 export * from "./kobble/ignored.ts";
+export * from "./kobble/ask.ts";
 export * from "./kobble/conversation.ts";
 export {
   heardOf,

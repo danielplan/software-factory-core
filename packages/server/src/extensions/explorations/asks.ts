@@ -1,6 +1,7 @@
-// Doodle's question box in the chat (decision 0029): a question with two or
-// three short answers to tap, or what the team will get (ready), shown
-// under its message. A tap sends a normal message of the person's, so the chat, its
+// Doodle's questions in the chat (decisions 0029 and 0110): a question with
+// two or three short answers to tap (which the board may show too,
+// question-board.ts), a question only a sketch answers, or what the team will
+// get (ready), shown under its message. A tap sends a normal message of the person's, so the chat, its
 // conversation.md and Doodle's memory stay plain words; the question then
 // folds to what was picked. When the person writes something else
 // instead, it folds as answered in their own words. Never answered twice.
@@ -8,18 +9,26 @@
 
 import { randomUUID } from "node:crypto";
 
-import type { Board, KobbleStore, Said } from "@software-factory/core";
+import type { Board, KobbleStore } from "@software-factory/core";
 
-import type { CoachMessage } from "../../api.ts";
 import type { Talk } from "../../coach/talk.ts";
-import { logged } from "../../kobble/logged-store.ts";
-import { askAnsweredEvent } from "../../kobble/usage-log.ts";
 import { Refused, refuseAny } from "../../refused.ts";
 import { openChoice } from "./choice-rules.ts";
 import { ideasHeldBack } from "./card.ts";
 import { waysWaiting } from "./drawings.ts";
+import {
+  type Ask,
+  boardAnswers,
+  isQuestion,
+  sketchShown,
+} from "./question-board.ts";
+import {
+  answerAsk,
+  answeredInOwnWords,
+  openQuestion,
+  questionShowing,
+} from "./answering.ts";
 
-type Ask = NonNullable<Said["ask"]>;
 type Chip = Extract<Ask, { kind: "answers" }>["chips"][number];
 
 // How many answers a question has: two or three. How long each is stays
@@ -56,8 +65,12 @@ export function readyOf(lines: string[], board: Board): Ask {
 
 // What Doodle gives the `ask` tool.
 export type Asked = {
-  kind: "answers" | "ready";
+  kind: "answers" | "sketch" | "ready";
   question?: string;
+  // The board's things that show the question too, and the answer
+  // recommended (its label).
+  shows?: string[];
+  recommended?: string;
   about?: string;
   chips?: Chip[];
   several?: boolean;
@@ -71,24 +84,61 @@ export function askOf(asked: Asked, board: Board): Ask {
   if (asked.kind === "ready") return readyOf(asked.lines ?? [], board);
   const id = `ask-${randomUUID().slice(0, 8)}`;
   const question = asked.question?.trim() ?? "";
-  const chips = (asked.chips ?? []).map((chip) => ({
-    label: chip.label.trim(),
-    ...(chip.line?.trim() ? { line: chip.line.trim() } : {}),
-    ...(chip.icon ? { icon: chip.icon } : {}),
-  }));
-  refuseAny({
-    ...(question ? {} : { question: "say the question you ask" }),
-    ...chipsRefused(chips),
-  });
+  const shows = asked.shows?.length ? asked.shows : undefined;
+  const sayIt: Record<string, string> = question
+    ? {}
+    : { question: "say the question you ask" };
+  if (asked.kind === "sketch") {
+    refuseAny(
+      shows ? sayIt : { ...sayIt, shows: "name the sketch that answers it" },
+    );
+    sketchShown(board, shows as string[]);
+    return { id, kind: "sketch", question, shows: shows as string[] };
+  }
+  const given = shows ? boardAnswers(board, shows) : givenAnswers(asked);
+  refuseAny({ ...sayIt, ...(shows ? {} : chipsRefused(given.chips)) });
+  return answersAsk({ id, question, shows }, given, asked);
+}
+
+function answersAsk(
+  ask: { id: string; question: string; shows: string[] | undefined },
+  given: { chips: Chip[]; recommended?: string },
+  asked: Asked,
+): Ask {
+  const { id, question, shows } = ask;
+  const recommended = recommendedIn(given, asked.recommended);
   const about = asked.about?.trim();
   return {
     id,
     kind: "answers",
     question,
     ...(about ? { about } : {}),
-    chips,
-    ...(asked.several ? { several: true } : {}),
+    chips: given.chips,
+    ...(shows ? { shows } : {}),
+    ...(recommended ? { recommended } : {}),
+    ...(asked.several && !shows ? { several: true } : {}),
   };
+}
+
+function givenAnswers(asked: Asked): { chips: Chip[]; recommended?: string } {
+  const chips = (asked.chips ?? []).map((chip) => ({
+    label: chip.label.trim(),
+    ...(chip.line?.trim() ? { line: chip.line.trim() } : {}),
+    ...(chip.icon ? { icon: chip.icon } : {}),
+  }));
+  return { chips };
+}
+
+// The label recommended: the one Doodle names, else the table's.
+function recommendedIn(
+  given: { chips: Chip[]; recommended?: string },
+  asked: string | undefined,
+): string | undefined {
+  const named = asked?.trim();
+  if (!named) return given.recommended;
+  if (!given.chips.some((chip) => chip.label === named))
+    throw new Refused("Recommend one of the answers, by its label.");
+  return named;
 }
 
 // Why the answers do not fit: too few or too many, empty, or the same.
@@ -132,7 +182,7 @@ function sameAsk(one: Ask, other: Ask): boolean {
 export function askWords(ask: Ask): string {
   if (ask.kind === "ready") return ask.lines.join("\n");
   if (ask.kind === "result") return ask.result.join("\n");
-  return ask.kind === "answers" ? ask.question : ask.statement;
+  return ask.kind === "confirm" ? ask.statement : ask.question;
 }
 
 // An answer that said nothing but the steps it took says the question.
@@ -141,62 +191,22 @@ function withWords(text: string, ask: Ask): string {
   return words ? text : `${text}\n\n${askWords(ask)}`.trim();
 }
 
-// A tap on a quick question: what was picked, checked against it.
-export function answerAsk(
-  on: { store: KobbleStore; talk: Talk; exploration: string },
-  id: string,
-  picked: string[],
-): void {
-  const message = on.talk.messages.find((one) => one.ask?.id === id);
-  const ask = message?.ask;
-  if (!ask) throw new Refused("There is no such question in this chat.");
-  if (ask.answered) throw new Refused("This question was answered already.");
-  checkPicked(ask, picked);
-  answered(on, (one) => one.id === id, { picked });
-}
-
-function checkPicked(ask: Ask, picked: string[]): void {
-  if (ask.kind !== "answers") {
-    if (picked.length !== 1 || picked[0] !== "yes")
-      throw new Refused("This is answered with yes.");
-    return;
-  }
-  const labels = new Set(ask.chips.map((chip) => chip.label));
-  if (picked.length === 0 || picked.some((one) => !labels.has(one)))
-    throw new Refused("Pick one of the answers given.");
-  if (!ask.several && picked.length > 1) throw new Refused("Pick one answer.");
-}
-
-// The person wrote something else: every open quick question folds as
-// answered in their own words.
-export function answeredInOwnWords(on: {
-  store: KobbleStore;
-  talk: Talk;
-  exploration: string;
-}): void {
-  answered(on, () => true, { own: true });
-}
-
-function answered(
-  on: { store: KobbleStore; talk: Talk; exploration: string },
-  which: (ask: Ask) => boolean,
-  answer: NonNullable<Ask["answered"]>,
-): void {
-  const open = (one: CoachMessage) =>
-    one.ask !== undefined && !one.ask.answered && which(one.ask);
-  for (const message of [...on.talk.messages, ...on.talk.after].filter(open)) {
-    const ask = message.ask as Ask;
-    on.talk.rewrite(
-      (one) => one.ask?.id === ask.id,
-      (one) => ({ ...one, ask: { ...ask, answered: answer } }),
-    );
-    logged(on.store, on.exploration, () => [askAnsweredEvent(ask, answer)]);
-  }
-}
-
 // What to do with ways the team went on past without tapping one.
 const WAYS_WORKED_ON =
   " If the team has worked on past them (a prototype is built on one way, or they keep working in one), that way is the pick: settle it yourself with pick_way and say so in one line.";
+
+// What the board has waiting for a pick that this question does not show.
+function waitingOnBoard(board: Board, ask: Ask) {
+  const shown = new Set(isQuestion(ask) ? (ask.shows ?? []) : []);
+  const choice = openChoice(board);
+  if (choice && !shown.has(choice.id))
+    return { what: choice.title, ways: false };
+  const covered = board.things.some(
+    (one) => one.kind === "drawing" && one.way && shown.has(one.id),
+  );
+  const ways = covered ? null : waysWaiting(board);
+  return ways ? { what: ways, ways: true } : null;
+}
 
 // Doodle's questions in each exploration's chat: the one asked in the
 // turn being written, put under that turn's answer once it is over (or as
@@ -208,6 +218,8 @@ export class Asking {
     store: () => KobbleStore;
     talk: (id: string) => Talk;
     onChange: () => void;
+    // The board moves to what shows the question.
+    point: (id: string, thing: string) => void;
   };
 
   constructor(on: Asking["on"]) {
@@ -226,14 +238,7 @@ export class Asking {
       asked.kind === "ready" ? ideasHeldBack(this.on.store().card(id)) : null;
     if (held) throw new Refused(held);
     const ask = askOf(asked, board);
-    const choice = openChoice(board)?.title;
-    const ways = choice ? null : waysWaiting(board);
-    const waiting = choice ?? ways;
-    if (waiting)
-      throw new Refused(
-        `“${waiting}” is still waiting on the board for the team to pick. One question at a time: ask nothing in the chat until it is picked.` +
-          (ways ? WAYS_WORKED_ON : ""),
-      );
+    this.refuseWhileWaiting(id, board, ask);
     const kept = this.asked.get(id);
     if (kept) {
       if (sameAsk(kept.ask, ask)) return ASKED_ALREADY;
@@ -241,6 +246,21 @@ export class Asking {
     }
     this.asked.set(id, { ask, from: this.on.talk(id).messages.length });
     return ask.kind === "ready" ? READY_SHOWN : ASK_SHOWN;
+  }
+
+  // One question at a time: nothing else waits, on the board (unless this
+  // question is shown by it) or in the chat.
+  private refuseWhileWaiting(id: string, board: Board, ask: Ask): void {
+    const onBoard = waitingOnBoard(board, ask);
+    const earlier = openQuestion(this.on.talk(id));
+    const chatted =
+      earlier && isQuestion(earlier) ? earlier.question : undefined;
+    const waiting = onBoard?.what ?? chatted;
+    if (!waiting) return;
+    throw new Refused(
+      `“${waiting}” is still waiting for the team. One question at a time: ask nothing more until it is answered.` +
+        (onBoard?.ways ? WAYS_WORKED_ON : ""),
+    );
   }
 
   // The question comes last: what Doodle does to the board or the plan
@@ -269,6 +289,8 @@ export class Asking {
         (one) => one === talk.messages[at],
         (one) => ({ ...one, text: withWords(one.text, ask), ask }),
       );
+    const shown = isQuestion(ask) ? ask.shows?.[0] : undefined;
+    if (shown) this.on.point(id, shown);
   }
 
   // The person typed or said something in the chat: an open quick
@@ -277,12 +299,32 @@ export class Asking {
     answeredInOwnWords(this.at(id));
   }
 
-  // A tap: checked, folded to what was picked,
-  // and any other open question folds as answered in their own words.
-  tapped(id: string, ask: string, picked: string[]): void {
-    answerAsk(this.at(id), ask, picked);
+  // Hand off pressed: a question only the chat has folds; one the board
+  // shows stays open, and the hand-off waits for it.
+  handOffAsked(id: string): void {
+    answeredInOwnWords(this.at(id), (ask) => !isQuestion(ask) || !ask.shows);
+  }
+
+  // A tap: checked, folded to what was picked, shown on the board, and any
+  // other open question folds as answered in their own words.
+  tapped(id: string, ask: string, picked: string[], change = false): void {
+    answerAsk(this.at(id), ask, picked, change);
     answeredInOwnWords(this.at(id));
     this.on.onChange();
+  }
+
+  // The question a thing of the board shows, if one does.
+  showing(id: string, thing: string): Ask | undefined {
+    return questionShowing(this.on.talk(id), thing);
+  }
+
+  // Hand-off waits for the open question.
+  refuseOpenQuestion(id: string): void {
+    const open = openQuestion(this.on.talk(id));
+    if (open && isQuestion(open))
+      throw new Refused(
+        `“${open.question}” is still waiting for the team's answer.`,
+      );
   }
 
   // One question waits for the team at a time: a quick question in the

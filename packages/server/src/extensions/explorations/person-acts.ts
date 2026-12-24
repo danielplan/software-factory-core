@@ -21,6 +21,7 @@ import type { LineAct } from "./card.ts";
 import { answerWords } from "./choice-modes.ts";
 import { pickedPartWords, reactionWords, saidWords } from "./drawings.ts";
 import { personWords } from "./person-words.ts";
+import { pickedWords as askPickedWords } from "./question-board.ts";
 import type { ExplorationTalks } from "./talks.ts";
 
 // One of an open part's answers, picked in a screen sketch: said to the
@@ -125,16 +126,13 @@ export function personActs(
   const parsed = actSchema.safeParse(asked);
   if (!parsed.success)
     throw new Refused("That is not something the board does.");
-  if (parsed.data.act === "part") {
-    void talks.say(id, pickedPartWords(store.board(id), parsed.data));
-    return;
-  }
-  if (parsed.data.act === "say") {
-    void talks.say(id, saidWords(store.board(id), parsed.data));
+  if (parsed.data.act === "part" || parsed.data.act === "say") {
+    saidOnDrawing(store, talks, id, parsed.data);
     return;
   }
   const act: Act = parsed.data;
   const board = store.board(id);
+  if (answeredOnBoard(store, talks, id, act)) return;
   if (act.act === "remove" && thingOf(board, act.id).by !== "person")
     throw new Refused(
       "Only what a person put on the board can be removed here.",
@@ -151,6 +149,55 @@ export function personActs(
       talks.personDid(id, words);
     });
   else talks.personDid(id, words);
+}
+
+// A tap on an open spot's answer, or a click on a spot that says something:
+// the team's own words.
+function saidOnDrawing(
+  store: KobbleStore,
+  talks: ExplorationTalks,
+  id: string,
+  act: z.infer<typeof partActSchema> | z.infer<typeof sayActSchema>,
+): void {
+  const words =
+    act.act === "part"
+      ? pickedPartWords(store.board(id), act)
+      : saidWords(store.board(id), act);
+  talks.asking.personSaid(id);
+  void talks.say(id, words);
+}
+
+// What was tapped, as the question's answer calls it.
+function labelTapped(
+  thing: Thing,
+  act: Extract<Act, { act: "choose" | "pick-way" }>,
+): string | undefined {
+  if (act.act === "pick-way")
+    return thing.kind === "drawing" ? thing.title : undefined;
+  if (thing.kind !== "choice") return undefined;
+  return thing.options.find((one) => one.key === act.option)?.name;
+}
+
+// A tap on a table's column or on a way that shows the chat's question: the
+// same answer as the tap in the chat, heard once. Whether it was one.
+function answeredOnBoard(
+  store: KobbleStore,
+  talks: ExplorationTalks,
+  id: string,
+  act: Act,
+): boolean {
+  if (act.act !== "choose" && act.act !== "pick-way") return false;
+  const ask = talks.asking.showing(id, act.id);
+  if (ask?.kind !== "answers") return false;
+  const label = labelTapped(thingOf(store.board(id), act.id), act);
+  // The picked column tapped again, or a second quick tap: nothing new.
+  if (!label) return true;
+  const before = ask.answered;
+  if (before && "picked" in before && before.picked.includes(label))
+    return true;
+  talks.asking.tapped(id, ask.id, [label], before !== undefined);
+  void talks.say(id, askPickedWords(ask, [label]));
+  return true;
 }
 
 // "I pick B: Send everyone at once." for an option picked on a choice;

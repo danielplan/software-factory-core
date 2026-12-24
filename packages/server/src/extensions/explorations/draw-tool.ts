@@ -1,7 +1,8 @@
 // Doodle's `draw` tool: everything it puts on the board as a picture, in one
 // tool. A drawing in HTML or SVG, drawn freely (drawing-html.ts says what it
 // may hold); a Mermaid diagram of how bigger parts connect; a real web page,
-// photographed. With an id it is changed in place, never added twice.
+// photographed; a comparison table (table-draw.ts). With an id it is changed
+// in place, never added twice.
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
@@ -12,6 +13,7 @@ import type { Act } from "./board-acts.ts";
 import { checkHtml } from "./drawing-html.ts";
 import type { Way } from "./drawings.ts";
 import { FROM, fromOf } from "./from-input.ts";
+import { TABLE_INPUT, tableAct } from "./table-draw.ts";
 import type { PageAsked } from "./page-tool.ts";
 
 export type DrawOn = {
@@ -42,18 +44,21 @@ const DESCRIPTION = [
   "a click sends those words to the team's chat as their own message, like a tapped answer, and you hear it at once.",
   "Write them as the team would say them, a short sentence. It runs no code: the board listens for the click.",
   "Whatever is part of the screen you draw (its buttons, chips, tabs, rows) stays plain picture with no data-say, even when it looks like options: it is not asked, and a click would answer in the chat.",
-  "A sketch never holds options as plain boxes to read. Ways are separate drawings, each with its way; ways that are no picture are a choice.",
+  "A sketch never holds options as plain boxes to read. Ways are separate drawings, each with its way; ways that are no picture are asked in the chat.",
   "A way still waiting for its pick sends nothing from its picture: only Pick this way is clicked.",
   "Make a screen usable with HTML and CSS alone where it shows how it works: tabs (radio inputs), switches and checkboxes, details, links to #ids to walk a flow of screens.",
   "way A, B, C or D: a screen or a flow, for ways that differ in what a person sees or in how it works:",
-  "one of two to four really different ways, stacked one under the other by the board and picked there with Pick this way; the others are removed.",
+  "one of two to four really different ways, stacked one under the other by the board and picked there with Pick this way (name them in ask too); the others are removed.",
   "technical true marks the ways of how it is built: they are a set of their own, so a pick there never removes the ways a person sees, nor the other way round.",
   "mermaid: how bigger parts connect (flowchart TD, up to 12 boxes).",
   "page: a real web page's photo (url, lookFor).",
+  "table: two or three ways compared (ways, points, recommended), only when trade-offs need comparing; then `ask` with shows naming it.",
   "With id the drawing changes in place and its Looks right is cleared.",
 ].join(" ");
 
-type Args = Record<string, unknown> & { kind: "html" | "mermaid" | "page" };
+type Args = Record<string, unknown> & {
+  kind: "html" | "mermaid" | "page" | "table";
+};
 
 const text = (a: Args, name: string): string | undefined => {
   const value = a[name];
@@ -92,6 +97,7 @@ function htmlAct(a: Args): Act {
 // The act a drawing is: a new one, or the same one drawn again.
 export function drawAct(a: Args): Act {
   if (a.kind === "html") return htmlAct(a);
+  if (a.kind === "table") return tableAct(a);
   const diagram = needed(a, "diagram");
   const id = text(a, "id");
   const title = text(a, "title");
@@ -128,7 +134,7 @@ export function addDrawTool(server: McpServer, on: DrawOn): void {
     {
       description: DESCRIPTION,
       inputSchema: {
-        kind: z.enum(["html", "mermaid", "page"]),
+        kind: z.enum(["html", "mermaid", "page", "table"]),
         id: z
           .string()
           .optional()
@@ -165,6 +171,7 @@ export function addDrawTool(server: McpServer, on: DrawOn): void {
           .max(200)
           .optional()
           .describe("kind page: what to look at there, in a line."),
+        ...TABLE_INPUT,
         ...FROM,
       },
     },

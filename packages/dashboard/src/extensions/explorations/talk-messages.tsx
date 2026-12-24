@@ -127,6 +127,7 @@ function Message({
             id={page.exploration.id}
             ask={message.ask}
             working={page.talk.writing !== null}
+            last={message.ask.id === lastQuestion(page)}
             onOwnWords={onOwnWords}
           />
         )}
@@ -201,4 +202,11 @@ function Writing({ talk }: Readonly<{ talk: ExplorationPage["talk"] }>) {
       {endsWithStep(talk.writing) && line}
     </div>
   );
+}
+
+// The last question asked in the chat.
+function lastQuestion(page: ExplorationPage) {
+  return page.talk.messages.findLast(
+    (one) => one.ask?.kind === "answers" || one.ask?.kind === "sketch",
+  )?.ask?.id;
 }

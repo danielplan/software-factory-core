@@ -27,11 +27,12 @@ const chips = (...labels: string[]) => labels.map((label) => ({ label }));
 // Doodle's question box, the rules it keeps and what is kept of it.
 
 test("one question per answer: the same one again is not asked twice, another is refused", () => {
-  const talk = { messages: [] } as unknown as Talk;
+  const talk = { messages: [], after: [] } as unknown as Talk;
   const asking = new Asking({
     store: () => ({ board: () => none, card: () => null }) as never,
     talk: () => talk,
     onChange: () => undefined,
+    point: () => undefined,
   });
   const row = (question: string) => ({
     kind: "answers" as const,
@@ -56,11 +57,12 @@ test("one question per answer: the same one again is not asked twice, another is
 });
 
 test("the question comes last: board and plan changes after it in the same answer are refused", () => {
-  const talk = { messages: [] } as unknown as Talk;
+  const talk = { messages: [], after: [] } as unknown as Talk;
   const asking = new Asking({
     store: () => ({ board: () => none, card: () => null }) as never,
     talk: () => talk,
     onChange: () => undefined,
+    point: () => undefined,
   });
   asking.notAfterAsk("X-2");
   asking.ask("X-2", {

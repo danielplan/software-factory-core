@@ -206,7 +206,10 @@
       "goBack": "Torna a questa idea",
       "goBackHint": "Questa idea torna a essere il prototipo; ogni idea venuta dopo sparisce, come un annulla",
       "kept": "Tenuta {{kept}} invece di {{over}}"
-    }
+    },
+    "waitingForYou": "Aspetta te",
+    "answered": "Risposto",
+    "comparison": "Confronto"
   },
   "doing": {
     "start": "Ci sta pensando",
