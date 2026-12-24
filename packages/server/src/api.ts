@@ -2,7 +2,7 @@
 // page shows, and the requests its buttons send. The web interface imports
 // these types only.
 
-import type { BuildSign } from "./build-sign-view.ts";
+import type { BuildSign, StartedOn } from "./build-sign-view.ts";
 import type { NotSeenSummary } from "./not-seen-view.ts";
 import type { Asking, StuckView } from "./asking-view.ts";
 import type { FlowView } from "./flow-view.ts";
@@ -80,6 +80,8 @@ export type CardView = {
   builtBy?: { who: string; here: boolean } | null;
   // What the builder is doing on it, while it is in In progress.
   sign?: BuildSign | null;
+  // Where it was last started, for a card back in To do.
+  startedOn?: StartedOn | null;
   closed: boolean;
   // It waits in Done for a person to say whether it worked (Kobble).
   asks: boolean;

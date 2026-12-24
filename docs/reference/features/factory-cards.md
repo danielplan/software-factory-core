@@ -11,17 +11,19 @@ name is its tooltip) and its title. The column names the stage, so only a
 special case shows a small chip top right: the step a building card is on,
 **Refactor 4 min** (the step in the chip's weight, the minutes of that step
 lighter beside it, no dot between; **Building** only before the first step
-begins), with a thin strip and one line, "Now: …", of what the builder does;
-**Waiting**, **Hint
+begins), grey when another computer builds it; **Waiting**, **Hint
 sent**, **Clash** (red border), or a pause or question from the status sign.
 In Review, a card whose run learned design rules says each, **Learned: …**
 ([how a rule is learned](knowledge-base.md#design-rules-that-learn-from-the-team)).
-A pull request shows as a link, **Merged** once merged. Where a card came from
-and who builds it are in its panel. Column heads have an icon, a name and a
+A started card says on which computer it is, and the one this computer is
+building has a blue edge and Bolt at work ([where a card is
+built](building-status.md#on-the-card)). A pull request shows as a link,
+**Merged** once merged. Where a card came from and the account that builds it
+are in its panel. Column heads have an icon, a name and a
 count; **How it builds** is at the head of Building and Auto-merge with Merge
 all are in a small settings menu at the head of Review (`board-card.tsx`,
 `card-chip.ts`, `review-settings.tsx`). Hover and press, signs popping in and
-the hammer bobbing show only with motion allowed.
+Bolt hammering show only with motion allowed.
 
 ## The panel
 

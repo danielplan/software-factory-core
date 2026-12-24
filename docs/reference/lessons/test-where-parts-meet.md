@@ -87,3 +87,10 @@
   Keep: search every reader of the field, and every sentence and page word
   that claims the result
   ([card 677](../../../factory/runs/issue-677-checks-that-ran.md)).
+- **A sign that says "here" may only mean "nobody else is named".** A card
+  with no start that still holds it (never started, asking, given up) reads as
+  this computer's, so a card another computer asked about said "On this
+  computer", and tests of freshly started cards stayed green. Keep: say where
+  a card is from its last start (`startedOn`) or from this computer's own job,
+  and test a fact read from a card also with a note after the start
+  ([card 894](../../../factory/runs/issue-894-where-a-card-is-built.md)).
