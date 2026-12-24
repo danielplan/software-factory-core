@@ -93,3 +93,9 @@ command writes before the words were in it. Main fixed the same test meanwhile
 test server's port on `127.0.0.1` can be held on `::1` by someone else, and
 `localhost` gave `::1` first. Reproduced, then fixed in `scripts/test-setup.mjs`
 for every test.
+
+## Checks, round 3
+
+`worlds.test.ts` had the same fault as the test in round 1 (card 677's lesson in
+test-where-parts-meet.md): it read `world.txt` before the words were in it. It
+now waits for the words; the assertion is unchanged.
