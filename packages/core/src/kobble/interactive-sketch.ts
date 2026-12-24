@@ -51,9 +51,10 @@ send({type:"beat"});setInterval(()=>send({type:"beat"}),${String(BEAT_MS)});
 })()`;
 }
 
-// What runs after it: the sketch's size, a picture of it as it is now (its
-// inputs' values written into it, no scripts), Doodle's notes, and clicks on
-// its spots.
+// What runs after it: the sketch's size (measured again when its frame gets
+// one, which may be after it ran, with no resize to say so), a picture of it
+// as it is now (its inputs' values written into it, no scripts), Doodle's
+// notes, and clicks on its spots.
 function after(settings: SketchSettings): string {
   const notes = notesScript({
     words: { new: settings.notes.new, open: settings.notes.open },
@@ -88,7 +89,7 @@ const watch=new MutationObserver(later);
 const observe=()=>watch.observe(b,{subtree:true,childList:true,attributes:true,characterData:true});
 for(const e of ["input","change","click","toggle","transitionend","pointerup","keyup"])
 document.addEventListener(e,later,true);
-addEventListener("resize",later);
+new ResizeObserver(later).observe(document.documentElement);
 if(${String(settings.says)})document.addEventListener("click",(e)=>{
 const spot=e.target.closest&&e.target.closest("[data-say]");
 if(spot)send({type:"say",words:spot.getAttribute("data-say")})});

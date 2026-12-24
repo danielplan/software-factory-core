@@ -38,7 +38,10 @@ test("an interactive sketch says the answer it holds before it is touched, and a
   for (const html of [
     SKETCH.replace(" data-control", ""),
     `<div class="screen">${SKETCH}</div>`,
-    SKETCH.replace('</div><div id="rows"></div>', '<div id="rows"></div></div>'),
+    SKETCH.replace(
+      '</div><div id="rows"></div>',
+      '<div id="rows"></div></div>',
+    ),
   ])
     assert.throws(() => drawAct({ ...draw, html }), /data-control/);
 });

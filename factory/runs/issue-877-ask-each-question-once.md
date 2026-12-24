@@ -162,3 +162,26 @@ questions in X-2, X-3 and X-7. The builder was never switched on.
   are then refused after `ask` (as on main).
 - A product's pale `--muted` makes the day numbers of a slider sketch
   invisible (X-7), as the builder noted.
+
+## Feature check, round 1: fixed (24 December)
+
+1. An unsent interactive sketch counts as the open question, and no second
+   sketch is drawn while one waits.
+2. An interactive sketch names `starts`, so "Sends: …" and Send show from the
+   start. ![](issue-877-fix-untouched.png)
+3. A redraw keeps the sent answer; a sent sketch is not redrawn as a plain
+   picture. ![](issue-877-fix-redrawn.png)
+4. The hand-off picture of a sketch that is run was blank in the factory's
+   1-pixel window: it now takes a window that holds the frame, cut to the
+   page, and the sketch measures itself again when its frame gets a size (it
+   sometimes read 0). A real-browser test holds it (16 runs in a row passed).
+   ![](issue-877-fix-handoff-picture.png)
+5. A control sits alone in a box Kobble draws light blue; the tool refuses a
+   slider outside it. ![](issue-877-fix-box.png)
+
+Checks: the 407 tests the card reaches (403 passed, 4 skipped, 0 failed),
+types, lint, format, borders, dead code, duplicates, docs, records.
+
+With the real AI: one sketch asked with `sketch`, its box and Send from the
+start, and a redraw keeping "Sent". The second-sketch refusal and the hand-off
+picture are held by tests; no whole hand-off was run after the fix.

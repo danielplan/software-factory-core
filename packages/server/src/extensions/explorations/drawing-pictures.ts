@@ -67,6 +67,9 @@ const DRAW_MS = 60_000;
 // whole page is taken, so the picture is as big as the drawing is, not as the
 // window.
 const SIZE = `${String(HTML_FRAME_WIDTH)},1`;
+// A sketch that is run sits in a frame apart, which the browser draws only
+// where the window shows it: its window holds the tallest frame there is.
+export const sketchWindow = `${String(HTML_FRAME_WIDTH)},4000`;
 
 // Doodle's notes on a sketch run for its picture, as on the other pictures.
 const NOTES = { new: "New: {label}", open: "? {label}", hidden: false };
@@ -118,7 +121,12 @@ async function drawn(
     const shot = join(folder, "drawing.png");
     const limit = AbortSignal.timeout(on.waitMs ?? DRAW_MS);
     await Promise.race([
-      on.photograph(pathToFileURL(file).href, shot, SIZE, true),
+      on.photograph(
+        pathToFileURL(file).href,
+        shot,
+        run ? sketchWindow : SIZE,
+        true,
+      ),
       new Promise<never>((_, reject) => {
         limit.addEventListener("abort", () => {
           reject(new Error("The browser took too long."));

@@ -39,7 +39,8 @@ is answered only in an interactive sketch.
   something the person would notice, and describes that difference, not the
   code; a technical idea from the team is taken as a clue to a problem it looks
   for in the code (`exploration-technical-ideas.md`).
-- **One question at a time**: while one is open, in the chat or on the board,
+- **One question at a time**: while one is open, in the chat or on the board
+  (an unsent [interactive sketch](interactive-sketches.md) is one),
   `ask` is refused and so is the hand-off. It is tapped in either place, both
   show the pick and Doodle hears it once; their own words answer it too. Ways
   the team never tapped, because it went on past them, are not asked about:
