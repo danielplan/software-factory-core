@@ -28,4 +28,10 @@ export const buildSignSchema = z.object({
   last: z.string().nullable(),
 }) satisfies z.ZodType<Served>;
 
+export const startedOnSchema = buildSignSchema.pick({
+  here: true,
+  computer: true,
+  account: true,
+});
+
 export type BuildSign = z.infer<typeof buildSignSchema>;

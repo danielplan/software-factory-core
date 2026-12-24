@@ -4,6 +4,86 @@
    signals shuffles while Sieve reads it. All are off under
    prefers-reduced-motion (index.css turns every animation off). */
 @theme inline {
+  /* Bolt on a card built here: a slow lift, a quick hit and a little bounce
+     of the hammer; he leans back, ducks in and comes up; now and then he
+     shuffles a step and blinks. */
+  --animate-hammer-hit: hammer-hit 1.5s infinite;
+  @keyframes hammer-hit {
+    0%,
+    100% {
+      transform: rotate(20deg);
+      animation-timing-function: ease-in-out;
+    }
+    40% {
+      transform: rotate(14deg);
+      animation-timing-function: cubic-bezier(0.7, 0, 1, 0.6);
+    }
+    55% {
+      transform: rotate(74deg);
+      animation-timing-function: ease-out;
+    }
+    64% {
+      transform: rotate(60deg);
+      animation-timing-function: ease-in;
+    }
+    72% {
+      transform: rotate(74deg);
+      animation-timing-function: ease-in-out;
+    }
+  }
+  --animate-hammer-lean: hammer-lean 1.5s infinite;
+  @keyframes hammer-lean {
+    0%,
+    100% {
+      transform: none;
+      animation-timing-function: ease-in-out;
+    }
+    40% {
+      transform: translateY(-1.5px) rotate(-7deg);
+      animation-timing-function: cubic-bezier(0.7, 0, 1, 0.6);
+    }
+    55% {
+      transform: translateY(1.5px) rotate(8deg) scale(1.03, 0.95);
+      animation-timing-function: ease-out;
+    }
+    72% {
+      transform: rotate(4deg);
+      animation-timing-function: ease-in-out;
+    }
+  }
+  --animate-hammer-step: hammer-step 6s ease-in-out infinite;
+  @keyframes hammer-step {
+    0%,
+    45%,
+    100% {
+      transform: none;
+    }
+    52% {
+      transform: translate(-2px, -2px);
+    }
+    58%,
+    88% {
+      transform: translateX(-3px);
+    }
+    94% {
+      transform: translate(-1px, -2px);
+    }
+  }
+  --animate-blink: blink 6s infinite;
+  @keyframes blink {
+    0%,
+    30%,
+    33%,
+    78%,
+    81%,
+    100% {
+      transform: none;
+    }
+    31.5%,
+    79.5% {
+      transform: scaleY(0.1);
+    }
+  }
   /* A row coming in. */
   --animate-thing-in: thing-in 0.3s ease-out both;
   @keyframes thing-in {

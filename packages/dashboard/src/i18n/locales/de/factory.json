@@ -63,7 +63,6 @@
     "hint": "Hinweis gesendet",
     "waiting": "Wartet",
     "unfinished": "Nicht fertig",
-    "now": "Jetzt: {{step}}",
     "notSeen_one": "{{count}} von {{of}} nicht gesehen",
     "notSeen_other": "{{count}} von {{of}} nicht gesehen",
     "notSeenAlone_one": "{{count}} nicht gesehen",
