@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { portOf } from "../../../scripts/test-ports.ts";
 import { runChecks } from "../src/extensions/factory/builder/checks.ts";
 import {
   checkEnvOf,
@@ -44,6 +45,8 @@ test("the tests' copies take places in the run's own folder, never the computer'
   const place = placeOf(folder());
   assert.ok(place);
   assert.ok(existsSync(join(places, String(place.number))));
+  // The ports the tests hold for this place are the ones it gets.
+  assert.equal(place.port, portOf(place.number));
 });
 
 test("a real copy takes back a place a test copy in the temporary folder holds", () => {

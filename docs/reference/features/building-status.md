@@ -7,7 +7,7 @@
 ## What it does
 
 Every card in **Building** has one status sign: a small chip, top right, an
-icon (the Building hammer is blue and bobs) and a few words. Hovering shows
+icon and a few words; it stands still. Hovering shows
 the whole sentence, where the card is built (**This computer** or the other
 computer's name and account, "Michele's Mac · SebastianoDruda"), since when
 and the last sign of life. The column names the stage, so cards in To do,
@@ -16,14 +16,41 @@ Factory](factory.md)). The words always say it, so the sign reads without the
 colour. Its words have no dot between them (the step and the minutes are set
 apart by space and weight).
 
-| Sign               | When                                                                                                                                                    | Tint  |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **\<Step\> N min** | the builder works on that step, for N minutes of it (**Building** until the first step begins; the sessions are in the panel's sentence)                | blue  |
-| **Asks you**       | a question waits for the owner                                                                                                                          | amber |
-| **Paused**         | Claude's usage limit, GitHub's hourly limit or GitHub too slow: the reason and when it carries on by itself are in the sentence (Carry on now: at once) | amber |
-| **Held**           | the owner paused it (Resume, or Back to To do)                                                                                                          | grey  |
-| **Stuck**          | it stopped and needs the owner, while still in Building                                                                                                 | red   |
-| **No sign**        | built on another computer, no sign of life for 30 minutes                                                                                               | amber |
+| Sign               | When                                                                                                                                                    | Tint                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| **\<Step\> N min** | the builder works on that step, for N minutes of it (**Building** until the first step begins; the sessions are in the panel's sentence)                | blue (grey when another computer builds it) |
+| **Asks you**       | a question waits for the owner                                                                                                                          | amber                                       |
+| **Paused**         | Claude's usage limit, GitHub's hourly limit or GitHub too slow: the reason and when it carries on by itself are in the sentence (Carry on now: at once) | amber                                       |
+| **Held**           | the owner paused it (Resume, or Back to To do)                                                                                                          | grey                                        |
+| **Stuck**          | it stopped and needs the owner, while still in Building                                                                                                 | red                                         |
+| **No sign**        | built on another computer, no sign of life for 30 minutes                                                                                               | amber                                       |
+
+## On the card
+
+A started card says on which computer it is, in words, under its title:
+
+| Card                                | Line                                                   |
+| ----------------------------------- | ------------------------------------------------------ |
+| in Building, built here             | **On this computer**                                   |
+| in Building, built elsewhere        | **On fedora** (its name), else **On another computer** |
+| back in To do after it was started  | **Started on this computer**, **Started on fedora** …  |
+| never started, or in another column | no line                                                |
+
+The account is not in the line: it is in the hover and in the card's panel.
+
+**What moves on the board is what this computer is building right now.** Its
+card has a still blue edge and Bolt, hammering on a small block beside him,
+with what he does now in a speech bubble (**Getting started** before the first
+step; a long one is cut, whole on hover). That takes this computer's own job on
+the card (`builder.now`) and a card that builds: not held, paused, asking or
+stuck. A card built here with nobody on it (waiting for a free place), and
+every card built elsewhere, stands still. With reduced motion nothing moves;
+the edge, Bolt and the bubble stay.
+
+For the line in Building and To do, the server reads the last start in the card's thread and that
+builder's status comment (`startedOn` on the card), so nothing new is written
+or read on GitHub. With both lanes off To do is not read: a card keeps what
+was last seen of it, and after a restart it has no line until a lane is on.
 
 ## How it works
 
@@ -55,13 +82,13 @@ apart by space and weight).
 
 ## Where it lives
 
-| Part               | Where                                                                                        |
-| ------------------ | -------------------------------------------------------------------------------------------- |
-| The status comment | `packages/server/src/extensions/factory/builder/build-status.ts`, `status-keeper.ts`         |
-| The sign           | `builder/build-sign.ts`; `sign` on the board's cards (`api.ts`) and the Factory page's cards |
-| Editing a comment  | `Cards.keepComment`; GitHub: `packages/server/src/extensions/github/kept-comments.ts`        |
-| The computer name  | `packages/core/src/agents/computer-name.ts`                                                  |
-| The page           | `packages/dashboard/src/extensions/factory/` (`status-sign.tsx`, `sign-look.ts`)             |
+| Part               | Where                                                                                                                  |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| The status comment | `packages/server/src/extensions/factory/builder/build-status.ts`, `status-keeper.ts`                                   |
+| The sign           | `builder/build-sign.ts`; `sign` and `startedOn` on the board's cards (`api.ts`) and the Factory page's cards           |
+| Editing a comment  | `Cards.keepComment`; GitHub: `packages/server/src/extensions/github/kept-comments.ts`                                  |
+| The computer name  | `packages/core/src/agents/computer-name.ts`                                                                            |
+| The page           | `packages/dashboard/src/extensions/factory/` (`status-sign.tsx`, `sign-look.ts`, `card-where.ts`, `card-building.tsx`) |
 
 ## Checked and not checked
 
@@ -74,8 +101,9 @@ failed write that does not stop the build, the sign only in Building
 (`github-keep-comment.test.ts`); the words in each language
 (`sign-look.test.ts` in the page, which also checks that no word has a dot
 between); the computer's name (`computer-name.test.ts`
-in the core). Not tried by a test: the sign in a browser on two real
-computers.
+in the core); from the card's comments to its line, and which card moves
+(`card-where.test.ts` in the page). Seen in the browser with a made-up board,
+at computer and phone width. Not tried: two real computers.
 
 ## Open
 

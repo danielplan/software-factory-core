@@ -1,13 +1,14 @@
 // Calls to the code host and the board in the build line (taking a card,
-// checking and pushing its work, opening its pull request): a passing error
+// checking and pushing its work, opening its pull request) and the push of
+// Kobble's own upgrade: a passing error
 // (a TLS handshake that timed out, a 5xx, GitHub silent for a minute, a wake
 // from sleep) is tried again a few times with a growing wait, and only when
 // the host is still down it ends as Slow, which pauses the card ten minutes
 // (usage-limit.ts) instead of ending the run. Anything else (a refusal, the
 // hourly limit) passes through as it is.
 
-import { hiccup, OverLimit, Slow } from "../../../refused.ts";
-import { stopAfter } from "../../../time-limit.ts";
+import { hiccup, OverLimit, Slow } from "./refused.ts";
+import { stopAfter } from "./time-limit.ts";
 
 // How long one call may take, counted from the call itself.
 export const CALL_WITHIN_MS = 60_000;

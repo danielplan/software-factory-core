@@ -27,6 +27,7 @@
   "make_world": "Made up the data for the situations",
   "add_state": "Added a situation",
   "drop_state": "Took a situation away",
+  "drop": "Dropped the exploration",
   "hand_off": "Handed it off",
   "add_exploration": "Kept an idea as a signal",
   "prototype_made": "Finished the prototype",

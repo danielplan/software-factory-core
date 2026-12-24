@@ -2,9 +2,10 @@
 // number with the type as a small coloured icon (its name on hover), its
 // title, and only for a special case one small chip top right (building,
 // asking, paused, a hint sent, waiting, a clash: status-sign.tsx). The column
-// names the stage. While the builder is on it, a thin strip runs and one
-// line says what it does now (the step by step is in the card's panel). The
-// exploration it came from and who builds it are in its panel, not here.
+// names the stage. A started card says on which computer it is; the one this
+// computer is building has a blue edge and Bolt saying what he does now
+// (card-building.tsx; the step by step is in the card's panel). The
+// exploration it came from and the account are in its panel, not here.
 // With a pull request: its link, and Resolve when it clashes with main.
 
 import { ArrowUpRight, GitPullRequest } from "lucide-react";
@@ -20,7 +21,9 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
+import { BoltSays, WhereLine } from "./card-building";
 import { chipOf } from "./card-chip";
+import { buildsHere, whereLine } from "./card-where";
 import { ConflictBox, ResolvingLine } from "./conflict-box";
 import { StatusSign } from "./status-sign";
 import { useStepNamer } from "./use-flow";
@@ -40,6 +43,8 @@ export const Card = memo(function Card({
   const open = use(OpenCard);
   const building = now !== null;
   const chip = chipOf(card, building, t, undefined, useStepNamer());
+  const here = buildsHere(card, now);
+  const where = whereLine(card, here, t);
   return (
     <div
       role="button"
@@ -56,6 +61,8 @@ export const Card = memo(function Card({
         "motion-safe:animate-rise motion-safe:hover:-translate-y-0.5 motion-safe:hover:shadow-card",
         "motion-safe:active:translate-y-0 motion-safe:active:scale-[0.985]",
         card.conflict ? "border-type-bug/50" : "border-border",
+        // Built here: a still blue edge, over the others.
+        here && "border-blue hover:border-blue",
       )}
       style={{ animationDelay: `${String(Math.min(at, 8) * 45)}ms` }}
       onClick={() => {
@@ -75,7 +82,8 @@ export const Card = memo(function Card({
       )}
       <Learned rules={card.learned} />
       <WaitsFor cards={card.waitsFor} />
-      {chip?.kind === "building" && <Building now={now ?? ""} />}
+      {here && <BoltSays step={now ?? ""} />}
+      {where && <WhereLine where={where} />}
       <PullRequest card={card} building={building} />
     </div>
   );
@@ -140,27 +148,6 @@ function TypeMark({ type }: Readonly<{ type: FactoryCard["type"] }>) {
       </TooltipTrigger>
       <TooltipContent>{name}</TooltipContent>
     </Tooltip>
-  );
-}
-
-// While the builder is on the card: a thin strip with a light running along
-// it, and what it does now in one line (nothing yet before its first step).
-function Building({ now }: Readonly<{ now: string }>) {
-  const t = useTranslation().t;
-  return (
-    <>
-      <span
-        aria-hidden
-        className="h-1 w-full overflow-hidden rounded-full bg-blue/15"
-      >
-        <span className="block h-full w-2/5 rounded-full bg-blue motion-safe:animate-run-light" />
-      </span>
-      {now && (
-        <span className="w-full truncate text-xs text-muted-foreground">
-          {t("factory.chip.now", { step: now })}
-        </span>
-      )}
-    </>
   );
 }
 

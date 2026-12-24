@@ -69,3 +69,4 @@ one choice each, with the options considered and the reasons.
 - [0109: Design rules come only from what the team said or picked](0109-design-rules-only-from-the-team.md)
 - [0110: Each question is asked once, and a control is made on demand, kept apart](0110-each-question-once-and-controls-made-on-demand.md)
 - [0111: A card says "every check passes" only when checks ran](0111-a-card-says-every-check-passes-only-when-checks-ran.md)
+- [0112: The test files run side by side, each in a process of its own](0112-test-files-run-side-by-side.md)

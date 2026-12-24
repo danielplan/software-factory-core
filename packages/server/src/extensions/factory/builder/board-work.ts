@@ -140,11 +140,11 @@ export class BoardWork {
       hold: this.holding.view(this.running.keys()),
     };
     const waiting = this.waiting();
-    const signs = this.signs.of(this.options, this.now());
+    const signsOn = this.signs.reader(this.options, this.now());
     return {
       cards: this.cards.map((card) => ({
         ...card,
-        sign: signs.get(card.number) ?? null,
+        ...signsOn(card.number),
         asks:
           (this.asked.has(card.number) || this.decided.has(card.number)) &&
           waiting.has(card.number),
@@ -228,6 +228,7 @@ export class BoardWork {
   }
 
   stop(): void {
+    this.wait.forget();
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
   }
@@ -355,6 +356,7 @@ export class BoardWork {
     const running: Running = { job, title: card.title, steps: [] };
     this.running.set(job.number, running);
     this.options.onChange();
+    const again = () => void this.refresh();
     void this.options.jobs
       .run(
         card,
@@ -367,13 +369,11 @@ export class BoardWork {
           // Set at once, before the card's note goes: a reading meanwhile
           // starts no other card that could not run either.
           onPause: (pause) => {
-            this.wait.set(pause);
+            this.wait.set(pause, again);
           },
           // The card may have moved (taking it) and no event of a board on
           // this computer says so: it is read again at each step.
-          onStep: () => {
-            void this.refresh();
-          },
+          onStep: again,
         },
       )
       .catch((error: unknown) => {
@@ -383,7 +383,7 @@ export class BoardWork {
         this.running.delete(job.number);
         this.endedWhileReading.add(job.number);
         this.options.onChange();
-        void this.refresh();
+        again();
       });
   }
 }

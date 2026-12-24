@@ -27,6 +27,7 @@ import {
 } from "../../cards/cards.ts";
 import { STAGE_COLUMNS } from "../../connect/stages.ts";
 import { Refused } from "../../refused.ts";
+import { inBoardOrder, placeRecord } from "./order.ts";
 
 // The address of a card on the page: the Factory's board, the card open.
 export const cardUrl = (number: number) => `/factory?card=${String(number)}`;
@@ -42,13 +43,12 @@ export function localCards(store: () => KobbleStore): Cards {
   return {
     list: later(() => cards.list()),
     show: later((number: number) => cards.show(number)),
-    move: later((number: number, stage: Stage) => {
-      cards.move(number, stage);
-    }),
+    move: later(cards.move.bind(cards)),
     place: later(cards.place.bind(cards)),
     comment: later((number: number, text: string) => {
       cards.comment(number, text);
     }),
+    keepComment: later(cards.keepComment.bind(cards)),
     create: later(
       (
         title: string,
@@ -140,13 +140,7 @@ export class LocalCards {
   place(number: number, after: number | null): void {
     const moved = this.find(number);
     if (after !== null) this.find(after);
-    const others = this.records().filter((one) => one.number !== number);
-    const at = others.findIndex((one) => one.number === after) + 1;
-    others.splice(at, 0, moved);
-    const store = this.store();
-    for (const [index, card] of others.entries())
-      if (card.order !== index + 1)
-        store.put("cards", { ...card, order: index + 1 });
+    placeRecord(this.store(), moved, after);
   }
 
   comment(number: number, text: string): void {
@@ -154,6 +148,22 @@ export class LocalCards {
       ...card,
       comments: [...card.comments, said(text)],
     }));
+  }
+
+  // The last comment `replaces` says yes to is rewritten; none: added.
+  keepComment(
+    number: number,
+    text: string,
+    replaces: (body: string) => boolean,
+  ): void {
+    this.edit(number, (card) => {
+      const at = card.comments.findLastIndex((one) => replaces(one.body));
+      const old = card.comments[at];
+      const comments = old
+        ? card.comments.with(at, { ...old, body: text })
+        : [...card.comments, said(text)];
+      return { ...card, comments };
+    });
   }
 
   create(
@@ -292,12 +302,8 @@ export class LocalCards {
     this.store().put("cards", change(this.find(number)));
   }
 
-  // In the board's order.
   private records(): LocalCard[] {
-    const rank = (one: LocalCard) => one.order ?? one.number;
-    return this.store()
-      .all("cards")
-      .sort((a, b) => rank(a) - rank(b) || a.number - b.number);
+    return inBoardOrder(this.store());
   }
 
   private cardOf(record: LocalCard): Card {

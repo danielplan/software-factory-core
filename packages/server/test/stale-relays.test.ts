@@ -5,6 +5,7 @@ import { test } from "node:test";
 
 import { stopStaleRelays, staleRelays } from "../src/relay-leftovers.ts";
 import { type Program, programsOf } from "../src/processes.ts";
+import { freePort } from "../../../scripts/test-ports.ts";
 
 // A relay an earlier Kobble left is stopped when nobody listens at its
 // address any more, or nothing started it any more; one that is alive, or
@@ -106,12 +107,8 @@ test(
       listening.listen(0, "127.0.0.1", resolve),
     );
     const alivePort = (listening.address() as { port: number }).port;
-    const closed = createServer();
-    await new Promise<void>((resolve) =>
-      closed.listen(0, "127.0.0.1", resolve),
-    );
-    const deadPort = (closed.address() as { port: number }).port;
-    await new Promise((resolve) => closed.close(resolve));
+    // A port nothing listens on, and nothing else takes meanwhile.
+    const deadPort = await freePort();
     const repository = `acme/relay-${String(process.pid)}`;
     const dead = await startRelay(deadPort, repository);
     const live = await startRelay(alivePort, repository);

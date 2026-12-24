@@ -179,6 +179,8 @@ in a browser again: the keys are type-checked and the words test passes.
   1400px (not from this card).
 - A change made on the board outside Kobble shows with the next reading.
 - Server refusals other than "not in To do" show in English, as elsewhere.
+- Bringing main in: `i18n/resources.ts` clashed, a file every card with new
+  words adds to; a candidate to split.
 
 ## Learnings
 

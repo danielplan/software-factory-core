@@ -11,7 +11,8 @@ import { randomUUID } from "node:crypto";
 
 import type { PlacedStep } from "@software-factory/core";
 
-import { headOf, publishBranch } from "./branches.ts";
+import { headOf } from "../../../push.ts";
+import { publishBranch } from "./branches.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import { checkOnce, type Earlier } from "./checks.ts";
 import { ownStepTurn } from "./copy-products.ts";
@@ -29,7 +30,7 @@ import { earlierWork } from "./run-file.ts";
 import type { Answer, Conversation, LineTools } from "./line-tools.ts";
 import { startCard } from "./claim.ts";
 import { handOver } from "./hand-over.ts";
-import { type CodeHostCall, codeHostCall } from "./code-host-calls.ts";
+import { type CodeHostCall, codeHostCall } from "../../../code-host-calls.ts";
 import { ALREADY_DONE, beforeTaking, doneAlready } from "./take-guards.ts";
 import { checkOutcome, nothingToCheck } from "./check-ends.ts";
 import { forgetCheck, readCheck } from "./check-file.ts";
@@ -217,7 +218,13 @@ export class BuildLine {
   // an old install (an old Kobble, say) after main moved on.
   private async sync(): Promise<Outcome> {
     const copy = await this.tools.at.build();
-    await copy.prepareSharedBranch(branchOf(this.tools.card.number));
+    try {
+      await copy.prepareSharedBranch(branchOf(this.tools.card.number));
+    } catch (error) {
+      // Opened by hand since the card was taken: left to that person.
+      if (await this.tools.byHand()) return { kind: "left" };
+      throw error;
+    }
     const elsewhere = await this.tools.codeHost.originProblem(copy.path);
     if (elsewhere) return setupStop(elsewhere);
     const clashes = await copy.bringInMain();
