@@ -71,6 +71,10 @@ Reviewed the diff against the plan and the callers of what changed.
 - `builder-pill.tsx` and `setup-keys.tsx` also open a stream each through `useFactoryState`;
   `useStateRead` would do.
 
+## Learnings
+
+Written to the lessons: `useStateRead` over a second stream (building-the-page), a setting saved as
+empty (empty-settings), trying Merge on the demo board. No design rule: the card brought no correction.
 
 ## Feature check
 
