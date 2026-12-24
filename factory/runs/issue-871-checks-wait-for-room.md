@@ -166,3 +166,19 @@ for more than half an hour.
 - **Answer:** Ready to merge
 - **Say:** A card that runs out of disk space now waits and carries on by itself.
   All 8 points were seen working, with a small real disk standing in for a full one.
+
+## Merged with main's #883
+
+Main changed the end of the line while this card waited: merge on green and its
+check of main after the merge are gone, and the merge is a step of its own.
+This card's wait before merging, its wait after it and the `waiting-room` note
+went with them, so promises 6 and 7 of the proof above describe code that is no
+longer there. The checks before a merge, also those after main moved, are the
+`checks` step, which waits for room (`checks-step.ts`,
+`disk-wait-checks.test.ts`). The feature check did not look again.
+
+## Later
+
+- A job that goes on at `checks` after any pause skips Implement, and so has
+  no description of its own for the pull request. This was so before the card;
+  the disk wait makes it happen more often.

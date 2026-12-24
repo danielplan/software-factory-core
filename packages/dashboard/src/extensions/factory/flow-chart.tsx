@@ -27,7 +27,10 @@ import {
   NODE_WIDTH,
   PHASE_Y,
   type StepMark,
+  TO_DONE,
 } from "./flow-layout";
+import { stepName } from "./step-names";
+import { labelWords, whenWords } from "./flow-words";
 
 type PhaseNode = Node<{ phase: FlowPhase; width: number }, "phase">;
 
@@ -55,6 +58,12 @@ export type Shown = {
   failures: Record<string, number> | null;
 };
 
+// The column a spot without a step stands for.
+function columnOf(id: string) {
+  if (id === FROM_TODO) return "factory.columns.todo";
+  return id === TO_DONE ? "factory.columns.done" : "factory.columns.review";
+}
+
 function nodesOf(
   layout: FlowLayout,
   names: (id: string) => string | null,
@@ -74,10 +83,9 @@ function nodesOf(
     position: { x: spot.x, y: spot.y },
     data: {
       step: spot.step,
-      name: t(
-        spot.id === FROM_TODO
-          ? "factory.columns.todo"
-          : "factory.columns.review",
+      name: spot.step ? stepName(spot.step, t) : t(columnOf(spot.id)),
+      early: spot.early.map((when) =>
+        t("factory.flow.endsEarly", { when: whenWords(when, t) }),
       ),
       from:
         spot.step && spot.step.by !== "factory" ? names(spot.step.by) : null,
@@ -90,7 +98,7 @@ function nodesOf(
   return [...phases, ...dots];
 }
 
-function edgesOf(layout: FlowLayout): Edge[] {
+function edgesOf(layout: FlowLayout, t: TFunction): Edge[] {
   return layout.links.map((link) => ({
     id: `${link.from}-${link.to}`,
     source: link.from,
@@ -102,7 +110,7 @@ function edgesOf(layout: FlowLayout): Edge[] {
       borderRadius: 12,
       ...(link.offset ? { offset: link.offset } : {}),
     },
-    ...(link.label ? { label: link.label } : {}),
+    ...(link.label ? { label: labelWords(link.label, t) } : {}),
     labelStyle: {
       fontSize: 10.5,
       ...(link.fail ? { fill: "var(--destructive)" } : {}),
@@ -134,20 +142,23 @@ export function FlowChart({
   shown,
   onChoose,
   box,
+  auto,
 }: Readonly<{
   view: FlowView;
+  // Whether Merge by itself is on.
+  auto: boolean;
   names: (id: string) => string | null;
   shown: Shown;
   onChoose: (id: string | null) => void;
   box: () => HTMLElement | null;
 }>) {
   const t = useTranslation().t;
-  const layout = flowLayout(view);
+  const layout = flowLayout(view, auto);
   const nodes = nodesOf(layout, names, shown, t);
   return (
     <ReactFlow
       nodes={nodes}
-      edges={edgesOf(layout)}
+      edges={edgesOf(layout, t)}
       nodeTypes={TYPES}
       onInit={(flow) => {
         const element = box();

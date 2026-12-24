@@ -57,3 +57,15 @@ test("with no such comment it adds one", async () => {
   assert.equal(added.length, 1);
   assert.ok(added[0]?.includes("status one"));
 });
+
+test("an id remembered for one comment is not used for another", async () => {
+  const { cli, calls } = cliWith([
+    { id: "IC_1", body: "status one" },
+    { id: "IC_2", body: "paused one" },
+  ]);
+  const cards = githubCards(cli, BOARD);
+  await cards.keepComment?.(3, "status two", isStatus);
+  await cards.keepComment?.(3, "paused two", (b) => b.startsWith("paused"));
+  const edits = calls.filter((c) => c[0] === "api" && c[1] === "graphql");
+  assert.ok(edits[1]?.includes("id=IC_2"));
+});

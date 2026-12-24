@@ -3,7 +3,7 @@
 // exploration's handed-off prototype, or a fix of a signal. Read from what
 // the builder last read of the board.
 
-import type { BuildSign } from "../../build-sign-view.ts";
+import type { BuildSign, StartedOn } from "../../build-sign-view.ts";
 import type {
   Asking,
   CardView,
@@ -65,6 +65,8 @@ export type FactoryCard = {
   // What the builder is doing on it, while it is building (the same on
   // every computer that reads the board): its status sign.
   sign: BuildSign | null;
+  // Where it was last started, while it is in To do or Building.
+  startedOn: StartedOn | null;
 };
 
 export type FactoryView = {
@@ -165,7 +167,7 @@ export function factoryView(
         planned: card.planned ?? false,
         estimate: card.estimate ?? null,
         waitsForKobble: keptWaiting(card, column),
-        ...whileBuilding(card, column),
+        ...builderMarks(card, column),
       },
     };
   });
@@ -177,15 +179,22 @@ export function factoryView(
     stuck: work?.stuck ?? [],
     columns: FACTORY_COLUMNS.map((column) => ({
       ...column,
-      // The cards handed back with a hint first, else the board's order.
-      cards: cards
-        .filter((one) => one.column === column.id)
-        .map((one) => one.card)
-        .sort((a, b) => Number(b.hint) - Number(a.hint)),
+      cards: ordered(
+        column.id,
+        cards.filter((one) => one.column === column.id).map((one) => one.card),
+      ),
     })),
     builder: builderOf(work),
     hold: holdOf(work),
   };
+}
+
+// Done shows the newest cards first (the highest number); every other column
+// keeps the board's order, the cards handed back with a hint first.
+function ordered(column: Column, cards: FactoryCard[]): FactoryCard[] {
+  return column === "done"
+    ? cards.sort((a, b) => b.number - a.number)
+    : cards.sort((a, b) => Number(b.hint) - Number(a.hint));
 }
 
 // What a card in Review or being settled shows: a clash with main (Resolve),
@@ -201,12 +210,13 @@ function marksOf(card: CardView, column: Column | null) {
 }
 
 // Who builds a card and what the builder does on it: shown only while it
-// is in Building.
-function whileBuilding(card: CardView, column: Column | null) {
+// is in Building. In Building and To do, where it was last started.
+function builderMarks(card: CardView, column: Column | null) {
   const building = column === "building";
   return {
     builtBy: building ? (card.builtBy ?? null) : null,
     sign: building ? (card.sign ?? null) : null,
+    startedOn: building || column === "todo" ? (card.startedOn ?? null) : null,
   };
 }
 
@@ -247,7 +257,8 @@ function builderOf(work: WorkView | null): FactoryView["builder"] {
     now: Object.fromEntries(
       cards.map((one) => [
         one.number,
-        one.activity ?? `Started ${one.what} it`,
+        // Nothing before its first step: the page says it is getting started.
+        one.activity ?? "",
       ]),
     ),
     working:

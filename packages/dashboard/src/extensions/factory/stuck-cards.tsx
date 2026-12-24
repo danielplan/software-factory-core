@@ -180,7 +180,7 @@ function StuckCard({
       <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
         {t("builder.stuck.moveTitle")}
         <span className="ml-1.5 font-normal normal-case tracking-normal">
-          {t(move)}
+          {t(one.heldIn ? "builder.stuck.moveByHand" : move)}
         </span>
       </p>
       {one.ask && one.ask.answers.length > 0 && (

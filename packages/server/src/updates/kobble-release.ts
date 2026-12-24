@@ -11,6 +11,7 @@ import { compareVersions } from "@software-factory/core";
 
 import type { PullRequest } from "../code-host.ts";
 import { upgradeBranch, type UpgradeStage } from "./self-upgrade.ts";
+import { type UpgradeProblem, upgradeProblem } from "./upgrade-problem.ts";
 
 export type ReleaseView = {
   // The newest release, when it is newer than this factory's; else null.
@@ -24,7 +25,7 @@ export type ReleaseView = {
   // Where the upgrade is while Kobble makes it; null when it does not run.
   upgrading: UpgradeStage | null;
   // Why the last upgrade stopped; null when it did not.
-  problem: string | null;
+  problem: UpgradeProblem | null;
 };
 
 // The newest version among the core's tags ("refs/tags/release-0.12.0"),
@@ -69,7 +70,7 @@ export class KobbleReleases {
   private newest: string | null = null;
   private pullRequest: ReleaseView["pullRequest"] = null;
   private upgrading: UpgradeStage | null = null;
-  private problem: string | null = null;
+  private problem: UpgradeProblem | null = null;
   // The versions upgraded by themselves once: a failed one waits for a
   // press instead of being tried every hour.
   private readonly tried = new Set<string>();
@@ -155,7 +156,10 @@ export class KobbleReleases {
       this.options.onChange();
       this.options.onMerged?.();
     } catch (error) {
-      this.problem = `Kobble could not merge its upgrade's pull request: ${error instanceof Error ? error.message : String(error)}`;
+      const why = error instanceof Error ? error.message : String(error);
+      this.problem = upgradeProblem(
+        new Error(`Kobble could not merge its upgrade's pull request: ${why}`),
+      );
       this.options.onChange();
     } finally {
       this.merging = false;
@@ -195,7 +199,7 @@ export class KobbleReleases {
       },
       (error: unknown) => {
         this.upgrading = null;
-        this.problem = error instanceof Error ? error.message : String(error);
+        this.problem = upgradeProblem(error);
         this.options.onChange();
       },
     );

@@ -24,8 +24,9 @@ at every project once an hour, every five minutes while a disk has less than
   Settings › Prototypes (14 unless set; 0 never), or after an hour unused
   while the disk is nearly full.
 
-The builder's copies go by themselves once their card leaves building ([the
-builder's working copies](build-copies.md)).
+The builder's copies go by their card ([the builder's working
+copies](build-copies.md)): the hub empties idle ones and takes away those of
+merged or closed cards.
 
 What may go is as before: never a copy with unsaved work (no new files
 either), a running or a locked one. Nothing outside the projects' copies is
@@ -80,12 +81,9 @@ as above (`withRoom` and `waitForRoom` in `builder/disk-pause.ts`):
   result counts.
 - **The check on main** ([main check](factory-checks.md)) waits the same way,
   and what it found on a full disk is not kept.
-- **Before merging** (merge on green) the card waits; once there is room it
-  merges, without building again.
-- **The check of main after the merge**: the card is merged by then, so the job
-  itself waits, says so once on the card (a `waiting-room` note, so the
-  card's history does not count it as a session), and checks main again. A
-  change is never taken back out for a failure on a full disk.
+- **Before merging**, when main moved since the checks, they run again
+  ([the merge step](factory.md)) and wait the same way. The merge itself
+  takes no room, and nothing runs after it.
 
 ## What was checked
 

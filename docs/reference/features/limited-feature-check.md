@@ -26,8 +26,8 @@ test") after the whole build, waiting for the owner
   this is the one case where a promise Not proven goes with `done`
   (`builder/not-proven.ts` lets a limited check pass).
 - **The card waits for the owner.** When the checks pass, the hand-over
-  (`builder/hand-over.ts`) opens the pull
-  request but does not merge on green; the card goes to Review
+  (`builder/proven-step.ts`) opens the pull
+  request but does not merge by itself; the card goes to Review
   ("review-ready") with the check's words. An owner's own "merge" still
   merges.
 - **A check that cannot look at all** (no device or emulator, the app will

@@ -9,7 +9,6 @@
 
 import { join } from "node:path";
 
-import { inChecksTurn, WAITING_TURN } from "./checks-turn.ts";
 import type { Disk } from "./disk-pause.ts";
 import { checkEnvOf, envOfCopy } from "./copy-env.ts";
 import { type MainOptions, pastMainFailures } from "./main-fails.ts";
@@ -117,17 +116,9 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
     ...withReport(
       await pastMainFailures(
         mainOptionsOf(options, changed),
-        await runChecks(
-          copy,
-          checks,
-          options.shell,
-          (c) => {
-            onActivity(`Checking ${c.name}: ${c.command}`);
-          },
-          () => {
-            onActivity(WAITING_TURN);
-          },
-        ),
+        await runChecks(copy, checks, options.shell, (c) => {
+          onActivity(`Checking ${c.name}: ${c.command}`);
+        }),
       ),
       shared,
     ),
@@ -165,10 +156,7 @@ function mainOptionsOf(options: CheckOptions, changed: string[]): MainOptions {
     ...(options.cards ? { cards: options.cards } : {}),
     ...(options.shell ? { shell: options.shell } : {}),
     ...(options.disk ? { disk: options.disk } : {}),
-    runIn: (folder, own) =>
-      runChecks(folder, own, options.shell, undefined, () => {
-        onActivity(WAITING_TURN);
-      }),
+    runIn: (folder, own) => runChecks(folder, own, options.shell),
     onActivity,
   };
 }
@@ -263,24 +251,11 @@ const NO_TESTS = /\bno tests found\b/i;
 
 // Runs the checks, each after its packages are there; never throws. A
 // recheck with no tests to run is no failure: the full check runs instead.
-// Real checks wait their turn on this computer (see checks-turn.ts).
 export async function runChecks(
   copy: string,
   checks: Check[],
   shell: Shell = realShell,
   onStep: (check: Check) => void = () => undefined,
-  onWait: () => void = () => undefined,
-): Promise<CheckOutcome> {
-  const work = () => runEach(copy, checks, shell, onStep);
-  if (shell !== realShell || checks.length === 0) return work();
-  return inChecksTurn(work, { onWait });
-}
-
-async function runEach(
-  copy: string,
-  checks: Check[],
-  shell: Shell,
-  onStep: (check: Check) => void,
 ): Promise<CheckOutcome> {
   const results: CheckResult[] = [];
   for (const check of checks) {

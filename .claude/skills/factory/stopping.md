@@ -17,14 +17,13 @@ Read this from [board.md](board.md) when a card leaves something open.
 - If a tool fails, try its supported recovery or another supported tool
   within the same access rules, at most twice per failure, then use the
   next-best way above. Finish independent work and preserve the checkpoint.
-  Stop with `STATUS: setup` only when nothing of the card can be delivered
+  Finish `factory_problem` only when nothing of the card can be delivered
   or honestly checked any other way, or the access rules themselves forbid
   what is needed: the exact failure, what you tried, what you did instead,
   and what remains. Do not keep trying, wait, or look for a way round the
   access rules. Preserve missing proof.
-- Use `STATUS: blocked` when reasonable interpretations change the owner's
+- Finish `needs_you` when reasonable interpretations change the owner's
   agreed outcome, or when continuing requires authority that only the owner
   can provide. For an outcome, give the consequences of at least two
-  choices. For authority, include `"needs": "authority"` in the ask block
-  and name the authority the owner must supply. Never ask for a secret in
+  choices. For authority, name in the question what the owner must supply. Never ask for a secret in
   the question. Ask one question and include your recommendation.

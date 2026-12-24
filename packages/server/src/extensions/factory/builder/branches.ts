@@ -3,14 +3,8 @@
 import { run, stageAllButSettings } from "@software-factory/core";
 
 import { branchOf } from "../../../cards/cards.ts";
-import { gitHiccup, Slow } from "../../../refused.ts";
-import { CHECKED_COMMIT } from "../../../verify-command.ts";
-import { type CodeHostCall, directly } from "./code-host-calls.ts";
-
-// The commit the copy is on: a session that moved it did some work.
-export async function headOf(folder: string): Promise<string> {
-  return (await run("git", ["-C", folder, "rev-parse", "HEAD"])).trim();
-}
+import { headOf, pushBranch, refusal } from "../../../push.ts";
+import { type CodeHostCall, directly } from "../../../code-host-calls.ts";
 
 // Commits whatever the builder left uncommitted (never a settings file),
 // through the repository's own git hooks. Only settings files left over (an
@@ -25,43 +19,6 @@ export async function commitLeft(
   await stageAllButSettings(folder);
   if ((await git("diff", "--cached", "--name-only")).trim() === "") return null;
   return await refusal(git("commit", "--quiet", "-m", message));
-}
-
-// Puts the copy's work on the card's branch where the code lives, through
-// the repository's own git hooks (a pre-push check runs here). Only work
-// whose checks pass is pushed. What the hooks said when they refused it;
-// null when it is pushed. GitHub not answering the push (an error page, or
-// out of reach) is Slow, not a refusal: the card pauses and pushes again
-// a little later, instead of the builder fixing work nothing is wrong with.
-// With `checked`, the commit the factory's checks ran on: when the copy is
-// on that very commit, the hooks before the push are skipped (they would
-// only run the checks again); when it moved on (a commit hook changed the
-// work), they run, and the factory's own verify checks only what changed
-// since that commit.
-export async function pushBranch(
-  folder: string,
-  branch: string,
-  checked?: string,
-): Promise<string | null> {
-  const same = checked !== undefined && checked === (await headOf(folder));
-  const refused = await refusal(
-    run(
-      "git",
-      [
-        "-C",
-        folder,
-        "push",
-        "--quiet",
-        "--force",
-        ...(same ? ["--no-verify"] : []),
-        "origin",
-        `HEAD:refs/heads/${branch}`,
-      ],
-      checked ? { env: { [CHECKED_COMMIT]: checked } } : {},
-    ),
-  );
-  if (refused !== null && gitHiccup(refused)) throw new Slow(refused);
-  return refused;
 }
 
 // The card's work committed and pushed, both through the git hooks; why
@@ -141,14 +98,4 @@ export async function commitTurn(
     `#${String(card.number)} ${card.title}`,
   );
   if (refused) onActivity(`The git hooks refused the commit: ${refused}`);
-}
-
-async function refusal(done: Promise<string>): Promise<string | null> {
-  try {
-    await done;
-    return null;
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    return message.replace(/^git .*? failed: /, "");
-  }
 }

@@ -223,6 +223,16 @@ function ReleaseBox({
       <span className="text-foreground-2">
         <Markdown text={upgradeLine(release, m, byItself)} />
       </span>
+      {problem && !upgrading && (
+        <details className="text-xs text-muted-foreground">
+          <summary className="cursor-pointer">
+            {m("updates.release.fullOutput")}
+          </summary>
+          <pre className="mt-1.5 max-h-60 overflow-auto whitespace-pre-wrap break-words">
+            {problem.full}
+          </pre>
+        </details>
+      )}
       {(canStart || pullRequest) && (
         <div className="flex flex-wrap items-center gap-3">
           {canStart && (

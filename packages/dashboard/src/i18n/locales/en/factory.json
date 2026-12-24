@@ -63,7 +63,6 @@
     "hint": "Hint sent",
     "waiting": "Waiting",
     "unfinished": "Not finished",
-    "now": "Now: {{step}}",
     "notSeen_one": "{{count}} of {{of}} not seen",
     "notSeen_other": "{{count}} of {{of}} not seen",
     "notSeenAlone_one": "{{count}} not seen",
@@ -113,7 +112,7 @@
   },
   "conflict": {
     "clashes": "Clashes with main",
-    "asked": "Back in To do: the builder resolves it and merges it",
+    "asked": "Back in To do: the builder brings in main, checks and merges it",
     "resolving": "The builder is resolving the clash with main",
     "merge": "Merge"
   },
@@ -177,60 +176,7 @@
     "nothingToChange": "Nothing to change: done already",
     "other": "Update",
     "held": "Paused",
-    "tried": "You tried it: it works",
-    "waitingRoom": "Merged, waits for room on the disk to check main"
-  },
-  "flow": {
-    "open": "How it builds",
-    "title": "How the builder builds a card",
-    "about": "How the builder takes a card from To do to Review, step by step, from the installed extensions.",
-    "from": "from {{extension}}",
-    "phases": {
-      "prepare": "Prepare",
-      "build": "Build",
-      "verify": "Verify",
-      "test": "Test",
-      "hand-over": "Hand over"
-    },
-    "legend": {
-      "agent": "Agent: Claude Code following a skill",
-      "runner": "Runner: the factory's own code",
-      "asks": "Can stop and ask you"
-    },
-    "agent": "Agent: Claude Code",
-    "runner": "Runner: the factory's own code",
-    "addedBy": "Added by {{extension}}",
-    "addedInstead": "Added by {{extension}}, in place of {{step}}",
-    "canAsk": "Can stop and ask you",
-    "skillAbout": "The skill the agent follows in this step.",
-    "outcomes": "Where it goes",
-    "limit": "Limit",
-    "does": "What the runner does",
-    "passes": "passes → {{next}}",
-    "asks": "{{when}} → stops and asks you on the card",
-    "goesTo_one": "{{when}} → {{to}} (once, then asks you)",
-    "goesTo_other": "{{when}} → {{to}} (up to {{count}} times, then asks you)",
-    "close": "Close",
-    "readSkill": "Read what it says",
-    "hideSkill": "Hide it",
-    "lines": "Lines",
-    "everyCard": "Every card",
-    "lineAbout": "Cards labelled “{{label}}” walk this line. It leaves out: {{steps}}.",
-    "failed_one": "failed {{count}}×",
-    "failed_other": "failed {{count}}×",
-    "ofRuns": "{{n}} of 10",
-    "modes": {
-      "line": "The line",
-      "card": "Run of #{{n}}",
-      "failures": "Failures, last 10 runs"
-    },
-    "inRun": {
-      "now": "In #{{n}}: on it now",
-      "passed": "In #{{n}}: passed",
-      "failed": "In #{{n}}: failed",
-      "stopped": "In #{{n}}: stopped"
-    },
-    "seeRun": "See where it is on the line"
+    "tried": "You tried it: it works"
   },
   "change": {
     "title": "Ask for a change",
@@ -255,7 +201,7 @@
     "replaces": "A new key replaces the one saved, which is never shown. Kept only on this computer; the AI never sees it."
   },
   "autoMerge": {
-    "on": "Merges by itself once its checks pass",
+    "on": "Merges by itself once everything is proven",
     "off": "Waits for you to merge"
   },
   "proof": {
@@ -279,7 +225,7 @@
   },
   "mergeAll": {
     "button": "Merge all",
-    "done": "{{merged}} merged, {{resolving}} back in To do to resolve and merge."
+    "done": "{{merged}} merged, {{resolving}} back in To do to bring in main, check and merge."
   },
   "pause": {
     "pause": "Pause",
@@ -297,7 +243,8 @@
       "github-limit": "GitHub's hourly limit is used up",
       "claude-unreachable": "Claude could not be reached",
       "disk-full": "There is not enough room on the disk",
-      "folder-busy": "A program still runs in the card's old folder"
+      "folder-busy": "A program still runs in the card's old folder",
+      "tool-missing": "git or the AI's app (Claude Code or Codex) cannot be run. Check that both start in a terminal; on a Mac, Apple's licence may need accepting"
     }
   },
   "sign": {
@@ -339,7 +286,9 @@
       "record-learnings": "Record learnings",
       "checks": "Run the checks",
       "fix-checks": "Fix the checks",
-      "pull-request": "Open the pull request"
+      "pull-request": "Open the pull request",
+      "proven": "Everything proven?",
+      "merge": "Merge"
     },
     "does": {
       "take": "Moves the card to Building and prepares its own copy and branch.",
@@ -352,7 +301,9 @@
       "record-learnings": "Writes down what this card taught, for the next one.",
       "checks": "Runs all the checks on everything the card changed and pushes it.",
       "fix-checks": "Fixes what the checks found red, at its cause.",
-      "pull-request": "Opens the pull request and moves the card to Review."
+      "pull-request": "Opens the pull request, with what is still open.",
+      "proven": "Yes sends the card on to Merge; else it waits in Review with what is open.",
+      "merge": "Merges it while the checked branch holds the newest main, and the card is Done."
     }
   },
   "answer": {

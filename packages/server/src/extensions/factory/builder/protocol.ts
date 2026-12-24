@@ -16,15 +16,12 @@ export const NOTES = [
   "not-started",
   "started",
   "progress",
-  // Merged, and main is not checked yet: the disk has too little room.
-  "waiting-room",
   "moved-back",
   "review-ready",
-  // Merged on green: the builder merged it itself.
+  // Merged by the builder: everything proven, or the owner pressed Merge.
   "merged",
-  // Merge on green could not merge it because main moved on while it was
-  // built (another card merged first): it goes back to To do, to be built
-  // again on the newest main.
+  // Written by earlier releases when main had moved on and the card went
+  // back to To do; still read on those cards, never written now.
   "merge-again",
   "fixed",
   "checks-failed",
@@ -58,7 +55,6 @@ export type Note = (typeof NOTES)[number];
 // The notes that say who has the card: every one but the reports.
 export const REPORTS: readonly Note[] = [
   "progress",
-  "waiting-room",
   "not-started",
   "paused",
   "held",
@@ -105,8 +101,8 @@ export function readNote(body: string): Note | null {
 const UNTIL = /<!-- software-factory:until (\S+) -->/;
 const REASON = /<!-- software-factory:reason (\S+) -->/;
 
-// Why a card pauses: Claude's usage limit, GitHub's hourly limit and a
-// full disk stop every card, the others only their own.
+// Why a card pauses: Claude's usage limit, GitHub's hourly limit, a full
+// disk and a program that cannot be run stop every card, the others only their own.
 export const PAUSE_REASONS = [
   "usage-limit",
   "github-slow",
@@ -116,6 +112,8 @@ export const PAUSE_REASONS = [
   "disk-full",
   // A program still runs in the folder an older Kobble built the card in.
   "folder-busy",
+  // git or the agent's command cannot be run.
+  "tool-missing",
 ] as const;
 export type PauseReason = (typeof PAUSE_REASONS)[number];
 

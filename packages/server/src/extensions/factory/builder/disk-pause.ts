@@ -37,15 +37,13 @@ export async function waitForRoom(tools: Disk): Promise<void> {
 
 // Runs checks with room on the disk: waits first while there is too little. A
 // failure with the disk full by then does not count: the work runs again once
-// there is room. `wait` is how to wait: the card's pause, unless the job has
-// to wait itself (merge-on-green.ts).
+// tidying made room, else the card waits.
 export async function withRoom<T>(
   disk: Disk,
   work: () => Promise<T>,
   failed: (result: T) => boolean,
-  wait: (disk: Disk) => Promise<void> = waitForRoom,
 ): Promise<T> {
-  await wait(disk);
+  await waitForRoom(disk);
   for (let n = 0; n < DISK_RERUNS; n++) {
     try {
       const result = await work();
@@ -53,7 +51,7 @@ export async function withRoom<T>(
     } catch (error) {
       if (error instanceof Paused || !disk.full?.()) throw error;
     }
-    await wait(disk);
+    await waitForRoom(disk);
   }
   return await work();
 }

@@ -67,6 +67,8 @@ export type CardRun = {
   ended: string | null;
   steps: StepRun[];
   pullRequestLeft?: PullRequestLeft;
+  // What the builder said it did not prove, until the check answers it.
+  doubts?: string[];
 };
 
 export const RUN_HISTORY_DAYS = 30;
@@ -202,6 +204,11 @@ export class BuildRun {
     this.save();
   }
 
+  keepDoubts(doubts: string[]): void {
+    this.run.doubts = doubts;
+    this.save();
+  }
+
   // Only the pull request is left to open, on this commit.
   leavePullRequest(left: PullRequestLeft): void {
     this.run.pullRequestLeft = left;
@@ -280,6 +287,12 @@ export function pullRequestLeftBy(
   return lastRunThatGotOn(runs, card)?.pullRequestLeft ?? null;
 }
 
+// What the card's last run that said any left unproven: a job that goes on
+// later keeps them for the feature check to answer.
+export function doubtsOf(runs: CardRun[], card: number): string[] {
+  return runs.findLast((one) => one.card === card && one.doubts)?.doubts ?? [];
+}
+
 // Each card's last run, and over the last `of` runs, how many failed or
 // stopped at each step.
 export function runsView(
@@ -304,7 +317,8 @@ export function runsView(
 export function recordedOf(
   outcome: Outcome,
 ): [Exclude<StepOutcome, "now">, string | null, RunReason?] {
-  if (outcome.kind === "pass") return ["passed", null];
+  if (outcome.kind === "pass" || outcome.kind === "end")
+    return ["passed", null];
   if (outcome.kind === "fail")
     return ["failed", outcome.report, "check-failed"];
   if (outcome.kind === "stop") {
@@ -315,10 +329,7 @@ export function recordedOf(
         : outcome.text;
     return ["stopped", note, reason];
   }
-  return [
-    "stopped",
-    outcome.why ?? "Left to the person working on it by hand.",
-  ];
+  return ["stopped", "Left to the person working on it by hand."];
 }
 
 function stopReason(note: string): RunReason {

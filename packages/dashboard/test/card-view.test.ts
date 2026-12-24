@@ -173,7 +173,6 @@ test("each builder note is one short line that never repeats its text", () => {
     factory("review-ready", "Built, and every check passes: … is ready"),
     factory("checks-failed", "…"),
     factory("fixed", "…"),
-    factory("waiting-room", "Merged. Waiting for room…"),
     factory("something-new", "…"),
   ];
   assert.deepEqual(
@@ -187,7 +186,6 @@ test("each builder note is one short line that never repeats its text", () => {
       "Ready for review",
       "Some checks still fail",
       "Answered the review",
-      "Merged, waits for room on the disk to check main",
       "Update",
     ],
   );
@@ -268,6 +266,20 @@ test("a paused card's line says why and when it carries on; with no reason, only
     /^Paused, carries on by itself at about \d\d:\d\d( [AP]M)?$/,
   );
   assert.equal(noteLine(said, 1, en), "Paused, it carries on by itself");
+});
+
+test("a card waiting in To do says the same why as a building one", () => {
+  const words = statusOf(
+    {
+      place: "todo",
+      building: false,
+      planned: true,
+      said: [factory("paused")],
+      pause: { until: "2026-12-12T17:45:00Z", reason: "tool-missing" },
+    },
+    en,
+  ).words;
+  assert.match(words, /^Paused: .*git.*Carries on by itself at about/);
 });
 
 test("Carry on now shows only on a card that waits for a pause to end", () => {

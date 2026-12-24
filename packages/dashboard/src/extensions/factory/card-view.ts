@@ -90,7 +90,6 @@ type NoteKey =
   | "byHand"
   | "nothingToChange"
   | "tried"
-  | "waitingRoom"
   | "held"
   | "other";
 const NOTE_WORDS: Record<string, NoteKey | undefined> = {
@@ -113,7 +112,6 @@ const NOTE_WORDS: Record<string, NoteKey | undefined> = {
   "by-hand": "byHand",
   "nothing-to-change": "nothingToChange",
   tried: "tried",
-  "waiting-room": "waitingRoom",
   held: "held",
 };
 
@@ -255,7 +253,7 @@ export function statusOf(
   card: Card,
   m: TFunction = ENGLISH,
 ): { words: string; where: Where } {
-  if (card.pause && card.building)
+  if (card.pause)
     return {
       words: pauseLine(card.pause, m),
       where: "other",

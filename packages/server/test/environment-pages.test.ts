@@ -103,7 +103,8 @@ test("every page of Kobble loads on the environment with Acme's data", async () 
         todo: [48, 49],
         building: [46, 47],
         review: [44, 45],
-        done: [41, 42, 43],
+        // Done shows the newest first.
+        done: [43, 42, 41],
       },
     );
     const card = await env.read<{ title: string }>(

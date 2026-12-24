@@ -3,9 +3,6 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { run } from "@software-factory/core";
-
-import { cardCopyName } from "../src/extensions/factory/builder/card-copies.ts";
 import type { JobsOptions } from "../src/extensions/factory/builder/jobs.ts";
 import {
   readNote,
@@ -13,9 +10,16 @@ import {
 } from "../src/extensions/factory/builder/protocol.ts";
 import { pretendClaude, project, settled, setUp } from "./builder-stage.ts";
 import { cardFour } from "./card-four.ts";
+import {
+  aCard,
+  checksThat,
+  mainMoves,
+  merging,
+  writesHello,
+} from "./merge-stage.ts";
 
-// The disk fills while a card is built: its checks, its fix attempts and the
-// check of main do not run on it. The card waits, keeps its work, and carries
+// The disk fills while a card is built: its checks and its fix attempts do not
+// run on it, nor the checks again before a merge. The card waits, keeps its work, and carries
 // on once there is room; a check that failed on a full disk does not count.
 
 const GB = 1024 ** 3;
@@ -26,9 +30,8 @@ type Disk = { full: boolean; tidyFrees: boolean };
 type Story = {
   // What fills the disk: Implement, or the first run of the checks (which
   // then fails).
-  fills: "implement" | "checks" | "main";
+  fills: "implement" | "checks";
   tidyFrees?: boolean;
-  merge?: boolean;
 };
 
 async function building(story: Story) {
@@ -42,8 +45,6 @@ async function building(story: Story) {
   });
   let clock = 0;
   let checks = 0;
-  const waits: number[] = [];
-  const merged: number[] = [];
   const options: Partial<JobsOptions> = {
     now: () => new Date(clock),
     room: () => {
@@ -51,39 +52,22 @@ async function building(story: Story) {
       return Promise.resolve(disk.full ? 3 * GB : null);
     },
     full: () => disk.full,
-    // Waiting inside a job: the owner frees the disk meanwhile.
-    wait: (ms) => {
-      waits.push(ms);
-      disk.full = false;
-      return Promise.resolve();
-    },
     shell: (_, command) => {
       if (command === "npm ci")
         return Promise.resolve({ ok: true, output: "" });
       checks += 1;
-      const fillsNow =
-        (story.fills === "checks" && checks === 1) ||
-        (story.fills === "main" && checks === 2);
+      const fillsNow = story.fills === "checks" && checks === 1;
       if (fillsNow) disk.full = true;
       return Promise.resolve({ ok: !fillsNow, output: "1 test failed" });
     },
-    ...(story.merge ? { mergeOnGreen: () => true } : {}),
   };
   const staged = setUp(kept, claude, made.copy, [], 1, options, {
     now: () => new Date(clock),
   });
-  if (story.merge)
-    staged.prs.pullRequests.merge = async (number) => {
-      merged.push(number);
-      const copy = await made.copy(cardCopyName(4));
-      return (await run("git", ["-C", copy.path, "rev-parse", "HEAD"])).trim();
-    };
   const notes = () => kept.get(4)?.comments ?? [];
   return {
     ...staged,
     disk,
-    waits,
-    merged,
     checks: () => checks,
     stage: () => kept.get(4)?.stage,
     notes: () => notes().map((c) => readNote(c.body)),
@@ -146,32 +130,48 @@ test("tidying makes the room: the failed checks run again at once, without a wai
   assert.ok(!card.notes().includes("paused"));
 });
 
-test("a full disk before merging: the card waits, then merges without building again", async () => {
-  const card = await building({ fills: "main", merge: true });
-  // Full once the checks before the pull request passed.
-  const find = card.prs.pullRequests.open;
-  card.prs.pullRequests.open = async (options) => {
-    card.disk.full = true;
-    return await find(options);
+test("main moved before the merge on a full disk: the card waits to check it again, then merges", async () => {
+  const { copy, folder } = await project();
+  const kept = aCard();
+  const { claude } = writesHello();
+  const host = merging(folder);
+  const disk = { full: false };
+  let checks = 0;
+  let clock = 0;
+  // Another card is merged, and the disk fills, as the pull request opens.
+  const open = host.codeHost.open;
+  host.codeHost.open = async (options) => {
+    await mainMoves(folder);
+    disk.full = true;
+    return await open(options);
   };
-  await card.build();
-  assert.deepEqual(card.merged, []);
-  assert.equal(reasonOf(card.last()), "disk-full");
+  const { work } = setUp(
+    kept,
+    claude,
+    copy,
+    [],
+    1,
+    {
+      codeHost: host.codeHost,
+      mergeOnGreen: () => true,
+      now: () => new Date(clock),
+      room: () => Promise.resolve(disk.full ? 3 * GB : null),
+      full: () => disk.full,
+      shell: checksThat(async (run) => {
+        checks = run;
+      }),
+    },
+    { now: () => new Date(clock) },
+  );
+  work.switch("build", true);
+  await settled(work);
+  assert.equal(checks, 1);
+  assert.equal(reasonOf(kept.get(2)?.comments.at(-1)?.body ?? ""), "disk-full");
 
-  card.prs.pullRequests.open = find;
-  card.disk.full = false;
-  await card.later(11);
-  assert.equal(card.merged.length, 1);
-  assert.equal(card.built(), 1);
-});
-
-test("main failing its checks on a full disk is checked again, not taken back out", async () => {
-  const card = await building({ fills: "main", merge: true });
-  await card.build();
-  assert.equal(card.waits.length, 1);
-  assert.equal(card.checks(), 3);
-  assert.equal(card.stage(), "done");
-  assert.equal(card.merged.length, 1, "nothing was taken back out");
-  assert.equal(card.notes().at(-2), "waiting-room");
-  assert.equal(card.notes().at(-1), "merged");
+  disk.full = false;
+  clock += 11 * 60_000;
+  await work.refresh();
+  await settled(work);
+  assert.equal(checks, 2);
+  assert.equal(kept.get(2)?.stage, "done");
 });

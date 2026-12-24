@@ -58,7 +58,10 @@ export type SignWords = {
   why: string;
 };
 
-export function whereBuilt(sign: BuildSign, t: TFunction): string {
+export function whereBuilt(
+  sign: Pick<BuildSign, "here" | "computer" | "account">,
+  t: TFunction,
+): string {
   if (sign.here) return t("factory.sign.here");
   const parts = [sign.computer, sign.account].filter(
     (part): part is string => part !== null && part !== "",

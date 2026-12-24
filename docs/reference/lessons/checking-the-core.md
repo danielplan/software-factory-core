@@ -75,14 +75,6 @@
 - **A type check leaves a tracked file changed.** `tsconfig.tsbuildinfo` is in
   git, so `npx tsc -b` dirties the branch. Keep: restore it with
   `git checkout tsconfig.tsbuildinfo` before committing.
-- **A test that runs checks waits for the check it is part of.** A card's
-  checks run inside the computer's one-at-a-time turn
-  (`packages/server/src/extensions/factory/builder/checks-turn.ts`), so a test
-  that ran real checks asked for the turn its own run held, and timed out,
-  while passing alone. Keep: `scripts/test-setup.mjs` points
-  `KOBBLE_CHECKS_TURN` at a file of the run's own; a timeout that passes alone
-  is not always load, so look for what it waits on
-  ([card 775](../../../factory/runs/issue-775-waiting-without-sleep.md)).
 - **A nearly full disk failed tests that pass alone.** Under 10 GB free,
   Kobble makes no copy of a project's code, so tests of prototypes failed or
   waited out their time, differently on each run. Keep: the test run gives
@@ -110,8 +102,21 @@
   Keep: check `df -i /tmp`, and run tests and commits with `TMPDIR` set to a
   folder of your own in the copy's `factory/scratch/`, removed afterwards
   ([card 759](../../../factory/runs/issue-759-search-tool-refuses-copy.md)).
+  A batch of about 108 server test files also ran past 10 minutes and left no
+  command able to run: run only the files near the change
+  ([card 873](../../../factory/runs/issue-873-folders-go-when-done.md)).
+  After two full runs side by side the agent's own shell could not start a
+  command. Keep: check `df -i /tmp`, and run tests and commits with `TMPDIR`
+  set to a folder of your own in the copy's `factory/scratch/`, removed
+  afterwards; `CLAUDE_CODE_TMPDIR` moves the shell's own folder
+  ([card 759](../../../factory/runs/issue-759-search-tool-refuses-copy.md),
+  [card 883](../../../factory/runs/issue-883-merge-only-when-proven.md)).
 - **A test's fixed port can be taken by chance.** A port made from the process
   id between 40000 and 60000 lies where Linux hands ports out itself, and one
   full run met `EADDRINUSE`. Keep: a test that must name its port first asks
   `ownPorts()` or `freePort()` (`scripts/test-ports.ts`), which hold it
   ([card 813](../../../factory/runs/issue-813-explorations-in-the-copy.md)).
+- **A file a shell writes is there before its line is.** A test waited for
+  `world.txt` to exist and read it empty on a busy computer: `>` makes the
+  file first. Keep: wait for the content, up to its newline
+  ([card 883](../../../factory/runs/issue-883-merge-only-when-proven.md)).

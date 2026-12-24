@@ -19,8 +19,17 @@ const releaseSchema = z.object({
       state: z.enum(["OPEN", "MERGED", "CLOSED"]),
     })
     .nullable(),
-  upgrading: z.enum(["copy", "install", "upgrade", "push", "open"]).nullable(),
-  problem: z.string().nullable(),
+  upgrading: z
+    .enum(["copy", "install", "upgrade", "check", "push", "open"])
+    .nullable(),
+  // Why it stopped: in one line, with the full output behind it.
+  problem: z
+    .object({
+      why: z.enum(["checks", "connection", "other"]),
+      what: z.string(),
+      full: z.string(),
+    })
+    .nullable(),
   // The changes merged since the release this factory runs.
   unreleased: z.number(),
 });

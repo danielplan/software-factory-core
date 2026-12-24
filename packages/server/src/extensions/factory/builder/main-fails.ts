@@ -36,7 +36,7 @@ export type MainOptions = {
   shell?: Shell;
   // Main is not checked on a full disk: the card waits.
   disk?: Disk;
-  // Runs checks in a copy of main (checks.ts: runChecks, waiting its turn).
+  // Runs checks in a copy of main (checks.ts: runChecks).
   runIn: (folder: string, checks: Check[]) => Promise<CheckOutcome>;
   onActivity: (line: string) => void;
 };
@@ -234,14 +234,18 @@ async function runOnMain(
   };
 }
 
+// Where the copy's check of main is: in the computer's temporary folder.
+export const mainCopyFolder = (copy: string) =>
+  join(
+    tmpdir(),
+    `kobble-main-${createHash("sha256").update(copy).digest("hex").slice(0, 12)}`,
+  );
+
 // Main's commit checked out in a folder of its own for this copy, made once
 // and moved to the newest commit (its packages stay, so they are installed
 // only when main's lock file changes).
 async function mainCopy(copy: string, sha: string): Promise<string> {
-  const folder = join(
-    tmpdir(),
-    `kobble-main-${createHash("sha256").update(copy).digest("hex").slice(0, 12)}`,
-  );
+  const folder = mainCopyFolder(copy);
   const git = (cwd: string, ...args: string[]) =>
     run("git", ["-c", "core.hooksPath=/dev/null", "-C", cwd, ...args]);
   if (existsSync(join(folder, ".git"))) {
