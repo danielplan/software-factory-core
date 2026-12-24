@@ -1,0 +1,13 @@
+{
+  "on": {
+    "here": "On this computer",
+    "computer": "On {{computer}}",
+    "elsewhere": "On another computer"
+  },
+  "startedOn": {
+    "here": "Started on this computer",
+    "computer": "Started on {{computer}}",
+    "elsewhere": "Started on another computer"
+  },
+  "gettingStarted": "Getting started"
+}

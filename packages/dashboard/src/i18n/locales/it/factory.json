@@ -67,7 +67,6 @@
     "hint": "Suggerimento inviato",
     "waiting": "In attesa",
     "unfinished": "Non finita",
-    "now": "Ora: {{step}}",
     "notSeen_one": "{{count}} su {{of}} non visto",
     "notSeen_many": "{{count}} su {{of}} non visti",
     "notSeen_other": "{{count}} su {{of}} non visti",

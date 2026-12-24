@@ -139,11 +139,11 @@ export class BoardWork {
       hold: this.holding.view(this.running.keys()),
     };
     const waiting = this.waiting();
-    const signs = this.signs.of(this.options, this.now());
+    const signsOn = this.signs.reader(this.options, this.now());
     return {
       cards: this.cards.map((card) => ({
         ...card,
-        sign: signs.get(card.number) ?? null,
+        ...signsOn(card.number),
         asks:
           (this.asked.has(card.number) || this.decided.has(card.number)) &&
           waiting.has(card.number),

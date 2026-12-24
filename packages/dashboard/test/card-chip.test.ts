@@ -30,6 +30,7 @@ const card = (over: Partial<FactoryCard> = {}): FactoryCard => ({
   estimate: null,
   waitsForKobble: false,
   builtBy: null,
+  startedOn: null,
   sign: null,
   ...over,
 });

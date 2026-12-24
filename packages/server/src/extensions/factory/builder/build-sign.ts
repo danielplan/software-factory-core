@@ -7,7 +7,7 @@
 // card built elsewhere with no sign of life for NO_SIGN_AFTER_MS shows "No
 // sign": its computer may be off or gone.
 
-import type { BuildSign } from "../../../build-sign-view.ts";
+import type { BuildSign, StartedOn } from "../../../build-sign-view.ts";
 import {
   type BuildStatus,
   NO_SIGN_AFTER_MS,
@@ -133,13 +133,45 @@ function waitingSign(card: BoardCard, base: Seen, now: Date): BuildSign | null {
   return card.stuck ? sign("stuck", null) : null;
 }
 
+// Where the card was last started: the claim of the last round it was taken
+// in, also after it moved back to To do; null for a card never started.
+function lastStartOf(
+  card: BoardCard,
+  me: string | undefined,
+): StartedOn | null {
+  const last = card.thread.findLastIndex((m) => readNote(m.body) === "started");
+  const start = claimingStart(card.thread.slice(0, last + 1));
+  if (!start) return null;
+  const claim = builderOf(start.body);
+  const status = statusOf(card.statuses ?? [], claim);
+  const { here, computer, account } = baseOf(
+    claim === null || claim === me,
+    start,
+    status,
+  );
+  return { here, computer, account };
+}
+
 // The cards in In progress as last read, and the sign each shows: this
 // factory's own jobs tell what is done here (`local`).
 export class BuildSigns {
   private building: BoardCard[] = [];
 
+  // The cards of To do and In progress as last read, by number, for where
+  // each was last started. A card moved back while nothing reads To do (both
+  // lanes off) keeps what its last reading in In progress said.
+  private readonly seen = new Map<number, BoardCard>();
+
   note(board: BoardCard[]): void {
     this.building = board.filter((card) => card.stage === "doing");
+    for (const card of board)
+      if (card.stage === "todo" || card.stage === "doing")
+        this.seen.set(card.number, card);
+  }
+
+  private startedOn(number: number, me: string | undefined): StartedOn | null {
+    const card = this.seen.get(number);
+    return card ? lastStartOf(card, me) : null;
   }
 
   // Both lanes are off, so the board is not worked: the cards in In
@@ -151,14 +183,18 @@ export class BuildSigns {
     this.note(await read(listed.filter((card) => card.stage === "doing")));
   }
 
-  of(
+  // What each card shows, by number: its sign, and where it was last started.
+  reader(
     tools: {
       builder?: string;
       local?: (number: number) => LocalStep | null;
     },
     now: Date,
-  ): Map<number, BuildSign> {
-    return new Map(
+  ): (number: number) => {
+    sign: BuildSign | null;
+    startedOn: StartedOn | null;
+  } {
+    const signs = new Map(
       this.building.flatMap((card) => {
         const sign = signOf(card, {
           ...(tools.builder === undefined ? {} : { me: tools.builder }),
@@ -168,5 +204,9 @@ export class BuildSigns {
         return sign ? [[card.number, sign] as const] : [];
       }),
     );
+    return (number) => ({
+      sign: signs.get(number) ?? null,
+      startedOn: this.startedOn(number, tools.builder),
+    });
   }
 }
