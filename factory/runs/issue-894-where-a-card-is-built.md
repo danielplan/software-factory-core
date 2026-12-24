@@ -27,6 +27,18 @@ Card: [#894](https://github.com/danielplan/software-factory-core/issues/894). Th
 Reviewed the diff and its callers; four small changes, no new behaviour: the "which computer" reading is in one place (`claimedBy` in `build-sign.ts`), Bolt on the card is `BoltFace` from `bolt.tsx`, the card's line says plainly whether it is in Building or To do, and two misplaced or outdated names and comments are fixed.
 Lint, type check, format, size and the nearby tests (489) pass. Not looked at again in a browser: this step had no running products.
 
+## Feature check, 2026-12-24 (not finished: disk full)
+
+The shell could not run (ENOSPC on `/tmp/claude-1000`), so nothing here is committed and no test ran.
+
+Change list:
+
+1. A card in Building that was never started says "On this computer" (the demo's #46 and #47, so also a card a person moved there by hand, on every computer). The plan: a card never started has no line.
+2. A card built on fedora whose last note is a question says "On this computer" (seen with the real server). `claimingStart` finds no start after that note, and no start counts as here. Giving up should do the same (read in the code).
+   One fix for both, not tried: `builderMarks` in `factory-view.ts` also serves `startedOn` in Building; `whereLine` words the line from `card.startedOn` (or this computer's job), with "On" in Building. Add both cases to `card-where.test.ts`.
+
+Seen working: "On fedora", long name cut, grey chip, "On another computer", "Started on this computer" after a real build and Retry, a real builder job moving only its own card, long step cut with the whole text on hover, "Getting started", en/it/de, reduced motion, phone width in English.
+
 ## Later
 
 - At phone width the builder switch at the top of the Factory page widens the page in German and Italian (466 and 423 px of 390), also without this change.
