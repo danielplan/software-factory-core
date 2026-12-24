@@ -30,7 +30,13 @@ import { didNotStart, stillRunning } from "./screens-failed.ts";
 // people open it in a browser; the others came up because a screen needs
 // them (a server behind a page), and the step is told about them too: their
 // stand-ins and real AI are the feature's, though nobody opens them (#686).
-export type Started = { id: string; address: string; screen: boolean };
+// `outside`: it runs without having been started here, so it is never restarted.
+export type Started = {
+  id: string;
+  address: string;
+  screen: boolean;
+  outside?: true;
+};
 
 // The copy's parts, its products on the copy's own ports; none when its
 // factory cannot be read. With `standIns`, the settings that switch each
@@ -343,15 +349,22 @@ export function runningOf(
   const behind = parts.filter(
     (part) => movable(part) && !isScreen(part) && up.has(part.id),
   );
+  const outside = new Set(
+    state.filter((part) => part.outside).map((part) => part.id),
+  );
+  const marked = (one: Started): Started =>
+    outside.has(one.id) ? { ...one, outside: true } : one;
   return [
-    ...parts.filter(isScreen).map((screen): Started => ({
-      id: screen.id,
-      address: links.get(screen.id) ?? "",
-      screen: true,
-    })),
+    ...parts.filter(isScreen).map((screen) =>
+      marked({
+        id: screen.id,
+        address: links.get(screen.id) ?? "",
+        screen: true,
+      }),
+    ),
     ...behind.flatMap((part): Started[] => {
       const address = addressOf(part, parts, root);
-      return address ? [{ id: part.id, address, screen: false }] : [];
+      return address ? [marked({ id: part.id, address, screen: false })] : [];
     }),
   ];
 }
