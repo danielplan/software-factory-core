@@ -15,6 +15,12 @@ card](taking-over-a-card.md)). Each folder has its own ports, test data and
 settings ([copy settings](copy-settings.md)). The upgrade's `kobble-upgrade`
 and Sieve's `tryout` sit beside them.
 
+A code search or index tool set up on the computer may not know a new copy.
+Kobble does not add its copies to such tools. The builder's guide
+(`packages/skills/skills/factory/session.md`) tells every session to read and
+search the files directly and carry on, to note that it did, and never to
+stop for this alone.
+
 ## The work is saved each time a build stops
 
 A pause, a question, a failure, a usage limit, and Kobble closing (it waits up

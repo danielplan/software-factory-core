@@ -12,6 +12,7 @@ import { test } from "node:test";
 
 import { playwrightBrowser } from "../src/kobble/browser.ts";
 import { shotPath, withFullPath } from "../src/kobble/shot-names.ts";
+import { call } from "./mcp-call.ts";
 
 // A screenshot is where the agent then looks, and the answer says where.
 
@@ -33,20 +34,6 @@ test("a short name goes to the run's folder, a path from the copy stays, no name
 });
 
 // The real browser, through the factory, as a session calls it.
-async function call(url: string, session: string, body: object) {
-  const got = await fetch(url, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      accept: "application/json, text/event-stream",
-      ...(session ? { "mcp-session-id": session } : {}),
-    },
-    body: JSON.stringify({ jsonrpc: "2.0", ...body }),
-  });
-  const id = got.headers.get("mcp-session-id") ?? session;
-  return { id, said: await got.text() };
-}
-
 test("named and unnamed screenshots of the real browser are found at the paths it answers", async () => {
   const copy = realpathSync(mkdtempSync(join(tmpdir(), "shots-")));
   const runs = join(copy, "factory", "runs");

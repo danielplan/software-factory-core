@@ -25,6 +25,11 @@ pauses ten minutes, never stuck, and the factory carries on with it by
 itself, like after Claude's usage limit; a comment on the card makes it try
 sooner. Its run is closed at once, with the step that failed `stopped`.
 
+The Run the checks step asks the same way for what it needs from GitHub: the
+repository's main branch, whether this factory still has the card, and the
+push of the checked work. Only the call that got no answer is made again: the
+checks run once, and the card's work is committed once.
+
 ## The time limit
 
 Each try has 60 seconds (four minutes for opening the pull request as a
@@ -32,7 +37,9 @@ whole), counted from the call itself, not from an earlier moment: a timer set
 before a long stop or a sleep rings early, reads the clock, finds the call
 younger than its limit and is set again for the rest (`stopAfter` in
 `packages/server/src/time-limit.ts`). `realCli`, which runs `gh`, counts the
-same way. Three runs once stopped milliseconds after they started, with the
+same way. In the checks step these tries add no limit of their own: a push
+runs the repository's git hooks, which may take long, and `gh` has its limit
+already. Three runs once stopped milliseconds after they started, with the
 timeout message, because the limit was counted from an earlier moment.
 
 ## Keeping what was built
@@ -53,5 +60,8 @@ Pause stays open for Resume (`builder/holds.ts`).
 ending as Slow; the limit counted from the call under a jumping clock; a take
 that fails once and is built; a take that keeps failing, paused with its run
 closed; a pull request that gets a 502 once and opens without the checks
-running again; one still failing, paused, then only opened. `slow-github.test.ts`:
-the words that make a hiccup.
+running again; one still failing, paused, then only opened.
+`checks-github-silent.test.ts`: one answer or one push missed during the
+checks, and the card goes on; a push that never gets through, paused, carried
+on by itself after ten minutes. `slow-github.test.ts`: the words that make a
+hiccup.

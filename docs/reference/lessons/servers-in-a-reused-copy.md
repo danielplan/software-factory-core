@@ -14,6 +14,11 @@
   its products, and fails on a server it did not start
   ([the products running in a step](../features/step-products.md),
   [card 802](../../../factory/runs/issue-802-stale-server-in-the-copy.md)).
+- **A server in a launcher test counts by its folder.** A test's own server
+  on a part's port is "another folder's program" unless the part's `folder` is
+  the test's, and only then is it taken as running outside. A part that
+  crashed is no longer running but is still the launcher's to restart
+  (`launched`, [run #844](../../../factory/runs/issue-844-restart-refused.md)).
 - **A made-up React product in a test ignores `commands.start`.** The
   `react-web-app` kit runs `npm run dev -- --port …`, so the test's product
   needs a `package.json` with a `dev` script that reads `--port`
@@ -22,3 +27,7 @@
   one of the two `implement-products` tests failed because it wanted the port
   of that copy's running server
   ([card 802](../../../factory/runs/issue-802-stale-server-in-the-copy.md)).
+- **A test's copy takes a high place.** Its places are in a folder of the run's
+  own, so place 1 or 2 there means the same ports as a real copy running now.
+  Keep: a test whose copy starts servers writes its place from 61 up
+  ([card 620](../../../factory/runs/issue-620-copy-start.md)).

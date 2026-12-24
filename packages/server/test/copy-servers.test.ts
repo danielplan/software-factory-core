@@ -6,8 +6,8 @@ import { test } from "node:test";
 
 import type { Part } from "@software-factory/core";
 
+import { onOwnPorts } from "../src/extensions/factory/builder/copy-ports.ts";
 import {
-  onOwnPorts,
   withCopyEnv,
   withScreens,
 } from "../src/extensions/factory/builder/copy-servers.ts";
@@ -15,6 +15,7 @@ import {
   ScreensDidNotStart,
   shortened,
 } from "../src/extensions/factory/builder/screens-failed.ts";
+import { ownPorts } from "./own-ports.ts";
 
 // The feature check's products are started by the factory, on the copy's
 // own ports, and stopped after its step: the agent cannot keep a server
@@ -75,8 +76,7 @@ test("a copy's products move to the copy's last ports, in their commands and set
 
 test("the screens run while the step works, at their address, and stop after it", async () => {
   const root = mkdtempSync(join(tmpdir(), "copy-servers-400-"));
-  // Ports of its own, apart from other test runs on this computer.
-  const first = 40_000 + (process.pid % 200) * 100;
+  const first = await ownPorts();
   const parts = onOwnPorts([web(4711), api], first);
   const said: string[] = [];
   const addresses: string[] = [];
@@ -119,7 +119,7 @@ test("a copy without screens starts nothing", async () => {
 });
 
 // A product that stops at once, saying why on its way out.
-const crashing: Part = {
+const crashing = (port: number): Part => ({
   id: "web",
   name: "Web",
   area: "products",
@@ -130,17 +130,17 @@ const crashing: Part = {
     "-e",
     "console.error('Error: ENOENT: no such file or directory, mkdir /data/db'); process.exit(1)",
   ],
-  port: { fixed: 40_000 + (process.pid % 200) * 100 + 50 },
+  port: { fixed: port },
   open: "/",
   start: "button",
-};
+});
 
 test("screens that do not start stop the step with the launcher's words and the start output, and the work does not run", async () => {
   let worked = false;
   await assert.rejects(
     withScreens(
       mkdtempSync(join(tmpdir(), "copy-servers-crash-")),
-      [crashing],
+      [crashing((await ownPorts()) + 50)],
       () => {},
       () => {
         worked = true;
@@ -157,7 +157,7 @@ test("screens that do not start stop the step with the launcher's words and the 
 
 test("a product that makes its folder inside {data} starts: the data folder is there", async () => {
   const copy = mkdtempSync(join(tmpdir(), "copy-data-"));
-  const first = 40_000 + (process.pid % 200) * 100 + 10;
+  const first = (await ownPorts()) + 10;
   // Like an api's database: makes its own folder in "{data}", not "{data}".
   const api: Part = {
     ...web(first),

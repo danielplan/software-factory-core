@@ -86,3 +86,12 @@
   that times out shows on the card and its Live tab as "A tool failed: …
   TimeoutError". It means not yet: do not chase it as a broken tool
   ([card 775](../../../factory/runs/issue-775-waiting-without-sleep.md)).
+- **A browser call could stay unanswered for many minutes.** Keep: each tool
+  call ends at [a limit the factory holds](../features/feature-check-browser.md),
+  in front of the browser. Restarting the server there takes two things: the
+  agent keeps the session id it was first given, so the factory opens the
+  conversation again and passes messages on under the new one; and the server
+  runs under `npx`, so its whole tree is killed (`killTree`). To imitate the
+  hang, have `browser_evaluate` run `() => new Promise(() => {})`. The reported
+  hang's cause is unknown
+  ([card 842](../../../factory/runs/issue-842-browser-calls-hang.md)).

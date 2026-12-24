@@ -108,6 +108,21 @@ test("building and checking wait in the browser, in short rounds, 10 minutes in 
   assert.match(check, /Not proven/);
 });
 
+// Card #759: a search tool that did not know the copy stopped a build at once.
+
+test("a search tool that refuses the copy is worked around, never a stop", () => {
+  const session = readFileSync(
+    join(skillsFolder, "factory", "session.md"),
+    "utf8",
+  ).replace(/\s+/g, " ");
+  assert.match(session, /code search or index tool/);
+  assert.match(session, /read and search the files directly and carry on/);
+  assert.match(session, /even when instructions call that tool required/);
+  assert.match(session, /worked without the tool/);
+  assert.match(session, /never a reason to stop/);
+  assert.match(session, /access limits still/);
+});
+
 // A tool that keeps failing ends the card with a setup stop, not endless tries.
 
 test("the builder tries a failing tool twice, then stops with setup", () => {

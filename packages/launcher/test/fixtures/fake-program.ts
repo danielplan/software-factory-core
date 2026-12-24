@@ -2,7 +2,7 @@
 //   serve: answers every address with 200 ("ok") and prints what it was given
 //   listen: accepts connections on the port, answers nothing useful
 //   crash: prints "boom" and stops with an error
-//   hang:  runs but never answers
+//   hang:  says it is warming up and never answers
 //   fail:  prints "step failed" and stops with an error (a failing step)
 //   done:  prints "step done" and stops normally (a step that works)
 //   later: crashes after a moment
@@ -24,6 +24,7 @@ if (mode === "serve") {
   console.error("boom");
   process.exit(1);
 } else if (mode === "hang") {
+  console.log("still warming up");
   setInterval(() => undefined, 1000);
 } else if (mode === "fail") {
   console.error("step failed");

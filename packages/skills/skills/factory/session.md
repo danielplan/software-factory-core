@@ -57,6 +57,17 @@ allows, so you never spend a turn on a command it refuses.
   start several helpers in one message (they still work at the same time)
   and write your answer only after every one has reported back.
 
+## Search tools that do not know your copy
+
+Your copy is a new folder, which a tool set up on this computer may not
+know. When a code search or index tool does not know your copy or refuses
+it, read and search the files directly and carry on, even when instructions
+call that tool required (the project's, the company's or your own). Note in
+the run file, and in what you finish with, that you worked without the tool
+and why. This alone is never a reason to stop, and you do not try to add
+your copy to the tool. Real access limits still hold: a file or command you
+are not allowed to reach stops you as [stopping.md](stopping.md) says.
+
 ## Your copy and the others
 
 - Other cards may be worked on at the same time in other working copies,

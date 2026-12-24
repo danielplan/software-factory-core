@@ -12,7 +12,7 @@ import { join } from "node:path";
 
 import type { Cards } from "../../../cards/cards.ts";
 import { type CodeHostCall, directly } from "./code-host-calls.ts";
-import { readNote } from "./protocol.ts";
+import { readNote, REPORTS } from "./protocol.ts";
 
 const BUILDER = /<!-- software-factory:builder (\S+) -->/;
 
@@ -25,8 +25,8 @@ export function builderOf(body: string): string | null {
   return BUILDER.exec(body)?.[1] ?? null;
 }
 
-// The notes that only report, and do not hand the card over.
-const REPORTS = new Set(["started", "progress", "paused", "held", "replied"]);
+// The notes that do not hand the card over: a start, and the reports.
+const KEEPS_CLAIM: ReadonlySet<string> = new Set(["started", ...REPORTS]);
 
 // Who took the card in its current round: the name in the first start since
 // the factory's last other note; null when that start names nobody (an
@@ -44,7 +44,7 @@ export function claimingStart<M extends { body: string }>(
 ): M | undefined {
   const lastOther = thread.findLastIndex((m) => {
     const note = readNote(m.body);
-    return note !== null && !REPORTS.has(note);
+    return note !== null && !KEEPS_CLAIM.has(note);
   });
   return thread
     .slice(lastOther + 1)
