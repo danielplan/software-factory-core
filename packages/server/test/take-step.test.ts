@@ -173,7 +173,7 @@ test("a card the owner's last words merged into another is not taken: it waits i
   assert.equal(kept.get(4)?.stage, "backlog");
   assert.ok(kept.get(4)?.labels?.includes(STUCK_LABEL));
   const last = kept.get(4)?.comments.at(-1)?.body ?? "";
-  assert.equal(readNote(last), "blocked");
+  assert.equal(readNote(last), "question");
   assert.match(last, /merged into #9/);
   assert.equal(prompts.length, 0);
 });

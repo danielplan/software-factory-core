@@ -87,16 +87,13 @@ export function handOffRunner(
           root: options.root,
           store: options.store,
         }),
-        (board) => {
-          const link = options.cards().pictureLink;
-          return pictureDrawings({
+        (board) =>
+          pictureDrawings({
             store: options.store(),
             exploration: id,
             board,
             photograph: options.photograph ?? playwrightPhotograph,
-            ...(link ? { link } : {}),
-          });
-        },
+          }),
       );
       const handed = await handOff(options.store(), id, options.cards, write, {
         testing: options.testing(),

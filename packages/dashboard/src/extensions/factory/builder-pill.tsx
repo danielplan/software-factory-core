@@ -100,7 +100,7 @@ function Pill({
   return (
     <label
       className={cn(
-        "inline-flex h-9 items-center gap-2 rounded-full border border-border bg-card pr-3 pl-1.5 text-[12.5px] transition-colors",
+        "inline-flex min-h-9 min-w-0 items-center gap-2 rounded-full border border-border bg-card pr-3 pl-1.5 text-[12.5px] transition-colors",
         !on && "text-muted-foreground",
       )}
     >
@@ -123,7 +123,7 @@ function Pill({
           </span>
         )}
       </span>
-      <span className="flex items-baseline gap-1.5 whitespace-nowrap">
+      <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 sm:whitespace-nowrap">
         {on ? (
           <>
             <span className="font-semibold text-foreground">{name}</span>

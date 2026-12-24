@@ -9,6 +9,8 @@
     "title": "Stuck",
     "count_one": "1 card the builder could not finish",
     "count_other": "{{count}} cards the builder could not finish",
+    "askingCount_one": "1 question for you",
+    "askingCount_other": "{{count}} questions for you",
     "pausedCount_one": "1 paused",
     "pausedCount_other": "{{count}} paused",
     "seeCard": "See the whole card",
@@ -32,6 +34,7 @@
     "retry": "Retry",
     "moveTitle": "Your move",
     "moveNeedsYou": "Pick an answer.",
+    "moveAnswer": "Answer it.",
     "moveFactoryProblem": "Nothing yet. Retry once it is fixed.",
     "moveGaveUp": "Give a hint, or close the card.",
     "movePaused": "Continue, with a hint if you like.",
@@ -64,6 +67,7 @@
   },
   "kind": {
     "needsYou": "Needs you",
+    "needsAnswer": "Needs your answer",
     "factoryProblem": "Factory problem",
     "gaveUp": "Could not finish",
     "paused": "Paused"

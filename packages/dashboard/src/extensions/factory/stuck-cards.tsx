@@ -26,6 +26,7 @@ import { askSupport } from "@/lib/ask-support";
 import { cn } from "@/lib/utils";
 
 import {
+  isQuestion,
   kindOf,
   reasonOf,
   saidOf,
@@ -86,12 +87,13 @@ export function StuckList({ stuck }: Readonly<{ stuck: Stuck[] }>) {
   );
 }
 
-// How many cards the builder could not finish, and how many only wait to be
-// continued.
+// How many cards the builder could not finish, how many ask the owner, and
+// how many only wait to be continued.
 function Tally({ shown }: Readonly<{ shown: Stuck[] }>) {
   const t = useTranslation().t;
-  const { unfinished, paused } = tallyOf(shown);
+  const { unfinished, paused, asking } = tallyOf(shown);
   const parts = [
+    asking > 0 && t("builder.stuck.askingCount", { count: asking }),
     unfinished > 0 && t("builder.stuck.count", { count: unfinished }),
     paused > 0 && t("builder.stuck.pausedCount", { count: paused }),
   ].filter(Boolean);
@@ -164,7 +166,7 @@ function StuckCard({
   // Only an answer needs words. Paused (out of sessions, not stuck on
   // anything) needs only Continue, a hint optional beside it; a factory
   // problem only Retry, once it is fixed.
-  const sent = said || (kind === "needs-you" ? "" : t("builder.stuck.carryOn"));
+  const sent = said || (isQuestion(kind) ? "" : t("builder.stuck.carryOn"));
   return (
     <article
       data-kind={kind}
@@ -173,7 +175,7 @@ function StuckCard({
     >
       <StuckHead one={one} now={now} kind={kind} />
       <p className="text-[13px] leading-[1.35]">{one.title}</p>
-      <Reason one={one} />
+      <Reason one={one} kind={kind} />
       <FinishLines one={one} kind={kind} />
       <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
         {t("builder.stuck.moveTitle")}
@@ -272,18 +274,19 @@ function SendButton({
   );
 }
 
-// Why it is stuck, in one plain line, in neutral words.
-function Reason({ one }: Readonly<{ one: Stuck }>) {
+// Why it is stuck, in one plain line, in neutral words; a question with no
+// ready answers is shown whole, with its paragraphs.
+function Reason({ one, kind }: Readonly<{ one: Stuck; kind: StuckKind }>) {
   const t = useTranslation().t;
   return (
-    <div className="text-xs leading-snug text-muted-foreground">
+    <div className="text-xs leading-snug break-words text-muted-foreground">
       <Markdown
         text={
           one.note === "setup-failed" && !one.finish
             ? saidOf(one.text)
             : reasonOf(one, t)
         }
-        inline
+        inline={kind !== "needs-answer"}
       />
     </div>
   );

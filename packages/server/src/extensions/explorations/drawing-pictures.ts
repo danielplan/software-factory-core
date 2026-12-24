@@ -3,7 +3,7 @@
 // (the stage line of #581 reached the builder as "✓ | 🔨 | 3 | 4"). At
 // hand-off each such drawing is drawn by the browser the factory already
 // uses and kept in the exploration's pictures/ folder, where the builder
-// reads it and the card's page links to it. The ways not picked, and drawings
+// reads it and the card carries it. The ways not picked, and drawings
 // the team turned down, are left out. A drawing that cannot be drawn stays as
 // its labels, and the card says so.
 
@@ -33,7 +33,7 @@ type DrawingThing = Extract<Thing, { kind: "drawing" }>;
 type HtmlDrawing = Extract<DrawingThing["drawing"], { form: "html" }>;
 
 // A drawing's picture: its file in the exploration's pictures/ folder and
-// the address the card shows it from.
+// the path the card names it by (the board takes it to where the card is).
 export type Pictured = Map<string, { file: string; link: string }>;
 
 // The board's drawings that show what was agreed: not one set aside, not
@@ -148,11 +148,7 @@ async function drawn(
 // Each agreed drawing in HTML drawn and kept; one the browser cannot draw is
 // left out (its labels carry it).
 export async function pictureDrawings(
-  on: DrawingWork & {
-    board: Board | undefined;
-    // The address a picture is shown from on the card; none: its path.
-    link?: (path: string) => string;
-  },
+  on: DrawingWork & { board: Board | undefined },
 ): Promise<Pictured> {
   const made: Pictured = new Map();
   for (const thing of agreedDrawings(on.board)) {
@@ -160,7 +156,7 @@ export async function pictureDrawings(
     try {
       const file = await drawn(on, thing, thing.drawing);
       const path = pictureWhere(on.exploration, file);
-      made.set(thing.id, { file, link: on.link ? on.link(path) : path });
+      made.set(thing.id, { file, link: path });
     } catch {
       // Left as its labels.
     }
