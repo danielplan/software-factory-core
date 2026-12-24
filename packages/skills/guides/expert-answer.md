@@ -60,7 +60,7 @@ targets are faster to hit.", "link": "https://…"}`, its name and words
   the word Full", "I'd split the order flow into two diagrams", "I'd change
   the prototype so full slots say Full"; at most 140 letters). It must be
   concrete and within what you can do: add or change a note, a diagram or a
-  choice on the board, or change the prototype through Doodle. When there is
+  comparison table on the board, or change the prototype through Doodle. When there is
   nothing like that to do (a worry, a question, something only the team can
   decide), leave `change` out: the point is then a remark, and the team can
   only leave it or ask why;
@@ -78,7 +78,7 @@ dropped.
   or null;
 - `source`: where it came from, exactly: a picture, a file and line, a web
   address. Kept for the record and the builder, not shown;
-- `options` (beside `point`): on a choice nothing is picked on yet, a
+- `options` (beside `point`): on a table (`choice-1`) nothing is picked on yet, a
   thought on an option, shown under it: what it brings with it that nobody
   named, or a claim that does not hold. Each with `choice` (its id),
   `option` (its letter) and `note` (at most 220 letters; a short lead may

@@ -46,5 +46,13 @@
     "open": "? {{label}}",
     "hide": "Nascondi le note di {{name}}",
     "show": "Mostra le note di {{name}}"
+  },
+  "send": {
+    "sends": "Invia:",
+    "sentWords": "Inviato:",
+    "send": "Invia",
+    "again": "Invia di nuovo",
+    "sent": "Inviato",
+    "stopped": "Questo schizzo ha smesso di funzionare. Scrivi la tua risposta con parole tue nella chat."
   }
 }

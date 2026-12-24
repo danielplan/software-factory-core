@@ -15,6 +15,7 @@ import {
 import type { Talk } from "../src/coach/talk.ts";
 import { ExpertInChat } from "../src/extensions/explorations/expert.ts";
 import { inEnvironment } from "./environment.ts";
+import { table } from "./table-call.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 import { pretendClaude } from "./pretend-claude.ts";
 
@@ -77,17 +78,14 @@ test("a tech choice drawn is a moment; it waits for Doodle's turn to end, and wh
     [
       {
         calls: [
-          [
-            "choice",
-            {
-              title: "Where are bookings kept?",
-              area: "tech",
-              ways: [
-                { name: "Our own list", means: "We keep it ourselves" },
-                { name: "The shop's till", means: "The till keeps it" },
-              ],
-            },
-          ],
+          table({
+            title: "Where are bookings kept?",
+            area: "tech",
+            ways: [
+              { name: "Our own list", means: "We keep it ourselves" },
+              { name: "The shop's till", means: "The till keeps it" },
+            ],
+          }),
         ],
         reply: "Two ways to keep them.",
       },

@@ -48,12 +48,13 @@ export function voiceAnswer(
 // confirm is said with "Is this right?".
 export function spokenWithAsk(said: Said, t: TFunction): Said {
   const ask = said.ask;
-  if (!ask || ask.answered) return said;
+  // A sketch question is answered on the board, not by voice.
+  if (!ask || ask.answered || ask.kind === "sketch") return said;
   const end = spokenAsk(ask, t);
   return { ...said, text: `${said.text}\n\n${end}` };
 }
 
-function spokenAsk(ask: Ask, t: TFunction) {
+function spokenAsk(ask: Exclude<Ask, { kind: "sketch" }>, t: TFunction) {
   if (ask.kind === "ready")
     return `${ask.lines.join(" ")} ${t("chat.ask.handOffAsk")}`;
   if (ask.kind === "confirm") return ask.statement;

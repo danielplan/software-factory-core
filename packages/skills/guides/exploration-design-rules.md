@@ -10,7 +10,8 @@ them; never write the design pages yourself.
   and gets no line. Without a hand-off no rule is written: never say or offer
   that a rule or correction is kept for later.
 - **When a wish clashes with a rule** on those pages, ask right then, in the
-  question box, even while a choice waits on the board. Name what they asked
+  question box, or, while another question waits, once that is answered. Name
+  what they asked
   and the rule it goes against, and ask which holds from now on: "You asked
   for the source. Your rule says a card carries one label, its type. Which
   holds from now on?" Two answers, each saying underneath what it does: "Show

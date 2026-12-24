@@ -13,7 +13,16 @@ export function drawingLine(head: string, thing: DrawingThing): string {
   const way = wayWords(thing);
   if (way)
     return `${head}: ${thing.title} (${thing.technical ? "technical way" : "way"} ${thing.way ?? ""}, ${way})${thing.aside ? "" : ": " + drawingWords(thing.drawing)}`;
-  return `${head}: ${thing.title} (${thing.drawing.form}): ${drawingWords(thing.drawing)}${said}`;
+  const own =
+    thing.drawing.form === "html" && thing.drawing.interactive
+      ? ", interactive"
+      : "";
+  return `${head}: ${thing.title} (${thing.drawing.form}${own}): ${drawingWords(thing.drawing)}${said}${sentWords(thing)}`;
+}
+
+// What the team sent from an interactive sketch.
+export function sentWords(thing: DrawingThing): string {
+  return thing.sent ? ` The team sent: ${thing.sent.words}.` : "";
 }
 
 export function drawingWords(drawing: Drawing): string {

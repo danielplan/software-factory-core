@@ -11,6 +11,7 @@ type Thing = {
   title?: string;
   options?: Option[];
   chosen?: string | null;
+  ownWords?: boolean;
   recommended?: string | null;
 };
 export type Talk = {
@@ -72,7 +73,7 @@ function stateLines({ talk, card, handingOff }: ExplorationRead): string[] {
 
 function openChoices(read: ExplorationRead): Thing[] {
   return (read.board?.things ?? []).filter(
-    (thing) => thing.kind === "choice" && !thing.agreed,
+    (thing) => thing.kind === "choice" && !thing.agreed && !thing.ownWords,
   );
 }
 

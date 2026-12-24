@@ -1,6 +1,8 @@
 // What a drawing in HTML or SVG may hold (the draw tool, drawings.ts). It is
 // shown in a sandboxed frame without scripts, so these checks keep it safe:
-// no scripts, no way out to the network. Its words are never counted or cut
+// no scripts, no way out to the network. An interactive sketch may have
+// inline scripts and handlers, run apart from everything (decision 0110);
+// everything else stays refused. Its words are never counted or cut
 // (short labels are advice in Doodle's guide, not a rule). Each refusal says
 // why in a line. Icons are plain inline SVG: shapes need nothing from outside.
 
@@ -71,7 +73,7 @@ function withoutComments(html: string): string {
 }
 
 // The elements whose content is never read as text.
-const HIDDEN = ["style", "title", "desc", "defs"];
+const HIDDEN = ["script", "style", "title", "desc", "defs"];
 
 // The html without those elements, each from its start tag to its end tag.
 function withoutElements(html: string): string {
@@ -185,20 +187,71 @@ export function saysOf(html: string): string[] {
     .filter(Boolean);
 }
 
-// The drawing, when it is safe to show: HTML or SVG that cannot run or reach
-// out. Refused with why otherwise.
-export function checkHtml(html: string): string {
+// Inline scripts and handlers, which an interactive sketch may have; a script
+// from an address stays, to be refused.
+const INLINE_SCRIPT =
+  /<script\b(?![^>]*\bsrc\s*=)[^>]*>[\s\S]*?<\/script\s*>/gi;
+const HANDLER = /\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi;
+
+export const withoutScripts = (html: string): string =>
+  html.replaceAll(INLINE_SCRIPT, " ").replaceAll(HANDLER, " ");
+
+// What a control must use so its answer is sent and, after a reload, shown
+// again: without them the sketch starts over beside what was sent.
+function refuseForgetful(html: string): void {
+  for (const needed of ["kobble.answer", "kobble.state"])
+    if (!html.includes(needed))
+      throw new Refused(
+        `An interactive sketch uses ${needed}: kobble.answer(words, state) on load and on every change, and on load it starts from kobble.state when that is not null, so a sent answer is still shown after a reload.`,
+      );
+}
+
+const SLIDER = /<input\b[^>]*\btype\s*=\s*["']?range\b/i;
+
+// Whether the drawing begins with the box of its control and draws the screen
+// after it, outside: its own tags are counted to find where it ends.
+function boxedFirst(html: string): boolean {
+  const bare = withoutElements(withoutComments(html)).trim();
+  const [box, name] =
+    /^<([a-z][a-z0-9-]*)\b[^>]*\sdata-control\b[^>]*>/i.exec(bare) ?? [];
+  if (!box || !name) return false;
+  let depth = 1;
+  const tags = new RegExp(`<(/?)${name}\\b[^>]*>`, "gi");
+  tags.lastIndex = box.length;
+  for (let tag = tags.exec(bare); tag; tag = tags.exec(bare)) {
+    depth += tag[1] ? -1 : 1;
+    if (depth === 0) return /<[a-z]/i.test(bare.slice(tags.lastIndex));
+  }
+  return false;
+}
+
+// A slider is no part of the screen it changes: it sits in a box of its own.
+function refuseLooseSlider(html: string): void {
+  if (SLIDER.test(html) && !boxedFirst(html))
+    throw new Refused(
+      "Begin the drawing with <div data-control>…</div> holding the slider alone, then draw the screen after it, outside: so the two are told apart.",
+    );
+}
+
+// The drawing, when it is safe to show: HTML or SVG that cannot reach out, nor
+// run unless it is an interactive sketch. Refused with why otherwise.
+export function checkHtml(html: string, interactive = false): string {
   const drawing = html.trim();
   if (!drawing) throw new Refused("Draw something: html is empty.");
   if (drawing.length > HTML_DRAWING_MAX)
     throw new Refused(
       `The drawing is too big (${String(drawing.length)} letters, at most ${String(HTML_DRAWING_MAX)}): draw less, each thing once.`,
     );
+  const still = interactive ? withoutScripts(drawing) : drawing;
   for (const [found, what] of NOT_ALLOWED)
-    if (found.test(drawing))
+    if (found.test(still))
       throw new Refused(
-        `A drawing holds no ${what}: it is shown in a sandbox that runs nothing. Draw it with HTML, CSS and SVG alone.`,
+        `A drawing holds no ${what}: ${interactive ? "it loads nothing and goes nowhere." : "it is shown in a sandbox that runs nothing. Draw it with HTML, CSS and SVG alone, or set interactive for a control of its own."}`,
       );
-  refuseOutside(drawing);
+  refuseOutside(still);
+  if (interactive) {
+    refuseForgetful(drawing);
+    refuseLooseSlider(drawing);
+  }
   return drawing;
 }

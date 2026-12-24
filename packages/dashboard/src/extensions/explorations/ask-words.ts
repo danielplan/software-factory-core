@@ -5,18 +5,11 @@ import type { TFunction } from "i18next";
 
 import type { ExplorationPage } from "@/api/client";
 
+export { pickedWords } from "../../../../core/src/kobble/ask.ts";
+
 export type Ask = NonNullable<
   ExplorationPage["talk"]["messages"][number]["ask"]
 >;
-
-// The words a pick sends: "about: answer", or the answers alone.
-export function pickedWords(
-  ask: Extract<Ask, { kind: "answers" }>,
-  picked: string[],
-): string {
-  const words = picked.join(", ");
-  return ask.about ? `${ask.about}: ${words}` : words;
-}
 
 // What a folded question says: that it was answered; what was picked is
 // the person's own message right under it.
