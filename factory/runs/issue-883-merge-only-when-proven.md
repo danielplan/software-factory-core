@@ -196,3 +196,7 @@ Two full check runs at once do not fit this check's command limit.
 - `hand-over.ts` also reads what the feature check found, for three steps; a file of
   its own if another step needs it.
 - History says a step "Passed" also where it ended the card in Review.
+- Suggestion for the factory core: `resolve-conflicts` could say that a card which
+  moved code must carry main's changes to the old place over by hand.
+- The plan asks for the core's full checks in two copies at once, with the result and
+  time in the pull request. No result of that run is written here.

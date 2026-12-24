@@ -99,9 +99,12 @@
 - **`/tmp` can run out of files with space to spare.** On Linux it had no free
   inodes at a third full, and a copy's server did not start (`ENOSPC`, at
   `mkdtemp`). Tests' temporary folders are the likely cause, not a proven one.
-  Keep: check `df -i /tmp`, and run tests and commits with `TMPDIR` set to a
-  folder of your own in the copy's `factory/scratch/`, removed afterwards
-  ([card 759](../../../factory/runs/issue-759-search-tool-refuses-copy.md)).
+  After two full runs side by side the agent's own shell could not start a
+  command. Keep: check `df -i /tmp`, and run tests and commits with `TMPDIR`
+  set to a folder of your own in the copy's `factory/scratch/`, removed
+  afterwards; `CLAUDE_CODE_TMPDIR` moves the shell's own folder
+  ([card 759](../../../factory/runs/issue-759-search-tool-refuses-copy.md),
+  [card 883](../../../factory/runs/issue-883-merge-only-when-proven.md)).
 - **A test's fixed port can be taken by chance.** A port made from the process
   id between 40000 and 60000 lies where Linux hands ports out itself, and one
   full run met `EADDRINUSE`. Keep: a test that must name its port first asks
