@@ -60,6 +60,25 @@
   Keep: when freeing a branch, look at every entry git lists, not only folders
   that exist, and forget only the factory's own
   ([card 777](../../../factory/runs/issue-777-sync-step-deleted-copy.md)).
+- **Room looked at once is not room later.** The disk was looked at only when
+  a card was taken; it filled during a build, and checks and fix agents ran on
+  it. Keep: whatever runs a card's checks goes through `withRoom`
+  (`packages/server/src/extensions/factory/builder/disk-pause.ts`), and judge
+  "the disk filled meanwhile" by the free space when the check fails
+  ([card 871](../../../factory/runs/issue-871-checks-wait-for-room.md)).
+- **A wait can make the next job forget where the card stopped.** A second
+  pause, at `take`, was the card's last run, and Implement ran again; a wait
+  at a fixer step would do the same. Keep: runs that only waited at `take` or
+  `sync` are passed over (`stoppedAtStep`), and a pause is thrown from a step
+  of the line, not from a fixer.
+- **A new kind of report on a card is a new note kind.** A wait written as
+  `progress` showed in the card's history as "Session 1 of 3 done". Keep: add
+  the kind to `NOTES` and `REPORTS` in `builder/protocol.ts`, and its words to
+  the card's history.
+- **A really short disk can be tried in a demo.** The tests use a pretend one
+  (`KOBBLE_FREE_BYTES`, the `room` and `full` options), which a running product
+  does not take. The feature check of card 871 pointed the demo's folder of
+  copies at a 3 GB memory disk, and back.
 - **What is made beside a folder is the folder's too.** Removing `card-7` and
   `card-7-home` left demos with their own copies, data and the check of main
   behind, gigabytes per card. Keep: one function takes a folder with every
