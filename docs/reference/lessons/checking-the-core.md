@@ -13,7 +13,7 @@
   `check:docs-follow`, and the tests.
 - **The whole test run came close to the ten minutes of an agent's shell**
   while it ran in one process (8.5 minutes with coverage on a busy computer).
-  Side by side it takes under 3 there. Keep: while building, run only the
+  Side by side it takes about 3 there. Keep: while building, run only the
   tests near the change
   ([card 939](../../../factory/runs/issue-939-tests-side-by-side.md)).
 - **A bare `node --test` on one file can hang.** A test that leaves a server
