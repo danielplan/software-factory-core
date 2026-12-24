@@ -185,3 +185,146 @@ types, lint, format, borders, dead code, duplicates, docs, records.
 With the real AI: one sketch asked with `sketch`, its box and Send from the
 start, and a redraw keeping "Sent". The second-sketch refusal and the hand-off
 picture are held by tests; no whole hand-off was run after the fix.
+
+## Feature check, round 2 (24 December): done
+
+All five changes of round 1 are made. Each was seen in the running page with
+the real AI: one question at a time (two sketches asked for at once: one was
+drawn, Doodle said the other follows), "Sends" and Send from the start, a
+redraw keeping the sent answer, the hand-off picture after a whole hand-off,
+and the control in its own box. Demo explorations X-7 and X-8 and card #908
+were made; the builder was never switched on. Hostile and endless sketches
+were added to X-8 by hand and taken off again. Nothing new from the owner on
+the card.
+
+### Proof
+
+It works as intended: all 13 promises proven.
+
+1. **Promise:** A tap question shows in the chat and on the board; a tap in
+   either marks both, and Doodle hears it once.
+   **Did:** Tapped in the chat and on the table, double-clicked, and changed an
+   answer (round 1).
+   **Saw:** Both showed the pick each time, one message reached Doodle.
+   ![](issue-877-check-chat-to-board.png) ![](issue-877-check-changed.png)
+   **Verdict:** Proven.
+2. **Promise:** Only one question is open at a time, and the hand-off waits for
+   it.
+   **Did:** Asked for two new sketches in one answer; pressed Hand off while a
+   sketch waited.
+   **Saw:** "The fee slider isn't drawn: only one can wait for an answer." The
+   hand-off made no card: "Not ready to hand off yet".
+   ![](issue-877-again-two.png) ![](issue-877-again-handoff-refused.png)
+   **Verdict:** Proven.
+3. **Promise:** Chat answers are separate buttons with numbers, "Recommended"
+   in words and own words apart; an answered question stays readable with only
+   the pick marked.
+   **Did:** Had the real AI ask, then answered by tap; number keys in round 1.
+   **Saw:** As agreed, then a green row with a tick.
+   ![](issue-877-again-tap.png)
+   **Verdict:** Proven.
+4. **Promise:** A simple question stays in the chat only, the old choice tool
+   is gone, and nothing is put on the board and taken off again.
+   **Did:** Real-AI explorations in both rounds (who a page is for, a technical
+   trade-off, how many, which order, quiet hours, cancelling unpaid orders).
+   **Saw:** Each question once; a simple one as chat buttons only.
+   **Verdict:** Proven.
+5. **Promise:** Options compare side by side in a table with lines, the
+   recommended one marked and the Expert's notes in it; a tap on a column
+   equals a tap in the chat.
+   **Did:** Asked how the kitchen screen should get new orders, tapped a column.
+   **Saw:** One table with the Expert's notes; the column turned green and the
+   table stayed. ![](issue-877-check-table-open.png)
+   **Verdict:** Proven.
+6. **Promise:** When the answer is more than a tap, Doodle makes a sketch with
+   a control, set apart from the drawn screen, that reacts while tried; nothing
+   is sent until Send.
+   **Did:** Asked for quiet hours set with two handles on a day; dragged them
+   and used arrow keys. Drag-and-arrange in round 1.
+   **Saw:** A day bar with two handles in a light blue box; the list of waiting
+   messages followed. ![](issue-877-again-quiet.png)
+   ![](issue-877-check-order-reloaded.png)
+   **Verdict:** Proven.
+7. **Promise:** Send shows in words what will be sent; the sketch keeps the
+   sent state, also after a reload and a redraw, and can be sent again.
+   **Did:** Sent "Quiet from 23:00 to 09:00", asked for one more message in the
+   list, reloaded.
+   **Saw:** Still "Answered" and "Sent", handles where they were, the new row
+   there. ![](issue-877-again-quiet-redrawn.png)
+   **Verdict:** Proven.
+8. **Promise:** It works with a mouse, a finger and the keyboard, at phone
+   width too.
+   **Did:** At 390 pixels wide, dragged a slider by touch and tapped Send
+   (touch emulated in Chromium).
+   **Saw:** 32 days, the list followed, "Sent", and Doodle heard it.
+   ![](issue-877-again-phone.png)
+   **Verdict:** Proven.
+9. **Promise:** A question only the board can show moves the board to the
+   sketch and highlights it, with no chat box.
+   **Did:** Seen with real-AI sketches in both rounds.
+   **Saw:** Blue ring and "Waiting for you", no box in the chat.
+   ![](issue-877-check-board-moved.png)
+   **Verdict:** Proven.
+10. **Promise:** Own words always count, ticking several stays in the chat, and
+    old choice cards can still be answered.
+    **Did:** Answered by typing, ticked several, answered an old card in the
+    Board gallery (round 1); looked at the gallery again.
+    **Saw:** All worked. ![](issue-877-again-gallery-sketches.png)
+    **Verdict:** Proven.
+11. **Promise:** What needs real data, sign-in or several screens stays a
+    prototype.
+    **Did:** Asked for a sign-in with real orders (round 1).
+    **Saw:** Ways to look at, with "a try-out shows made-up orders, not your
+    real ones"; no interactive sketch.
+    **Verdict:** Proven.
+12. **Promise:** A sketch reaches nothing outside itself; a failing or endless
+    one is stopped, with a way to answer in words.
+    **Did:** Put a hostile and an endless sketch on a demo board.
+    **Saw:** Page, storage, cookie, window, network and leaving blocked; "This
+    sketch stopped working. Say your answer in your own words." and the page
+    stayed usable. The other sketches on that board stop too until a reload, as
+    decision 0110 says. Chromium only, which the decision notes.
+    ![](issue-877-again-hostile.png)
+    **Verdict:** Proven.
+13. **Promise:** The decision reaches the plan and the card, and the hand-off's
+    picture shows the sent state.
+    **Did:** Sent the quiet hours, had the sketch redrawn, handed it off as
+    card #908.
+    **Saw:** "The team sent: Quiet from 23:00 to 09:00", and the picture shows
+    it. ![](issue-877-again-handoff-picture.png)
+    **Verdict:** Proven.
+
+### Journeys
+
+- Set something with a control, send it, have it redrawn, hand it off.
+- Ask for two sketches at once, try to hand off while one waits, answer a tap
+  question.
+- The same sketch by touch on a narrow screen.
+- Hostile and endless sketches; the Board gallery.
+
+### Later
+
+- Firefox, WebKit and a real phone were not tried (not installed here).
+- Doodle sometimes draws a sketch without naming it in a question: the sketch
+  still waits, but the board does not move to it.
+- Asked outright for a second question while a sketch waits, Doodle writes it
+  as plain text in its answer.
+- A sketch nothing was sent from can be redrawn as a plain picture, which
+  cannot be tried any more.
+- A product's pale `--muted` can make labels in a sketch hard to read.
+- Messages typed while Doodle works join the same turn (as on main).
+
+### Noticed
+
+- `packages/dashboard/.env` and `packages/server/.env` have no example file:
+  please add one.
+
+### Try it
+
+- **Open:** /explorations
+- **Set up:** an exploration with the idea "Let me set quiet hours for our messages by pulling two handles on a picture of a day".
+
+### Next step
+
+- **Answer:** Ready to merge
+- **Say:** All 13 points were seen working with the real AI. Sketches were tried in Chrome's engine only, not in Firefox, Safari or on a real phone.
