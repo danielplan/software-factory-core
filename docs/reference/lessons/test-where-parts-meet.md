@@ -81,3 +81,8 @@
   writes after, so a full run read nothing. Keep: wait for the words, not for
   the file
   ([run #756](../../../factory/runs/issue-756-run-folders.md)).
+- **A free port on `127.0.0.1` may be taken on `::1`.** A test's server
+  listened on the first, the test asked `localhost`, which gave the second
+  first, and another program answered `400 Invalid request`. Keep: the test
+  setup resolves to IPv4 first (`scripts/test-setup.mjs`)
+  ([run #756](../../../factory/runs/issue-756-run-folders.md)).

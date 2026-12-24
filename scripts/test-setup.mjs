@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { setDefaultResultOrder } from "node:dns";
 import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -20,6 +21,11 @@ for (const name of [
   "GIT_PREFIX",
 ])
   delete process.env[name];
+
+// The tests' servers listen on 127.0.0.1 and are asked at `localhost`, which
+// may give ::1 first: another program on ::1 with the same port then answered
+// in the server's place. A free port on one is not free on the other.
+setDefaultResultOrder("ipv4first");
 
 // The copies the tests make take their places (copy-env.ts) in a folder of
 // this run's own, removed at the end, never in the computer's: those copies

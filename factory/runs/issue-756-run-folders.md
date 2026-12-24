@@ -86,3 +86,10 @@ Try it yourself before you merge.
 `situation-switch.test.ts` failed in the full run: it read the file the reset
 command writes before the words were in it. It passes alone and now waits for
 the words; the assertion is unchanged.
+
+## Checks, round 2
+
+`exploration-in-window.test.ts` got "Invalid request" from another program: the
+test server's port on `127.0.0.1` can be held on `::1` by someone else, and
+`localhost` gave `::1` first. Reproduced, then fixed in `scripts/test-setup.mjs`
+for every test.
