@@ -21,8 +21,17 @@ title.
   first signal's title when it has one.
 - No screen shows the signal's title; the Signals page shows its words as before.
 
+## Review (refactor)
+
+Read the diff, every place that writes or reports a signal, and the callers of
+`fixSignals`. No code change: the title is kept in one place (`keepIdea`) and
+read in one (`fixSignals`), and `text` stays what every other reader shows. No
+new library. Tests not rerun, as no code changed.
+
 ## Later
 
+- An exploration an earlier version left waiting becomes a note signal once
+  (`explorations/old-states.ts`), without the exploration's title.
 - Explore on a parked idea still names the exploration from the text
   (`explorations/ideas.ts`), not from the signal's title.
 - Sprocket has no button to make a card directly or to rename one (left out by
