@@ -10,11 +10,18 @@ import { explorationsFactory } from "./explorations-factory.ts";
 // apart from everything, answered only by Send.
 
 const SLIDER = `<label>Reminders <input id="n" type="range" min="1" max="6"></label><div id="rows"></div>
-<script>const n=document.getElementById("n");n.oninput=()=>kobble.answer(n.value+" reminders",{n:n.value})</script>`;
+<script>const n=document.getElementById("n");if(kobble.state)n.value=kobble.state.n;n.oninput=()=>kobble.answer(n.value+" reminders",{n:n.value})</script>`;
 
 test("an interactive sketch may hold its own script and handlers, and still nothing that reaches out", () => {
   assert.equal(checkHtml(SLIDER, true), SLIDER);
-  assert.ok(checkHtml('<b onclick="x()">B</b>', true));
+  assert.ok(
+    checkHtml(`<b onclick="kobble.answer('B', kobble.state)">B</b>`, true),
+  );
+  // One that would start over after a reload is refused.
+  assert.throws(
+    () => checkHtml("<script>kobble.answer('5', 5)</script>", true),
+    /kobble\.state/,
+  );
   assert.throws(() => checkHtml(SLIDER), /no script/);
   for (const reach of [
     '<script src="x.js"></script>',

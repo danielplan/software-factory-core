@@ -196,6 +196,16 @@ const HANDLER = /\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi;
 export const withoutScripts = (html: string): string =>
   html.replaceAll(INLINE_SCRIPT, " ").replaceAll(HANDLER, " ");
 
+// What a control must use so its answer is sent and, after a reload, shown
+// again: without them the sketch starts over beside what was sent.
+function refuseForgetful(html: string): void {
+  for (const needed of ["kobble.answer", "kobble.state"])
+    if (!html.includes(needed))
+      throw new Refused(
+        `An interactive sketch uses ${needed}: kobble.answer(words, state) on load and on every change, and on load it starts from kobble.state when that is not null, so a sent answer is still shown after a reload.`,
+      );
+}
+
 // The drawing, when it is safe to show: HTML or SVG that cannot reach out, nor
 // run unless it is an interactive sketch. Refused with why otherwise.
 export function checkHtml(html: string, interactive = false): string {
@@ -212,5 +222,6 @@ export function checkHtml(html: string, interactive = false): string {
         `A drawing holds no ${what}: ${interactive ? "it loads nothing and goes nowhere." : "it is shown in a sandbox that runs nothing. Draw it with HTML, CSS and SVG alone, or set interactive for a control of its own."}`,
       );
   refuseOutside(still);
+  if (interactive) refuseForgetful(drawing);
   return drawing;
 }
