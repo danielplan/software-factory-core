@@ -231,9 +231,10 @@ export function flowLayout(view: FlowView, auto = true): FlowLayout {
 }
 
 // Whether the builder can stop on this step and ask the owner: at once, or
-// once the rounds back are used up.
+// once the rounds back are used up. A failure that ends the card in a column
+// then (Merge: Review) asks nothing.
 export const asksOwner = (step: FlowStep) =>
-  step.fail !== null || step.asksWhen !== null;
+  (step.fail !== null && step.fail.then === null) || step.asksWhen !== null;
 
 // What a step's failure does, in the order the panel says it.
 export function outcomesOf(

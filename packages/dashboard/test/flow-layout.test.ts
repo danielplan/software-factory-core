@@ -126,6 +126,12 @@ test("a step with a failure can stop and ask; where each failure goes", () => {
     { when: "couldn't test", to: null, rounds: null },
   ]);
   assert.equal(asksOwner(step("only", { asksWhen: "x" })), true);
+  // A failure that ends in a column once the rounds are used up asks nothing.
+  const merge = { when: "main moved", back: "checks", rounds: 3 };
+  assert.equal(
+    asksOwner(step("merge", { fail: { ...merge, then: "review" } })),
+    false,
+  );
 });
 
 test("a team's line leaves out its steps and their fixers", () => {

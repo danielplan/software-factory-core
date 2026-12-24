@@ -17,7 +17,12 @@ import { Markdown } from "@/components/markdown";
 import { cn } from "@/lib/utils";
 
 import { AutoMerge } from "./auto-merge";
-import { asksToMerge, outcomesOf, type StepMark } from "./flow-layout";
+import {
+  asksOwner,
+  asksToMerge,
+  outcomesOf,
+  type StepMark,
+} from "./flow-layout";
 import { whenWords } from "./flow-words";
 
 const CHIP =
@@ -94,7 +99,7 @@ function Chips({ step, from }: Readonly<{ step: FlowStep; from: string }>) {
             })
           : t("factory.flow.addedBy", { extension: from })}
       </span>
-      {step.fail && (
+      {asksOwner(step) && (
         <span className={cn(CHIP, "bg-warning/10 text-foreground")}>
           <Hand aria-hidden className="text-warning" />
           {t("factory.flow.canAsk")}
