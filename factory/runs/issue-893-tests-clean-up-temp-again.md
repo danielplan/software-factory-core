@@ -129,3 +129,10 @@ Note what is in the temporary folder, run `npm test`, and look again: no
 
 - **Answer:** Try this first
 - **Say:** Cleaning up was seen working on Linux, but last time the checks failed only on your Mac, and nothing was run on a Mac. If they fail there again, this change has to be taken out once more.
+
+## Learnings
+
+In `docs/reference/lessons/`: the runner's process loads no setup and a linked
+temporary folder fails two tests (`tests-temporary-folders.md`); a change taken
+out of main has to be reverted back, not merged again
+(`the-builder-and-its-checks.md`).

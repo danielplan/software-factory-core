@@ -23,3 +23,13 @@
   one process, the run prints the error and passes. Keep: read the output, and
   judge such a test by what it prints, not by the exit code
   ([card 874](../../../factory/runs/issue-874-tests-clean-up-temp.md)).
+- **The test runner's own process does not load `--import`.** With test files
+  side by side, only each file's process runs `scripts/test-setup.mjs` (seen on
+  Node 24), so there is no one folder for a whole run. Keep: what must happen
+  once per run belongs in `scripts/test.mjs`
+  ([card 893](../../../factory/runs/issue-893-tests-clean-up-temp-again.md)).
+- **A temporary folder reached through a link fails two tests.**
+  `codex.test.ts` and `copy-remade.test.ts` failed with one, on main too;
+  macOS's own is reached that way, and nothing was run there. Keep: compare
+  folders by their real paths
+  ([card 893](../../../factory/runs/issue-893-tests-clean-up-temp-again.md)).
