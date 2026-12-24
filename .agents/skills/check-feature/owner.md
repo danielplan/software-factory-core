@@ -11,13 +11,13 @@ change) does not skip any proof.
 
 For the promises they waived:
 
-- Do not stop on them. In the Proof each gets its block as usual, with what you
-  did and saw if you tried, and the verdict **Not proven: the owner said no
-  proof is needed**.
-- Add a section **`### Proof waived by the owner`** to the Result: their words
-  in one line, and which promises they cover (all, or the numbers). When they
-  waived all of them, the Proof may be left out.
+- Do not stop on them. Report each as usual, with what you did and saw if you
+  tried, the verdict `not-proven` and as `why` "the owner said no proof is
+  needed".
+- Give **`waived`** with your finish: their words in one line, and which
+  promises they cover (all, or the numbers). When they waived all of them,
+  `promises` may be left out.
 - Every promise they did not waive is proven as always, and ends the same way.
-- End `STATUS: done`. The card goes on to Review, where the promises show as not
+- End `done`. The card goes on to Review, where the promises show as not
   proven with the owner's word, and Merge asks first as always: it never merges
   by itself.
