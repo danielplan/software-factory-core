@@ -52,7 +52,9 @@
   [card 812](../../../factory/runs/issue-812-pictures-where-agents-look.md)).
   A full path is not proof the file is there: a screenshot that fails saves
   nothing. Keep: the factory looks for the file after the call and says when
-  it saved none
+  it saved none. Whatever rewrites a browser's answer handles both shapes: the
+  browser's server answers as a stream of events, the time limit's answer is
+  plain JSON
   ([card 852](../../../factory/runs/issue-852-no-picture-saved.md)).
 - **A missing Chrome was found out on the first page, and the check passed
   unseen.** The MCP server counts as started once it answers, and opens
