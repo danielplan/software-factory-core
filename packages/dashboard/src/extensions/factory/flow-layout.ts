@@ -22,7 +22,8 @@ export const NODE_WIDTH = 120;
 const STEP_X = 136;
 const PHASE_GAP = 36;
 const FIXER_Y = 140;
-export const PHASE_Y = -64;
+// Above the highest arrow over the top.
+export const PHASE_Y = -100;
 
 export const FROM_TODO = "from-todo";
 export const TO_REVIEW = "to-review";
