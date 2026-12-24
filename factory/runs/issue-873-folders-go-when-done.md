@@ -31,3 +31,13 @@ changes: what is kept is said in the server's log, as before.
 - An older Kobble's `build-demo…` folders beside `build` still stay.
 - The sweep of merged copies does not check for unpushed commits; the branch
   stays on the computer.
+- `docs/decisions/index.md` clashed with main (every decision adds a row): a
+  candidate to split. The card's decision moved from 0110 to 0113.
+- `docs/reference/features/index.md` is at its word limit, so
+  `folder-cleanup.md` is linked from `build-copies.md` only.
+
+## After bringing main in (2026-12-24)
+
+Type check, lint, unused code, copy-paste, server module borders, format,
+docs-follow, the size and docs checks, and the test files near the change
+pass. The full verify is the factory's.
