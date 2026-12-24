@@ -90,3 +90,8 @@ It works as intended: all 6 promises proven.
 
 - **Answer:** Ready to merge
 - **Say:** Every check and test command was tried with throwaway files in the scratch folder. None picked them up, and real problems still showed. All 6 points were seen working.
+
+## Learnings
+
+Lessons: `docs/reference/lessons/checks-and-scratch.md`; the release how-to says that a migration
+raises `CORE_VERSION`.
