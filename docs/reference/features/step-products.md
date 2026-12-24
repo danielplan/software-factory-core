@@ -34,5 +34,9 @@ The factory gives the checker, and Implement, a scoped restart control for the
 products it started for the step (`builder/check-control.ts`). Use the command
 in the prompt with the declared product ID, for a product that does not reload
 by itself or a promise that needs a restart. The control restarts that product
-and waits for it to answer. Other products and the demo project stay in place.
-A failed restart leaves the affected proof pending.
+and waits for it to answer, also when it has stopped or failed since it was
+started. Other products and the demo project stay in place. A product that was
+running already, without the factory having started it, is not offered and never
+touched. A refused or failed restart answers with why, and leaves the affected
+proof pending
+([card 844](https://github.com/danielplan/software-factory-core/issues/844)).
