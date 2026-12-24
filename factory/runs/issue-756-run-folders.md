@@ -49,9 +49,9 @@ Reviewed the diff and the other readers of run files.
 
 ## Learned
 
-Added one lesson to `docs/reference/lessons/an-agents-answer.md`. It is not
-committed and the docs and size checks did not run: the disk holding `/tmp` was
-full (ENOSPC), so no command could start.
+Added one lesson to `docs/reference/lessons/an-agents-answer.md` (run files in
+two folders). `feature-check-proof.md` says where the factory looks. The docs
+check passes on the branch with the latest main.
 
 ## Status
 
