@@ -11,6 +11,8 @@ import { FACTORY_FOLDER } from "@software-factory/core";
 export const checkFileName = (card: number) =>
   `issue-${String(card)}-feature-check.md`;
 
+export const builtFileName = (card: number) => `issue-${String(card)}-built.md`;
+
 // The two places a run's files may be, from the project's top folder, the
 // factory's first.
 export const RUN_FOLDERS = [`${FACTORY_FOLDER}/runs`, "runs"];
@@ -29,10 +31,11 @@ export function runFoldersOf(copy: string): string[] {
 }
 
 // Whether a file's name is one of the card's run files: the factory's own
-// check file beside them is not.
+// files beside them (the check's, and what was built) are not.
 export function isRunFile(name: string, card: number): boolean {
   const named = new RegExp(`^issue-${String(card)}(-.*)?\\.md$`);
-  return named.test(name) && name !== checkFileName(card);
+  const own = [checkFileName(card), builtFileName(card)];
+  return named.test(name) && !own.includes(name);
 }
 
 export function runFilesOf(copy: string, card: number): string[] {

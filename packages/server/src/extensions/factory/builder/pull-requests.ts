@@ -1,21 +1,20 @@
 // The builder's pull requests, through the code host in the `code` slot:
 // opened once the checks pass, or updated when the card is built again, with
-// the screenshots the branch adds in the description; and what the owner
-// asks when one clashes (Resolve).
+// what was built, its pictures and the proof (description.ts); and what the
+// owner asks when one clashes (Resolve).
 
-import { existsSync } from "node:fs";
-import { basename, extname, join } from "node:path";
+import { run } from "@software-factory/core";
 
 import type { PullRequests } from "../../../code-host.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import { headOf } from "../../../push.ts";
+import { readCheck } from "./check-file.ts";
 import { changedFiles } from "./checks.ts";
+import { described } from "./description.ts";
+import { IMAGE, type Picture } from "./pictures.ts";
 import { markComment, readNote } from "./protocol.ts";
 import type { BoardCard } from "./decide.ts";
 import { isCheckAgain } from "./review-answer.ts";
-
-const PICTURE = /\.(png|jpe?g|gif|webp)$/i;
-const MOST_PICTURES = 12;
 
 // What the owner says on a card whose pull request clashes (Resolve), as
 // the card goes back to To do: the builder takes it into In progress, brings
@@ -57,37 +56,83 @@ const caughtUp = (none: string | null) =>
     ? "Brought in the newest main; every check passes on it."
     : `Brought in the newest main; no checks ran on it (${none}).`;
 
-// The pictures the branch adds (the screenshots of its run), at most a
-// dozen: shown in the description, since a picture only named in it is one
-// nobody opens.
-async function picturesIn(copy: string, base: string): Promise<string[]> {
-  return (await changedFiles(copy, base))
-    .filter((file) => PICTURE.test(file) && existsSync(join(copy, file)))
-    .slice(0, MOST_PICTURES);
-}
+// What this round alone says, for the comment on a pull request built again:
+// its words and pictures, the commit it started from (none: nothing was
+// built), and whether the check's proof is its own.
+export type Round = {
+  text: string;
+  pictures: Picture[];
+  since: string | undefined;
+  proof: boolean;
+};
 
-// The description's pictures, each shown as it is in the pushed commit (a
-// branch is deleted once merged, and a later change to a picture must not
-// change an older description).
-export function picturesSection(
-  pictures: string[],
-  link: (file: string) => string,
-): string {
-  if (pictures.length === 0) return "";
-  const shown = pictures.map(
-    (file) => `![${basename(file, extname(file))}](${link(file)})`,
+// What the builder said and showed of the whole card, and of this round.
+export type Said = { text: string; pictures: Picture[]; round: Round };
+
+// What the copy adds to it: the check's proof, the other pictures of the
+// branch, and links to each in the pushed commit (a branch is deleted once
+// merged, and a later change to a picture must not change an older
+// description). Only a picture the commit holds is linked.
+async function shownFrom(
+  copy: string | null,
+  card: number,
+  base: string,
+  fileLink: (commit: string, path: string) => string,
+) {
+  if (copy === null)
+    return {
+      proof: [],
+      more: [],
+      moreSince: () => Promise.resolve([]),
+      there: () => false,
+      link: String,
+      same: String,
+    };
+  // Each file the commit holds, by its path: what it holds (`ls-files -s`
+  // says "mode blob stage<tab>path").
+  const held = new Map(
+    (await run("git", ["-C", copy, "ls-files", "-s", "-z"]))
+      .split("\0")
+      .map((line) => {
+        const [about = "", path = ""] = line.split("\t");
+        return [path, about.split(" ")[1] ?? path];
+      }),
   );
-  return `\n\n## Screenshots\n\n${shown.join("\n\n")}`;
+  const there = (path: string) => held.has(path);
+  const promises = readCheck(copy, card)?.promises ?? [];
+  const proof = promises.map((one) => ({
+    ...one,
+    screenshots: (one.screenshots ?? []).filter(there),
+  }));
+  // The commit that was pushed: the copy is on it when the pull request is
+  // opened.
+  const commit = await headOf(copy);
+  const link = (path: string) => fileLink(commit, path);
+  // The pictures the branch adds or changes (the screenshots of its run).
+  const changed = await changedFiles(copy, base);
+  const more = changed.filter((file) => IMAGE.test(file) && there(file));
+  const same = (path: string) => held.get(path) ?? path;
+  // Those of them that changed after a commit: a round's own.
+  const moreSince = async (since: string) => {
+    const later = await run("git", [
+      ...["-C", copy, "diff", "--name-only", "-z"],
+      ...[since, "HEAD"],
+    ]);
+    const changedLater = new Set(later.split("\0"));
+    return more.filter((file) => changedLater.has(file));
+  };
+  return { proof, more, moreSince, there, link, same };
 }
 
 // Opens the card's pull request, or updates the one there is; its address.
-// Only work whose checks pass gets one, so it is never a draft.
+// Only work whose checks pass gets one, so it is never a draft, and it
+// always says what was built.
 export async function openOrUpdate(
   pullRequests: PullRequests & {
     fileLink: (commit: string, path: string) => string;
   },
   card: Pick<BoardCard, "number" | "title">,
-  text: string,
+  said: Said,
   at?: { build: () => Promise<{ path: string }> },
   // Why no check ran on the card's code, when none did (no-checks.ts).
   none: string | null = null,
@@ -95,32 +140,47 @@ export async function openOrUpdate(
   const branch = branchOf(card.number);
   const base = await pullRequests.baseBranch();
   const copy = at ? (await at.build()).path : null;
-  const pictures = copy ? await picturesIn(copy, base) : [];
-  // The commit that was pushed: the copy is on it when the pull request is
-  // opened.
-  const commit = copy && pictures.length > 0 ? await headOf(copy) : "";
-  const shown = picturesSection(pictures, (file) =>
-    pullRequests.fileLink(commit, file),
+  const { proof, more, moreSince, there, link, same } = await shownFrom(
+    copy,
+    card.number,
+    base,
+    (commit, path) => pullRequests.fileLink(commit, path),
   );
-  const body = `${text}${shown}\n\nCloses #${String(card.number)}.`;
+  const pictured = (pictures: Picture[]) =>
+    pictures.filter((one) => there(one.path));
   const found = await pullRequests.find(branch);
   // Built again (a clash resolved): the description stays about the card,
   // and what this run did is said on the pull request.
   if (found?.state === "OPEN") {
     await pullRequests.update(found.number, null, false);
     // Only main brought in, nothing clashed: no step said anything.
-    const said = text.trim() || caughtUp(none);
-    await pullRequests.comment(
-      found.number,
-      markComment(`${said}${shown}`, "fixed"),
-    );
+    const { round } = said;
+    const comment = described({
+      text: round.text.trim() || caughtUp(none),
+      pictures: pictured(round.pictures),
+      proof: round.proof ? proof : [],
+      more: round.since ? await moreSince(round.since) : [],
+      link,
+      same,
+    });
+    await pullRequests.comment(found.number, markComment(comment, "fixed"));
     return found.url;
   }
+  const body = described({
+    text:
+      said.text.trim() ||
+      `This builds card #${String(card.number)}, “${card.title}”.`,
+    pictures: pictured(said.pictures),
+    proof,
+    more,
+    link,
+    same,
+  });
   const made = await pullRequests.open({
     branch,
     base,
     title: card.title,
-    body,
+    body: `${body}\n\nCloses #${String(card.number)}.`,
     draft: false,
   });
   return made.url;

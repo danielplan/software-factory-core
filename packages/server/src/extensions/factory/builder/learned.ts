@@ -9,7 +9,8 @@ import { runFilesOf } from "./run-folder.ts";
 const LINE = /^[ \t]*(?:[-*][ \t]+)?Learned:[ \t]*(\S.*)$/gm;
 
 export function learnedIn(copy: string, card: number): string[] {
-  // The check's own file is not among them: its words are not the team's.
+  // The factory's own files are not among them: their words are not the
+  // team's.
   const rules = runFilesOf(copy, card).flatMap((file) =>
     [...readFileSync(file, "utf8").matchAll(LINE)].map((found) =>
       (found[1] ?? "").trim(),
