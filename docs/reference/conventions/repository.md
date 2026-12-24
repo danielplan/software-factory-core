@@ -31,8 +31,18 @@ halves, tests with coverage, the example company's records, the docs check,
 and the docs following the code. The pre-push hook runs it; the pre-commit
 hook checks the format of what is staged.
 
+The full run (`npm test`, `npm run test:coverage`: `scripts/test.mjs`) runs
+the test files side by side, each in a process of its own: at most 4 at once,
+and never more than half the computer's cores. Test files therefore share
+nothing on the computer. A test that names a port beforehand takes it from
+`scripts/test-ports.ts`, which holds it for the test's process, so no other
+file and no second run gets it; each process also has copy places of its own.
+A test never asks the system for a free port and lets go of it before using
+it, and waits for a file's words, not only for the file.
+
 One test file:
-`npm run test:file -- packages/core/test/some.test.ts`, with the same limits and
+`npm run test:file -- packages/core/test/some.test.ts` (it refuses to run
+without a file, and a pattern leaves out `factory/scratch/`), with the same limits and
 setup as the full run: a test is stopped after 2 minutes, and the run ends even
 when something is left open.
 

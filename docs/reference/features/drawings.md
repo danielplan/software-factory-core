@@ -29,8 +29,9 @@ A new or still open part is marked by
 [Doodle's notes](sketch-notes.md), drawn over the sketch.
 
 A drawing holds no script, event handler, network address, form or embedded
-page; the tool refuses otherwise with a short sentence (`drawing-html.ts`).
-The frame has no script either and a policy that blocks the network
+page (an [interactive sketch](interactive-sketches.md) may hold its own
+script and handlers); the tool refuses otherwise with a short sentence (`drawing-html.ts`).
+The frame runs no script either and its policy blocks the network
 (`drawing-document.ts` in the core). Its words are never counted or cut
 ([decision 0084](../../decisions/0084-sketches-have-no-word-limits-and-ways-are-prototypes.md)):
 short labels are advice in Doodle's guide, a long one is wrapped whole on the
@@ -82,7 +83,7 @@ when it narrows down. When the how changes the result (an AI pipeline, a data
 model, what builds up), it also opens **technical ways** (`technical` on a way:
 logic sketches, tagged "Technical way"), a set picked apart from the product
 ways, and can try each on the same input in the copy, side by side
-([decision 0094](../../decisions/0094-explorations-open-up-technical-ways-and-try-them.md)). While the ways wait, Doodle asks nothing in the chat. Diagram boxes tagged `:::open` or `:::decided` get the same
+([decision 0094](../../decisions/0094-explorations-open-up-technical-ways-and-try-them.md)). The question which way is asked once, tapped in the chat or on a way. Diagram boxes tagged `:::open` or `:::decided` get the same
 dashed or green look. The drawings use Kobble's own colours and soft panels.
 Doodle is told the product's design pages, tokens and parts at every turn, so a drawing of a screen looks like the product
 ([the factory folder](../factory-folder.md#the-design-pages)); showing the

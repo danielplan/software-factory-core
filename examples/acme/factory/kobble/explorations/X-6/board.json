@@ -471,6 +471,76 @@
         "html": "<div style=\"max-width:340px\"><h3 style=\"margin:0\">Your orders</h3><div style=\"border:1px solid var(--line);border-radius:var(--radius);padding:8px;margin-top:8px\"><p style=\"margin:0\">Order 214, Friday</p><span data-new=\"Kind chip\" style=\"display:inline-block;padding:1px 8px;border-radius:99px;background:var(--surface)\">Pickup</span></div><div style=\"border:1px solid var(--line);border-radius:var(--radius);padding:8px;margin-top:8px\"><p style=\"margin:0\">Order 209, Monday</p><span data-new=\"Kind chip\" style=\"display:inline-block;padding:1px 8px;border-radius:99px;background:var(--surface)\">Delivery</span></div><div style=\"border:1px solid var(--line);border-radius:var(--radius);padding:8px;margin-top:8px\"><p style=\"margin:0\">Order 201, last week</p><span data-new=\"Kind chip\" style=\"display:inline-block;padding:1px 8px;border-radius:99px;background:var(--surface)\">Pickup</span></div></div>",
         "note": "The chip tells a pickup from a delivery before anyone opens the order. A long note like this one wraps below the screen, never inside it."
       }
+    },
+    {
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "id": "choice-7",
+      "kind": "choice",
+      "title": "How should a finished order reach the kitchen screen, and how does the kitchen know it is new?",
+      "chosen": null,
+      "recommended": "A",
+      "options": [
+        {
+          "key": "A",
+          "name": "The screen asks every few seconds",
+          "difference": "Simple, a little late"
+        },
+        {
+          "key": "B",
+          "name": "The server pushes each new order to every open screen",
+          "difference": "At once, more to keep running"
+        }
+      ],
+      "points": [
+        {
+          "label": "Delay",
+          "cells": {
+            "A": "Up to five seconds",
+            "B": "None"
+          }
+        },
+        {
+          "label": "Work",
+          "cells": {
+            "A": "Small",
+            "B": "Medium, and someone has to notice when the connection drops and reconnect it"
+          }
+        }
+      ]
+    },
+    {
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "id": "drawing-12",
+      "kind": "drawing",
+      "title": "How many reminders before you call?",
+      "drawing": {
+        "form": "html",
+        "html": "<div data-control style=\"margin-bottom:12px\"><label style=\"display:flex;justify-content:space-between;font-weight:600\" for=\"n\">Reminders before somebody calls the customer about it <span id=\"v\">3</span></label><input id=\"n\" type=\"range\" min=\"1\" max=\"6\" value=\"3\" style=\"width:100%;height:32px;accent-color:var(--accent)\"></div><div id=\"rows\"></div><script>var days=[\"Due today\",\"Friendly reminder\",\"Second reminder\",\"Firm reminder\",\"Last notice\",\"Final letter before we hand it to somebody else\"];var n=document.getElementById(\"n\");if(window.kobble&&kobble.state)n.value=kobble.state.n;function draw(){var c=+n.value;document.getElementById(\"v\").textContent=c;document.getElementById(\"rows\").innerHTML=days.slice(0,c).map(function(x){return \"<div style='display:flex;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px'>\"+x+\"</div>\"}).join(\"\");window.kobble&&kobble.answer(c+(c>1?\" reminders\":\" reminder\"),{n:c})}n.addEventListener(\"input\",draw);draw()</script>",
+        "interactive": true,
+        "starts": "3 reminders"
+      }
+    },
+    {
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "id": "drawing-13",
+      "kind": "drawing",
+      "title": "The same question, already sent",
+      "drawing": {
+        "form": "html",
+        "html": "<div data-control style=\"margin-bottom:12px\"><label style=\"display:flex;justify-content:space-between;font-weight:600\" for=\"n\">Reminders before somebody calls the customer about it <span id=\"v\">3</span></label><input id=\"n\" type=\"range\" min=\"1\" max=\"6\" value=\"3\" style=\"width:100%;height:32px;accent-color:var(--accent)\"></div><div id=\"rows\"></div><script>var days=[\"Due today\",\"Friendly reminder\",\"Second reminder\",\"Firm reminder\",\"Last notice\",\"Final letter before we hand it to somebody else\"];var n=document.getElementById(\"n\");if(window.kobble&&kobble.state)n.value=kobble.state.n;function draw(){var c=+n.value;document.getElementById(\"v\").textContent=c;document.getElementById(\"rows\").innerHTML=days.slice(0,c).map(function(x){return \"<div style='display:flex;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px'>\"+x+\"</div>\"}).join(\"\");window.kobble&&kobble.answer(c+(c>1?\" reminders\":\" reminder\"),{n:c})}n.addEventListener(\"input\",draw);draw()</script>",
+        "interactive": true,
+        "starts": "3 reminders"
+      },
+      "sent": {
+        "words": "5 reminders",
+        "state": "{\"n\":5}"
+      }
     }
   ],
   "links": [

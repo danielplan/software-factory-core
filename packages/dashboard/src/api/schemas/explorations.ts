@@ -9,8 +9,8 @@ import {
   PERSONA_HATS,
 } from "../../../../core/src/kobble/face.ts";
 import { DOING_KINDS } from "../../../../core/src/kobble/doing.ts";
+import { askSchema } from "../../../../core/src/kobble/ask.ts";
 import {
-  askSchema,
   expertChangedSchema,
   expertPointSchema,
   expertQuestionSchema,

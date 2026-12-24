@@ -10,7 +10,7 @@ import {
   type LineTools,
 } from "../src/extensions/factory/builder/build-line.ts";
 
-import { available, copyWithShop } from "./copy-with-shop.ts";
+import { available, copyWithShop, takeHighPlace } from "./copy-with-shop.ts";
 
 // Implement gets the copy's products started by the factory, as the feature
 // check does: left to start them itself, the builder was often refused and
@@ -21,8 +21,9 @@ const port = at > 0 ? process.argv[at + 1] : process.env.PORT;
 require("node:http").createServer((q, s) => s.end("shop")).listen(Number(port), "127.0.0.1");
 `;
 
-async function shopRepo(dev: string): Promise<string> {
+async function shopRepo(dev: string, nth: number): Promise<string> {
   const copy = copyWithShop();
+  takeHighPlace(copy, nth);
   writeFileSync(join(copy, "shop", "server.js"), SERVE);
   writeFileSync(
     join(copy, "shop", "package.json"),
@@ -96,7 +97,7 @@ async function implement(copy: string): Promise<Seen> {
 }
 
 test("Implement is given the copy's product already running, with its address and a restart", async () => {
-  const seen = await implement(await shopRepo("node server.js"));
+  const seen = await implement(await shopRepo("node server.js", 0));
   assert.equal(seen.page, "shop");
   assert.equal(seen.restarted, 200);
   assert.match(seen.prompt, /Never start them yourself/);
@@ -112,7 +113,7 @@ test("Implement is given the copy's product already running, with its address an
 });
 
 test("a product that does not start does not stop Implement, which is told why and to say what it could not see", async () => {
-  const seen = await implement(await shopRepo("node missing.js"));
+  const seen = await implement(await shopRepo("node missing.js", 1));
   assert.match(seen.prompt, /## Your copy's products did not start/);
   assert.match(seen.prompt, /\*\*Shop\*\*/);
   assert.match(seen.prompt, /missing\.js/);

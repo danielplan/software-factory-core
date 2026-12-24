@@ -18,13 +18,12 @@ import {
   type BoardCard,
   GAVE_UP,
   lastNote,
-  OWNING_NOTES,
   ownerSpokeAfter,
   waitingPause,
 } from "./decide.ts";
 import { heldNow } from "./holds.ts";
 import type { Card } from "../../../cards/cards.ts";
-import { type Note, readNote } from "./protocol.ts";
+import { type Note, OWNING_NOTES, readNote } from "./protocol.ts";
 
 // What this factory's own job on the card is doing now.
 export type LocalStep = {

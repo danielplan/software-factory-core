@@ -1,10 +1,12 @@
-// Answers to tap in a chat, one per row in one quiet group (decision
-// 0044): an icon when it helps, the answer, a plain line under it. One
-// answer is sent with a tap; with `several`, ticked ones are sent together
-// (or "None of these"). With one to pick, "Own words…" is the last row and becomes a box to
-// write in, right there. With `keys`, 1 to 4 pick a row while the person
-// is not writing; the numbers show on hover. The same parts serve every
-// chat: Doodle's questions, Sprocket's replies.
+// Answers to tap in a chat, each a button of its own with a little space
+// between (decisions 0044, 0110): its number (or an icon when it helps), the
+// answer, a plain line under it, and "Recommended" in words on the one
+// recommended. One answer is sent with a tap; with `several`, ticked ones are
+// sent together (or "None of these"). With one to pick, their own words are
+// set apart below and become a box to write in, right there. With `keys`, 1
+// to 4 pick an answer while the person is not writing, and every number
+// shows. The same parts serve every chat: Doodle's questions, Sprocket's
+// replies.
 
 import { Loader2, PenLine, Send, X } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
@@ -15,7 +17,12 @@ import { cn } from "@/lib/utils";
 import { QUIET_BUTTON, SEND_BUTTON } from "./chat-buttons";
 import { type ChoiceRow, choiceRows } from "./choices-sending";
 
-export type Choice = { label: string; line?: string; icon?: ReactNode };
+export type Choice = {
+  label: string;
+  line?: string;
+  icon?: ReactNode;
+  recommended?: boolean;
+};
 
 export function Choices({
   choices,
@@ -62,13 +69,7 @@ export function Choices({
   };
   useNumberKeys(keys && !disabled, choices, pick);
   return (
-    <div
-      role="group"
-      className={cn(
-        "group/choices max-w-[440px] overflow-hidden rounded-[12px] border border-[#e5e7eb] bg-white",
-        className,
-      )}
-    >
+    <div role="group" className={cn("grid max-w-[440px] gap-[7px]", className)}>
       {choices.map((choice, at) => (
         <ChoiceRow
           key={choice.label}
@@ -100,10 +101,11 @@ export function Choices({
   );
 }
 
-// The mockup's measures (decision 0044), as drawn.
-const ROW =
-  "flex w-full items-center gap-[11px] border-[#eceef1] px-3 py-[9px] text-left transition-colors not-first:border-t";
-const ICON = "size-4 shrink-0 [&_svg]:size-4 [&_svg]:stroke-[1.8]";
+// The agreed look's measures (decision 0110), as drawn.
+export const ANSWER =
+  "flex min-h-12 w-full items-center gap-[11px] rounded-[11px] border px-3 py-2.5 text-left";
+export const NUMBER =
+  "grid size-6 flex-none place-items-center rounded-[7px] text-[12.5px] font-semibold";
 
 function ChoiceRow({
   choice,
@@ -123,6 +125,7 @@ function ChoiceRow({
   state: ChoiceRow;
   onPick: () => void;
 }>) {
+  const marked = state === "sending" || ticked === true || lit === true;
   return (
     <button
       type="button"
@@ -131,64 +134,67 @@ function ChoiceRow({
       aria-busy={state === "sending" || undefined}
       onClick={onPick}
       className={cn(
-        ROW,
-        "group/row hover:bg-[#8b8ff014] disabled:opacity-60",
-        state === "sending" && "bg-[#8b8ff014] disabled:opacity-100",
-        ticked && "bg-[#8b8ff014]",
-        lit && "bg-[#8b8ff026]",
+        ANSWER,
+        "group/row border-[#d5d9e4] bg-card transition-colors hover:border-blue hover:bg-[#f7f9ff] disabled:opacity-60",
+        marked && "border-blue bg-[#f7f9ff]",
+        state === "sending" && "disabled:opacity-100",
       )}
     >
       {ticked !== null && <Tick on={ticked} />}
-      {choice.icon && (
-        <span
-          className={cn(
-            ICON,
-            "text-[#6b7280] group-hover/row:text-[#5b5fd6]",
-            lit && "text-[#5b5fd6]",
-          )}
-        >
-          {choice.icon}
-        </span>
-      )}
+      <RowStart number={number} icon={choice.icon} lit={lit} />
       <span className="grid min-w-0 flex-1">
-        <span className="text-[13.5px] leading-[1.35] font-medium break-words text-[#0a0a0a]">
+        <span className="text-[13.5px] leading-[1.35] font-semibold break-words text-foreground">
           {choice.label}
+          {choice.recommended && <Recommended />}
         </span>
         {choice.line && (
-          <span className="text-[12.5px] leading-[1.35] break-words text-[#6b7280]">
+          <span className="text-[12.5px] leading-[1.4] break-words text-muted-foreground">
             {choice.line}
           </span>
         )}
       </span>
-      <RowEnd state={state} number={number} lit={lit} />
+      {state === "sending" && (
+        <Loader2
+          aria-hidden
+          className="size-4 flex-none animate-spin text-blue"
+        />
+      )}
     </button>
   );
 }
 
-// The row's end: the spinner while its answer is sent, else its number.
-function RowEnd({
-  state,
-  number,
-  lit,
-}: Readonly<{ state: ChoiceRow; number: number | null; lit: boolean | null }>) {
-  if (state === "sending")
-    return (
-      <Loader2
-        aria-hidden
-        className="size-4 flex-none animate-spin text-[#5b5fd6]"
-      />
-    );
-  if (number === null) return null;
+function Recommended() {
+  const t = useTranslation().t;
   return (
-    <kbd
-      className={cn(
-        "grid h-[18px] min-w-[18px] place-items-center rounded-[5px] border border-[#e5e7eb] font-sans text-[11px] text-[#9ca3af] opacity-0 transition-opacity group-hover/choices:opacity-100",
-        lit !== null && "opacity-100",
-        lit && "border-[#c7cbfb] text-[#5b5fd6]",
-      )}
-    >
-      {number}
-    </kbd>
+    <span className="ml-1.5 inline-block rounded-full bg-blue/10 px-[7px] py-px align-middle text-[11px] font-semibold whitespace-nowrap text-blue">
+      {t("chat.ask.recommended")}
+    </span>
+  );
+}
+
+// The row's start: its number, else its icon.
+function RowStart({
+  number,
+  icon,
+  lit,
+}: Readonly<{ number: number | null; icon: ReactNode; lit: boolean | null }>) {
+  if (number !== null)
+    return (
+      <kbd
+        className={cn(
+          NUMBER,
+          "bg-ground font-sans text-[#475067] group-hover/row:bg-blue group-hover/row:text-white",
+          lit && "bg-blue text-white",
+        )}
+      >
+        {number}
+      </kbd>
+    );
+  if (!icon) return null;
+  return (
+    <span className="size-4 shrink-0 text-muted-foreground [&_svg]:size-4 [&_svg]:stroke-[1.8]">
+      {icon}
+    </span>
   );
 }
 
@@ -198,7 +204,7 @@ function Tick({ on }: Readonly<{ on: boolean }>) {
       aria-hidden
       className={cn(
         "grid size-4 flex-none place-items-center rounded-[4px] border-[1.5px] transition-colors",
-        on ? "border-[#5b5fd6] bg-[#5b5fd6]" : "border-[#c4c7cf]",
+        on ? "border-blue bg-blue" : "border-[#c4c7cf]",
       )}
     >
       {on && (
@@ -208,7 +214,7 @@ function Tick({ on }: Readonly<{ on: boolean }>) {
   );
 }
 
-// The last row: "Own words…", which becomes a box to write in; Enter sends.
+// Their own words, set apart below; it becomes a box to write in; Enter sends.
 function OwnWordsRow({
   disabled,
   onSend,
@@ -224,16 +230,13 @@ function OwnWordsRow({
         onClick={() => {
           setWriting(true);
         }}
-        className={cn(ROW, "text-[#6b7280] hover:bg-[#8b8ff014]")}
+        className="min-h-10 justify-self-start px-1 py-2.5 text-left text-[13px] text-muted-foreground hover:text-foreground"
       >
-        <PenLine aria-hidden className="size-4 stroke-[1.8]" />
-        <span className="text-[13.5px] leading-[1.35]">
-          {t("chat.ask.ownWords")}
-        </span>
+        {t("chat.ask.ownWords")}
       </button>
     );
   return (
-    <label className={cn(ROW, "text-[#6b7280]")}>
+    <label className={cn(ANSWER, "border-[#d5d9e4] text-muted-foreground")}>
       <PenLine aria-hidden className="size-4 stroke-[1.8]" />
       <input
         autoFocus
@@ -241,7 +244,7 @@ function OwnWordsRow({
         disabled={disabled}
         placeholder={t("chat.ask.ownPlaceholder")}
         aria-label={t("chat.ask.ownWords")}
-        className="flex-1 bg-transparent text-[13.5px] text-[#0a0a0a] outline-none placeholder:text-[#9ca3af]"
+        className="min-w-0 flex-1 bg-transparent text-[13.5px] text-foreground outline-none placeholder:text-faint"
         onChange={(event) => {
           setText(event.target.value);
         }}
@@ -267,8 +270,8 @@ function SeveralFoot({
 }>) {
   const t = useTranslation().t;
   return (
-    <div className="flex items-center gap-2 border-t border-[#eceef1] bg-[#fcfcfd] py-2 pr-2.5 pl-3">
-      <span className="min-w-0 flex-1 text-[12px] break-words text-[#9ca3af]">
+    <div className="flex items-center gap-2 py-1">
+      <span className="min-w-0 flex-1 text-[12px] break-words text-faint">
         {ticked.length > 0 ? ticked.join(", ") : t("chat.ask.pickAny")}
       </span>
       {onNone && (

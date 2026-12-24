@@ -30,3 +30,13 @@
   Backlog, stuck, naming what the team can do
   ([card 464](../../../factory/runs/issue-464-check-main-already-fixes-it.md),
   [the page](../features/main-check.md)).
+- **A step that asks GitHub tries the call again.** Run the checks asked once,
+  and one missed answer paused a finished card. Keep: such calls go through
+  `codeHostCall` ([When GitHub hiccups](../features/github-hiccups.md)), and
+  only the call that got no answer is repeated. A second pass of
+  `publishBranch` would find the tree unchanged after its commit and push work
+  the commit hooks had changed without checking it
+  ([card 849](../../../factory/runs/issue-849-checks-github-silent.md)).
+- **A push GitHub does not answer needs no fake git to test.** A `pre-receive`
+  hook in the test's origin repository that prints "Internal Server Error" and
+  fails is read as a hiccup (`checks-github-silent.test.ts`).

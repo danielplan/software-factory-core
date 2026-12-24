@@ -18,6 +18,7 @@ import { readCheck } from "./check-file.ts";
 import type { CodeHostCall } from "./code-host-calls.ts";
 import type { BoardCard } from "./decide.ts";
 import { mergeOnGreen, type MergeTools } from "./merge-on-green.ts";
+import { builtWords, uncheckedReason } from "./no-checks.ts";
 import { notProvenFor, proofOf } from "./not-proven.ts";
 import { lastReviewReady } from "./not-seen.ts";
 import {
@@ -66,7 +67,8 @@ export async function handOver(
   const { card, cards, codeHost, at } = tools;
   const copy = (await at.build()).path;
   const base = await call(() => codeHost.baseBranch());
-  if ((await changedFiles(copy, base)).length === 0) {
+  const changed = await changedFiles(copy, base);
+  if (changed.length === 0) {
     await call(() =>
       tools.say(
         [
@@ -81,7 +83,11 @@ export async function handOver(
     await call(() => cards.move(card.number, "done"));
     return false;
   }
-  const url = await open(() => openOrUpdate(codeHost, card, description, at));
+  // A card says "every check passes" only when checks ran.
+  const none = uncheckedReason(copy, tools.available, changed);
+  const url = await open(() =>
+    openOrUpdate(codeHost, card, description, at, none),
+  );
   // The owner's own "merge" still merges; merge on green does not, when the
   // check could only look at part of the card, left a promise not proven or
   // listed something as not checked.
@@ -105,12 +111,12 @@ export async function handOver(
     (tools.mergeOnGreen?.() || asked)
   ) {
     const made = await call(() => codeHost.find(branch));
-    if (made) return await merge(tools, copy, made);
+    if (made) return await merge(tools, copy, made, changed);
   }
   const said = { notProven, notChecked, learned: learnedIn(copy, card.number) };
   await call(() =>
     tools.say(
-      reviewReadyNote(url, limited, said, proof, answer),
+      reviewReadyNote(url, { limited, ...said, proof, answer, none }),
       "review-ready",
     ),
   );
@@ -151,6 +157,7 @@ async function merge(
   tools: HandOverTools,
   copy: string,
   made: { number: number; url: string },
+  changed: string[],
 ): Promise<boolean> {
   const { card, codeHost } = tools;
   const merged = await mergeOnGreen(
@@ -160,7 +167,7 @@ async function merge(
       codeHost,
       available: tools.available,
       copy,
-      changed: await changedFiles(copy, await codeHost.baseBranch()),
+      changed,
       ...(tools.shell ? { shell: tools.shell } : {}),
       onActivity: tools.onActivity,
       say: tools.say,
@@ -178,15 +185,18 @@ async function merge(
 // something was not proven.
 function reviewReadyNote(
   url: string,
-  limited: string | null,
-  {
-    notProven,
-    notChecked,
-    learned,
-  }: { notProven: string[]; notChecked: string[]; learned: string[] },
-  proof: Proof | null,
-  answer: ReviewAnswer | null,
+  found: {
+    limited: string | null;
+    notProven: string[];
+    notChecked: string[];
+    learned: string[];
+    proof: Proof | null;
+    answer: ReviewAnswer | null;
+    // Why no check ran, when none did (no-checks.ts).
+    none: string | null;
+  },
 ): string {
+  const { limited, notProven, notChecked, learned, proof, answer } = found;
   const marks = [
     ...(notProven.length > 0 ? [notProvenMark(notProven)] : []),
     ...(notChecked.length > 0 ? [notCheckedMark(notChecked)] : []),
@@ -195,7 +205,7 @@ function reviewReadyNote(
     ...(answer ? [answerMark(answer)] : []),
   ].join("\n");
   return [
-    headline(url, limited, notProven, notChecked),
+    headline(url, found),
     ...listed("Not proven", notProven),
     ...listed("Not checked", notChecked),
     ...listed("Learned", learned),
@@ -209,9 +219,17 @@ function reviewReadyNote(
 // What the note says first: ready, or why it is not merged by itself.
 function headline(
   url: string,
-  limited: string | null,
-  notProven: string[],
-  notChecked: string[],
+  {
+    limited,
+    notProven,
+    notChecked,
+    none,
+  }: {
+    limited: string | null;
+    notProven: string[];
+    notChecked: string[];
+    none: string | null;
+  },
 ): string {
   const why = [
     ...(limited === null
@@ -220,13 +238,14 @@ function headline(
     ...(notProven.length === 0 ? [] : ["not everything was proven"]),
     ...(notChecked.length === 0 ? [] : ["not everything was checked"]),
   ];
+  const { says, then, advice } = builtWords(none);
   if (why.length === 0)
-    return `Built, and every check passes: ${url} is ready for your review.`;
+    return `${says}: ${url} is ready for your review.${advice}`;
   const ask =
     limited === null && notProven.length === 0
       ? "look at what was not checked, and say on the card what is broken, or merge it"
       : "try what was not proven, and say on the card what is broken, or merge it anyway";
-  return `Built, and every check passes, but ${why.join(" and ")}, so it is not merged by itself. ${url} waits for you in Review: ${ask}.`;
+  return `${says}, ${then} ${why.join(" and ")}, so it is not merged by itself. ${url} waits for you in Review: ${ask}.${advice}`;
 }
 
 function listed(title: string, lines: string[]): string[] {

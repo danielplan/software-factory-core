@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
@@ -39,11 +39,6 @@ function copyWithServer() {
   );
   writeFileSync(join(shop, "server.cjs"), SERVER);
   writeFileSync(join(shop, "version.txt"), "new code");
-  // A high place of its own: the run's first places give the ports the real
-  // copies of this computer use (20099 and on), where a server may answer.
-  const places = process.env.KOBBLE_COPY_PLACES ?? "";
-  mkdirSync(places, { recursive: true });
-  writeFileSync(join(places, String(61 + (process.pid % 60))), copy);
   const place = placeOf(copy);
   assert.ok(place);
   return { copy, shop, port: place.port + PORTS_EACH - 1 };

@@ -8,6 +8,7 @@ import { run } from "@software-factory/core";
 import { STUCK_LABEL, withPlan } from "../src/cards/cards.ts";
 import {
   markComment,
+  ownerAsk,
   readNote,
 } from "../src/extensions/factory/builder/protocol.ts";
 import {
@@ -96,7 +97,11 @@ test("a card merged on main fixed it: the card stops, naming it, and stays open 
   assert.equal(card.stage, "backlog");
   assert.ok(card.labels?.includes(STUCK_LABEL));
   const last = card.comments.at(-1)?.body ?? "";
-  assert.equal(readNote(last), "blocked");
+  // A question to the team, shown whole in the Stuck box.
+  assert.equal(readNote(last), "question");
+  const asked = ownerAsk(last)?.question ?? "";
+  assert.match(asked, /#30 made the chip show/);
+  assert.match(asked, /close this one\.$/);
   assert.match(last, /#30/);
   assert.match(last, /move it to \*\*To do\*\*/);
 });

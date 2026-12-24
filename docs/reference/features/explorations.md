@@ -30,9 +30,9 @@ Each exploration has one board, a **whiteboard** to think on (React Flow, pan
 and zoom). On it: the **Your idea** card (the team's idea in their own words: the
 exploration's title and at most one line, set by Doodle's
 `name_exploration`; a card like the others, not the board's anchor), what
-was heard, choices with options A, B,
-C and Doodle's recommendation (with their trade-offs, the options side by
-side in a table: a row per point, such as cost or work, a cell per option;
+was heard, comparison tables of ways A, B,
+C with Doodle's recommendation (the ways side by
+side: a row per point, such as cost or work, a cell per option;
 each option is a short title of a few words (a letter
 of the choice's own written in front, "B: Only when asked", is dropped,
 and a name that is only that letter is refused), with what it means kept
@@ -81,8 +81,8 @@ place, with decisions folded into it, open points marked "?", and few notes
 ([decision 0005](../../decisions/0005-whiteboard-not-pipeline.md)). It uses
 a slim set of tools ([decision 0077](../../decisions/0077-doodle-decides-the-rest-and-draws-in-html.md)):
 `draw` (HTML, Mermaid or a page; the same id draws it again; `way` A to D for one of two to four stacked ways, picked with **Pick this way**,
-[drawings](drawings.md)), `choice` (one
-open choice at a time, two or three ways, each with what it means), `decide`,
+[drawings](drawings.md); `table` for
+[comparing](interactive-sketches.md) two or three ways), `decide`,
 `remove`, `arrange` (arrows, groups, pointing), `look_at_board`,
 `name_exploration`, `ask`, `call_expert`, `add_exploration` (keep another
 idea as a signal in Signals), `plan`, `world`, `change_world` and
@@ -225,9 +225,10 @@ when the extension stops. A turn waits at most 15 seconds for it; a browser
 that does not start leaves the turn without one, and Doodle reads the code
 as before. Its steps show as "In the browser: click".
 
-## Ways to answer a choice
+## Choice cards made before
 
-A choice keeps the part of the plan it decides (`area`, for Doodle; not
+Since decision 0110 no choice card is made; an open one is answered as it
+was. A choice keeps the part of the plan it decides (`area`, for Doodle; not
 shown on the card) and how it is answered (`mode`): one option (as before), **several** (checkboxes),
 **scope** (each option now, later or not), **order** (up and down) or
 **amount** (a slider with its unit: with two or more marks, it moves from
@@ -355,8 +356,7 @@ Doodle keeps the idea in view while it changes:
   Each answer of Doodle's does one thing: one question, or one thing
   shown on the board with a question about it, or one prototype built.
   It asks what changes what gets built before it builds, and asks in the
-  chat rather than with a choice on the board (a choice is for two really
-  different ways to compare).
+  chat; a comparison table is for trade-offs to weigh.
 - **No separate follow-up.** Doodle builds and says what it did in the same
   turn, so there is no turn after a build
   ([decision 0080](../../decisions/0080-doodle-builds-the-prototype-itself.md),

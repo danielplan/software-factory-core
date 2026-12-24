@@ -57,6 +57,15 @@ type TalksOptions = {
 } & CardSources &
   PageReading;
 
+// What puts a new question to the team by being drawn: a table of ways, or a
+// sketch with a control of its own (ways side by side are picked together).
+const asksTheTeam = (act: Act) =>
+  act.act === "choice" ||
+  (act.act === "drawing" &&
+    !act.way &&
+    act.drawing.form === "html" &&
+    act.drawing.interactive === true);
+
 export class ExplorationTalks {
   private readonly talks = new Map<string, Talk>();
   private readonly pointed = new Map<string, Pointed>();
@@ -77,7 +86,13 @@ export class ExplorationTalks {
   constructor(options: TalksOptions) {
     this.options = options;
     this.browsers = new DoodleBrowsers(options.browser);
-    this.asking = new Asking({ ...options, talk: (id) => this.talk(id) });
+    this.asking = new Asking({
+      ...options,
+      talk: (id) => this.talk(id),
+      point: (id, thing) => {
+        this.point(id, thing);
+      },
+    });
     this.expert = new ExpertInChat({
       ...options,
       root: options.root ?? "",
@@ -216,8 +231,7 @@ export class ExplorationTalks {
     act: Act,
     by: "kobold" | "person" | "expert",
   ): { said: string } {
-    if (by === "kobold" && act.act === "choice")
-      this.asking.noQuestionWaiting(id);
+    if (by === "kobold" && asksTheTeam(act)) this.asking.noQuestionWaiting(id);
     const on = { store: this.options.store(), expert: this.expert };
     const done = boardActed({ ...on, maker: this.maker }, id, act, by);
     this.options.onChange();

@@ -109,23 +109,19 @@ export class Launcher {
   }
 
   // A test may need a dependency to restart while its consumers remain
-  // connected. Only a program this launcher started can be restarted here.
+  // connected. Only a program this launcher started can be restarted here,
+  // also one that has stopped or failed since. A refusal or a failure says why.
   async restartOwnedPart(id: string): Promise<void> {
-    if (!this.ownsRunning(id))
-      throw new Error("The requested product is not owned by this check.");
+    const { name } = this.part(id);
+    const inner = this.get(id);
+    if (!inner.launched || inner.outside)
+      throw new Error(
+        `${name} was not started by this check, so it was not touched.`,
+      );
     await this.stopProgram(this.part(id));
     await this.start(id);
-    if (!this.ownsRunning(id))
-      throw new Error(
-        this.get(id).problem?.text ?? "The replacement product did not answer.",
-      );
-  }
-
-  private ownsRunning(id: string): boolean {
-    const inner = this.get(id);
-    return (
-      Boolean(inner.program) && !inner.outside && inner.light === "running"
-    );
+    if (!inner.program || inner.light !== "running")
+      throw new Error(whyNotBack(name, inner));
   }
 
   // Stops everything, in reverse order: what needs a part stops before it.
@@ -288,4 +284,17 @@ export class Launcher {
     if (!inner) throw new Error(`There is no part "${id}".`);
     return inner;
   }
+}
+
+// The problem's title, and what the program last printed (else its advice,
+// which is written for someone with the factory's page in front of them).
+function whyNotBack(name: string, { outside, problem }: PartLight): string {
+  if (outside)
+    return `Something this check did not start now answers for ${name}, so it was not touched.`;
+  if (!problem) return `${name} did not come back.`;
+  const printed = problem.details.slice(-15);
+  return [
+    `${name} did not come back: ${problem.title}.`,
+    ...(printed.length > 0 ? ["It last printed:", ...printed] : [problem.text]),
+  ].join("\n");
 }

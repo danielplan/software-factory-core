@@ -9,6 +9,8 @@
     "title": "Festgefahren",
     "count_one": "1 Karte, die der Baumeister nicht fertigstellen konnte",
     "count_other": "{{count}} Karten, die der Baumeister nicht fertigstellen konnte",
+    "askingCount_one": "1 Frage an dich",
+    "askingCount_other": "{{count}} Fragen an dich",
     "pausedCount_one": "1 pausiert",
     "pausedCount_other": "{{count}} pausiert",
     "seeCard": "Die ganze Karte ansehen",
@@ -32,6 +34,7 @@
     "retry": "Erneut versuchen",
     "moveTitle": "Dein Zug",
     "moveNeedsYou": "Wähle eine Antwort.",
+    "moveAnswer": "Beantworte sie.",
     "moveFactoryProblem": "Noch nichts. Versuche es erneut, sobald es behoben ist.",
     "moveGaveUp": "Gib einen Hinweis, oder schließe die Karte.",
     "movePaused": "Weiter, mit einem Hinweis, wenn du magst.",
@@ -64,6 +67,7 @@
   },
   "kind": {
     "needsYou": "Braucht dich",
+    "needsAnswer": "Braucht deine Antwort",
     "factoryProblem": "Problem der Fabrik",
     "gaveUp": "Nicht fertig geworden",
     "paused": "Pausiert"

@@ -203,7 +203,10 @@
       "goBack": "Go back to this idea",
       "goBackHint": "This idea becomes the prototype again; every idea after it goes, like undo",
       "kept": "Kept {{kept}} over {{over}}"
-    }
+    },
+    "waitingForYou": "Waiting for you",
+    "answered": "Answered",
+    "comparison": "Comparison"
   },
   "doing": {
     "start": "Thinking it through",

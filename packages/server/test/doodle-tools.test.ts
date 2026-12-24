@@ -6,6 +6,7 @@ import type { Board } from "@software-factory/core";
 import { drawnLikeTheProduct } from "../src/extensions/explorations/talk-things.ts";
 import { builtAct } from "../src/extensions/explorations/hand-off-tool.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
+import { table } from "./table-call.ts";
 
 // Doodle's tools enforce the rules, so its guide does not have to say them:
 // each refuses with a short reason (card #466).
@@ -20,26 +21,23 @@ test("a choice: one open at a time, two or three ways, each with its line", asyn
   const factory = await explorationsFactory([
     {
       calls: [
-        ["choice", choice],
-        ["choice", { ...choice, title: "A second one" }],
+        table(choice),
+        table({ ...choice, title: "A second one" }),
         ["decide", { id: "choice-1", way: "a" }],
-        [
-          "choice",
-          {
-            title: "Four ways",
-            ways: [...ways, ...ways].map((one, at) => ({
-              ...one,
-              name: `Way ${String(at)}`,
-            })),
-          },
-        ],
-        ["choice", { title: "One way", ways: ways.slice(0, 1) }],
-        [
-          "choice",
-          { title: "No line", ways: [ways[0], { name: "A text message" }] },
-        ],
-        ["choice", { ways }],
-        ["choice", { ...choice, title: "Next", recommended: "B" }],
+        table({
+          title: "Four ways",
+          ways: [...ways, ...ways].map((one, at) => ({
+            ...one,
+            name: `Way ${String(at)}`,
+          })),
+        }),
+        table({ title: "One way", ways: ways.slice(0, 1) }),
+        table({
+          title: "No line",
+          ways: [ways[0], { name: "A text message" }],
+        }),
+        table({ ways }),
+        table({ ...choice, title: "Next", recommended: "B" }),
       ],
       reply: "Two ways.",
     },
@@ -75,16 +73,13 @@ test("a choice changed by its id keeps its other ways; taking ways off may not l
   const factory = await explorationsFactory([
     {
       calls: [
-        [
-          "choice",
-          {
-            ...choice,
-            ways: [...ways, { name: "An email", means: "Slowest" }],
-          },
-        ],
-        ["choice", { id: "choice-1", title: "How do they know?" }],
-        ["choice", { id: "choice-1", removeWays: ["B", "C"] }],
-        ["choice", { id: "choice-1", removeWays: ["C"], recommended: "A" }],
+        table({
+          ...choice,
+          ways: [...ways, { name: "An email", means: "Slowest" }],
+        }),
+        table({ id: "choice-1", title: "How do they know?" }),
+        table({ id: "choice-1", removeWays: ["B", "C"] }),
+        table({ id: "choice-1", removeWays: ["C"], recommended: "A" }),
       ],
       reply: "Done.",
     },
@@ -109,16 +104,14 @@ test("a choice changed by its id keeps its other ways; taking ways off may not l
   }
 });
 
-test("decide records the team's answer in each way a choice is answered", async () => {
+test("decide records the team's answer on a table", async () => {
   const factory = await explorationsFactory([
     {
       calls: [
-        ["choice", { ...choice, mode: "several" }],
+        table(choice),
         ["decide", { id: "choice-1", way: "A" }],
-        ["decide", { id: "choice-1", picked: ["a", "b"] }],
-        ["choice", { ...choice, title: "When", mode: "scope" }],
-        ["decide", { id: "choice-2", scope: { A: "now", B: "later" } }],
-        ["decide", { id: "choice-2", way: null }],
+        ["decide", { id: "choice-1", way: null }],
+        ["draw", { kind: "table", title: "No rows", ways: choice.ways }],
       ],
       reply: "Noted.",
     },
@@ -126,11 +119,10 @@ test("decide records the team's answer in each way a choice is answered", async 
   try {
     await factory.press("/start", { id: "X-3" });
     await factory.settled("X-3");
-    const [, one, picked, , scoped] = factory.answers[0] ?? [];
-    // Answered several: "way" does choose, but picked is the answer.
-    assert.match(one ?? "", /Chose A on choice-1/);
-    assert.match(picked ?? "", /Answered choice-1: ticked A/);
-    assert.match(scoped ?? "", /Answered choice-2: now/);
+    const [, chose, back, noRows] = factory.answers[0] ?? [];
+    assert.match(chose ?? "", /Chose A on choice-1/);
+    assert.match(back ?? "", /Took back the choice on choice-1/);
+    assert.match(noRows ?? "", /needs its rows/);
   } finally {
     await factory.close();
   }
@@ -140,7 +132,7 @@ test("the question box: one per answer, asked last, ready only with no choice op
   const factory = await explorationsFactory([
     {
       calls: [
-        ["choice", choice],
+        table(choice),
         [
           "ask",
           {
@@ -281,10 +273,7 @@ test("the plan: decided or proposed lines with why; the estimate's answer carrie
 test("hand_off is refused while a choice is open, and the plan alone never holds it back", async () => {
   const factory = await explorationsFactory([
     {
-      calls: [
-        ["choice", choice],
-        ["hand_off", {}],
-      ],
+      calls: [table(choice), ["hand_off", {}]],
       reply: "Not yet.",
     },
   ]);

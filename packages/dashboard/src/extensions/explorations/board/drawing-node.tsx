@@ -7,6 +7,7 @@
 // this way, for one of a few ways), said to Doodle at once.
 
 import type { NodeProps } from "@xyflow/react";
+import type { TFunction } from "i18next";
 import { Check } from "lucide-react";
 import { use, useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -18,6 +19,8 @@ import { DoodleNote, NotesToggle } from "./drawing-notes";
 import { PartPick, type PartPicked, Say } from "./drawing-part";
 import { WayPick } from "./drawing-way";
 import { HtmlDrawing, SpotAnswers } from "./drawing-html";
+import { InteractiveSketch, type SentAnswer } from "./interactive-sketch";
+import { isInteractive, isOpen, waitingOf } from "./question";
 import { ScreenSketch, ScreensFlow, SketchLook } from "./drawing-screen";
 import { PointIcon, Scene } from "./drawing-scene";
 import { OpenSpot } from "./drawing-spots";
@@ -67,16 +70,15 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
   const pickWay = () => {
     void act("board", { do: { act: "pick-way", id: thing.id } });
   };
-  const wayTag = thing.technical ? "sketch.way.technicalTag" : "sketch.way.tag";
-  const tag = thing.way
-    ? t(wayTag, { way: thing.way })
-    : t(`sketch.forms.${thing.drawing.form}`);
+  const interactive = isInteractive(thing);
+  const tag = tagOf(t, thing);
   return (
     <Frame
       data={data}
       width={thing.drawing.form === "html" ? widthOf(thing.id) : undefined}
       title={thing.title}
       tag={tag}
+      waiting={waitingOf(data.page, thing)}
       action={
         <>
           {thing.drawing.form === "html" &&
@@ -88,31 +90,112 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
                 }}
               />
             )}
-          {thing.way ? (
-            <WayPick picked={thing.reaction === "yes"} pick={pickWay} />
-          ) : (
-            <LooksRight agreed={thing.reaction === "yes"} agree={agree} />
-          )}
+          <Answering
+            thing={thing}
+            interactive={interactive}
+            agree={agree}
+            pickWay={pickWay}
+          />
         </>
       }
     >
       <SketchLook value={data.page.look}>
         <PartPick value={waiting ? null : picked}>
           <Say value={waiting ? null : said}>
-            {thing.drawing.form === "html" ? (
-              <HtmlBody
-                sketch={thing.id}
-                notesHidden={notesHidden}
-                drawing={thing.drawing}
-                onNeed={onNeed}
-              />
-            ) : (
-              <DrawingBody drawing={thing.drawing} />
-            )}
+            <Body
+              thing={thing}
+              notesHidden={notesHidden}
+              onNeed={onNeed}
+              say={waiting ? null : said}
+              act={act}
+              open={isOpen(data.page, thing.id)}
+            />
           </Say>
         </PartPick>
       </SketchLook>
     </Frame>
+  );
+}
+
+// In the card's bar: a way's pick, or Looks right; an interactive sketch is
+// answered by Send under it.
+function Answering({
+  thing,
+  interactive,
+  agree,
+  pickWay,
+}: Readonly<{
+  thing: DrawingThing;
+  interactive: boolean;
+  agree: () => void;
+  pickWay: () => void;
+}>) {
+  if (thing.way)
+    return <WayPick picked={thing.reaction === "yes"} pick={pickWay} />;
+  if (interactive) return null;
+  return <LooksRight agreed={thing.reaction === "yes"} agree={agree} />;
+}
+
+// After its kind: the way it is, or its older form; a sketch with its own
+// control is just a sketch.
+function tagOf(t: TFunction, thing: DrawingThing): string | undefined {
+  if (thing.way) {
+    const key = thing.technical ? "sketch.way.technicalTag" : "sketch.way.tag";
+    return t(key, { way: thing.way });
+  }
+  if (isInteractive(thing)) return undefined;
+  return t(`sketch.forms.${thing.drawing.form}`);
+}
+
+// The drawing itself: an interactive sketch, one in HTML, or an older form.
+function Body({
+  thing,
+  notesHidden,
+  onNeed,
+  say,
+  act,
+  open,
+}: Readonly<{
+  thing: DrawingThing;
+  notesHidden: boolean;
+  onNeed: (need: number) => void;
+  say: ((words: string) => void) | null;
+  act: ReturnType<typeof useBoardDo>;
+  open: boolean;
+}>) {
+  const { drawing } = thing;
+  if (drawing.form !== "html") return <DrawingBody drawing={drawing} />;
+  if (!drawing.interactive)
+    return (
+      <HtmlBody
+        sketch={thing.id}
+        notesHidden={notesHidden}
+        drawing={drawing}
+        onNeed={onNeed}
+      />
+    );
+  // Send under it.
+  const send = ({ words, state, html }: SentAnswer) => {
+    void act("board", {
+      do: { act: "send", id: thing.id, words, state, picture: html },
+    });
+  };
+  return (
+    <>
+      <InteractiveSketch
+        sketch={thing.id}
+        html={drawing.html}
+        tokens={drawing.tokens}
+        sent={thing.sent ?? null}
+        starts={drawing.starts}
+        open={open}
+        notesHidden={notesHidden}
+        onNeed={onNeed}
+        say={say}
+        send={send}
+      />
+      {drawing.note && !notesHidden && <DoodleNote note={drawing.note} />}
+    </>
   );
 }
 

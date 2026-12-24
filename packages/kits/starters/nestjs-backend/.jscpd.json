@@ -3,7 +3,12 @@
   "minTokens": 60,
   "reporters": ["console"],
   "format": ["typescript"],
-  "ignore": ["**/node_modules/**", "**/dist/**", "**/drizzle/**"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/factory/scratch/**",
+    "**/drizzle/**"
+  ],
   "absolute": false,
   "gitignore": true
 }

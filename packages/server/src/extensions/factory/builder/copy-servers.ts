@@ -6,7 +6,8 @@
 // of the copy's own place (copy-env.ts), so they never meet the owner's
 // app or another card's. What an earlier step left running in the copy is
 // stopped first, and a server that answers without having been started here
-// stops the step: it may run another card's code (#802).
+// stops the step: it may run another card's code (#802). A start that does
+// not work is tried once more (#620).
 
 import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
@@ -22,7 +23,8 @@ import {
 } from "@software-factory/core";
 import { Launcher, type PartView } from "@software-factory/launcher";
 
-import { placeOf, PORTS_EACH } from "./copy-env.ts";
+import { placeOf } from "./copy-env.ts";
+import { isScreen, movable, onOwnPorts } from "./copy-ports.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
 import { didNotStart, stillRunning } from "./screens-failed.ts";
 
@@ -30,7 +32,13 @@ import { didNotStart, stillRunning } from "./screens-failed.ts";
 // people open it in a browser; the others came up because a screen needs
 // them (a server behind a page), and the step is told about them too: their
 // stand-ins and real AI are the feature's, though nobody opens them (#686).
-export type Started = { id: string; address: string; screen: boolean };
+// `outside`: it runs without having been started here, so it is never restarted.
+export type Started = {
+  id: string;
+  address: string;
+  screen: boolean;
+  outside?: true;
+};
 
 // The copy's parts, its products on the copy's own ports; none when its
 // factory cannot be read. With `standIns`, the settings that switch each
@@ -169,40 +177,6 @@ function withEnv(
 // copy rather than in it, so its data is never committed with the work.
 const dataOf = (copy: string) => `${copy}-data`;
 
-// Each product with a fixed port moves to one of the copy's, counted down
-// from the last of its hundred (the first ones are its tests': E2E_PORT),
-// and the port written in its products' commands and settings with it.
-export function onOwnPorts(parts: Part[], first: number): Part[] {
-  const moved = new Map<number, number>();
-  for (const part of parts)
-    if (movable(part) && part.port && "fixed" in part.port)
-      moved.set(part.port.fixed, first + PORTS_EACH - 1 - moved.size);
-  const swap = (text: string) =>
-    text.replace(/\d+/g, (n) => String(moved.get(Number(n)) ?? n));
-  return parts.map((part) => {
-    if (!movable(part)) return part;
-    const to =
-      part.port && "fixed" in part.port ? moved.get(part.port.fixed) : null;
-    return {
-      ...part,
-      ...(to ? { port: { fixed: to } } : {}),
-      ...(part.run ? { run: part.run.map(swap) } : {}),
-      ...(part.env
-        ? {
-            env: Object.fromEntries(
-              Object.entries(part.env).map(([k, v]) => [k, swap(v)]),
-            ),
-          }
-        : {}),
-    };
-  });
-}
-
-const movable = (part: Part) => part.area === "products" && Boolean(part.run);
-
-// A product people open in a browser: one the factory starts, with a page.
-export const isScreen = (part: Part) => movable(part) && Boolean(part.open);
-
 // The work, with the copy's screens running (what they need started
 // first), stopped after it whatever happens.
 export async function withCopyProducts<T>(
@@ -292,14 +266,11 @@ async function openOwnedScreens(
   };
   try {
     onActivity("Starting the copy's products to try them");
-    for (const screen of screens) await launcher.start(screen.id);
-    const state = launcher.state();
-    const links = new Map(
-      state.flatMap((part) =>
-        part.light === "running" && part.link ? [[part.id, part.link]] : [],
-      ),
+    const { state, links, failing } = await startTwice(
+      launcher,
+      screens,
+      onActivity,
     );
-    const failing = screens.filter((screen) => !links.has(screen.id));
     if (failing.length > 0) throw didNotStart(state, failing);
     const old = notStartedHere(parts, state);
     if (old.length > 0) throw stillRunning(old, parts, root);
@@ -317,13 +288,39 @@ async function openOwnedScreens(
   }
 }
 
+// The screens started, and once more those that did not come up: a slow
+// first start (a build, a database waking) often works the second time.
+async function startTwice(
+  launcher: Launcher,
+  screens: Part[],
+  onActivity: (line: string) => void,
+) {
+  const attempt = async (which: Part[]) => {
+    for (const screen of which) await launcher.start(screen.id);
+    const state = launcher.state();
+    const links = new Map(
+      state.flatMap((part) =>
+        part.light === "running" && part.link ? [[part.id, part.link]] : [],
+      ),
+    );
+    const failing = screens.filter((screen) => !links.has(screen.id));
+    return { state, links, failing };
+  };
+  const first = await attempt(screens);
+  if (first.failing.length === 0) return first;
+  onActivity("The copy's products did not start, trying once more");
+  return await attempt(first.failing);
+}
+
+// The ids of the parts that answer without having been started here.
+const outsideOf = (state: PartView[]) =>
+  new Set(state.filter((part) => part.outside).map((part) => part.id));
+
 // The products found already answering: the launcher takes such a server as
 // running, but it was not started here, so its code may be older. One that is
 // never started here (`start: "never"`) is meant to run by itself.
 function notStartedHere(parts: Part[], state: PartView[]): Part[] {
-  const outside = new Set(
-    state.filter((part) => part.outside).map((part) => part.id),
-  );
+  const outside = outsideOf(state);
   return parts.filter(
     (part) => movable(part) && part.start !== "never" && outside.has(part.id),
   );
@@ -343,15 +340,20 @@ export function runningOf(
   const behind = parts.filter(
     (part) => movable(part) && !isScreen(part) && up.has(part.id),
   );
+  const outside = outsideOf(state);
+  const marked = (one: Started): Started =>
+    outside.has(one.id) ? { ...one, outside: true } : one;
   return [
-    ...parts.filter(isScreen).map((screen): Started => ({
-      id: screen.id,
-      address: links.get(screen.id) ?? "",
-      screen: true,
-    })),
+    ...parts.filter(isScreen).map((screen) =>
+      marked({
+        id: screen.id,
+        address: links.get(screen.id) ?? "",
+        screen: true,
+      }),
+    ),
     ...behind.flatMap((part): Started[] => {
       const address = addressOf(part, parts, root);
-      return address ? [{ id: part.id, address, screen: false }] : [];
+      return address ? [marked({ id: part.id, address, screen: false })] : [];
     }),
   ];
 }

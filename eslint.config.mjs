@@ -29,6 +29,8 @@ export default tseslint.config(
   {
     ignores: [
       "**/node_modules/**",
+      // The factory's scratch folder: throwaway files, project copies too.
+      "**/factory/scratch/**",
       "coverage/**",
       "packages/dashboard/dist/**",
       // The kits' starters are whole products with their own checks

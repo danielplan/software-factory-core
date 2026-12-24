@@ -2,18 +2,16 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md)
 
-**Type:** Index · Answers: which traps have we already hit, and how do we avoid them?
+**Type:** Index · Answers: which traps have we hit, and how do we avoid them?
 
-One bullet per lesson: what went wrong, and what we keep doing because of
-it, with the decision it led to. A rule of a feature is not a lesson: it
-belongs on its [feature page](../features/index.md). The kits keep their own
+One bullet per lesson: what went wrong, what we keep doing and why. A
+feature's rule is no lesson: it belongs on its [feature page](../features/index.md). Kits keep their own
 lessons (`packages/kits/rules/<kit>/lessons.md`).
 
-- [Several projects in one Kobble](several-projects.md): general settings
-  are read through their group, tests keep their own Kobble home, the hub's
+- [Several projects in one Kobble](several-projects.md): settings read
+  through their group, tests keep their own Kobble home, the hub's
   handlers never reject, every address names the project.
-- [Working on the core](working-on-the-core.md): docs, the knowledge base's
-  shape, paths that go stale, borders between features, the order setup
+- [Working on the core](working-on-the-core.md): docs, their shape, paths that go stale, borders between features, the order setup
   makes products in, a tool's input, saved "working" states.
 - [The builder and its checks](the-builder-and-its-checks.md): runs that
   must end, rechecks, reused copies, size limits, the push's hooks, failures main has too.
@@ -31,13 +29,13 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   names a commit, never the branch, and which commit.
 - [Checking the core](checking-the-core.md): what `npm run verify` does not
   check here, running the tests by package, the example company's test, lint
-  limits, TypeScript that is only stripped.
+  limits, TypeScript that is only stripped, [test ports](ports-in-tests.md).
 - [A reused copy's server](servers-in-a-reused-copy.md): old code.
 - [The states of a prototype](prototype-states.md): states that look the same
   are left out, a slow state needs the screens to start from loading, the
   guide's word counts, a switch is offered only when the page shows it.
 - [Running prototypes](running-prototypes.md): a prototype's server outlives
-  the factory; whose program is on a port; testing it with a real server.
+  the factory; whose program is on a port; testing with a real server.
 - [Resuming a stuck card](resuming-a-stuck-card.md): an answer goes on at
   the step the card stopped at; a check does not run without its products;
   Claude out of reach is waited out.
@@ -83,11 +81,12 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [Doodle's permissions and refusals](doodles-permissions.md): Bash rules are
   text matches, which refusals are filed as bugs.
 - [Ways on the board](ways-on-the-board.md): the board places the ways,
-  a picked way is no longer one of them, old boards are still read, the
-  guide's length.
-- [Sketches and the product's look](sketches-and-the-products-look.md): the
-  a look keeps only what the board takes; refused tools show
+  a picked way stops being one, old boards are still read, the guide's length.
+- [Sketches and the product's look](sketches-and-the-products-look.md): a look
+  keeps only what the board takes; refused tools show
   as failed; real parts need data; words and labels need room.
+- [Sketches that run](sketches-that-run.md): frames apart, the
+  real AI.
 - [The skills outside the line](the-skills-outside-the-line.md): a skill
   that leaves the checks to the line says what to do when a person uses it
   by hand.
@@ -118,3 +117,5 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
 - [A card in Review, tried for real](trying-a-card-for-real.md): what the check
   is told is what it knows, the check decides and never alone, one start for a
   product, a copy the owner opens is a copy, a tab opens at the press.
+- [The scratch folder](checks-and-scratch.md): checks.
+- [Tests side by side](tests-side-by-side.md): ports.

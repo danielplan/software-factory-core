@@ -4,6 +4,8 @@
 
 **Type:** Reference · Answers: how does the builder run a card's checks, and what does it say when the work is not pushed?
 
+Which checks run, and what a card says when none: [checks that ran](checks-that-ran.md).
+
 ## Before the checks
 
 A product can say how its copy is made ready: a `prepare` command under

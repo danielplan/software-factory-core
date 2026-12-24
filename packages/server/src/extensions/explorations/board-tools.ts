@@ -1,6 +1,6 @@
 // The kobold's tools in an exploration's conversation, served over MCP (the
 // standard way to give Claude new actions): it looks at the board, draws,
-// puts a choice and records its answer, removes and arranges things, writes
+// records an answer, removes and arranges things, writes
 // the plan, asks, calls the Expert, parks another idea, works the made-up
 // world, hands off, and has the prototype's copy to build in. Each answers
 // with what it did and, for the board's tools, the whole board. Only the
@@ -21,12 +21,7 @@ import { addHandOffTool, type HandOff } from "./hand-off-tool.ts";
 import { addIdeaTool } from "./idea-tool.ts";
 import { addAskTool, type AskTool } from "./ask-tool.ts";
 import { addExpertTool } from "./expert-tool.ts";
-import {
-  addArrangeTool,
-  ARRANGE_TOOLS,
-  type BoardTool,
-} from "./arrange-tools.ts";
-import { CHOICE_TOOL } from "./choice-tool.ts";
+import { addArrangeTool, ARRANGE_TOOLS } from "./arrange-tools.ts";
 import { addDrawTool } from "./draw-tool.ts";
 import type { PageAsked } from "./page-tool.ts";
 import { addPrototypeTool, type PrototypeTool } from "./prototype-tool.ts";
@@ -51,8 +46,6 @@ export type BoardTools = {
 } & CardTools &
   AskTool;
 
-const TOOLS: BoardTool[] = [CHOICE_TOOL, ...ARRANGE_TOOLS];
-
 // What the tools that put things on the board and sort them need: the Expert
 // has some of them (expert-tools.ts), without a page photo or pointing.
 export type ThingsOn = {
@@ -71,7 +64,7 @@ export function addThingTools(
   const has = (name: string) => !only || only.includes(name);
   if (has("draw")) addDrawTool(server, on);
   if (has("arrange")) addArrangeTool(server, on);
-  for (const tool of TOOLS.filter((one) => has(one.name)))
+  for (const tool of ARRANGE_TOOLS.filter((one) => has(one.name)))
     server.registerTool(
       tool.name,
       { description: tool.description, inputSchema: tool.input },

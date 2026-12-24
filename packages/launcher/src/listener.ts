@@ -109,7 +109,10 @@ function ask(args: string[]): string | null {
       timeout: 2000,
       stdio: ["ignore", "pipe", "ignore"],
     });
-  } catch {
-    return null;
+  } catch (error) {
+    // lsof ends with 1 when a program it was asked about is gone (one that
+    // just ended, on a busy computer), after listing the others: those count.
+    const { status, stdout } = error as { status?: number; stdout?: string };
+    return status === 1 && stdout ? stdout : null;
   }
 }

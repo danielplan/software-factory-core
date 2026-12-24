@@ -39,7 +39,7 @@ export async function beforeTaking(tools: Guarding): Promise<Outcome | null> {
   if (into !== null)
     return {
       kind: "stop",
-      note: "blocked",
+      note: "question",
       text: `Your last comment says this card was merged into #${String(into)}, so the builder leaves it. Close it if that card covers it; to build it here after all, say so in a comment and move it to **To do**.`,
     };
   const asked = said.filter(
