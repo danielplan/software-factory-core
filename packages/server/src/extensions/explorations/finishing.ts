@@ -56,17 +56,7 @@ export async function finishTurn(
   // Dropped in this turn: nothing is finished, which would make the copy
   // again and start it.
   if (on.store().get("explorations", exploration.id)?.status === "dropped") {
-    for (const at of [...building.keys()]) {
-      if (!at.startsWith(prefix)) continue;
-      building.delete(at);
-      const key = at.slice(prefix.length);
-      on.mark(exploration.id, key, {});
-      on.mode.set(exploration.id, key, {
-        making: false,
-        activity: null,
-        doing: null,
-      });
-    }
+    letGo(on, building, exploration.id);
     return kept;
   }
   for (const [at, built] of [...building]) {
@@ -95,6 +85,26 @@ export async function finishTurn(
     if (!kept.includes(key))
       await recheck(on, exploration, key, turn).catch(() => undefined);
   return kept;
+}
+
+// The exploration's builds let go of: no longer built, nor said to be.
+function letGo(
+  on: On,
+  building: Map<string, Building>,
+  exploration: string,
+): void {
+  const prefix = `${exploration}/`;
+  for (const at of [...building.keys()]) {
+    if (!at.startsWith(prefix)) continue;
+    building.delete(at);
+    const key = at.slice(prefix.length);
+    on.mark(exploration, key, {});
+    on.mode.set(exploration, key, {
+      making: false,
+      activity: null,
+      doing: null,
+    });
+  }
 }
 
 // The states of a prototype Doodle was sent back for, opened again when its

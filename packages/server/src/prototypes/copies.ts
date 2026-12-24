@@ -132,10 +132,9 @@ export async function removeIdeaCopies(
 ): Promise<string[]> {
   if (!/^[A-Za-z0-9][\w-]*$/.test(idea)) return [];
   const folder = join(homeOf(project), idea);
+  if (!existsSync(folder)) return [];
   const unkept: string[] = [];
-  const copies = ideaCopyFolders(project, idea);
-  if (copies.length === 0 && !existsSync(folder)) return [];
-  for (const copy of copies) {
+  for (const copy of ideaCopyFolders(project, idea)) {
     // When git cannot say, the copy is taken as holding changes.
     const changes = await changedFiles(copy).catch(() => ["?"]);
     if (changes.length > 0) {

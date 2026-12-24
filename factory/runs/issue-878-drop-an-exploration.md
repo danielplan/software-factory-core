@@ -33,3 +33,15 @@ Real Doodle on the demo's X-1: asked, tapped "Drop this exploration". Dropped,
 prototype B stopped, conversation kept (`issue-878-conversation.png`). Its copy
 was kept: the demo leaves `shop/node_modules/` untracked, so it counts as
 changes.
+
+## Refactor
+
+Small tidy-ups, no new behaviour: the builds of a dropped exploration are let go
+of in a function of their own (`letGo` in `finishing.ts`), and
+`removeIdeaCopies` lost a doubled condition. Type check, lint and the Doodle,
+prototype and exploration tests pass.
+
+## Later
+
+- `prototypes/mode.ts` and `explorations/prototypes.ts` are close to the 400
+  line limit; the next card that adds to them splits them.

@@ -353,8 +353,8 @@ export class ExplorationPrototypes {
   }
 
   // Handed off or dropped: its prototypes stop and their copies go (not one
-  // with changes its branch lacks); the branches stay.
-  // Answers with the copies kept.
+  // with changes its branch lacks); the branches stay. Answers with the
+  // copies kept.
   async removeAll(exploration: string): Promise<string[]> {
     await stopRuns(this.mode, (run) => run.idea === exploration);
     // What a start left running that nothing tracks.
