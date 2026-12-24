@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
-import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -11,24 +10,12 @@ import { partSchema, type Part } from "@software-factory/core";
 
 import { Launcher } from "../src/index.ts";
 import { failLight, newPartLight, viewOf } from "../src/part-light.ts";
+import { freePort, until } from "./fixtures/waiting.ts";
 
 // The launcher with real programs: a pretend program (fixtures) that
 // serves, crashes, hangs or works as a preparation step.
 
 const FAKE = join(import.meta.dirname, "fixtures", "fake-program.ts");
-
-async function freePort(): Promise<number> {
-  return await new Promise((resolve) => {
-    const server = createServer();
-    server.listen(0, "127.0.0.1", () => {
-      const address = server.address();
-      const port = typeof address === "object" && address ? address.port : 0;
-      server.close(() => {
-        resolve(port);
-      });
-    });
-  });
-}
 
 const part = (fields: Partial<Part> & { id: string }): Part =>
   partSchema.parse({
@@ -52,14 +39,6 @@ function launcherWith(parts: Part[], root = mkdtempSync(join(tmpdir(), "l-"))) {
   const launcher = new Launcher({ root, parts, everyMs: 100 });
   const light = (id: string) => launcher.state().find((p) => p.id === id);
   return { launcher, light, root };
-}
-
-async function until(check: () => boolean, ms = 5000): Promise<void> {
-  const end = Date.now() + ms;
-  while (!check()) {
-    if (Date.now() > end) throw new Error("waited too long");
-    await new Promise((done) => setTimeout(done, 50));
-  }
 }
 
 test("a part starts after what it depends on, with its settings, and stops before it", async () => {

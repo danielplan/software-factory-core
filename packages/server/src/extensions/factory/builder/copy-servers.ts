@@ -323,13 +323,15 @@ async function openOwnedScreens(
   }
 }
 
+// The ids of the parts that answer without having been started here.
+const outsideOf = (state: PartView[]) =>
+  new Set(state.filter((part) => part.outside).map((part) => part.id));
+
 // The products found already answering: the launcher takes such a server as
 // running, but it was not started here, so its code may be older. One that is
 // never started here (`start: "never"`) is meant to run by itself.
 function notStartedHere(parts: Part[], state: PartView[]): Part[] {
-  const outside = new Set(
-    state.filter((part) => part.outside).map((part) => part.id),
-  );
+  const outside = outsideOf(state);
   return parts.filter(
     (part) => movable(part) && part.start !== "never" && outside.has(part.id),
   );
@@ -349,9 +351,7 @@ export function runningOf(
   const behind = parts.filter(
     (part) => movable(part) && !isScreen(part) && up.has(part.id),
   );
-  const outside = new Set(
-    state.filter((part) => part.outside).map((part) => part.id),
-  );
+  const outside = outsideOf(state);
   const marked = (one: Started): Started =>
     outside.has(one.id) ? { ...one, outside: true } : one;
   return [

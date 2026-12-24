@@ -1,15 +1,14 @@
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { setTimeout as sleep } from "node:timers/promises";
 
 import { partSchema, type Part } from "@software-factory/core";
 
 import { Launcher } from "../src/index.ts";
+import { freePort, until } from "./fixtures/waiting.ts";
 
 // Restarting, for a check, a part this launcher started: also after it has
 // stopped or failed, and never one that runs without having been started here.
@@ -25,14 +24,6 @@ require("node:http")
   .listen(Number(process.argv[1]), "127.0.0.1");
 `;
 
-async function freePort(): Promise<number> {
-  const server = createServer();
-  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
-  const { port } = server.address() as AddressInfo;
-  await new Promise((done) => server.close(done));
-  return port;
-}
-
 const part = (port: number, folder?: string): Part =>
   partSchema.parse({
     folder,
@@ -45,14 +36,6 @@ const part = (port: number, folder?: string): Part =>
     health: "/",
     run: ["node", "-e", SERVER, String(port)],
   });
-
-async function until(check: () => boolean): Promise<void> {
-  const end = Date.now() + 5000;
-  while (!check()) {
-    assert.ok(Date.now() < end, "waited too long");
-    await sleep(50);
-  }
-}
 
 async function started(folder?: string) {
   const port = await freePort();

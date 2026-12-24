@@ -32,6 +32,13 @@ Card: https://github.com/danielplan/software-factory-core/issues/844
 - `Started.outside` keeps such products out of the offered ids.
 - `docs/reference/features/step-products.md` says the rules.
 
+## Refactor review
+
+Reviewed the diff against the card and the callers of `restartOwnedPart`,
+`Started` and `runningOf`. Two small changes: `copy-servers.ts` finds the parts
+running outside in one place (`outsideOf`), and the launcher's tests share
+`freePort` and `until` (`test/fixtures/waiting.ts`). No behaviour changed.
+
 The restart address in this step is served by the factory that is running, not
 by this branch's code, so the change is checked by the tests with real
 programs, not on this step's own products.
