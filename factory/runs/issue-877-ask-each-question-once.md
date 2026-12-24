@@ -86,3 +86,79 @@ page again (it was not running).
 - The board's empty-state hint overlapped Doodle's header on a phone before
   the board got its height; worth a look on main.
 - `packages/dashboard/.env` and `packages/server/.env` have no example file.
+
+## Feature check, round 1 (24 December): back to implementing
+
+Tried in the running page with the real AI (demo explorations X-7 to X-11).
+Demo data set up by hand: hostile and broken sketches in X-3, hand-written
+questions in X-2, X-3 and X-7. The builder was never switched on.
+
+### Change list, most important first
+
+1. **Two things wait at once.** In X-10 ("set quiet hours myself") Doodle drew
+   the interactive sketch, then asked a different tap question in the chat
+   ("Should an order confirmation wait during quiet hours too?"). The sketch
+   said "Waiting for you" with no question naming it, and the board did not
+   treat it as the question. X-8's reminder sketch was left the same way.
+   Card: "Only one question is open at a time". Where: `asks.ts`,
+   `waitingOnBoard` counts choices and ways but not an interactive sketch
+   that nothing was sent from; refuse another question and say to ask it with
+   kind `sketch`. ![](issue-877-check-quiet-hours.png)
+2. **No "Sends: …" and no Send until a control is moved.** 3 of 4 sketches the
+   real AI made (X-7, X-8, X-9) call `kobble.answer` only on a change, although
+   the `draw` description says "on load and on every change". The sketch says
+   "Waiting for you" with nothing to press, and the default cannot be sent.
+   The agreed look shows the line and Send from the start. Make it hold
+   whatever the sketch's script does, or make the AI reliably call on load,
+   and try it with the real AI. ![](issue-877-check-order.png)
+3. **A redrawn sketch loses its answer.** In X-8 I sent "4 reminders", Doodle
+   later redrew the sketch: it says "Waiting for you" again, with no "Sent"
+   and no Send. In X-9 the redraw turned it into a plain picture that cannot
+   be changed or sent again. Card: "Afterwards the sketch keeps the state that
+   was sent … and can be changed and sent again".
+   ![](issue-877-check-redrawn-after-send.png)
+4. **The hand-off picture can be half empty.** Card #909's picture of the
+   reminder sketch (redrawn after Send) shows two sliders without their values
+   or the timeline, because the script never ran for it. This happens to any
+   sketch with no kept `sent.html`. A sent, untouched one is right (card #910).
+   ![](issue-877-check-handoff-picture.png)
+5. **The control does not stand apart from the drawn screen** in the real AI's
+   slider sketches (X-8, X-10): sliders sit inside the same white card as the
+   screen. The agreed look puts them in a light blue box with a dashed edge
+   above it. Neither the guide nor the `draw` description asks for this.
+
+### Fixed while checking
+
+- With several answers ticked, "Change" showed on every picked row; now once.
+- Decision 0110 now says that an endless sketch stops the board's other
+  sketches too.
+
+### Seen working (not to be redone, unless a change reaches it)
+
+- Chat taps as agreed: numbers, Recommended, own words apart, green answer
+  with tick and Change; number key answers. ![](issue-877-check-table-open.png)
+- One record for chat and table, both ways; a double click is heard once;
+  Change in the chat moves the column (tried on a question written by hand).
+  ![](issue-877-check-chat-to-board.png) ![](issue-877-check-changed.png)
+- Ways side by side answer from the chat and from "Pick this way".
+- Own words settle a question; hand-off waits for the open one.
+- A sketch question moved the board to the sketch, with no chat box.
+  ![](issue-877-check-board-moved.png)
+- Slider (keyboard, touch) and drag-and-arrange (mouse) redraw the sketch;
+  Send, "Sent", "Send again", kept after reload. ![](issue-877-check-order-reloaded.png)
+- Safety in Chromium: page, storage, cookie, window, top, network, picture and
+  leaving all blocked; words shown as text; a failing and an endless script
+  are stopped and the page stays usable. ![](issue-877-check-hostile.png)
+- Old choice cards (Board gallery) load and an open one can be answered; the
+  gallery's new cases look right. Several ticks stay in the chat.
+- A sign-in with real orders went towards a prototype, not a sketch.
+- At double pixel density in real Chrome sketches draw correctly. (Playwright's
+  emulated density draws them half size: a test browser effect, not a bug.)
+
+### Later
+
+- Firefox, WebKit and a real phone were not tried (not installed here).
+- Messages typed while Doodle works join the same turn, and its `draw` calls
+  are then refused after `ask` (as on main).
+- A product's pale `--muted` makes the day numbers of a slider sketch
+  invisible (X-7), as the builder noted.

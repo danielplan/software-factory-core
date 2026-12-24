@@ -55,6 +55,9 @@ The frame is the boundary:
   apart from the page. Tried in Chromium on a computer, where the board
   stayed usable. A browser that runs both in one thread (possible on phones
   and elsewhere, not tried) freezes until the page is closed.
+- Bad, because Chromium runs a board's sketches in one process: one that
+  never ends takes the other interactive sketches on that board with it.
+  They all say they stopped, until the page is reloaded.
 - Bad, because `frame-src` does not cover every way out a browser has
   (WebRTC, connection hints). Kobble removes the WebRTC constructors, which
   is a second lock, not a guarantee. A sketch holds only what Doodle wrote

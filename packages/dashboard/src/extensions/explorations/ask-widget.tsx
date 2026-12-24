@@ -180,7 +180,7 @@ function Answered({
   return (
     <div className="grid max-w-[440px] gap-[7px]">
       <Question ask={ask} />
-      {picked.map((label) => (
+      {picked.map((label, at) => (
         <div
           key={label}
           className={cn(ANSWER, "border-[#b9e4da] bg-[#e3f5ee]")}
@@ -191,7 +191,7 @@ function Answered({
           <strong className="min-w-0 text-[13.5px] font-semibold break-words">
             {label}
           </strong>
-          {changes && (
+          {changes && at === 0 && (
             <button
               type="button"
               className="ml-auto min-h-8 flex-none text-[13px] font-medium text-[#0b7a6d]"
