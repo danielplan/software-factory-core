@@ -156,7 +156,7 @@ export async function lookAtMain(
     return {
       kind: "stop",
       text: fixedText(card.number, answer.text),
-      note: "blocked",
+      note: "question",
     };
   return outcomeOf(answer);
 }

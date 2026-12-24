@@ -13,6 +13,7 @@
 
 - Waits for a person: amber, above the rest. Paused and did not fail: calm grey. Really gave up: red.
 - Always the real reason, and what to do next.
+- A question to a person is shown whole, never cut to a line or a first paragraph. With no ready answers it says **Needs your answer**.
 - A person can answer or help right there.
 
 **See:** `packages/dashboard/src/extensions/factory/stuck-cards.tsx`

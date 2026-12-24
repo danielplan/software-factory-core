@@ -11,6 +11,9 @@
     "count_one": "1 scheda che il costruttore non ha potuto finire",
     "count_other": "{{count}} schede che il costruttore non ha potuto finire",
     "count_many": "{{count}} schede che il costruttore non ha potuto finire",
+    "askingCount_one": "1 domanda per te",
+    "askingCount_other": "{{count}} domande per te",
+    "askingCount_many": "{{count}} domande per te",
     "pausedCount_one": "1 in pausa",
     "pausedCount_other": "{{count}} in pausa",
     "pausedCount_many": "{{count}} in pausa",
@@ -35,6 +38,7 @@
     "retry": "Riprova",
     "moveTitle": "La tua mossa",
     "moveNeedsYou": "Scegli una risposta.",
+    "moveAnswer": "Rispondi.",
     "moveFactoryProblem": "Ancora niente. Riprova quando sarà risolto.",
     "moveGaveUp": "Dai un suggerimento, o chiudi la scheda.",
     "movePaused": "Continua, con un suggerimento se vuoi.",
@@ -68,6 +72,7 @@
   },
   "kind": {
     "needsYou": "Serve te",
+    "needsAnswer": "Serve la tua risposta",
     "factoryProblem": "Problema della fabbrica",
     "gaveUp": "Non è riuscito a finire",
     "paused": "In pausa"
