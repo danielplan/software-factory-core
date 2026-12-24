@@ -1,4 +1,4 @@
-// What Merge by itself (auto-merge.tsx) reads and saves: the builder's
+// What Auto-merge (auto-merge.tsx) reads and saves: the builder's
 // setting "When a card passes its checks" (FACTORY_MERGE_ON_GREEN), on when
 // it says merge. None outside a factory, or when the builder brings no such
 // setting.
@@ -20,4 +20,10 @@ export function mergeSwitch(state: State | null): { on: boolean } | null {
 // What POST /api/settings is sent to turn it on or off.
 export function mergeSwitchSaved(on: boolean) {
   return { group: GROUP, values: { [KEY]: on ? MERGE : "" } };
+}
+
+// The line under Review's name: what the cards there wait for.
+export function mergeLine(on: boolean, cards: number) {
+  if (!on) return "everyCard";
+  return cards > 0 ? "needYou" : "proven";
 }

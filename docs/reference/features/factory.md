@@ -65,7 +65,7 @@ name; a runner step (the factory's own code) is a grey square. A fixer
 (Resolve conflicts, Fix the checks) sits under the step it fixes; red dashed
 arrows say what a failure does, and a hand marks a step that can stop and
 ask. **Everything proven?** is a diamond; Review and Done are both drawn as
-ends, and an arrow goes back from Merge when main moved. With Merge by itself
+ends, and an arrow goes back from Merge when main moved. With Auto-merge
 off the map shows that every card goes to Review; the switch is on the
 decision step. Choosing a step opens what it is over the chart: who does it, which
 extension adds it, its skill, its limit, where it goes when it passes or

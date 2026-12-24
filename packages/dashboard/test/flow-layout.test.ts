@@ -218,7 +218,7 @@ test("a card ends in Done at the row's end, or in Review under the decision", ()
   ]);
 });
 
-test("with Merge by itself off, every card goes to Review but the owner's Merge", () => {
+test("with Auto-merge off, every card goes to Review but the owner's Merge", () => {
   const { links } = flowLayout(END, false);
   const of = (from: string, to: string) =>
     links.find((link) => link.from === from && link.to === to)?.label?.when;

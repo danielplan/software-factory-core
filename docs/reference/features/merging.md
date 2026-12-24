@@ -6,13 +6,21 @@
 
 The build line ends with **Open the pull request**, **Everything proven?** and
 **Merge** ([decision 0113](../../decisions/0113-the-drawn-line-is-the-whole-logic.md)),
-and nothing runs after it. A card merges by itself only when the switch in the
-settings menu at the head of Review (`auto-merge.tsx`, also on the decision
-step of **How it builds**) is on and everything is proven: the feature check
+and nothing runs after it. A card merges by itself only when **Auto-merge** is on
+and everything is proven: the feature check
 proved every promise, looked at all of it and listed nothing as not checked
 (`builder/proven-step.ts`). Anything else waits in Review for **Merge**, and the
-card says why. The switch is the builder's setting "When a card passes its
-checks" in Settings, so either place changes both.
+card says why.
+
+Whether it is on is always shown at the head of Review, as a pill with the
+switch: "Auto-merge on" or "Auto-merge off" (`auto-merge.tsx`, also on the
+decision step of **How it builds**). A line under the column's name says what
+waits there: with it on, "Proven cards merge by themselves. These need you."
+(the first sentence alone when nothing waits); off, "Every card waits for your
+Merge." The switch is the builder's setting "When a card passes its checks" in
+Settings, so each place changes the others. When saving fails, the switch stays
+as it was and the problem is said under it. Switching it on leaves the cards
+already in Review waiting for **Merge**.
 
 A card is merged only while its branch holds the newest main
 (`builder/merge-step.ts`). When main moved, it goes back to **Run the checks**;
@@ -21,8 +29,8 @@ refuses, leaves it in Review too. When another computer merged in between and
 the merged code differs from what was checked, the builder makes a stuck card
 "Check main: …". One factory merges one card at a time.
 
-**Merge** (in the card panel, on a clashing card, and **Merge all** in that
-menu, `merge-routes.ts`) counts as the yes. It merges at once when the branch
+**Merge** (in the card panel and on a clashing card, `merge-routes.ts`) counts
+as the yes. It merges at once when the branch
 holds the newest main; when main moved, or the pull request clashes or the code host will not merge it as it is, the card goes back to
 the builder with the merge ask, to bring main in, settle the clash and merge
 once every check passes. It walks only the runner's steps (take,
@@ -55,12 +63,12 @@ from the proof kept on its note. It never merges by itself. **Merge** in the
 panel asks first and lists the lines
 ("Merge anyway" or Cancel); the server refuses a merge without `anyway` and
 answers with the lines (`merge-routes.ts`), so the page's ask is not the only
-guard. **Merge all** leaves such cards alone and says why.
+guard.
 
 A list of what the check did not check (a browser, a language) is not such a
 mark: every promise can be proven beside it. The card's panel shows it under
-**Not checked**, the card does not merge by itself, and **Merge** and
-**Merge all** merge it without asking. Sprocket's
+**Not checked**, the card does not merge by itself, and **Merge** merges it
+without asking. Sprocket's
 `merge_card` gets the same refusal, tells the team what is not proven, and
 presses again with `anyway` only after their yes. A merge the owner asks for
 on a clash goes through as before: it is their own word.

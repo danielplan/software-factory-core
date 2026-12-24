@@ -75,6 +75,11 @@
   it again**. A drag is tried with Playwright's `dragTo`, its `targetPosition`
   choosing above or below the card
   ([card 942](../../../factory/runs/issue-942-order-to-do.md)).
+- **No demo card offers Merge**, as none has a pull request. Keep: add a
+  made-up one to the card panel's answer with `page.route`; the button and its
+  ask work, the server says there is no pull request, so say the merge into
+  main was not seen
+  ([card 900](../../../factory/runs/issue-900-auto-merge-pill.md)).
 - **A language is tried in a context of its own.** The page takes its language
   from the browser: a second browser context with `locale: "de-DE"` shows the
   German words and a phone width in one go.

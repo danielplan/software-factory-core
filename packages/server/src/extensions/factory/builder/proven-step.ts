@@ -1,6 +1,6 @@
 // The build line's "Everything proven?" step: the card goes on to Merge
 // only when the feature check proved every promise, looked at all of it,
-// listed nothing as not checked and the team chose Merge by itself; the
+// listed nothing as not checked and the team chose Auto-merge; the
 // owner's own Merge counts as that yes. Else the card ends in Review with
 // what is open and why. Read from the check's kept result, nowhere else
 // (hand-over.ts).
@@ -32,7 +32,7 @@ import { decideAnswer, isCheckAgain } from "./review-answer.ts";
 import type { Outcome } from "./walk.ts";
 
 export type ProvenTools = HandOverTools & {
-  // Whether the team chose Merge by itself, read when the question is asked.
+  // Whether the team chose Auto-merge, read when the question is asked.
   mergeOnGreen?: () => boolean;
 };
 
@@ -169,7 +169,7 @@ function headline(
   const open = reasons(found);
   if (open.length === 0)
     return off
-      ? `${ready} Merge by itself is off, so it waits for you.${advice}`
+      ? `${ready} Auto-merge is off, so it waits for you.${advice}`
       : `${ready}${advice}`;
   const ask =
     found.limited === null && found.notProven.length === 0
