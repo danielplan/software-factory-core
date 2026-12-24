@@ -62,6 +62,14 @@ reached the builder as its labels, and nothing asked.
   (`cards/pictures.ts`). An attachment is downloaded from the short-lived
   address in GitHub's rendering of the issue; a picture on the branch is read
   with git; a path is copied from the project. One that cannot be had is said.
+- **The builder gets the explorations as folders** (card #813). A build's copy
+  has only what is committed, so before each turn every exploration the card or
+  a comment names (by its folder, or by the hand-off's mark) is copied afresh
+  from the project into the copy's `factory/scratch/card-explorations/<id>/`,
+  a folder that ignores itself in git, and its path is said (`cards/explorations.ts`). No link out
+  of the factory's folder is followed. One the project lacks but the copy has
+  committed is read there; one on neither is said, so the builder goes by the
+  card and says what it could not see.
 - **Look, then ask** (`implement/unclear.md`, `factory/first-look.md`). When the card names
   something it does not explain, the prototype lacks a part the card describes,
   or a drawing and the text differ, the builder reads the exploration first.
