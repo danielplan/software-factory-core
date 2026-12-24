@@ -54,9 +54,9 @@ the owner should close it.
   could not make temporary folders. The tests ran with `TMPDIR` set to a
   folder in the copy's `factory/scratch`.
 
-### Feature check limited
+## Feature check
 
-<!-- software-factory:unchecked -->
-The feature check could not look at this: The factory could not start the copy's products to check the feature (**Kobble's page** did not answer), so the check did not run. - **Kobble's server** (`server`): Kobble's server stopped while starting. Look at the technical details, then press Try again. ``` node:fs:3152 return binding.mkdtemp(prefix, options.encoding); ^ Error: ENOSPC: no space left on device, mkdtemp '/tmp/environment-starter-XXXXXX' at mkdtempSync (node:fs:3152:18) … at file:///home/planiel/Projects/software-factory-core-f
-Try it yourself before you merge.
-<!-- /software-factory:unchecked -->
+All four promises seen working in the app, with the real AI: a parked idea's
+card ("Gift wrapping", full text), an agreed plan's own title winning on the
+Signals page's Fix, and signals without a title (one an older parked idea,
+made as a file) named from their words. No code changed by the check.
