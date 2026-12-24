@@ -37,7 +37,7 @@ code.
 ## Checks side by side
 
 The checks of several cards run at the same time; none waits for another
-([decision 0112](../../decisions/0112-the-drawn-line-is-the-whole-logic.md)).
+([decision 0113](../../decisions/0113-the-drawn-line-is-the-whole-logic.md)).
 A test that fails by its time limit is a builder's to settle (`fix-checks`):
 it runs the test alone, brings main in, and gives the suite a time budget for
 a busy computer; it never asks the owner about it.

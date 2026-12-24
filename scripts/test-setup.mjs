@@ -1,8 +1,16 @@
 import { spawnSync } from "node:child_process";
+import { setDefaultResultOrder } from "node:dns";
 import { mkdtempSync, realpathSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after } from "node:test";
+
+import { holdPlaces } from "./test-ports.ts";
+
+// The tests' servers listen on 127.0.0.1 and are asked for as `localhost`,
+// which may also mean ::1, where another program can hold the same port
+// number: try IPv4 first, so a test never talks to a stranger.
+setDefaultResultOrder("ipv4first");
 
 // Loaded before every test (`--import`). The tests make their own git
 // repositories in temporary folders. When git itself runs the tests (a hook
@@ -21,12 +29,21 @@ for (const name of [
 ])
   delete process.env[name];
 
+// A factory server listens on 127.0.0.1 and gives its address as
+// "localhost", which this computer may resolve to ::1 first. Another program
+// there on the same port number (a kobold's browser, say) would answer in the
+// server's place, so the tests ask 127.0.0.1 first.
+setDefaultResultOrder("ipv4first");
+
 // The copies the tests make take their places (copy-env.ts) in a folder of
 // this run's own, removed at the end, never in the computer's: those copies
 // stay in the temporary folder and would hold every place a real factory
 // on this computer needs.
 const places = mkdtempSync(join(tmpdir(), "kobble-copy-places-test-"));
 process.env.KOBBLE_COPY_PLACES = places;
+// Each test process has places of its own in it, so test files running side
+// by side never give two copies the same ports.
+await holdPlaces(places);
 after(() => {
   rmSync(places, { recursive: true, force: true });
 });

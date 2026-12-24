@@ -39,7 +39,7 @@ for the checks, one list of what must be proven, Done newest first.
 
 ## Main brought in (2026-12-24)
 
-- The card's decision is 0112 (main took 0110 and 0111).
+- The card's decision is 0113 (main took 0110 to 0112).
 - Main's "no checks ran" words (#677) are said by `proven-step.ts` and `merge-step.ts`;
   its GitHub retries (#849) are in `checks-step.ts`, its `question` stop (#879) in `stopping.ts`.
 - A card with no `verify` command to run still merges when the feature check proved
@@ -155,7 +155,7 @@ Not proven: promise 16.
     - **Try it:** Start two cards together and watch both reach the pull request.
     - **Should see:** Both pass their checks, with no test running out of time.
 17. **Promise:** The check after the merge, taking a change back out and "built again" are gone, with their words and docs; the decision is written down.
-    - **Did:** Looked at Review's settings and the map; read the diff and decision 0112.
+    - **Did:** Looked at Review's settings and the map; read the diff and decision 0113.
     - **Saw:** The switch reads "Merges by itself once everything is proven"; no step after Merge.
     - **Verdict:** Proven: none of the three is offered or described.
 

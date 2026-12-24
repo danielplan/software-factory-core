@@ -8,11 +8,10 @@ One bullet per lesson: what went wrong, what we keep doing and why. A
 feature's rule is no lesson: it belongs on its [feature page](../features/index.md). Kits keep their own
 lessons (`packages/kits/rules/<kit>/lessons.md`).
 
-- [Several projects in one Kobble](several-projects.md): general settings
-  are read through their group, tests keep their own Kobble home, the hub's
+- [Several projects in one Kobble](several-projects.md): settings read
+  through their group, tests keep their own Kobble home, the hub's
   handlers never reject, every address names the project.
-- [Working on the core](working-on-the-core.md): docs, the knowledge base's
-  shape, paths that go stale, borders between features, the order setup
+- [Working on the core](working-on-the-core.md): docs, their shape, paths that go stale, borders between features, the order setup
   makes products in, a tool's input, saved "working" states.
 - [The builder and its checks](the-builder-and-its-checks.md): runs that
   must end, rechecks, reused copies, size limits, the push's hooks, failures main has too.
@@ -30,7 +29,7 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   names a commit, never the branch, and which commit.
 - [Checking the core](checking-the-core.md): what `npm run verify` does not
   check here, running the tests by package, the example company's test, lint
-  limits, TypeScript that is only stripped.
+  limits, TypeScript that is only stripped, [test ports](ports-in-tests.md).
 - [A reused copy's server](servers-in-a-reused-copy.md): old code.
 - [The states of a prototype](prototype-states.md): states that look the same
   are left out, a slow state needs the screens to start from loading, the
@@ -119,3 +118,4 @@ lessons (`packages/kits/rules/<kit>/lessons.md`).
   is told is what it knows, the check decides and never alone, one start for a
   product, a copy the owner opens is a copy, a tab opens at the press.
 - [The scratch folder](checks-and-scratch.md): checks.
+- [Tests side by side](tests-side-by-side.md): ports.

@@ -166,6 +166,12 @@ async function startServer(
     PLAYWRIGHT_MCP,
     "--headless",
     "--isolated",
+    // On IPv4, like the factory's servers and freePort. Left to itself it
+    // listens on localhost's IPv6 address, where the same port number can
+    // still be free while a factory server holds it on IPv4: what then asks
+    // that server by "localhost" reaches the browser.
+    "--host",
+    "127.0.0.1",
     "--port",
     String(port),
     ...options,
@@ -178,7 +184,7 @@ async function startServer(
   const close = () => {
     child.kill();
   };
-  const url = `http://localhost:${String(port)}/mcp`;
+  const url = `http://127.0.0.1:${String(port)}/mcp`;
   const failed = new Promise<never>((_, reject) => {
     child.once("error", (error) => {
       reject(error);

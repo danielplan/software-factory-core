@@ -5,7 +5,7 @@
 **Type:** Reference · Answers: when does a card's work go into main: on **Merge**, or by itself once everything is proven, and what happens when it clashes?
 
 The build line ends with **Open the pull request**, **Everything proven?** and
-**Merge** ([decision 0112](../../decisions/0112-the-drawn-line-is-the-whole-logic.md)),
+**Merge** ([decision 0113](../../decisions/0113-the-drawn-line-is-the-whole-logic.md)),
 and nothing runs after it. A card merges by itself only when the switch in the
 settings menu at the head of Review (`auto-merge.tsx`, also on the decision
 step of **How it builds**) is on and everything is proven: the feature check

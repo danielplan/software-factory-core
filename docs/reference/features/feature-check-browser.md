@@ -4,7 +4,9 @@
 
 **Type:** Reference · Answers: where does a turn's browser come from, and what happens to the feature check when there is none?
 
-Each turn gets a browser of its own (Playwright's MCP server, headless).
+Each turn gets a browser of its own (Playwright's MCP server, headless). It listens on
+`127.0.0.1`, like the factory's servers, so it never takes the port number of one
+and answers for it at `localhost`.
 
 - **Local pages open.** The builder's and the check's browser is started
   with `--allow-unrestricted-file-access`, so a page made on disk opens by its
@@ -25,6 +27,11 @@ Each turn gets a browser of its own (Playwright's MCP server, headless).
   run's folder and found nothing. The builder's and the check's browser has its
   screenshots named by the factory (`kobble/shot-names.ts`): a short name goes
   to the run's folder, and every screenshot's answer says its full path.
+- **A screenshot that saved no picture says so** (card #852). When the call
+  fails or is stopped at the time limit, its answer is an error that starts "No
+  picture was saved at …", so the agent does not try to open it. When a picture
+  from an earlier call is at that path, it says no new picture was saved. Why
+  some screenshots asked for by full path were missing is not known.
 - **The guides say how to show a page an agent made** (the factory skill's
   `building-screens.md`, "A page of your own", which the check's
   `journeys.md` points to): one file opened straight from disk, never a server

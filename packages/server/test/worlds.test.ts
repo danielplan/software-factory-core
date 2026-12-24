@@ -228,13 +228,15 @@ test("a prototype is told where its world is, and opened for a persona starts in
       persona: "bruno",
     });
     assert.equal(opened.status, 200);
-    // The shell makes the file before it writes the line into it, so wait
-    // for the line, not only for the file.
-    const told = join(copy, "world.txt");
-    const line = () => (existsSync(told) ? readFileSync(told, "utf8") : "");
-    while (!line().endsWith("\n"))
+    // The file is there, empty, before the address is in it: wait for the
+    // words, and check the ones that were waited for.
+    let told = "";
+    while (!told) {
       await new Promise((resolve) => setTimeout(resolve, 20));
-    assert.equal(line().trim(), `${factory.base}/api/kobble/world/X-1`);
+      if (existsSync(join(copy, "world.txt")))
+        told = readFileSync(join(copy, "world.txt"), "utf8").trim();
+    }
+    assert.equal(told, `${factory.base}/api/kobble/world/X-1`);
     assert.equal(factory.store.world("X-1")?.situation, "monthly-buyers");
   } finally {
     factory.close();

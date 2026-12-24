@@ -8,7 +8,7 @@ decision-makers: the maintainer
 
 [Knowledge base](../index.md) · [Decisions](index.md)
 
-Changed by [decision 0112](0112-the-drawn-line-is-the-whole-logic.md): a card
+Changed by [decision 0113](0113-the-drawn-line-is-the-whole-logic.md): a card
 merges by itself only when everything is proven, and nothing is checked or
 taken back after a merge.
 

@@ -9,7 +9,7 @@ decision-makers: the maintainer
 Merge on green by default was taken back in
 [decision 0070](0070-merge-only-when-asked.md); Merge doing whatever merging
 takes still holds.
-[Decision 0112](0112-the-drawn-line-is-the-whole-logic.md) sends Merge through
+[Decision 0113](0113-the-drawn-line-is-the-whole-logic.md) sends Merge through
 the checks again when main moved.
 
 [Knowledge base](../index.md) · [Decisions](index.md)

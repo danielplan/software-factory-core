@@ -8,7 +8,7 @@ decision-makers: the maintainer
 
 [Knowledge base](../index.md) · [Decisions](index.md)
 
-Changed by [decision 0112](0112-the-drawn-line-is-the-whole-logic.md): nothing
+Changed by [decision 0113](0113-the-drawn-line-is-the-whole-logic.md): nothing
 is checked on main after a merge and no card is built again because main moved,
 so the words are said by the steps that open Review and merge. A card with no
 `verify` command to run still merges by itself when the feature check proved
