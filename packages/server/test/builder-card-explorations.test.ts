@@ -99,8 +99,21 @@ test("one only the copy has is read there; one nowhere is said", () => {
   );
   assert.equal(found[0]?.folder, join(copy, FOLDER));
   assert.equal(found[1]?.folder, null);
-  assert.match(explorationsSection(found), /X-9: not on this computer/);
+  assert.match(explorationsSection(found), /X-9: could not be had/);
   assert.equal(explorationsSection([]), "");
+});
+
+test("a copy that fails is said, and does not stop the turn", () => {
+  const from = folder();
+  write(from, `${FOLDER}/conversation.md`, "we talked");
+  write(from, "taken", "a file where the folder would go");
+  const [one] = cardExplorations(
+    from,
+    folder(),
+    [`${FOLDER}/`],
+    join(from, "taken"),
+  );
+  assert.equal(one?.folder, null);
 });
 
 test("nothing is copied through a link out of the factory's folder", () => {

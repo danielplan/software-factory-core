@@ -25,6 +25,14 @@ from the path the prompt gives).
 - The guides still name `factory/kobble/explorations/<id>/`; the prompt's
   section says to read its folders wherever a guide names that path.
 
+## Refactor
+
+Read the diff against its one caller. A copy that failed (a full disk, a file
+that cannot be read) stopped the whole turn, unlike a picture that cannot be
+had: it is now said to the builder, with a test. The call site in `toldOf` is
+simpler. No new library. Type check, lint on the changed files and the
+exploration, picture and builder tests pass.
+
 ## Trap on this computer
 
 `/tmp` had no free inodes: the copy's products did not start, and tests ran

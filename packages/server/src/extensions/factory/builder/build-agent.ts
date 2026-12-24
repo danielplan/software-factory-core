@@ -107,15 +107,14 @@ async function toldOf(
       ).catch(() => [])
     : [];
   const texts = [body, ...comments.map((one) => one.body)];
-  let explored = "";
-  if (project) {
-    const into = explorationFolder(copy);
-    explored = explorationsSection(
-      cardExplorations(project, copy, texts, into),
-    );
-  }
-  const parts = [prompt, explored, picturesSection(found), guide].filter(
-    Boolean,
-  );
+  const explored = project
+    ? cardExplorations(project, copy, texts, explorationFolder(copy))
+    : [];
+  const parts = [
+    prompt,
+    explorationsSection(explored),
+    picturesSection(found),
+    guide,
+  ].filter(Boolean);
   return await withMissingSettings(parts.join("\n\n"), copy, available);
 }

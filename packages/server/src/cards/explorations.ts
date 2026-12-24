@@ -18,7 +18,7 @@ import { FACTORY_FOLDER, KOBBLE_FOLDER } from "@software-factory/core";
 import { inFactory } from "./pictures.ts";
 
 // An exploration the card names, and the folder to read it in; none when
-// this computer does not have it.
+// it could not be had.
 export type CardExploration = { id: string; folder: string | null };
 
 const KEPT = `${FACTORY_FOLDER}/${KOBBLE_FOLDER}/explorations`;
@@ -36,14 +36,19 @@ function folderIn(project: string, id: string): string | null {
   return inFactory(project, folder) ? folder : null;
 }
 
-// Copied afresh each time, so it is as the project has it now.
-function copied(from: string, to: string): string {
-  rmSync(to, { recursive: true, force: true });
-  cpSync(realpathSync(from), to, {
-    recursive: true,
-    filter: (path) => !lstatSync(path).isSymbolicLink(),
-  });
-  return to;
+// Copied afresh each time, so it is as the project has it now; none when it
+// cannot be copied, which never stops the turn.
+function copied(from: string, to: string): string | null {
+  try {
+    rmSync(to, { recursive: true, force: true });
+    cpSync(realpathSync(from), to, {
+      recursive: true,
+      filter: (path) => !lstatSync(path).isSymbolicLink(),
+    });
+    return to;
+  } catch {
+    return null;
+  }
 }
 
 // The explorations the card's texts name: the project's copied into `into`,
@@ -59,8 +64,8 @@ export function cardExplorations(
   );
   return [...ids].map((id) => {
     const owned = folderIn(project, id);
-    const folder = owned ? copied(owned, join(into, id)) : folderIn(copy, id);
-    return { id, folder };
+    const given = owned ? copied(owned, join(into, id)) : null;
+    return { id, folder: given ?? folderIn(copy, id) };
   });
 }
 
@@ -76,7 +81,7 @@ export function explorationsSection(found: CardExploration[]): string {
   const lines = found.map((one) =>
     one.folder
       ? `- ${one.id}: \`${one.folder}\``
-      : `- ${one.id}: not on this computer. Go by the card's words, and say what you could not see.`,
+      : `- ${one.id}: could not be had on this computer. Go by the card's words, and say what you could not see.`,
   );
   return `## The card's explorations
 
