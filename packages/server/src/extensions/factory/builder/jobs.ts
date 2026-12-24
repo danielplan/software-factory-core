@@ -17,6 +17,8 @@ import { catchUpFlow, type FlowLine } from "@software-factory/core";
 import { OneAtATime } from "../../../prototypes/one-at-a-time.ts";
 
 import { BuildLine } from "./build-line.ts";
+import type { Kept } from "./kept.ts";
+import type { LineTools } from "./line-tools.ts";
 import { cardCopyName } from "./card-copies.ts";
 import { withJobClaim } from "./job-claims.ts";
 import { FACTORY_LINE } from "./factory-line.ts";
@@ -192,6 +194,8 @@ export class Jobs {
     // The run before stopped only at handing the card over, because GitHub
     // did not answer: nothing but that is done now.
     const earlier = await earlierRun(this.options.runs, card, at);
+    const flow = this.flow(card);
+    const resumeAt = resumedAt(flow, card, earlier);
     const record = this.options.runs
       ? new BuildRun(this.options.runs, card.number, () => this.now(), at.name)
       : null;
@@ -202,19 +206,7 @@ export class Jobs {
       codeHost: this.options.codeHost,
       available: this.options.available,
       onActivity,
-      agent: (prompt, conversation, clashes, needs, ending = "task") =>
-        buildAgent(this.options, this.holds, {
-          card,
-          at,
-          prompt,
-          onActivity,
-          conversation,
-          clashes,
-          needsBrowser: needs?.browser ?? false,
-          ...(needs?.env ? { env: needs.env } : {}),
-          ...(needs?.doubts ? { doubts: needs.doubts } : {}),
-          ending,
-        }),
+      agent: this.agentFor(card, at, onActivity),
       say: (text, note) => this.say(card.number, text, note),
       onSession: (n, of) => {
         this.status.session(card.number, n, of);
@@ -227,12 +219,18 @@ export class Jobs {
       inMergeTurn: (work) => this.merges.run("main", work),
       notProven: earlier.doubts,
       onDoubts: (doubts) => record?.keepDoubts(doubts),
+      kept: keptFor(card, earlier.kept),
+      onKeep: (kept) => record?.keep(kept),
       ...passedOn(this.options),
-      ...descriptionOf(earlier.opening),
+      ...saidBefore(flow, resumeAt, earlier),
       onlyPullRequestLeft: (found) => record?.leavePullRequest(found),
     });
     try {
-      const walked = await this.walk(card, line, record, earlier, onStep);
+      const walked = await this.walk(card, line, record, {
+        flow: earlier.opening ? openingOnly(flow) : flow,
+        resumeAt,
+        onStep,
+      });
       if (walked === null) return;
       record?.finish();
       await this.stopping.ended(card, at, line, walked);
@@ -244,6 +242,27 @@ export class Jobs {
     }
   }
 
+  // An agent's turn on the card (build-agent.ts).
+  private agentFor(
+    card: BoardCard,
+    at: Place,
+    onActivity: (line: string) => void,
+  ): LineTools["agent"] {
+    return (prompt, conversation, clashes, needs, ending = "task") =>
+      buildAgent(this.options, this.holds, {
+        card,
+        at,
+        prompt,
+        onActivity,
+        conversation,
+        clashes,
+        needsBrowser: needs?.browser ?? false,
+        ...(needs?.env ? { env: needs.env } : {}),
+        ...(needs?.doubts ? { doubts: needs.doubts } : {}),
+        ending,
+      });
+  }
+
   // The card's line, each step kept in its run. A step that throws ends the
   // run too, so its record never stays "now": Claude's usage limit pauses
   // the card (run()), and so does GitHub not answering in time (it carries
@@ -253,13 +272,15 @@ export class Jobs {
     card: BoardCard,
     line: BuildLine,
     record: BuildRun | null,
-    earlier: Awaited<ReturnType<typeof earlierRun>>,
-    onStep: () => void,
+    {
+      flow,
+      resumeAt,
+      onStep,
+    }: { flow: FlowLine; resumeAt: string | null; onStep: () => void },
   ): Promise<Walked | null> {
     try {
-      const flow = this.flow(card);
       return await walkLine(
-        earlier.opening ? openingOnly(flow) : flow,
+        flow,
         async (step, input) => {
           // Paused: before the next step, so no step is cut short.
           this.holds.step(card.number, step.name);
@@ -274,9 +295,7 @@ export class Jobs {
           record?.end(...recordedOf(outcome));
           return outcome;
         },
-        // Asked to check again: the agent's steps before the feature check
-        // did their work already.
-        askedToCheckAgain(card) ? "check-feature" : earlier.stoppedAt,
+        resumeAt,
       );
     } catch (caught) {
       const error = pauseOf(caught, this.now());
@@ -307,4 +326,38 @@ export class Jobs {
   private async say(number: number, text: string, note: Note) {
     await this.options.cards.comment(number, markComment(text, note));
   }
+}
+
+// The pull request's description when Build is not run again: what it said
+// when it was, or what the run before left.
+function saidBefore(
+  flow: FlowLine,
+  resumeAt: string | null,
+  earlier: Awaited<ReturnType<typeof earlierRun>>,
+) {
+  const building = flow.line.some((one) => one.id === "implement");
+  const description = earlier.kept.built?.description;
+  return {
+    ...(resumeAt !== null && building && description ? { description } : {}),
+    ...descriptionOf(earlier.opening),
+  };
+}
+
+// Asked to check again: it is tried afresh.
+function keptFor(card: BoardCard, kept: Kept): Kept {
+  return askedToCheckAgain(card) ? { ...kept, tried: undefined } : kept;
+}
+
+// Where the walk goes on: the agent's steps before it did their work already.
+function resumedAt(
+  flow: FlowLine,
+  card: BoardCard,
+  earlier: Awaited<ReturnType<typeof earlierRun>>,
+): string | null {
+  // Asked to check again: the feature check, and nothing before it.
+  if (askedToCheckAgain(card)) return "check-feature";
+  if (earlier.stoppedAt !== null) return earlier.stoppedAt;
+  if (!earlier.builtBefore) return null;
+  const built = flow.line.findIndex((one) => one.id === "implement");
+  return flow.line[built + 1]?.id ?? null;
 }

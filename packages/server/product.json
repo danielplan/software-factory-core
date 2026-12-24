@@ -28,7 +28,8 @@
   },
   "commands": {
     "start": "node ../../scripts/kobble-demo-server.mjs",
-    "verify": "npm --prefix ../.. run verify:all"
+    "verify": "npm --prefix ../.. run verify:all",
+    "testFile": "npm --prefix ../.. run test:file -- {file}"
   },
   "alsoChecks": [
     "packages/core",

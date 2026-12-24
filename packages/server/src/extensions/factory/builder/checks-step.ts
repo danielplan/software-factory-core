@@ -1,11 +1,11 @@
-// Run the checks: on the newest main, each product's verify and the reports,
-// then the push through the git hooks.
+// All tests: on the newest main, each product's verify and the reports, then
+// the push through the git hooks. Code they passed on already is only pushed.
 
-import { headOf } from "../../../push.ts";
 import { publishBranch } from "./branches.ts";
 import { checkOnce, type Earlier } from "./checks.ts";
 import { codeHostCall, type CodeHostCall } from "../../../code-host-calls.ts";
 import type { Answer, LineTools } from "./line-tools.ts";
+import { codeOf, type Keeping } from "./kept.ts";
 import { onNewestMain } from "./newest-main.ts";
 import type { Outcome } from "./walk.ts";
 
@@ -15,18 +15,17 @@ export class ChecksStep {
   // The checks round before, while the checks are red: the next round runs
   // only what failed and what changed since.
   private earlier: Earlier | undefined;
-  // The commit the checks passed on in the run before, when only the pull
-  // request is left to open: the checks do not run again on it.
-  private checkedHead: string | undefined;
+  // The code the checks passed on, among what the card's run keeps.
+  private readonly keeping: Keeping;
 
   // What asks GitHub is asked again while it does not answer, with no time
   // limit of its own; the checks themselves run once.
   private readonly again: CodeHostCall;
 
-  constructor(tools: LineTools, turn: ChecksStep["turn"]) {
+  constructor(tools: LineTools, keeping: Keeping, turn: ChecksStep["turn"]) {
     this.tools = tools;
+    this.keeping = keeping;
     this.turn = turn;
-    this.checkedHead = tools.checkedHead;
     this.again = codeHostCall({
       onActivity: tools.onActivity,
       ...(tools.wait ? { wait: tools.wait } : {}),
@@ -37,13 +36,24 @@ export class ChecksStep {
   async run(): Promise<Outcome> {
     const { card, at, codeHost, onActivity } = this.tools;
     const copy = await this.again(() => at.build());
-    const checked = this.checkedHead;
-    this.checkedHead = undefined;
-    if (checked !== undefined && (await headOf(copy.path)) === checked)
-      return { kind: "pass" };
-    const clashed = await onNewestMain(copy, this.turn, card, onActivity);
+    const settle = (prompt: string) => {
+      this.keeping.changedSinceTried();
+      return this.turn(prompt);
+    };
+    const clashed = await onNewestMain(copy, settle, card, onActivity);
     if (clashed)
       return { kind: "stop", text: clashed.blocked, note: "blocked" };
+    const publish = async () => {
+      await this.again(async () => this.tools.stillOurs?.());
+      return await publishBranch(copy.path, card, this.again);
+    };
+    if (this.keeping.kept.tested === (await codeOf(copy.path))) {
+      onActivity("All tests passed on this code already");
+      const refused = await publish();
+      return refused === null
+        ? { kind: "pass" }
+        : { kind: "fail", report: refused };
+    }
     const outcome = await checkOnce({
       copy: copy.path,
       available: this.tools.available,
@@ -52,18 +62,15 @@ export class ChecksStep {
       cards: this.tools.cards,
       ...(this.tools.shell ? { shell: this.tools.shell } : {}),
       onActivity,
-      publish: async () => {
-        await this.again(async () => this.tools.stillOurs?.());
-        return await publishBranch(copy.path, card, this.again);
-      },
+      publish,
       ...(this.earlier ? { earlier: this.earlier } : {}),
     });
     this.earlier =
       !outcome.passed && outcome.failed && outcome.head
         ? { failed: outcome.failed, head: outcome.head }
         : undefined;
-    return outcome.passed
-      ? { kind: "pass" }
-      : { kind: "fail", report: outcome.report };
+    if (!outcome.passed) return { kind: "fail", report: outcome.report };
+    this.keeping.set({ tested: await codeOf(copy.path) });
+    return { kind: "pass" };
   }
 }

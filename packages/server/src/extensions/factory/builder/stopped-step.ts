@@ -14,10 +14,9 @@ const messageOf = (error: unknown): string =>
 // What the run before leaves for handing the card over.
 export function descriptionOf(left: PullRequestLeft | null) {
   if (left === null) return {};
-  const { description, notProven, head } = left;
+  const { description, notProven } = left;
   return {
     description,
-    checkedHead: head,
     ...(notProven ? { notProven } : {}),
   };
 }

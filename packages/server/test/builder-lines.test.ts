@@ -35,7 +35,8 @@ const SHORT = {
   id: "short",
   name: "Short line",
   about: "Small changes, built and merged quickly.",
-  leaveOut: ["refactor", "record-learnings"],
+  // Refactor and Record learnings are steps no more: a line naming them loads.
+  leaveOut: ["check-feature", "refactor", "record-learnings"],
 };
 
 test("the team's lines from the factory's folder", () => {
@@ -54,7 +55,6 @@ test("the team's lines from the factory's folder", () => {
       "sync",
       "check-main",
       "implement",
-      "check-feature",
       "checks",
       "pull-request",
       "proven",

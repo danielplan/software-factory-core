@@ -14,9 +14,10 @@ proved every promise, looked at all of it and listed nothing as not checked
 card says why. The switch is the builder's setting "When a card passes its
 checks" in Settings, so either place changes both.
 
-A card is merged only while its branch holds the newest main
-(`builder/merge-step.ts`). When main moved, it goes back to **Run the checks**;
-after three times it waits in Review. A code host that cannot merge, or
+A card is merged only when all tests passed on exactly its code, with the
+newest main in it (`builder/merge-step.ts`,
+[the build line](build-line.md#the-same-code-is-never-tested-twice)).
+Otherwise it goes back to **All tests**; after three times it waits in Review. A code host that cannot merge, or
 refuses, leaves it in Review too. When another computer merged in between and
 the merged code differs from what was checked, the builder makes a stuck card
 "Check main: …". One factory merges one card at a time.

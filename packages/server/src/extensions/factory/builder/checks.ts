@@ -12,6 +12,7 @@ import { join } from "node:path";
 import { checkEnvOf, envOfCopy } from "./copy-env.ts";
 import { type MainOptions, pastMainFailures } from "./main-fails.ts";
 import { installIfStale, runOnce } from "./install.ts";
+import { pastUnreliable } from "./unreliable.ts";
 import { reportOf } from "./check-report.ts";
 import { alsoFolders, counts, touchesAny } from "./touches.ts";
 import {
@@ -43,6 +44,8 @@ export type Check = {
   // Set on a check that runs its recheck command: the full command to run
   // instead when the recheck has no tests to run.
   full?: string;
+  // Runs one test file again alone, `{file}` in it (unreliable.ts).
+  testFile?: string;
   // What the check is told about the copy it runs in (copy-env.ts).
   env?: Record<string, string>;
 };
@@ -113,9 +116,12 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
     ...withReport(
       await pastMainFailures(
         mainOptionsOf(options, changed),
-        await runChecks(copy, checks, options.shell, (c) => {
-          onActivity(`Checking ${c.name}: ${c.command}`);
-        }),
+        await pastUnreliable(
+          { ...options, changed },
+          await runChecks(copy, checks, options.shell, (c) => {
+            onActivity(`Checking ${c.name}: ${c.command}`);
+          }),
+        ),
       ),
       shared,
     ),
@@ -180,6 +186,9 @@ export function checksFor(
             env: envOfCopy(copy, [checkEnvOf(product)]),
             ...(product.commands.recheck
               ? { recheck: product.commands.recheck }
+              : {}),
+            ...(product.commands.testFile
+              ? { testFile: product.commands.testFile }
               : {}),
           },
         ]

@@ -291,9 +291,9 @@
       "check-main": "Controlla se main lo risolve",
       "implement": "Costruisci",
       "refactor": "Riordina",
-      "check-feature": "Controlla la funzione",
+      "check-feature": "Provala",
       "record-learnings": "Annota cosa si è imparato",
-      "checks": "Esegui i controlli",
+      "checks": "Tutti i test",
       "fix-checks": "Correggi i controlli",
       "pull-request": "Apri la pull request",
       "proven": "Tutto provato?",
@@ -304,15 +304,15 @@
       "sync": "Porta l'ultimo main nel branch della scheda prima di ogni lavoro.",
       "resolve-conflicts": "Sistema i file in cui main è in conflitto con il branch della scheda.",
       "check-main": "Guarda se una scheda unita a main da allora ha già risolto questa.",
-      "implement": "Costruisce la scheda dal suo piano, prima i test.",
+      "implement": "Costruisce la scheda dal suo piano, prima i test, la riordina e scrive cosa si è imparato.",
       "refactor": "Rivede quanto costruito e lo riordina, senza nuovo comportamento.",
-      "check-feature": "Qualcuno che non l'ha costruita prova la funzione nel prodotto in esecuzione.",
+      "check-feature": "Qualcuno che non l'ha costruita controlla ciò che i test non possono mostrare.",
       "record-learnings": "Scrive cosa ha insegnato questa scheda, per la prossima.",
-      "checks": "Esegue tutti i controlli su tutto ciò che la scheda ha cambiato e lo invia.",
+      "checks": "Esegue tutti i test e i controlli su ciò che la scheda ha cambiato, mai due volte sullo stesso codice.",
       "fix-checks": "Corregge alla radice ciò che i controlli hanno trovato rosso.",
       "pull-request": "Apre la pull request, con ciò che è ancora aperto.",
       "proven": "Se sì la scheda passa all'unione, altrimenti aspetta in Da rivedere con ciò che è aperto.",
-      "merge": "Unisce finché il ramo controllato contiene l'ultimo main, e la scheda è Fatta."
+      "merge": "Unisce quando tutti i test sono passati su questo esatto codice con l'ultimo main, e la scheda è Fatta."
     }
   },
   "answer": {

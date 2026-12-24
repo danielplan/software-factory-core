@@ -32,7 +32,7 @@
     "release": "node scripts/publish-release.mjs",
     "check:docs-follow": "node scripts/docs-follow.mjs",
     "check:format": "software-factory check-format",
-    "verify:all": "npm run build -w @software-factory/dashboard && npm run format:check && npm run lint && npm run typecheck && npm run deadcode && npm run duplicates && npm run check:borders:server && npm run check:borders:dashboard && npm run test:coverage && npm run check:records && npm run check:docs && npm run check:docs-follow"
+    "verify:all": "npm run build -w @software-factory/dashboard && npm run format:check && npm run lint && npm run typecheck && npm run deadcode && npm run duplicates && npm run check:borders:server && npm run check:borders:dashboard && npm run check:records && npm run check:docs && npm run check:docs-follow && npm run test:coverage"
   },
   "devDependencies": {
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",

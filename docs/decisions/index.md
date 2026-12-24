@@ -71,3 +71,4 @@ one choice each, with the options considered and the reasons.
 - [0111: A card says "every check passes" only when checks ran](0111-a-card-says-every-check-passes-only-when-checks-ran.md)
 - [0112: The test files run side by side, each in a process of its own](0112-test-files-run-side-by-side.md)
 - [0113: The drawn line is the whole logic: merge only when everything is proven](0113-the-drawn-line-is-the-whole-logic.md)
+- [0114: Build, all tests, try it, merge: the same code is never tested twice](0114-build-all-tests-try-it-merge.md)

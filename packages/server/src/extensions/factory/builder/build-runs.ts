@@ -14,6 +14,7 @@ import {
 } from "node:fs";
 import { dirname, join } from "node:path";
 
+import type { Kept } from "./kept.ts";
 import { runDiagnostic } from "./run-diagnostic.ts";
 import { withRunsLock } from "./run-lock.ts";
 import type { Outcome } from "./walk.ts";
@@ -67,6 +68,8 @@ export type CardRun = {
   ended: string | null;
   steps: StepRun[];
   pullRequestLeft?: PullRequestLeft;
+  // What is finished already (kept.ts), carried on to the next run.
+  kept?: Kept;
   // What the builder said it did not prove, until the check answers it.
   doubts?: string[];
 };
@@ -166,6 +169,7 @@ export class BuildRun {
         ended: null,
         steps: [],
         ...(worker ? { worker } : {}),
+        ...(previous?.kept ? { kept: previous.kept } : {}),
         ...(previous
           ? {
               retryOf: runId(previous),
@@ -206,6 +210,11 @@ export class BuildRun {
 
   keepDoubts(doubts: string[]): void {
     this.run.doubts = doubts;
+    this.save();
+  }
+
+  keep(kept: Kept): void {
+    this.run.kept = kept;
     this.save();
   }
 

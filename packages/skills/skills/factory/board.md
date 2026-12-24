@@ -44,12 +44,11 @@ signal to fix. You are on the card's branch in the factory's
 own working copy; it has its own settings files, made from the examples.
 
 - Follow the factory's workflow: open the run file with the agreed plan
-  (`runs/issue-<card number>-short-name.md`, linking the card), then `implement`, `refactor`
-  and `record-learnings`, one step per turn as the prompt says. Between
-  them a checker that did not build it (`check-feature`) tries the
-  feature in its own conversation; what it sends back is a change list
-  to make before anything else. When the prompt says earlier work exists,
-  follow what it says about the run file.
+  (`runs/issue-<card number>-short-name.md`, linking the card), then
+  `implement`. The factory runs all tests, and only then does a checker that
+  did not build it (`check-feature`) try the feature; what it sends back is a
+  change list to make first. When the prompt says earlier work exists, follow
+  what it says about the run file.
 - **Look at the card itself before building** ([first-look.md](first-look.md)):
   whether its problem still happens (`done` with `already_done`), and whether a
   step of its plan is still the owner's call (stop at the start, ask,

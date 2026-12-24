@@ -1,17 +1,16 @@
 // Factory's build line: what the builder does to a card from To do until it
 // ends in Review or Done, step by step (core flow-step.ts). The runner takes
 // the card and syncs it with main; the agent looks whether main already fixed
-// it, implements it and refactors it; a checker with fresh eyes, in a
-// conversation of its own, checks the feature once; the agent records what it
-// learned; the runner runs the checks on all of it, opens the pull request,
-// asks whether everything is proven and merges. A conflict and red checks
-// each have a fixer beside the line. Other extensions add their steps around
-// these.
+// it and builds it (tidying up and writing down what it learned); the runner
+// runs all tests; a checker with fresh eyes, in a conversation of its own,
+// tries it; the runner opens the pull request, asks whether everything is
+// proven and merges. A conflict and red checks each have a fixer beside the
+// line. Other extensions add their steps around these.
 
 import type { FlowStepFile } from "@software-factory/core";
 
-// How often a card goes back to the checks because main moved before it
-// is left in Review.
+// How often a card goes back to the checks because its code, or main, changed
+// after they passed, before it is left in Review.
 export const MERGE_ROUNDS = 3;
 
 export const FACTORY_FLOW: FlowStepFile[] = [
@@ -74,9 +73,9 @@ export const FACTORY_FLOW: FlowStepFile[] = [
   },
   {
     id: "implement",
-    name: "Implement",
+    name: "Build",
     about:
-      "Builds the card test-first from its plan and run file, starting from the agreed prototype's code when the card names one. A long card carries on in the next session.",
+      "Builds the card test-first from its plan and run file, starting from the agreed prototype's code when the card names one, running only the tests near its change. Then tidies up what it built and writes down what it learned. A long card carries on in the next session.",
     phase: "build",
     who: "agent",
     icon: "code",
@@ -86,22 +85,39 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     ends: [{ when: "already done", to: "done" }],
   },
   {
-    id: "refactor",
-    name: "Refactor",
+    id: "checks",
+    name: "All tests",
     about:
-      "Reviews what was built against its purpose and callers and makes the small changes that make the next one easier. No new behaviour. Once per card: work the feature check sends back goes straight to the check again.",
-    phase: "build",
+      "Always, for every card: merges main again if it moved, runs each product's verify and the reports on everything the card changed (its docs too), and pushes through the git hooks. The same code is never tested twice. A refused push counts as red.",
+    phase: "verify",
+    who: "runner",
+    icon: "checks",
+    does: [
+      "git merge origin/main, if main moved",
+      "npm run verify, for each product",
+      "A test that fails in a file the card did not touch runs again alone",
+      "The reports: library, extensions, knowledge, records",
+      "git push, through the hooks",
+    ],
+  },
+  {
+    id: "fix-checks",
+    name: "Fix the checks",
+    about:
+      "Only when the checks are red: reads what failed and fixes its cause, then the runner runs the checks again.",
+    phase: "verify",
     who: "agent",
-    icon: "sparkles",
-    skill: "refactor",
-    limit: "1 session, once",
-    once: true,
+    icon: "wrench",
+    skill: "fix-checks",
+    limit: "1 session a round",
+    fixes: { step: "checks", when: "red", rounds: 3 },
+    fail: { when: "still red", ask: true },
   },
   {
     id: "check-feature",
-    name: "Check the feature",
+    name: "Try it",
     about:
-      "A checker that did not build it, in a conversation of its own, lists every promise of the card and proves each one in the running product, as a person would see it (a reload, a version number or an API answer is never proof): it clicks each flow the card adds through to the end, against the agreed prototype when the card has one, otherwise against what the card says it should do and how. It looks at the bigger picture first (does it fit the product, do the screens around it still work, is anything missing), then at the details that matter. Small things (a word, spacing, a missed translation) it changes itself; what needs more goes back to implementing as a change list; a card that touches the AI is checked against the real AI, in a situation the checker makes for it, where the copy reaches one; a flow that needs a signed-in account or an AI service the copy cannot reach, with no stand-in, is checked as far as it goes (the check is limited, and the card waits for the owner in Review with what was not tried); what it has no way to look at (no device, the app will not open) is never a stop: the card goes to Review marked not proven; it also leaves its journeys, screenshots and how to try it for the pull request.",
+      "Checks what tests cannot show. A checker that did not build it, in a conversation of its own, lists every promise of the card and proves each one. Where there is something to see, it uses the running product, 15 minutes at most, as a person would see it (a reload, a version number or an API answer is never proof): it clicks each flow the card adds through to the end, against the agreed prototype when the card has one, otherwise against what the card says it should do and how. Where there is nothing to see, it reads the change and the tests and opens no browser. For a bug it says whether the cause was corrected or only covered up. It looks at the bigger picture first (does it fit the product, do the screens around it still work, is anything missing), then at the details that matter. Small things (a word, spacing, a missed translation) it changes itself; what needs more goes back to implementing as a change list; a card that touches the AI is checked against the real AI, in a situation the checker makes for it, where the copy reaches one; a flow that needs a signed-in account or an AI service the copy cannot reach, with no stand-in, is checked as far as it goes (the check is limited, and the card waits for the owner in Review with what was not tried); what it has no way to look at (no device, the app will not open) is never a stop: the card goes to Review marked not proven; it also leaves its journeys, screenshots and how to try it for the pull request.",
     phase: "test",
     who: "agent",
     icon: "eye",
@@ -114,45 +130,6 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     asksWhen: "the card is unclear",
   },
   {
-    id: "record-learnings",
-    name: "Record learnings",
-    about:
-      "Writes down what the run taught (what exists, how to run it, traps) so the next card starts from it.",
-    phase: "hand-over",
-    who: "agent",
-    icon: "book",
-    skill: "record-learnings",
-    limit: "1 session",
-  },
-  {
-    id: "checks",
-    name: "Run the checks",
-    about:
-      "Merges main again if it moved, runs each product's verify and the reports on everything the card changed (its docs too), and pushes through the git hooks. A refused push counts as red.",
-    phase: "hand-over",
-    who: "runner",
-    icon: "checks",
-    does: [
-      "git merge origin/main, if main moved",
-      "npm run verify, for each product",
-      "The reports: library, extensions, knowledge, records",
-      "git push, through the hooks",
-    ],
-  },
-  {
-    id: "fix-checks",
-    name: "Fix the checks",
-    about:
-      "Only when the checks are red: reads what failed and fixes its cause, then the runner runs the checks again.",
-    phase: "hand-over",
-    who: "agent",
-    icon: "wrench",
-    skill: "fix-checks",
-    limit: "1 session a round",
-    fixes: { step: "checks", when: "red", rounds: 3 },
-    fail: { when: "still red", ask: true },
-  },
-  {
     id: "pull-request",
     name: "Open the pull request",
     about:
@@ -161,6 +138,11 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     who: "runner",
     icon: "pull-request",
     does: ["Opens or updates the pull request"],
+    fail: {
+      when: "code changed since its tests",
+      back: "checks",
+      rounds: MERGE_ROUNDS,
+    },
     ends: [{ when: "nothing to change", to: "done" }],
   },
   {
@@ -181,17 +163,17 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     id: "merge",
     name: "Merge",
     about:
-      "Merges the pull request, only while the checked branch holds the newest main. The last step: nothing runs after it.",
+      "Merges the pull request, only when all tests have passed on exactly this code, with the newest main in it. The last step: nothing runs after it.",
     phase: "hand-over",
     who: "runner",
     icon: "merge",
     does: [
-      "git fetch: does the branch hold the newest main?",
+      "git fetch: did all tests pass on this code, with the newest main?",
       "Merges the pull request and moves the card to Done",
       "When another computer merged in between and the code differs from what was checked, makes a card",
     ],
     fail: {
-      when: "main moved",
+      when: "not tested as it is",
       back: "checks",
       rounds: MERGE_ROUNDS,
       then: "review",

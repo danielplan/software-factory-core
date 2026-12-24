@@ -39,8 +39,17 @@ Build only what the request asks for; put anything extra you noticed under "Late
 
 If a check cannot be a test (a look, a feel, a device screen), say so, build it, and leave it for `demo`.
 
-**Keep what describes the product true, in the same change.** What was built is described where people and agents look it up: bring each feature's page (docs/reference/features/) in line with it (what it does, its rules, what was checked); add a new promise to the product's `BLUEPRINT.md` and fix any promise or structure line the build changed (if it departed from the blueprint, say so and fix it, or note the difference under Open; no history in the blueprint); keep its `product.json` true. Keep the prototype demo true too: when the change adds a part people see (a page, a table, a module) and the factory names a demo every prototype starts from (`prototype.demo` in `factory/factory.json`), set that part up there with a few made-up rows, so the next prototype can show it. That demo is the real environment: a change that hands a value between parts gets one test in it, and a change to what the product keeps updates its data. What the run taught beyond that (traps, conventions, decisions, design rules) is for `record-learnings`.
+**Keep what describes the product true, in the same change.** What was built is described where people and agents look it up: bring each feature's page (docs/reference/features/) in line with it (what it does, its rules, what was checked); add a new promise to the product's `BLUEPRINT.md` and fix any promise or structure line the build changed (if it departed from the blueprint, say so and fix it, or note the difference under Open; no history in the blueprint); keep its `product.json` true. Keep the prototype demo true too: when the change adds a part people see (a page, a table, a module) and the factory names a demo every prototype starts from (`prototype.demo` in `factory/factory.json`), set that part up there with a few made-up rows, so the next prototype can show it. That demo is the real environment: a change that hands a value between parts gets one test in it, and a change to what the product keeps updates its data. What the run taught beyond that (traps, conventions, decisions, design rules) you write down when the build is done (below).
 
 If you need an account or a purchase, ask. A key the product needs from outside (an API key, a sign-in's keys) is not a reason to stop: [keys from outside](keys.md) says what to do.
 
 Build in slices and continue through the agreed scope without renewed permission. Investigate failures yourself; go back to `plan` when fixing one needs a material change to the plan. Documentation-only instruction edits need review and applicable validation, not artificial failing code tests.
+
+## Before you finish: tidy up and write down
+
+The build ends in the same session, once the agreed scope is built:
+
+1. Look over what you built as [`refactor`](../refactor/SKILL.md) says, and make the small changes.
+2. Write what the run taught as [`record-learnings`](../record-learnings/SKILL.md) says, and commit.
+
+Run only the tests near what you changed: the factory runs all of them next, and only then is the feature tried.

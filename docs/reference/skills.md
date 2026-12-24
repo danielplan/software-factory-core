@@ -7,7 +7,7 @@
 The skills are in `packages/skills/skills/`.
 Every upgrade puts them in `.claude/skills` and `.agents/skills` of every project (`packages/server/src/install-skills.ts`).
 
-The build line's skills (`plan`, `prototype`, `implement`, `refactor`, `check-feature`, `demo`, `record-learnings`, `resolve-conflicts`, `fix-checks`, `check-main`) are routed by the `factory` skill.
+The build line's skills (`plan`, `prototype`, `implement`, `refactor`, `check-feature`, `demo`, `record-learnings`, `resolve-conflicts`, `fix-checks`, `check-main`) are routed by the `factory` skill. In the build line, `implement` ends with `refactor` and `record-learnings` in the same session.
 Mimic follows `persona-test`, Doodle follows `explore` and the team's signals follow `understand`.
 
 Three are for a person's own coding agent (Claude Code, Codex) in a chat:

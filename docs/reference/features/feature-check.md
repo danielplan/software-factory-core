@@ -4,12 +4,22 @@
 
 **Type:** Reference · Answers: what does the feature check do to a card's feature, what happens when it cannot test, and how do stand-ins let it click through flows behind a key?
 
-The check is a step of the build line (`check-feature`, after Refactor): a
-checker that did not build the feature, in a conversation of its own, uses
-the running product once. It is not a second review of the code and not a
-look at screens: a feature counts as checked only when its main flow was
-clicked through to the end and every promise of the card was proven on screen
-([the proof](feature-check-proof.md)).
+The check is **Try it**, a step of the build line (`check-feature`, after All
+tests): a checker that did not build the feature, in a conversation of its own,
+checks what tests cannot show. A feature counts as checked only when every
+promise of the card was proven ([the proof](feature-check-proof.md)).
+
+- **Something to see:** it uses the running product, 15 minutes at most; what
+  it did not get to is not proven, and the card waits in Review. It is not a
+  second review of the code and not a look at screens: the main flow is clicked
+  through to the end and proven on screen.
+- **Nothing to see:** it reads the change and the tests and opens no browser; a
+  promise is proven by a test it names, which it read and which passed.
+- **A bug:** it also says whether the cause was corrected or only covered up;
+  covered up goes back to Build.
+
+It is not made again when a card goes back only for the tests
+([the build line](build-line.md#the-same-code-is-never-tested-twice)).
 
 ## What it does
 
