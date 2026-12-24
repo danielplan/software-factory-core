@@ -36,12 +36,14 @@
   `freeOn` goes up to the first folder that is there. Keep: test the room
   check with a folder that is not made yet
   ([card 662](../../../factory/runs/issue-662-hub-keeps-the-disk-from-filling-up.md)).
-- **A closed factory has no board and no code host.** The hub tidies a
-  closed project with what is on disk alone: the prototypes' upkeep, with no
-  sweep of merged pull requests; a card's copy waits for its factory. "Its own factory runs" is the file the factory
-  already keeps (`settings/running.json`, a live process), not a new lock; a
-  project stopped inside the hub counts as closed. Keep: anything that needs
-  the board or the code host stays in the factory.
+- **A closed factory has no code host, and its board only through a
+  tracker.** The hub runs the prototypes' upkeep there, with no sweep of merged
+  pull requests, and takes a card's folder only when the board says the card is
+  merged or closed. "Its own factory runs" is the file the factory already
+  keeps (`settings/running.json`, a live process), not a new lock; a project
+  stopped inside the hub counts as closed. Keep: without an answer from the
+  board, nothing of a card goes
+  ([card 873](../../../factory/runs/issue-873-folders-go-when-done.md)).
 - **A wait that repeats must not write a note each time.** A card waiting for
   room looks again every ten minutes; written each time that is six
   comments an hour. The pause carries `quiet` when the card's last note from

@@ -110,6 +110,9 @@
   Keep: check `df -i /tmp`, and run tests and commits with `TMPDIR` set to a
   folder of your own in the copy's `factory/scratch/`, removed afterwards
   ([card 759](../../../factory/runs/issue-759-search-tool-refuses-copy.md)).
+  A batch of about 108 server test files also ran past 10 minutes and left no
+  command able to run: run only the files near the change
+  ([card 873](../../../factory/runs/issue-873-folders-go-when-done.md)).
 - **A test's fixed port can be taken by chance.** A port made from the process
   id between 40000 and 60000 lies where Linux hands ports out itself, and one
   full run met `EADDRINUSE`. Keep: a test that must name its port first asks
