@@ -47,13 +47,16 @@ goes to the run's folder and every screenshot answer says its full path.
 How to try it: hand off an exploration that has a drawing, open the card, then run
 `software-factory card show <number>` and open the listed files.
 
+Checked twice on 24 December: before the checks were fixed, and again after it
+with the newest main.
+
 ### Proof
 
 Not proven: promises 1, 2 and 3.
 
 1. **Promise:** After a hand-off to GitHub, the drawing shows on the card and an agent on a fresh copy opens it.
-   - **Did:** Read the change and GitHub CLI's own documentation and source for `--attach`. Ran the tests with a pretend `gh`. No real GitHub: the copy's board is on this computer and a check may not use `gh`.
-   - **Saw:** The documented behaviour (a path named in the text is replaced by the upload's address) is what the code relies on. Nothing was seen on a GitHub card.
+   - **Did:** Ran the tests with a pretend `gh`. No real GitHub: the copy's board is on this computer and a check may not use `gh`.
+   - **Saw:** Nothing was seen on a GitHub card.
    - **Verdict:** Not proven: needs a real private repository.
    - **Look at:** The drawing on a card in your private repository
    - **Try it:** With GitHub CLI 2.99 or newer, hand off an exploration with a drawing and open the card on GitHub. Then, on a second copy of the project, run `software-factory card show` with the card's number and open the file it lists.
@@ -76,35 +79,34 @@ Not proven: promises 1, 2 and 3.
    - **Should see:** The new card, with a line "Missing drawing" that names it.
 
 4. **Promise:** A factory that keeps everything on one computer shows the drawing on the card and hands the agent the files.
-   - **Did:** Added a drawing to the demo's exploration X-2, pressed Hand off, answered Doodle (real AI), opened card #908 on the Factory page, then ran `card show 908`. Then the builder built card #909, which carries one of those drawings.
-   - **Saw:** Both drawings show on the card. `card show` listed `1.png` and `2.png`, both written. The builder and the check of #909 were told the file's full path and opened it.
+   - **Did:** Added a drawing to the demo's exploration X-2, pressed Hand off, answered Doodle (real AI), opened card #908 on the Factory page, then ran `card show 908`.
+   - **Mocked:** the drawing added to X-2 was written into the demo's board file; Doodle drew a second one itself.
+   - **Saw:** Both drawings show on the card. `card show` listed `1.png` and `2.png` with their full paths, and `1.png` opened as the invoice drawing.
      ![the drawing on the card](factory/runs/issue-812-card-drawing.png)
-   - **Verdict:** Proven: the card shows the drawings and the agents opened the file.
+   - **Verdict:** Proven: the card shows the drawings and the files open.
 
 5. **Promise:** In a build and feature check, every screenshot, named or not, is found where the agent looks.
-   - **Did:** Ran the real builder on demo card #909, which asks for one screenshot named `readme-named.png` and one with no name, in each step with a browser.
-   - **Saw:** The named one was saved in the run's folder and opened on the first try. The unnamed one is saved in `factory/scratch/browser/`; the answer gave its full path and it opened from there. When the check agent guessed the run's folder for it, as the card asked, the file was not there.
+   - **Did:** In the first check today, ran the real builder on a demo card that asks for one screenshot named `readme-named.png` and one with no name, in each step with a browser. In this check, the same run could not start (too little free disk space, two tries); ran the test that drives the real browser through the factory with a named and an unnamed screenshot. The screenshot and builder code did not change in between.
+   - **Saw:** In the builder run, the named one was saved in the run's folder and opened on the first try. The unnamed one was saved in `factory/scratch/browser/`; the answer gave its full path and it opened from there. When the check agent guessed the run's folder for it, as the card asked, the file was not there. The real-browser test passes now.
      ![the builder's named screenshot](factory/runs/issue-812-demo-builder-shot.png)
-   - **Verdict:** Proven: each opens at the path the tool answers.
-
-### Fixed while checking
-
-- One comment line rewrapped (`try-out-card.ts`).
+   - **Verdict:** Proven: each opens at the path the tool answers, seen with the real builder in the first check.
 
 ### Journeys
 
 1. **A person hands off an exploration with a drawing.** Explorations, X-2, Hand
-   off, answered Doodle once, opened card #908. The card was made with both
-   drawings showing.
-   ![the hand-off](factory/runs/issue-812-hand-off.png)
-2. **The builder builds a card with a drawing and takes screenshots.** Switched
-   the builder on; #909 reached Review; switched it off. Both turns' records show
-   the paths above.
-   ![after the run](factory/runs/issue-812-builder-done.png)
+   off, answered Doodle's question, then asked it to take its own picks. "Handed
+   off as card #908"; the card shows both drawings. No console errors on the
+   Explorations page.
+   ![the drawing added to the board](factory/runs/issue-812-exploration.png)
+   ![Doodle after Hand off](factory/runs/issue-812-hand-off.png)
+2. **The builder takes screenshots.** First check: see promise 5. This check: card
+   #909 waited for room on the disk (9 GB free, 10 GB needed), so the builder was
+   switched off again.
+   ![card 909 waiting](factory/runs/issue-812-disk-full.png)
 
-Also run: the picture, screenshot-name, recorder and try-out tests (34 pass).
-Made in the demo project: a drawing on X-2, card #908 (left in the backlog) and
-card #909 (in Review).
+Also run: the picture, screenshot-name, browser-folder and try-out tests (28 pass).
+Made in the demo project: a drawing on X-2, cards #908 and #909 (both left in the
+backlog, with #48 and #49).
 
 ### Feature check limited
 
