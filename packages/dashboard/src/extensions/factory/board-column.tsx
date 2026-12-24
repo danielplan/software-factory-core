@@ -9,6 +9,7 @@ import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { FactoryView } from "@/api/schemas/factory";
+import { cn } from "@/lib/utils";
 
 import { AutoMerge, MergeLine } from "./auto-merge";
 import { Card } from "./board-card";
@@ -44,8 +45,13 @@ export const Column = memo(function Column({
         borderColor: `color-mix(in srgb, ${colour} 16%, #e6e6ea)`,
       }}
     >
-      {/* In a narrow column what stands at the right goes under the name. */}
-      <header className="flex flex-wrap items-center justify-between gap-2 px-3.5 pt-3 pb-2.5">
+      {/* In a narrow column Review's pill goes under the name. */}
+      <header
+        className={cn(
+          "flex items-center justify-between gap-2 px-3.5 pt-3 pb-2.5",
+          column.id === "review" && "flex-wrap",
+        )}
+      >
         <h2 className="flex items-center gap-2 text-[13px] font-semibold">
           <ColumnIcon column={column.id} />
           <span style={{ color: colour }}>

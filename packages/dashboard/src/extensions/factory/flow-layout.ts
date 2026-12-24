@@ -193,10 +193,10 @@ function reviewOf(line: FlowStep[], spots: FlowSpot[], auto: boolean) {
   return { spots: [spot], links };
 }
 
-// The step that asks whether to merge: the "Merge by itself" switch is its.
+// The step that asks whether to merge: the "Auto-merge" switch is its.
 export const asksToMerge = (step: FlowStep) => step.id === "proven";
 
-// What the arrow along the line says: a decision's yes (with Merge by itself
+// What the arrow along the line says: a decision's yes (with Auto-merge
 // off, only the owner's Merge), and how the last step ends a card.
 function alongLabel(step: FlowStep | null, auto: boolean, last: boolean) {
   if (!step) return null;
@@ -205,7 +205,7 @@ function alongLabel(step: FlowStep | null, auto: boolean, last: boolean) {
   return last && done ? label(done.when) : null;
 }
 
-// `auto`: whether Merge by itself is on.
+// `auto`: whether Auto-merge is on.
 export function flowLayout(view: FlowView, auto = true): FlowLayout {
   const { spots, phases } = row(view.line);
   const fixers = fixersOf(view, spots);

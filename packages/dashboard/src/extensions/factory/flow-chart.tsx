@@ -145,7 +145,7 @@ export function FlowChart({
   auto,
 }: Readonly<{
   view: FlowView;
-  // Whether Merge by itself is on.
+  // Whether Auto-merge is on.
   auto: boolean;
   names: (id: string) => string | null;
   shown: Shown;

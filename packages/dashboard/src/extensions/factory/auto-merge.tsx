@@ -1,4 +1,4 @@
-// Merge by itself, as a pill at the head of Review (board-column.tsx) and on
+// Auto-merge, as a pill at the head of Review (board-column.tsx) and on
 // the "Everything proven?" step of How it builds: the team's choice of what
 // happens when a card passes its checks, the builder's setting of the same
 // name in Settings (merge-switch.ts, decision 0022). On, the builder merges a
@@ -12,7 +12,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { messageOf, post } from "@/api/client";
-import { useFactoryState } from "@/api/live";
+import { useStateRead } from "@/api/live";
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +20,7 @@ import { mergeLine, mergeSwitch, mergeSwitchSaved } from "./merge-switch";
 
 export function MergeLine({ cards }: Readonly<{ cards: number }>) {
   const t = useTranslation().t;
-  const merging = mergeSwitch(useFactoryState().state);
+  const merging = mergeSwitch(useStateRead());
   if (!merging) return null;
   return (
     <p className="-mt-1 px-3.5 pb-2.5 text-xs text-muted-foreground">
@@ -31,7 +31,7 @@ export function MergeLine({ cards }: Readonly<{ cards: number }>) {
 
 export function AutoMerge() {
   const t = useTranslation().t;
-  const { state } = useFactoryState();
+  const state = useStateRead();
   const [problem, setProblem] = useState<string | null>(null);
   const merging = mergeSwitch(state);
   if (!merging) return null;

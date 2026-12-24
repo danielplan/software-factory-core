@@ -1,4 +1,4 @@
-// What Merge by itself (auto-merge.tsx) reads and saves: the builder's
+// What Auto-merge (auto-merge.tsx) reads and saves: the builder's
 // setting "When a card passes its checks" (FACTORY_MERGE_ON_GREEN), on when
 // it says merge. None outside a factory, or when the builder brings no such
 // setting.

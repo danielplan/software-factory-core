@@ -52,7 +52,7 @@ export type LineTools = {
   // The free bytes when the disk has too little room for a copy and its
   // packages, after tidying (the job then waits); null: there is room.
   room?: () => Promise<number | null>;
-  // Whether the team chose Merge by itself, read when "Everything proven?"
+  // Whether the team chose Auto-merge, read when "Everything proven?"
   // asks; none: it waits for review.
   mergeOnGreen?: () => boolean;
   // Runs one merge at a time in this factory (merge-step.ts).

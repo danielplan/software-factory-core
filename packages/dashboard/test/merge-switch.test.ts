@@ -8,7 +8,7 @@ import {
   mergeSwitchSaved,
 } from "../src/extensions/factory/merge-switch.ts";
 
-// Merge by itself, at the head of Review, is the builder's setting "When a
+// Auto-merge, at the head of Review, is the builder's setting "When a
 // card passes its checks": on when it says merge, saved through Settings.
 
 function factoryWith(value: string | null): State {
@@ -23,7 +23,7 @@ function factoryWith(value: string | null): State {
   } as unknown as State;
 }
 
-test("Merge by itself shows the builder's setting, and saves it through Settings", () => {
+test("Auto-merge shows the builder's setting, and saves it through Settings", () => {
   assert.deepEqual(mergeSwitch(factoryWith("merge")), { on: true });
   assert.deepEqual(mergeSwitch(factoryWith("")), { on: false });
   assert.deepEqual(mergeSwitch(factoryWith(null)), { on: false });

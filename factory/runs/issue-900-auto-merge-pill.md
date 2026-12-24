@@ -48,3 +48,20 @@ German at 390, 1440 and 1920; Italian from 320 to 1366.
 
 - Merge on one card in the browser: no card on the demo board has a pull request, so none offers it.
   Its code is unchanged and its server tests pass.
+
+## Refactor
+
+Reviewed the diff against the plan and the callers of what changed.
+
+- Fixed: the pill and the line each opened a stream of their own (`useFactoryState`), two more that
+  stayed open with the page; a browser keeps about six to one server. They read the state with
+  `useStateRead` (`api/live.ts`), and the page's stream keeps it up to date.
+- Fixed: only Review's head wraps; Building's stays as it was.
+- Comments say "Auto-merge" as the screens do.
+- Not looked at again in a browser: no product runs in this step.
+
+## Later
+
+- `builder-pill.tsx` and `setup-keys.tsx` also open a stream each through `useFactoryState`;
+  `useStateRead` would do.
+
