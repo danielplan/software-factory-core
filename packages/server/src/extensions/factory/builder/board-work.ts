@@ -44,6 +44,7 @@ import {
   type Running,
   workingOf,
 } from "./running.ts";
+import { messageOf } from "./message-of.ts";
 import { reviewMarks, reviewMarksIn } from "./review-cards.ts";
 import { Unplaced } from "./unplaced.ts";
 import { SharedWait } from "./usage-limit.ts";
@@ -158,6 +159,7 @@ export class BoardWork {
       // Not one a job is on: it is being built.
       stuck: this.stuck.filter((one) => !this.running.has(one.number)),
       builder,
+      orders: this.options.cards.place !== undefined,
       coach: {
         on: this.on.chat,
         working: planning[0]?.job.number ?? null,
@@ -380,6 +382,3 @@ export class BoardWork {
       });
   }
 }
-
-const messageOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);

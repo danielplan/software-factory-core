@@ -124,3 +124,12 @@ export function handOffProblem(problem: string, t: TFunction): string {
     ? t("explore.handOffNotOnBoard", { number: found[1] ?? "" })
     : problem;
 }
+
+// Why To do's order could not be saved, as the server says it (cards/order.ts).
+// Anything else stays as the server wrote it.
+export function orderProblem(problem: string, t: TFunction): string {
+  const found = /^#(\d+) is not in To do\.$/.exec(problem);
+  return found
+    ? t("factory.order.notInTodo", { number: found[1] ?? "" })
+    : problem;
+}

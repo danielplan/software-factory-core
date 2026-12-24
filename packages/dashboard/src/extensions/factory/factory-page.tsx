@@ -24,12 +24,15 @@ import { type FactoryView, factoryViewSchema } from "@/api/schemas/factory";
 import { CARD } from "@/components/page-bits";
 
 import { OpenCard } from "./board-card";
+import type { BuildNext } from "./card-menu";
 import { Builder } from "./builder-pill";
 import { Column } from "./board-column";
 import { CardPanel, type Known } from "./card-panel";
 import { HowItBuilds } from "./flow-dialog";
 import { HoldLine } from "./hold-line";
 import { useOpenCard } from "./linked-card";
+import type { MoveCard } from "./card-order";
+import { BOARD_PATH, useTodoOrder } from "./todo-order";
 import { SetupList } from "./setup-keys";
 import { StuckList } from "./stuck-cards";
 import { WaitingCards } from "./waiting-card";
@@ -58,6 +61,7 @@ export function FactoryPage({
       },
     );
   };
+  const order = useTodoOrder(data);
   const press = (path: string, body: object = {}) => {
     say(null);
     post(path, body).catch((error: unknown) => {
@@ -78,13 +82,21 @@ export function FactoryPage({
       {shown && <ProblemBox title={t("factory.didNotWork")} text={shown} />}
       <RefreshNote failed={stale === true} />
       <OpenCard value={setOpen}>
-        {data && <Board view={without(data, gone)} products={state.products} />}
+        {order.view && (
+          <Board
+            view={without(order.view, gone)}
+            products={state.products}
+            move={order.move}
+            problem={order.problem}
+          />
+        )}
       </OpenCard>
       {open !== null && (
         <CardPanel
           number={open}
           site={away?.site ?? null}
-          known={knownOf(data, open)}
+          known={knownOf(order.view, open)}
+          buildNext={buildNextOf(order.view, open, order.move)}
           onClose={() => {
             setOpen(null);
           }}
@@ -125,6 +137,26 @@ function knownOf(view: FactoryView | null | undefined, number: number): Known {
   };
 }
 
+// Build next, for a card waiting its turn in To do on a board that keeps an
+// order.
+function buildNextOf(
+  view: FactoryView | null,
+  number: number,
+  move: MoveCard,
+): BuildNext | null {
+  const todo = view?.columns.find((one) => one.id === "todo");
+  const own = todo?.cards.filter((card) => !card.planned) ?? [];
+  const card = own.find((one) => one.number === number);
+  if (!view?.orders || !card) return null;
+  return {
+    first: own[0] === card,
+    waitsFor: card.waitsFor,
+    run: () => {
+      move(number, null);
+    },
+  };
+}
+
 // The board less the cards just deleted (a column that lost none stays the
 // same object, so it does not draw again).
 function without(view: FactoryView, gone: number[]): FactoryView {
@@ -142,12 +174,21 @@ function without(view: FactoryView, gone: number[]): FactoryView {
   };
 }
 
+// How To do's order is changed, and why it was not.
+type TodoOrder = {
+  move: MoveCard;
+  problem: string | null;
+};
+
 // The factory's hold for the new Kobble, what waits for the owner
 // (questions, keys to set up, stuck cards), then the columns.
 function Board({
   view,
   products,
-}: Readonly<{ view: FactoryView; products: FactoryState["products"] }>) {
+  ...order
+}: Readonly<
+  { view: FactoryView; products: FactoryState["products"] } & TodoOrder
+>) {
   const t = useTranslation().t;
   // Connected, but not read yet (just started): no empty columns meanwhile.
   if (view.connected && view.read === null)
@@ -163,7 +204,7 @@ function Board({
       {view.connected && <WaitingCards waiting={view.waiting} />}
       <SetupList products={products} />
       {view.connected && <StuckList stuck={view.stuck} />}
-      <Columns view={view} />
+      <Columns view={view} {...order} />
     </>
   );
 }
@@ -171,12 +212,24 @@ function Board({
 // The board's columns, side by side and the same height (the window's,
 // less the page's head); each scrolls on its own. Done shows its latest
 // cards, the rest under Show all.
-function Columns({ view }: Readonly<{ view: FactoryView }>) {
+function Columns({
+  view,
+  move,
+  problem,
+}: Readonly<{ view: FactoryView } & TodoOrder>) {
   if (!view.connected) return <NotConnected />;
   return (
     <div className="grid gap-3 md:grid-cols-2 xl:h-[calc(100dvh-150px)] xl:min-h-[360px] xl:grid-cols-4">
       {view.columns.map((column) => (
-        <Column key={column.id} column={column} now={view.builder.now} />
+        <Column
+          key={column.id}
+          column={column}
+          now={view.builder.now}
+          {...(column.id === "todo" && {
+            move: view.orders ? move : undefined,
+            problem,
+          })}
+        />
       ))}
     </div>
   );
@@ -208,7 +261,7 @@ function NotConnected() {
 // board stays while the next comes in, and when a read fails.
 function useFactoryView(state: FactoryState): Read<FactoryView> {
   const read = state.work?.read ?? "";
-  return useRead(`/api/kobble/factory?read=${read}`, factoryViewSchema, {
+  return useRead(`${BOARD_PATH}read=${read}`, factoryViewSchema, {
     keep: true,
   });
 }

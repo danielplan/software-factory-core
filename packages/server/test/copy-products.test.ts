@@ -10,13 +10,13 @@ import {
   browserMissing,
   ownStepTurn,
   productsSection,
-  runsFolderOf,
   screenshotsActivity,
   screenshotsSection,
   turnBrowser,
   withScreenshots,
 } from "../src/extensions/factory/builder/copy-products.ts";
 import type { BoardCard } from "../src/extensions/factory/builder/decide.ts";
+import { runsFolderOf } from "../src/extensions/factory/builder/run-folder.ts";
 import { beforeAnswer } from "../src/extension-guides.ts";
 
 import { available, copyWithShop } from "./copy-with-shop.ts";
@@ -77,6 +77,10 @@ test("the feature check's own prompt carries its copy's products before its answ
     { resume: false, ending: "check" },
   );
   assert.match(prompt, /in a conversation of your own/);
+  assert.ok(
+    prompt.includes(`\`${join(copy, "factory", "runs", "issue-7-")}`),
+    "the check is told the run file's full path",
+  );
   assert.ok(
     prompt.indexOf("Your copy's products") < prompt.indexOf("## Your answer"),
   );

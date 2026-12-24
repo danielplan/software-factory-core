@@ -27,6 +27,8 @@ export type FactoryCard = {
   number: number;
   title: string;
   url: string;
+  // The open cards it waits for.
+  waitsFor: number[];
   // The exploration it was handed off from, with the agreed prototype.
   // Its title is what people see; the id (X-1) and key (B) are for links.
   from: { exploration: string; title: string; key: string | null } | null;
@@ -49,7 +51,7 @@ export type FactoryCard = {
   // It clashes, and the card is back in To do or Building: the builder is
   // settling it, nothing to press.
   resolving: boolean;
-  // Handed back from Stuck with the owner's hint: first in To do.
+  // Handed back from Stuck with the owner's hint.
   hint: boolean;
   // A hand-off made it but did not finish: handing off again finishes it.
   unfinished: boolean;
@@ -73,6 +75,8 @@ export type FactoryView = {
   connected: boolean;
   problem: string | null;
   read: string | null;
+  // To do's cards can be dragged into another order.
+  orders: boolean;
   columns: { id: Column; title: string; cards: FactoryCard[] }[];
   // The cards where the factory waits for the owner, oldest first.
   waiting: Asking[];
@@ -154,6 +158,8 @@ export function factoryView(
         number: card.number,
         title: card.title,
         url: card.url,
+        // Said on a card in To do only: there it decides what is built.
+        waitsFor: column === "todo" ? (card.waitsFor ?? []) : [],
         from: made
           ? { exploration: made.exploration, title: made.title, key: made.key }
           : null,
@@ -172,9 +178,7 @@ export function factoryView(
     };
   });
   return {
-    connected: work !== null,
-    problem: work?.problem ?? null,
-    read: work?.read ?? null,
+    ...readingOf(work),
     waiting: [...(work?.asking ?? [])].sort((a, b) => a.number - b.number),
     stuck: work?.stuck ?? [],
     columns: FACTORY_COLUMNS.map((column) => ({
@@ -189,12 +193,21 @@ export function factoryView(
   };
 }
 
+// Whether a board is connected, the last reading of it, and whether it
+// keeps To do in an order that can be changed.
+function readingOf(work: WorkView | null) {
+  return {
+    connected: work !== null,
+    problem: work?.problem ?? null,
+    read: work?.read ?? null,
+    orders: work?.orders ?? false,
+  };
+}
+
 // Done shows the newest cards first (the highest number); every other column
-// keeps the board's order, the cards handed back with a hint first.
+// keeps the board's order: To do is built from the top.
 function ordered(column: Column, cards: FactoryCard[]): FactoryCard[] {
-  return column === "done"
-    ? cards.sort((a, b) => b.number - a.number)
-    : cards.sort((a, b) => Number(b.hint) - Number(a.hint));
+  return column === "done" ? cards.sort((a, b) => b.number - a.number) : cards;
 }
 
 // What a card in Review or being settled shows: a clash with main (Resolve),

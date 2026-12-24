@@ -18,13 +18,10 @@ import {
   type CheckedPromise,
   type CheckResult,
 } from "./check-result.ts";
-import { runsFolderOf } from "./copy-products.ts";
+import { checkFileName, runsFolderOf } from "./run-folder.ts";
 
 const START = "<!-- software-factory:check";
 const END = "-->";
-
-export const checkFileName = (card: number) =>
-  `issue-${String(card)}-feature-check.md`;
 
 const fileOf = (copy: string, card: number) =>
   join(runsFolderOf(copy), checkFileName(card));

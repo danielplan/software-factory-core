@@ -24,7 +24,9 @@ import {
   resolvePrompt,
   stepPrompt,
 } from "./prompts.ts";
+import { beforeAnswer } from "../../../extension-guides.ts";
 import { earlierWork } from "./run-file.ts";
+import { runFileSection } from "./run-folder.ts";
 import type { Answer, Conversation, LineTools } from "./line-tools.ts";
 import { startCard } from "./claim.ts";
 import { openPullRequest, type Said } from "./hand-over.ts";
@@ -270,9 +272,10 @@ export class BuildLine {
         if (sessions > 1) this.tools.onSession?.(sessions, CONTINUE_SESSIONS);
         const copy = (await this.tools.at.build()).path;
         const work = earlier ? earlierWork(copy, card.number) : null;
+        const task = buildPrompt(card, work, this.tools.at.name, input.report);
         return withImplementProducts(
           this.tools,
-          buildPrompt(card, work, this.tools.at.name, input.report),
+          beforeAnswer(task, runFileSection(copy, card.number)),
           (prompt, needs) => this.turn(prompt, undefined, needs, "build"),
         );
       },
