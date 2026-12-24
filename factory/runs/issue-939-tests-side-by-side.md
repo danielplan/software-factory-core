@@ -25,14 +25,25 @@ on 12 idle cores, times before and after.
 - `scripts/test.mjs` (full run), `scripts/test-flags.mjs` (shared with `test:file`).
 - `scripts/test-ports.ts`: a process holds its port block and its copy places.
 - Shared things found: copy places (every process would have started at place 1), `ownPorts` and
-  `freePort` (looked, then used), the closed port in `stale-relays.test.ts`, `world.txt`.
+  `freePort` (looked, then used), the closed port in `stale-relays.test.ts`, `world.txt`, and
+  `localhost` reaching another program on `::1` (seen once, with two runs side by side).
 - Waiting only: `stopLeftovers` waited its whole 3 s grace; `top-commands.test.ts` started 14
   programs one after another.
 
-## Measured (12 cores, other cards building, load about 6)
+## Measured (12 cores, other cards building)
 
-| All tests with coverage | Before | After |
-| --- | --- | --- |
-| Time | 8 min 28 s | 2 min 32 s (first run) |
-| Tests / passed / skipped | 2413 / 2404 / 9 | 2413 / 2404 / 9 |
-| Lines / branches / functions | 96.75 / 90.01 / 92.24 | 96.75 / 90.29 / 92.13 |
+| All tests with coverage | Before | After, alone | After, two runs side by side |
+| --- | --- | --- | --- |
+| Time | 8 min 28 s | 2 min 34 s to 3 min 2 s | 3 min 29 s and 4 min 20 s |
+| Load average | about 6 | 9 to 15 | 16 to 21 |
+
+- Tests: 2413 before and after (2404 passed, 9 skipped).
+- Lines 96.75% both; branches 90.01 to 90.28; functions 92.24 to 92.12. The functions lost were
+  covered only by work a test left running in the one long process (`tidy` in `try-copy.ts`, say).
+- Five passes in a row alone, on the final code; two pairs of side-by-side runs, all four green.
+- `npm test` without coverage: 2 min 26 s.
+
+## Not proven
+
+The time on 12 cores with nothing else running: other cards were always building. With them, four
+of five runs took under 3 minutes and one took 3 min 2 s.
