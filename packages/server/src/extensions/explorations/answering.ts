@@ -33,6 +33,19 @@ export function questionShowing(talk: Talk, thing: string): Ask | undefined {
     .findLast((ask) => ask && isQuestion(ask) && ask.shows?.includes(thing));
 }
 
+// Send on a sketch: the question it shows is answered with its words, again
+// when sent again. Whether there was one.
+export function sketchAnswered(
+  on: Chat,
+  thing: string,
+  words: string,
+): boolean {
+  const ask = questionShowing(on.talk, thing);
+  if (ask?.kind !== "sketch") return false;
+  answered(on, (one) => one.id === ask.id, { picked: [words] }, true);
+  return true;
+}
+
 // A tap on a quick question: what was picked, checked against it, and shown
 // on the board too. A question already answered is changed only when the team
 // says so (Change), and only the last one asked.

@@ -86,6 +86,10 @@ export function drawingActed(
   };
   // A new drawing is answered again.
   delete next.reaction;
+  if (act.drawing) {
+    delete next.sent;
+    delete next.ownWords;
+  }
   return { board: withThing(board, next), said: `Redrew ${act.id}.` };
 }
 

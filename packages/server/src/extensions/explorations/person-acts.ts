@@ -22,6 +22,7 @@ import { answerWords } from "./choice-modes.ts";
 import { pickedPartWords, reactionWords, saidWords } from "./drawings.ts";
 import { personWords } from "./person-words.ts";
 import { pickedWords as askPickedWords } from "./question-board.ts";
+import { sendActSchema, sketchSent } from "./sketch-send.ts";
 import type { ExplorationTalks } from "./talks.ts";
 
 // One of an open part's answers, picked in a screen sketch: said to the
@@ -74,6 +75,7 @@ const actSchema = z.discriminatedUnion("act", [
   // A tap on a part of a screen sketch (drawings.ts, partWords).
   partActSchema,
   sayActSchema,
+  sendActSchema,
   z.object({
     act: z.literal("change"),
     id: z.string(),
@@ -126,7 +128,7 @@ export function personActs(
   const parsed = actSchema.safeParse(asked);
   if (!parsed.success)
     throw new Refused("That is not something the board does.");
-  if (parsed.data.act === "part" || parsed.data.act === "say") {
+  if (isSaid(parsed.data)) {
     saidOnDrawing(store, talks, id, parsed.data);
     return;
   }
@@ -151,14 +153,25 @@ export function personActs(
   else talks.personDid(id, words);
 }
 
-// A tap on an open spot's answer, or a click on a spot that says something:
-// the team's own words.
+type Said = z.infer<
+  typeof partActSchema | typeof sayActSchema | typeof sendActSchema
+>;
+
+const isSaid = (act: z.infer<typeof actSchema>): act is Said =>
+  ["part", "say", "send"].includes(act.act);
+
+// A tap on an open spot's answer, a click on a spot that says something, or
+// Send under an interactive sketch: the team's own words.
 function saidOnDrawing(
   store: KobbleStore,
   talks: ExplorationTalks,
   id: string,
-  act: z.infer<typeof partActSchema> | z.infer<typeof sayActSchema>,
+  act: Said,
 ): void {
+  if (act.act === "send") {
+    sketchSent(store, talks, id, act);
+    return;
+  }
   const words =
     act.act === "part"
       ? pickedPartWords(store.board(id), act)

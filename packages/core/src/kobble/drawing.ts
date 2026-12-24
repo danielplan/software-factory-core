@@ -175,6 +175,8 @@ export const drawingSchema = z.discriminatedUnion("form", [
   z.strictObject({
     form: z.literal("html"),
     html: z.string().trim().min(1).max(HTML_DRAWING_MAX),
+    // It has controls of its own, which run scripts apart from everything.
+    interactive: z.literal(true).optional(),
     tokens: z.record(lookName, lookValue).optional(),
     // Doodle's own words about it, shown below it, never inside the screen.
     note: z.string().trim().min(1).max(300).optional(),
@@ -289,6 +291,10 @@ export type Drawing = z.infer<typeof drawingSchema>;
 export const DRAWING_REACTIONS = ["yes", "change", "no"] as const;
 export type DrawingReaction = (typeof DRAWING_REACTIONS)[number];
 
+// How long what an interactive sketch sends may be.
+export const SENT_WORDS_MAX = 300;
+export const SENT_STATE_MAX = 4000;
+
 // A drawing on the board, beside the fields every thing has and its title
 // (schemas.ts): its form, the team's answer, and its place among a few ways.
 export const drawingThingFields = {
@@ -299,6 +305,15 @@ export const drawingThingFields = {
   reaction: z.enum(DRAWING_REACTIONS).optional(),
   // Its question was settled by the team's own words in the chat.
   ownWords: z.literal(true).optional(),
+  // The answer sent from an interactive sketch: its words, the state the
+  // sketch keeps, and a picture of it as it was then.
+  sent: z
+    .strictObject({
+      words: z.string().min(1).max(SENT_WORDS_MAX),
+      state: z.string().max(SENT_STATE_MAX),
+      html: z.string().max(HTML_DRAWING_MAX).optional(),
+    })
+    .optional(),
   // One of a few ways side by side (A to D), picked on the board; once one
   // is picked, the others are removed. `aside` is from older boards, which
   // folded them away: the board no longer draws such a way.

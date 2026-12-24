@@ -18,6 +18,8 @@ import { DoodleNote, NotesToggle } from "./drawing-notes";
 import { PartPick, type PartPicked, Say } from "./drawing-part";
 import { WayPick } from "./drawing-way";
 import { HtmlDrawing, SpotAnswers } from "./drawing-html";
+import { InteractiveSketch, type SentAnswer } from "./interactive-sketch";
+import { questionOf, type Waiting } from "./question";
 import { ScreenSketch, ScreensFlow, SketchLook } from "./drawing-screen";
 import { PointIcon, Scene } from "./drawing-scene";
 import { OpenSpot } from "./drawing-spots";
@@ -67,6 +69,7 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
   const pickWay = () => {
     void act("board", { do: { act: "pick-way", id: thing.id } });
   };
+  const interactive = isInteractive(thing);
   const wayTag = thing.technical ? "sketch.way.technicalTag" : "sketch.way.tag";
   const tag = thing.way
     ? t(wayTag, { way: thing.way })
@@ -77,6 +80,7 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
       width={thing.drawing.form === "html" ? widthOf(thing.id) : undefined}
       title={thing.title}
       tag={tag}
+      waiting={waitingOf(data.page, thing)}
       action={
         <>
           {thing.drawing.form === "html" &&
@@ -88,33 +92,116 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
                 }}
               />
             )}
-          {thing.way ? (
-            <WayPick picked={thing.reaction === "yes"} pick={pickWay} />
-          ) : (
-            <LooksRight agreed={thing.reaction === "yes"} agree={agree} />
-          )}
+          <Answering
+            thing={thing}
+            interactive={interactive}
+            agree={agree}
+            pickWay={pickWay}
+          />
         </>
       }
     >
       <SketchLook value={data.page.look}>
         <PartPick value={waiting ? null : picked}>
           <Say value={waiting ? null : said}>
-            {thing.drawing.form === "html" ? (
-              <HtmlBody
-                sketch={thing.id}
-                notesHidden={notesHidden}
-                drawing={thing.drawing}
-                onNeed={onNeed}
-              />
-            ) : (
-              <DrawingBody drawing={thing.drawing} />
-            )}
+            <Body
+              thing={thing}
+              notesHidden={notesHidden}
+              onNeed={onNeed}
+              say={waiting ? null : said}
+              act={act}
+            />
           </Say>
         </PartPick>
       </SketchLook>
     </Frame>
   );
 }
+
+// What shows a question: a sketch with its own control until something was
+// sent, and ways the chat asks about until one is picked.
+function waitingOf(
+  page: ThingNode["data"]["page"],
+  thing: DrawingThing,
+): Waiting | undefined {
+  const asked = questionOf(page, thing.id);
+  const interactive = isInteractive(thing);
+  if (!interactive && !asked) return undefined;
+  const done = interactive
+    ? Boolean(thing.sent) || Boolean(asked?.answered)
+    : thing.reaction === "yes";
+  return done || thing.ownWords ? "answered" : "waiting";
+}
+
+// In the card's bar: a way's pick, or Looks right; an interactive sketch is
+// answered by Send under it.
+function Answering({
+  thing,
+  interactive,
+  agree,
+  pickWay,
+}: Readonly<{
+  thing: DrawingThing;
+  interactive: boolean;
+  agree: () => void;
+  pickWay: () => void;
+}>) {
+  if (thing.way)
+    return <WayPick picked={thing.reaction === "yes"} pick={pickWay} />;
+  if (interactive) return null;
+  return <LooksRight agreed={thing.reaction === "yes"} agree={agree} />;
+}
+
+// The drawing itself: an interactive sketch, one in HTML, or an older form.
+function Body({
+  thing,
+  notesHidden,
+  onNeed,
+  say,
+  act,
+}: Readonly<{
+  thing: DrawingThing;
+  notesHidden: boolean;
+  onNeed: (need: number) => void;
+  say: ((words: string) => void) | null;
+  act: ReturnType<typeof useBoardDo>;
+}>) {
+  const { drawing } = thing;
+  if (drawing.form !== "html") return <DrawingBody drawing={drawing} />;
+  if (!drawing.interactive)
+    return (
+      <HtmlBody
+        sketch={thing.id}
+        notesHidden={notesHidden}
+        drawing={drawing}
+        onNeed={onNeed}
+      />
+    );
+  // Send under it.
+  const send = ({ words, state, html }: SentAnswer) => {
+    void act("board", {
+      do: { act: "send", id: thing.id, words, state, picture: html },
+    });
+  };
+  return (
+    <>
+      <InteractiveSketch
+        sketch={thing.id}
+        html={drawing.html}
+        tokens={drawing.tokens}
+        sent={thing.sent ?? null}
+        notesHidden={notesHidden}
+        onNeed={onNeed}
+        say={say}
+        send={send}
+      />
+      {drawing.note && !notesHidden && <DoodleNote note={drawing.note} />}
+    </>
+  );
+}
+
+const isInteractive = (thing: DrawingThing) =>
+  thing.drawing.form === "html" && thing.drawing.interactive === true;
 
 // The older, fixed forms; a drawing in HTML has its own body below.
 function DrawingBody({

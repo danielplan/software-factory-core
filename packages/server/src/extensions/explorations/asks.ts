@@ -26,6 +26,7 @@ import {
   answerAsk,
   answeredInOwnWords,
   openQuestion,
+  sketchAnswered,
   questionShowing,
 } from "./answering.ts";
 
@@ -311,6 +312,16 @@ export class Asking {
     answerAsk(this.at(id), ask, picked, change);
     answeredInOwnWords(this.at(id));
     this.on.onChange();
+  }
+
+  // Send on a sketch; whether it answered a question.
+  sketchAnswered(id: string, thing: string, words: string): boolean {
+    const asked = sketchAnswered(this.at(id), thing, words);
+    if (asked) {
+      answeredInOwnWords(this.at(id));
+      this.on.onChange();
+    }
+    return asked;
   }
 
   // The question a thing of the board shows, if one does.

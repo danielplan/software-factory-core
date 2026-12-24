@@ -25,7 +25,7 @@ export type DrawOn = {
 const DESCRIPTION = [
   "Draw on the board, freely.",
   "html: HTML or SVG for a screen of the product's real parts (on the device it is used on), a flow, a little scene, a chart, any picture that shows or explains something.",
-  "It is shown in a sandbox with no scripts or network, as tall as its content; the product's look is there as CSS variables (--bg, --surface, --text, --muted, --accent, --line, --radius, --font), and so are the product's own tokens named in your instructions.",
+  "It is shown in a sandbox with no scripts (unless interactive) or network, as tall as its content; the product's look is there as CSS variables (--bg, --surface, --text, --muted, --accent, --line, --radius, --font), and so are the product's own tokens named in your instructions.",
   "Its card is as wide as the sketch needs (480 to 840 px), so a flow with many steps or a comparison may set its own width, up to 790 px (wider is scaled down), without max-width:100%; a small thing stays small.",
   "Draw what the choice is about: a screen way is a collage of the product's real parts (its markup, styles, sample data and words, only the part the choice is about, no browser frame or page chrome) where ways differ in what a person sees,",
   "a logic sketch (a flow, steps in order, what happens when; for a technical way a pipeline, a data model, where the AI sits) where they differ in how it works.",
@@ -47,6 +47,9 @@ const DESCRIPTION = [
   "A sketch never holds options as plain boxes to read. Ways are separate drawings, each with its way; ways that are no picture are asked in the chat.",
   "A way still waiting for its pick sends nothing from its picture: only Pick this way is clicked.",
   "Make a screen usable with HTML and CSS alone where it shows how it works: tabs (radio inputs), switches and checkboxes, details, links to #ids to walk a flow of screens.",
+  "interactive true: when the answer is more than a tap (how many, which order, sorting, trying something out). Write the control the question needs with inline script, and let the sketch itself change as it is tried (a slider adds reminders, a drag moves a section, a switch turns a part off).",
+  "It must work with a mouse, a finger and the keyboard. Call kobble.answer(words, state) on load and on every change: words say the answer as it would be read (“5 reminders”), state is what your script needs to draw it again; on load start from kobble.state when it is not null.",
+  "Draw no send button: Kobble puts Send under the sketch and only that sends. Then `ask` with kind sketch naming it.",
   "way A, B, C or D: a screen or a flow, for ways that differ in what a person sees or in how it works:",
   "one of two to four really different ways, stacked one under the other by the board and picked there with Pick this way (name them in ask too); the others are removed.",
   "technical true marks the ways of how it is built: they are a set of their own, so a pick there never removes the ways a person sees, nor the other way round.",
@@ -75,9 +78,11 @@ function needed(a: Args, name: string): string {
 // A drawing in HTML or SVG: a new one, or the same one drawn again.
 function htmlAct(a: Args): Act {
   const note = text(a, "note")?.trim();
+  const interactive = a["interactive"] === true;
   const drawing = {
     form: "html" as const,
-    html: checkHtml(needed(a, "html")),
+    html: checkHtml(needed(a, "html"), interactive),
+    ...(interactive ? { interactive: true as const } : {}),
     ...(note ? { note } : {}),
   };
   const id = text(a, "id");
@@ -151,6 +156,12 @@ export function addDrawTool(server: McpServer, on: DrawOn): void {
             "kind html, with a way: true for a technical way (how it is built), picked apart from the ways a person sees.",
           ),
         html: z.string().optional().describe("kind html: the HTML or SVG."),
+        interactive: z
+          .boolean()
+          .optional()
+          .describe(
+            "kind html: true when its own script makes a control the team tries.",
+          ),
         note: z
           .string()
           .max(300)

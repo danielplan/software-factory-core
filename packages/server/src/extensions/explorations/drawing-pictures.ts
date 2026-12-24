@@ -87,8 +87,11 @@ async function drawn(
   // follows all of it: the drawing's tokens too, how it is fitted and how
   // Doodle's notes are drawn (a picture kept before either changed is drawn
   // again).
+  // An interactive sketch is pictured in the state that was sent, from the
+  // picture taken then: no script runs for it.
+  const html = thing.sent?.html ?? drawing.html;
   const hash = createHash("sha1")
-    .update(frameDocument(drawing.html, drawing.tokens, false))
+    .update(frameDocument(html, drawing.tokens, false))
     .update(`${SIZE}${PICTURE_FIT}${notesScript()}`)
     .digest("hex")
     .slice(0, 8);
@@ -97,7 +100,7 @@ async function drawn(
   const folder = mkdtempSync(join(tmpdir(), "drawing-"));
   try {
     const file = join(folder, "drawing.html");
-    writeFileSync(file, pictureDocument(drawing.html, drawing.tokens));
+    writeFileSync(file, pictureDocument(html, drawing.tokens));
     const shot = join(folder, "drawing.png");
     const limit = AbortSignal.timeout(on.waitMs ?? DRAW_MS);
     await Promise.race([

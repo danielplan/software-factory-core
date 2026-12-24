@@ -1,6 +1,8 @@
 // What a drawing in HTML or SVG may hold (the draw tool, drawings.ts). It is
 // shown in a sandboxed frame without scripts, so these checks keep it safe:
-// no scripts, no way out to the network. Its words are never counted or cut
+// no scripts, no way out to the network. An interactive sketch may have
+// inline scripts and handlers, run apart from everything (decision 0110);
+// everything else stays refused. Its words are never counted or cut
 // (short labels are advice in Doodle's guide, not a rule). Each refusal says
 // why in a line. Icons are plain inline SVG: shapes need nothing from outside.
 
@@ -71,7 +73,7 @@ function withoutComments(html: string): string {
 }
 
 // The elements whose content is never read as text.
-const HIDDEN = ["style", "title", "desc", "defs"];
+const HIDDEN = ["script", "style", "title", "desc", "defs"];
 
 // The html without those elements, each from its start tag to its end tag.
 function withoutElements(html: string): string {
@@ -185,20 +187,30 @@ export function saysOf(html: string): string[] {
     .filter(Boolean);
 }
 
-// The drawing, when it is safe to show: HTML or SVG that cannot run or reach
-// out. Refused with why otherwise.
-export function checkHtml(html: string): string {
+// Inline scripts and handlers, which an interactive sketch may have; a script
+// from an address stays, to be refused.
+const INLINE_SCRIPT =
+  /<script\b(?![^>]*\bsrc\s*=)[^>]*>[\s\S]*?<\/script\s*>/gi;
+const HANDLER = /\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi;
+
+export const withoutScripts = (html: string): string =>
+  html.replaceAll(INLINE_SCRIPT, " ").replaceAll(HANDLER, " ");
+
+// The drawing, when it is safe to show: HTML or SVG that cannot reach out, nor
+// run unless it is an interactive sketch. Refused with why otherwise.
+export function checkHtml(html: string, interactive = false): string {
   const drawing = html.trim();
   if (!drawing) throw new Refused("Draw something: html is empty.");
   if (drawing.length > HTML_DRAWING_MAX)
     throw new Refused(
       `The drawing is too big (${String(drawing.length)} letters, at most ${String(HTML_DRAWING_MAX)}): draw less, each thing once.`,
     );
+  const still = interactive ? withoutScripts(drawing) : drawing;
   for (const [found, what] of NOT_ALLOWED)
-    if (found.test(drawing))
+    if (found.test(still))
       throw new Refused(
-        `A drawing holds no ${what}: it is shown in a sandbox that runs nothing. Draw it with HTML, CSS and SVG alone.`,
+        `A drawing holds no ${what}: ${interactive ? "it loads nothing and goes nowhere." : "it is shown in a sandbox that runs nothing. Draw it with HTML, CSS and SVG alone, or set interactive for a control of its own."}`,
       );
-  refuseOutside(drawing);
+  refuseOutside(still);
   return drawing;
 }

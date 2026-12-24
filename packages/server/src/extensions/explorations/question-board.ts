@@ -66,8 +66,15 @@ function tableOf(choice: Choice) {
 // The one sketch a sketch question is answered in.
 export function sketchShown(board: Board, shows: string[]): void {
   const [first, ...more] = shows.map((id) => named(board, id));
-  if (more.length > 0 || first?.kind !== "drawing")
-    throw new Refused("A sketch question names one drawing: the sketch.");
+  if (
+    more.length > 0 ||
+    first?.kind !== "drawing" ||
+    first.drawing.form !== "html" ||
+    !first.drawing.interactive
+  )
+    throw new Refused(
+      "A sketch question names one drawing: your interactive sketch (draw, interactive true).",
+    );
 }
 
 // The board after a tap on a question it shows: the table's way chosen, or

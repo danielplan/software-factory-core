@@ -1,0 +1,65 @@
+// Send under an interactive sketch (decision 0110): the answer the sketch
+// gave, the state it keeps and a picture of it as it was, kept on the drawing;
+// the question it answers folds to it, and Doodle hears it as the team's own
+// words. What comes from the sketch is only words and a state, checked here
+// again; nothing but the team's press sends it.
+
+import {
+  HTML_DRAWING_MAX,
+  type KobbleStore,
+  SENT_STATE_MAX,
+  SENT_WORDS_MAX,
+} from "@software-factory/core";
+import { z } from "zod";
+
+import { Refused } from "../../refused.ts";
+import { thingOf, withThing } from "./board-things.ts";
+import { checkHtml, withoutScripts } from "./drawing-html.ts";
+import type { ExplorationTalks } from "./talks.ts";
+
+export const sendActSchema = z.object({
+  act: z.literal("send"),
+  id: z.string(),
+  words: z.string().trim().min(1).max(SENT_WORDS_MAX),
+  state: z.string().max(SENT_STATE_MAX),
+  picture: z.string().max(HTML_DRAWING_MAX).optional(),
+});
+
+// The picture as it may be kept: no script, nothing from outside; else none.
+function kept(picture: string | undefined): string | undefined {
+  if (!picture) return undefined;
+  try {
+    return checkHtml(withoutScripts(picture));
+  } catch {
+    return undefined;
+  }
+}
+
+export function sketchSent(
+  store: KobbleStore,
+  talks: ExplorationTalks,
+  id: string,
+  act: z.infer<typeof sendActSchema>,
+): void {
+  const board = store.board(id);
+  const thing = thingOf(board, act.id);
+  if (
+    thing.kind !== "drawing" ||
+    thing.drawing.form !== "html" ||
+    !thing.drawing.interactive
+  )
+    throw new Refused(`${act.id} is not an interactive sketch.`);
+  // The same answer twice (two quick presses) is heard once.
+  if (thing.sent?.words === act.words && thing.sent.state === act.state) return;
+  const html = kept(act.picture);
+  const sent = {
+    words: act.words,
+    state: act.state,
+    ...(html ? { html } : {}),
+  };
+  const next = { ...thing, sent };
+  delete next.ownWords;
+  store.saveBoard(id, withThing(board, next));
+  const asked = talks.asking.sketchAnswered(id, act.id, act.words);
+  void talks.say(id, asked ? act.words : `On “${thing.title}”: ${act.words}.`);
+}
