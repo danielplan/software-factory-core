@@ -13,6 +13,7 @@ import { test } from "node:test";
 
 import {
   cardExplorations,
+  explorationFolder,
   explorationsSection,
 } from "../src/cards/explorations.ts";
 import {
@@ -22,6 +23,7 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
+import { git } from "./git-project.ts";
 
 // A card names the exploration it was planned in by its folder in the
 // project. A build copy has only what is committed, so the folder is copied
@@ -56,6 +58,16 @@ test("the builder is given the card's exploration, though it is not committed", 
   assert.ok(at.includes(join("factory", "scratch")), at);
   assert.equal(readFileSync(join(at, "conversation.md"), "utf8"), "we talked");
   assert.equal(readFileSync(join(at, "pictures/d1.png"), "utf8"), "drawn");
+});
+
+test("git sees none of the copy, even where scratch is not ignored", () => {
+  const from = folder();
+  const copy = folder();
+  write(from, `${FOLDER}/conversation.md`, "we talked");
+  git(copy, "init", "-q");
+  cardExplorations(from, copy, [`${FOLDER}/`], explorationFolder(copy));
+  const seen = git(copy, "status", "--porcelain", "--untracked-files=all");
+  assert.equal(seen, "");
 });
 
 test("an exploration named by the hand-off's mark or in a comment is found, once", () => {

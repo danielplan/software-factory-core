@@ -66,7 +66,7 @@ reached the builder as its labels, and nothing asked.
   has only what is committed, so before each turn every exploration the card or
   a comment names (by its folder, or by the hand-off's mark) is copied afresh
   from the project into the copy's `factory/scratch/card-explorations/<id>/`,
-  which git ignores, and its path is said (`cards/explorations.ts`). No link out
+  a folder that ignores itself in git, and its path is said (`cards/explorations.ts`). No link out
   of the factory's folder is followed. One the project lacks but the copy has
   committed is read there; one on neither is said, so the builder goes by the
   card and says what it could not see.

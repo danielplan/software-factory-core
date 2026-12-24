@@ -10,8 +10,9 @@ import {
   realpathSync,
   rmSync,
   statSync,
+  writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 import { FACTORY_FOLDER, KOBBLE_FOLDER } from "@software-factory/core";
 
@@ -45,6 +46,9 @@ function copied(from: string, to: string): string | null {
       recursive: true,
       filter: (path) => !lstatSync(path).isSymbolicLink(),
     });
+    // Ignored by itself, so no project's own ignore file can let the copy
+    // into the card's commits.
+    writeFileSync(join(dirname(to), ".gitignore"), "*\n");
     return to;
   } catch {
     return null;
