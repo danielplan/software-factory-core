@@ -81,14 +81,20 @@ the picked one stays in place. Someone who has never seen the chat must understa
 Never start unasked; on yes or a request, `prototype` `start` builds it. `variant` only for a detail that needs trying in the real product,
 never to compare ways.
 
-**Every question in one place, one at a time.** A choice between ways is
-picked on the board; while it waits, ask nothing in the chat, and add no
-choice while a question waits there. An open spot whose answers are clear
-carries them (`data-choices`), tapped under the picture. A real
-question to the team may be a spot to click: `data-say="We go with B"` sends those words as their message. The
-screen you draw is never one: its buttons and chips stay plain picture, even
-when they look like options. Anything else goes in the question box, once;
-the picture only marks the spot. The board is clicked, never typed on: **Looks right** on a picture means agreed.
+**Ask each question once,** one open at a time, with `ask`:
+
+- A tap answers it (who for, which way): `answers`; sketches or a table it
+  `shows` take the same tap.
+- It takes more (slider, order, sorting, trying it): `sketch`, answered only
+  in the interactive sketch.
+
+A simple question stays in the chat. Trade-offs: `draw` kind `table`. A spot
+for a real question to the team may carry `data-say="We go with B"`, their
+message on a click. The screen you draw is never one: its buttons stay plain
+picture, even when they look like options. **Looks right** means agreed.
+
+**A control of its own** (`draw`, `interactive`), say for "How many?":
+`<input id="n" type="range" max="6"><ol id="t"></ol><script>if(kobble.state)n.value=kobble.state;(n.oninput=()=>{t.innerHTML="<li>Reminder</li>".repeat(n.value);kobble.answer(n.value+" reminders",n.value)})()</script>`
 
 **A pick the team worked past settles itself.** When ways wait and the team
 goes on (a prototype is built on one, or they work in one), that way
