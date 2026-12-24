@@ -16,6 +16,8 @@ export const NOTES = [
   "not-started",
   "started",
   "progress",
+  // Merged, and main is not checked yet: the disk has too little room.
+  "waiting-room",
   "moved-back",
   "review-ready",
   // Merged on green: the builder merged it itself.
@@ -56,6 +58,7 @@ export type Note = (typeof NOTES)[number];
 // The notes that say who has the card: every one but the reports.
 export const REPORTS: readonly Note[] = [
   "progress",
+  "waiting-room",
   "not-started",
   "paused",
   "held",

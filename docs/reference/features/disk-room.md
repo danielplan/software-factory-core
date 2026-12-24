@@ -83,8 +83,9 @@ as above (`withRoom` and `waitForRoom` in `builder/disk-pause.ts`):
 - **Before merging** (merge on green) the card waits; once there is room it
   merges, without building again.
 - **The check of main after the merge**: the card is merged by then, so the job
-  itself waits, says so once on the card, and checks main again. A change is
-  never taken back out for a failure on a full disk.
+  itself waits, says so once on the card (a `waiting-room` note, so the
+  card's history does not count it as a session), and checks main again. A
+  change is never taken back out for a failure on a full disk.
 
 ## What was checked
 

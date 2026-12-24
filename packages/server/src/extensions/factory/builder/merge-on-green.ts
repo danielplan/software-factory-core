@@ -190,11 +190,13 @@ async function untilRoom(tools: MergeTools): Promise<void> {
   for (;;) {
     const free = await tools.room?.();
     if (free === null || free === undefined) return;
-    if (!said)
+    if (!said) {
+      tools.onActivity("Waiting for room on the disk to check main");
       await tools.say(
         `Merged. Waiting for room on the disk to check main: ${gigabytes(free)} is free. The factory carries on by itself once there is room.`,
-        "progress",
+        "waiting-room",
       );
+    }
     said = true;
     await wait(DISK_WAIT_MS);
   }

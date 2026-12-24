@@ -62,6 +62,7 @@ const ICONS: Record<string, LucideIcon> = {
   "by-hand": UserRound,
   "nothing-to-change": CircleCheck,
   tried: CircleCheck,
+  "waiting-room": CirclePause,
 };
 
 // A heading with its small icon: one for each part of the panel.

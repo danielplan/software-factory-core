@@ -172,5 +172,6 @@ test("main failing its checks on a full disk is checked again, not taken back ou
   assert.equal(card.checks(), 3);
   assert.equal(card.stage(), "done");
   assert.equal(card.merged.length, 1, "nothing was taken back out");
+  assert.equal(card.notes().at(-2), "waiting-room");
   assert.equal(card.notes().at(-1), "merged");
 });

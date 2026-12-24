@@ -177,7 +177,8 @@
     "nothingToChange": "Nichts zu ändern: schon erledigt",
     "other": "Neuigkeit",
     "held": "Pausiert",
-    "tried": "Du hast es ausprobiert: es funktioniert"
+    "tried": "Du hast es ausprobiert: es funktioniert",
+    "waitingRoom": "Zusammengeführt, wartet auf Speicherplatz, um main zu prüfen"
   },
   "flow": {
     "open": "Wie er baut",

@@ -183,7 +183,8 @@
     "nothingToChange": "Niente da cambiare: già fatto",
     "other": "Aggiornamento",
     "held": "In pausa",
-    "tried": "L'hai provata: funziona"
+    "tried": "L'hai provata: funziona",
+    "waitingRoom": "Unita, aspetta spazio su disco per controllare main"
   },
   "flow": {
     "open": "Come costruisce",

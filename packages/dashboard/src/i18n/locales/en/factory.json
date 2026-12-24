@@ -177,7 +177,8 @@
     "nothingToChange": "Nothing to change: done already",
     "other": "Update",
     "held": "Paused",
-    "tried": "You tried it: it works"
+    "tried": "You tried it: it works",
+    "waitingRoom": "Merged, waits for room on the disk to check main"
   },
   "flow": {
     "open": "How it builds",

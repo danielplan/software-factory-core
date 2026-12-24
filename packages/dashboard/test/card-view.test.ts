@@ -173,6 +173,7 @@ test("each builder note is one short line that never repeats its text", () => {
     factory("review-ready", "Built, and every check passes: … is ready"),
     factory("checks-failed", "…"),
     factory("fixed", "…"),
+    factory("waiting-room", "Merged. Waiting for room…"),
     factory("something-new", "…"),
   ];
   assert.deepEqual(
@@ -186,6 +187,7 @@ test("each builder note is one short line that never repeats its text", () => {
       "Ready for review",
       "Some checks still fail",
       "Answered the review",
+      "Merged, waits for room on the disk to check main",
       "Update",
     ],
   );
