@@ -54,7 +54,7 @@ export const NOTES = [
 export type Note = (typeof NOTES)[number];
 
 // The notes that say who has the card: every one but the reports.
-const REPORTS: readonly Note[] = [
+export const REPORTS: readonly Note[] = [
   "progress",
   "not-started",
   "paused",

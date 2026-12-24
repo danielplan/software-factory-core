@@ -11,6 +11,9 @@
 | a card opens beside the board | a popup that hides the board |
 
 - At most one small heading per part, and few text styles.
+- A card's history gives each of the factory's notes one line; only a note
+  whose text is the point, such as why the copy did not start, shows it in
+  full under its line.
 - When it gets crowded, a few [tabs](tabs.md) along its top.
 - Live things only while they are live: a tab or link about running work goes when the work ends.
 

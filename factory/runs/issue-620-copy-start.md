@@ -157,3 +157,11 @@ It works as intended: all 8 promises proven.
   failure through the builder.
 - `copy-start.md` now says the card goes on to Review marked not proven.
 - The "Later" points above (button names, no check-only retry) are not done.
+
+## Learnings
+
+- Fixed while recording: `claim.ts` had its own list of report notes without
+  `not-started`, so that comment would have let go of the card's claim. It now
+  uses `REPORTS` from `protocol.ts` (test in `claim.test.ts`).
+- Written down: the demo-board lesson (trying a builder's note), the side
+  panel's UI page and the reading-the-board lesson.
