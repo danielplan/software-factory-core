@@ -206,7 +206,7 @@ export function HowItBuilds({
         if (!still) void navigate("/factory");
       }}
     >
-      <DialogContent className="max-h-[92vh] gap-3 rounded-[20px] sm:max-w-[min(1280px,94vw)]">
+      <DialogContent className="max-h-[92vh] gap-3 overflow-y-auto rounded-[20px] sm:max-w-[min(1280px,94vw)]">
         <DialogTitle className="flex items-center gap-2 text-[17px]">
           <Workflow aria-hidden className="size-[18px]" />
           {t("factory.flow.title")}
