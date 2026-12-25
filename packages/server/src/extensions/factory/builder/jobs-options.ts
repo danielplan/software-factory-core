@@ -10,6 +10,7 @@ import type {
 import type { Browser, BrowserWish } from "../../../kobble/browser.ts";
 import type { Cards } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
+import type { IdeasPlug } from "../../../plugs/ideas.ts";
 import type { NewSignal } from "../../../plugs/signals.ts";
 import type { ToKobble } from "../../../feedback/sender.ts";
 import { runsFileIn } from "./build-runs.ts";
@@ -60,6 +61,8 @@ export type JobsOptions = {
   // Sends a problem with Kobble itself to its board (feedback/sender.ts);
   // none: nothing is sent.
   toKobble?: ToKobble;
+  // Where a question about a card's goal is explored (Explorations).
+  ideas?: () => Pick<IdeasPlug, "question"> | null;
   // The build line the card walks, read for each job: the installed
   // extensions' line, or a team's line its labels choose (lines.ts); none:
   // Factory's own.
@@ -91,10 +94,12 @@ export const keptBeside = (copies: string) => ({
 export function reportersOf({
   signals,
   toKobble,
-}: Pick<JobsOptions, "signals" | "toKobble">) {
+  ideas,
+}: Pick<JobsOptions, "signals" | "toKobble" | "ideas">) {
   return {
     ...(signals ? { signals } : {}),
     ...(toKobble ? { toKobble } : {}),
+    ...(ideas ? { ideas } : {}),
   };
 }
 

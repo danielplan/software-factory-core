@@ -11,7 +11,7 @@ import {
   titleOf,
 } from "@software-factory/core";
 
-import type { IdeasPlug } from "../../plugs/ideas.ts";
+import type { GoalQuestion, IdeasPlug } from "../../plugs/ideas.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
 import { Refused } from "../../refused.ts";
 import { newExploration } from "./actions.ts";
@@ -31,6 +31,7 @@ export function ideasOffer(on: {
     all: () => on.store().all("explorations"),
     take: (idea) => newExploration(on.store(), idea, on.personas()),
     hear: (signal) => hearSignal(on.store(), signal),
+    question: (asked) => goalQuestion(on.store(), asked),
     address: exploreAt,
     tested: on.tested,
     prototype: (branch, persona) => {
@@ -97,4 +98,32 @@ export function hearSignal(
           work: null,
         },
   );
+}
+
+// A card's question about its goal. Doodle does not start by itself on it:
+// sketches come only when somebody discusses it.
+export function goalQuestion(
+  store: KobbleStore,
+  asked: GoalQuestion,
+  now: Date = new Date(),
+): Exploration {
+  const { card, title, ask, found, suggested } = asked;
+  const open = store
+    .all("explorations")
+    .find((one) => one.status === "exploring" && one.question?.card === card);
+  const before = open ?? {
+    id: store.nextId("explorations"),
+    status: "exploring" as const,
+    personas: [],
+    signals: [],
+    heard: [],
+    created: now.toISOString(),
+    work: null,
+  };
+  return store.put("explorations", {
+    ...before,
+    title,
+    idea: `${ask}\n\n${found}`.trim(),
+    question: { card, ask, found, suggested },
+  });
 }

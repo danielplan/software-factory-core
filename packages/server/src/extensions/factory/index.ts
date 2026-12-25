@@ -91,6 +91,7 @@ function workOf(host: Host): ConnectedWork {
     codeHosts: host.slots.code,
     boards: host.slots.tasks,
     signals: () => host.plug("signals"),
+    ideas: () => host.plug("ideas"),
     toKobble: toKobbleOf(host),
     ...(host.builderBrowser ? { browser: host.builderBrowser } : {}),
   });

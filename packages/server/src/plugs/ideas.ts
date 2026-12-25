@@ -22,12 +22,26 @@ export type Idea = {
   issue?: number;
 };
 
+// A question about a card's goal, from the agent building it.
+export type GoalQuestion = {
+  card: number;
+  // The card's title.
+  title: string;
+  ask: string;
+  // What was found while building, and the answer suggested.
+  found: string;
+  suggested: string;
+};
+
 export type IdeasPlug = {
   // Every exploration, in the order of their ids.
   all: () => Exploration[];
   // A new idea, waiting to be explored; refused with why when it does not
   // fit.
   take: (idea: Idea) => Exploration;
+  // A card's question about its goal, to explore: one exploration per card,
+  // a new question on it replaces the one before.
+  question: (question: GoalQuestion) => Exploration;
   // A signal heard, as an idea: added to the open exploration its "already"
   // check found, or a new one, waiting. The exploration keeps its own copy
   // of what the signal says.

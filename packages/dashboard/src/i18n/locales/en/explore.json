@@ -316,5 +316,11 @@
     "waiting": "Doodle is waiting for you"
   },
   "livePicture": "Live picture of the prototype",
-  "prototypeUpdated": "Prototype updated {{when}}"
+  "prototypeUpdated": "Prototype updated {{when}}",
+  "goal": {
+    "title": "A question from building #{{number}}",
+    "found": "What was found",
+    "suggested": "Suggested answer",
+    "agree": "Agree, and go on"
+  }
 }

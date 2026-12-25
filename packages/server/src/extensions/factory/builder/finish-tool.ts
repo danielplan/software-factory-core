@@ -46,6 +46,12 @@ const QUESTION = {
     .describe("needs_you: the possible answers."),
   suggested: field("needs_you: the letter of the answer you suggest."),
   finished: field("needs_you: what is already finished."),
+  about_goal: z
+    .boolean()
+    .optional()
+    .describe(
+      "needs_you: true when the question is what should be true (the goal), not how to build it: it is then explored with the team.",
+    ),
 };
 
 const PROBLEM = {

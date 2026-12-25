@@ -191,6 +191,8 @@ export type Ask = {
   answers: { key: string; answer: string; means: string }[];
   suggested: string | null;
   needs?: "authority";
+  // The question is what should be true, not how: it is explored.
+  goal?: true;
 };
 
 const ASK_START = "<!-- software-factory:ask";
@@ -245,6 +247,7 @@ export function readAsk(body: string): Ask | null {
       })),
       suggested: typeof read.suggested === "string" ? read.suggested : null,
       ...(read.needs === "authority" ? { needs: read.needs } : {}),
+      ...(read.goal === true ? { goal: read.goal } : {}),
     };
   } catch {
     return null;

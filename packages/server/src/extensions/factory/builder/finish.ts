@@ -52,6 +52,7 @@ export type FinishInput = CheckInput & {
   answers?: { answer?: string; means?: string }[];
   suggested?: string;
   finished?: string;
+  about_goal?: boolean;
   failed?: string;
   tried?: string;
   instead?: string;
@@ -224,6 +225,7 @@ export function checkFinish(input: FinishInput, session: Session): StepEnd {
           })),
         suggested: t(input.suggested).toUpperCase(),
         finished: t(input.finished),
+        ...(input.about_goal === true ? { goal: true as const } : {}),
       };
     case "factory_problem":
       return problemOf(input);
@@ -244,6 +246,7 @@ function askOf(finish: Extract<Finish, { result: "needs_you" }>): Ask {
     question: finish.question,
     answers: finish.answers,
     suggested: finish.suggested,
+    ...(finish.goal ? { goal: finish.goal } : {}),
   };
 }
 

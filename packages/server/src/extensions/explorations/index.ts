@@ -12,6 +12,7 @@ import { keptAll, usageOf } from "../../kobble/records.ts";
 import type { Host, Served } from "../../plugs/extension.ts";
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
+import { agreeRoutes } from "./agree.ts";
 import { explorationAnswers } from "./answers.ts";
 import { ideasOffer } from "./ideas.ts";
 import { tookTest } from "./test-notes.ts";
@@ -70,7 +71,10 @@ export function serve(host: Host): Served {
   const resume = resumer(explorations, host);
   const usage = () => usageOf(host.factory, host.project);
   return {
-    routes: keptAll(explorationRoutes(explorations, usage)),
+    routes: keptAll({
+      ...explorationRoutes(explorations, usage),
+      ...agreeing(host),
+    }),
     answers: explorationAnswers({
       boardTools: (id) => explorations.talks.tools(id),
       expertTools: (id, point) => explorations.talks.does.tools(id, point),
@@ -106,6 +110,16 @@ export function serve(host: Host): Served {
     stop: resume.stopped,
   };
 }
+
+// Agreeing on the goal of a card's question.
+const agreeing = (host: Host) =>
+  agreeRoutes({
+    store: host.store,
+    work: () => host.plug("work"),
+    changed: () => {
+      host.changed("explorations");
+    },
+  });
 
 // A persona's test of a prototype: what they ran into, back on it.
 function testedOn(

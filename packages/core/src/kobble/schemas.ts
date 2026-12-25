@@ -15,6 +15,12 @@ import {
 } from "./plan.ts";
 import { optionSchema, prototypeFields } from "./prototype-fields.ts";
 import { reproSchema } from "./repro.ts";
+import {
+  EXPLORATION_STATUSES,
+  goalQuestionSchema,
+} from "./exploration-parts.ts";
+
+export { EXPLORATION_STATUSES };
 
 // An id that is also a file or folder name: letters, digits and dashes.
 export const fileId = z
@@ -127,17 +133,6 @@ export const kobbleSignalSchema = z.strictObject({
   foundBy: z.literal("sieve").optional(),
 });
 
-// later: agreed and its spec written, but the builder would need longer
-// than the team wants to wait for now; it is sent to the builder when the
-// team says so (Build now), or explored further.
-export const EXPLORATION_STATUSES = [
-  "waiting",
-  "exploring",
-  "later",
-  "handed-off",
-  "dropped",
-] as const;
-
 // What an exploration heard: its own copy of each signal's words, so the
 // exploration reads the same on a teammate's computer, where the signal
 // files are not (they stay on the computer that read the live app).
@@ -164,6 +159,8 @@ export const explorationSchema = z.strictObject({
   created: time,
   // The GitHub issue it was handed off as.
   work: z.number().int().positive().nullable(),
+  // A question about a card's goal that came up while building it.
+  question: goalQuestionSchema.optional(),
   // The board's issue it started from (an idea in the board's Backlog);
   // handing off fills in that issue instead of making a new one.
   issue: z.number().int().positive().nullable().optional(),
