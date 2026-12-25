@@ -25,11 +25,11 @@ test("Doodle notes a correction on the plan, asks only on a clash, and writes no
   assert.ok(readFileSync(join(guidesFolder, "exploration-design-rules.md")));
 });
 
-test("the builder writes design rules only from the team's words and picks, and says each in the run file", () => {
+test("the builder writes design rules only from the team's words and picks, and says each on the card's page", () => {
   const rules = skill("build/docs/design-rules.md");
   assert.match(rules, /Only from what the team said or picked on this card/);
   assert.match(rules, /good beside not/);
-  assert.match(rules, /`Learned: <the rule in short words>`/);
+  assert.match(rules, /`Learned: a card carries one label, its type`/);
   assert.match(rules, /no sources or quotes/i);
 });
 
