@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -17,7 +17,7 @@ test("the old skill names in AGENTS.md become the new ones, once", () => {
   assert.deepEqual(renamedSkills(root).done.length, 1);
   assert.equal(
     readFileSync(join(root, "AGENTS.md"), "utf8"),
-    "Routes `plan` → `implement` → `refactor` → `demo` → `record-learnings`. Our own build-test-first notes.\n",
+    "Routes `plan` → `build` → `try-it` → `demo`. Our own build-test-first notes.\n",
   );
   assert.deepEqual(renamedSkills(root), { done: [], left: [] });
 });
@@ -33,6 +33,17 @@ test("the kobble skill is called use-factory in AGENTS.md, and the command keeps
     readFileSync(join(root, "AGENTS.md"), "utf8"),
     "Ask the factory with the `use-factory` skill: `npx software-factory kobble board`.\n",
   );
+});
+
+test("a project's own guide nothing reads any more is kept, and said", () => {
+  const root = mkdtempSync(join(tmpdir(), "factory-"));
+  mkdirSync(join(root, ".claude", "skills", "check-feature"), {
+    recursive: true,
+  });
+  const { done, left } = renamedSkills(root);
+  assert.deepEqual(done, []);
+  assert.equal(left.length, 1);
+  assert.match(left[0] ?? "", /skills.check-feature.*try-it.docs.our-way\.md/);
 });
 
 test("without AGENTS.md there is nothing to do", () => {

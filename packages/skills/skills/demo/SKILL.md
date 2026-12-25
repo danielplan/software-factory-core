@@ -1,6 +1,6 @@
 ---
 name: demo
-description: Run what was built and show the person how to try it. Use whenever something in the selected product was built or changed and the person should see it, or when the person asks to see or try it In the factory's build line, `check-feature` does this.
+description: Run what was built and show the person how to try it. Use whenever something in the selected product was built or changed and the person should see it, or when the person asks to see or try it In the factory's build line, `try-it` does this.
 ---
 
 This skill guides the agent's verification and delivery. Show the working result in plain words; explain setup only as needed for the person to try it. For instruction or documentation changes, show the changed responsibilities or behavior and report review and validation instead of starting an unrelated application.
@@ -14,4 +14,4 @@ A product's demo data (what its prototypes and checks start from) covers the har
 Then a check can reach each state without making data, and the same data shows a screen on main and in a copy.
 When a change adds a state or loosens a limit, add that case to the demo data in the same change.
 
-Return to factory to record context and close completed work; feedback is not an extra completion gate. When the person tries it and gives feedback, route material plan changes to `plan` and implementation corrections to `implement`.
+Return to factory to record context and close completed work; feedback is not an extra completion gate. When the person tries it and gives feedback, route material plan changes to `plan` and corrections to what was built to `build`.

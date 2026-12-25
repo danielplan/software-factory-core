@@ -1,7 +1,7 @@
 # Design rules: how a team's taste is kept
 
 A product's UI docs are its design pages (`design` in `factory.json`): the
-pages Doodle draws from, you build from and the feature check checks against.
+pages Doodle draws from, you build from and Try it checks against.
 They learn from the team, one correction at a time.
 
 ## Where a rule comes from
@@ -32,7 +32,8 @@ chose or found during the run is never a rule. No such words, no rule.
 
 ## Saying it on the card
 
-For each rule you added or changed, write one line in the card's run file:
+For each rule you added or changed, write one line in the card's run file
+(`factory/runs/issue-<number>-name.md`):
 `Learned: <the rule in short words>`, in the team's language, for example
 `Learned: a card carries one label, its type`. Replace the line when the rule
 changes; write none when you learned no rule. The factory shows these on the

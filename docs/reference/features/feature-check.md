@@ -45,8 +45,8 @@ A trial or demo run is watched on screen in rounds of 30 seconds, until it
 shows success or failure, for at most 10 minutes in all; then the promise is
 Not proven. Every agent of the factory is refused `sleep`
 (`core/src/agents/claude.ts`; Claude Code only, Codex has no such list), and
-the guide says how to wait, in building too
-([session.md](../../../packages/skills/skills/factory/session.md), card #775).
+the guide says how to wait
+(card #775).
 The 10 minutes are the guide's rule; no program counts them.
 
 ## Repeatable agent evals

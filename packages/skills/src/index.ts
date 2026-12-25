@@ -14,9 +14,9 @@ export const guidesFolder = join(import.meta.dirname, "..", "guides");
 // replaces a file of the same name and adds new ones.
 export const sieveFolder = join(import.meta.dirname, "..", "sieve");
 // The files the factory's two agent steps work from, in the same way:
-// Build's and Try it's.
-export const buildFolder = join(import.meta.dirname, "..", "build");
-export const tryItFolder = join(import.meta.dirname, "..", "try-it");
+// Build's and Try it's. They are skills too, for an agent in a chat.
+export const buildFolder = join(skillsFolder, "build");
+export const tryItFolder = join(skillsFolder, "try-it");
 
 export type Skill = { name: string; description: string; file: string };
 

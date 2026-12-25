@@ -3,7 +3,7 @@
 // else, for a shared package (the TypeScript package kit's products), its
 // build script. The products that use one check against its build, not its
 // source, so after main brought a change to it in, an old build, or none (a
-// copy made again), fails them for nothing and a fix-checks round finds
+// copy made again), fails them for nothing and a round of fixing finds
 // nothing to fix. It runs once for each version of the product's code: what
 // it was last run for is kept beside the copy's packages, so a copy made
 // again, whose packages are installed afresh, runs it again.

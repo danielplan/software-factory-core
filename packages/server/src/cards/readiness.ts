@@ -7,7 +7,7 @@
 // backlog, stuck, as a card the builder asks about does (the owner's answer
 // on the Factory page, or a comment and a move to To do, hands it back).
 // A check that cannot answer lets the card through: the builder still stops
-// at the start when it meets a decision of the owner's (factory/first-look.md).
+// at the start when it meets a decision of the owner's (factory/board.md).
 
 import { randomUUID } from "node:crypto";
 

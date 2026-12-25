@@ -31,7 +31,7 @@ step it is on while it starts, `GET /api/kobble/factory/try-it`):
    and data are never read or written. The copy's settings files (`.env` …) are made from
    the project's examples, never the owner's (`settingsFromExamples`).
 3. **The situation the check describes**: in its finish the check gives
-   `try_it`: `open` (a page's path) and `set_up` (what to make there; [the check's page](../../../packages/skills/skills/check-feature/try-it.md)).
+   `try_it`: `open` (a page's path) and `set_up` (what to make there).
    A product says how it makes it as `tryIt` in its `product.json`: `about` (the
    words `set_up` may use, given to the check) and `situation` (a command, run in
    the product's folder in the copy, told that text in `FACTORY_TRY_SETUP`, the

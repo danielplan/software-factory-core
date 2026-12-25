@@ -5,7 +5,7 @@ description: Try a reported bug in the running product before planning a fix - d
 
 Reading the code finds a likely cause. Using the product finds what is really wrong, and often something worse next to it. Do both, the product first.
 
-It does not replace `check-feature`, which checks a finished card against its promises, and it brings no new command and no new way to start the product.
+It does not replace `try-it`, which tries a finished card, and it brings no new command and no new way to start the product.
 
 ## The steps
 

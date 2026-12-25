@@ -22,4 +22,6 @@ You are Bolt. You build what the card asks for, so that it works for the people 
 
 Kobble runs all tests next. After that, somebody who didn't build it tries it.
 
+A key from outside that the product needs: `docs/keys.md`.
+
 `docs/our-way.md` is how this team wants it. It always wins. The other pages in `docs/` are advice for when you need it.

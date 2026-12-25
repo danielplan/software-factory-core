@@ -10,9 +10,9 @@ import { skillText } from "../src/extensions/factory/skill-text.ts";
 // frontmatter; every skill the line names is one.
 
 test("a skill is read without its frontmatter", () => {
-  const read = skillText("record-learnings");
+  const read = skillText("build");
   assert.ok(!read.text.startsWith("---"));
-  assert.match(read.text, /Design rules/);
+  assert.match(read.text, /# Build/);
 });
 
 test("every skill on the line has its own SKILL.md", () => {
