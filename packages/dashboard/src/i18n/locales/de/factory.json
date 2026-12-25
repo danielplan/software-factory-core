@@ -262,7 +262,7 @@
       "checks": "Alle Tests",
       "fix-checks": "Prüfungen reparieren",
       "pull-request": "Pull Request öffnen",
-      "proven": "Alles belegt?",
+      "proven": "Darf sie gemergt werden?",
       "merge": "Zusammenführen"
     },
     "does": {
@@ -270,14 +270,14 @@
       "sync": "Holt das neueste main vor jeder Arbeit in den Branch der Karte.",
       "resolve-conflicts": "Löst die Dateien, in denen main mit dem Branch der Karte kollidiert.",
       "check-main": "Schaut, ob eine seitdem in main übernommene Karte diese schon behoben hat.",
-      "implement": "Baut die Karte nach ihrem Plan, zuerst die Tests, räumt auf und hält Gelerntes fest.",
+      "implement": "Schaut, ob noch etwas zu tun ist, und baut dann die ganze Karte auf seine Art.",
       "refactor": "Sieht durch, was gebaut wurde, und räumt es auf, ohne neues Verhalten.",
-      "check-feature": "Jemand, der es nicht gebaut hat, prüft, was Tests nicht zeigen können.",
+      "check-feature": "Jemand, der sie nicht gebaut hat, benutzt sie und schaut, was Tests nicht zeigen.",
       "record-learnings": "Schreibt auf, was diese Karte gelehrt hat, für die nächste.",
       "checks": "Lässt alle Tests und Prüfungen über alles laufen, was die Karte geändert hat, nie zweimal über denselben Code.",
       "fix-checks": "Behebt an der Ursache, was die Prüfungen rot gefunden haben.",
       "pull-request": "Öffnet den Pull Request, mit dem, was noch offen ist.",
-      "proven": "Bei Ja geht die Karte zum Zusammenführen, sonst wartet sie in Prüfen mit dem Offenen.",
+      "proven": "Richtet sich nach dem Wort, mit dem Ausprobieren endete, und den Häkchen auf der Seite der Karte.",
       "merge": "Führt zusammen, sobald alle Tests auf genau diesem Code mit dem neuesten main bestanden sind; die Karte ist erledigt."
     }
   },

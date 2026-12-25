@@ -3,20 +3,14 @@
 // place of which step), what it does, how long it may take, and where it
 // goes when it passes or fails.
 
-import { BookOpen, Bot, Cog, Hand, Puzzle, X } from "lucide-react";
-import { useState } from "react";
+import { Bot, Cog, Hand, Puzzle, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { useRead } from "@/api/query";
-import {
-  type FlowStep,
-  type FlowView,
-  skillTextSchema,
-} from "@/api/schemas/flow";
-import { Markdown } from "@/components/markdown";
+import type { FlowStep, FlowView } from "@/api/schemas/flow";
 import { cn } from "@/lib/utils";
 
 import { AutoMerge } from "./auto-merge";
+import { SkillBox, Tools } from "./flow-skill";
 import {
   asksOwner,
   asksToMerge,
@@ -42,6 +36,23 @@ function Lines({ title, items }: Readonly<{ title: string; items: string[] }>) {
           >
             {item}
           </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Code({ files }: Readonly<{ files: string[] }>) {
+  const t = useTranslation().t;
+  if (files.length === 0) return null;
+  return (
+    <section className="grid gap-1.5">
+      <h4 className="text-xs font-semibold text-muted-foreground">
+        {t("factory.flow.code")}
+      </h4>
+      <ul className="grid gap-0.5 font-mono text-[11.5px] break-all text-muted-foreground">
+        {files.map((file) => (
+          <li key={file}>{file}</li>
         ))}
       </ul>
     </section>
@@ -110,42 +121,6 @@ function Chips({ step, from }: Readonly<{ step: FlowStep; from: string }>) {
   );
 }
 
-// The skill the step follows, and what it says when asked: its SKILL.md as
-// the factory ships it.
-function SkillBox({ name }: Readonly<{ name: string }>) {
-  const t = useTranslation().t;
-  const [reading, setReading] = useState(false);
-  const { data } = useRead(
-    reading ? `/api/kobble/factory/skill?name=${name}` : null,
-    skillTextSchema,
-  );
-  return (
-    <section className="grid gap-1.5 rounded-xl bg-wash px-3 py-2.5">
-      <p className="flex items-center gap-1.5 font-mono text-[12.5px] font-semibold text-wash-foreground">
-        <BookOpen aria-hidden className="size-3.5" />
-        {name}
-      </p>
-      <p className="text-xs text-muted-foreground">
-        {t("factory.flow.skillAbout")}
-      </p>
-      <button
-        type="button"
-        onClick={() => {
-          setReading((was) => !was);
-        }}
-        className="w-fit text-xs font-medium text-wash-foreground hover:underline"
-      >
-        {t(reading ? "factory.flow.hideSkill" : "factory.flow.readSkill")}
-      </button>
-      {reading && data && (
-        <div className="grid gap-2 rounded-lg bg-card px-3 py-2.5 text-[12.5px]">
-          <Markdown text={data.text} />
-        </div>
-      )}
-    </section>
-  );
-}
-
 export function FlowStepPanel({
   step,
   view,
@@ -190,7 +165,10 @@ export function FlowStepPanel({
           {mark.note && `: ${mark.note}`}
         </p>
       )}
-      {step.skill && <SkillBox key={step.skill} name={step.skill} />}
+      {step.skill && (
+        <SkillBox key={step.id} name={step.skill} page={step.page} />
+      )}
+      {step.skill && <Tools />}
       {asksToMerge(step) && <AutoMerge />}
       <Lines title={t("factory.flow.outcomes")} items={outcomes} />
       <Lines
@@ -198,6 +176,7 @@ export function FlowStepPanel({
         items={step.limit ? [step.limit] : []}
       />
       <Lines title={t("factory.flow.does")} items={step.does} />
+      <Code files={step.code} />
     </aside>
   );
 }

@@ -29,6 +29,8 @@ const step = (id: string, more: Partial<FlowStep> = {}): FlowStep => ({
   asksWhen: null,
   ends: [],
   replaces: null,
+  page: null,
+  code: [],
   ...more,
 });
 
@@ -118,11 +120,11 @@ test("a step with a failure can stop and ask; where each failure goes", () => {
   ]);
   // A step that also asks the owner on a second outcome says both.
   const two = step("two", {
-    fail: { when: "needs changes", back: "implement", rounds: 2, then: null },
+    fail: { when: "broken", back: "implement", rounds: 2, then: null },
     asksWhen: "couldn't test",
   });
   assert.deepEqual(outcomesOf(two, VIEW), [
-    { when: "needs changes", to: "IMPLEMENT", rounds: 2 },
+    { when: "broken", to: "IMPLEMENT", rounds: 2 },
     { when: "couldn't test", to: null, rounds: null },
   ]);
   assert.equal(asksOwner(step("only", { asksWhen: "x" })), true);

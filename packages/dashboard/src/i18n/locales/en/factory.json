@@ -262,7 +262,7 @@
       "checks": "All tests",
       "fix-checks": "Fix the checks",
       "pull-request": "Open the pull request",
-      "proven": "Everything proven?",
+      "proven": "Can it be merged?",
       "merge": "Merge"
     },
     "does": {
@@ -270,14 +270,14 @@
       "sync": "Brings the newest main into the card's branch before any work.",
       "resolve-conflicts": "Settles the files where main clashes with the card's branch.",
       "check-main": "Looks whether a card merged on main since already fixed this one.",
-      "implement": "Builds the card test-first from its plan, tidies it up and writes down what it learned.",
+      "implement": "Looks whether there is still something to do, then builds the whole card its own way.",
       "refactor": "Looks over what was built and tidies it, with no new behaviour.",
-      "check-feature": "Someone who did not build it checks what tests cannot show.",
+      "check-feature": "Someone who didn’t build it uses it and looks at what tests can’t show.",
       "record-learnings": "Writes down what this card taught, for the next one.",
       "checks": "Runs all tests and checks on everything the card changed, never twice on the same code.",
       "fix-checks": "Fixes what the checks found red, at its cause.",
       "pull-request": "Opens the pull request, with what is still open.",
-      "proven": "Yes sends the card on to Merge; else it waits in Review with what is open.",
+      "proven": "Goes by the word Try it ended with and the ticks on the card’s page.",
       "merge": "Merges it once all tests passed on exactly this code with the newest main, and the card is Done."
     }
   },

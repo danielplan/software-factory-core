@@ -64,7 +64,7 @@ test("the feature check goes back to implementing, and Testing adds no step", ()
   assert.equal(check.skill, "try-it");
   assert.equal(check.phase, "test");
   assert.deepEqual(check.fail, {
-    when: "needs changes",
+    when: "broken",
     back: "implement",
     rounds: 2,
     then: null,

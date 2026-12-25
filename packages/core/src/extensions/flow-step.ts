@@ -68,7 +68,12 @@ export const flowStepSchema = z.object({
   icon: z.enum(FLOW_ICONS),
   // The skill an agent step follows.
   skill: id.optional(),
-  // What the runner does, for a runner step, one line each.
+  // The page of the skill the step is pointed to, when not the whole of it
+  // ("docs/red-tests.md").
+  page: z.string().min(1).optional(),
+  // The code behind the step, one file each, for the reader of the line.
+  code: z.array(z.string().min(1)).default([]),
+  // What the factory's own code does in the step, one line each.
   does: z.array(z.string().min(1)).default([]),
   // How long an agent step may take ("Up to 5 sessions").
   limit: z.string().min(1).optional(),

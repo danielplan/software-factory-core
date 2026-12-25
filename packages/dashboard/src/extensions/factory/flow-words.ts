@@ -11,7 +11,7 @@ import type { FlowLabel } from "./flow-layout";
 export const WHEN = {
   conflict: "conflict",
   red: "red",
-  "needs changes": "needsChanges",
+  broken: "broken",
   "code changed since its tests": "codeChanged",
   "not tested as it is": "notTested",
   yes: "yes",
