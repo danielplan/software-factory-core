@@ -1,16 +1,13 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
 import { KobbleStore } from "@software-factory/core";
-import { GIT } from "@software-factory/knowledge-base";
 
 import { cardsFor } from "../src/cards/cards-for.ts";
 import { codeHostFor } from "../src/code-host.ts";
-import { saveBoard } from "../src/connect/board-file.ts";
 import { localCards } from "../src/extensions/local/cards.ts";
 import {
   localCodeHost,
@@ -19,75 +16,15 @@ import {
 } from "../src/extensions/local/code-host.ts";
 import { fileOnBranch, makeHome } from "../src/extensions/local/home.ts";
 import { localAddOn } from "../src/extensions/local/index.ts";
-import { FileAnswer, type Route } from "../src/http.ts";
-import type { Host } from "../src/plugs/extension.ts";
+import { FileAnswer } from "../src/http.ts";
 import { slotFillers } from "../src/plugs/extension.ts";
 import { KOBBLE_EXTENSIONS } from "../src/app/modules.ts";
-import { factoryCardRoutes } from "../src/extensions/factory/factory-card.ts";
+
+import { build, git, hostOf, project } from "./local-stage.ts";
 
 // A factory with no service at all: its cards in its own records, its code
 // in a home repository on this computer, a merge request in place of a pull
 // request, merged and taken back there.
-
-function git(cwd: string, ...args: string[]): string {
-  const ran = spawnSync(GIT, args, { cwd, encoding: "utf8" });
-  assert.equal(ran.status, 0, ran.stderr);
-  return ran.stdout.trim();
-}
-
-// A project in git on main, with a factory folder that tracks work here.
-function project(): { folder: string; factory: string } {
-  const folder = join(mkdtempSync(join(tmpdir(), "local-")), "shop");
-  const factory = join(folder, "factory");
-  mkdirSync(factory, { recursive: true });
-  writeFileSync(
-    join(factory, "factory.json"),
-    JSON.stringify({ name: "Acme", tracker: "local" }),
-  );
-  writeFileSync(join(folder, "notes.md"), "one\n");
-  git(folder, "init", "-q", "--initial-branch=main");
-  git(folder, "config", "user.email", "o@acme.test");
-  git(folder, "config", "user.name", "Owner");
-  git(folder, "add", ".");
-  git(folder, "commit", "-q", "-m", "Start");
-  return { folder, factory };
-}
-
-// A copy of the project on the card's branch with one change, pushed to
-// the home, as the builder does.
-function build(folder: string, branch: string, file: string, text: string) {
-  const copy = `${folder}-copy-${branch.replace(/\W/g, "-")}`;
-  git(folder, "worktree", "add", "-q", "-b", branch, copy, "origin/main");
-  writeFileSync(join(copy, file), text);
-  git(copy, "add", ".");
-  git(copy, "commit", "-q", "-m", `Work on ${file}`);
-  git(copy, "push", "-q", "origin", `HEAD:refs/heads/${branch}`);
-  return copy;
-}
-
-function hostOf(folder: string, factory: string) {
-  const told: { entry: unknown; changed: number } = { entry: null, changed: 0 };
-  const host = {
-    project: folder,
-    factory,
-    store: () => new KobbleStore(factory),
-    connect: (entry: { label: string }) => {
-      told.entry = entry;
-      saveBoard(factory, { local: entry as never });
-    },
-    stateChanged: () => {
-      told.changed += 1;
-    },
-  } as unknown as Host;
-  const served = localAddOn().serve?.(host);
-  const routes = served?.routes ?? {};
-  const call = (key: string, body: unknown = {}, query = "") => {
-    const route: Route | undefined = routes[key];
-    assert.ok(route, key);
-    return route(body, new URL(`http://kobble.test/x${query}`));
-  };
-  return { told, call };
-}
 
 test("a home is refused outside git, before a first commit and when the code goes elsewhere", async () => {
   const bare = mkdtempSync(join(tmpdir(), "local-bare-"));
@@ -380,71 +317,5 @@ test("a copy that pushes elsewhere, files on a branch and releases are said plai
   await assert.rejects(
     host.releases.create({ tag: "v1.1.0", title: "", body: "" }),
     (error: Error) => error.message === NO_RELEASES,
-  );
-});
-
-test("where Kobble merges itself, the card's panel offers Merge and it merges", async () => {
-  const { folder, factory } = project();
-  const { told, call } = hostOf(folder, factory);
-  await call("POST /api/add-ons/local/connect");
-  const { home } = told.entry as { home: string };
-  const host = localCodeHost(home, () => new KobbleStore(factory));
-  const cards = localCards(() => new KobbleStore(factory));
-  await cards.create("Change the notes", "", "review");
-  build(folder, "factory/issue-1", "notes.md", "two\n");
-  const routes = factoryCardRoutes(
-    factory,
-    slotFillers([localAddOn()]).tasks,
-    () => host,
-  );
-  const panel = async () =>
-    (await routes["GET /api/kobble/factory/card"]?.(
-      {},
-      new URL("http://kobble.test/x?number=1"),
-    )) as { pullRequest: { canMerge: boolean; state: string } | null };
-  const merge = (body: unknown) =>
-    Promise.resolve().then(() =>
-      routes["POST /api/kobble/factory/merge"]?.(
-        body,
-        new URL("http://kobble.test/x"),
-      ),
-    );
-  assert.equal((await panel()).pullRequest, null);
-  await assert.rejects(merge({ number: 1 }), /no pull request ready/);
-  await assert.rejects(merge({}), /Say which card/);
-  await host.open({
-    branch: "factory/issue-1",
-    base: "main",
-    title: "Change the notes",
-    body: "",
-    draft: true,
-  });
-  assert.equal((await panel()).pullRequest?.canMerge, false);
-  await assert.rejects(merge({ number: 1 }), /no pull request ready/);
-  await host.update(1, null, false);
-  assert.equal((await panel()).pullRequest?.canMerge, true);
-  assert.deepEqual(await merge({ number: 1 }), { merged: 1 });
-  assert.deepEqual((await panel()).pullRequest, {
-    url: requestUrl(1),
-    state: "MERGED",
-    draft: false,
-    canMerge: false,
-  });
-
-  // Where people merge on the host's own page, there is no Merge.
-  const elsewhere = { ...host, merge: undefined };
-  const github = factoryCardRoutes(
-    factory,
-    slotFillers([localAddOn()]).tasks,
-    () => elsewhere,
-  );
-  await assert.rejects(
-    Promise.resolve().then(() =>
-      github["POST /api/kobble/factory/merge"]?.(
-        { number: 1 },
-        new URL("http://kobble.test/x"),
-      ),
-    ),
-    /where the code lives/,
   );
 });

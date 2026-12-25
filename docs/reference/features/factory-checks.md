@@ -9,7 +9,7 @@ Which checks run, and what a card says when none: [checks that ran](checks-that-
 The checks are the build line's **All tests**, run before the feature is
 tried, and not twice on the same code ([the build line](build-line.md)). A
 test that fails alone in an untouched file does not stop a card
-([an unreliable test](build-line.md#an-unreliable-test)).
+([an unreliable test](unreliable-test.md)).
 
 ## Before the checks
 

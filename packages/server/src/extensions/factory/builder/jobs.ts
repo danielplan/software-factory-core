@@ -17,7 +17,6 @@ import { catchUpFlow, type FlowLine } from "@software-factory/core";
 import { OneAtATime } from "../../../prototypes/one-at-a-time.ts";
 
 import { BuildLine } from "./build-line.ts";
-import type { Kept } from "./kept.ts";
 import type { LineTools } from "./line-tools.ts";
 import { cardCopyName } from "./card-folders.ts";
 import { withJobClaim } from "./job-claims.ts";
@@ -26,7 +25,8 @@ import { BuildRun, recordedOf, recordRunResponse } from "./build-runs.ts";
 import { earlierRun, openingOnly, withTryIt } from "./only-pull-request.ts";
 import { type Walked, walkLine } from "./walk.ts";
 import { type BoardCard, onlyCatchesUp } from "./decide.ts";
-import { askedToCheckAgain, MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
+import { MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
+import { keptFor, resumedAt } from "./resume-at.ts";
 import { byHand } from "./by-hand.ts";
 import { BACK_ASK, Held, Holds, RESUME_ASK } from "./holds.ts";
 import { buildAgent } from "./build-agent.ts";
@@ -37,6 +37,8 @@ import { type Pause, Paused, pauseOf } from "./usage-limit.ts";
 import { StatusKeeper } from "./status-keeper.ts";
 import { type Place, Stopping } from "./stopping.ts";
 import { lookingAt, waitForTools, withTools } from "./tools-pause.ts";
+import type { MergeJob, Ran } from "./merge-queue.ts";
+import { type MergeWatch, runMerge } from "./merge-run.ts";
 import {
   descriptionOf,
   endStoppedStep,
@@ -51,13 +53,15 @@ const catchesUp = (card: BoardCard) =>
   onlyCatchesUp(card, [RESOLVE_ASK, MERGE_ASK, RESUME_ASK, BACK_ASK]);
 
 export class Jobs {
-  private readonly options: JobsOptions;
+  readonly options: JobsOptions;
   // Merges one at a time: the second brings the first in (merge-step.ts).
   private readonly merges = new OneAtATime();
   // The owner's Pause on the cards building here (holds.ts).
   readonly holds = new Holds();
   // Which cards this factory has.
-  private readonly owned: Owned;
+  readonly owned: Owned;
+  // Hands a build's merge to the merge queue (board-work.ts).
+  handOff?: (number: number, holdsNewestMain: boolean) => boolean;
   // The status kept on each card building here, for the other computers.
   readonly status: StatusKeeper;
 
@@ -136,6 +140,25 @@ export class Jobs {
       this.status.end(card.number);
     }
     return { pause: null };
+  }
+
+  // A merge or Resolve the owner asked for, or one a build handed on
+  // (merge-run.ts).
+  async merge(job: MergeJob, card: BoardCard, on: MergeWatch): Promise<Ran> {
+    return await runMerge(
+      {
+        options: this.options,
+        holds: this.holds,
+        status: this.status,
+        owned: this.owned,
+        now: () => this.now(),
+        agent: (c, at, onActivity) => this.agentFor(c, at, onActivity),
+        inMergeTurn: (work) => this.merges.run("main", work),
+      },
+      job,
+      card,
+      on,
+    );
   }
 
   private async waited(card: BoardCard, error: unknown, job: Waiting) {
@@ -221,6 +244,7 @@ export class Jobs {
       now: () => this.now(),
       passedBefore: earlier.passedBefore,
       inMergeTurn: (work) => this.merges.run("main", work),
+      ...this.handingOff(card.number),
       notProven: earlier.doubts,
       onDoubts: (doubts) => record?.keepDoubts(doubts),
       kept: keptFor(card, earlier.kept),
@@ -246,6 +270,11 @@ export class Jobs {
       if (!(error instanceof Held)) record?.finish();
       throw error;
     }
+  }
+
+  private handingOff(number: number): Pick<LineTools, "handOff"> {
+    const { handOff } = this;
+    return handOff ? { handOff: (holds) => handOff(number, holds) } : {};
   }
 
   // An agent's turn on the card (build-agent.ts).
@@ -330,23 +359,4 @@ export class Jobs {
   private async say(number: number, text: string, note: Note) {
     await this.options.cards.comment(number, markComment(text, note));
   }
-}
-
-// Asked to check again: it is tried afresh.
-function keptFor(card: BoardCard, kept: Kept): Kept {
-  return askedToCheckAgain(card) ? { ...kept, tried: undefined } : kept;
-}
-
-// Where the walk goes on: the agent's steps before it did their work already.
-function resumedAt(
-  flow: FlowLine,
-  card: BoardCard,
-  earlier: Awaited<ReturnType<typeof earlierRun>>,
-): string | null {
-  // Asked to check again: the feature check, and nothing before it.
-  if (askedToCheckAgain(card)) return "check-feature";
-  if (earlier.stoppedAt !== null) return earlier.stoppedAt;
-  if (!earlier.builtBefore) return null;
-  const built = flow.line.findIndex((one) => one.id === "implement");
-  return flow.line[built + 1]?.id ?? null;
 }

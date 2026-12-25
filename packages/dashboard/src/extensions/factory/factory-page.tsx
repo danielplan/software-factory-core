@@ -32,7 +32,8 @@ import { HowItBuilds } from "./flow-dialog";
 import { HoldLine } from "./hold-line";
 import { useOpenCard } from "./linked-card";
 import type { MoveCard } from "./card-order";
-import { BOARD_PATH, useTodoOrder } from "./todo-order";
+import { boardAddress } from "./board-address";
+import { useTodoOrder } from "./todo-order";
 import { SetupList } from "./setup-keys";
 import { StuckList } from "./stuck-cards";
 import { WaitingCards } from "./waiting-card";
@@ -256,12 +257,11 @@ function NotConnected() {
 }
 
 // The board as the page shows it, read again each time the factory read
-// its board on GitHub (the state's stream says when), not only when
-// Kobble's files change. The address changes with each read, so the last
+// its board on GitHub (the state's stream says when) and at each step of a
+// merge, not only when Kobble's files change. The address changes with each read, so the last
 // board stays while the next comes in, and when a read fails.
 function useFactoryView(state: FactoryState): Read<FactoryView> {
-  const read = state.work?.read ?? "";
-  return useRead(`${BOARD_PATH}read=${read}`, factoryViewSchema, {
+  return useRead(boardAddress(state.work), factoryViewSchema, {
     keep: true,
   });
 }

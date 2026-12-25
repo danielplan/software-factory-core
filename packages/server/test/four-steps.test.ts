@@ -238,10 +238,10 @@ test("red tests after Try it: it looks again at what the fix touches", async () 
   );
 });
 
-test("main clashed and the product was changed: tests and Try it again", async () => {
+test("main clashed as a card merged by itself: settled, tested and merged, not tried again", async () => {
   const { card, order } = await walk({ clashes: true });
   assert.equal(card?.stage, "done");
-  assert.deepEqual(order, ["tests 1", "try", "tests 2", "try"]);
+  assert.deepEqual(order, ["tests 1", "try", "tests 2"]);
 });
 
 // The factory closed right after `last`: the run is cut there, then taken up.

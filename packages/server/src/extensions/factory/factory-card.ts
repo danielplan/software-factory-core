@@ -20,7 +20,6 @@ import {
   stripMarker,
 } from "./builder/protocol.ts";
 import { notSeenIn, proofIn } from "./builder/not-seen.ts";
-import { RESOLVE_ASK } from "./builder/pull-requests.ts";
 import { type PullRequests } from "../../code-host.ts";
 import {
   aboutOf,
@@ -35,7 +34,14 @@ import { cardsFor, type TaskBoards } from "../../cards/cards-for.ts";
 import { Refused } from "../../refused.ts";
 import { answerRoutes } from "./answer-routes.ts";
 import { backToTodo } from "./back-to-todo.ts";
-import { branchHoldsMain, mergeRoutes } from "./merge-routes.ts";
+import { readRuns, runsFileIn } from "./builder/build-runs.ts";
+import { copiesFolder } from "./builder/work-for.ts";
+import {
+  branchReady,
+  type Merges,
+  mergeRoutes,
+  notWhileMerging,
+} from "./merge-routes.ts";
 import type { TryIts } from "./try-it/run.ts";
 import { stoppingWhenDecided, tryItRoutes } from "./try-it/routes.ts";
 import { stepsOf, type TryStep } from "./try-it/steps.ts";
@@ -117,8 +123,15 @@ export function factoryCardRoutes(
   codeHost: () => PullRequests,
   // The name of the team's line a card's labels choose (lines.ts).
   lineName: (labels: string[]) => string | null = () => null,
-  // The copies the owner tries a card's version in ("Try it").
-  tries?: TryIts,
+  {
+    tries,
+    merges = noBoard,
+  }: {
+    // The copies the owner tries a card's version in ("Try it").
+    tries?: TryIts;
+    // The merge queue of the connected board, and how a card is taken.
+    merges?: () => Pick<Merges, "queue" | "take">;
+  } = {},
 ): Record<string, Route> {
   const connected = () => {
     const found = cardsFor(factory, boards);
@@ -140,19 +153,15 @@ export function factoryCardRoutes(
         line: lineName(card.labels),
       });
     },
-    ...mergeRoutes(connected, codeHost, async (number) => {
+    ...mergeRoutes(connected, codeHost, merges, async (number) => {
+      const project = dirname(factory);
       const base = await codeHost().baseBranch();
-      return await branchHoldsMain(dirname(factory), base, number);
+      const runs = readRuns(runsFileIn(copiesFolder(project)));
+      const tested = runs.findLast((one) => one.card === number)?.kept?.tested;
+      return await branchReady(project, base, number, tested);
     }),
     ...answerRoutes(connected, codeHost),
     ...typeRoute(connected),
-    // Resolve: the owner's ask on the card, and the card back in To do;
-    // the builder takes it into In progress, where it works, brings in main
-    // and settles the clash, then puts it in Review again.
-    "POST /api/kobble/factory/resolve": async (body) => {
-      const number = Number((body as { number?: unknown } | null)?.number);
-      return await backToTodo(connected, codeHost, number, RESOLVE_ASK);
-    },
     // Ask for a change: the owner's words on the card, and the card back in
     // To do; the builder walks its line again on the same branch and updates
     // the same pull request.
@@ -172,7 +181,12 @@ export function factoryCardRoutes(
     },
     ...(tries ? tryItRoutes(connected, codeHost, tries) : {}),
   };
-  return tries ? stoppingWhenDecided(routes, tries) : routes;
+  const guarded = notWhileMerging(routes, () => merges().queue);
+  return tries ? stoppingWhenDecided(guarded, tries) : guarded;
+}
+
+function noBoard(): never {
+  throw new Refused("Connect a board first: the builder works its cards.");
 }
 
 // The card's type, changed.

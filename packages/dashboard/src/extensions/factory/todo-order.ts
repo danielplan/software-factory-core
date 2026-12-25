@@ -10,8 +10,9 @@ import { queryClient } from "../../api/query.ts";
 import type { FactoryView } from "../../api/schemas/factory.ts";
 import { type Move, moved } from "./card-order.ts";
 
+import { BOARD_PATH } from "./board-address";
+
 // The address the Factory page reads its board at, before what changes it.
-export const BOARD_PATH = "/api/kobble/factory?";
 
 export function useTodoOrder(data: FactoryView | null) {
   const [pending, setPending] = useState<Move[]>([]);

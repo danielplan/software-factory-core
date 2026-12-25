@@ -19,7 +19,7 @@ Feature behavior, implementation, and checks. Server test names refer to `packag
 | [A card's steps, live](live-steps.md)                            | A running card's line goes to the page alone                                                 | Factory        | `/factory`           |
 | [Merging](merging.md)                                            | Merge, Auto-merge, a clash settled by the builder                                            | Factory        | `/factory`           |
 | [Review answer](review-answer.md)                                | Next step                                                                                    | Factory        | `/factory`           |
-| [The builder's checks](factory-checks.md)                        | [Which run](checks-that-ran.md), reruns, refused pushes                                      | Factory        | `/factory`           |
+| [The builder's checks](factory-checks.md)                        | [Which run](checks-that-ran.md), [unreliable tests](unreliable-test.md), refused pushes      | Factory        | `/factory`           |
 | [The feature check](feature-check.md)                            | A checker uses the product like a person: journeys, errors, stand-ins, untestable            | Factory        | `/factory`           |
 | [A copy's own settings](copy-settings.md)                        | A copy's settings, and what the builder is told without an example                           | Factory        | `/factory`           |
 | [Explorations](explorations.md)                                  | Doodle, the whiteboard, the hand-off card                                                    | Explorations   | `/explorations`      |
