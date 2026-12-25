@@ -71,11 +71,6 @@ function ownerSince(thread: BoardCard["thread"]): BoardCard["thread"] {
   return thread.slice(last + 1).filter((m) => readNote(m.body) === null);
 }
 
-// The builder's word that the card's problem no longer happens, or its
-// feature is there already, on the newest main: the implement skill's
-// first look, before anything is built (#397).
-export const ALREADY_DONE = "already-done";
-
 // The card ends without a pull request when the builder found it done
 // already and its branch changes nothing; null when the branch has work on
 // it, which goes on as built.

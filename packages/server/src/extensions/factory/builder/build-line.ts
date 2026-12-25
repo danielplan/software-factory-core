@@ -18,7 +18,7 @@ import { ChecksStep } from "./checks-step.ts";
 import { startCard } from "./claim.ts";
 import { openPullRequest, type Said } from "./hand-over.ts";
 import { implementSessions } from "./implement-sessions.ts";
-import { codeOf, type Kept, Keeping } from "./kept.ts";
+import { codeOf, Keeping } from "./kept.ts";
 import type { Answer, Conversation, LineTools } from "./line-tools.ts";
 import { mergeCard } from "./merge-step.ts";
 import { waitForRoom } from "./disk-pause.ts";
@@ -287,5 +287,3 @@ export class BuildLine {
     }
   }
 }
-
-export type { Kept };
