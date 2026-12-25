@@ -45,6 +45,13 @@ const TRY = /<!-- software-factory:try-it (\S+) -->/g;
 
 export const withoutTryMark = (text: string) => text.replace(TRY, "").trimEnd();
 
+// Takes the page's words out; what Try it's button makes stays.
+export function emptyPage(copy: string, card: number): void {
+  const tryWith = tryWithOf(copy, card);
+  writePage(copy, card, "");
+  if (tryWith) writeTryWith(copy, card, tryWith);
+}
+
 export function writeTryWith(copy: string, card: number, tryWith: TryWith) {
   const mark = encodeURIComponent(JSON.stringify(tryWith));
   writePage(

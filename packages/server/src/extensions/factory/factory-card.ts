@@ -72,7 +72,7 @@ export type CardPanel = {
     text: string;
     at: string;
   }[];
-  // In Review: the card's page as its last review-ready note holds it, how
+  // In Review and Done: the page as the last review-ready note holds it, how
   // much of it is proven (none when nothing is ticked). Merge asks first when
   // something is open.
   page: Page | null;
@@ -239,12 +239,13 @@ function panelOf(
   };
 }
 
-// In Review: the card's page and what it proves.
+// In Review and Done: the card's page and what it proves.
 function reviewPart(
   card: CardDetail,
   comments: CardDetail["comments"],
 ): Pick<CardPanel, "page" | "proven" | "broken"> {
-  const reviewed = card.stage === "review" ? reviewedIn(comments) : null;
+  const shown = card.stage === "review" || card.stage === "done";
+  const reviewed = shown ? reviewedIn(comments) : null;
   return {
     page: reviewed?.page ?? null,
     proven: provenOf(reviewed?.page ?? null),

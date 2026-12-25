@@ -46,3 +46,25 @@ Not seen with the real AI: Try it saying `broken` or `needs you`, a program endi
 ## Later
 
 - The Stuck bar is only filled while Bolt is switched on (as the Stuck box was before).
+
+## Feature check, 25 December
+
+### Journeys
+
+- Board with Bolt on: Stuck bar (9 and 10 cards, four kinds), column heads, popups, Close card, an answer by tap. Has: seeded stand-in board.
+- Real AI, card #916 (demo): Try it `broken`, Build again, then `needs you` with a page without ticks; waited in Review, merged there.
+- Real AI, card #917 (demo): a Build session ending without `done` was sent on in the same conversation.
+- Opened cards in Review and Done, How it builds, German and Italian at 1280, Italian on a phone.
+
+### Fixed while checking
+
+- Try it ending without writing a page no longer lets a card merge on ticks Build put there: the page is emptied and the card waits in Review (`try-step.ts`, test in `four-steps.test.ts`).
+- A Done card's opened panel shows its page again, as the sketch does.
+- A paused card is grey and says in a line what it waits for; the sign of a Review card stands on its number row.
+- `tsconfig.tsbuildinfo` was changed by the build; put back to main's.
+
+### Later
+
+- "Where it goes" of Try it in How it builds does not name `needs you`.
+- An answered card stands in To do until Bolt takes it, not in Building, and its chip still says "Hint sent".
+- The out-of-sessions question of old cards says "Continue", the button "Let it try again".

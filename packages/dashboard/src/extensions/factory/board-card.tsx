@@ -29,6 +29,8 @@ import { ConflictBox, ResolvingLine } from "./conflict-box";
 import { ReviewOnCard } from "./card-review";
 import { FixMarks } from "./fix-marks";
 import { MergingLine } from "./merging-line";
+import { ProvenSign } from "./proven-sign";
+import { pauseLine } from "./sign-look";
 import { StatusSign } from "./status-sign";
 import { useStepNamer } from "./use-flow";
 
@@ -84,12 +86,13 @@ export const Card = memo(function Card({
         <TypeMark type={card.type} />
         <span className="flex-none">#{card.number}</span>
         <FixMarks marks={card.marks} />
-        {chip && <StatusSign chip={chip} className="ml-auto" />}
+        <HeadSigns card={card} chip={chip} column={column} />
       </span>
       <span className="text-[13px] leading-[1.35] break-words">
         {card.title}
       </span>
       {column === "review" && <ReviewOnCard card={card} />}
+      <PausedFor sign={card.sign} />
       <WaitsFor cards={card.waitsFor} />
       {column !== "review" && card.answered && (
         <Answered answer={card.answered} />
@@ -161,5 +164,36 @@ function Clashing({
       )}
       {card.resolving && <ResolvingLine />}
     </>
+  );
+}
+
+// Top right: the card's special case and, in Review, how much was proven.
+function HeadSigns({
+  card,
+  chip,
+  column,
+}: Readonly<{
+  card: FactoryCard;
+  chip: ReturnType<typeof chipOf>;
+  column: string | undefined;
+}>) {
+  return (
+    <>
+      {chip && <StatusSign chip={chip} className="ml-auto" />}
+      {column === "review" && card.proven && (
+        <ProvenSign proven={card.proven} className="ml-auto" />
+      )}
+    </>
+  );
+}
+
+// What a paused card waits for, in a line.
+function PausedFor({ sign }: Readonly<{ sign: FactoryCard["sign"] }>) {
+  const t = useTranslation().t;
+  if (sign?.state !== "paused") return null;
+  return (
+    <span className="text-xs leading-[1.4] text-muted-foreground">
+      {pauseLine(sign, t)}
+    </span>
   );
 }

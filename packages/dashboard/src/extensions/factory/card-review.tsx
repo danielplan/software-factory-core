@@ -9,7 +9,6 @@ import { useTranslation } from "react-i18next";
 import type { FactoryCard } from "@/api/schemas/factory";
 import { Button } from "@/components/ui/button";
 
-import { ProvenSign } from "./proven-sign";
 import { useMerge } from "./use-merge";
 
 // Whether Kobble merges a pull request itself here.
@@ -25,7 +24,6 @@ export function ReviewOnCard({ card }: Readonly<{ card: FactoryCard }>) {
     !card.merging;
   return (
     <>
-      {card.proven && <ProvenSign proven={card.proven} />}
       {open.length > 0 && (
         <ul className="grid w-full gap-0.5 text-xs leading-[1.4] break-words text-muted-foreground">
           {open.map((line, at) => (

@@ -41,6 +41,8 @@ type Walk = {
   merges?: boolean;
   // What Try it answers from its second turn on; none: as its first.
   again?: string;
+  // The ticked page Build leaves; Try it then ends without writing one.
+  builtPage?: string;
 };
 
 async function walk({
@@ -50,6 +52,7 @@ async function walk({
   clashes = false,
   merges = true,
   again,
+  builtPage,
 }: Walk) {
   const { copy, folder } = await project();
   const kept = aCard();
@@ -58,6 +61,14 @@ async function walk({
   const { claude } = pretendClaude((options) => {
     if (isBuild(options.prompt))
       writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
+    if (isBuild(options.prompt) && builtPage) {
+      const page = join(options.cwd, "factory", "runs", "issue-2.md");
+      mkdirSync(dirname(page), { recursive: true });
+      writeFileSync(page, builtPage);
+      return "STATUS: done";
+    }
+    if (isTry(options.prompt) && builtPage)
+      return 'FOUND: {"promises":[]}\nSTATUS: done';
     if (isRedTests(options.prompt))
       writeFileSync(join(options.cwd, "app", "FIX.md"), "fixed");
     if (isTry(options.prompt))
@@ -194,6 +205,11 @@ test("a card straight through: all tests run once, Try it once", async () => {
   const { card, order } = await walk({});
   assert.equal(card?.stage, "done");
   assert.deepEqual(order, ["tests 1", "try"]);
+});
+
+test("Try it writes no page: Build's own ticks never merge the card", async () => {
+  const { card } = await walk({ builtPage: "- [x] Built and looked at\n" });
+  assert.equal(card?.stage, "review");
 });
 
 test("Try it fixes a word in the product: all tests run again, Try it does not", async () => {

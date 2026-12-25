@@ -10,7 +10,10 @@ import { cn } from "@/lib/utils";
 
 export type Proven = NonNullable<FactoryCard["proven"]>;
 
-export function ProvenSign({ proven }: Readonly<{ proven: Proven }>) {
+export function ProvenSign({
+  proven,
+  className,
+}: Readonly<{ proven: Proven; className?: string }>) {
   const t = useTranslation().t;
   const open = proven.open.length;
   const Icon = open > 0 ? CircleQuestionMark : CircleCheck;
@@ -21,6 +24,7 @@ export function ProvenSign({ proven }: Readonly<{ proven: Proven }>) {
         open > 0
           ? "bg-warning/15 text-[#9a6412]"
           : "bg-success/12 text-solved-foreground",
+        className,
       )}
     >
       <Icon aria-hidden className="size-3" />

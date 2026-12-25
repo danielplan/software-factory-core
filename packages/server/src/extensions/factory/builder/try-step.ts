@@ -13,7 +13,13 @@ import { headOf } from "../../../push.ts";
 import { changedFiles } from "./checks.ts";
 import type { Keeping } from "./kept.ts";
 import type { Answer, Conversation, LineTools } from "./line-tools.ts";
-import { pageFileOf, pageText, withoutTryMark } from "./page-file.ts";
+import {
+  emptyPage,
+  pageFileOf,
+  pageText,
+  tryWithOf,
+  withoutTryMark,
+} from "./page-file.ts";
 import { builtFiles } from "./run-folder.ts";
 import { ownTurn } from "./try-turn.ts";
 import { type Outcome, outcomeOf, type StepInput } from "./walk.ts";
@@ -108,11 +114,19 @@ export class OwnSteps {
         },
         from,
       );
+    const mark = JSON.stringify(tryWithOf(copy, number));
+    // `done` writes its Try it mark into the file too: that is no page.
+    const missing = () =>
+      !page() ||
+      writtenAt(pageFileOf(copy, number)) === written ||
+      (page() === before && JSON.stringify(tryWithOf(copy, number)) !== mark);
     let answer = await turn(await this.lookAgain(input), conversation);
-    // A page not written is asked for once; then the card goes on without.
-    const missing = !page() || writtenAt(pageFileOf(copy, number)) === written;
-    if (answer.word && missing)
+    // A page not written is asked for once; then the card goes on without:
+    // what was there before is not Try it's, so its ticks prove nothing.
+    if (answer.word && missing()) {
       answer = await turn(NO_PAGE, { ...conversation, resume: true });
+      if (answer.word && missing()) emptyPage(copy, number);
+    }
     const word = VERDICTS.find((one) => one === answer.word);
     if (word) this.keeping.set({ word });
     return answer;
