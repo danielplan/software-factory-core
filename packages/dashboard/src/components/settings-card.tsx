@@ -8,6 +8,7 @@ import {
   messageOf,
   post,
 } from "@/api/client";
+import { readAgain } from "@/api/query";
 import { ProblemBox } from "@/components/layout/problem-box";
 import { Button } from "@/components/ui/button";
 import {
@@ -204,6 +205,8 @@ function useForm(
       if (Object.keys(answer.refused).length === 0) {
         setValues({});
         setSaved(true);
+        // A setting may change what other reads answer (the usage log's line).
+        void readAgain();
       }
     } catch (error) {
       setProblem(messageOf(error));

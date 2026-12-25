@@ -52,3 +52,34 @@ was not reached (it needs a run of the setup coach).
 ## Later
 
 - Decision 1006: look at the default again before others than test users use Kobble.
+
+## Check
+
+### Fixed while checking
+
+- After switching the log Off on Settings, the line "Kobble writes down how it
+  is used" stayed until a reload. Saving a setting now reads the page's data
+  again (`components/settings-card.tsx`); seen on screen.
+
+### Journeys
+
+1. **Nothing chosen.** Home shows the line, "Open the setting" leads to
+   Advanced, the field reads On. Italian, German and a 390 px width looked at.
+2. **A message to Doodle** (real AI) is written with `kobble: 0.16.7`; with the
+   version raised to 0.16.8 for the check (then restored) and the server
+   restarted, the next lines say 0.16.8.
+3. **Off** chosen on Settings: the line goes at once, the next message is not
+   written. On chosen: no line. Nothing chosen again, closed: gone after a
+   reload and in a second browser.
+4. **Log folder read-only:** Doodle answers as usual, nothing is written.
+5. **Upgrade** of a scratch copy of the demo from 0.12.0 with Off: team.env
+   still says Off.
+6. **A new, empty project** added from the project picker, set up with the real
+   coach: "How Kobble works" shows the usage log switched On.
+
+Console: two errors from a demo prototype's own frame, unrelated to the card.
+
+### Later
+
+- The names and help of the settings groups on Advanced show in English in
+  Italian and German (not new with this card).
