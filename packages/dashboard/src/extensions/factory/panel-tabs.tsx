@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { CardPanel as Panel } from "@/api/schemas/factory";
-import { HammerSign } from "@/components/hammer-sign";
+import { WorkDot } from "@/components/work-dot";
 import { cn } from "@/lib/utils";
 
 import type { FactoryCard } from "@/api/schemas/factory";
@@ -98,7 +98,7 @@ const TRIGGER = cn(
 );
 
 // Live only while an agent works on the card; Card and Activity always.
-function TabList({
+export function TabList({
   working,
   count,
 }: Readonly<{ working: boolean; count: number }>) {
@@ -110,7 +110,7 @@ function TabList({
     >
       {working && (
         <Tabs.Trigger value="live" className={TRIGGER}>
-          <HammerSign />
+          <WorkDot />
           {t("factory.panel.tabs.live")}
         </Tabs.Trigger>
       )}

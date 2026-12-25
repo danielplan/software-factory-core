@@ -40,6 +40,10 @@
   stuck card lit on a step in the demo, write `build-runs.json` into
   `<project>-factory-copies/` (`runsFileIn`), with the card's steps in order and
   the last one `stopped`; the server reads it at each request.
+- **A faked working state is undone by the live stream.** Keep: route
+  `/api/events` to a handler that never answers (aborting it shows "window
+  seems closed"); Mimic at work is a running test in `/api/kobble/testing`
+  ([card 980](../../../factory/runs/issue-980-still-green-dot.md)).
 - **A change to the example company's board may not show on the running demo.**
   A sketch added to the Board gallery during a step was not on the step's
   running board, even after a restart (likely a copy made at start; not

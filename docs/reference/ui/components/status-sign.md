@@ -13,7 +13,7 @@
 
 - Only for a special case. Never repeat what the column or place already says.
 - A small chip with an icon and a few words that say what is happening.
-- No dots, pulsing or still. A working kobold and a live tab show the small hammer sign.
+- No pulsing dots, and no dot in place of words. The one still dot is on a working kobold in the sidebar and on a live tab.
 - The colour follows [the colours](../foundations/colours.md).
 
 **See:** `packages/dashboard/src/extensions/factory/status-sign.tsx`

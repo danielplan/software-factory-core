@@ -1,11 +1,11 @@
 // The kobold who works on a page (lib/kobolds.ts), on the page's row in
-// the sidebar: quiet while idle, breathing with the small hammer sign while it
-// works. Its name and what it does now (or its job) show on hover.
+// the sidebar: a little faded while idle, in full colour with a still green dot
+// while it works. Its name and what it does now (or its job) show on hover.
 
 import { useTranslation } from "react-i18next";
 
-import { HammerSign } from "@/components/hammer-sign";
 import { KoboldHead } from "@/components/kobold-face";
+import { WorkDot } from "@/components/work-dot";
 import { KOBOLDS, type KoboldId } from "@/lib/kobolds";
 import type { Page } from "@/lib/routes";
 
@@ -31,14 +31,10 @@ export function PageKobold({
         now ? "opacity-100" : "opacity-70 group-hover:opacity-100",
       )}
     >
-      <KoboldHead
-        size={20}
-        hat={kobold.hat}
-        color={kobold.color}
-        className={cn(now && "animate-breathe")}
-      />
-      {/* Above and beside the small face, never over it. */}
-      {now && <HammerSign className="absolute -top-2 -right-2 size-2.5" />}
+      <KoboldHead size={20} hat={kobold.hat} color={kobold.color} />
+      {now && (
+        <WorkDot className="absolute -top-0.5 -right-0.5 ring-2 ring-sidebar" />
+      )}
       <span className="sr-only">
         {now
           ? t("shell.kobold.working", { name: kobold.name, now })
