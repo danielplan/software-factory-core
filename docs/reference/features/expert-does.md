@@ -20,9 +20,9 @@ cards (`card`, `arrange`), and asks Doodle to change the prototype.
 1. **The point.** Opened, the card shows the problem in one line, **What I'd
    change** in one sentence (`change`, at most 140 letters, "I'd …"), a
    small preview when a diagram shows the result (`preview`), the principle
-   as one folded line, and **Do it** · **Leave it** · **Why?**. A point with
+   as one folded line, and **Do it** · **Leave it**. A point with
    no concrete change is a remark: no Do it (the server refuses it), only
-   Leave it and Why?. Tidy up is gone: a small fix to how screens look is a
+   Leave it. Tidy up is gone: a small fix to how screens look is a
    point like any other.
 2. **Do it** (`expert/do`, `expert-acts.ts`). The point is logged as
    decided and the Expert takes a turn of its own (`expert-does.ts`): its
@@ -79,7 +79,7 @@ states `doing`, `done`, `undone`; `fix` still reads in older chats) and
 `expert-recover.test.ts` (a point left on doing), `expert-does.test.ts` (the turn's tools, scope refusal, labels, steps, the
 quiet line, what Doodle hears, asking first, remarks,
 moved on), `expert-decides.test.ts` (Do it through Doodle, Doodle failing,
-Why?, Leave it),
+Leave it),
 `expert-in-flow.test.ts` and `expert.test.ts` (the point's change and
 preview). The page was walked by hand in the browser: there is no browser
 test harness in the page's package yet (its blueprint lists that).

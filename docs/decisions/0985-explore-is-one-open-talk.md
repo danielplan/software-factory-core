@@ -45,8 +45,11 @@ This replaces:
 - [0088](0088-doodle-explores-with-sketches-first.md): Doodle still draws
   early, on a card with no type instead of a drawing.
 - [0090](0090-every-exploration-has-a-world-made-from-general-states.md): the
-  made-up world and its states stay, on the running app only; no card holds
-  them.
+  made-up world stays, for the running app only; its general states are no
+  longer offered.
+- [0102](0102-a-prototypes-states-are-the-moments-of-the-feature.md) and
+  [0037](0037-the-board-shows-ideas.md): the running app is a card with
+  addresses, one per moment; there are no states rows, lanes or variants.
 - [0094](0094-explorations-open-up-technical-ways-and-try-them.md): technical
   questions are cards like any other, with no sets of their own.
 - [0096](0096-doodles-assumptions-hold-the-hand-off.md): the hand-off is no

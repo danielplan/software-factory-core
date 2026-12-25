@@ -25,9 +25,10 @@ of the builder's about a card's goal opens here too
 ## The head
 
 The title, one button that switches between **Plan** and **Board**, then
-**Doodle** and **Expert** (each opens the panel [Sieve](sieve.md) has: the
+**Doodle** and **Expert** (each, and its name in the talk, opens the panel [Sieve](sieve.md) has: the
 face, its files, its tools), Drop ([dropping](dropping.md)) and **Send it to be
-built**. The Plan button shows for a moment that something was written.
+built**. The Plan button shows for a moment that something was written. On a phone the
+plan takes the whole screen.
 
 ## The whiteboard
 
@@ -50,20 +51,20 @@ phone **Show me** goes to the card Doodle means.
 
 What the team adds floats at the foot of the board: a **pen** (a sketch or a
 mark on a card) and **Add** (a file, a picture or a link; paste or drop
-anything). It is kept in `board.json` and is never changed or removed by an
-agent. Drawings, choices, notes, topic frames and concepts of old boards open as
-they are, only for reading; none holds the hand-off back.
+anything), never changed or removed by an agent. Old boards' other kinds open
+as they are, only for reading.
 
 ## The plan
 
 One Markdown text per exploration, in three parts: **What it does**, **What
 people see** and **What happens behind the scenes**. The last ends with "The
 same, exact, for Bolt", folded. Doodle writes it as things are settled, a
-passage at a time (`plan`), and every version before is kept. A person can
+passage at a time (`write_plan`), and every version before is kept. A person can
 write in it; Doodle changes what they wrote only after they said so. It holds
 only what came up in the talk: no names, and never word for word what somebody
 said in a signal or an interview. A picture in it points at a card and follows
-that card while exploring; a click shows it. The view has the estimate and
+that card while exploring and stays as it was once sent; a click shows it. A
+click on a paragraph attaches it to what is typed next. The view has
 **Copy for GitHub**. It is kept in `plan.md` with its versions in `card.json`.
 A plan of the old kind (lines agreed, left to Doodle) becomes the first version
 of the text; what was only Doodle's idea is left out.
@@ -82,13 +83,13 @@ person stays at the newest words.
 ## Running the app
 
 When it is worth trying, Doodle runs the change in a copy of the app and opens
-it on a card, with the states of the feature as addresses on it
+it on a card, with the moments of the feature as addresses on it
 ([prototypes](prototypes.md)). The factory opens every address and gives
 Doodle pictures to compare before the team sees it. Doodle also uses a browser
 to try it itself
 ([decision 0063](../../decisions/0063-doodle-tries-the-prototypes.md)), kept
-between turns and closed after 15 quiet minutes. The made-up world and its
-states stay as they were ([prototypes](prototypes.md)).
+between turns and closed after 15 quiet minutes. It runs on made-up data
+([made-up data](prototype-states.md)).
 
 ## How they work, and changing it
 
@@ -100,9 +101,8 @@ where a team says how it wants things ("Start with what happens behind the
 scenes.", "No Expert before I ask."), or tells Doodle.
 
 Doodle's tools: `card`, `arrange` (arrows, put away, bring back),
-`look_at_board`, `ask`, `plan`, `prototype` (and the made-up world's),
-`call_expert`, `add_exploration` (park another idea as a signal),
-`name_exploration`, `hand_off` and `drop`. It reads the product, searches
+`look`, `ask`, `write_plan`, `run_app`, `call_expert`, `park` (another idea
+as a signal), `send` and `drop`. It reads the product, searches
 earlier explorations and, when a decision depends on a fact, the web, with
 general words that never name the product, a customer or its data.
 
@@ -121,7 +121,7 @@ asks it with "@Expert …". It posts **one point**, resting on an established
 principle (its rulebooks `product-rulebook.md`, `ui-rulebook.md` and
 `tech-rulebook.md` are examples, and a page found online works too), or nothing.
 The point shows what goes wrong, what it would change, and **Do it**,
-**Leave it** and **Why?**; Do it has the Expert change the board itself
+**Leave it**; Do it has the Expert change the board itself
 ([the Expert does its point](expert-does.md)). Every Do it and Leave it is
 logged (`kobble/reviewers/decisions.json`) and may become a **house rule** the
 team confirms (Settings › AI models). Doodle takes no turn for a point; it
@@ -133,13 +133,13 @@ hears of it with the team's next words.
 (`before-it-is-sent.md`) and looks for what the builder would have to guess
 that people would notice, and for what nobody ever said. Nothing found: it
 goes. Something found: one short message, with **Let's settle it** and **Let
-Bolt decide**. The second writes the points into the plan as left to Bolt and
+Bolt decide**. The second writes what is open into the plan as statements left to Bolt and
 sends. The same plan sent again means the same. When the Expert cannot run,
 the message says so and the plan can still be sent. `kobble hand-off` prints
 what it found; the same command again means Let Bolt decide.
 
-A prototype is never needed; with several on the board and none agreed, Doodle
-asks which to build, or none. Then:
+Once sent, the page keeps Plan, Doodle and Expert, and its board and plan are
+read only. Then:
 
 1. The plan is the ticket. An exploration that came from a ticket puts its plan
    into that ticket, which moves to **To do**; one started in Explore creates
@@ -162,9 +162,9 @@ the builder: [agreed reaches the builder](agreed-reaches-builder.md).
 
 ## Rules that must hold
 
-- Only Explorations reads and writes the `explorations` records; others use
-  its `ideas` plug.
-- A prototype is never a condition for a hand-off.
+- Only Explorations touches the `explorations` records; others use its
+  `ideas` plug.
+- A running app is never a condition for sending.
 
 ## Where it lives
 
