@@ -10,7 +10,7 @@ import type { Route } from "../../http.ts";
 import { addFile } from "./board-files.ts";
 import { ownThings } from "./own-things.ts";
 import { addPicture, personActs, planSavedOf } from "./person-acts.ts";
-import { explorationOf } from "./actions.ts";
+import { changeable } from "./actions.ts";
 import { personWrotePlan } from "./talk-card.ts";
 import type { ExplorationTalks } from "./talks.ts";
 import type { PageReading } from "./web-pages.ts";
@@ -23,7 +23,7 @@ export function boardRoutes(
   // web and Playwright unless a test says).
   options: PageReading & { onChange: () => void },
 ): Record<string, Route> {
-  const id = (body: unknown) => explorationOf(store(), field(body, "id")).id;
+  const id = (body: unknown) => changeable(store(), field(body, "id")).id;
   return {
     "POST /api/kobble/explorations/board": button((body) => {
       personActs(store(), talks, id(body), body);

@@ -18,6 +18,7 @@ import { EXPERT } from "../expert/expert-face";
 import { useExpertLooksAt } from "../expert/expert-looking";
 import { KINDS } from "../kinds";
 import { BoardProblem } from "./board-problem";
+import { BoardClosed } from "./closed.ts";
 import { ExpertLabel } from "./expert-label";
 import { droppedCard, type ThingData } from "./nodes";
 import { type Waiting, waitingWords } from "./question";
@@ -25,7 +26,10 @@ import { type Waiting, waitingWords } from "./question";
 // What a person does on the board; why it did not work is said.
 export function useBoardDo(exploration: string) {
   const say = use(BoardProblem);
+  const closed = use(BoardClosed);
   return (path: string, body: Record<string, unknown>) => {
+    // Read only: a tap on a finished board changes nothing.
+    if (closed) return Promise.resolve();
     say(null);
     return post(`/api/kobble/explorations/${path}`, {
       id: exploration,
@@ -54,7 +58,8 @@ function RemoveButton({ data }: Readonly<{ data: ThingData }>) {
   const t = useTranslation().t;
   const { thing, page } = data;
   const act = useBoardDo(page.exploration.id);
-  if (thing.by !== "person" || !droppedCard(thing)) return null;
+  const closed = use(BoardClosed);
+  if (closed || thing.by !== "person" || !droppedCard(thing)) return null;
   return (
     <button
       type="button"

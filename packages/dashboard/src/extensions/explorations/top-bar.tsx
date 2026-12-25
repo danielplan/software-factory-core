@@ -101,10 +101,12 @@ export function TopBar({
         {exploration.title}
       </span>
       <UnfinishedHandOff exploration={exploration} />
+      {/* The plan and the agents stay once it is sent; only Send is
+          replaced by where it went. */}
+      <PlanSwitch plan={page.plan} showing={plan} onSwitch={onPlan} />
+      <AgentButtons />
       {open ? (
         <>
-          <PlanSwitch plan={page.plan} showing={plan} onSwitch={onPlan} />
-          <AgentButtons />
           <Button
             variant="ring"
             size="pill-sm"

@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 
 import { awayUnder } from "./away";
 import { CardBigger } from "./card-bigger";
+import { BoardClosed } from "./closed.ts";
 import { CardContent } from "./card-content";
 import { AppVersionBefore, CardApp } from "./card-app";
 import { UnfoldedContext } from "./card-unfolded";
@@ -18,7 +19,10 @@ import { isAppCard } from "../running.ts";
 import { FRAMES } from "./screen-kind";
 import { Frame, useBoardDo } from "./frame";
 import type { ThingNode } from "./nodes";
+import type { Thing } from "@software-factory/core";
 import { SketchWidthsContext } from "./sketch-widths";
+
+type Card = Extract<Thing, { kind: "card" }>;
 
 export function CardNode({ data }: NodeProps<ThingNode>) {
   const { thing, page } = data;
@@ -36,6 +40,7 @@ export function CardNode({ data }: NodeProps<ThingNode>) {
     },
     [say, thing.id],
   );
+  const closed = use(BoardClosed);
   if (thing.kind !== "card") return null;
   const others = awayUnder(page.board.things).get(thing.id) ?? [];
   const content = (
@@ -55,32 +60,45 @@ export function CardNode({ data }: NodeProps<ThingNode>) {
           ? FRAMES[app.screen ?? "desktop"].shown.width + 30
           : widthOf(thing.id)
       }
-      bar={
-        <Head
-          title={thing.title}
-          shown={thing.shown}
-          versions={thing.versions.length}
-          show={(shown) => {
-            void act("board", {
-              do: { act: "version", id: thing.id, shown },
-            });
-          }}
-        >
-          {app ? (
-            <AppVersionBefore card={app} page={page} />
-          ) : (
-            <CardBigger title={thing.title}>{content}</CardBigger>
-          )}
-        </Head>
-      }
+      bar={<Bar card={thing} page={page} closed={closed} content={content} />}
     >
       <div className={cn(thing.away && "opacity-60")}>
         {app && !thing.away && <CardApp card={app} page={page} />}
         {content}
       </div>
-      {thing.away && <BringBack act={act} id={thing.id} />}
+      {thing.away && !closed && <BringBack act={act} id={thing.id} />}
       {others.length > 0 && <Others card={thing.id} count={others.length} />}
     </Frame>
+  );
+}
+
+// Its title, Bigger and the version before.
+function Bar({
+  card,
+  page,
+  closed,
+  content,
+}: Readonly<{
+  card: Card;
+  page: ThingNode["data"]["page"];
+  closed: boolean;
+  content: React.ReactNode;
+}>) {
+  const act = useBoardDo(page.exploration.id);
+  const app = isAppCard(card) ? card : null;
+  return (
+    <Head
+      title={card.title}
+      shown={card.shown}
+      // A finished board steps through no versions: that is a change too.
+      versions={closed ? 0 : card.versions.length}
+      show={(shown) => {
+        void act("board", { do: { act: "version", id: card.id, shown } });
+      }}
+    >
+      {!app && <CardBigger title={card.title}>{content}</CardBigger>}
+      {app && !closed && <AppVersionBefore card={app} page={page} />}
+    </Head>
   );
 }
 
@@ -103,7 +121,7 @@ function Head({
       <h3 className="m-0 min-w-0 flex-1 pt-1 text-[14px] leading-snug font-semibold break-words">
         {title}
       </h3>
-      {shown > 0 && (
+      {shown > 0 && versions > 0 && (
         <Step
           label={t("explore.card.versionBefore")}
           onClick={() => {

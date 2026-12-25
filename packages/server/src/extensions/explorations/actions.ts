@@ -39,6 +39,14 @@ export function explorationOf(store: KobbleStore, id: string): Exploration {
   return exploration;
 }
 
+// Sent or dropped, its board and plan stay, read only.
+export function changeable(store: KobbleStore, id: string): Exploration {
+  const exploration = explorationOf(store, id);
+  if (["handed-off", "dropped"].includes(exploration.status))
+    throw new Refused(`${id} is ${exploration.status} already.`);
+  return exploration;
+}
+
 // Not done with yet: being explored.
 function open(store: KobbleStore, id: string): Exploration {
   const exploration = explorationOf(store, id);

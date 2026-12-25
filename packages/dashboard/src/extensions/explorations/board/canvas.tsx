@@ -21,12 +21,13 @@ import {
   ReactFlow,
   ReactFlowProvider,
 } from "@xyflow/react";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { use, useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ExplorationPage } from "@/api/client";
 import { cn } from "@/lib/utils";
 
+import { BoardClosed, isClosed } from "./closed.ts";
 import { useBoardDo } from "./frame";
 import { thingIdOf } from "./idea-cards";
 import { movedTo, ownedByPerson, type ThingNode } from "./nodes";
@@ -138,14 +139,20 @@ export function Board(props: BoardProps) {
         things={props.page.board.things}
       >
         <SketchWidthsProvider>
-          <Canvas {...props} />
+          <BoardClosed value={isClosed(props.page.exploration.status)}>
+            <Canvas {...props} />
+          </BoardClosed>
         </SketchWidthsProvider>
       </MineProvider>
     </ReactFlowProvider>
   );
 }
 
+// What a finished board does not do: move, pick or add.
+const READ_ONLY = { nodesDraggable: false, onNodeDragStop: undefined };
+
 function Canvas({ page, attached, onPick }: BoardProps) {
+  const closed = use(BoardClosed);
   const t = useTranslation().t;
   const pointed = usePointed(page);
   const [unfolded, setUnfolded] = useState<string[]>([]);
@@ -201,9 +208,10 @@ function Canvas({ page, attached, onPick }: BoardProps) {
           nodeTypes={NODE_TYPES}
           edgeTypes={EDGE_TYPES}
           {...thingHandlers(onNodesChange, act, onPick)}
+          {...(closed ? READ_ONLY : {})}
           onMoveStart={onMoveStart}
           onPaneClick={adding.deselect}
-          onDoubleClick={adding.onDoubleClick}
+          onDoubleClick={closed ? undefined : adding.onDoubleClick}
           zoomOnDoubleClick={false}
           // Only the person's own things come off, by what the toolbar's
           // layer or the remove buttons do: never Doodle's.
@@ -234,6 +242,7 @@ function Tools({
   adding: ReturnType<typeof useAdding>;
   pictures: ReturnType<typeof usePictureDrop>;
 }>) {
+  const closed = use(BoardClosed);
   return (
     <>
       <MineLayer
@@ -249,12 +258,14 @@ function Tools({
         onNoteAt={adding.writeAt}
       />
       <Controls showInteractive={false} position="bottom-left" />
-      <AddToolbar
-        tool={adding.tool}
-        onTool={adding.setTool}
-        onFiles={pictures.choose}
-        onLink={adding.addLink}
-      />
+      {!closed && (
+        <AddToolbar
+          tool={adding.tool}
+          onTool={adding.setTool}
+          onFiles={pictures.choose}
+          onLink={adding.addLink}
+        />
+      )}
     </>
   );
 }

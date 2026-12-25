@@ -9,7 +9,7 @@ import type { KobbleStore } from "@software-factory/core";
 import { asked, field } from "../../asked.ts";
 import { FileAnswer, type Route } from "../../http.ts";
 import { Refused } from "../../refused.ts";
-import { explorationOf } from "./actions.ts";
+import { changeable, explorationOf } from "./actions.ts";
 import { PICTURE_NAME, picturesFolder } from "./version-pictures.ts";
 import { versionAt } from "./history.ts";
 import type { ExplorationPrototypes } from "./prototypes.ts";
@@ -29,7 +29,7 @@ export function versionRoutes(
 ): Record<string, Route> {
   const { talks, prototypes } = on;
   const madeOf = (body: unknown) => {
-    const exploration = explorationOf(store(), field(body, "id"));
+    const exploration = changeable(store(), field(body, "id"));
     const key = field(body, "key");
     const made = prototypeOf(store().board(exploration.id), key);
     if (!made) throw new Refused(`There is no prototype ${key} on the board.`);
