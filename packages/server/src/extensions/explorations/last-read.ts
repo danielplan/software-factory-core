@@ -57,6 +57,7 @@ function promptOf(on: SendingOn, id: string, plan: string): string {
   return [
     `Exploration ${id}, "${explorationOf(store, id).title}", is about to be sent to be built. Read it once, as your before-it-is-sent.md says.`,
     'Answer with one JSON block: `{"found": "…"}`, one short message with all of it, in the team\'s language; or `{"found": null}` when there is nothing.',
+    "It may be written into the plan, which others may read: name no customer and no person.",
     "",
     "## The plan",
     plan || "(nothing written)",
