@@ -20,7 +20,9 @@ also shows what its [try-out](sieve-try-out.md) found. A row opens in place
 
 In the head of **Next**, when it holds more than one clear ticket. It hands
 them off in one run on the server, one after the other, at once. When one
-fails the rest stop, the page says why, and the ones done stay done.
+cannot be handed off, the others still go; the page says why, and that ticket
+says it on its row until it is handed off again. The ready row
+([Sieve](sieve.md)) hands off the same way.
 
 ## While it waits
 
@@ -48,10 +50,12 @@ motion.
 
 `packages/dashboard/src/extensions/signals/`: `thing-row.tsx`, `thing-open.tsx`,
 `main-button.tsx`, `way-out.ts`, `ticket-group.tsx`, `hand-off-all.tsx`,
-`use-hand-off-all.ts`, `use-thing-act.ts`, `thing-leaving.tsx` and
+`use-hand-off-all.ts`, `ready-row.tsx`, `use-asked-open.ts`,
+`use-thing-act.ts`, `thing-leaving.tsx` and
 `leaving.ts` (the slide away). Checked by tests: the way out and reordering
 (`signals-arrange.test.ts`), waiting, refusal, failure and handing off several
-(`sort-working.test.ts`), which tickets slide away
+(`sort-working.test.ts`), which tickets are ready
+(`ready.test.ts`), which tickets slide away
 (`signals-leaving.test.ts`). Looked at in the browser, not by a test: the rows,
 folding, a phone's width. Not checked: a real GitHub board.
 
