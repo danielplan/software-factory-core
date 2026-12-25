@@ -9,7 +9,7 @@ import { Refused } from "../../refused.ts";
 import { editTicket, moveSignal, placeTicket, putBack } from "./arrange.ts";
 import { takeBack } from "./ready.ts";
 import { changingOf } from "./changing.ts";
-import { sieveFiles } from "./sieve-folder.ts";
+import { guideFiles } from "../../skill-folder.ts";
 import type { Sorter } from "./sorter.ts";
 
 const id = z.string().min(1);
@@ -76,7 +76,7 @@ export function arrangeRoutes(
       return done();
     }),
     "GET /api/kobble/signals/sieve": () => ({
-      files: sieveFiles(host.factory),
+      files: guideFiles(host.factory, "sieve"),
     }),
   };
 }

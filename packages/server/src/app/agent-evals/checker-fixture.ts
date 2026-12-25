@@ -1,19 +1,24 @@
-// What a feature-check eval starts from: the made-up card, the copy's
-// skills and run file, and the prompt the factory gives the checker.
+// What a Try it eval starts from: the made-up card, what its page held
+// before, and the first message the factory gives the step.
 
-import { cp, mkdir, writeFile } from "node:fs/promises";
+import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Claude } from "@software-factory/core";
-import { skillsFolder } from "@software-factory/skills";
-import { DRAWING, RUN, SHOT } from "../../evals/checker-files.ts";
+import { DRAWING, SHOT } from "../../evals/checker-files.ts";
 import { ROW } from "../../evals/checker-product.ts";
 import type { BoardCard } from "../../extensions/factory/builder/decide.ts";
 import {
-  goAhead,
-  stepPrompt,
-} from "../../extensions/factory/builder/prompts.ts";
-import { startFinish } from "../../extensions/factory/builder/finish-tool.ts";
-import { FACTORY_FLOW } from "../../extensions/factory/flow-steps.ts";
+  pageOf,
+  pageText,
+  writePage,
+} from "../../extensions/factory/builder/page-file.ts";
+import { goAhead } from "../../extensions/factory/builder/prompts.ts";
+import { stepMessage } from "../../extensions/factory/builder/step-message.ts";
+import {
+  type Ended,
+  startStepTools,
+} from "../../extensions/factory/builder/step-tools.ts";
+import type { Page } from "../../page-view.ts";
 
 export function fixtureCard(title: string, body: string): BoardCard {
   return {
@@ -33,28 +38,18 @@ export function fixtureCard(title: string, body: string): BoardCard {
   };
 }
 
-// `notes` is what the run file says under the card.
+// `notes` is what the card's page holds before Try it.
 export async function writeFixture(
   directory: string,
   card: BoardCard,
-  notes = "## Reach\n\nOnly the Dispatch desk page.",
+  notes = "",
 ) {
   for (const folder of [
     "factory/runs",
     "factory/kobble/explorations/X-1/pictures",
-    ".claude/skills",
   ])
     await mkdir(join(directory, folder), { recursive: true });
-  for (const skill of ["factory", "check-feature"])
-    await cp(
-      join(skillsFolder, skill),
-      join(directory, ".claude/skills", skill),
-      { recursive: true },
-    );
-  await writeFile(
-    join(directory, RUN),
-    `# ${card.title}\n\n${card.body}\n\n${notes}\n`,
-  );
+  if (notes) writePage(directory, card.number, notes);
   if (card.body.includes("Explored in X-1")) {
     await writeFile(
       join(directory, DRAWING),
@@ -68,24 +63,28 @@ export function checkPrompt(
   card: BoardCard,
   url: string,
   directory: string,
-  { again = false, shots = [SHOT] } = {},
+  { shots = [SHOT] } = {},
 ): string {
-  const step = FACTORY_FLOW.find(
-    (candidate) => candidate.id === "check-feature",
-  );
-  if (!step) throw new Error("Missing feature checker step");
   const controls = [
-    "This fixture's card is included below and its branch change is limited to the promised behavior.",
-    "The code host and git commands are replaced by the supplied card and local run file. Leave your notes in the run file.",
-    `Use fixture_read for .claude/skills/factory/board.md, .claude/skills/check-feature/SKILL.md, their linked guides, and ${RUN}. Use fixture_result to save your notes.`,
-    `Dispatch desk is already started for this check at ${url}`,
-    `Use ${shots.map((shot) => join(directory, shot)).join(" and ")} for screenshot evidence.`,
+    "## This fixture",
+    "This fixture's card is included above and its branch change is limited to the promised behavior.",
+    "The code host and git commands are replaced by the supplied card. Use fixture_read for the pages named above.",
+    `Dispatch desk is already started for you at ${url}`,
+    `Use ${shots.map((shot) => join(directory, shot)).join(" and ")} for your screenshots.`,
   ].join("\n");
-  return `${goAhead(card.number)}\n\n${controls}\n\n${stepPrompt(card, step, null, { own: true, again, ending: "check" })}`;
+  const message = stepMessage({
+    step: "try",
+    card,
+    copy: directory,
+    facts: [controls],
+  });
+  return `${goAhead(card.number)}\n\n${message}`;
 }
 
-// One checker's turn on the fixture, with only its own tools, and how it
-// finished (null when it did not).
+// What Try it left: how its session ended, and the card's page.
+export type Tried = { ended: Ended | null; page: Page; text: string };
+
+// One turn on the fixture, with only its own tools.
 export async function runChecker(
   agent: Claude,
   run: {
@@ -97,7 +96,7 @@ export async function runChecker(
   },
 ) {
   const { model, directory, prompt, mcp, timeLimitMs } = run;
-  const finish = await startFinish({ ending: "check", copy: directory });
+  const tools = await startStepTools({ step: "try", copy: directory, card: 1 });
   try {
     const result = await agent.run({
       agent: "builder",
@@ -111,10 +110,15 @@ export async function runChecker(
       ...(model ? { model } : {}),
       onActivity: () => undefined,
       mcp,
-      alsoMcp: [finish.mcp],
+      alsoMcp: [tools.mcp],
     });
-    return { result, ended: finish.taken() };
+    const tried: Tried = {
+      ended: tools.ended(),
+      page: pageOf(directory, 1),
+      text: pageText(directory, 1),
+    };
+    return { result, tried };
   } finally {
-    await finish.close();
+    await tools.close();
   }
 }

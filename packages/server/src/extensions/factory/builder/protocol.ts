@@ -3,7 +3,7 @@
 // factory comment ends with a hidden mark naming what kind of note it is.
 
 import { withoutFinish } from "./finish-mark.ts";
-import { stripReviewMarks } from "./review-marks.ts";
+import { withoutReviewMarks } from "./review-note.ts";
 
 export const NOTES = [
   "question",
@@ -116,6 +116,8 @@ export const PAUSE_REASONS = [
   "folder-busy",
   // git or the agent's command cannot be run.
   "tool-missing",
+  // Something went wrong: tried again in a little while (retries.ts).
+  "try-again",
 ] as const;
 export type PauseReason = (typeof PAUSE_REASONS)[number];
 
@@ -165,23 +167,6 @@ export function heldInOf(body: string): string | null {
   }
 }
 
-export type { NotSeenItem, Proof, ProofPromise } from "./proof-types.ts";
-export {
-  answerMark,
-  answerOfNote,
-  learnedMark,
-  learnedOf,
-  notCheckedMark,
-  notCheckedOf,
-  notProvenMark,
-  notProvenOf,
-  proofMark,
-  proofOfNote,
-  type AnswerKind,
-  type NotSeenSummary,
-  type ReviewAnswer,
-} from "./review-marks.ts";
-
 // A question in a shape the Factory page can answer: what the card is
 // about, where the factory is, the question in plain words, two to four
 // answers each with what it means in practice, and the factory's
@@ -195,6 +180,11 @@ export type Ask = {
   needs?: "authority";
   // The question is what should be true, not how: it is explored.
   goal?: true;
+  // What kind of stop it is, as the asker said (ask.ts); none on a question
+  // from before.
+  kind?: "decide" | "need" | "cant";
+  // What is behind Read more.
+  more?: string;
 };
 
 const ASK_START = "<!-- software-factory:ask";
@@ -250,10 +240,20 @@ export function readAsk(body: string): Ask | null {
       suggested: typeof read.suggested === "string" ? read.suggested : null,
       ...(read.needs === "authority" ? { needs: read.needs } : {}),
       ...(read.goal === true ? { goal: read.goal } : {}),
+      ...askExtras(read),
     };
   } catch {
     return null;
   }
+}
+
+function askExtras({ kind, more }: Partial<Ask>): Partial<Ask> {
+  return {
+    ...(kind === "decide" || kind === "need" || kind === "cant"
+      ? { kind }
+      : {}),
+    ...(typeof more === "string" && more ? { more } : {}),
+  };
 }
 
 // The question a stuck card puts to the owner. A comment noted `question` is
@@ -264,6 +264,8 @@ export function ownerAsk(body: string): Ask | null {
   const ask = readAsk(body);
   if (readNote(body) === "question") return ask ?? plainAsk(body);
   if (!ask) return null;
+  // Asked with `ask`: always a question, whatever its answers.
+  if (ask.kind) return ask;
   if (ask.needs === "authority" && ask.where.trim()) return ask;
   const outcomes = new Set(
     ask.answers
@@ -290,7 +292,7 @@ export function isFactory(body: string): boolean {
 export function stripMarker(body: string): string {
   const match = MARKER.exec(body);
   const text = match ? body.slice(0, match.index).trimEnd() : body;
-  const unmarked = stripReviewMarks(text)
+  const unmarked = withoutReviewMarks(text)
     .replace(UNTIL, "")
     .replace(REASON, "")
     .replace(HELD_IN, "");

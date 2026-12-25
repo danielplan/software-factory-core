@@ -50,10 +50,7 @@
     "builtHere": "This computer",
     "builtElsewhere": "Built on {{who}}'s computer",
     "builtHereWhy": "Built on this computer, as {{who}}",
-    "learned": "Learned: {{rule}}",
-    "notSeenWhy": "Not everything this card promises was seen working: open the card to see what, and how to try it, before you merge it.",
-    "notSeenMore_one": "and {{count}} more",
-    "notSeenMore_other": "and {{count}} more"
+    "answered": "Your answer is with {{name}}: {{answer}}"
   },
   "chip": {
     "building": "Building",
@@ -61,11 +58,7 @@
     "clash": "Clash",
     "hint": "Hint sent",
     "waiting": "Waiting",
-    "unfinished": "Not finished",
-    "notSeen_one": "{{count}} of {{of}} not seen",
-    "notSeen_other": "{{count}} of {{of}} not seen",
-    "notSeenAlone_one": "{{count}} not seen",
-    "notSeenAlone_other": "{{count}} not seen"
+    "unfinished": "Not finished"
   },
   "types": {
     "label": "Type",
@@ -181,7 +174,8 @@
     "title": "Ask for a change",
     "about": "Say what to change. The card goes back to To do, and the builder changes it on the same branch and updates this pull request.",
     "placeholder": "What should be different?",
-    "send": "Send it back"
+    "send": "Send it back",
+    "what": "What should be different?"
   },
   "setup": {
     "title": "Needs setup",
@@ -200,30 +194,12 @@
     "replaces": "A new key replaces the one saved, which is never shown. Kept only on this computer; the AI never sees it."
   },
   "autoMerge": {
-    "on": "Auto-merge on",
-    "off": "Auto-merge off",
-    "needYou": "Proven cards merge by themselves. These need you.",
-    "proven": "Proven cards merge by themselves.",
-    "everyCard": "Every card waits for your Merge."
+    "name": "Auto-merge"
   },
   "proof": {
-    "title": "What was proven",
-    "proven": "Proven",
-    "notProven": "Not proven",
-    "screenshot": "Screenshot: {{name}}",
-    "screenshotPlain": "Screenshot",
-    "all_one": "It works as intended: its one promise is proven.",
-    "all_other": "It works as intended: all {{count}} promises proven.",
-    "some_one": "Not proven: promise {{which}}.",
-    "some_other": "Not proven: promises {{which}}.",
     "ask": "Not everything on this card was seen working. Merge it anyway?",
     "anyway": "Merge anyway",
-    "cancel": "Cancel",
-    "notSeenTitle": "Not seen working",
-    "notSeenIntro": "Try these yourself before you merge.",
-    "notCheckedTitle": "Not checked",
-    "notCheckedIntro": "The feature check did not look at these, so the card is not merged by itself.",
-    "tryIt": "Try it"
+    "cancel": "Cancel"
   },
   "pause": {
     "pause": "Pause",
@@ -242,6 +218,7 @@
       "claude-unreachable": "Claude could not be reached",
       "disk-full": "There is not enough room on the disk",
       "folder-busy": "A program still runs in the card's old folder",
+      "try-again": "Something went wrong: Kobble tries again",
       "tool-missing": "git or the AI's app (Claude Code or Codex) cannot be run. Check that both start in a terminal; on a Mac, Apple's licence may need accepting"
     }
   },
@@ -285,7 +262,7 @@
       "checks": "All tests",
       "fix-checks": "Fix the checks",
       "pull-request": "Open the pull request",
-      "proven": "Everything proven?",
+      "proven": "Can it be merged?",
       "merge": "Merge"
     },
     "does": {
@@ -293,40 +270,16 @@
       "sync": "Brings the newest main into the card's branch before any work.",
       "resolve-conflicts": "Settles the files where main clashes with the card's branch.",
       "check-main": "Looks whether a card merged on main since already fixed this one.",
-      "implement": "Builds the card test-first from its plan, tidies it up and writes down what it learned.",
+      "implement": "Looks whether there is still something to do, then builds the whole card its own way.",
       "refactor": "Looks over what was built and tidies it, with no new behaviour.",
-      "check-feature": "Someone who did not build it checks what tests cannot show.",
+      "check-feature": "Someone who didn’t build it uses it and looks at what tests can’t show.",
       "record-learnings": "Writes down what this card taught, for the next one.",
       "checks": "Runs all tests and checks on everything the card changed, never twice on the same code.",
       "fix-checks": "Fixes what the checks found red, at its cause.",
       "pull-request": "Opens the pull request, with what is still open.",
-      "proven": "Yes sends the card on to Merge; else it waits in Review with what is open.",
+      "proven": "Goes by the word Try it ended with and the ticks on the card’s page.",
       "merge": "Merges it once all tests passed on exactly this code with the newest main, and the card is Done."
     }
-  },
-  "answer": {
-    "title": "What to do next",
-    "ready": "Ready to merge",
-    "safe": "Safe to merge, look at one thing after",
-    "try-first": "Try this first",
-    "check-again": "Check it again",
-    "broken": "Something is broken",
-    "chip": {
-      "ready": "Ready to merge",
-      "safe": "Safe to merge",
-      "try-first": "Try this first",
-      "check-again": "Check again",
-      "broken": "Broken"
-    },
-    "tried": "I tried it, it works",
-    "checkAgain": "Check again",
-    "sendBack": "Send back to the builder",
-    "addLabel": "Add a sentence for the builder",
-    "addPlaceholder": "Add a sentence for the builder (optional)",
-    "sayReady_one": "Its one point was seen working.",
-    "sayReady_other": "All {{count}} points were seen working.",
-    "sayTried": "You tried it and it works.",
-    "sayNotSeen": "Not seen working: {{what}}."
   },
   "marks": {
     "auto-fix": {
@@ -351,5 +304,16 @@
     "waitingMerge": "Waiting to merge",
     "waitingResolve": "Waiting to resolve",
     "stop": "Stop"
+  },
+  "review": {
+    "title": "What was proven",
+    "notProven_one": "{{count}} of {{of}} not proven",
+    "notProven_other": "{{count}} of {{of}} not proven",
+    "allProven_one": "{{count}} of {{count}} proven",
+    "allProven_other": "All {{count}} proven",
+    "yours": "Ready for you to look",
+    "broken": "Try it says it is broken",
+    "openTitle": "Not proven",
+    "provenTitle": "Proven"
   }
 }

@@ -9,7 +9,6 @@ import {
   saidOf,
   type Stuck,
   stuckFor,
-  tallyOf,
 } from "../src/lib/stuck-view.ts";
 import { waitingOf } from "../src/lib/home-view.ts";
 
@@ -39,7 +38,7 @@ test("a stuck card says why in one plain line", () => {
   );
   assert.equal(
     reasonOf(stuck({ note: "out-of-sessions", text: "Step 3 is next." })),
-    "It used its five sessions and is not finished yet. Continue gives it five more.",
+    "It used its five sessions and is not finished yet. Let it try again, and it gets five more.",
   );
   assert.equal(
     reasonOf(
@@ -79,61 +78,23 @@ test("a stuck card says why in one plain line", () => {
   );
 });
 
-test("a stuck card is one of four kinds: a card that only ran out of sessions is Paused, not Could not finish", () => {
+test("a stuck card is one of four kinds, and one from before them says from its question", () => {
   const ask = {
     about: "",
     where: "",
-    question: "Include archived notes?",
+    question: "Which?",
     answers: [],
     suggested: null,
   };
-  assert.equal(kindOf(stuck({ note: "out-of-sessions" })), "paused");
-  assert.equal(
-    kindOf(
-      stuck({
-        note: "out-of-sessions",
-        finish: {
-          result: "continue",
-          done: "Two of three.",
-          next: "The tag list.",
-        },
-      }),
-    ),
-    "paused",
-  );
-  assert.equal(kindOf(stuck({ note: "blocked", ask })), "needs-answer");
-  const answers = [{ key: "A", answer: "Yes", means: "They are shown." }];
-  assert.equal(
-    kindOf(stuck({ note: "blocked", ask: { ...ask, answers } })),
-    "needs-you",
-  );
-  assert.equal(kindOf(stuck({ note: "setup-failed" })), "factory-problem");
-  assert.equal(
-    kindOf(
-      stuck({
-        note: "setup-failed",
-        finish: {
-          result: "factory_problem",
-          failed: "x",
-          tried: "y",
-          instead: "z",
-        },
-      }),
-    ),
-    "factory-problem",
-  );
-  // Every other give-up is Could not finish.
-  assert.equal(kindOf(stuck({ note: "failed" })), "gave-up");
-  assert.equal(kindOf(stuck({ note: "checks-failed" })), "gave-up");
-  assert.equal(
-    kindOf(
-      stuck({
-        note: "failed",
-        finish: { result: "gave_up", done: "a", missing: "b", why: "c" },
-      }),
-    ),
-    "gave-up",
-  );
+  assert.equal(kindOf(stuck({ note: "out-of-sessions" })), "sessions");
+  for (const kind of ["decide", "need", "cant"] as const)
+    assert.equal(
+      kindOf(stuck({ note: "blocked", ask: { ...ask, kind } })),
+      kind,
+    );
+  assert.equal(kindOf(stuck({ note: "blocked", ask })), "decide");
+  assert.equal(kindOf(stuck({ note: "setup-failed" })), "cant");
+  assert.equal(kindOf(stuck({ note: "checks-failed" })), "cant");
 });
 
 test("the explanation line comes from the finish, in plain words", () => {
@@ -249,21 +210,12 @@ test("Home lists a stuck card among what waits, leading to the Factory page", ()
   });
 });
 
-test("the count line leaves paused cards out of what it could not finish", () => {
-  const paused = stuck({ note: "out-of-sessions" });
-  assert.deepEqual(tallyOf([paused, stuck({ note: "failed" }), stuck({})]), {
-    unfinished: 2,
-    paused: 1,
-    asking: 0,
-  });
-});
-
 test("sessions that added nothing are a give-up, not Paused", () => {
   const stalled = stuck({
     note: "failed",
     finish: { result: "continue", done: "the button", next: "the screen" },
   });
-  assert.equal(kindOf(stalled), "gave-up");
+  assert.equal(kindOf(stalled), "cant");
   assert.equal(
     reasonOf(stalled),
     "Two sessions in a row added nothing, so it stopped.",

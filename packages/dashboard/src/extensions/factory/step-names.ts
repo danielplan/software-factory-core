@@ -9,14 +9,18 @@ import type { FlowView } from "../../api/schemas/flow.ts";
 // The ids of the core's own steps (server: factory/flow-steps.ts), the ones
 // whose words are in the catalogue. Not the line: its steps and their order
 // come from the server.
+
 // Steps the line no longer has, still named in the runs that walked them.
-export const RETIRED_STEPS = ["refactor", "record-learnings"] as const;
+export const RETIRED_STEPS = [
+  "refactor",
+  "record-learnings",
+  "check-main",
+] as const;
 
 export const CORE_STEPS = [
   "take",
   "sync",
   "resolve-conflicts",
-  "check-main",
   "implement",
   "check-feature",
   "checks",
@@ -53,6 +57,15 @@ export function stepDoes(
   return isCore(step.id)
     ? t(`factory.stage.does.${step.id}`)
     : firstSentence(step.about);
+}
+
+// What the step is, for the panel: the core's steps in the language shown,
+// any other in all the words it gave.
+export function stepAbout(
+  step: Named & { about: string | null },
+  t: TFunction,
+): string | null {
+  return isCore(step.id) ? stepDoes(step, t) : step.about;
 }
 
 // A step's name as the sign says it (the server's name), in the language

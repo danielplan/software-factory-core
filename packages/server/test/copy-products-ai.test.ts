@@ -57,7 +57,7 @@ test("the check is told which stand-ins run, and only for products it started", 
   assert.doesNotMatch(productsSection(copy, available, []), /Stand-ins/);
 });
 
-test("the check is given the stand-in sign-in to use once, and never to make an account", () => {
+test("the check is given the stand-in sign-in to use, and never to make an account", () => {
   const copy = copyWithShop();
   const write = (standIns: object) => {
     writeFileSync(
@@ -83,9 +83,9 @@ test("the check is given the stand-in sign-in to use once, and never to make an 
   assert.match(running, /sign-in/i);
   assert.match(running, /check@example\.test/);
   assert.match(running, /made-up-pass-1/);
-  // Tried once; when it fails the check is limited, and no account is made.
-  assert.match(running, /once/);
-  assert.match(running, /limited/i);
+  // When it fails the agent looks why and tries again; no account is made.
+  assert.match(running, /look why and try again/);
+  assert.doesNotMatch(running, /stop trying/);
   assert.match(running, /never make an account/i);
   // Only for a started product, and only when the product declares one.
   assert.doesNotMatch(productsSection(copy, available, []), /check@example/);

@@ -19,7 +19,7 @@ import { GIT } from "@software-factory/knowledge-base";
 
 import { CASES } from "../../../scripts/demo-case/cases.ts";
 import { makeCase } from "../../../scripts/demo-case/make.ts";
-import { notProvenIn } from "../src/extensions/factory/builder/not-seen.ts";
+import { provenIn } from "../src/extensions/factory/builder/review-note.ts";
 import { codeOf } from "../src/extensions/factory/builder/kept.ts";
 import {
   branchReady,
@@ -118,7 +118,7 @@ async function inReview(name: string) {
   const pr = await host().find(`factory/issue-${String(number)}`);
   assert.equal(card.stage, "review");
   assert.equal(pr?.state, "OPEN");
-  assert.deepEqual(notProvenIn(card.comments), []);
+  assert.deepEqual(provenIn(card.comments)?.open, []);
   return { number, conflicting: pr.conflicting };
 }
 

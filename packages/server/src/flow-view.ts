@@ -25,6 +25,8 @@ export type FlowStepView = {
   // The extension that adds it.
   by: string;
   skill: string | null;
+  page: string | null;
+  code: string[];
   does: string[];
   limit: string | null;
   // What a failure does: back to a step (up to `rounds` times), or ask.
@@ -84,6 +86,8 @@ function stepView(step: PlacedStep, all: PlacedStep[]): FlowStepView {
     icon: step.icon,
     by: step.by,
     skill: step.skill ?? null,
+    page: step.page ?? null,
+    code: step.code,
     does: step.does,
     limit: step.limit ?? null,
     fail: failOf(step),

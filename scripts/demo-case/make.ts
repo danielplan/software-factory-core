@@ -1,6 +1,6 @@
 // Sets up one case (cases.ts) in a demo project, with the parts the factory
 // itself uses: the board and the code host on this computer, a card's copy
-// and claim, the proof and notes of a card in Review. Merge and the build
+// and claim, the page and notes of a card in Review. Merge and the build
 // line then treat the card as any other. The card shows only once all of it
 // is there; when a step fails, what was made is taken back.
 
@@ -17,18 +17,17 @@ import { dirname, join } from "node:path";
 import { computerName, KobbleStore, run } from "@software-factory/core";
 
 import { branchOf } from "../../packages/server/src/cards/cards.ts";
-import { writeCheck } from "../../packages/server/src/extensions/factory/builder/check-file.ts";
 import {
   builderIdIn,
   withBuilder,
 } from "../../packages/server/src/extensions/factory/builder/claim.ts";
 import { Claims } from "../../packages/server/src/extensions/factory/builder/claims.ts";
 import { heldText } from "../../packages/server/src/extensions/factory/builder/holds.ts";
-import {
-  markComment,
-  type Proof,
-  proofMark,
-} from "../../packages/server/src/extensions/factory/builder/protocol.ts";
+import { linkedPage } from "../../packages/server/src/extensions/factory/builder/hand-over.ts";
+import { writePage } from "../../packages/server/src/extensions/factory/builder/page-file.ts";
+import { readPage } from "../../packages/server/src/extensions/factory/builder/page.ts";
+import { markComment } from "../../packages/server/src/extensions/factory/builder/protocol.ts";
+import { pageMark } from "../../packages/server/src/extensions/factory/builder/review-note.ts";
 import {
   copiesFolder,
   copyMaker,
@@ -163,16 +162,15 @@ async function inReview(
   if (one.before)
     await commit(clone, one.before(number), `Before card #${String(number)}`);
   await git(clone, "checkout", "--quiet", "-b", branch);
-  const proof = proofFor(title);
-  writeCheck(clone, number, {
-    promises: proof.promises.map(({ promise, why }) => ({
-      promise,
-      verdict: "proven" as const,
-      saw: why,
-    })),
-  });
-  await git(clone, "add", "--", "factory/runs");
+  if (!one.old) {
+    writePage(clone, number, pageFor(number, title));
+    write(clone, { [`factory/runs/${pictureOf(number)}`]: PICTURE });
+    await git(clone, "add", "--", "factory/runs");
+  }
   await commit(clone, one.work(number), `#${String(number)} ${title}`);
+  const host = localCodeHost(demo.home, () => store);
+  // The pictures linked in the commit, as the build line links them.
+  const page = one.old ? "" : await linkedPage(clone, number, host);
   await git(clone, "checkout", "--quiet", base);
   if (one.after)
     await commit(
@@ -195,7 +193,6 @@ async function inReview(
       `:refs/heads/${branch}`,
     ),
   );
-  const host = localCodeHost(demo.home, () => store);
   const request = await host.open({
     branch,
     base,
@@ -206,29 +203,51 @@ async function inReview(
   undo.push(() => {
     store.remove("requests", String(request.number));
   });
+  const said = one.old
+    ? OLD_PROOF
+    : `${page}\n\n${pageMark({ page: readPage(page), word: "works" })}`;
   putCard(making, {
     stage: "review",
     comments: [
       markComment(
-        `Built, and every check passes: ${request.url} is ready for your review.\n\n${proofMark(proof)}`,
+        `Built, and every check passes: ${request.url} is ready for your review.\n\n${said}`,
         "review-ready",
       ),
     ],
   });
 }
 
-const proofFor = (title: string): Proof => ({
-  promises: [
-    {
-      promise: title,
-      verdict: "proven",
-      why: "made up for the demo: nobody checked it",
-      short: "",
-      tryIt: "",
-      screenshots: [],
-    },
-  ],
-});
+const pictureOf = (card: number) => `issue-${String(card)}-days.svg`;
+
+const PICTURE = `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="200" viewBox="0 0 640 200">
+<rect width="640" height="200" fill="#f4f5f8"/>
+<rect x="40" y="50" width="560" height="100" rx="12" fill="#fff" stroke="#d2d4dc"/>
+<text x="72" y="108" font-family="sans-serif" font-size="28" fill="#141824">Your order arrives in 2 days</text>
+</svg>
+`;
+
+const pageFor = (card: number, title: string) =>
+  `![What the shopper reads](${pictureOf(card)})\n\n- [x] ${title}\n\n  Made up for the demo: nobody checked it.`;
+
+// What a note from before pages kept, hidden in the comment.
+const OLD_PROOF = `<!-- software-factory:proof ${encodeURIComponent(
+  JSON.stringify({
+    promises: [
+      {
+        promise: "An order arrives in two days.",
+        verdict: "proven",
+        why: "",
+        tryIt: "Made up for the demo: nobody checked it.",
+      },
+      {
+        promise: "The shopper reads the day in the basket.",
+        verdict: "not proven",
+        why: "The demo has no basket.",
+        tryIt: "Read the change in the pull request.",
+      },
+    ],
+  }),
+)} -->`;
 
 async function unfinished(
   making: Making,

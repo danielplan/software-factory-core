@@ -18,14 +18,13 @@ When the plan is for a card on the board (the `factory` skill picked it), the pe
 - **Say early what the feature check cannot try.**
   Decide whether the card's main flow needs a signed-in account or a live AI service to be tried (a change to what the product's AI assistant says is one), and compare it with the stand-ins the product declares (`standIns` in its `product.json`) and the accounts its settings make.
   A product whose copy reaches the real AI (`realAi`) is checked against it: an AI is then no reason to be limited.
-  When the check would have neither a stand-in nor the real AI, write **Feature check limited: needs sign-in** (or **needs live AI**) in the plan's Testing,
+  When the check would have neither a stand-in nor the real AI, write **Try it limited: needs sign-in** (or **needs live AI**) in the plan's Testing,
   with the reason and what the owner will try by hand.
   A product that has the stand-in (for sign-in: `standIns.signIn`, a made-up login), or the real AI for a card that touches the AI, is not limited.
   A product with none gets the stand-in sign-in from the builder, in the same card, when the card's feature sits behind sign-in: put that in the plan's Architecture and design rather than "limited".
-  The check never stops the run for it and never makes an account; the card waits for the owner in Review (`check-feature`).
+  The check never stops the run for it and never makes an account; the card waits for the owner in Review (`try-it`).
 - **Check the board before agreeing.** Read the other cards (`card list`, `card show`): which does this plan depend on, replace or change? Propose the relations to the person and, with their yes, set them (`card depends`, `card replace`) or comment on a card the plan changes.
 - **Only the person's agreement makes it ready.** When they say they agree:
   commit the prototype on its branch ("Prototype for #<number>"), push it (`git push -u origin factory/issue-<number>`), write the plan into a file, and run `npx software-factory card agree <number> --plan-file <file> --prototype factory/issue-<number>`.
   It writes the plan into the card, notes who agreed and when, and moves the card to ready for the builder, unless it leaves a decision to the owner: the question goes on the card, which waits in the backlog.
   Without a prototype, leave out `--prototype`.
-  Then commit the run file with its agreed plan.

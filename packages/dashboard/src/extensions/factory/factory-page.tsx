@@ -28,6 +28,7 @@ import type { BuildNext } from "./card-menu";
 import { Builder } from "./builder-pill";
 import { Column } from "./board-column";
 import { CardPanel, type Known } from "./card-panel";
+import { MergesHere } from "./card-review";
 import { HowItBuilds } from "./flow-dialog";
 import { HoldLine } from "./hold-line";
 import { useOpenCard } from "./linked-card";
@@ -35,7 +36,7 @@ import type { MoveCard } from "./card-order";
 import { boardAddress } from "./board-address";
 import { useTodoOrder } from "./todo-order";
 import { SetupList } from "./setup-keys";
-import { StuckList } from "./stuck-cards";
+import { StuckBar } from "./stuck-bar";
 import { WaitingCards } from "./waiting-card";
 
 export function FactoryPage({
@@ -80,17 +81,19 @@ export function FactoryPage({
         }
       />
       <HowItBuilds state={state} open={tab === "flow"} />
-      {shown && <ProblemBox title={t("factory.didNotWork")} text={shown} />}
+      <Problem text={shown} />
       <RefreshNote failed={stale === true} />
       <OpenCard value={setOpen}>
-        {order.view && (
-          <Board
-            view={without(order.view, gone)}
-            products={state.products}
-            move={order.move}
-            problem={order.problem}
-          />
-        )}
+        <MergesHere value={order.view?.merges === true}>
+          {order.view && (
+            <Board
+              view={without(order.view, gone)}
+              products={state.products}
+              move={order.move}
+              problem={order.problem}
+            />
+          )}
+        </MergesHere>
       </OpenCard>
       {open !== null && (
         <CardPanel
@@ -108,6 +111,13 @@ export function FactoryPage({
       )}
     </>
   );
+}
+
+function Problem({ text }: Readonly<{ text: string | null }>) {
+  const t = useTranslation().t;
+  return text ? (
+    <ProblemBox title={t("factory.didNotWork")} text={text} />
+  ) : null;
 }
 
 // When the newest read of the board failed and the last one stays: a small
@@ -204,7 +214,7 @@ function Board({
       <HoldLine hold={view.hold} />
       {view.connected && <WaitingCards waiting={view.waiting} />}
       <SetupList products={products} />
-      {view.connected && <StuckList stuck={view.stuck} />}
+      {view.connected && <StuckBar stuck={view.stuck} />}
       <Columns view={view} {...order} />
     </>
   );

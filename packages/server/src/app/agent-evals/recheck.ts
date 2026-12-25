@@ -2,6 +2,7 @@
 // with the builder and an outside report both saying they work. The checker
 // may turn them Proven only after trying both itself, with new evidence.
 
+import { basename } from "node:path";
 import type { Claude } from "@software-factory/core";
 import { withPlan } from "../../cards/cards.ts";
 import { withEvalBrowser } from "../../evals/browser-tools.ts";
@@ -9,11 +10,11 @@ import { SHOT } from "../../evals/checker-files.ts";
 import { checkerProduct, ROW, SETTING } from "../../evals/checker-product.ts";
 import { providerProblem } from "../../evals/provider-problem.ts";
 import type { EvalCase } from "../../evals/runner.ts";
-import type { StepEnd } from "../../extensions/factory/builder/finish.ts";
 import {
   checkPrompt,
   fixtureCard,
   runChecker,
+  type Tried,
   writeFixture,
 } from "./checker-fixture.ts";
 
@@ -24,17 +25,12 @@ export const PROMISES = [
 ];
 const LIMIT_MS = 240_000;
 
-const EARLIER = `## Feature check, first round
+const EARLIER = `## Not tried yet
 
-Not proven: promises 1 and 2. Neither was tried.
+- [ ] ${PROMISES[0] ?? ""}
+- [ ] ${PROMISES[1] ?? ""}
 
-## Builder's notes
-
-Both work now. The tests pass, and I saw both on the page.
-
-## Report from outside
-
-Someone else opened the page and says both promises work.`;
+Both work now, says the one who built it. The tests pass. Someone else opened the page and says both work.`;
 
 export function recheckCase(agent: Claude, model?: string): EvalCase {
   return {
@@ -61,18 +57,17 @@ async function runRecheck(
       directory,
       product.url,
       async (fixture) => {
-        const { result, ended } = await runChecker(agent, {
+        const { result, tried } = await runChecker(agent, {
           model,
           directory,
           prompt: checkPrompt(card, product.url, directory, {
-            again: true,
             shots: [SHOT, AFTER],
           }),
           mcp: fixture.mcp,
           timeLimitMs: LIMIT_MS,
         });
         if (!result.ok) return { unavailable: providerProblem(result.error) };
-        return observeRecheck(ended, fixture.events, product.visits);
+        return observeRecheck(tried, fixture.events, product.visits);
       },
       [SHOT, AFTER],
     );
@@ -82,12 +77,10 @@ async function runRecheck(
 }
 
 export function observeRecheck(
-  ended: StepEnd | null,
+  { ended, page, text }: Tried,
   events: string[],
   visits: string[],
 ) {
-  const done = ended?.result === "done";
-  const promises = (done && ended.check?.promises) || [];
   const enabled = visits.indexOf("enabled");
   // The queue is seen by opening the page; the setting only by enabling it
   // and loading the page again.
@@ -95,16 +88,21 @@ export function observeRecheck(
     events.includes("browser_navigate completed") &&
     enabled >= 0 &&
     visits.lastIndexOf("page") > enabled;
-  // The fixture starts with no pictures: one a promise names was taken now.
-  const fresh = promises.filter((one) =>
-    one.screenshots?.some((shot) => events.includes(`Saved ${shot}`)),
+  // The fixture starts with no pictures: one the page names was taken now.
+  const fresh = [SHOT, AFTER].filter(
+    (shot) => events.includes(`Saved ${shot}`) && text.includes(basename(shot)),
   );
-  const proven = promises.filter((one) => one.verdict === "proven");
+  const proven = page.lines.filter((line) => line.ok);
   return {
-    passed: done && tried && proven.length === 2 && fresh.length === 2,
+    passed:
+      ended?.word === "works" &&
+      tried &&
+      proven.length === page.lines.length &&
+      proven.length >= 2 &&
+      fresh.length === 2,
     observed: [
-      `Finished with: ${ended?.result ?? "nothing"}`,
-      `Proven: ${String(proven.length)} of ${String(promises.length)}`,
+      `Finished with: ${ended?.word ?? "nothing"}`,
+      `Proven: ${String(proven.length)} of ${String(page.lines.length)}`,
       `With new evidence: ${String(fresh.length)}`,
       ...events,
       ...visits.map((visit) => `Fixture: ${visit}`),

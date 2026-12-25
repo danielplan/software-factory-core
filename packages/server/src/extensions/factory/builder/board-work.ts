@@ -21,12 +21,12 @@ import { type Card, type Cards } from "../../../cards/cards.ts";
 import {
   type BoardCard,
   decide,
-  handedBack,
   type Job,
   type Lane,
   stuckCards,
   askingOf,
 } from "./decide.ts";
+import { ownerWords } from "./answered.ts";
 import { Hold } from "./hold.ts";
 import type { Jobs } from "./jobs.ts";
 import { mergeQueueFor } from "./merge-wiring.ts";
@@ -102,6 +102,7 @@ export class BoardWork {
   private stuck: StuckView[] = [];
   // The cards in To do handed back with the owner's hint.
   private hinted = new Set<number>();
+  private answered = new Map<number, string>();
   private inReview: ReturnType<typeof reviewMarks> = new Map();
   private unplaced = new Unplaced();
   private readonly signs = new BuildSigns();
@@ -162,6 +163,7 @@ export class BoardWork {
         asks: (n) =>
           (this.asked.has(n) || this.decided.has(n)) && waiting.has(n),
         hinted: this.hinted,
+        answered: this.answered,
         inReview: this.inReview,
         holding: this.holding,
         merges: this.merges,
@@ -319,13 +321,16 @@ export class BoardWork {
   private async work(listed: Card[]): Promise<void> {
     const board = await this.snapshot(listed);
     this.signs.note(board);
-    this.notePullRequests(board);
+    // The pull requests the cards have, shown on them from now on, and who
+    // builds the ones in In progress (seen-pull-requests.ts).
+    this.seen.note(board, this.options);
+    this.cards = this.cards.map((c) => ({ ...c, ...this.seen.of(c.number) }));
     // Shown before this was worked out, so a new question is told too.
     const before = this.asking;
     this.asking = askingOf(board);
     tellIfNew(before, this.asking, this.options);
     this.stuck = await withCleanCopies(stuckCards(board));
-    this.hinted = new Set(board.filter(handedBack).map((card) => card.number));
+    ({ hinted: this.hinted, answered: this.answered } = ownerWords(board));
     this.inReview = reviewMarks(board);
     const busy = new Set([...this.taken(), ...this.options.jobs.justLost()]);
     const decision = this.unplaced.settle(
@@ -343,13 +348,6 @@ export class BoardWork {
       if (card && !skipped(next) && hasPlace(this.running, next.lane, places))
         this.begin(next, card);
     }
-  }
-
-  // The pull requests the cards have, shown on them from now on, and who
-  // builds the ones in In progress (seen-pull-requests.ts).
-  private notePullRequests(board: BoardCard[]): void {
-    this.seen.note(board, this.options);
-    this.cards = this.cards.map((c) => ({ ...c, ...this.seen.of(c.number) }));
   }
 
   private begin(job: Job, card: BoardCard): void {

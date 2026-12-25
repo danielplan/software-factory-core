@@ -40,7 +40,7 @@ test("building shows its step, and its session when a step has several", () => {
 test("each state says what it is in words, with its tint", () => {
   const states: [BuildSign["state"], string, string][] = [
     ["asks", "Asks you", "amber"],
-    ["paused", "Paused", "amber"],
+    ["paused", "Paused", "grey"],
     ["held", "Held", "grey"],
     ["stuck", "Stuck", "red"],
     ["no-sign", "No sign", "amber"],

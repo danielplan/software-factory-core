@@ -88,27 +88,19 @@ test("the world page has Doodle offer only situations the page shows, from the w
   assert.match(world, /`drop_state`, never offered/);
 });
 
-test("the builder's guides take a prototype's states as the full list and expect the whole page", () => {
-  const factory = (name: string) =>
+test("the builder's pages take a prototype's states as the full list and expect the whole page", () => {
+  const page = (step: string) =>
     readFileSync(
-      join(guidesFolder, "..", "skills", "factory", name),
+      join(guidesFolder, "..", "skills", step, "docs", "screens.md"),
       "utf8",
     ).replace(/\s+/g, " ");
-  assert.match(factory("board.md"), /its whole page and every state it lists/);
-  const board = factory("from-a-prototype.md");
-  assert.match(board, /shows the whole page it changes/);
   assert.match(
-    board,
-    /Its states are the full list, not a start\.\*\* Each is a moment of the feature and opens by its address/,
+    page("build"),
+    /the whole page it changes, and every state it lists/,
   );
-  const checker = (name: string) =>
-    readFileSync(
-      join(guidesFolder, "..", "skills", "check-feature", name),
-      "utf8",
-    ).replace(/\s+/g, " ");
-  assert.match(checker("SKILL.md"), /\[against\.md\]\(against\.md\)/);
+  assert.match(page("build"), /the full list, not a start/);
   assert.match(
-    checker("against.md"),
+    page("try-it"),
     /every state the prototype lists, by its address/,
   );
 });

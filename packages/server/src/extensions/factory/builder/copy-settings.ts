@@ -108,6 +108,6 @@ export async function withMissingSettings(
 The product ignores these settings files in git, and keeps no example to make them from (\`.env.example\`, \`.env.sample\` or \`.env.template\`). A copy never gets the owner's: the owner's is never brought, so do not look for it and do not read it from elsewhere on this computer.
 ${list}
 
-What the copy's products need is in your session already (the copy's own ports and database names). Where something is still missing, work with what you have, and under **Noticed** ask the team to add an example settings file to the product.`,
+What the copy's products need is in your session already (the copy's own ports and database names). Where something is still missing, work with what you have, and on the card's page ask the team to add an example settings file to the product.`,
   );
 }

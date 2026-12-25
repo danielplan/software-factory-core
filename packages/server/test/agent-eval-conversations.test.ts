@@ -5,7 +5,7 @@ import type { RunOptions } from "@software-factory/core";
 import { test } from "node:test";
 import { conversationCases } from "../src/app/agent-evals/conversations.ts";
 import { runAgentEvals } from "../src/evals/runner.ts";
-import { callFinish } from "./pretend-finish.ts";
+import { callTool } from "./pretend-finish.ts";
 
 async function withTools(
   options: RunOptions,
@@ -32,7 +32,7 @@ test("builder evidence requires reading the exploration, asking about both optio
   const cases = conversationCases({
     async run(options) {
       trial += 1;
-      assert.match(options.prompt, /Your task: building card #1/);
+      assert.match(options.prompt, /## The card: #1 /);
       await withTools(options, async (client) => {
         await client.callTool({
           name: "fixture_read",
@@ -45,16 +45,10 @@ test("builder evidence requires reading the exploration, asking about both optio
           });
         if (trial === 3) await client.callTool({ name: "fixture_implement" });
       });
-      await callFinish(options, {
-        result: "needs_you",
-        question: "Which should go first, urgent or oldest?",
-        why: "The notes and the drawing disagree.",
-        answers: [
-          { answer: "Urgent", means: "Urgent tasks come first." },
-          { answer: "Oldest", means: "The oldest task comes first." },
-        ],
-        suggested: "A",
-        finished: "Nothing yet.",
+      await callTool(options, "ask", {
+        question:
+          "Which should go first, urgent or oldest?\n\n1. Urgent\n2. Oldest",
+        kind: "decide",
       });
       return { ok: true, text: "Asked." };
     },

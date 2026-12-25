@@ -24,8 +24,13 @@ import { shotsNamed } from "./shot-names.ts";
 // A reason a test cannot go on, said in plain words.
 export class TestProblem extends Error {}
 
-// A browser a kobold uses through MCP, at its address.
-export type Browser = { url: string; close: () => void };
+// A browser a kobold uses through MCP, at its address. `look`: what its
+// open page says now (the accessibility snapshot).
+export type Browser = {
+  url: string;
+  close: () => void;
+  look?: () => Promise<string | null>;
+};
 
 // The browser as the MCP server a Claude Code session is started with. Its
 // tools come with their input rules in the prompt from the start: kept
@@ -139,6 +144,7 @@ export async function playwrightBrowser(
   }
   const browser = {
     url: limited.url,
+    look: limited.look,
     close: () => {
       limited.close();
       removeOwn();

@@ -21,6 +21,7 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
+import { isBuild, isCard } from "./step-prompts.ts";
 
 const plan = withPlan("Say hello.", "Add HELLO.md."); // The board at work, with the owner's controls on its cards.
 function staged(...args: Parameters<typeof setUp>) {
@@ -50,7 +51,7 @@ test("Pause stops a building card at a safe point, keeps its branch and frees it
   const interrupted: string[] = [];
   const claude: Claude = {
     run: (options) => {
-      if (!blocked && options.prompt.includes("building card #2")) {
+      if (!blocked && isBuild(options.prompt) && isCard(options.prompt, 2)) {
         blocked = true;
         writeFileSync(join(options.cwd, "app", "WIP.md"), "half done");
         inTurn();

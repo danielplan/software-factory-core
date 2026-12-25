@@ -19,17 +19,12 @@ import { KobbleStore } from "@software-factory/core";
 
 import { withBuilder } from "../packages/server/src/extensions/factory/builder/claim.ts";
 import {
-  answerMark,
-  learnedMark,
   markComment,
-  notCheckedMark,
-  notProvenMark,
-  type Proof,
-  proofMark,
-  type ReviewAnswer,
   type PauseReason,
   pausedComment,
 } from "../packages/server/src/extensions/factory/builder/protocol.ts";
+import { pageMark } from "../packages/server/src/extensions/factory/builder/review-note.ts";
+import type { PageLine, Verdict } from "../packages/server/src/page-view.ts";
 import { seedStuck } from "./kobble-demo-stuck.ts";
 
 const project = process.argv[2];
@@ -59,6 +54,8 @@ const WORDS: Record<PauseReason, string> = {
     "A program still runs in the card's old folder. The card carries on by itself once it is closed.",
   "tool-missing":
     "git cannot be run: accept Apple's licence. The card carries on by itself once it works.",
+  "try-again":
+    "Something went wrong on the way. The card is tried again by itself in a moment.",
 };
 const OTHER_COMPUTER = "the-other-computer";
 const store = new KobbleStore(factory);
@@ -115,215 +112,101 @@ cards.forEach((card, index) => {
   });
 });
 
-// Cards in Review, to see what the feature check proved: one with a single
-// promise not seen of ten, one with three of six (long words that wrap),
-// one with every promise proven (the proof list only), and one with no
-// feature check, whose mark is the builder's own list. Cards from before the
-// answers have none written, so theirs is worked out from the proof; the
-// next three carry the check's own answer (safe to merge, check it again,
-// something is broken), and the last has every promise proven and a list of
-// what was not checked.
-const promise = (
-  text: string,
-  verdict: "proven" | "not-proven",
-  why: string,
-  seen: { short?: string; tryIt?: string } = {},
-): Proof["promises"][number] => ({
-  promise: text,
-  verdict,
-  why,
-  short: seen.short ?? "",
-  tryIt: seen.tryIt ?? "",
-  screenshots: [],
+// Cards in Review, each with the page whoever tried it wrote: one with a
+// single line open of ten, one with three of six (long words that wrap), one
+// with everything proven, one with nothing ticked, one that needs a person,
+// and one that is broken.
+const line = (ok: boolean, text: string, body = ""): PageLine => ({
+  ok,
+  text,
+  body,
 });
-const proven = (text: string) => promise(text, "proven", "seen in the basket.");
 const reviewed: {
   title: string;
-  proof: Proof | null;
-  builder: string[];
-  notChecked?: string[];
-  answer?: ReviewAnswer;
-  // The design rules the run learned, as the card says them.
-  learned?: string[];
+  intro: string;
+  lines: PageLine[];
+  word: Verdict;
 }[] = [
   {
     title: "Show the delivery date in the basket",
-    proof: {
-      promises: [
-        ...Array.from({ length: 9 }, (_, at) =>
-          proven(`Delivery promise ${String(at + 1)} shows in the basket.`),
-        ),
-        promise(
-          "Picking another shipping option shows a different date.",
-          "not-proven",
-          "the demo page never reads the shipping options.",
-          {
-            short: "The basket with a real shipping option picked",
-            tryIt:
-              "Open the basket, pick Express under Shipping, and read the date under each product.",
-          },
-        ),
-      ],
-    },
-    builder: [],
+    intro: "The basket now shows when each product arrives, under its name.",
+    lines: [
+      ...Array.from({ length: 9 }, (_, at) =>
+        line(true, `Delivery promise ${String(at + 1)} shows in the basket.`),
+      ),
+      line(
+        false,
+        "Picking another shipping option shows a different date.",
+        "The demo page never reads the shipping options.\n\nOpen the basket, pick Express under Shipping, and read the date under each product.",
+      ),
+    ],
+    word: "needs you",
   },
   {
     title: "Let a shopper save a wish list that follows them to another device",
-    proof: {
-      promises: [
-        promise(
-          "A shopper can add a product to their wish list from the product page.",
-          "proven",
-          "seen on the product page.",
-        ),
-        promise(
-          "The wish list is still there after signing in on another device, even when the shopper has been away for a month.",
-          "not-proven",
-          "needs two real devices and a month of waiting, so only the code was read.",
-          {
-            short:
-              "The wish list on a second device a month after it was last changed, with a shopper who signed in on both",
-            tryIt:
-              "Save a product on one phone, sign in on another and open Wish list.",
-          },
-        ),
-        promise(
-          "Removing a product from the wish list on one device removes it on the other.",
-          "not-proven",
-          "the demo has one device only.",
-          { short: "A product removed on one device and gone on the other" },
-        ),
-        promise(
-          "The wish list says how many products it holds.",
-          "proven",
-          "seen: 3 products.",
-        ),
-        promise(
-          "A shopper who is not signed in is asked to sign in first.",
-          "not-proven",
-          "the demo has no sign-in.",
-          {
-            short: "The sign-in a shopper meets when saving a product",
-            tryIt: "Sign out, press the heart on a product.",
-          },
-        ),
-        proven("The wish list fits a phone's width."),
-      ],
-    },
-    builder: [],
+    intro: "A shopper can keep products for later with the heart button.",
+    lines: [
+      line(true, "A shopper can add a product from the product page."),
+      line(
+        false,
+        "The wish list is still there after signing in on another device, even when the shopper has been away for a month.",
+        "Needs two real devices and a month of waiting, so only the code was read.",
+      ),
+      line(
+        false,
+        "Removing a product on one device removes it on the other.",
+        "The demo has one device only.",
+      ),
+      line(true, "The wish list says how many products it holds."),
+      line(
+        false,
+        "A shopper who is not signed in is asked to sign in first.",
+        "The demo has no sign-in. Sign out and press the heart on a product.",
+      ),
+      line(true, "The wish list fits a phone's width."),
+    ],
+    word: "needs you",
   },
   {
     title: "Round prices to the cent",
-    learned: ["a price always shows two decimals"],
-    proof: {
-      promises: [
-        promise(
-          "A price of 4.999 shows as 5.00.",
-          "proven",
-          "seen in the basket.",
-        ),
-      ],
-    },
-    builder: [],
+    intro: "Prices always show two decimals.",
+    lines: [
+      line(true, "A price of 4.999 shows as 5.00.", "Seen in the basket."),
+    ],
+    word: "works",
   },
   {
     title: "Fix the stock count after a return",
-    proof: null,
-    builder: [
-      "The count after a return of two products at once, not tried: only one at a time was.",
-      "The returns page on a phone, not opened in a browser.",
-    ],
+    intro:
+      "The count goes up by what was returned. Tried one return at a time; two at once were not tried.",
+    lines: [],
+    word: "works",
   },
   {
     title: "Show the shop's picture on a shared link",
-    proof: {
-      promises: [
-        proven("The shop page names its picture."),
-        promise(
-          "The picture shows on the page a shared link opens.",
-          "not-proven",
-          "no link was shared for real here.",
-          {
-            short: "The picture on a shared link's page",
-            tryIt: "Share the shop's link in a chat and look at its preview.",
-          },
-        ),
-      ],
-    },
-    builder: [],
-    answer: {
-      kind: "safe",
-      say: "Nobody has seen the picture on a shared link yet. If it fails, the picture is missing there and nothing else breaks. Look at it after your next share.",
-      tryReal: "",
-      tried: false,
-    },
-  },
-  {
-    title: "Stop orders that look like a mistake",
-    proof: {
-      promises: [
-        proven("An order of one product goes through."),
-        promise(
-          "A good order is never stopped, and a doubled one is.",
-          "not-proven",
-          "only prepared answers were used, though the demo can run a real builder.",
-          {
-            short: "Orders stopped by a real check",
-            tryIt: "Place an order, then the same order again at once.",
-          },
-        ),
-      ],
-    },
-    builder: [],
-    answer: {
-      kind: "check-again",
-      say: "It was never tried with a real check. If it is wrong, good orders could be stopped by mistake.",
-      tryReal:
-        "Place a good order and a doubled one with the real check, and look at which are stopped.",
-      tried: false,
-    },
+    intro: "The shop page names its picture, so chats can show it.",
+    lines: [
+      line(true, "The shop page names its picture."),
+      line(
+        false,
+        "The picture shows on the page a shared link opens.",
+        "No link was shared for real here. Share the shop's link in a chat and look at its preview.",
+      ),
+    ],
+    word: "works",
   },
   {
     title: "Keep a basket after signing out",
-    proof: {
-      promises: [
-        proven("A basket is still there after signing in again."),
-        promise(
-          "A second basket on another device is not lost.",
-          "not-proven",
-          "the second basket is emptied.",
-          {
-            short: "A basket on a second device",
-            tryIt: "Fill a basket on two devices, sign in on both.",
-          },
-        ),
-      ],
-    },
-    builder: [],
-    answer: {
-      kind: "broken",
-      say: "A shopper's second basket is emptied when they sign in. If it is merged anyway, shoppers lose what they put aside.",
-      tryReal: "",
-      tried: false,
-    },
-  },
-  {
-    title: "Show the opening hours on the shop page",
-    learned: [
-      "a card carries one label, its type",
-      "a day that is closed says so in words, never with an empty line or a dash that a person could read as missing information",
+    intro: "A shopper's basket is kept with their account.",
+    lines: [
+      line(true, "A basket is still there after signing in again."),
+      line(
+        false,
+        "A second basket on another device is not lost.",
+        "It is emptied: fill a basket on two devices and sign in on both.",
+      ),
     ],
-    proof: {
-      promises: [
-        proven("The shop page shows today's opening hours."),
-        proven("A day the shop is closed says so."),
-      ],
-    },
-    builder: [],
-    notChecked: [
-      "Safari and Firefox.",
-      "The shop page in French and Spanish, with the long names of the days.",
-    ],
+    word: "broken",
   },
 ];
 // Bugs that went to the factory by themselves carry their labels, in Review
@@ -342,20 +225,20 @@ store.put("cards", {
   comments: [],
   at: ago(9),
 });
-reviewed.forEach((card, index) => {
+reviewed.forEach(({ title, intro, lines, word }, index) => {
   // Numbers of their own, so the example's own cards stay.
   const number = 900 + index;
-  const marks = [
-    ...(card.builder.length > 0 ? [notProvenMark(card.builder)] : []),
-    ...(card.notChecked ? [notCheckedMark(card.notChecked)] : []),
-    ...(card.learned ? [learnedMark(card.learned)] : []),
-    ...(card.proof ? [proofMark(card.proof)] : []),
-    ...(card.answer ? [answerMark(card.answer)] : []),
-  ].join("\n");
+  const page = { title, intro, lines, after: "" };
+  const open = lines.filter((one) => !one.ok).length;
+  const note = [
+    "Built, and every check passes.",
+    open ? `${String(open)} of ${String(lines.length)} not proven.` : "",
+    pageMark({ page, word }),
+  ];
   store.put("cards", {
     id: String(number),
     number,
-    title: card.title,
+    title,
     body: "A made-up card for trying the review page.",
     stage: "review",
     labels: FIX_LABELS[index] ?? [],
@@ -365,10 +248,7 @@ reviewed.forEach((card, index) => {
     comments: [
       {
         author: "acme-owner",
-        body: markComment(
-          `Built, and every check passes.\n\n${marks}`,
-          "review-ready",
-        ),
+        body: markComment(note.filter(Boolean).join("\n\n"), "review-ready"),
         at: ago(1),
       },
     ],

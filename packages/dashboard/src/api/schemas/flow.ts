@@ -31,6 +31,8 @@ const flowStepSchema = z.object({
   ]),
   by: z.string(),
   skill: z.string().nullable(),
+  page: z.string().nullable(),
+  code: z.array(z.string()),
   does: z.array(z.string()),
   limit: z.string().nullable(),
   fail: z
@@ -75,6 +77,7 @@ export type FlowIcon = FlowStep["icon"];
 export const skillTextSchema = z.object({
   name: z.string(),
   text: z.string(),
+  pages: z.array(z.object({ name: z.string(), text: z.string() })),
 }) satisfies z.ZodType<ServedSkill>;
 
 const stepRunSchema = z.object({

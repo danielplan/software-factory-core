@@ -15,7 +15,9 @@ import {
   project,
   settled,
   setUp,
+  TRIED_AT_ONCE,
 } from "./builder-stage.ts";
+import { isBuild } from "./step-prompts.ts";
 
 // How a card's run ends when it ends without a pull request: the builder
 // found nothing to change, or a step threw. Either way the run is closed
@@ -79,13 +81,14 @@ test("a step that throws ends the run as failed and stops the card in Backlog, s
     ],
   ]);
   const { claude } = pretendClaude((options) => {
-    if (options.prompt.includes("building card"))
+    if (isBuild(options.prompt))
       writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
     return "Done.\nSTATUS: done";
   });
   // The code host refuses the pull request.
   const { pullRequests } = pretendPullRequests();
   const { work, runs } = setUp(kept, claude, copy, [], 1, {
+    ...TRIED_AT_ONCE,
     codeHost: {
       ...pullRequests,
       open: () => Promise.reject(new Error("the code host said no")),
@@ -102,9 +105,10 @@ test("a step that throws ends the run as failed and stops the card in Backlog, s
   assert.equal(readNote(last), "failed");
   assert.match(last, /the code host said no/);
   const made = steps(runs, 7);
-  assert.equal(made.length, 1);
-  assert.notEqual(made[0]?.ended, null);
-  assert.equal(made[0]?.steps.at(-1), "pull-request:failed");
+  // Tried, tried twice more, and only then stuck.
+  assert.equal(made.length, 3);
+  assert.notEqual(made.at(-1)?.ended, null);
+  assert.equal(made.at(-1)?.steps.at(-1), "pull-request:failed");
 });
 
 test("a built card's run ends the moment its pull request is open, with the card in Review", async () => {
@@ -121,7 +125,7 @@ test("a built card's run ends the moment its pull request is open, with the card
     ],
   ]);
   const { claude } = pretendClaude((options) => {
-    if (options.prompt.includes("building card"))
+    if (isBuild(options.prompt))
       writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
     return "Done.\nSTATUS: done";
   });
@@ -237,7 +241,7 @@ test("a card whose problem no longer happens ends at Implement: Done, no pull re
   assert.equal(card?.stage, "done");
   assert.equal(prs.made.length, 0);
   assert.equal(prompts.length, 1);
-  assert.match(prompts[0] ?? "", /already_done: true/);
+  assert.match(prompts[0] ?? "", /`nothing to do`/);
   const last = card.comments.at(-1)?.body ?? "";
   assert.equal(readNote(last), "nothing-to-change");
   assert.match(last, /the list stays still/);

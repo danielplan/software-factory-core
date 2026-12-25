@@ -4,11 +4,9 @@ import { test } from "node:test";
 
 import type { Cards } from "../src/cards/cards.ts";
 import type { PullRequests } from "../src/code-host.ts";
-import {
-  markComment,
-  type Proof,
-  proofMark,
-} from "../src/extensions/factory/builder/protocol.ts";
+import { markComment } from "../src/extensions/factory/builder/protocol.ts";
+import { pageMark } from "../src/extensions/factory/builder/review-note.ts";
+import { readPage } from "../src/extensions/factory/builder/page.ts";
 import { Refused } from "../src/refused.ts";
 import { TryIts } from "../src/extensions/factory/try-it/run.ts";
 import {
@@ -155,28 +153,20 @@ test("stopping while it starts leaves nothing running", async () => {
   assert.equal(log.includes("open"), false);
 });
 
-const review = (proof: Proof) => ({
-  body: markComment(`Built.\n\n${proofMark(proof)}`, "review-ready"),
-});
-const PROOF: Proof = {
-  promises: [
-    {
-      promise: "Doodle asks back.",
-      verdict: "not-proven",
-      why: "Taste.",
-      short: "Doodle's first answer",
-      tryIt: "Send the idea.",
-      see: "A question back.",
-      screenshots: [],
-    },
-  ],
+const PAGE = readPage(`- [ ] Doodle's first answer
+  Send the idea.`);
+const REVIEW = {
+  body: markComment(
+    `Built.\n\n${pageMark({ page: PAGE, word: "works" })}`,
+    "review-ready",
+  ),
 };
 
 function board(stage = "review") {
   const said: string[] = [];
   const moved: string[] = [];
   const cards = {
-    show: () => Promise.resolve({ stage, comments: [review(PROOF)] }),
+    show: () => Promise.resolve({ stage, comments: [REVIEW] }),
     comment: (_n: number, text: string) => {
       said.push(text);
       return Promise.resolve();
@@ -194,7 +184,7 @@ function board(stage = "review") {
   return { cards, said, moved, codeHost };
 }
 
-test("the routes: only a card in Review is tried; a step that does not work goes back with the step and the owner's words, and stops the copy", async () => {
+test("the routes: only a card in Review is tried, and its copy stops", async () => {
   const { tries, log } = pretended();
   const b = board();
   const routes = stoppingWhenDecided(
@@ -209,24 +199,7 @@ test("the routes: only a card in Review is tried; a step that does not work goes
   await call("try-it", { number: 9 });
   await settledState(tries, 9);
   assert.equal(tries.view(9).state, "running");
-  // Without words nothing is sent back.
-  await assert.rejects(
-    call("try-it/send-back", { number: 9, step: 0, words: " " }),
-    Refused,
-  );
-  await assert.rejects(
-    call("try-it/send-back", { number: 9, step: 4, words: "x" }),
-    Refused,
-  );
-  assert.deepEqual(b.moved, []);
-  await call("try-it/send-back", {
-    number: 9,
-    step: 0,
-    words: "It said nothing.",
-  });
-  assert.deepEqual(b.moved, ["todo"]);
-  assert.match(b.said[0] ?? "", /Doodle's first answer/);
-  assert.match(b.said[0] ?? "", /It said nothing\./);
+  await call("try-it/stop", { number: 9 });
   assert.equal(tries.view(9).state, "idle");
   assert.ok(log.includes("stopped"));
   // A card that is not in Review is not tried.
@@ -244,19 +217,19 @@ test("the routes: only a card in Review is tried; a step that does not work goes
   );
 });
 
-test("a card's decision (merge, I tried it, check again, send back) stops its copy", async () => {
+test("a card's decision (merge, ask for a change) stops its copy", async () => {
   const { tries } = pretended();
   tries.start(9);
   await settledState(tries, 9);
   const routes = stoppingWhenDecided(
     {
-      "POST /api/kobble/factory/tried": () => ({ tried: 9 }),
+      "POST /api/kobble/factory/change": () => ({ changed: 9 }),
       "GET /api/kobble/factory/card": () => ({}),
     },
     tries,
   );
   await routes["GET /api/kobble/factory/card"]?.({ number: 9 }, ANY);
   assert.equal(tries.view(9).state, "running");
-  await routes["POST /api/kobble/factory/tried"]?.({ number: 9 }, ANY);
+  await routes["POST /api/kobble/factory/change"]?.({ number: 9 }, ANY);
   assert.equal(tries.view(9).state, "idle");
 });

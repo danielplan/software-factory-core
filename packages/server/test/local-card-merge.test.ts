@@ -1,3 +1,6 @@
+import { readPage } from "../src/extensions/factory/builder/page.ts";
+import { markComment } from "../src/extensions/factory/builder/protocol.ts";
+import { pageMark } from "../src/extensions/factory/builder/review-note.ts";
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
 import { test } from "node:test";
@@ -96,4 +99,27 @@ test("where Kobble merges itself, the card's panel offers Merge and it merges", 
     ),
     /where the code lives/,
   );
+});
+
+test("a Done card's panel still shows its page", async () => {
+  const { folder, factory } = project();
+  const { call } = hostOf(folder, factory);
+  await call("POST /api/add-ons/local/connect");
+  const cards = localCards(() => new KobbleStore(factory));
+  await cards.create("Change the notes", "", "done");
+  const page = readPage("The notes are changed.\n\n- [x] Read them.");
+  await cards.comment(
+    1,
+    markComment(pageMark({ page, word: "works" }), "review-ready"),
+  );
+  const routes = factoryCardRoutes(
+    factory,
+    slotFillers([localAddOn()]).tasks,
+    () => localCodeHost(folder, () => new KobbleStore(factory)),
+  );
+  const panel = (await routes["GET /api/kobble/factory/card"]?.(
+    {},
+    new URL("http://kobble.test/x?number=1"),
+  )) as { page: { intro: string } | null };
+  assert.equal(panel.page?.intro, "The notes are changed.");
 });

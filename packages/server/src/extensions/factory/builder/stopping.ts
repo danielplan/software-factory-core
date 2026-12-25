@@ -10,6 +10,7 @@ import { exploreQuestion } from "./goal-question.ts";
 import type { JobsOptions } from "./jobs-options.ts";
 import { reportFactoryProblem } from "./problem-signal.ts";
 import type { Note } from "./protocol.ts";
+import { tryAgain } from "./retries.ts";
 import type { BuildCopy } from "./turn.ts";
 import type { Walked } from "./walk.ts";
 import { whyFailed } from "./why-failed.ts";
@@ -61,12 +62,20 @@ export class Stopping {
     else await this.notBuilt(card, at, walked);
   }
 
-  async onError(number: number, error: unknown): Promise<void> {
+  async onError(card: BoardCard, error: unknown): Promise<void> {
+    this.tryLater(card, messageOf(error));
     await this.stuck(
-      number,
+      card.number,
       `The builder stopped on an error: ${messageOf(error)}\n\n${HAND_BACK}`,
       "failed",
     );
+  }
+
+  // Something that went wrong waits a little and is tried again: the job ends
+  // on that pause. Tried often enough, it goes on to a person.
+  private tryLater(card: BoardCard, why: string): void {
+    const pause = tryAgain(card.thread, why, this.now());
+    if (pause) throw pause;
   }
 
   // The line stopped (a question, or a failure) or a step's rounds ran out:
@@ -77,6 +86,7 @@ export class Stopping {
     walked: Exclude<Walked, { kind: "done" | "left" | "end" }>,
   ): Promise<void> {
     if (walked.kind === "stop") {
+      if (walked.again) this.tryLater(card, walked.text);
       const { signals, toKobble } = this.options;
       const text = await reportFactoryProblem(
         {

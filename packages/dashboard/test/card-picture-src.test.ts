@@ -20,10 +20,16 @@ test("a link on the web is shown from there", () => {
   assert.equal(cardPictureSrc(link), link);
 });
 
+test("a file the code host on this computer gives is shown from there", () => {
+  const file = "/api/add-ons/local/file?branch=abc&path=factory%2Fruns%2Fa.png";
+  assert.equal(cardPictureSrc(file), file);
+});
+
 test("anything else has no place to be shown from", () => {
   for (const src of [
     "app/logo.png",
     "/etc/passwd.png",
+    "/api/add-ons/local/request?number=1",
     "../factory/x.png",
     "http://insecure.example/x.png",
     "data:image/png;base64,AAAA",

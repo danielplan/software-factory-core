@@ -12,7 +12,6 @@ import {
   type CardRun,
   passedBeforeStop,
   type PullRequestLeft,
-  doubtsOf,
   pullRequestLeftBy,
   readRuns,
   stoppedAtStep,
@@ -94,6 +93,7 @@ type Place = Parameters<typeof onlyPullRequestLeft>[2];
 const RETIRED = new Map([
   ["refactor", "checks"],
   ["record-learnings", "checks"],
+  ["check-main", "implement"],
 ]);
 const AFTER_CHECK = new Set(["record-learnings", "checks"]);
 
@@ -147,7 +147,7 @@ function carriesOnAt(
 
 // What the card's last run (the runs file's; none: nothing) leaves for the
 // job that follows: the steps it passed before it closed, and whether only
-// the pull request is left, with the description it was to have, and the
+// the pull request is left, and the
 // step it stopped at for the owner.
 export async function earlierRun(
   file: string | undefined,
@@ -157,7 +157,6 @@ export async function earlierRun(
   passedBefore: string[];
   opening: PullRequestLeft | null;
   stoppedAt: string | null;
-  doubts: string[];
   kept: Kept;
   // Whether the factory closed on the last job after Build had finished,
   // and nobody wrote on the card since.
@@ -178,7 +177,6 @@ export async function earlierRun(
     passedBefore,
     opening,
     stoppedAt: carriesOnAt(stopped, last),
-    doubts: doubtsOf(runs, card.number),
     kept,
     builtBefore:
       last?.ended === null &&

@@ -38,7 +38,7 @@ changes it.
 - **Doodle builds the way in**, in the prototype only (reads `?state=`, skips
   a redirect, sets the look, fills in an answer); it never goes to the builder
   as product code. The builder takes the list as what to build and check
-  (`from-a-prototype.md`, `check-feature`).
+  (the screens pages of `build` and `try-it`).
 - **Sets of data are not states by default.** The project's own situations
   (`prototype.situations`) and the general ones (empty, busy, long values …)
   show, after the moments in the same row, only when Doodle names them in

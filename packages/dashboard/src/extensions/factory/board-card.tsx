@@ -6,10 +6,9 @@
 // computer is building has a blue edge and Bolt saying what he does now
 // (card-building.tsx; the step by step is in the card's panel). The
 // exploration it came from and the account are in its panel, not here.
-// With a pull request: its link, Merge and Resolve when it clashes with main,
-// and while it is merged a line saying where the merge is.
+// In Review: what was proven and Merge (card-review.tsx), Merge and Resolve when
+// it clashes with main, and while it is merged a line saying where the merge is.
 
-import { ArrowUpRight, GitPullRequest } from "lucide-react";
 import { createContext, memo, use } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -22,12 +21,16 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
+import { BOLT_NAME } from "./bolt";
 import { BoltSays, WhereLine } from "./card-building";
 import { chipOf } from "./card-chip";
 import { buildsHere, whereLine } from "./card-where";
 import { ConflictBox, ResolvingLine } from "./conflict-box";
+import { ReviewOnCard } from "./card-review";
 import { FixMarks } from "./fix-marks";
 import { MergingLine } from "./merging-line";
+import { ProvenSign } from "./proven-sign";
+import { pauseLine } from "./sign-look";
 import { StatusSign } from "./status-sign";
 import { useStepNamer } from "./use-flow";
 
@@ -41,7 +44,14 @@ export const Card = memo(function Card({
   card,
   at,
   now,
-}: Readonly<{ card: FactoryCard; at: number; now: string | null }>) {
+  column,
+}: Readonly<{
+  card: FactoryCard;
+  at: number;
+  now: string | null;
+  // The column it stands in: only a card in Review says what was proven.
+  column?: string;
+}>) {
   const t = useTranslation().t;
   const open = use(OpenCard);
   const building = now !== null;
@@ -76,52 +86,32 @@ export const Card = memo(function Card({
         <TypeMark type={card.type} />
         <span className="flex-none">#{card.number}</span>
         <FixMarks marks={card.marks} />
-        {chip && <StatusSign chip={chip} className="ml-auto" />}
+        <HeadSigns card={card} chip={chip} column={column} />
       </span>
       <span className="text-[13px] leading-[1.35] break-words">
         {card.title}
       </span>
-      {card.notSeen && card.notSeen.count > 0 && (
-        <NotSeenLine seen={card.notSeen} />
-      )}
-      <Learned rules={card.learned} />
+      {column === "review" && <ReviewOnCard card={card} />}
+      <PausedFor sign={card.sign} />
       <WaitsFor cards={card.waitsFor} />
+      {column !== "review" && card.answered && (
+        <Answered answer={card.answered} />
+      )}
       {here && <BoltSays step={now ?? ""} />}
       {where && <WhereLine where={where} />}
-      <PullRequest card={card} building={building} />
+      <Clashing card={card} building={building} />
     </div>
   );
 });
 
-// What was not seen, in one short line under the title: the first one in the
-// product's words and, with more, "and 2 more". The whole sentence wraps; it
-// is never cut.
-function NotSeenLine({
-  seen,
-}: Readonly<{ seen: NonNullable<FactoryCard["notSeen"]> }>) {
+// The owner's answer to the card's question, on its way with the builder.
+function Answered({ answer }: Readonly<{ answer: string }>) {
   const t = useTranslation().t;
-  const more = seen.count - 1;
   return (
-    <span className="grid w-full gap-0.5 text-xs leading-[1.4] break-words text-muted-foreground">
-      <span>{seen.line}</span>
-      {more > 0 && (
-        <span className="font-medium">
-          {t("factory.card.notSeenMore", { count: more })}
-        </span>
-      )}
+    <span className="text-xs leading-[1.4] break-words text-muted-foreground">
+      {t("factory.card.answered", { name: BOLT_NAME, answer })}
     </span>
   );
-}
-
-// The design rules the card's run learned, a line each, whole; no line when
-// there is none.
-function Learned({ rules }: Readonly<{ rules: FactoryCard["learned"] }>) {
-  const t = useTranslation().t;
-  return rules.map((rule) => (
-    <span key={rule} className="text-xs leading-[1.4] break-words">
-      {t("factory.card.learned", { rule })}
-    </span>
-  ));
 }
 
 // The open cards a card of To do waits for, in a line.
@@ -160,19 +150,14 @@ export const OpenCard = createContext<(number: number) => void>(
   () => undefined,
 );
 
-// The card's pull request, in the colour of its state, and Merge and Resolve
-// when it clashes with main in Review; while merged, where the merge is. A
-// card an older Kobble sent back to settle a clash says so quietly.
-function PullRequest({
+// A clash with main (Merge and Resolve) in Review; while merged, where the
+// merge is. A card an older Kobble sent back to settle a clash says so quietly.
+function Clashing({
   card,
   building,
 }: Readonly<{ card: FactoryCard; building: boolean }>) {
   return (
     <>
-      <PullRequestLink
-        url={card.pullRequest}
-        state={card.conflict ? "conflict" : (card.pullRequestState ?? null)}
-      />
       {card.conflict && !building && <ConflictBox number={card.number} />}
       {card.merging && (
         <MergingLine number={card.number} merging={card.merging} />
@@ -182,46 +167,33 @@ function PullRequest({
   );
 }
 
-// How a pull request's button looks in each state: green when it is ready
-// for review, grey as a draft or closed, purple once merged, red when it
-// clashes with main.
-const PR_LOOKS: Record<PrLook, string> = {
-  open: "border-success/30 bg-success/8 text-solved-foreground",
-  draft: "border-border bg-card text-muted-foreground",
-  merged: "border-merged/30 bg-merged/8 text-merged",
-  closed: "border-border bg-card text-muted-foreground line-through",
-  conflict: "border-type-bug/30 bg-type-bug/8 text-type-bug",
-};
-type PrLook = "open" | "draft" | "merged" | "closed" | "conflict";
-
-// The card's pull request, a click away, without opening the card, in the
-// colour of its state; a merged one says Merged on the link.
-function PullRequestLink({
-  url,
-  state,
-}: Readonly<{ url: string | null; state: PrLook | null }>) {
-  const t = useTranslation().t;
-  if (!url) return null;
+// Top right: the card's special case and, in Review, how much was proven.
+function HeadSigns({
+  card,
+  chip,
+  column,
+}: Readonly<{
+  card: FactoryCard;
+  chip: ReturnType<typeof chipOf>;
+  column: string | undefined;
+}>) {
   return (
-    <a
-      href={url}
-      draggable={false}
-      target="_blank"
-      rel="noreferrer"
-      title={state ? t(`factory.prStates.${state}`) : undefined}
-      onClick={(event) => {
-        event.stopPropagation();
-      }}
-      className={cn(
-        "inline-flex h-[24px] items-center gap-1.5 rounded-md border px-2 text-xs font-medium hover:brightness-95",
-        PR_LOOKS[state ?? "draft"],
+    <>
+      {chip && <StatusSign chip={chip} className="ml-auto" />}
+      {column === "review" && card.proven && (
+        <ProvenSign proven={card.proven} className="ml-auto" />
       )}
-    >
-      <GitPullRequest aria-hidden className="size-3.5" />
-      {state === "merged"
-        ? t("factory.prStates.merged")
-        : t("factory.panel.pullRequest")}
-      <ArrowUpRight aria-hidden className="size-3 opacity-60" />
-    </a>
+    </>
+  );
+}
+
+// What a paused card waits for, in a line.
+function PausedFor({ sign }: Readonly<{ sign: FactoryCard["sign"] }>) {
+  const t = useTranslation().t;
+  if (sign?.state !== "paused") return null;
+  return (
+    <span className="text-xs leading-[1.4] text-muted-foreground">
+      {pauseLine(sign, t)}
+    </span>
   );
 }

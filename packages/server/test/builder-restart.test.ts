@@ -15,6 +15,7 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
+import { isBuild, isTry } from "./step-prompts.ts";
 
 // A job the factory closed on (a restart) is walked again by the next job;
 // what passed then and was not built on since is not done twice.
@@ -41,7 +42,7 @@ async function checksAfterRestart(builds: boolean): Promise<number> {
     ],
   ]);
   const { claude, prompts } = pretendClaude((options) => {
-    if (options.prompt.includes("building card") && builds)
+    if (isBuild(options.prompt) && builds)
       writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
     return "Done.\nSTATUS: done";
   });
@@ -63,5 +64,5 @@ async function checksAfterRestart(builds: boolean): Promise<number> {
     .filter((one) => one.card === 2)
     .at(-1);
   assert.ok(last?.steps.some((one) => one.step === "check-feature"));
-  return prompts.filter((p) => p.includes("you did not build this")).length;
+  return prompts.filter((p) => isTry(p)).length;
 }

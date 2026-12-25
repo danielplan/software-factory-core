@@ -88,7 +88,7 @@ export async function prepareCopyTools(
       "Gortex was checked in your working copy. For MCP symbol queries use the repository identifier repo: " +
         JSON.stringify(lane.name) +
         ". If MCP scoping fails, run gortex query symbol --index . <symbol> from your working copy.",
-      "Use the actual worktree path for source queries. If a run file is absent, reconstruct it from the approved card and branch.",
+      "Use the actual worktree path for source queries.",
     ].join("\n\n"),
   };
 }

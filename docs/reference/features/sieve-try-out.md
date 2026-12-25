@@ -38,11 +38,11 @@ and, on the page, `packages/dashboard/src/extensions/signals/try-out-*.tsx`.
 
 In a copy, never the live app: the Factory offers it through its `work` plug
 (`inCopy`, `builder/try-copy.ts`), so Signals never reaches into the Factory.
-It is the feature check's own start ([the copy](feature-check-copy.md),
+It is Try it's own start ([the copy](feature-check-copy.md),
 [the browser](feature-check-browser.md)): a folder `tryout` beside the
 builder's copies, clean from the newest main, its packages following main's
 lock file, its products with a page started on the copy's own ports with the
-made-up data and stand-ins the feature check uses, and a browser that saves in
+made-up data and stand-ins Try it uses, and a browser that saves in
 the copy. Everything is stopped afterwards and what the try-out left in the
 copy is cleaned away. Claude is read-only there (Read, Grep, Glob, the
 browser): it never changes the product's code, and its pictures can only be
@@ -87,4 +87,4 @@ limit, other bugs, the card text (`try-out*.test.ts` in the server,
 `try-out.test.ts` in the core), the copy's start and tidying
 (`try-copy.test.ts`) and the page's words (`try-out-words.test.ts`).
 Not checked: how well the real AI tries a real bug, and a real copy
-started by a real run: that rests on the guide and the feature check's start.
+started by a real run: that rests on the guide and Try it's start.

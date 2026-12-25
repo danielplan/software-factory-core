@@ -1,14 +1,13 @@
 # Try it: a card in Review, tried with one press
 
-[Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [Review answer](review-answer.md)
+[Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [A card's page](card-page.md)
 
 **Type:** Reference · Answers: how does the owner try a card's version before merging, what does the factory make for them, and when does it stop?
 
-The factory tries everything it can itself (the check, with the real AI and the
-stand-ins of its copy). It asks the owner only for what needs them: their
-taste, their phone, their account. When it does, the card in Review has
-**Try it**: one press, and the card's own version is open in a new tab at the
-right place, with what to look at beside it.
+A card in Review has **Try it**, for what only the owner can see: their taste,
+their phone, their account. One press, and the card's own version is open in a
+new tab at the right place. (The build line's step of the same name is
+[Try it, the step](feature-check.md).)
 
 ## What one press does
 
@@ -22,7 +21,7 @@ step it is on while it starts, `GET /api/kobble/factory/try-it`):
    folder and never on a branch a builder's copy holds. The project's installed
    packages are cloned into it and made ready as for any copy. The commit that
    runs is checked against the branch's.
-2. **Its products, started the way the feature check starts them** (`openScreens`
+2. **Its products, started the way the Try it step starts them** (`openScreens`
    in `builder/copy-servers.ts`, the one start; there is no second way): on the
    copy's own ports, with the demo data, the stand-ins on and the real AI there.
    Every product is told whose version runs (`FACTORY_TRY_CARD`,
@@ -30,10 +29,11 @@ step it is on while it starts, `GET /api/kobble/factory/try-it`):
    (`SOFTWARE_FACTORY_HOME=<copy>-home`), so the owner's list of projects, app
    and data are never read or written. The copy's settings files (`.env` …) are made from
    the project's examples, never the owner's (`settingsFromExamples`).
-3. **The situation the check describes**: in its finish the check gives
-   `try_it`: `open` (a page's path) and `set_up` (what to make there; [the check's page](../../../packages/skills/skills/check-feature/try-it.md)).
+3. **The situation Try it describes**: when a product declares `tryIt`, the
+   step's `done` may also give `open` (a page's path) and `set_up` (what to
+   make there), kept hidden in the card's page.
    A product says how it makes it as `tryIt` in its `product.json`: `about` (the
-   words `set_up` may use, given to the check) and `situation` (a command, run in
+   words `set_up` may use, given to the Try it step) and `situation` (a command, run in
    the product's folder in the copy, told that text in `FACTORY_TRY_SETUP`, the
    card in `FACTORY_TRY_CARD` and each running product's address in
    `FACTORY_URL_<ID>`; it may print `FACTORY_OPEN=<path>`, the page to open).
@@ -45,8 +45,7 @@ step it is on while it starts, `GET /api/kobble/factory/try-it`):
    (`GET /api/kobble/factory/trying`, `app/trying-notice.tsx`).
 
 A copy that cannot start (the branch is not pushed, the disk is full, a product
-does not answer) says why in plain words, in the tab and on the card; the steps
-stay readable. Pressed again, Try it opens the same copy; a copy that failed
+does not answer) says why in plain words, in the tab and on the card. Pressed again, Try it opens the same copy; a copy that failed
 starts again.
 
 ## The tab is never empty
@@ -59,27 +58,14 @@ copy's address. The tab presses Try it itself and follows the copy on its own
 each change from the server (the label `try-it`). Where the browser blocks the
 tab, the card starts the copy and offers **Open it again**.
 
-## What to try, as steps
-
-The steps on the card are what the check could not see: each promise **not
-proven**, with its `look_at` (what it is), `try_it` (what to do) and
-`should_see` (what the owner should see). Each has **Works** and **Doesn't work**
-(`try-it.tsx`).
-
-- **All work**: the card becomes Ready to merge, as "I tried it, it works" does
-  ([review answer](review-answer.md)).
-- **One does not**: Doesn't work asks for a few words, and **Send back** puts the
-  card in To do with the step and the words (`POST …/try-it/send-back`,
-  `stepFailed` in `try-it/steps.ts`).
-
 ## It cleans up
 
 The copy stops, with its folder and what its products made beside it
-(`removeTryCopy`), when the owner decides (merge, "I tried it", check again, send
-back, a change, delete: `stoppingWhenDecided`), when they press Stop, when
-Kobble stops, and after an hour unused (`TryIts`; pressing Try it again, a step
-marked and `…/try-it/touch` start the hour again). Nothing merges by itself
-after trying, and nothing is tried on the live app.
+(`removeTryCopy`), when the owner decides (merge, a change, delete:
+`stoppingWhenDecided`), when they press Stop, when Kobble stops, and after an
+hour unused (`TryIts`; pressing Try it again and `…/try-it/touch` start the
+hour again). Nothing merges by itself after trying, and nothing is tried on the
+live app.
 
 ## For a company
 

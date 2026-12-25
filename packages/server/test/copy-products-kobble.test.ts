@@ -37,12 +37,12 @@ test("a card that touches Doodle: the check is told the server's real AI and sta
       ["server", false],
     ],
   );
-  const told = productsSection(REPO, available, started);
+  const told = productsSection(REPO, available, started, true);
   assert.match(told, /The real AI is there in these products/);
   assert.match(told, /Doodle, the Expert and the builder answer for real/);
   assert.match(told, /Stand-ins are switched on/);
   assert.match(told, /Kobble's server/);
-  // And how the card's Try it makes its situation: the words Set up may use.
+  // And, for Try it, the words its "Try it" situation may use.
   assert.match(told, /`open`/);
   assert.match(told, /`set_up`/);
   assert.match(told, /an exploration with the idea/);
@@ -50,7 +50,7 @@ test("a card that touches Doodle: the check is told the server's real AI and sta
     productsSection(REPO, available, [
       { id: "dashboard", address: "http://127.0.0.1:20099/", screen: true },
     ]),
-    /Set up:/,
+    /`set_up`/,
   );
 });
 

@@ -102,7 +102,7 @@ with the owner's agreement. Inline lint-disabling comments are refused.
 - **Playwright** click-throughs against the running app for whole journeys,
   on a database of their own: what a person makes, changes or finds. How a
   page looks, its animations and pages that only show things are checked by
-  eye in the run, not by a click-through, and no test takes screenshots.
+  eye, not by a click-through, and no test takes screenshots.
 - **Few click-throughs, and only the ones a change needs.** A click-through
   is for a core journey or for what only a browser shows (keyboard, focus,
   dragging, a layout that must not move); wording, formatting, rules and what

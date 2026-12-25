@@ -17,6 +17,7 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
+import { isBuild, isNudge } from "./step-prompts.ts";
 import { ownerQuestion } from "./factory-question.ts";
 
 test("a builder that is not finished but not blocked goes on in the next session, without asking", async () => {
@@ -36,7 +37,8 @@ test("a builder that is not finished but not blocked goes on in the next session
   const builds: { id: string; resume: boolean; prompt: string }[] = [];
   const { claude } = pretendClaude((options) => {
     // The line's later steps (refactor, check, learnings) just pass.
-    if (!/building card|## Go on: card/.test(options.prompt))
+    if (isNudge(options.prompt)) return "Still at it.\nSTATUS: continue";
+    if (!isBuild(options.prompt) && !options.prompt.includes("## Go on: card"))
       return "Done.\nSTATUS: done";
     session++;
     builds.push({
@@ -73,11 +75,14 @@ test("a builder that is not finished but not blocked goes on in the next session
   // The first session gets the whole prompt; each later one goes on in the
   // same conversation with a short message.
   const [first, ...later] = builds;
-  assert.match(first?.prompt ?? "", /building card #9[\s\S]*The plan\./);
+  assert.match(first?.prompt ?? "", /## The card: #9 [\s\S]*The plan\./);
   for (const one of later) {
     assert.equal(one.id, first?.id);
     assert.equal(one.resume, true);
-    assert.match(one.prompt, /## Go on: card #9[\s\S]*## The run file/);
+    assert.match(
+      one.prompt,
+      /## Go on: card #9[\s\S]*factory\/runs\/issue-9\.md/,
+    );
     assert.doesNotMatch(one.prompt, /The plan\./);
   }
   work.switch("build", false);
@@ -97,7 +102,10 @@ test("a builder still not finished after 5 sessions stops, keeps its work unpush
     ],
   ]);
   let session = 0;
-  const { claude, prompts } = pretendClaude((options) => {
+  const firsts: string[] = [];
+  const { claude } = pretendClaude((options) => {
+    if (isNudge(options.prompt)) return "Still at it.\nSTATUS: continue";
+    firsts.push(options.prompt);
     session++;
     writeFileSync(join(options.cwd, "app", "HUGE.md"), String(session));
     return "More to do.\nSTATUS: continue";
@@ -120,8 +128,8 @@ test("a builder still not finished after 5 sessions stops, keeps its work unpush
   await work.refresh();
   await settled(work);
   assert.equal(session, 10);
-  assert.match(prompts[5] ?? "", /building card #12[\s\S]*The plan\./);
-  assert.match(prompts[6] ?? "", /## Go on: card #12/);
+  assert.match(firsts[5] ?? "", /## The card: #12 [\s\S]*The plan\./);
+  assert.match(firsts[6] ?? "", /## Go on: card #12/);
   work.switch("build", false);
 });
 
@@ -171,6 +179,7 @@ test("a builder that says it is not finished but adds nothing twice in a row is 
   ]);
   let session = 0;
   const { claude } = pretendClaude((options) => {
+    if (isNudge(options.prompt)) return "Still at it.\nSTATUS: continue";
     session++;
     // Only the first session changes something.
     if (session === 1)

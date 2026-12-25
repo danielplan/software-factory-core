@@ -10,17 +10,7 @@ import { listSkills, skillsFolder, templatesFolder } from "../src/index.ts";
 // factory skill routing to each. (No company in it: the core's guard,
 // packages/core/test/no-company.test.ts, checks every file.)
 
-const LOOP = [
-  "plan",
-  "prototype",
-  "implement",
-  "refactor",
-  "check-feature",
-  "demo",
-  "record-learnings",
-  "resolve-conflicts",
-  "fix-checks",
-];
+const LOOP = ["plan", "prototype", "build", "try-it", "demo"];
 
 test("every skill has a name, matching its folder, and a description", () => {
   const skills = listSkills();
@@ -31,7 +21,6 @@ test("every skill has a name, matching its folder, and a description", () => {
       "factory",
       "use-factory",
       ...LOOP,
-      "check-main",
       "persona-test",
       "try-out",
       "understand",
@@ -53,17 +42,6 @@ test("the factory skill links to every other skill", () => {
     assert.ok(factory.includes(`(../${name}/SKILL.md)`), `links ${name}`);
 });
 
-test("resolve-conflicts tells a clash by hand from one in the line", () => {
-  const text = readFileSync(
-    join(skillsFolder, "resolve-conflicts", "SKILL.md"),
-    "utf8",
-  );
-  assert.ok(text.includes("Inside the factory's line, or by hand"));
-  assert.ok(text.includes("**Resolve**"), "suggests sending the card back");
-  assert.ok(text.includes("browser and end-to-end tests"), "full checks");
-  assert.ok(text.includes("Say which checks ran"), "says which ran");
-});
-
 test("a skill without frontmatter has an empty name and description", () => {
   const folder = mkdtempSync(join(tmpdir(), "skills-"));
   mkdirSync(join(folder, "bare"));
@@ -79,99 +57,28 @@ test("the AGENTS.md template marks where the company fills in its own", () => {
   assert.match(template, /Start with the `factory` skill/);
 });
 
-// Card #465: the auto-mode check reviews a command without its leading
-// folder change, so the builder and the feature check never start one so.
-
-test("the builder's guide says to start no command with a folder change", () => {
-  const session = readFileSync(
-    join(skillsFolder, "factory", "session.md"),
-    "utf8",
-  ).replace(/\s+/g, " ");
-  assert.match(session, /Never start a command with a folder change/);
-  assert.match(session, /full paths/);
-  assert.match(session, /The same goes for the feature check/);
-});
-
-// Card #775: a check spent most of an hour asleep, waiting for a trial run.
-
-test("building and checking wait in the browser, in short rounds, 10 minutes in all", () => {
-  const page = (...path: string[]) =>
-    readFileSync(join(skillsFolder, ...path), "utf8").replace(/\s+/g, " ");
-  const session = page("factory", "session.md");
-  assert.match(session, /`browser_wait_for`/);
-  assert.match(session, /`textGone`/);
-  assert.match(session, /10 minutes of waiting in all/);
-  assert.match(session, /Not proven/);
-  assert.match(session, /Never restart a product to keep/);
-  const check = page("check-feature", "SKILL.md");
-  assert.match(check, /session\.md#time-and-waiting/);
-  assert.match(check, /Not proven/);
-});
-
-// Card #759: a search tool that did not know the copy stopped a build at once.
-
-test("a search tool that refuses the copy is worked around, never a stop", () => {
-  const session = readFileSync(
-    join(skillsFolder, "factory", "session.md"),
-    "utf8",
-  ).replace(/\s+/g, " ");
-  assert.match(session, /code search or index tool/);
-  assert.match(session, /read and search the files directly and carry on/);
-  assert.match(session, /even when instructions call that tool required/);
-  assert.match(session, /worked without the tool/);
-  assert.match(session, /never a reason to stop/);
-  assert.match(session, /access limits still/);
-});
-
-// A tool that keeps failing ends the card with a setup stop, not endless tries.
-
-test("the builder tries a failing tool twice, then stops with setup", () => {
-  const stopping = readFileSync(
-    join(skillsFolder, "factory", "stopping.md"),
-    "utf8",
-  ).replace(/\s+/g, " ");
-  assert.match(stopping, /at most twice per failure/);
-  assert.match(stopping, /Finish `factory_problem` only when nothing/);
-  assert.match(stopping, /a trade-off, not a stop/);
-  assert.match(stopping, /Do not keep trying, wait/);
-});
-
-// Card #641: what was agreed in an exploration reaches the builder, gaps are
-// asked on the card, and the check compares with the drawings too.
+// What the two agents' pages keep from earlier cards.
 
 const words = (...path: string[]) =>
   readFileSync(join(skillsFolder, ...path), "utf8").replace(/\s+/g, " ");
 
-test("the builder reads the exploration first, then asks on the card, and never settles it only in its notes", () => {
-  // "Build as asked" stays for whether there is something to build.
+test("Build looks whether there is still something to do, and asks only what a person must say", () => {
+  const build = words("build", "SKILL.md");
+  assert.match(build, /Is there still something to do/);
+  assert.match(build, /Ask only/);
   assert.match(
-    words("implement", "SKILL.md"),
-    /When you are not sure there is something to build, build as asked/,
+    words("build", "docs", "keys.md"),
+    /never write down the real value|Never read, ask for or write down/,
   );
-  const implement = words("implement", "unclear.md");
-  assert.match(implement, /names something it does not explain/);
-  assert.match(implement, /lacks a part the card describes/);
-  assert.match(implement, /drawing and the text differ/);
-  assert.match(implement, /factory\/kobble\/explorations\/<id>\//);
-  assert.match(implement, /say so in the run file/);
-  assert.match(implement, /ask on the card before building that part/);
-  assert.match(implement, /suggested answer/);
-  assert.match(implement, /never settle it only in the run file/i);
-  assert.match(
-    implement,
-    /would another reasonable choice change what a person sees or gets/,
-  );
-  const look = words("factory", "first-look.md");
-  assert.match(look, /Is everything the card names explained/);
 });
 
-test("the feature check counts the drawings as agreed and does not pass a part that is there but empty", () => {
-  const check = words("check-feature", "drawings.md");
-  assert.match(check, /Its drawings are on the card/);
-  assert.match(check, /real content/);
-  const proof = words("check-feature", "proof.md");
-  assert.match(proof, /present but empty \(.*\) is Not proven/);
-  assert.match(proof, /real content from the running product/);
+test("Try it is somebody else's, and a part that is there but empty was not seen", () => {
+  assert.match(words("try-it", "SKILL.md"), /You didn't build this/);
+  assert.match(
+    words("try-it", "SKILL.md"),
+    /A tick for something you didn't see is not/,
+  );
+  assert.match(words("try-it", "docs", "screens.md"), /there but empty/);
 });
 
 test("the hand-off explains each named part of a screen in one line", () => {
@@ -220,7 +127,7 @@ test("try-out names its steps, its copy, its cleanup and where Sieve stops", () 
   );
   assert.match(text, /Stay with this feature/);
   assert.match(text, /When Sieve runs this, it stops after step 8/);
-  assert.match(text, /does not replace `check-feature`/);
+  assert.match(text, /does not replace `try-it`/);
 });
 
 test("the use-factory skill names what is unclear before an exploration, and tries a reported bug out first", () => {

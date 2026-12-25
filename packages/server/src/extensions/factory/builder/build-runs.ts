@@ -48,14 +48,9 @@ export type StepRun = {
 };
 
 // What a run that stopped at opening the pull request (GitHub did not
-// answer) leaves for the next one: the commit the checks passed on, and the
-// pull request's description, with what the builder did not prove. Only
+// answer) leaves for the next one: the commit the checks passed on. Only
 // opening it is left to do.
-export type PullRequestLeft = {
-  head: string;
-  description: string;
-  notProven?: string[];
-};
+export type PullRequestLeft = { head: string };
 
 export type CardRun = {
   card: number;
@@ -70,8 +65,6 @@ export type CardRun = {
   pullRequestLeft?: PullRequestLeft;
   // What is finished already (kept.ts), carried on to the next run.
   kept?: Kept;
-  // What the builder said it did not prove, until the check answers it.
-  doubts?: string[];
   // A merge job's run (merge-run.ts): it says nothing about where the card's
   // build carries on.
   merge?: boolean;
@@ -213,11 +206,6 @@ export class BuildRun {
     this.save();
   }
 
-  keepDoubts(doubts: string[]): void {
-    this.run.doubts = doubts;
-    this.save();
-  }
-
   keep(kept: Kept): void {
     this.run.kept = kept;
     this.save();
@@ -299,12 +287,6 @@ export function pullRequestLeftBy(
   card: number,
 ): PullRequestLeft | null {
   return lastRunThatGotOn(runs, card)?.pullRequestLeft ?? null;
-}
-
-// What the card's last run that said any left unproven: a job that goes on
-// later keeps them for the feature check to answer.
-export function doubtsOf(runs: CardRun[], card: number): string[] {
-  return runs.findLast((one) => one.card === card && one.doubts)?.doubts ?? [];
 }
 
 // Each card's last run, and over the last `of` runs, how many failed or

@@ -16,21 +16,19 @@
     "asks": "Kann anhalten und dich fragen"
   },
   "agent": "Agent: Claude Code",
-  "runner": "Runner: der eigene Code der Fabrik",
+  "runner": "Ablauf: Kobbles eigener Code",
   "addedBy": "Von {{extension}} hinzugefügt",
   "addedInstead": "Von {{extension}} hinzugefügt, statt {{step}}",
   "canAsk": "Kann anhalten und dich fragen",
-  "skillAbout": "Der Skill, dem der Agent in diesem Schritt folgt.",
+  "skillAbout": "Der Skill, dem er folgt. Tippe auf eine Seite, um sie zu lesen.",
   "outcomes": "Wohin es geht",
   "limit": "Grenze",
-  "does": "Was der Runner tut",
+  "does": "Was Kobble tut",
   "passes": "klappt → {{next}}",
   "asks": "{{when}} → hält an und fragt dich auf der Karte",
   "goesTo_one": "{{when}} → {{to}} (einmal, dann fragt er dich)",
   "goesTo_other": "{{when}} → {{to}} (bis zu {{count}} Mal, dann fragt er dich)",
   "close": "Schließen",
-  "readSkill": "Lesen, was er sagt",
-  "hideSkill": "Ausblenden",
   "lines": "Linien",
   "everyCard": "Jede Karte",
   "lineAbout": "Karten mit dem Label „{{label}}“ laufen diese Linie. Sie lässt aus: {{steps}}.",
@@ -57,7 +55,6 @@
   "when": {
     "conflict": "Konflikt",
     "red": "rot",
-    "needsChanges": "braucht Änderungen",
     "codeChanged": "Code geändert",
     "notTested": "so nicht getestet",
     "yes": "ja",
@@ -69,6 +66,19 @@
     "nothingToChange": "nichts zu ändern",
     "alreadyMerged": "schon zusammengeführt",
     "upgradedAlready": "schon aktualisiert",
-    "alreadyDone": "schon erledigt"
+    "alreadyDone": "schon erledigt",
+    "cardUnclear": "die Karte ist unklar",
+    "broken": "kaputt"
+  },
+  "readHere": "liest er hier",
+  "code": "Der Code dahinter",
+  "tools": {
+    "title": "Seine Werkzeuge",
+    "files": "Dateien, Befehle, Web",
+    "app": "Die App",
+    "wait": "Warten auf",
+    "note": "Notiz",
+    "ask": "Fragen",
+    "done": "Fertig"
   }
 }

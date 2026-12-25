@@ -4,23 +4,23 @@
 
 **Type:** Index · Answers: what can Kobble do today, and where does each feature live?
 
-Feature behavior, implementation, and checks. Server test names refer to `packages/server/test/`.
+Behavior, code and checks. Test names refer to `packages/server/test/`.
 
 | Feature                                                          | What it is                                                                                   | Brought by     | Page                 |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------- | -------------------- |
 | [The Factory](factory.md)                                        | The board, Bolt, [the build line](build-line.md), [one session](one-session.md)              | Factory        | `/factory`           |
 | [Factory readiness and run history](factory-history.md)          | Preparing build tools and tracking stops and retries                                         | Factory        | `/factory/flow`      |
 | [Stuck and paused cards](stuck-and-paused-cards.md)              | Stuck, Pause, Resume, Take it back, Close card                                               | Factory        | `/factory`           |
-| [Stuck cards](stuck-cards.md)                                    | The four kinds of stop, the typed finish                                                     | Factory        | `/factory`           |
+| [Stuck cards](stuck-cards.md)                                    | The Stuck bar and popup                                                                      | Factory        | `/factory`           |
 | [Taking over a card](taking-over-a-card.md)                      | Build here, a card another computer's factory holds                                          | Factory        | `/factory`           |
 | [Ready cards](ready-cards.md)                                    | A card is Ready only when no owner decision is left                                          | Factory        | `/factory`           |
 | [The status sign on a card](building-status.md)                  | What the builder does on each Building card, from any computer                               | Factory        | `/factory`           |
 | [When GitHub hiccups](github-hiccups.md)                         | Trying again, the ten-minute pause, opening only the pull request next time                  | Factory        | `/factory`           |
 | [A card's steps, live](live-steps.md)                            | A running card's line goes to the page alone                                                 | Factory        | `/factory`           |
 | [Merging](merging.md)                                            | Merge, Auto-merge, a clash settled by the builder                                            | Factory        | `/factory`           |
-| [Review answer](review-answer.md)                                | Next step                                                                                    | Factory        | `/factory`           |
+| [A card's page, and Review](card-page.md)                        | The page, its ticks, Review                                                                  | Factory        | `/factory`           |
 | [The builder's checks](factory-checks.md)                        | [Which run](checks-that-ran.md), [unreliable tests](unreliable-test.md), refused pushes      | Factory        | `/factory`           |
-| [The feature check](feature-check.md)                            | A checker uses the product like a person: journeys, errors, stand-ins, untestable            | Factory        | `/factory`           |
+| [Try it, the step](feature-check.md)                             | Somebody else tries a built card: how it ends                                                | Factory        | `/factory`           |
 | [A copy's own settings](copy-settings.md)                        | A copy's settings, and what the builder is told without an example                           | Factory        | `/factory`           |
 | [Explorations](explorations.md)                                  | Doodle, the whiteboard, the hand-off card                                                    | Explorations   | `/explorations`      |
 | [Quick questions in an exploration](exploration-questions.md)    | Doodle's quick questions, one at a time                                                      | Explorations   | `/explorations/<id>` |

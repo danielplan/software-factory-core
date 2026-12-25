@@ -1,0 +1,32 @@
+// A card's one page, as the server and the dashboard both know it: what
+// whoever tried it wrote, with its ticked and open lines read apart. Kobble
+// reads nothing else in it (extensions/factory/builder/page.ts).
+
+export type PageLine = {
+  ok: boolean;
+  // The words of the line.
+  text: string;
+  // What is written under it, in Markdown: shown when it is opened.
+  body: string;
+};
+
+export type Page = {
+  // The first heading, without its mark; none when it has none.
+  title: string | null;
+  // What comes before the first line, in Markdown.
+  intro: string;
+  lines: PageLine[];
+  // What comes after the lines, in Markdown.
+  after: string;
+};
+
+// How much of a page was proven: "2 of 9 not proven", or "All 7 proven".
+export type Proven = {
+  total: number;
+  // The open lines, by their words.
+  open: string[];
+};
+
+// The word Try it ends with.
+export const VERDICTS = ["works", "broken", "needs you"] as const;
+export type Verdict = (typeof VERDICTS)[number];

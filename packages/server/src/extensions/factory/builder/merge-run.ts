@@ -211,7 +211,6 @@ function cardRun({ options, now }: MergeParts, number: number, worker: string) {
       ? new BuildRun(options.runs, number, now, worker, "merge")
       : null,
     kept: { ...last?.kept, again: undefined },
-    doubts: last?.doubts ?? [],
   };
 }
 

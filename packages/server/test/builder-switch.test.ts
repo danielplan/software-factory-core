@@ -10,10 +10,9 @@ import {
   builderSwitchIn,
   rememberBuilder,
 } from "../src/extensions/factory/builder/builder-switch.ts";
-import {
-  markComment,
-  notProvenMark,
-} from "../src/extensions/factory/builder/protocol.ts";
+import { markComment } from "../src/extensions/factory/builder/protocol.ts";
+import { pageMark } from "../src/extensions/factory/builder/review-note.ts";
+import { readPage } from "../src/extensions/factory/builder/page.ts";
 import { type Kept, pretendClaude, project, setUp } from "./builder-stage.ts";
 
 // The builder's switch is remembered on this computer: switched off on a
@@ -52,11 +51,11 @@ test("switching the builder on the board is remembered; the coach's switch is no
   assert.deepEqual(told, [false]);
 });
 
-test("a card in Review shows its not-proven mark on the board even while the builder is off", async () => {
+test("a card in Review shows what is not proven on the board even while the builder is off", async () => {
   const { copy } = await project();
   const { claude } = pretendClaude(() => "Done.\nSTATUS: done");
   const note = markComment(
-    `Built.\n\n${notProvenMark(["The data changes on screen."])}`,
+    `Built.\n\n${pageMark({ page: readPage("- [ ] The data changes on screen."), word: "works" })}`,
     "review-ready",
   );
   const kept = new Map<number, Kept>([
@@ -75,18 +74,10 @@ test("a card in Review shows its not-proven mark on the board even while the bui
   ]);
   const { work } = setUp(kept, claude, copy, []);
   await work.refresh();
-  const marks = work.view().cards.map((c) => [c.number, c.notSeen]);
+  const marks = work.view().cards.map((c) => [c.number, c.proven]);
   work.stop();
   assert.deepEqual(marks, [
-    [
-      4,
-      {
-        count: 1,
-        of: null,
-        line: "The data changes on screen.",
-        answer: null,
-      },
-    ],
+    [4, { total: 1, open: ["The data changes on screen."] }],
     [5, null],
   ]);
 });

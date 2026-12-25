@@ -68,32 +68,29 @@ Claude Code is looked for on the PATH, then in its usual install folder
 (`~/.local/bin`, `~/.claude/local`); `CLAUDE_PATH` is used as it is.
 
 A branch opened by hand after its card was taken is found at Sync with main:
-the card goes to Backlog, stuck, saying where the branch is and how to free
-it, as when it is found at the start. Its box in Stuck says the two ways to free
-it: **Take it back**, or switch that folder to another branch and send.
+the card goes to Backlog, stuck, saying where the branch is, with **Take it
+back** ([stuck cards](stuck-cards.md)).
+
+## Something went wrong
+
+A step that ends on an error, a program or product that did not start, a failed
+install or a session that ended without its word twice over is no question. The
+card stays in Building, paused, saying what failed ("Something went wrong:
+Kobble tries again"), and is tried again after one minute and after five. The
+third time the same thing fails, a person is asked (`builder/retries.ts`). Any
+other word on the card starts the count again. Red tests, a change sent back
+and a clash have rounds of their own.
 
 A card in Building shows what the builder does on it (also while paused, held
 or stuck) as a sign: [the status sign](building-status.md).
 
-## Stuck cards
-
-What a stuck card shows, its four kinds and how a step ends:
-[stuck cards](stuck-cards.md).
-
-## What a stopped step says
-
-Every step ends with its [typed finish](stuck-cards.md#how-a-step-ends), so a
-stop always says what happened and what is needed. A feature check that stopped
-for want of a way to look goes to Review instead,
-[marked not proven](limited-feature-check.md).
-
 ## Where it lives
 
-| Part       | Where                                                                                                    |
-| ---------- | -------------------------------------------------------------------------------------------------------- |
-| The rules  | `packages/server/src/extensions/factory/builder/`: `holds.ts` (Pause), `card-controls.ts`, `by-hand.ts`  |
-| The routes | `packages/server/src/extensions/factory/card-control-routes.ts` (`POST /api/work/pause` …)               |
-| The page   | `packages/dashboard/src/extensions/factory/` (`card-controls.tsx`, `stuck-cards.tsx`, `stuck-close.tsx`) |
+| Part       | Where                                                                                                       |
+| ---------- | ----------------------------------------------------------------------------------------------------------- |
+| The rules  | `packages/server/src/extensions/factory/builder/`: `holds.ts` (Pause), `card-controls.ts`, `by-hand.ts`     |
+| The routes | `packages/server/src/extensions/factory/card-control-routes.ts` (`POST /api/work/pause` …)                  |
+| The page   | `packages/dashboard/src/extensions/factory/` (`card-controls.tsx`, `stuck-bar.tsx`, `stuck-close-card.tsx`) |
 
 ## Checked and not checked
 
@@ -105,6 +102,6 @@ the sign (`build-sign.test.ts`, `usage-limit.test.ts`); Take it back on a clean 
 with changes; Close card (`card-controls.test.ts`); the panel's words
 (`card-view.test.ts`, `stuck-view.test.ts` in the page); a missing git or
 Claude Code and a branch opened meanwhile (`tools-wait.test.ts`,
-`claude-command.test.ts` in the core); what a stopped step
-says (`builder-check-blocked.test.ts`, `stuck-view.test.ts`). Not tried by a test: the buttons in a browser. A factory that restarts forgets a Pause on
+`claude-command.test.ts` in the core); trying again (`retries.test.ts`,
+`builder-check-blocked.test.ts`). Not tried by a test: the buttons in a browser. A factory that restarts forgets a Pause on
 its way ([decision 0071](../../decisions/0071-the-owner-pauses-and-takes-back-cards.md)).
