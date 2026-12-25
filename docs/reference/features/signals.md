@@ -48,7 +48,9 @@ Signals come from:
   audio, a video, a document or pasted text, which Sieve reads into separate
   signals from the source `interview` ([interviews](interviews.md)); a note
   is a team member's own words or an idea parked from an exploration (the
-  source `note`; Doodle's park-an-idea tool writes one).
+  source `note`; Doodle's park-an-idea tool writes one). A parked idea
+  keeps its title, and the card **Fix** makes of it is named after it, unless
+  an agreed plan has a title of its own.
 
 Before launch, the empty Signals page sends the team to Personas, where the
 first signals come from.

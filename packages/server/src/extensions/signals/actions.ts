@@ -85,7 +85,7 @@ export async function fixSignals(
   try {
     const body = [toldAll(signals), more].filter(Boolean).join("\n\n");
     const card = await cards().create(
-      plan?.title ?? titleOf(cardWords(first)),
+      plan?.title ?? first.title ?? titleOf(cardWords(first)),
       plan ? withPlan(body, plan.text) : body,
       "todo",
     );
