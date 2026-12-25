@@ -15,7 +15,7 @@ export type Said = CardPanel["said"][number];
 export type Place = "todo" | "building" | "review" | "done";
 
 // The builder works a card in up to five sessions in a row.
-export const SESSIONS = 3;
+export const SESSIONS = 5;
 
 // Where a card is, for the icon beside the status line.
 export type Where = "building" | "asking" | "review" | "done" | "other";
@@ -53,7 +53,7 @@ function sessionAt(said: Said[], before: number): number {
 }
 
 // One short line for a builder note, in words that never repeat the note's
-// own text: which session of three it finished, what kind of word it was.
+// own text: which session of five it finished, what kind of word it was.
 export function noteLine(
   said: Said[],
   at: number,

@@ -48,3 +48,31 @@ the owner.
   Too small a card to show how a long one goes: that is only seen on real cards.
 - On screen: the Build step says "Up to 5 sessions"; the paused card (#56)
   says five in English, Italian and German.
+
+## Fixed while checking
+
+- The page's session counter (`card-view.ts`, `SESSIONS`) still said 3: a
+  card in its 4th or 5th session read "session 3 of 3". Now 5, with its test.
+- `stuck-cards.md` claimed five sessions were seen with the real Claude; they
+  were not.
+
+## Feature check
+
+### Journeys
+
+In the copy's demo project, real AI. Bolt is switched off again.
+
+1. **Seven small steps** (made-up card #914): built in one session, one commit
+   each, and on to Review.
+2. **A card that ends early twice** (#913, asked to finish `continue` after
+   each file): three sessions, no question to the owner; "Session 1 of 5
+   done", "Session 2 of 5 done". Sessions 2 and 3 are in the same Claude
+   transcript as session 1 and got the short "Go on" message.
+   ![live](issue-987-check-session-2.png)
+3. **Session 5 on screen**: made-up notes on #47 (this made Bolt take the card;
+   paused with its Pause button). "Building, session 5 of 5".
+   ![five of five](issue-987-check-session-5-of-5.png)
+4. **Paused card #56** in English, Italian, German says five; the Build step
+   says "Up to 5 sessions". No console errors.
+
+Not run: a build long enough to fill the context; Codex (not installed here).

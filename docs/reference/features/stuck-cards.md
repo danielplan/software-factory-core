@@ -103,5 +103,5 @@ page: `packages/dashboard/src/extensions/factory/` (`stuck-cards.tsx`,
 Checked by tests: what each result must have (`finish.test.ts`), the kind and
 words of a card (`stuck-view.test.ts` in the page). Seen in the running
 factory with the real Claude: `needs_you` (then answered, built and in
-Review), `factory_problem` (and its signal), `continue` after five sessions,
+Review), `factory_problem` (and its signal), `continue` after its last session,
 and a session that ended without a finish.
