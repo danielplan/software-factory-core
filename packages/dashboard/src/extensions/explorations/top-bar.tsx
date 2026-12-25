@@ -13,6 +13,7 @@ import { handOffMissing, missingWords } from "./hand-off-needs";
 import { PlanSwitch } from "./plan-switch";
 import { pressHandOff } from "./top-bar-press";
 import { UnfinishedHandOff, useHandOffWords } from "./unfinished-hand-off";
+import { runsApp } from "./running.ts";
 
 // Hand off the agreed prototype, or, without one (an idea that changes no
 // screen), the board's agreed choices and notes; off, with the reason in
@@ -29,10 +30,8 @@ function HandOffButton({
 }>) {
   const t = useTranslation().t;
   const { board } = page;
-  const agreed = board.things.find(
-    (one) => one.kind === "prototype" && one.agreed,
-  );
-  const key = agreed?.kind === "prototype" ? agreed.key : "";
+  const agreed = board.things.find((one) => runsApp(one) && one.agreed);
+  const key = agreed && runsApp(agreed) ? agreed.key : "";
   // What the board still lacks, said next to the button: a switched-off
   // button shows no tooltip, so the words are on the page. Prototypes never
   // made are left out, as the server leaves them out.

@@ -17,6 +17,7 @@ import { handOffMissing, missingWords } from "./hand-off-needs";
 import { useShowOnBoard } from "./show-on-board";
 import { PlanShown } from "./show-plan";
 import { pressHandOff, TopBarPress } from "./top-bar-press";
+import { runsApp } from "./running.ts";
 
 type Wrap = NonNullable<ExplorationPage["talk"]["messages"][number]["wrap"]>;
 
@@ -30,8 +31,8 @@ export function WrapUp({
   const top = use(TopBarPress);
   const { things } = page.board;
   const prototype =
-    things.find((one) => one.kind === "prototype" && one.agreed) ??
-    things.findLast((one) => one.kind === "prototype");
+    things.find((one) => runsApp(one) && one.agreed) ??
+    things.findLast(runsApp);
   const missing = handOffMissing(things, page.unmade);
   return (
     <div className="grid gap-2.5">

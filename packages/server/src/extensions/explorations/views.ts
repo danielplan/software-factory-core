@@ -181,7 +181,8 @@ export function explorationsView(
         .filter((thing) => thing.kind !== "mark")
         .map((thing) => ({
           id: thing.id,
-          kind: thing.kind,
+          // A card that runs the app reads as what there is to try.
+          kind: runsApp(thing) ? ("prototype" as const) : thing.kind,
           agreed: thing.agreed,
           label: labelOf(thing, exploration.idea),
         })),

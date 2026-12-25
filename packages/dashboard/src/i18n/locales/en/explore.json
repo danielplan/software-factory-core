@@ -251,6 +251,7 @@
     "copied": "Copied",
     "bigger": "Bigger",
     "biggerAbout": "This card, large.",
+    "show": "Show",
     "versionBefore": "The version before",
     "versionAfter": "The newer version",
     "version": "{{at}} of {{of}}",

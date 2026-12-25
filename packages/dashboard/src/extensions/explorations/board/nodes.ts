@@ -17,6 +17,7 @@ import {
 import { foldedCards } from "./away.ts";
 import { laneOf } from "./lane.ts";
 import { laneWidth } from "./lane-size.ts";
+import { runsApp } from "../running.ts";
 
 export type Thing = ExplorationPage["board"]["things"][number];
 
@@ -245,7 +246,7 @@ export function edgesOf(
 ): Edge[] {
   const agreed = new Set(
     page.board.things
-      .filter((thing) => thing.kind === "prototype" && thing.agreed)
+      .filter((thing) => runsApp(thing) && thing.agreed)
       .map((thing) => thing.id),
   );
   const folded = foldedCards(page.board.things, unfolded);

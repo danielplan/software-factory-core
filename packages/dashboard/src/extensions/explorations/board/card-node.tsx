@@ -1,5 +1,6 @@
 // A card with no type: its title, what is written on it, Bigger, the version
-// before when there is one, and, under the card taken, the ones put away.
+// before when there is one, and, under the card taken, the ones put away. One
+// that runs the app shows it above what is written (card-app.tsx).
 
 import type { NodeProps } from "@xyflow/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -11,7 +12,10 @@ import { cn } from "@/lib/utils";
 import { awayUnder } from "./away";
 import { CardBigger } from "./card-bigger";
 import { CardContent } from "./card-content";
+import { AppVersionBefore, CardApp } from "./card-app";
 import { UnfoldedContext } from "./card-unfolded";
+import { isAppCard } from "../running.ts";
+import { FRAMES } from "./screen-kind";
 import { Frame, useBoardDo } from "./frame";
 import type { ThingNode } from "./nodes";
 import { SketchWidthsContext } from "./sketch-widths";
@@ -42,10 +46,15 @@ export function CardNode({ data }: NodeProps<ThingNode>) {
       onNeed={onNeed}
     />
   );
+  const app = isAppCard(thing) ? thing : null;
   return (
     <Frame
       data={data}
-      width={widthOf(thing.id)}
+      width={
+        app
+          ? FRAMES[app.screen ?? "desktop"].shown.width + 30
+          : widthOf(thing.id)
+      }
       bar={
         <Head
           title={thing.title}
@@ -57,11 +66,18 @@ export function CardNode({ data }: NodeProps<ThingNode>) {
             });
           }}
         >
-          <CardBigger title={thing.title}>{content}</CardBigger>
+          {app ? (
+            <AppVersionBefore card={app} page={page} />
+          ) : (
+            <CardBigger title={thing.title}>{content}</CardBigger>
+          )}
         </Head>
       }
     >
-      <div className={cn(thing.away && "opacity-60")}>{content}</div>
+      <div className={cn(thing.away && "opacity-60")}>
+        {app && !thing.away && <CardApp card={app} page={page} />}
+        {content}
+      </div>
       {thing.away && <BringBack act={act} id={thing.id} />}
       {others.length > 0 && <Others card={thing.id} count={others.length} />}
     </Frame>

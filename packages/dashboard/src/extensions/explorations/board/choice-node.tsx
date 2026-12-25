@@ -23,6 +23,7 @@ import { Frame, useBoardDo } from "./frame";
 import { RecommendedBadge } from "./recommended-badge";
 import type { ThingNode } from "./nodes";
 import { questionOf } from "./question";
+import { runsApp } from "../running.ts";
 
 type Choice = Extract<ThingNode["data"]["thing"], { kind: "choice" }>;
 type Option = Choice["options"][number];
@@ -50,7 +51,7 @@ export function ChoiceNode({ data }: NodeProps<ThingNode>) {
     page.board.links.flatMap((link) => {
       if (link.from !== thing.id) return [];
       const to = page.board.things.find((one) => one.id === link.to);
-      if (to?.kind !== "prototype") return [];
+      if (!to || !runsApp(to)) return [];
       return to.variants?.map((one) => one.key) ?? [link.label];
     }),
   );
