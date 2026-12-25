@@ -192,7 +192,7 @@ async function restarted(tried: { at: string; stale: boolean } | null) {
   cut.begin("implement");
   cut.end("passed", null);
   cut.keep({
-    built: { description: "Added a greeting." },
+    built: true,
     ...(tried ? { tried } : {}),
   });
   work.switch("build", true);

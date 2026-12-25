@@ -58,6 +58,13 @@
   Comments keep no record of column moves. Keep: read what the builder waits
   for from the last note, not from the column (`stuckOf`)
   ([card 879](../../../factory/runs/issue-879-stuck-box-whole-question.md)).
+- **What a step said is gone with its job.** A job that goes on at a later
+  step skips Implement, so a description kept only in memory came out empty
+  and a pull request had pictures and no words. Keep: what a later step needs
+  is written on the card's branch and read back (`builder/built-file.ts`). Such
+  a commit is not building: it moves the commit Implement started from, or a
+  check that passed before a restart is run again
+  ([card 867](../../../factory/runs/issue-867-before-after.md)).
 - **Merging a reverted card's branch brings nothing back.** Main already holds
   its commits and then their revert, so an "Again" card finds its old work
   gone. Keep: revert the revert (`git revert <the revert>`), settle what main
@@ -65,3 +72,7 @@
   old run file comes back too: name it after the new card (`git mv`) and fix
   its links, or the checks refuse it
   ([card 890](../../../factory/runs/issue-890-drop-again.md)).
+- **What is kept is not what this job did.** Reading the kept words back made a
+  Resolve comment repeat the card's description and an old proof. Keep: the
+  whole card's words (the description) and this round's (the comment) are
+  passed apart, and a job that only catches up says so (`catchUp`).

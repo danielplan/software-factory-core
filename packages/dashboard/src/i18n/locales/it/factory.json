@@ -18,7 +18,6 @@
     "failed": "Non è stato possibile farla entrare"
   },
   "showAll": "Mostra tutte e {{n}}",
-  "reviewSettings": "Impostazioni di Da rivedere",
   "readAgain": "Rileggi",
   "openOn": "Apri su {{site}}",
   "builder": {
@@ -208,8 +207,11 @@
     "replaces": "Una nuova chiave sostituisce quella salvata, che non viene mai mostrata. Resta solo su questo computer; l'IA non la vede mai."
   },
   "autoMerge": {
-    "on": "Si unisce da sola quando tutto è provato",
-    "off": "Aspetta che la unisci tu"
+    "on": "Unione automatica attiva",
+    "off": "Unione automatica disattivata",
+    "needYou": "Le schede provate si uniscono da sole. Queste hanno bisogno di te.",
+    "proven": "Le schede provate si uniscono da sole.",
+    "everyCard": "Ogni scheda aspetta che la unisci tu."
   },
   "proof": {
     "title": "Cosa è stato provato",
@@ -231,10 +233,6 @@
     "notCheckedTitle": "Non controllato",
     "notCheckedIntro": "La verifica della funzione non ha guardato queste cose, quindi la scheda non viene unita da sola.",
     "tryIt": "Provalo"
-  },
-  "mergeAll": {
-    "button": "Unisci tutte",
-    "done": "{{merged}} unite, {{resolving}} di nuovo in Da fare per prendere main, controllare e unire."
   },
   "pause": {
     "pause": "Metti in pausa",

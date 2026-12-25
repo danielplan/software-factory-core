@@ -19,7 +19,7 @@ import { OneAtATime } from "../../../prototypes/one-at-a-time.ts";
 import { BuildLine } from "./build-line.ts";
 import type { Kept } from "./kept.ts";
 import type { LineTools } from "./line-tools.ts";
-import { cardCopyName } from "./card-copies.ts";
+import { cardCopyName } from "./card-folders.ts";
 import { withJobClaim } from "./job-claims.ts";
 import { FACTORY_LINE } from "./factory-line.ts";
 import { BuildRun, recordedOf, recordRunResponse } from "./build-runs.ts";
@@ -45,6 +45,10 @@ import {
 } from "./stopped-step.ts";
 
 export type { JobsOptions } from "./jobs-options.ts";
+
+// Built already, and asked only to take in the newest main.
+const catchesUp = (card: BoardCard) =>
+  onlyCatchesUp(card, [RESOLVE_ASK, MERGE_ASK, RESUME_ASK, BACK_ASK]);
 
 export class Jobs {
   private readonly options: JobsOptions;
@@ -222,7 +226,8 @@ export class Jobs {
       kept: keptFor(card, earlier.kept),
       onKeep: (kept) => record?.keep(kept),
       ...passedOn(this.options),
-      ...saidBefore(flow, resumeAt, earlier),
+      ...descriptionOf(earlier.opening),
+      catchUp: catchesUp(card),
       onlyPullRequestLeft: (found) => record?.leavePullRequest(found),
     });
     try {
@@ -317,30 +322,13 @@ export class Jobs {
   // walks the runner's part of it (catchUpFlow).
   private flow(card: BoardCard): FlowLine {
     const flow = this.options.flow?.(card.labels) ?? FACTORY_LINE;
-    return onlyCatchesUp(card, [RESOLVE_ASK, MERGE_ASK, RESUME_ASK, BACK_ASK])
-      ? catchUpFlow(flow)
-      : flow;
+    return catchesUp(card) ? catchUpFlow(flow) : flow;
   }
 
   // The builder's turn on the card's branch (turn.ts).
   private async say(number: number, text: string, note: Note) {
     await this.options.cards.comment(number, markComment(text, note));
   }
-}
-
-// The pull request's description when Build is not run again: what it said
-// when it was, or what the run before left.
-function saidBefore(
-  flow: FlowLine,
-  resumeAt: string | null,
-  earlier: Awaited<ReturnType<typeof earlierRun>>,
-) {
-  const building = flow.line.some((one) => one.id === "implement");
-  const description = earlier.kept.built?.description;
-  return {
-    ...(resumeAt !== null && building && description ? { description } : {}),
-    ...descriptionOf(earlier.opening),
-  };
 }
 
 // Asked to check again: it is tried afresh.

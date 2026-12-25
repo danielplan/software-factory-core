@@ -1,6 +1,6 @@
 // The build line's "Open the pull request" step: opens the card's pull
 // request (or updates the one there is) with Implement's description, what
-// is still open and the screenshots the branch adds. A branch with no change
+// is still open, its pictures and the check's proof (description.ts). A branch with no change
 // from main has nothing to open: the builder found the card done already,
 // says so, and the card goes to Done (a pull request with no commits is
 // refused by the code host, and the card would be taken again and again).
@@ -30,7 +30,12 @@ import {
   proofOfNote,
 } from "./protocol.ts";
 import { answerOf } from "./review-answer.ts";
-import { openOrUpdate } from "./pull-requests.ts";
+import type { Picture } from "./pictures.ts";
+import {
+  askedToCheckAgain,
+  openOrUpdate,
+  type Round,
+} from "./pull-requests.ts";
 import type { Outcome } from "./walk.ts";
 
 export type HandOverTools = {
@@ -54,17 +59,56 @@ export const CHANGED_SINCE_TESTS =
 // request as a whole (it asks a few times).
 export type HandOverCalls = { call: CodeHostCall; open: CodeHostCall };
 
-// What the step says: the pull request's description, and what the builder
-// did not prove (the feature check answers each; without a check they are
-// what is open).
-export type Said = { description: string; doubts: string[] };
+// What the step says: the pull request's description, what the builder did
+// not prove (the feature check answers each; without a check they are what
+// is open), its pictures, and what this round alone made.
+export type Said = {
+  description: string;
+  doubts: string[];
+  pictures: Picture[];
+  round: Round;
+};
+
+// The whole card's words and pictures, and this round's. A round built
+// nothing when the job only caught up with main (it says its own words, a
+// clash settled) or hands the card over a second time, main having moved
+// (it says nothing more).
+export function saidOf({
+  own,
+  since,
+  caughtUp,
+  handedOver,
+  ...whole
+}: Omit<Said, "round"> & {
+  own: string;
+  since: string | undefined;
+  caughtUp: boolean;
+  handedOver: boolean;
+}): Said {
+  const round =
+    !caughtUp && !handedOver
+      ? {
+          text: whole.description,
+          pictures: whole.pictures,
+          since,
+          proof: true,
+        }
+      : {
+          text: handedOver ? "" : own,
+          pictures: [],
+          since: undefined,
+          proof: false,
+        };
+  return { ...whole, round };
+}
 
 export async function openPullRequest(
   tools: HandOverTools,
-  { description, doubts }: Said,
+  said: Said,
   { call, open }: HandOverCalls,
 ): Promise<Outcome> {
   const { card, cards, codeHost, at } = tools;
+  const { description, doubts } = said;
   const copy = (await at.build()).path;
   const base = await call(() => codeHost.baseBranch());
   const changed = await changedFiles(copy, base);
@@ -99,11 +143,24 @@ export async function openPullRequest(
   const found = foundFor(copy, card, doubts, (file) =>
     codeHost.fileLink(pushed, file),
   );
-  const text = [withoutOpenList(description), ...openSections(found)]
-    .filter(Boolean)
-    .join("\n\n");
-  await open(() => openOrUpdate(codeHost, card, text, at, none));
+  const built = builtFor(card, said, openSections(found));
+  await open(() => openOrUpdate(codeHost, card, built, at, none));
   return { kind: "pass" };
+}
+
+// What the pull request says of the build, each part with what is open. Only
+// checked again: nothing was built in this round, but the proof is its own.
+function builtFor(card: BoardCard, said: Said, open: string[]) {
+  const withOpen = (text: string) =>
+    [withoutOpenList(text), ...open].filter(Boolean).join("\n\n");
+  const round = askedToCheckAgain(card)
+    ? { text: "", pictures: [], since: undefined, proof: true }
+    : said.round;
+  return {
+    text: withOpen(said.description),
+    pictures: said.pictures,
+    round: round.proof ? { ...round, text: withOpen(round.text) } : round,
+  };
 }
 
 // The list of what is open is the factory's, made from the check's result:

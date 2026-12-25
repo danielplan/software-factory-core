@@ -10,8 +10,8 @@ A copy of a project's code with its installed packages takes a gigabyte or
 more, and a full disk breaks the whole computer. Two things keep it from
 that ([decision 0100](../../decisions/0100-the-hub-keeps-the-disk-from-filling-up.md)):
 the hub tidies the copies of every project it knows, also while that
-project's factory is closed, and nothing makes a copy before the disk has
-room.
+project's factory is closed, and nothing makes a copy, or runs a card's
+checks, before the disk has room.
 
 ## The hub tidies every project
 
@@ -24,8 +24,9 @@ at every project once an hour, every five minutes while a disk has less than
   Settings › Prototypes (14 unless set; 0 never), or after an hour unused
   while the disk is nearly full.
 
-The builder's copies go by themselves once their card leaves building ([the
-builder's working copies](build-copies.md)).
+The builder's copies go by their card ([the builder's working
+copies](build-copies.md)): the hub empties idle ones and takes away those of
+merged or closed cards.
 
 What may go is as before: never a copy with unsaved work (no new files
 either), a running or a locked one. Nothing outside the projects' copies is
@@ -66,8 +67,28 @@ prototype copies unused for an hour), then looked at again.
 - **The upgrade's copy** (`updates/upgrade-room.ts`): the same words, as the
   upgrade's error; it is tried again later.
 
+## While a card is built
+
+The disk can fill after a card is taken. The builder looks again, tidying first
+as above (`withRoom` and `waitForRoom` in `builder/disk-pause.ts`):
+
+- **Before the checks**, also on the round after a fix: still too little room,
+  and the card waits as above, keeping its work. It goes on at the checks, not
+  at Implement.
+- **When a check fails and the disk is below 10 GB by then**, the failure does
+  not count and no agent is asked to fix it. The checks run again at once when
+  tidying made room, else after the wait. After two such reruns in one job the
+  result counts.
+- **The check on main** ([main check](factory-checks.md)) waits the same way,
+  and what it found on a full disk is not kept.
+- **Before merging**, when main moved since the checks, they run again
+  ([the merge step](factory.md)) and wait the same way. The merge itself
+  takes no room, and nothing runs after it.
+
 ## What was checked
 
+`disk-wait-checks.test.ts` and `main-fails.test.ts` (the points above, with a
+pretend disk). Also
 `disk-room.test.ts`, `disk-wait.test.ts` (a card with too little room waits
 in To do, once; the copies are tidied first), `tidy-projects.test.ts`,
 `hub-tidying.test.ts` (a closed project tidied, one with its factory running
@@ -82,3 +103,5 @@ gives its own figure in `KOBBLE_FREE_BYTES`, which `disk-room.ts` takes.
 - A closed project's merged pull requests' copies are not swept by the hub
   (that needs the code host); they go with the next sweep of the factory.
 - No page shows the space each project takes.
+- A disk that fills and frees itself while the checks run is not noticed:
+  that failure counts.

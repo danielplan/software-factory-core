@@ -108,6 +108,15 @@ export function pretendGitHub(taking: Taking = {}) {
     },
     { id: "item-d", fieldValueByName: null, content: null },
   ];
+  // An item put on top of the board, or right after another one.
+  const place = (number: number, after: number | null) => {
+    const entries = [...issues].filter(([one]) => one !== number);
+    const moved = [...issues].filter(([one]) => one === number);
+    const at = entries.findIndex(([one]) => one === after) + 1;
+    entries.splice(at, 0, ...moved);
+    issues.clear();
+    for (const [one, issue] of entries) issues.set(one, issue);
+  };
   // The board through GitHub's API: its items, its Status field, a move.
   const node = (n: number) => ({
     number: n,
@@ -130,6 +139,12 @@ export function pretendGitHub(taking: Taking = {}) {
           },
         },
       });
+    }
+    if (query.includes("updateProjectV2ItemPosition")) {
+      const item = /itemId: "item-(\d+)"/.exec(query)?.[1];
+      const after = /afterId: "item-(\d+)"/.exec(query)?.[1];
+      place(Number(item), after === undefined ? null : Number(after));
+      return says({ data: {} });
     }
     if (query.includes("updateProjectV2ItemFieldValue")) {
       const item = /itemId: "item-(\d+)"/.exec(query)?.[1];

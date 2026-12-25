@@ -49,3 +49,13 @@ test("the run file says why nothing changes: nothing owed", () => {
     false,
   );
 });
+
+test("the note in the factory's own run folder counts too", () => {
+  const run = "factory/runs/issue-5-fix.md";
+  assert.equal(
+    knowledgeOwed(["src/fix.ts", run], (file) =>
+      file === run ? `${NOTHING_TO_KEEP} a typo.` : "",
+    ),
+    false,
+  );
+});

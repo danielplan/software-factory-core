@@ -12,34 +12,28 @@ import { randomUUID } from "node:crypto";
 import type { PlacedStep } from "@software-factory/core";
 
 import { headOf } from "../../../push.ts";
+import { keepBuilt, readBuilt } from "./built-file.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import { ChecksStep } from "./checks-step.ts";
-import { withImplementProducts } from "./implement-products.ts";
+import { implementSessions } from "./implement-sessions.ts";
 import { codeOf, Keeping } from "./kept.ts";
 import { keepKnowledge } from "./knowledge-kept.ts";
 import { lookAtMain } from "./main-check.ts";
-import {
-  buildPrompt,
-  fixChecksPrompt,
-  resolvePrompt,
-  stepPrompt,
-} from "./prompts.ts";
-import { earlierWork } from "./run-file.ts";
+import { fixChecksPrompt, resolvePrompt, stepPrompt } from "./prompts.ts";
 import type { Answer, Conversation, LineTools } from "./line-tools.ts";
 import { startCard } from "./claim.ts";
-import { openPullRequest, type Said } from "./hand-over.ts";
+import { openPullRequest, type Said, saidOf } from "./hand-over.ts";
 import { mergeCard } from "./merge-step.ts";
 import { OwnSteps } from "./try-step.ts";
 import { askIfProven, toReview } from "./proven-step.ts";
 import { type CodeHostCall, codeHostCall } from "../../../code-host-calls.ts";
 import { ALREADY_DONE, beforeTaking, doneAlready } from "./take-guards.ts";
 import type { Ending } from "./endings.ts";
-import { readNote } from "./protocol.ts";
+import type { Picture } from "./pictures.ts";
 import { readyOnMain } from "./ready-on-main.ts";
 import { waitForRoom } from "./disk-pause.ts";
 import { waitForFolder } from "./folder-busy.ts";
 import { Paused, pauseOf } from "./usage-limit.ts";
-import { CONTINUE_SESSIONS, runSessions } from "./sessions.ts";
 import { type Outcome, outcomeOf, setupStop, type StepInput } from "./walk.ts";
 
 export type { Answer, Conversation, LineTools };
@@ -78,6 +72,12 @@ export class BuildLine {
   private description: string;
   // What it said it did not prove: the feature check settles each.
   private notProven: string[];
+  // The pictures Implement gave; none yet: it has not run in this job.
+  private pictures: Picture[] | undefined;
+  // The commit this round's Implement started from.
+  private since: string | undefined;
+  // Whether this job handed the card over once: main then moved before Merge.
+  private handedOver = false;
   // The checks, with what their rounds keep (checks-step.ts).
   private readonly checksStep: ChecksStep;
   // Calls to the code host or the board, each tried again when GitHub
@@ -129,8 +129,10 @@ export class BuildLine {
       return await this.handingOver((said, calls) =>
         atTheEnd(this.tools, said, calls),
       );
-    if (step.conversation === "own")
+    if (step.conversation === "own") {
+      await this.restore();
       return await this.ownSteps.run(step, input);
+    }
     return outcomeOf(await this.stepTurn(step, input));
   }
 
@@ -212,14 +214,11 @@ export class BuildLine {
   // products running (implement-products.ts); what it says when it
   // is becomes the pull request's description.
   private async implement(input: StepInput): Promise<Outcome> {
-    const { card } = this.tools;
-    const continued =
-      card.stage === "doing" ||
-      card.thread.some((m) => readNote(m.body) === "started");
     this.keeping.set({ built: undefined });
-    let sessions = 0;
     const [{ answer, gaveUp }, changed] = await this.watched(() =>
-      this.sessions(continued, input, () => (sessions += 1)),
+      implementSessions(this.tools, input.report, (prompt, needs) =>
+        this.turn(prompt, undefined, needs, "build"),
+      ),
     );
     if (gaveUp !== null)
       return { kind: "stop", text: gaveUp.text, note: gaveUp.note };
@@ -238,36 +237,33 @@ export class BuildLine {
       const [, keptMore] = await this.watched(() => this.keepKnowledge());
       // What it built now is tried afresh.
       if (changed || keptMore) this.keeping.set({ tried: undefined });
-      this.keeping.set({ built: { description: this.description } });
+      this.keeping.set({ built: true });
+      this.pictures = answer.pictures ?? this.pictures ?? [];
+      this.since = this.ownSteps.builtFrom;
+      this.ownSteps.builtFrom = await keepBuilt(
+        this.tools,
+        {
+          description: this.description,
+          notProven: this.notProven,
+          pictures: this.pictures,
+          since: this.since,
+        },
+        this.ownSteps.builtFrom,
+      );
     }
     return outcomeOf(answer);
   }
 
-  private async sessions(
-    continued: boolean,
-    input: StepInput,
-    started: () => number,
-  ) {
-    const { card } = this.tools;
-    return await runSessions(continued, {
-      session: async (earlier) => {
-        const nth = started();
-        if (nth > 1) this.tools.onSession?.(nth, CONTINUE_SESSIONS);
-        const copy = (await this.tools.at.build()).path;
-        const work = earlier ? earlierWork(copy, card.number) : null;
-        return withImplementProducts(
-          this.tools,
-          buildPrompt(card, work, this.tools.at.name, input.report),
-          (prompt, needs) => this.turn(prompt, undefined, needs, "build"),
-        );
-      },
-      head: async () => headOf((await this.tools.at.build()).path),
-      progress: (n, of, text) =>
-        this.tools.say(
-          `Session ${String(n)} of ${String(of)} done:\n\n${text}`,
-          "progress",
-        ),
-    });
+  // What an earlier job built, when this one did not run Implement.
+  private async restore(): Promise<void> {
+    if (this.pictures !== undefined) return;
+    const copy = (await this.tools.at.build()).path;
+    const kept = readBuilt(copy, this.tools.card.number);
+    if (!kept) return;
+    this.description = kept.description;
+    this.notProven = [...new Set([...this.notProven, ...kept.notProven])];
+    this.pictures = kept.pictures;
+    this.since = kept.since;
   }
 
   private async fixChecks(input: StepInput): Promise<Outcome> {
@@ -325,8 +321,22 @@ export class BuildLine {
     ) => Promise<Outcome>,
   ): Promise<Outcome> {
     try {
-      const said = { description: this.description, doubts: this.notProven };
-      return await step(said, this.calls());
+      // What this job's own steps said, before what an earlier one kept.
+      const own = this.description;
+      await this.restore();
+      const said = saidOf({
+        own,
+        description: this.description,
+        doubts: this.notProven,
+        pictures: this.pictures ?? [],
+        since: this.since,
+        handedOver: this.handedOver,
+        caughtUp: this.tools.catchUp ?? false,
+      });
+      const outcome = await step(said, this.calls());
+      // A step sent back (code changed since its tests) handed nothing over.
+      if (outcome.kind !== "fail") this.handedOver = true;
+      return outcome;
     } catch (error) {
       if (pauseOf(error, new Date()) instanceof Paused)
         this.tools.onlyPullRequestLeft?.({

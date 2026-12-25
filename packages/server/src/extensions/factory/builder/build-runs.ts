@@ -264,12 +264,24 @@ export function passedBeforeStop(runs: CardRun[], card: number): string[] {
     .map((one) => one.step);
 }
 
+// The card's last run, past those that only waited before reaching the work
+// (no room on the disk yet, GitHub silent): what the run before them left
+// still holds.
+function lastRunThatGotOn(runs: CardRun[], card: number): CardRun | undefined {
+  return runs.findLast((one) => {
+    const step = one.steps.at(-1);
+    const waited =
+      step?.reason === "transient" && ["take", "sync"].includes(step.step);
+    return one.card === card && !waited;
+  });
+}
+
 // The step the card's last run ended on, stopped for the owner (a question,
 // or a person's word needed), so the answer goes on at that step and not at
 // the first agent step (walk.ts). None when the run was closed by the
 // factory (passedBeforeStop), or ended any other way.
 export function stoppedAtStep(runs: CardRun[], card: number): string | null {
-  const last = runs.filter((one) => one.card === card).at(-1);
+  const last = lastRunThatGotOn(runs, card);
   if (!last || last.ended === null) return null;
   const step = last.steps.at(-1);
   return step?.outcome === "stopped" ? step.step : null;
@@ -281,9 +293,7 @@ export function pullRequestLeftBy(
   runs: CardRun[],
   card: number,
 ): PullRequestLeft | null {
-  return (
-    runs.filter((one) => one.card === card).at(-1)?.pullRequestLeft ?? null
-  );
+  return lastRunThatGotOn(runs, card)?.pullRequestLeft ?? null;
 }
 
 // What the card's last run that said any left unproven: a job that goes on

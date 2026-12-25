@@ -1,17 +1,17 @@
 // What a card's build keeps with its run (build-runs.ts), so a job that goes
-// on later, after a restart too, never does finished work again: what Build
-// said, which code passed the tests, and where Try it looked.
+// on later, after a restart too, never does finished work again: that Build
+// finished, which code passed the tests, and where Try it looked.
 
 import { createHash } from "node:crypto";
 import { relative, sep } from "node:path";
 
 import { run } from "@software-factory/core";
 
-import { runsFolderOf } from "./copy-products.ts";
+import { runsFolderOf } from "./run-folder.ts";
 
 export type Kept = {
-  // Build is finished; its words are the pull request's description.
-  built?: { description: string };
+  // Build is finished; what it said is in the built file (built-file.ts).
+  built?: boolean;
   // The code all tests passed on (codeOf).
   tested?: string;
   // The commit Try it passed on; `stale` when the product was changed for

@@ -149,7 +149,7 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     id: "proven",
     name: "Everything proven?",
     about:
-      "Yes only when the feature check proved every promise, looked at all of it and listed nothing as not checked, and Merge by itself is on; your Merge counts as the yes. Else the card is in Review, with what is open.",
+      "Yes only when the feature check proved every promise, looked at all of it and listed nothing as not checked, and Auto-merge is on; your Merge counts as the yes. Else the card is in Review, with what is open.",
     phase: "hand-over",
     who: "runner",
     icon: "decision",

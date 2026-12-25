@@ -4,13 +4,7 @@
 // it whole after each check, with the Proof for people to read and the result
 // itself as a hidden block, the only part that is read back.
 
-import {
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import {
@@ -18,13 +12,8 @@ import {
   type CheckedPromise,
   type CheckResult,
 } from "./check-result.ts";
-import { runsFolderOf } from "./copy-products.ts";
-
-const START = "<!-- software-factory:check";
-const END = "-->";
-
-export const checkFileName = (card: number) =>
-  `issue-${String(card)}-feature-check.md`;
+import { keptBlock, readKept } from "./kept-block.ts";
+import { checkFileName, runsFolderOf } from "./run-folder.ts";
 
 const fileOf = (copy: string, card: number) =>
   join(runsFolderOf(copy), checkFileName(card));
@@ -36,22 +25,8 @@ export function forgetCheck(copy: string, card: number): void {
 // The last check's result; null when the card has none (or one from before
 // the factory kept it).
 export function readCheck(copy: string, card: number): CheckResult | null {
-  const file = fileOf(copy, card);
-  if (!existsSync(file)) return null;
-  const text = readFileSync(file, "utf8");
-  const from = text.lastIndexOf(START);
-  const to = text.indexOf(END, from);
-  if (from === -1 || to === -1) return null;
-  try {
-    const read = CHECK_RESULT.safeParse(
-      JSON.parse(text.slice(from + START.length, to)),
-    );
-    return read.success
-      ? { ...read.data, promises: read.data.promises ?? [] }
-      : null;
-  } catch {
-    return null;
-  }
+  const read = readKept(fileOf(copy, card), "check", CHECK_RESULT);
+  return read ? { ...read, promises: read.promises ?? [] } : null;
 }
 
 export function writeCheck(
@@ -63,17 +38,13 @@ export function writeCheck(
 ): void {
   const folder = runsFolderOf(copy);
   mkdirSync(folder, { recursive: true });
-  // JSON that cannot close the comment it sits in.
-  const json = JSON.stringify(result)
-    .replaceAll("<", "\\u003c")
-    .replaceAll(">", "\\u003e");
   const page = [
     `# Feature check of card #${String(card)}`,
     // A formatter leaves the agent's words, and the block, as they are.
     "<!-- prettier-ignore-start -->",
     description,
     ...proofText(result, (path) => relative(folder, join(copy, path))),
-    `${START} ${json} ${END}`,
+    keptBlock("check", result),
     "<!-- prettier-ignore-end -->",
   ];
   writeFileSync(

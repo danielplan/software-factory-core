@@ -18,7 +18,6 @@
     "failed": "Could not let it in"
   },
   "showAll": "Show all {{n}}",
-  "reviewSettings": "Review settings",
   "readAgain": "Read it again",
   "openOn": "Open on {{site}}",
   "builder": {
@@ -201,8 +200,11 @@
     "replaces": "A new key replaces the one saved, which is never shown. Kept only on this computer; the AI never sees it."
   },
   "autoMerge": {
-    "on": "Merges by itself once everything is proven",
-    "off": "Waits for you to merge"
+    "on": "Auto-merge on",
+    "off": "Auto-merge off",
+    "needYou": "Proven cards merge by themselves. These need you.",
+    "proven": "Proven cards merge by themselves.",
+    "everyCard": "Every card waits for your Merge."
   },
   "proof": {
     "title": "What was proven",
@@ -222,10 +224,6 @@
     "notCheckedTitle": "Not checked",
     "notCheckedIntro": "The feature check did not look at these, so the card is not merged by itself.",
     "tryIt": "Try it"
-  },
-  "mergeAll": {
-    "button": "Merge all",
-    "done": "{{merged}} merged, {{resolving}} back in To do to bring in main, check and merge."
   },
   "pause": {
     "pause": "Pause",

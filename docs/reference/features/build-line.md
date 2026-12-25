@@ -8,7 +8,7 @@
 
 **Build → All tests → Try it → Merge**: what a machine can settle comes
 first, and the agent, then the owner, only see what is left
-([decision 0114](../../decisions/0114-build-all-tests-try-it-merge.md)).
+([decision 0115](../../decisions/0115-build-all-tests-try-it-merge.md)).
 
 1. **Take the card** (In progress, "started") and **sync with main**: the
    latest main is merged into its branch, `factory/issue-<number>`, before

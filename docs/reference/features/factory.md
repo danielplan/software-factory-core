@@ -66,7 +66,7 @@ name; a runner step (the factory's own code) is a grey square. A fixer
 arrows say what a failure does, and a hand marks a step that can stop and
 ask. **Everything proven?** is a diamond; Review and Done are both drawn as
 ends, and arrows go back from Open the pull request and Merge to All tests
-when the code (or main) changed after the tests passed. With Merge by itself
+when the code (or main) changed after the tests passed. With Auto-merge
 off the map shows that every card goes to Review; the switch is on the
 decision step. Choosing a step opens what it is over the chart: who does it, which
 extension adds it, its skill, its limit, where it goes when it passes or

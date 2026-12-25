@@ -15,9 +15,9 @@
 - **A hand-off keeps first.** It commits and pushes what is left in the
   copies (`ExplorationPrototypes.keepAll`). When a push is refused the
   hand-off stops with a plain line saying why, and nothing is handed off.
-- **A copy with changes is never removed.** `removeIdeaCopies` leaves a copy
-  that holds changes its branch does not; the hand-off removes the copies
-  only after that. A copy's own settings files do not count as changes
+- **No work goes with a copy.** `removeIdeaCopies` first commits and pushes
+  what a copy holds that its branch on the code host does not; a copy where
+  that fails stays. So a dropped exploration keeps its work too. A copy's own settings files do not count as changes
   (`Workspace.uncommitted()`).
 - **The card follows.** A turn that kept prototype changes, when Doodle did
   not write the card in the turn, has the card written again from the

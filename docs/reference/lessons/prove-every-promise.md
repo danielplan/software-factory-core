@@ -54,7 +54,7 @@
   opened in a browser" sat in the pull request's text while Review showed
   green. Keep: what touches a promise goes in the finish's `not_proven`; the proof list and those lines ride on the review-ready note,
   so the card in Review shows a yellow mark and the proof (promise, verdict,
-  screenshot), and Merge, Merge all and Sprocket's Merge ask first
+  screenshot), and Merge and Sprocket's Merge ask first
   ([merging](../features/merging.md)).
 - **Not built, on purpose:** a verdict stored apart from the note (the note
   already carries it with the card), and a Board gallery card for it: the

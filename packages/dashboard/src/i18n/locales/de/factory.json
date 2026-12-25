@@ -18,7 +18,6 @@
     "failed": "Hineinlassen hat nicht geklappt"
   },
   "showAll": "Alle {{n}} zeigen",
-  "reviewSettings": "Einstellungen für Prüfen",
   "readAgain": "Neu lesen",
   "openOn": "Auf {{site}} öffnen",
   "builder": {
@@ -201,8 +200,11 @@
     "replaces": "Ein neuer Schlüssel ersetzt den gespeicherten, der nie angezeigt wird. Bleibt nur auf diesem Computer; die KI sieht ihn nie."
   },
   "autoMerge": {
-    "on": "Wird selbst zusammengeführt, sobald alles belegt ist",
-    "off": "Wartet, bis du zusammenführst"
+    "on": "Auto-Merge an",
+    "off": "Auto-Merge aus",
+    "needYou": "Belegte Karten werden von selbst zusammengeführt. Diese brauchen dich.",
+    "proven": "Belegte Karten werden von selbst zusammengeführt.",
+    "everyCard": "Jede Karte wartet, bis du zusammenführst."
   },
   "proof": {
     "title": "Was belegt wurde",
@@ -222,10 +224,6 @@
     "notCheckedTitle": "Nicht geprüft",
     "notCheckedIntro": "Das hat die Funktionsprüfung nicht angesehen, deshalb wird die Karte nicht von selbst zusammengeführt.",
     "tryIt": "Ausprobieren"
-  },
-  "mergeAll": {
-    "button": "Alle zusammenführen",
-    "done": "{{merged}} zusammengeführt, {{resolving}} zurück in Zu erledigen, um main zu holen, zu prüfen und zusammenzuführen."
   },
   "pause": {
     "pause": "Pausieren",

@@ -44,7 +44,7 @@ signal to fix. You are on the card's branch in the factory's
 own working copy; it has its own settings files, made from the examples.
 
 - Follow the factory's workflow: open the run file with the agreed plan
-  (`runs/issue-<card number>-short-name.md`, linking the card), then
+  (`factory/runs/issue-<card number>-short-name.md`, linking the card), then
   `implement`. The factory runs all tests, and only then does a checker that
   did not build it (`check-feature`) try the feature; what it sends back is a
   change list to make first. When the prompt says earlier work exists, follow
@@ -85,16 +85,16 @@ own working copy; it has its own settings files, made from the examples.
   on the card: say what is done and what is next, in a sentence or two, and
   nothing about these instructions (no "this is a progress note").
 - When the agreed scope is built and checked, finish `done`. Its
-  `description` becomes the pull request's description. It is about the
-  whole card, every session and every change asked (the run file has them),
-  never only what this session did: a heading with the card's title, what
-  was built, how to try it, what was checked and measured (with the
-  numbers), what was not checked and why. Whatever you did not test or
-  could not see on screen that touches a promise of the card (a state, a
-  width, data that changes, "not opened in a browser") goes in `not_proven`, a
-  line each with why, not in the description: the feature check gives a
-  verdict on every line, and a card merges by itself only when all its
-  promises are proven. What this session fixed belongs in the run file.
+  `description` opens the pull request: a heading with the card's title, what
+  was built, how to try it, what was checked and measured (with numbers) and
+  why something was not, about the whole card (every session and change, as
+  the run file has them). The factory adds what changed on screen, from your
+  `pictures` ([building-screens.md](building-screens.md)), and the feature
+  check's proof: write neither. What you did not test or see that touches a
+  promise (a state, a width, data that changes) goes in `not_proven`, a line
+  each with why, not in the description: the feature check gives a verdict on
+  every line, and a card merges by itself only when all its promises are
+  proven. What this session fixed belongs in the run file.
 - Say plainly what is not done. When you report progress or stop early,
   list the plan's stages as done, partly done or not started; never call
   part of the scope finished.

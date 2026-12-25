@@ -11,6 +11,7 @@ import type { CheckResult } from "./check-result.ts";
 import type { Shell } from "./checks.ts";
 import type { BoardCard } from "./decide.ts";
 import type { Ending } from "./endings.ts";
+import type { Picture } from "./pictures.ts";
 import type { Note } from "./protocol.ts";
 import type { BuildCopy } from "./turn.ts";
 
@@ -20,6 +21,7 @@ export type Answer = {
   status: string;
   text: string;
   notProven?: string[];
+  pictures?: Picture[];
   check?: CheckResult;
 };
 
@@ -53,7 +55,10 @@ export type LineTools = {
   // The free bytes when the disk has too little room for a copy and its
   // packages, after tidying (the job then waits); null: there is room.
   room?: () => Promise<number | null>;
-  // Whether the team chose Merge by itself, read when "Everything proven?"
+  // Whether there is too little room this moment, before any tidying: a
+  // check that failed then is run again (disk-pause.ts).
+  full?: () => boolean;
+  // Whether the team chose Auto-merge, read when "Everything proven?"
   // asks; none: it waits for review.
   mergeOnGreen?: () => boolean;
   // Runs one merge at a time in this factory (merge-step.ts).
@@ -76,6 +81,9 @@ export type LineTools = {
   // What the card's run kept (kept.ts), and hears what it keeps next.
   kept?: Kept;
   onKeep?: (kept: Kept) => void;
+  // The card only takes in the newest main (catchUpFlow): the job builds
+  // and checks nothing.
+  catchUp?: boolean;
   // Hears what the builder did not prove, kept with the card's run.
   onDoubts?: (doubts: string[]) => void;
   // Hears that GitHub did not answer while the pull request was opened:

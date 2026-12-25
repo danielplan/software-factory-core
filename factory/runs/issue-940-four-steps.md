@@ -8,7 +8,7 @@ Card: <https://github.com/danielplan/software-factory-core/issues/940>. The agre
 - What is kept with a card's run: `builder/kept.ts` (tested code, what Build said, where Try it looked).
 - Unreliable tests: `builder/unreliable.ts`, `commands.testFile`.
 - Team lines: retired names load and are taken out by the 0.16.6 upgrade.
-- Decision 0114; the build line's page is `docs/reference/features/build-line.md`.
+- Decision 0115; the build line's page is `docs/reference/features/build-line.md`.
 
 Choices made while building:
 
@@ -56,3 +56,4 @@ The map with everything in view: `issue-940-map-en.png`, `issue-940-map-de.png`,
 - A clash found just before All tests hands the fixer a prompt with no open merge and no file names (`newest-main.ts` with `build-agent.ts`'s `prepared: true`); main does the same.
 - A clash settled through the card's Resolve button walks only the runner's steps, so Try it does not look again (as before this card).
 - The full map is wider than the dialog at 1700 px: Merge and Done need a drag.
+- Bringing main in: `docs/decisions/index.md` clashed (every card adds to it; this card's decision is now 0115), and `docs/reference/features/factory.md`, a page already over the long-page hint, is a candidate to split.

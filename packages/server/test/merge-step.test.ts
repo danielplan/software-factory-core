@@ -142,7 +142,7 @@ test("with no feature check on the line, the card is never merged by itself", as
   assert.match(lastOf(kept.get(2)), /no feature check proved it/);
 });
 
-test("Merge by itself off: everything proven still waits in Review", async () => {
+test("Auto-merge off: everything proven still waits in Review", async () => {
   const { copy, folder } = await project();
   const kept = aCard();
   const { claude } = writesHello();
@@ -155,7 +155,7 @@ test("Merge by itself off: everything proven still waits in Review", async () =>
   await settled(work);
 
   assert.equal(kept.get(2)?.stage, "review");
-  assert.match(lastOf(kept.get(2)), /Merge by itself is off/);
+  assert.match(lastOf(kept.get(2)), /Auto-merge is off/);
 });
 
 test("a code host that cannot merge, or refuses, leaves the card in Review with why", async () => {

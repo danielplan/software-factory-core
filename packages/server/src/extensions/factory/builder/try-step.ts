@@ -9,8 +9,9 @@ import type { PlacedStep } from "@software-factory/core";
 
 import { headOf } from "../../../push.ts";
 import { checkOutcome, nothingToCheck } from "./check-ends.ts";
-import { checkFileName, forgetCheck, readCheck } from "./check-file.ts";
-import { ownStepTurn, runsFolderOf } from "./copy-products.ts";
+import { forgetCheck, readCheck } from "./check-file.ts";
+import { ownStepTurn } from "./copy-products.ts";
+import { checkFileName, runsFolderOf } from "./run-folder.ts";
 import type { Keeping } from "./kept.ts";
 import type { Conversation, LineTools } from "./line-tools.ts";
 import { type Outcome, outcomeOf, type StepInput } from "./walk.ts";
@@ -24,8 +25,9 @@ export class OwnSteps {
   private readonly own = new Map<string, Conversation>();
   // The checks the last job passed and this one may skip, until one runs.
   private readonly passedBefore: Set<string>;
-  // The branch's head when Build started in this job.
-  private builtFrom: string | undefined;
+  // The branch's head when Build started in this job; it moves along with
+  // the built file when nothing else was committed (built-file.ts).
+  builtFrom: string | undefined;
 
   constructor(tools: OwnSteps["tools"], keeping: Keeping) {
     this.tools = tools;

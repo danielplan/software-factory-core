@@ -47,10 +47,12 @@ export type JobsOptions = {
   // installed, tidying first when there is too little room: the free bytes
   // when there is still too little, else null. None: not looked at.
   room?: () => Promise<number | null>;
+  // Whether there is too little room this moment, before any tidying.
+  full?: () => boolean;
   timeLimitMs?: number;
   // The builder's model, read for each job; none: the factory's own.
   model?: () => string | undefined;
-  // Whether the team chose Merge by itself, read for each card; none: it
+  // Whether the team chose Auto-merge, read for each card; none: it
   // waits for review.
   mergeOnGreen?: () => boolean;
   // Signals' report, when it is installed (the factory's own problems).
@@ -98,11 +100,12 @@ export function reportersOf({
 
 // What the build line is given as the jobs were given it, when set.
 export function passedOn(options: JobsOptions) {
-  const { shell, mergeOnGreen, builder, wait } = options;
+  const { shell, mergeOnGreen, builder, wait, full } = options;
   return {
     ...(shell ? { shell } : {}),
     ...(mergeOnGreen ? { mergeOnGreen } : {}),
     ...(builder ? { me: builder } : {}),
     ...(wait ? { wait } : {}),
+    ...(full ? { full } : {}),
   };
 }

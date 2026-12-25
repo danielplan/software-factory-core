@@ -3,6 +3,7 @@
 
 import { publishBranch } from "./branches.ts";
 import { checkOnce, type Earlier } from "./checks.ts";
+import { withRoom } from "./disk-pause.ts";
 import { codeHostCall, type CodeHostCall } from "../../../code-host-calls.ts";
 import type { Answer, LineTools } from "./line-tools.ts";
 import { codeOf, type Keeping } from "./kept.ts";
@@ -43,6 +44,7 @@ export class ChecksStep {
     const clashed = await onNewestMain(copy, settle, card, onActivity);
     if (clashed)
       return { kind: "stop", text: clashed.blocked, note: "blocked" };
+    const base = await this.again(() => codeHost.baseBranch());
     const publish = async () => {
       await this.again(async () => this.tools.stillOurs?.());
       return await publishBranch(copy.path, card, this.again);
@@ -54,17 +56,20 @@ export class ChecksStep {
         ? { kind: "pass" }
         : { kind: "fail", report: refused };
     }
-    const outcome = await checkOnce({
-      copy: copy.path,
-      available: this.tools.available,
-      base: await this.again(() => codeHost.baseBranch()),
-      card: card.number,
-      cards: this.tools.cards,
-      ...(this.tools.shell ? { shell: this.tools.shell } : {}),
-      onActivity,
-      publish,
-      ...(this.earlier ? { earlier: this.earlier } : {}),
-    });
+    const once = () =>
+      checkOnce({
+        copy: copy.path,
+        available: this.tools.available,
+        base,
+        card: card.number,
+        cards: this.tools.cards,
+        disk: this.tools,
+        ...(this.tools.shell ? { shell: this.tools.shell } : {}),
+        onActivity,
+        publish,
+        ...(this.earlier ? { earlier: this.earlier } : {}),
+      });
+    const outcome = await withRoom(this.tools, once, (one) => !one.passed);
     this.earlier =
       !outcome.passed && outcome.failed && outcome.head
         ? { failed: outcome.failed, head: outcome.head }

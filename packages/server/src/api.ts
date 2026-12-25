@@ -63,6 +63,8 @@ export type CardView = {
   stage: Stage | null;
   column: string;
   url: string;
+  // The open cards it waits for (it is built after them).
+  waitsFor?: number[];
   // The pull request the builder opened for it, once it has.
   pullRequest: string | null;
   // Its pull request's state, once it has one.
@@ -162,6 +164,8 @@ export type WorkView = {
   // When the board was last read (ISO time); none before the first time.
   read: string | null;
   builder: BuilderView;
+  // The tracker can put To do's cards in order (Cards' `place`).
+  orders?: boolean;
   coach: CoachInCardsView;
   // The cards where the factory waits for the owner's answer.
   asking?: Asking[];

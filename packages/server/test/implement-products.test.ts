@@ -36,6 +36,10 @@ async function shopRepo(dev: string, nth: number): Promise<string> {
     ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "shop"],
     { cwd: copy },
   );
+  // Where the branch left main: what Implement built is read against it.
+  await run("git", ["update-ref", "refs/remotes/origin/main", "HEAD"], {
+    cwd: copy,
+  });
   return copy;
 }
 
@@ -67,6 +71,7 @@ async function implement(copy: string): Promise<Seen> {
     },
     at: { name: "build", build: () => Promise.resolve({ path: copy }) },
     available,
+    codeHost: { baseBranch: () => Promise.resolve("main") },
     onActivity: () => {},
     say: () => Promise.resolve(),
     agent: async (...[prompt, , , needs]: Parameters<LineTools["agent"]>) => {
