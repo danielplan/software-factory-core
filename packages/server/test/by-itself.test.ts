@@ -7,6 +7,7 @@ import {
   goByItself,
   takeBack,
   waitsFor,
+  withWaits,
 } from "../src/extensions/signals/by-itself.ts";
 import { acme } from "./sort-fixture.ts";
 
@@ -41,6 +42,8 @@ const clear = (over: Record<string, unknown> = {}) =>
 
 test("each condition missing keeps it waiting, and says which", () => {
   assert.equal(waitsFor(clear(), []), null);
+  // The page reads no null: a ready one says nothing.
+  assert.equal("waits" in (withWaits([clear()])[0] ?? {}), false);
   for (const [over, why] of [
     [{ tryOut: null }, "notTried"],
     [{ tryOut: { state: "running", at: AT } }, "untried"],

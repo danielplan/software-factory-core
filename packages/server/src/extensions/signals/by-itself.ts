@@ -54,7 +54,7 @@ export const withWaits = <Group extends SortGroup>(
 ) =>
   groups.map((one) => {
     const waits = waitsFor(one, next);
-    return waits === undefined ? one : { ...one, waits };
+    return waits ? { ...one, waits } : one;
   });
 
 type Going = {
