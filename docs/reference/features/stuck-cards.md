@@ -28,8 +28,7 @@ chip means one situation only; `stuck-kind.tsx`):
 | Paused (grey)            | it only ran out of sessions                 | **Continue**, a hint optional                |
 
 A comment noted `question` is a question to the owner, with or without
-answers: the check before To do, a card merged into another, and a card main
-fixed already. Any other stop is one only with answers that mean different
+answers: the check before To do, and a card main fixed already. Any other stop is one only with answers that mean different
 things, so a report with an old ask block stays a failure.
 
 Sending posts the answer and moves the card to To do. At the foot of each

@@ -1,9 +1,8 @@
-// Before the builder takes a card from To do: two things the board's rules
-// do not see from a card's column, read from its thread, its pull request
-// and its branch. A card whose pull request is merged already, or whose work
-// is all on main, with nothing asked since, is finished: building it again only merges main into its own
-// earlier work. A card the owner's last words say was merged into another
-// card is not built here: the builder asks instead of taking it.
+// Before the builder takes a card from To do, one thing the board's rules do
+// not see from a card's column, read from its pull request and its branch: a
+// card whose pull request is merged already, or whose work is all on main,
+// with nothing asked since, is finished. Building it again only merges main
+// into its own earlier work.
 
 import type { PullRequests } from "../../../code-host.ts";
 import { changedFiles } from "./checks.ts";
@@ -36,13 +35,6 @@ type Guarding = {
 export async function beforeTaking(tools: Guarding): Promise<Outcome | null> {
   const { card } = tools;
   const said = ownerSince(card.thread);
-  const into = mergedInto(said.at(-1)?.body ?? "", card.number);
-  if (into !== null)
-    return {
-      kind: "stop",
-      note: "question",
-      text: `Your last comment says this card was merged into #${String(into)}, so the builder leaves it. Close it if that card covers it; to build it here after all, say so in a comment and move it to **To do**.`,
-    };
   const asked = said.filter(
     (m) => m.body.trim() !== RESOLVE_ASK && m.body.trim() !== MERGE_ASK,
   );
@@ -77,22 +69,6 @@ async function finished(
 function ownerSince(thread: BoardCard["thread"]): BoardCard["thread"] {
   const last = thread.findLastIndex((m) => readNote(m.body) !== null);
   return thread.slice(last + 1).filter((m) => readNote(m.body) === null);
-}
-
-// "Merged into #12", "folded into #12", "duplicate of #12", "superseded by
-// #12": the other card's number, when it is not this one.
-const INTO = [
-  /\b(?:merged|folded|combined)\b[^#\n]{0,20}?\bin(?:to)?\s+(?:card |issue )?#(\d+)/i,
-  /\bduplicate of\s+(?:card |issue )?#(\d+)/i,
-  /\bsuperseded by\s+(?:card |issue )?#(\d+)/i,
-];
-
-export function mergedInto(words: string, self: number): number | null {
-  for (const into of INTO) {
-    const found = into.exec(words)?.[1];
-    if (found !== undefined && Number(found) !== self) return Number(found);
-  }
-  return null;
 }
 
 // The builder's word that the card's problem no longer happens, or its

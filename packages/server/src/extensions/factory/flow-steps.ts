@@ -29,7 +29,6 @@ export const FACTORY_FLOW: FlowStepFile[] = [
       "Moves the card to In progress and says it started",
       "Prepares the card's copy on branch factory/issue-N",
     ],
-    asksWhen: "it was merged into another card",
     ends: [{ when: "already merged", to: "done" }],
   },
   {

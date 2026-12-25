@@ -10,7 +10,6 @@ import {
   markComment,
   readNote,
 } from "../src/extensions/factory/builder/protocol.ts";
-import { mergedInto } from "../src/extensions/factory/builder/take-guards.ts";
 import { STUCK_LABEL, withPlan } from "../src/cards/cards.ts";
 import {
   type Kept,
@@ -23,8 +22,7 @@ import {
 import { isBuild } from "./step-prompts.ts";
 
 // Which card the builder takes, and when: never one whose pull request is
-// merged already, nor one the owner merged into another card, nor one
-// whose job ended while the board was being read; and none at all once
+// merged already, nor one whose job ended while the board was being read; and none at all once
 // Claude's usage limit is reached.
 
 const agreed = (title: string): Kept => ({
@@ -154,39 +152,6 @@ test("asked for a change after its merge, the card is built again", async () => 
   // Built again, with a pull request of its own.
   assert.equal(prs.made.length, 2);
   assert.equal(prs.made[1]?.branch, "factory/issue-3");
-});
-
-test("a card the owner's last words merged into another is not taken: it waits in Backlog, asking", async () => {
-  const { copy } = await project();
-  const kept = new Map<number, Kept>([[4, agreed("Folded away")]]);
-  kept.get(4)?.comments.push({
-    author: "owner",
-    body: "Merged into #9, build it there.",
-    at: now(),
-    where: "card",
-  });
-  const { claude, prompts } = pretendClaude(() => "Done.\nSTATUS: done");
-  const { work } = setUp(kept, claude, copy, []);
-  work.switch("build", true);
-  await settled(work);
-  work.stop();
-
-  assert.equal(kept.get(4)?.stage, "backlog");
-  assert.ok(kept.get(4)?.labels?.includes(STUCK_LABEL));
-  const last = kept.get(4)?.comments.at(-1)?.body ?? "";
-  assert.equal(readNote(last), "question");
-  assert.match(last, /merged into #9/);
-  assert.equal(prompts.length, 0);
-});
-
-test("the words that say a card was merged into another", () => {
-  assert.equal(mergedInto("Merged into #12.", 4), 12);
-  assert.equal(mergedInto("I folded this into #7 yesterday", 4), 7);
-  assert.equal(mergedInto("Duplicate of #30", 4), 30);
-  assert.equal(mergedInto("superseded by issue #31", 4), 31);
-  assert.equal(mergedInto("Merged into #4", 4), null);
-  assert.equal(mergedInto("Once #12 is merged, do this.", 4), null);
-  assert.equal(mergedInto("Make it blue.", 4), null);
 });
 
 test("a job that ends while the board is read is not taken again on that reading's word", async () => {
