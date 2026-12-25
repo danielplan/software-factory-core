@@ -17,10 +17,10 @@ import { ProblemBox } from "@/components/layout/problem-box";
 import { KOBOLDS } from "@/lib/kobolds";
 
 import { AddButton } from "./add-button";
-import { ByItselfRow } from "./by-itself-row";
 import { InterviewRows } from "./interview-rows";
 import { NewStack } from "./new-stack";
 import { PutOnBoard } from "./put-on-board";
+import { ReadyRow } from "./ready-row";
 import { ResultRow } from "./result-row";
 import { PillButton } from "./sieve-bits";
 import { SievePanel } from "./sieve-panel";
@@ -107,6 +107,10 @@ export function SieveView({
   const [panel, setPanel] = useState(false);
   const byId = new Map(data.signals.map((one) => [one.id, one]));
   const handAll = useHandOffAll(onSaid);
+  const [asked, setAsked] = useState<string | null>(null);
+  const shown = () => {
+    setAsked(null);
+  };
   const onTickets = sorting.groups.flatMap((group) =>
     group.signals.flatMap((id) => byId.get(id) ?? []),
   );
@@ -135,13 +139,23 @@ export function SieveView({
       )}
       <InterviewRows interviews={data.interviews} sorting={sorting.sorting} />
       <Waiting data={data} byId={byId} onSaid={onSaid} />
-      <ByItselfRow done={sorting.done} arrange={arrangeWith(onSaid)} />
+      <ReadyRow
+        sorting={sorting}
+        onOpen={(id) => {
+          // Its ticket may be of a source that is not picked.
+          setSource(null);
+          setAsked(id);
+        }}
+        onSaid={onSaid}
+      />
       <PutOnBoard groups={sorting.groups} byId={byId} onSaid={onSaid} />
       <Things
         sorting={sorting}
         byId={byId}
         handAll={handAll}
         source={source}
+        asked={asked}
+        onShown={shown}
         onSaid={onSaid}
       />
       {below}

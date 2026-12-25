@@ -24,6 +24,9 @@ type Props = Readonly<{
   handAll: HandingAll;
   // Only the tickets with a signal from this source, when one is picked.
   source: SignalRow["source"] | null;
+  // The ticket asked for from the ready row, and that it is in view now.
+  asked: string | null;
+  onShown: () => void;
   onSaid: (said: string) => void;
 }>;
 
@@ -35,7 +38,15 @@ function split(groups: SortGroup[], next: readonly string[]) {
   return { planned, rest: groups.filter((one) => !taken.has(one.id)) };
 }
 
-export function Things({ sorting, byId, handAll, source, onSaid }: Props) {
+// The planned ones "Hand off N clear ones" takes.
+const clearOf = (
+  planned: SortGroup[],
+  doing: (id: string) => unknown,
+): SortGroup[] =>
+  planned.filter((one) => wayOf(one) === "clear" && doing(one.id) === null);
+
+export function Things(props: Props) {
+  const { sorting, byId, handAll, source, asked, onShown, onSaid } = props;
   const t = useTranslation().t;
   const { shown: all, gone } = useLeaving(sorting.groups, sorting.done);
   const { planned, rest } = split(onlyFrom(all, byId, source), sorting.next);
@@ -54,18 +65,19 @@ export function Things({ sorting, byId, handAll, source, onSaid }: Props) {
         signals={group.signals.flatMap((id) => byId.get(id) ?? [])}
         working={doing(group.id)}
         around={aroundOf({ group, list, next, topics, arrange })}
+        asked={asked === group.id}
+        onShown={onShown}
         onSaid={onSaid}
       />
     );
-  const clear = planned.filter(
-    (one) => wayOf(one) === "clear" && doing(one.id) === null,
-  );
+  const clear = clearOf(planned, doing);
   const nothing = sorting.groups.length === 0;
   return (
     <>
       {!nothing && (
         <TicketGroup
           next
+          asked={planned.some((one) => one.id === asked)}
           icon={<NextIcon />}
           title={t("signals.sieve.next")}
           count={planned.length}
@@ -95,6 +107,7 @@ export function Things({ sorting, byId, handAll, source, onSaid }: Props) {
             }
             title={name}
             count={topic.groups.length}
+            asked={topic.groups.some((one) => one.id === asked)}
             onDrop={(ticket) => {
               void arrange.place({
                 group: ticket,

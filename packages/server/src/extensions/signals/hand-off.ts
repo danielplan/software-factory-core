@@ -7,7 +7,8 @@
 
 import type { KobbleStore } from "@software-factory/core";
 
-import type { Cards } from "../../cards/cards.ts";
+import { type Cards, RECURRING_LABEL } from "../../cards/cards.ts";
+import { Refused } from "../../refused.ts";
 import { addToCard, fixSignals, handOffToIssue } from "./actions.ts";
 import { closeTicket, issuesOf, movedInto } from "./issue-acts.ts";
 import { writeEdit } from "./issue-words.ts";
@@ -21,7 +22,7 @@ export type HandedOff = {
   to: string | null;
 };
 
-async function handOffGroup(
+async function sendGroup(
   group: SortGroup,
   on: { store: KobbleStore; project: string; cards: () => Cards },
 ): Promise<HandedOff> {
@@ -53,6 +54,26 @@ async function handOffGroup(
     more,
   );
   return { did: "card", to: first?.to ?? null };
+}
+
+// Sends one, and marks the card of a bug that came back.
+async function handOffGroup(
+  group: SortGroup,
+  on: { store: KobbleStore; project: string; cards: () => Cards },
+): Promise<HandedOff> {
+  if (group.ticket?.number === null && group.card === null)
+    throw new Refused(
+      "It is not on the board yet. Try again once the board answers.",
+    );
+  const handed = await sendGroup(group, on);
+  const number = Number(handed.to?.slice(1));
+  // The card is there already: a label that cannot be set undoes nothing.
+  if (group.recurs?.length && number)
+    await on
+      .cards()
+      .addLabels?.(number, [RECURRING_LABEL])
+      .catch(() => undefined);
+  return handed;
 }
 
 // The signals added to the open card the thing is the same as; its own
@@ -103,21 +124,30 @@ async function handOffTicket(
   return { did: "card", to: `#${String(number)}` };
 }
 
-// One after the other, as each makes a card and changes the list. `finish`
-// takes them off the page together when the run ends; the first that fails
-// stops the rest, and the ones with a card leave all the same.
+// One after the other, as each makes a card and changes the list. `done`
+// takes them off the page together when the run ends; one that fails stays
+// and says why, and the first failure is thrown once all were tried.
 export async function handOffGroups<Done>(
   groups: readonly SortGroup[],
   on: { store: KobbleStore; project: string; cards: () => Cards },
-  finish: (group: SortGroup, handed: HandedOff) => Done,
+  finish: {
+    done: (group: SortGroup, handed: HandedOff) => Done;
+    failed: (group: SortGroup, why: string) => void;
+  },
 ): Promise<Done[]> {
   const handed: [SortGroup, HandedOff][] = [];
-  const done: Done[] = [];
-  try {
-    for (const group of groups)
+  const failures: unknown[] = [];
+  for (const group of groups)
+    try {
       handed.push([group, await handOffGroup(group, on)]);
-  } finally {
-    for (const [group, one] of handed) done.push(finish(group, one));
-  }
+    } catch (error) {
+      failures.push(error);
+      finish.failed(
+        group,
+        error instanceof Error ? error.message : String(error),
+      );
+    }
+  const done = handed.map(([group, one]) => finish.done(group, one));
+  if (failures.length > 0) throw failures[0];
   return done;
 }
