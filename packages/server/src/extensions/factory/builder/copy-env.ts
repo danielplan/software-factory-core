@@ -32,6 +32,7 @@ import {
   loadFactory,
   type Product,
 } from "@software-factory/core";
+import { TRIAL_ENV } from "../../../feedback/trial-board.ts";
 
 // The tests keep their places in a folder of their own
 // (KOBBLE_COPY_PLACES, scripts/test-setup.mjs): their copies, left in the
@@ -123,7 +124,7 @@ export function envOfCopy(
   const own = {
     FACTORY_COPY: copy,
     SOFTWARE_FACTORY_HOME: `${copy}-home`,
-    KOBBLE_TRIAL: "1",
+    ...TRIAL_ENV,
   };
   if (!place) return own;
   const filled = checkEnvs.flatMap((env) =>

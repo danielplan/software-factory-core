@@ -58,7 +58,7 @@ board is made up, kept on this computer in
 as for a real person, under the name `trial`, and the board's links stay on
 the page. When that file cannot be read or written, sending is refused; it
 never goes to the real board instead. The real board is not read either, so
-the Feedback page shows only what was sent in the trial.
+only what was sent in the trial shows there.
 
 The program that starts such a Kobble says so with `KOBBLE_TRIAL=1`
 (`scripts/kobble-demo-server.mjs`, `scripts/kobble-prototype.mjs`, the

@@ -24,6 +24,7 @@ import { ScreensDidNotStart } from "../builder/screens-failed.ts";
 import { shellWithin } from "../builder/shell.ts";
 import { makeTryCopy, removeTryCopy } from "./copy.ts";
 import { readCheck } from "../builder/check-file.ts";
+import { TRIAL_ENV } from "../../../feedback/trial-board.ts";
 
 const HOUR_MS = 60 * 60_000;
 const SITUATION_MS = 3 * 60_000;
@@ -253,7 +254,7 @@ export function tryParts(
     FACTORY_TRY_CARD: String(number),
     FACTORY_TRY_COMMIT: commit.slice(0, 7),
     SOFTWARE_FACTORY_HOME: `${copy}-home`,
-    KOBBLE_TRIAL: "1",
+    ...TRIAL_ENV,
   };
   return copyParts(copy, available, { standIns: true }).map((part) =>
     part.area === "products" && part.run

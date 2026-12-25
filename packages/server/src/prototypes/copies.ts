@@ -18,6 +18,7 @@ import { GIT } from "@software-factory/knowledge-base";
 import { baseBranchOf } from "../base-branch.ts";
 import { changesIn, unpushedIn } from "../copy-changes.ts";
 import { Refused } from "../refused.ts";
+import { TRIAL_ENV } from "../feedback/trial-board.ts";
 
 export type PrototypeCopy = {
   // What it is, in words: "card #7", "version B of “wish”".
@@ -106,7 +107,7 @@ function envOf(project: string, branch: string, folder: string) {
     // A Kobble started in the copy never reads the owner's list of projects,
     // and sends no feedback to the real board.
     SOFTWARE_FACTORY_HOME: `${folder}-home`,
-    KOBBLE_TRIAL: "1",
+    ...TRIAL_ENV,
   };
 }
 

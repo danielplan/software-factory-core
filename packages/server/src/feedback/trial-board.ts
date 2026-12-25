@@ -33,6 +33,9 @@ const BY = "trial";
 const UNUSABLE =
   "The made-up feedback board of this trial cannot be used, so nothing was sent.";
 
+// What whoever starts a trial Kobble adds to its settings.
+export const TRIAL_ENV = { KOBBLE_TRIAL: "1" };
+
 export const isTrial = (env: NodeJS.ProcessEnv = process.env): boolean =>
   Boolean(env.KOBBLE_TRIAL);
 
