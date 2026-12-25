@@ -649,6 +649,62 @@
         "words": "Remember them for 18 months",
         "state": "{\"months\":18}"
       }
+    },
+    {
+      "id": "card-6",
+      "kind": "card",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "title": "The order page on every kind of day, in the running app",
+      "group": "Cards with no type",
+      "key": "B",
+      "branch": "proto/X-6-b",
+      "tests": [],
+      "moments": [
+        {
+          "name": "Most days",
+          "opens": "/order"
+        },
+        {
+          "name": "Sold out",
+          "opens": "/order?day=sold-out"
+        },
+        {
+          "name": "First visit, nothing ordered before",
+          "opens": "/order?day=first"
+        },
+        {
+          "name": "The oven broke and everything is late",
+          "opens": "/order?day=late"
+        },
+        {
+          "name": "Very many things in the basket",
+          "opens": "/order?day=many"
+        },
+        {
+          "name": "Closed for the holidays",
+          "opens": "/order?day=closed"
+        },
+        {
+          "name": "Paying did not work",
+          "opens": "/order?day=payment"
+        },
+        {
+          "name": "Somebody else changed the order",
+          "opens": "/order?day=two"
+        }
+      ],
+      "versions": [
+        {
+          "title": "The order page on every kind of day, in the running app",
+          "content": "The order page, when something is sold out, late or closed.",
+          "format": "md",
+          "at": "2026-12-25T10:00:00.000Z",
+          "by": "kobold"
+        }
+      ],
+      "shown": 0
     }
   ],
   "links": [

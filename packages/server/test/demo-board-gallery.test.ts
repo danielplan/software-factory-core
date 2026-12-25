@@ -226,3 +226,10 @@ test("the gallery holds the hard states of cards with no type", () => {
     "Markdown",
   );
 });
+
+test("the gallery has a card that runs the app, with as many addresses as it can hold, some long", () => {
+  const app = things().find((one) => one.kind === "card" && one.branch);
+  assert.ok(app?.kind === "card");
+  assert.equal(app.moments?.length, 8);
+  assert.ok((app.moments ?? []).some((one) => one.name.length > 30));
+});
