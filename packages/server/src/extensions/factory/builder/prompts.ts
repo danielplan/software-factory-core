@@ -68,6 +68,14 @@ ${cardText(card, reviewTimeline(card))}
 ${answerSection("build")}`;
 }
 
+// The next session in a row, in the same conversation: it has the card, the
+// guide and the ways to end already, so only what to do now.
+export function goOnPrompt(card: BoardCard): string {
+  return `## Go on: card #${String(card.number)}
+
+The card is not finished and nothing blocks you: go on with what is still open, in your working copy on branch \`${branchOf(card.number)}\`. Read the run file first: it says where you are. Finish when the whole plan is built, or when something really blocks you.`;
+}
+
 // How a continued card goes on: from its run file, or, when the copy has
 // none, from what the branch holds and the card's plan.
 function continueFrom(card: number, earlier: EarlierWork | null): string {
