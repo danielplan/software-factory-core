@@ -50,7 +50,7 @@ const QUESTION = {
     .boolean()
     .optional()
     .describe(
-      "needs_you: true when the question is what should be true (the goal), not how to build it: it is then explored with the team.",
+      "needs_you: true when the question is what should be true (the goal), not how to build it: it is then explored with the team. Make the suggested answer the goal you propose, in words that could stand on the card.",
     ),
 };
 
