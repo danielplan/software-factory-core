@@ -12,7 +12,8 @@
   `statusComment`, as `scripts/kobble-demo-board.ts` does) between the
   environment and the server, and start the server yourself
   (`packages/server/bin/software-factory.ts <project> --port … --no-open`,
-  with `SOFTWARE_FACTORY_HOME` set to the demo's home) to move the card to
+  with `SOFTWARE_FACTORY_HOME` set to the demo's home and `KOBBLE_TRIAL=1`,
+  without which what you send there lands on the real feedback board) to move the card to
   another step by stopping and starting it again.
 - **The board is read every five minutes, not when the store changes.** A
   card written to a running server does not show (or change) until the next

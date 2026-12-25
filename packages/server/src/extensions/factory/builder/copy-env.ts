@@ -118,8 +118,13 @@ export function envOfCopy(
   folder?: string,
 ): Record<string, string> {
   const place = placeOf(copy, folder);
-  // A Kobble started in a copy never reads the owner's list of projects.
-  const own = { FACTORY_COPY: copy, SOFTWARE_FACTORY_HOME: `${copy}-home` };
+  // A Kobble started in a copy never reads the owner's list of projects, and
+  // sends no feedback to the real board.
+  const own = {
+    FACTORY_COPY: copy,
+    SOFTWARE_FACTORY_HOME: `${copy}-home`,
+    KOBBLE_TRIAL: "1",
+  };
   if (!place) return own;
   const filled = checkEnvs.flatMap((env) =>
     Object.entries(env).map(([key, value]): [string, string] => [

@@ -241,7 +241,8 @@ function wordsOf(error: unknown): string {
 // The copy's products as the feature check starts them (its own ports, the
 // stand-ins on), and told whose version runs: FACTORY_TRY_CARD and
 // FACTORY_TRY_COMMIT, for a product that shows it. Its home folder is its
-// own: the owner's list of projects is never read or written.
+// own: the owner's list of projects is never read or written, and no
+// feedback reaches the real board.
 export function tryParts(
   copy: string,
   available: Available,
@@ -252,6 +253,7 @@ export function tryParts(
     FACTORY_TRY_CARD: String(number),
     FACTORY_TRY_COMMIT: commit.slice(0, 7),
     SOFTWARE_FACTORY_HOME: `${copy}-home`,
+    KOBBLE_TRIAL: "1",
   };
   return copyParts(copy, available, { standIns: true }).map((part) =>
     part.area === "products" && part.run

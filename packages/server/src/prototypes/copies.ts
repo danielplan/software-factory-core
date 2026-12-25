@@ -103,8 +103,10 @@ function envOf(project: string, branch: string, folder: string) {
     FACTORY_BRANCH: branch,
     FACTORY_PROJECT: project,
     FACTORY_COPY: folder,
-    // A Kobble started in the copy never reads the owner's list of projects.
+    // A Kobble started in the copy never reads the owner's list of projects,
+    // and sends no feedback to the real board.
     SOFTWARE_FACTORY_HOME: `${folder}-home`,
+    KOBBLE_TRIAL: "1",
   };
 }
 

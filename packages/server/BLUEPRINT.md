@@ -15,7 +15,8 @@
   and its data are never touched; one Kobble serves a project, and one job at
   a time works on a card, also between two Kobbles; a card's or an
   exploration's folders go once it is done, and work that is not on the code
-  host is never deleted.
+  host is never deleted; a Kobble that runs only to be tried sends its
+  feedback to a made-up board on this computer, never to the real one.
 - **Checks:** the core's `npm run verify` at the top of the repository,
   with `npm run check:borders:server` (dependency-cruiser, its rules in
   `.dependency-cruiser.cjs` at the top) and `test/record-owners.test.ts`.
