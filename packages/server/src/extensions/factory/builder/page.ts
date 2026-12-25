@@ -5,21 +5,21 @@
 
 import type { Page, PageLine, Proven } from "../../../page-view.ts";
 
-const TICK = /^[-*] \[([ xX])\] +(.*)$/;
+const TICK = /^[-*] \[([ xX])\] (.*)$/;
 const FENCE = /^\s*(```|~~~)/;
-const HEADING = /^# +(.*)$/;
+const HEADING = /^# (.*)$/;
 
 type Part = { line: string; fenced: boolean };
 
 // Each line of the text, and whether it is inside a code block, where a tick
 // is an example and not one.
 function partsOf(text: string): Part[] {
-  let fence: string | null = null;
+  let inside = "";
   return text.split(/\r?\n/).map((line) => {
-    const mark = FENCE.exec(line)?.[1];
-    const fenced = fence !== null || mark !== undefined;
-    if (mark && fence === null) fence = mark;
-    else if (mark === fence) fence = null;
+    const mark = FENCE.exec(line)?.[1] ?? "";
+    const fenced = inside !== "" || mark !== "";
+    if (inside === "") inside = mark;
+    else if (mark === inside) inside = "";
     return { line, fenced };
   });
 }
@@ -28,39 +28,54 @@ const dedented = (line: string) => line.replace(/^ {1,4}|^\t/, "");
 
 const joined = (lines: string[]) => lines.join("\n").trim();
 
-export function readPage(text: string): Page {
-  const intro: string[] = [];
+type Found = { ok: boolean; text: string; body: string[] };
+
+// A line that is under the one before it: blank, or indented.
+const under = (line: string) => line.trim() === "" || /^\s/.test(line);
+
+function tickOf({ line, fenced }: Part, open: Found | null): Found | null {
+  const tick = fenced && !open ? null : TICK.exec(line);
+  if (!tick) return null;
+  return { ok: tick[1] !== " ", text: (tick[2] ?? "").trim(), body: [] };
+}
+
+// The lines with their ticks, and the text before and after them.
+function sorted(text: string) {
+  const intro: Part[] = [];
   const after: string[] = [];
-  const found: { ok: boolean; text: string; body: string[] }[] = [];
-  let open: { body: string[] } | null = null;
-  let title: string | null = null;
-  for (const { line, fenced } of partsOf(text)) {
-    const tick = fenced && !open ? null : TICK.exec(line);
+  const found: Found[] = [];
+  let open: Found | null = null;
+  for (const part of partsOf(text)) {
+    const tick = tickOf(part, open);
     if (tick) {
-      const one = {
-        ok: tick[1] !== " ",
-        text: (tick[2] ?? "").trim(),
-        body: [] as string[],
-      };
-      found.push(one);
-      open = one;
-    } else if (open && (line.trim() === "" || /^\s/.test(line))) {
-      open.body.push(dedented(line));
-    } else if (found.length > 0) {
+      found.push(tick);
+      open = tick;
+    } else if (open && under(part.line)) open.body.push(dedented(part.line));
+    else if (found.length === 0) intro.push(part);
+    else {
       open = null;
-      after.push(line);
-    } else {
-      const heading = !fenced && title === null ? HEADING.exec(line) : null;
-      if (heading) title = (heading[1] ?? "").trim();
-      else intro.push(line);
+      after.push(part.line);
     }
   }
+  return { intro, found, after };
+}
+
+export function readPage(text: string): Page {
+  const { intro, found, after } = sorted(text);
+  const heading = intro.find((one) => !one.fenced && HEADING.test(one.line));
   const lines: PageLine[] = found.map((one) => ({
     ok: one.ok,
     text: one.text,
     body: joined(one.body),
   }));
-  return { title, intro: joined(intro), lines, after: joined(after) };
+  return {
+    title: heading ? heading.line.slice(2).trim() : null,
+    intro: joined(
+      intro.filter((one) => one !== heading).map((one) => one.line),
+    ),
+    lines,
+    after: joined(after),
+  };
 }
 
 // How much the page proves; null for one without ticks, which says nothing

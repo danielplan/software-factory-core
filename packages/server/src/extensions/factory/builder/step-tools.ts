@@ -1,0 +1,177 @@
+// The tools an agent step has besides its files, commands and app: `note`
+// (the card's one page), `ask` (stop and ask a person), `done` (end the step
+// with one word) and `wait_for`. Served over MCP for one session, on this
+// computer only. Only the word and, for `ask`, the question are needed:
+// nothing is refused for what its text says or lacks.
+
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { Mcp } from "@software-factory/core";
+import { z } from "zod";
+
+import { localMcp } from "../../../local-mcp.ts";
+import { toolAnswer } from "../../../mcp.ts";
+import { VERDICTS } from "../../../page-view.ts";
+import { Refused } from "../../../refused.ts";
+import { ASK_KINDS, readQuestion } from "./ask.ts";
+import { pageText, writePage } from "./page-file.ts";
+import type { Ask } from "./protocol.ts";
+import { LONGEST_S, waitFor, type Watched } from "./wait-for.ts";
+
+// The word each step ends with.
+export const WORDS = {
+  build: ["ready", "nothing to do"],
+  try: VERDICTS,
+} as const;
+export type StepKind = keyof typeof WORDS;
+export type Word = (typeof WORDS)[StepKind][number];
+
+// Kobble's own problem, in general words, for its public board.
+export type KobbleWords = { title: string; what: string; expected: string };
+
+export type Ended =
+  { word: Word } | { word: "ask"; ask: Ask; kobble?: KobbleWords };
+
+export type StepTools = {
+  mcp: Mcp;
+  // How the session ended; none when it has not said.
+  ended: () => Ended | null;
+  close: () => Promise<void>;
+};
+
+export type StepSession = {
+  step: StepKind;
+  copy: string;
+  card: number;
+} & Watched;
+
+const END = "End your turn now: say nothing more.";
+
+const optional = (what: string) => z.string().optional().describe(what);
+
+const ASK_ABOUT = [
+  "Stops and asks a person. Ask only when the answer changes what people get, or when only a person can allow it or do it (a key, a login).",
+  "`question` is Markdown: the first paragraph is the question, the second says why in a sentence or two, the rest is behind Read more.",
+  "A numbered list, if there is one, is the ready answers, each with one short line under it, your own pick first.",
+  "`kind`: `decide`, `need` something, or `cant` finish.",
+].join(" ");
+
+const KOBBLE =
+  "Only when it is Kobble's own fault (its steps, tools or pages), in general words with no company, product data, code or paths:";
+
+function asking(tools: McpServer, end: (ended: Ended) => string): void {
+  tools.registerTool(
+    "ask",
+    {
+      description: ASK_ABOUT,
+      inputSchema: {
+        question: z.string(),
+        kind: z.enum(ASK_KINDS),
+        about_goal: z
+          .boolean()
+          .optional()
+          .describe(
+            "True when the question is what should be true (the goal), not how to build it.",
+          ),
+        kobble_title: optional(`${KOBBLE} a title.`),
+        kobble_what: optional(`${KOBBLE} what it did.`),
+        kobble_expected: optional(`${KOBBLE} what it should have done.`),
+      },
+    },
+    (args) =>
+      toolAnswer(() => {
+        const read = readQuestion(args.question, args.kind);
+        if (!read.question) throw new Refused("Say the question.");
+        const title = args.kobble_title?.trim() ?? "";
+        const what = args.kobble_what?.trim() ?? "";
+        return end({
+          word: "ask",
+          ask: { ...read, ...(args.about_goal ? { goal: true as const } : {}) },
+          ...(title && what
+            ? {
+                kobble: {
+                  title,
+                  what,
+                  expected: args.kobble_expected?.trim() ?? "",
+                },
+              }
+            : {}),
+        });
+      }),
+  );
+}
+
+const quoted = (words: readonly string[]) =>
+  words.map((one) => "`" + one + "`").join(", ");
+
+function noting(tools: McpServer, { copy, card }: StepSession): void {
+  tools.registerTool(
+    "note",
+    {
+      description:
+        "Writes the card's one page, in Markdown, replacing what it held: a heading, what is different, pictures (`![what it shows](issue-7-name.png)`, saved in the run's folder), and lines you tick (`- [x]`, `- [ ]`) with what is under them indented.",
+      inputSchema: { page: z.string() },
+    },
+    (args) =>
+      toolAnswer(() => {
+        writePage(copy, card, args.page);
+        return `Saved. The page is ${String(pageText(copy, card).length)} characters long.`;
+      }),
+  );
+}
+
+const WAIT_ABOUT = [
+  "Tell me when this is done: `words` appear on the open page or `gone` words leave it, a `card` reaches a `column`, or an `address` on this computer answers.",
+  "Comes back as soon as it happens, when it goes wrong, or after `seconds`, and says what is there now.",
+  "The page stays open. A command needs none of this: run it and wait.",
+].join(" ");
+
+function waiting(tools: McpServer, watched: Watched): void {
+  tools.registerTool(
+    "wait_for",
+    {
+      description: WAIT_ABOUT,
+      inputSchema: {
+        words: optional("Words that appear."),
+        gone: optional("Words that go away."),
+        address: optional("An address on this computer."),
+        card: z.number().int().optional(),
+        column: optional("To do, Building, Review or Done."),
+        seconds: z.number().max(LONGEST_S).optional(),
+      },
+    },
+    (args) =>
+      toolAnswer(() =>
+        waitFor(
+          Object.fromEntries(
+            Object.entries(args).filter(([, value]) => value !== undefined),
+          ),
+          watched,
+        ),
+      ),
+  );
+}
+
+export async function startStepTools(session: StepSession): Promise<StepTools> {
+  let ended: Ended | null = null;
+  const end = (one: Ended) => {
+    ended = one;
+    return END;
+  };
+  const words = WORDS[session.step];
+  const server = await localMcp("factory", () => {
+    const tools = new McpServer({ name: "factory", version: "1.0.0" });
+    noting(tools, session);
+    asking(tools, end);
+    waiting(tools, session);
+    tools.registerTool(
+      "done",
+      {
+        description: `Ends the step, as your last act, with one word: ${quoted(words)}.`,
+        inputSchema: { word: z.enum(words) },
+      },
+      (args) => toolAnswer(() => end({ word: args.word })),
+    );
+    return tools;
+  });
+  return { mcp: server.mcp, ended: () => ended, close: server.close };
+}

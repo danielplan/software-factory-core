@@ -11,6 +11,9 @@ import { FACTORY_FOLDER } from "@software-factory/core";
 export const checkFileName = (card: number) =>
   `issue-${String(card)}-feature-check.md`;
 
+// The card's one page (page-file.ts).
+export const pageName = (card: number) => `issue-${String(card)}.md`;
+
 export const builtFileName = (card: number) => `issue-${String(card)}-built.md`;
 
 // The two places a run's files may be, from the project's top folder, the

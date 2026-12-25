@@ -125,14 +125,14 @@ function named(body: Buffer, folders: Folders): Passing {
   };
 }
 
-export async function shotsNamed(
-  browser: { url: string; close: () => void },
-  folders: Folders,
-): Promise<{ url: string; close: () => void }> {
+export async function shotsNamed<
+  B extends { url: string; close: () => void },
+>(browser: B, folders: Folders): Promise<B> {
   const proxy = await mcpProxy(new URL(browser.url), (body) =>
     named(body, folders),
   );
   return {
+    ...browser,
     url: proxy.url,
     close: () => {
       proxy.close();

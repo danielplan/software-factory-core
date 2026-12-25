@@ -5,7 +5,7 @@
 
 import type { Ask } from "./protocol.ts";
 
-const ITEM = /^ {0,3}\d{1,2}[.)] +(.*)$/;
+const ITEM = /^ {0,3}\d{1,2}[.)] (.*)$/;
 const HEADING = /^#{1,4} +/;
 
 export const ASK_KINDS = ["decide", "need", "cant"] as const;
