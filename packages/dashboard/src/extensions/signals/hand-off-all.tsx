@@ -1,26 +1,31 @@
-// "Hand off N bugs": one grey button in the title line that hands off every
-// bug on the page, one after the other. Shown when there are two or more.
+// "Hand off N clear ones", at the right end of Next when it holds more than
+// one: hands off each of them, one after the other.
 
 import { useTranslation } from "react-i18next";
 
 import type { SortGroup } from "@/api/schemas/signals";
 
-import { Icon, PillButton } from "./sieve-bits";
 import type { useHandOffAll } from "./use-hand-off-all";
 
-export function HandOffAll({
-  bugs,
+export type HandingAll = ReturnType<typeof useHandOffAll>;
+
+export function NextAll({
+  clear,
   all,
-}: Readonly<{
-  bugs: readonly SortGroup[];
-  all: ReturnType<typeof useHandOffAll>;
-}>) {
+}: Readonly<{ clear: readonly SortGroup[]; all: HandingAll }>) {
   const t = useTranslation().t;
-  if (bugs.length < 2) return null;
+  if (clear.length < 2 && !all.busy) return null;
   return (
-    <PillButton tone="grey" busy={all.busy} onClick={all.go}>
-      <Icon name="handoff" />
-      {t("signals.sieve.handOffBugs", { count: bugs.length })}
-    </PillButton>
+    <button
+      type="button"
+      disabled={all.busy}
+      aria-busy={all.busy}
+      onClick={() => {
+        all.go(clear.map((one) => one.id));
+      }}
+      className="cursor-pointer rounded-md px-1.5 py-1 text-[12.5px] font-medium text-blue hover:bg-wash disabled:opacity-60"
+    >
+      {t("signals.sieve.handOffClear", { count: clear.length })}
+    </button>
   );
 }

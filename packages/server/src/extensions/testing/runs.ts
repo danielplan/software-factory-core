@@ -40,6 +40,7 @@ import {
 import { BrowserRecorder } from "./recorder.ts";
 import { fileFindings } from "./findings-go.ts";
 import { failedRequests, type Recording, reproOf } from "./repro.ts";
+import { versionHere } from "./version.ts";
 
 export type TestOptions = {
   claude: Claude;
@@ -328,6 +329,11 @@ export class TestRuns {
       at: this.now(),
       repro: (moment) => reproOf(test, of, moment),
     });
-    return fileFindings(this.options, test, reported);
+    const version = await versionHere(this.options.cwd);
+    return fileFindings(
+      this.options,
+      test,
+      reported.map((one) => ({ ...one, ...(version ? { version } : {}) })),
+    );
   }
 }

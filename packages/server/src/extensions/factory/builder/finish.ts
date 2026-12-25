@@ -8,6 +8,7 @@
 import { Refused } from "../../../refused.ts";
 import {
   checkProblems,
+  type BugCheck,
   type CheckInput,
   checkResultOf,
   type CheckResult,
@@ -51,6 +52,7 @@ export type FinishInput = CheckInput & {
   answers?: { answer?: string; means?: string }[];
   suggested?: string;
   finished?: string;
+  about_goal?: boolean;
   failed?: string;
   tried?: string;
   instead?: string;
@@ -66,6 +68,8 @@ export type Session = {
   copy: string;
   // The builder's doubts a feature check must answer.
   doubts?: string[];
+  // A feature check of a bug: its finish says how the cause was treated.
+  bug?: BugCheck;
 };
 
 // What each result must have, by field, with what it is.
@@ -108,7 +112,7 @@ const has = (value: unknown): boolean =>
 function missingOf(
   input: FinishInput,
   result: StepResult,
-  { ending, copy, doubts }: Session,
+  { ending, copy, doubts, bug }: Session,
 ): string[] {
   const record = input as Record<string, unknown>;
   const lacking = Object.entries(REQUIRED[result])
@@ -119,7 +123,7 @@ function missingOf(
   if (result === "done" && ending === "build")
     lacking.push(...pictureProblems(input.pictures, copy));
   if (result === "done" && ending === "check")
-    lacking.push(...checkProblems(input, copy, doubts));
+    lacking.push(...checkProblems(input, copy, doubts, bug));
   return lacking;
 }
 
@@ -221,6 +225,7 @@ export function checkFinish(input: FinishInput, session: Session): StepEnd {
           })),
         suggested: t(input.suggested).toUpperCase(),
         finished: t(input.finished),
+        ...(input.about_goal === true ? { goal: true as const } : {}),
       };
     case "factory_problem":
       return problemOf(input);
@@ -241,6 +246,7 @@ function askOf(finish: Extract<Finish, { result: "needs_you" }>): Ask {
     question: finish.question,
     answers: finish.answers,
     suggested: finish.suggested,
+    ...(finish.goal ? { goal: finish.goal } : {}),
   };
 }
 

@@ -91,6 +91,7 @@ export function localCards(store: () => KobbleStore): Cards {
     markStuck: later((number: number, stuck: boolean) => {
       cards.markStuck(number, stuck);
     }),
+    reopen: later(cards.reopen.bind(cards)),
     remove: later((number: number) => {
       cards.remove(number);
     }),
@@ -289,6 +290,12 @@ export class LocalCards {
     const card = this.store().get("cards", String(number));
     if (card?.onBoard)
       this.store().put("cards", { ...card, stage: "done", closed: true });
+  }
+
+  reopen(number: number): void {
+    const card = this.store().get("cards", String(number));
+    if (card?.onBoard)
+      this.store().put("cards", { ...card, stage: "backlog", closed: false });
   }
 
   find(number: number): LocalCard {

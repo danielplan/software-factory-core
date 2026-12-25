@@ -1,5 +1,5 @@
-// "Add interviews or notes": the page's one blue button at the top, beside
-// the filters. It opens the popup that puts something in for Sieve to read.
+// "Add", at the top beside the Sieve button: opens the popup that puts
+// something in for Sieve to read.
 
 import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -10,7 +10,7 @@ export function AddButton({ onClick }: Readonly<{ onClick: () => void }>) {
     <button
       type="button"
       onClick={onClick}
-      className="flex cursor-pointer items-center gap-1.5 rounded-full bg-blue px-3.5 py-1.5 text-[13px] font-medium text-blue-foreground hover:bg-blue/90"
+      className="flex min-h-[30px] cursor-pointer items-center gap-1.5 rounded-full border border-border bg-panel px-3 py-1 text-[12.5px] font-medium hover:bg-hover"
     >
       <Plus aria-hidden className="size-[15px]" strokeWidth={2.2} />
       {t("signals.add.button")}

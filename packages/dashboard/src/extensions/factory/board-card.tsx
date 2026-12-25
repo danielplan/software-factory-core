@@ -26,6 +26,7 @@ import { BoltSays, WhereLine } from "./card-building";
 import { chipOf } from "./card-chip";
 import { buildsHere, whereLine } from "./card-where";
 import { ConflictBox, ResolvingLine } from "./conflict-box";
+import { FixMarks } from "./fix-marks";
 import { MergingLine } from "./merging-line";
 import { StatusSign } from "./status-sign";
 import { useStepNamer } from "./use-flow";
@@ -71,9 +72,10 @@ export const Card = memo(function Card({
         open(card.number);
       }}
     >
-      <span className="flex w-full min-w-0 items-center gap-2 text-xs text-muted-foreground">
+      <span className="flex w-full min-w-0 flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <TypeMark type={card.type} />
         <span className="flex-none">#{card.number}</span>
+        <FixMarks marks={card.marks} />
         {chip && <StatusSign chip={chip} className="ml-auto" />}
       </span>
       <span className="text-[13px] leading-[1.35] break-words">

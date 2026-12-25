@@ -22,6 +22,7 @@ import { BoardProblem } from "./board/board-problem";
 import { PrototypeStage } from "./board/prototype-stage";
 import { useLivePrototype } from "./board/live-prototype";
 import { ExpertLookingProvider } from "./expert/expert-looking";
+import { QuestionStrip } from "./goal-question";
 import { handOffMissing, missingWords } from "./hand-off-needs";
 import { toastHandedOff } from "./hand-off-toast";
 import { UnfinishedHandOff, useHandOffWords } from "./unfinished-hand-off";
@@ -42,18 +43,7 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
   const [attached, setAttached] = useState<string[]>([]);
   useOnOwnTurn(data?.talk.messages ?? [], setAttached);
   const { press, pending } = usePress(id, say);
-  // Opened for the first time, with an idea and no talk yet: Doodle takes
-  // its first look.
-  const waiting =
-    data?.exploration.status === "exploring" &&
-    data.talk.messages.length === 0 &&
-    data.exploration.idea !== "";
-  useEffect(() => {
-    if (waiting)
-      post("/api/kobble/explorations/start", { id }).catch((error: unknown) => {
-        say(messageOf(error));
-      });
-  }, [waiting, id]);
+  useFirstLook(id, data, say);
   useLivePrototype(data);
   useClosed(data?.exploration);
   // On the canvas, Doodle draws again: it is no longer in Sprocket's window.
@@ -68,6 +58,7 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
   return (
     <div className="flex h-dvh flex-col">
       <TopBar page={data} press={press} pending={pending} />
+      <QuestionStrip page={data} press={press} pending={pending} />
       <ShowOnBoardProvider>
         <TopBarPress value={{ press, pending }}>
           <ExpertLookingProvider thinking={data.expert.thinking}>
@@ -114,6 +105,26 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
       </ShowOnBoardProvider>
     </div>
   );
+}
+
+// Opened for the first time, with an idea and no talk yet: Doodle takes its
+// first look. A card's question waits for somebody to discuss it.
+function useFirstLook(
+  id: string,
+  data: Page | null | undefined,
+  say: (text: string) => void,
+): void {
+  const waiting =
+    data?.exploration.status === "exploring" &&
+    data.talk.messages.length === 0 &&
+    data.exploration.idea !== "" &&
+    !data.exploration.question;
+  useEffect(() => {
+    if (waiting)
+      post("/api/kobble/explorations/start", { id }).catch((error: unknown) => {
+        say(messageOf(error));
+      });
+  }, [waiting, id, say]);
 }
 
 // A button of the top bar: its work runs (the button shows busy), what did
@@ -261,7 +272,9 @@ function TopBar({
             <Archive aria-hidden />
             {pending === "drop" ? t("explore.dropping") : t("explore.drop")}
           </Button>
-          <HandOffButton page={page} press={press} pending={pending} />
+          {!exploration.question && (
+            <HandOffButton page={page} press={press} pending={pending} />
+          )}
         </>
       ) : (
         <span className="inline-flex h-[22px] items-center rounded-md bg-wash px-2.5 text-xs font-medium text-wash-foreground">

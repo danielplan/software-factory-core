@@ -294,6 +294,7 @@ export class Jobs {
         needsBrowser: needs?.browser ?? false,
         ...(needs?.env ? { env: needs.env } : {}),
         ...(needs?.doubts ? { doubts: needs.doubts } : {}),
+        ...(needs?.bug ? { bug: needs.bug } : {}),
         ending,
       });
   }

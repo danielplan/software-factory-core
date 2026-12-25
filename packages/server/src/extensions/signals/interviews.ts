@@ -1,19 +1,17 @@
 // Interviews: raw material put in Signals (pasted text, a document, an audio
 // recording, a video call). Each goes its way in the background: documents
 // and text are read directly; audio and video are transcribed on this
-// computer (transcribe.ts); then Sieve reads what was said and makes one
-// signal of each thing (read-interview.ts), and goes through them so the
-// things show grouped. The interview and what was said in it stay on this
-// computer, like the signals.
+// computer (transcribe.ts); then Sieve goes through what waits: it takes
+// each thing that was said out of the text, word for word, and files it.
+// The interview and what was said in it stay on this computer, like the
+// signals.
 
 import { saveInterviewFile } from "@software-factory/core";
 import type { Interview, KobbleStore } from "@software-factory/core";
 import { z } from "zod";
 
-import type { SignalsPlug } from "../../plugs/signals.ts";
 import { Refused } from "../../refused.ts";
 import { mediumOf, readDocument } from "./documents.ts";
-import type { Item } from "./read-interview.ts";
 import type { Transcriber } from "./transcribe.ts";
 
 // What an interview is called: the name it was given, else its file's, else
@@ -55,12 +53,11 @@ const addedSchema = z.object({
 export type InterviewsOptions = {
   store: () => KobbleStore;
   transcribe: Transcriber;
-  // Sieve reads what was said into separate items.
-  read: (interview: { title: string; text: string }) => Promise<Item[]>;
-  // Signals' plug: the signals made of it are kept there.
-  report: SignalsPlug["report"];
-  // Sieve goes through the new signals, grouping them.
-  sort: () => Promise<void>;
+  // Sieve goes through what waits, this text included; why it could not,
+  // or null.
+  sort: () => Promise<string | null>;
+  // Stop was pressed: what was not read waits for Go through them.
+  stopped?: () => boolean;
   changed: () => void;
 };
 
@@ -160,8 +157,7 @@ export class Interviews {
         throw new Refused("There was nothing said in it to read.");
       this.doing.delete(id);
       this.put(id, { state: "reading", text: said });
-      await this.makeSignals(id, said);
-      await this.options.sort();
+      await this.read(id);
     } catch (error) {
       this.doing.delete(id);
       const why =
@@ -172,26 +168,19 @@ export class Interviews {
     }
   }
 
-  private async makeSignals(id: string, text: string): Promise<void> {
-    const interview = this.options.store().get("interviews", id);
-    if (!interview) return;
-    const items = await this.options.read({ title: interview.title, text });
-    const made = this.options.report(
-      items.map((item) => ({
-        type: item.type,
-        source: "interview" as const,
-        sourceId: id,
-        customer: null,
-        persona: null,
-        at: interview.at,
-        text: item.quote,
-        status: "new" as const,
-        to: null,
-        interview: id,
-        summary: item.summary,
-        ...(item.area ? { area: item.area } : {}),
-      })),
-    );
-    this.put(id, { state: "read", signals: made.map((one) => one.id) });
+  // Sieve's round. One that was already going may not have seen it: one
+  // more, unless somebody stopped it.
+  private async read(id: string): Promise<void> {
+    let problem = await this.options.sort();
+    if (!problem && this.unread(id)) problem = await this.options.sort();
+    if (problem && this.unread(id)) throw new Refused(problem);
+  }
+
+  private unread(id: string): boolean {
+    return this.state(id) === "reading" && !this.options.stopped?.();
+  }
+
+  private state(id: string): Interview["state"] | undefined {
+    return this.options.store().get("interviews", id)?.state;
   }
 }

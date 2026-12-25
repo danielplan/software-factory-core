@@ -338,6 +338,16 @@
     "sayTried": "L'hai provata e funziona.",
     "sayNotSeen": "Non visto funzionare: {{what}}."
   },
+  "marks": {
+    "auto-fix": {
+      "name": "auto-fix",
+      "why": "È andato alla fabbrica da solo"
+    },
+    "recurring": {
+      "name": "ricorrente",
+      "why": "Già corretto, è tornato"
+    }
+  },
   "merging": {
     "main": "Porto dentro main",
     "settling": "Risolvo il conflitto",

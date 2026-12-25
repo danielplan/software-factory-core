@@ -133,13 +133,28 @@ export type Cards = {
   addLabels?: (number: number, labels: string[]) => Promise<void>;
   // Takes these labels off the card (nothing when it does not carry one).
   removeLabels?: (number: number, labels: string[]) => Promise<void>;
+  // What a label says of itself, where the tracker keeps that.
+  describeLabel?: (label: string, about: string) => Promise<void>;
+  labelAbout?: (label: string) => Promise<string | null>;
   // Not wanted any more: taken off the board and closed as not planned
   // where it is tracked, so it stays findable there.
   remove?: (number: number) => Promise<void>;
   // Closed where it is tracked: done already (completed), or not needed
   // (not planned); it stays on the board, in Done.
   close?: (number: number, why: "done" | "not-needed") => Promise<void>;
+  // Open again what was closed: in the Backlog.
+  reopen?: (number: number) => Promise<void>;
 };
+
+// A clear bug that went to the factory by itself: on its card and pull
+// request, also after it is merged.
+export const AUTO_FIX_LABEL = "auto-fix";
+export const RECURRING_LABEL = "recurring";
+// Which of the two a card carries, for the board to show.
+export const fixMarks = (labels: string[] = []) =>
+  ([AUTO_FIX_LABEL, RECURRING_LABEL] as const).filter((one) =>
+    labels.includes(one),
+  );
 
 // What kind of work a card is, kept as a label ("type: bug").
 // The branch a card is built on: the same one a prototype of the card is
@@ -269,7 +284,10 @@ export function aboutOf(text: string): string {
   const body = withoutKept(text);
   const at = body.indexOf(START);
   const cut = at >= 0 ? at : body.indexOf(`${PLAN_HEADING}\n`);
-  return (cut >= 0 ? body.slice(0, cut) : body).trim();
+  // A hidden mark (Sieve's ticket) is not words for the card's page.
+  return (cut >= 0 ? body.slice(0, cut) : body)
+    .replaceAll(/<!-- factory:[a-z-]+ -->/g, "")
+    .trim();
 }
 
 // The word the factory uses for a stage when it speaks of it (the board's

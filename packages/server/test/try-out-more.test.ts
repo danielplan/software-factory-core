@@ -92,6 +92,17 @@ test("only new bugs from people's own words are tried by itself", async () => {
   assert.equal(runs.length, 1);
 });
 
+test("a clear bug is tried whoever said it, also one that was there before", async () => {
+  const { tries, store, thing } = setup({
+    groups: [group({ id: "G-2", signals: ["S-0003"], way: "clear" })],
+  });
+  const said = store.get("signals", "S-0003") as KobbleSignal;
+  store.put("signals", { ...said, source: "interview" });
+  tries.auto([]);
+  await tries.settled();
+  assert.equal(thing("G-2")?.tryOut?.state, "seen");
+});
+
 test("a bug found on the way becomes a signal only when the team adds it, and is not tried by itself", async () => {
   const { tries, store, reported, thing } = setup();
   tries.start("G-1");

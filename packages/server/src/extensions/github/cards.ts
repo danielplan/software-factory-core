@@ -21,7 +21,7 @@ import { limited } from "./limit.ts";
 import { placeCard } from "./place.ts";
 import { KeptComments } from "./kept-comments.ts";
 import { type CardTexts, cardTexts } from "./card-texts.ts";
-import { type Closing, removeCard, replaceCard } from "./closing.ts";
+import { type Closing, removeCard, replaceCard, reopening } from "./closing.ts";
 import { picturesReader } from "./read-pictures.ts";
 import {
   heldArgs,
@@ -79,6 +79,7 @@ export function githubCards(
     unassign: (number) => cards.assign(number, false),
     remove: (number) => cards.remove(number),
     close: (number, why) => cards.close(number, why),
+    ...reopening(cli, board.repository, cards),
   };
 }
 

@@ -10,7 +10,6 @@ import { interviewSchema } from "../../../../core/src/kobble/interview.ts";
 import { kobbleSignalSchema } from "../../../../core/src/kobble/schemas.ts";
 import { sortGroupSchema } from "../../../../core/src/kobble/sort-schemas.ts";
 import type { TestNow as ServedNow } from "../../../../server/src/plugs/tests.ts";
-import type { FixPlan as ServedPlan } from "../../../../server/src/extensions/signals/fix-plan.ts";
 import type { SortingView as ServedSorting } from "../../../../server/src/extensions/signals/sorter.ts";
 import type { SyncView as ServedSync } from "../../../../server/src/extensions/signals/sync.ts";
 import type {
@@ -49,13 +48,27 @@ export const testNowSchema = z.object({
 }) satisfies z.ZodType<ServedNow>;
 
 // What Sieve made of the new signals: its things, whether it is going
-// through them now, the things Bolt is planning, what was done with the
-// others, and how many new signals it has not gone through yet.
+// through them now, what was done with the others, and how many new signals it has not gone through yet.
 const sortingViewSchema = z.object({
   sorting: z.boolean(),
   at: z.string().nullable(),
-  groups: z.array(sortGroupSchema),
-  planning: z.array(z.string()),
+  // With what a clear one waits for before it goes by itself.
+  groups: z.array(
+    sortGroupSchema.extend({
+      waits: z
+        .enum([
+          "takenBack",
+          "edited",
+          "next",
+          "about",
+          "notOnBoard",
+          "notTried",
+          "untried",
+          "notSeen",
+        ])
+        .optional(),
+    }),
+  ),
   // Missing from a factory that is not restarted yet.
   working: z
     .array(z.object({ id: z.string(), did: z.enum(["handoff", "dismiss"]) }))
@@ -67,10 +80,40 @@ const sortingViewSchema = z.object({
       title: z.string(),
       // Missing from a factory that is not restarted yet.
       column: z.string().nullable().default(null),
+      at: z.string().optional(),
+      // It went by itself: where what it breaks was agreed.
+      auto: z.string().optional(),
+      // A dismissed one that can be put back.
+      back: z.boolean().default(false),
     }),
   ),
   unsorted: z.array(z.string()),
   problem: z.string().nullable(),
+  // While Sieve goes through them.
+  doing: z.string().nullable().default(null),
+  progress: z
+    .object({ done: z.number(), of: z.number() })
+    .nullable()
+    .default(null),
+  // The texts it still has to take signals out of.
+  texts: z.number().default(0),
+  // The tickets planned next, each group's icon and what was put away.
+  next: z.array(z.string()).default([]),
+  icons: z.record(z.string(), z.string()).default({}),
+  putAway: z
+    .array(z.object({ id: z.string(), text: z.string(), why: z.string() }))
+    .default([]),
+  // Where each signal of the last round went.
+  last: z
+    .array(
+      z.object({
+        signal: z.string(),
+        how: z.enum(["new", "added", "away"]),
+        title: z.string(),
+        ticket: z.string().nullable(),
+      }),
+    )
+    .default([]),
 }) satisfies z.ZodType<ServedSorting>;
 
 // An interview being brought in or read, without what was said (it stays
@@ -102,16 +145,3 @@ export type SyncView = z.infer<typeof syncViewSchema>;
 export type SortingView = z.infer<typeof sortingViewSchema>;
 export type SortGroup = SortingView["groups"][number];
 export type SortDone = SortingView["done"][number];
-
-// What the builder would do before Fix makes the card (POST
-// /api/kobble/signals/fix-plan).
-const fixPlanSchema = z.object({
-  title: z.string(),
-  happens: z.string(),
-  cause: z.string(),
-  change: z.array(z.string()),
-  check: z.string(),
-}) satisfies z.ZodType<ServedPlan>;
-
-export const fixPlanAnswerSchema = z.object({ plan: fixPlanSchema });
-export type FixPlan = z.infer<typeof fixPlanSchema>;

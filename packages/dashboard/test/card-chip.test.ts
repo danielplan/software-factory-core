@@ -18,6 +18,7 @@ const card = (over: Partial<FactoryCard> = {}): FactoryCard => ({
   waitsFor: [],
   from: null,
   fix: false,
+  marks: [],
   type: null,
   pullRequest: null,
   pullRequestState: null,

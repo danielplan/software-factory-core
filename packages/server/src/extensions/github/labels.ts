@@ -60,3 +60,36 @@ export async function removeIssueLabels(
     ...off.flatMap((label) => ["--remove-label", label]),
   ]);
 }
+
+export async function describeLabel(
+  cli: Cli,
+  repository: string,
+  label: string,
+  about: string,
+): Promise<void> {
+  const repo = ["--repo", repository];
+  answer(
+    await cli.run(["label", "edit", label, ...repo, "--description", about]),
+  );
+}
+
+export async function labelAbout(
+  cli: Cli,
+  repository: string,
+  label: string,
+): Promise<string | null> {
+  const listed = answer(
+    await cli.run([
+      "label",
+      "list",
+      "--repo",
+      repository,
+      "--limit",
+      "1000",
+      "--json",
+      "name,description",
+    ]),
+  );
+  const all = JSON.parse(listed) as { name: string; description?: string }[];
+  return all.find((one) => one.name === label)?.description ?? null;
+}

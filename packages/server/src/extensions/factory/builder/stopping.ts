@@ -6,6 +6,7 @@ import { changedFiles } from "./checks.ts";
 import type { BuildLine } from "./build-line.ts";
 import type { BoardCard } from "./decide.ts";
 import { giveUpText, HAND_BACK } from "./give-up.ts";
+import { exploreQuestion } from "./goal-question.ts";
 import type { JobsOptions } from "./jobs-options.ts";
 import { reportFactoryProblem } from "./problem-signal.ts";
 import type { Note } from "./protocol.ts";
@@ -87,7 +88,11 @@ export class Stopping {
         this.now(),
       );
       if (walked.note === "blocked" || walked.note === "question")
-        await this.stuck(card.number, text, walked.note);
+        await this.stuck(
+          card.number,
+          exploreQuestion(this.options.ideas?.() ?? null, card, text),
+          walked.note,
+        );
       else await this.giveUp(card, at, text, walked.note, null);
       return;
     }

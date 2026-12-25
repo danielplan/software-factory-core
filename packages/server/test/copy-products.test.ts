@@ -69,6 +69,7 @@ test("the feature check's own prompt carries its copy's products before its answ
     url: "https://example.com/7",
     body: "Show the list.",
     thread: [],
+    labels: [],
   } as unknown as BoardCard;
   const prompt = await ownStepPrompt(
     { card, available, at: { build: () => Promise.resolve({ path: copy }) } },
@@ -211,7 +212,14 @@ test("a check whose copy's screen does not start is stopped with the reason, and
   let ran = false;
   const turn = await ownStepTurn(
     {
-      card: { number: 3, title: "T", body: "", thread: [], url: "u" } as never,
+      card: {
+        number: 3,
+        title: "T",
+        body: "",
+        thread: [],
+        url: "u",
+        labels: [],
+      } as never,
       available,
       at: { build: () => Promise.resolve({ path: copy }) },
       onActivity: () => {},
@@ -263,7 +271,13 @@ test("the check's prompt lists the saved pictures and names the missing ones, so
   const copy = copyWithRun("![gone](factory/runs/issue-7-gone.png)", [
     "issue-7-list.png",
   ]);
-  const card = { number: 7, title: "List", body: "", thread: [] } as never;
+  const card = {
+    number: 7,
+    title: "List",
+    body: "",
+    thread: [],
+    labels: ["type: bug"],
+  } as never;
   const ask = (dir: string) =>
     ownStepPrompt(
       { card, available, at: { build: () => Promise.resolve({ path: dir }) } },

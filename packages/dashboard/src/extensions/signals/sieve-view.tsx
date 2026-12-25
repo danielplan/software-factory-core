@@ -1,10 +1,7 @@
-// Signals with Sieve: the title line with Hand off N bugs and Add interviews
-// or notes at its right end, the filter chips under it; the new signals as
-// one stack with Sieve in it (not a list), which goes through them when
-// asked; once it has, what it made of them as signals in folding topic
-// groups (sieve-things.tsx). Signals that come in after that are the same
-// stack above the topics, and Sieve goes through only those when asked,
-// adding them among the signals. No counts above the filters.
+// Signals with Sieve: the title with the Sieve and Add buttons, the source
+// chips, then what waits as one stack. While Sieve works it is one slim row,
+// afterwards one line with what came of it. Under it the tickets: Next first,
+// then the groups (sieve-things.tsx).
 
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,32 +12,76 @@ import {
   type SignalRow,
   type SignalsView,
 } from "@/api/client";
+import { KoboldHead } from "@/components/kobold-face";
 import { ProblemBox } from "@/components/layout/problem-box";
+import { KOBOLDS } from "@/lib/kobolds";
 
 import { AddButton } from "./add-button";
-import { HandOffAll } from "./hand-off-all";
-import { bugsOf } from "./hand-off-ready";
+import { ByItselfRow } from "./by-itself-row";
 import { InterviewRows } from "./interview-rows";
 import { NewStack } from "./new-stack";
-import { SourceChips } from "./source-chips";
+import { PutOnBoard } from "./put-on-board";
+import { ResultRow } from "./result-row";
+import { PillButton } from "./sieve-bits";
+import { SievePanel } from "./sieve-panel";
 import { Things } from "./sieve-things";
-import { onlyFrom } from "./thing-groups";
+import { SourceChips } from "./source-chips";
+import { arrangeWith } from "./use-arrange";
 import { useHandOffAll } from "./use-hand-off-all";
+import { WorkRow } from "./work-row";
 
-// Whether what Sieve made of them is there to show: gone through once,
-// and something to show.
-const hasThings = (sorting: SignalsView["sorting"]) =>
-  sorting.at !== null && (sorting.groups.length > 0 || sorting.done.length > 0);
+const sieve = KOBOLDS.find((kobold) => kobold.id === "sorter");
 
 function SieveHead({ right }: Readonly<{ right: ReactNode }>) {
   const t = useTranslation().t;
   return (
-    <header className="mb-3 flex flex-wrap items-baseline gap-2.5">
-      <h1 className="m-0 text-[22px] font-semibold tracking-[-0.01em]">
+    <header className="mb-4 flex flex-wrap items-center gap-2">
+      <h1 className="m-0 min-w-0 flex-1 text-[22px] font-semibold tracking-[-0.01em]">
         {t("shell.pages.signals")}
       </h1>
-      <span className="ml-auto flex items-baseline gap-2.5">{right}</span>
+      {right}
     </header>
+  );
+}
+
+// The stack, the working row or the line with what came of the last round.
+function Waiting({
+  data,
+  byId,
+  onSaid,
+}: Readonly<{
+  data: SignalsView;
+  byId: Map<string, SignalRow>;
+  onSaid: (said: string) => void;
+}>) {
+  const { sorting } = data;
+  // The round this result line was closed for.
+  const [closed, setClosed] = useState<string | null>(null);
+  if (sorting.sorting) return <WorkRow sorting={sorting} onSaid={onSaid} />;
+  const waiting = new Set(sorting.unsorted);
+  const news = data.signals.filter((one) => waiting.has(one.id));
+  const go = () => {
+    post("/api/kobble/signals/sort", {}).catch((error: unknown) => {
+      onSaid(messageOf(error));
+    });
+  };
+  const result = sorting.last.length > 0 && closed !== sorting.at;
+  return (
+    <>
+      {result && (
+        <ResultRow
+          sorting={sorting}
+          byId={byId}
+          arrange={arrangeWith(onSaid)}
+          onClose={() => {
+            setClosed(sorting.at);
+          }}
+        />
+      )}
+      {(news.length > 0 || sorting.texts > 0) && (
+        <NewStack signals={news} texts={sorting.texts} onGo={go} />
+      )}
+    </>
   );
 }
 
@@ -63,61 +104,48 @@ export function SieveView({
   const t = useTranslation().t;
   const { sorting } = data;
   const [source, setSource] = useState<SignalRow["source"] | null>(null);
-  const sorted = hasThings(sorting);
-  const go = () => {
-    post("/api/kobble/signals/sort", {}).catch((error: unknown) => {
-      onSaid(messageOf(error));
-    });
-  };
-  // The stack: every new signal before the first time, after it only the
-  // ones that came in since.
+  const [panel, setPanel] = useState(false);
   const byId = new Map(data.signals.map((one) => [one.id, one]));
-  const bugs = bugsOf(onlyFrom(sorting.groups, byId, source), sorting.planning);
-  // The ones already being worked on are not sent again.
-  const taken = new Set(sorting.working.map((one) => one.id));
-  const free = bugs.filter((group) => !taken.has(group.id));
-  const handAll = useHandOffAll(
-    free.map((group) => group.id),
-    onSaid,
+  const handAll = useHandOffAll(onSaid);
+  const onTickets = sorting.groups.flatMap((group) =>
+    group.signals.flatMap((id) => byId.get(id) ?? []),
   );
-  const waiting = new Set(sorting.unsorted);
-  const news = sorted
-    ? data.signals.filter((one) => waiting.has(one.id))
-    : data.signals;
   return (
-    <div className="mx-auto w-full max-w-[712px] min-w-0">
+    <div className="mx-auto w-full max-w-[700px] min-w-0">
       <SieveHead
         right={
           <>
             {right}
-            <HandOffAll bugs={handAll.busy ? bugs : free} all={handAll} />
+            <PillButton
+              tone="outline"
+              onClick={() => {
+                setPanel(true);
+              }}
+            >
+              <KoboldHead size={18} hat={sieve?.hat} color={sieve?.color} />
+              {t("signals.sieve.name")}
+            </PillButton>
             <AddButton onClick={onAdd} />
           </>
         }
       />
-      <SourceChips
-        signals={sorted ? data.signals : []}
-        source={source}
-        onPick={setSource}
-      />
+      <SourceChips signals={onTickets} source={source} onPick={setSource} />
       {sorting.problem && (
         <ProblemBox title={t("signals.sieve.failed")} text={sorting.problem} />
       )}
-      <InterviewRows interviews={data.interviews} />
-      {news.length > 0 && (
-        <NewStack signals={news} reading={sorting.sorting} onGo={go} />
-      )}
-      {sorted && (
-        <Things
-          sorting={sorting}
-          byId={byId}
-          waiting={news.length > 0}
-          handingOff={handAll.going}
-          source={source}
-          onSaid={onSaid}
-        />
-      )}
+      <InterviewRows interviews={data.interviews} sorting={sorting.sorting} />
+      <Waiting data={data} byId={byId} onSaid={onSaid} />
+      <ByItselfRow done={sorting.done} arrange={arrangeWith(onSaid)} />
+      <PutOnBoard groups={sorting.groups} byId={byId} onSaid={onSaid} />
+      <Things
+        sorting={sorting}
+        byId={byId}
+        handAll={handAll}
+        source={source}
+        onSaid={onSaid}
+      />
       {below}
+      <SievePanel sorting={sorting} open={panel} onOpenChange={setPanel} />
     </div>
   );
 }

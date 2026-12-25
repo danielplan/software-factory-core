@@ -17,7 +17,7 @@ which is the core's. Their names, hats and colours are in
 | Expert   | asks before the drawing, speaks up when it matters                           | —          | Explorations | round glasses   | `packages/skills/guides/expert.md`                                                                  | while it looks: none, it reads (`expert.ts`); on Do it: the board's tools and `change_prototype` (`expert-tools.ts`)                       |
 | Bolt     | the builder, who builds the cards in To do                                   | `builder`  | Factory      | trucker cap     | the factory skill's `board.md`                                                                      | the project's own, in a copy of its own                                                                                                    |
 | Mimic    | the tester, who lives a few days in the app as a persona                     | `tester`   | Testing      | cap             | the `persona-test` skill                                                                            | a browser (Playwright's MCP server)                                                                                                        |
-| Sieve    | the sorter of what comes in                                                  | `sorter`   | Signals      | headphones      | `packages/skills/guides/sorter.md`                                                                  | none: it reads, read-only (`packages/server/src/extensions/signals/sorter.ts`)                                                             |
+| Sieve    | the sorter of what comes in                                                  | `sorter`   | Signals      | headphones      | `packages/skills/sieve/`                                                                            | its own tickets tools (`packages/server/src/extensions/signals/sieve-mcp.ts`)                                                              |
 
 The skills are listed in [the skills](skills.md). A team can give its factory's
 kobold its own name; Sprocket then carries it (`packages/dashboard/src/lib/brand.ts`).
@@ -91,22 +91,20 @@ place in the sidebar: it lives only in the chat, its face drawn there
   merges.
 - **Mimic** uses the app only through a browser, on this computer, never the
   live app.
-- **Sieve** goes through the new signals when the team presses Go through
-  them: things that one change answers, each to hand off (with Bolt's plan
-  made first, or added to an open card that is the same), explore first
-  (the question to decide), the most urgent first, each a bug, wish or
-  feedback; it also reads interviews. It only suggests; a person decides
+- **Sieve** turns what waits into tickets when the team presses Go through
+  them: groups, what each should make true and why, and how it leaves (hand
+  off, yes do it, or explore), never how to build it; it takes each thing said
+  out of interviews. It only suggests; a person decides
   ([decision 0052](../decisions/0052-sieve-goes-through-them-when-asked.md)).
   It is shown at work only while it goes through them; otherwise its card
   says how many new signals wait for you. It also matches the feedback
-  board's posts to personas.
+  board's posts to personas ([Sieve](features/sieve.md)).
 
 ## Without a face
 
 Some kobold runs have no face: the setup coach
 (`packages/skills/guides/setup-coach.md`), the spec writer that writes the
-hand-off card (`packages/skills/guides/handoff-spec.md`), Bolt's quick look
-before Fix makes a card (`packages/skills/guides/fix-plan.md`), the analyst that
+hand-off card (`packages/skills/guides/handoff-spec.md`), the analyst that
 turns a test's diary into signals, and the judge that suggests a release's
 number. There is no
 planner ([decision 0002](../decisions/0002-no-planning-stage.md)).

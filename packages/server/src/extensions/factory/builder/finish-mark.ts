@@ -39,6 +39,23 @@ export function withoutFinish(text: string): string {
 const text = (value: unknown): string =>
   typeof value === "string" ? value.trim() : "";
 
+function askedOf(read: Record<string, unknown>): Finish {
+  const answers = Array.isArray(read.answers) ? read.answers : [];
+  return {
+    result: "needs_you",
+    question: text(read.question),
+    why: text(read.why),
+    answers: answers.map((one: Record<string, unknown>, at: number) => ({
+      key: text(one.key) || String.fromCharCode(65 + at),
+      answer: text(one.answer),
+      means: text(one.means),
+    })),
+    suggested: text(read.suggested),
+    finished: text(read.finished),
+    ...(read.goal === true ? { goal: read.goal } : {}),
+  };
+}
+
 function kobbleOf(value: unknown) {
   if (typeof value !== "object" || value === null) return {};
   const { title, what, expected } = value as Record<string, unknown>;
@@ -71,21 +88,8 @@ export function readFinish(body: string): Finish | null {
           done: text(read.done),
           next: text(read.next),
         };
-      case "needs_you": {
-        const answers = Array.isArray(read.answers) ? read.answers : [];
-        return {
-          result: "needs_you",
-          question: text(read.question),
-          why: text(read.why),
-          answers: answers.map((one: Record<string, unknown>, at: number) => ({
-            key: text(one.key) || String.fromCharCode(65 + at),
-            answer: text(one.answer),
-            means: text(one.means),
-          })),
-          suggested: text(read.suggested),
-          finished: text(read.finished),
-        };
-      }
+      case "needs_you":
+        return askedOf(read);
       case "factory_problem":
         return {
           result: "factory_problem",

@@ -1,5 +1,5 @@
 // A bug Sieve saw: the steps to see it again, what happened and what should
-// happen, the pictures it took, and the likely cause with its file.
+// happen, and the pictures it took.
 
 import { useTranslation } from "react-i18next";
 
@@ -42,20 +42,6 @@ export function TryOutSeen({
             />
           ))}
         </div>
-      )}
-      {tryOut.cause && (
-        <p className="m-0 text-[13px] break-words whitespace-pre-line">
-          <b className="font-semibold">{t("signals.sieve.tryOut.cause")}: </b>
-          {tryOut.cause}
-          {tryOut.file && (
-            <span className="mt-1 block text-[12.5px] text-muted-foreground">
-              {t("signals.sieve.tryOut.file")}{" "}
-              <code className="rounded-md bg-wash px-1.5 py-px font-mono text-[12px] break-all text-foreground">
-                {tryOut.file}
-              </code>
-            </span>
-          )}
-        </p>
       )}
     </>
   );

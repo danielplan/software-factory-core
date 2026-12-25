@@ -1,6 +1,6 @@
 // The interviews Sieve has not read yet, as rows at the top of the list:
-// waiting, being transcribed (with what is going on), being read, or failed
-// (with why). Once read, their things are in the list and the row is gone.
+// waiting, being transcribed (with what is going on), being read by Sieve, or
+// failed (with why). Once read, their things are in the list and the row is gone.
 
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
@@ -18,9 +18,13 @@ function stateWords(one: InterviewView, t: TFunction): string {
 
 export function InterviewRows({
   interviews,
-}: Readonly<{ interviews: InterviewView[] }>) {
+  sorting,
+}: Readonly<{ interviews: InterviewView[]; sorting: boolean }>) {
   const t = useTranslation().t;
-  const going = interviews.filter((one) => one.state !== "read");
+  // One that was stopped before being read waits with the rest, in the stack.
+  const going = interviews.filter(
+    (one) => one.state !== "read" && (sorting || one.state !== "reading"),
+  );
   if (going.length === 0) return null;
   return (
     <div className="mb-3 overflow-hidden rounded-[16px] border border-border bg-panel">

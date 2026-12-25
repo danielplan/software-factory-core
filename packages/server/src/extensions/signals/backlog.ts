@@ -17,6 +17,8 @@ import type { CardView } from "../../api.ts";
 import type { Card, Cards } from "../../cards/cards.ts";
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import type { WorkPlug } from "../../plugs/work.ts";
+import { takeOver } from "./others.ts";
+import { TICKET_MARK } from "./ticket-text.ts";
 
 // How many new issues are read at once (one read of the issue's text each);
 // the rest come with the next run.
@@ -36,6 +38,15 @@ export function issueWords(title: string, body: string): string {
       ? `${plain.slice(0, MOST_TEXT).trimEnd()}…`
       : plain;
   return text ? `${title}\n\n${text}` : title;
+}
+
+// The version a retrospective's issue says it was seen on (public-text.ts);
+// null: the text does not say.
+export function versionIn(body: string): string | null {
+  return (
+    /on Kobble (\d+\.\d+\.\d+)\. Found by a retrospective\./.exec(body)?.[1] ??
+    null
+  );
 }
 
 // A bug stays a bug; a feature or improvement is a request; the rest is an
@@ -95,6 +106,8 @@ export class BacklogSync {
   private running: Promise<void> | null = null;
   private timer: NodeJS.Timeout | null = null;
   private readonly options: Options;
+  // Issues found to be Sieve's own tickets: not read again.
+  private readonly tickets = new Set<number>();
 
   constructor(options: Options) {
     this.options = options;
@@ -134,27 +147,45 @@ export class BacklogSync {
     const view = work?.view();
     if (!store || !work || !view || view.problem) return;
     const ideas = work.ideas();
-    let changed = this.leave(store, view.cards, ideas);
+    let changed = await this.leave(store, view.cards, ideas);
     if (await this.arrive(store, view.cards, ideas)) changed = true;
     if (changed) this.options.changed();
   }
 
-  private leave(
+  private async leave(
     store: KobbleStore,
     cards: CardView[],
     ideas: { number: number }[],
-  ): boolean {
+  ): Promise<boolean> {
     const gone = leaving(
       store.all("signals"),
       cards,
       new Set(ideas.map((one) => one.number)),
     );
+    let changed = false;
     for (const one of gone) {
+      if (one.status === "dismissed" && !(await this.closedNow(store, one.id)))
+        continue;
       const signal = store.get("signals", one.id);
-      if (signal)
-        store.put("signals", { ...signal, status: one.status, to: one.to });
+      if (signal?.status !== "new") continue;
+      store.put("signals", { ...signal, status: one.status, to: one.to });
+      changed = true;
     }
-    return gone.length > 0;
+    return changed;
+  }
+
+  // The board's reading can be a minute old, and an issue put back since is
+  // open again: the card itself says whether it is closed. One that cannot
+  // be asked now waits for the next run.
+  private async closedNow(store: KobbleStore, id: string): Promise<boolean> {
+    const number = store.get("signals", id)?.issue?.number;
+    if (!number) return false;
+    try {
+      const detail = await this.options.cards().show(number);
+      return detail.closed;
+    } catch {
+      return false;
+    }
   }
 
   // The issues that are not signals yet, as signals (at most AT_ONCE).
@@ -171,9 +202,16 @@ export class BacklogSync {
         ...(one.partCards ?? []),
       ]),
     );
+    // Sieve's own tickets are not signals: those of the things on the page
+    // and, by their mark, any other.
+    for (const { ticket } of store.sorting().groups)
+      if (ticket?.number && !ticket.borrowed) this.tickets.add(ticket.number);
     const wanted = ideas
       .filter(
-        (one) => !known.has(sourceIdOf(one.number)) && !taken.has(one.number),
+        (one) =>
+          !known.has(sourceIdOf(one.number)) &&
+          !taken.has(one.number) &&
+          !this.tickets.has(one.number),
       )
       .sort((a, b) => a.number - b.number)
       .slice(0, AT_ONCE);
@@ -197,9 +235,22 @@ export class BacklogSync {
     } catch {
       // The title says what it is about.
     }
+    if (body.includes(TICKET_MARK)) {
+      this.tickets.add(card.number);
+      await takeOver(store, this.options.cards(), {
+        number: card.number,
+        title: card.title,
+        url: card.url,
+        body,
+        labels: card.labels ?? [],
+        bug: card.type === "bug",
+      });
+      return;
+    }
     const text = issueWords(card.title, body);
     const signals = store.all("signals");
     const own = sourceIdOf(card.number);
+    const version = versionIn(body);
     store.put("signals", {
       id: store.nextId("signals"),
       type: typeOf(card),
@@ -209,6 +260,7 @@ export class BacklogSync {
       persona: null,
       at,
       text,
+      ...(version ? { version } : {}),
       status: "new",
       to: null,
       // Never its own card: a fix that is this very issue now is not "work

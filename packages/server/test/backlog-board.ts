@@ -61,6 +61,8 @@ export type Calls = {
 export function cardsOf(
   bodies: Record<number, string> = {},
   closing = true,
+  // The issues that are closed when the card itself is asked.
+  closedNow = new Set<number>(),
 ): { cards: Cards; calls: Calls } {
   const calls: Calls = {
     shown: [],
@@ -74,6 +76,7 @@ export function cardsOf(
       calls.shown.push(number);
       return Promise.resolve({
         body: bodies[number] ?? "",
+        closed: closedNow.has(number),
         changedAt: "2026-12-01T10:00:00Z",
       } as unknown as CardDetail);
     },

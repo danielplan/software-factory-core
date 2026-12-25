@@ -6,7 +6,7 @@
 
 ## What it does
 
-When Sieve sorts a new signal as a **bug**, it opens the product in a copy,
+When Sieve writes a new ticket for a **bug**, it opens the product in a copy,
 does what the person did and writes down what it found, so the team reads a
 bug that has been seen, not a guess from the words and the code. It follows
 the [`try-out` skill](../skills.md) up to its step 8 (the report); the team
@@ -17,11 +17,11 @@ and, on the page, `packages/dashboard/src/extensions/signals/try-out-*.tsx`.
 
 ## When it runs
 
-- **By itself** for a signal Sieve **made new in a run** and typed as a bug,
-  from people's own words. Not for a wish or feedback, not for a bug already
-  on the page before this shipped (or one that only got another quote), not
-  for a signal that comes only from an interview, and not for a bug Sieve
-  itself found on the way.
+- **By itself**, after a run: every **clear** bug not tried yet, whoever said
+  it and however long it has been on the page, as it goes to the factory once
+  seen ([Sieve](sieve.md)). Also another bug Sieve **made new in the run** from
+  people's own words: not one only from an interview, and not one Sieve itself
+  found on the way. Never a wish or feedback.
 - **On request**: any bug has **Try it out**, or **Try again** once it has a
   result. A wish or feedback is refused.
 - **One at a time, in the background.** The rest wait their turn, and all
@@ -57,7 +57,7 @@ are in `kobble/signals/tryouts/<G-n>/`, on this computer like the quotes.
 
 | Result            | Shows                                                                                  |
 | ----------------- | -------------------------------------------------------------------------------------- |
-| **Seen**          | the steps, what happened, what should, a picture, the likely cause with its file       |
+| **Seen**          | the steps, what happened, what should, a picture                                       |
 | **Not seen**      | what it tried and what it would need to know; the signal stays a bug, the team decides |
 | **Could not try** | why (the product did not start, no account to sign in with); never shown as "Not seen" |
 
@@ -70,14 +70,15 @@ Sieve. One becomes a signal only when the team presses **Add as a signal**
 (a team note of type bug, marked `foundBy: "sieve"`, so Sieve never tries it
 out by itself); until then it is not a signal.
 
-## Hand off and the plan
+## Hand off
 
-A bug that was seen has its plan made again from the result (Bolt's guide
-`fix-plan.md`): the plan uses the steps and the cause, and "How we'll know" is
-the same steps done again. **Hand off** puts the steps, what happened, the
-cause and the pictures on the card (`try-out-card.ts`); the pictures are
-copied to `factory/kobble/tryouts/<G-n>-<day>/`, which git keeps, and linked
-as the board's card pages link pictures (they show once on the default branch).
+The try-out gives no cause and no file: only what was seen and what should
+have happened. **Hand off** puts the steps, what happened and the pictures on
+the card (`try-out-card.ts`); the pictures are copied to
+`factory/kobble/tryouts/<G-n>-<day>/`, which git keeps, and linked as the
+board's card pages link pictures (they show once on the default branch). Bolt
+finds the cause when building
+([decision 0921](../../decisions/0921-sieve-is-an-open-agent.md)).
 
 ## Checked and not checked
 

@@ -55,16 +55,31 @@ function promiseLine(one: ProofPromise): string {
 
 const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
 
+// A bug whose cause was not shown to be corrected: open, whatever else is.
+function causeLines(check: CheckResult): string[] {
+  const cause = check.cause;
+  if (!cause || cause.verdict === "corrected") return [];
+  const what =
+    cause.verdict === "covered-up"
+      ? "The cause is only covered up"
+      : "Whether the cause was corrected could not be told";
+  return [`${what}: ${oneLine(cause.why ?? "no reason given")}`];
+}
+
 // What the check leaves not proven: its promises, or, when no promise says
 // it, the owner's word that no proof is needed or why the check was limited
 // (neither ever counts as proven).
-function checkLines(check: CheckResult): string[] {
+function promiseLines(check: CheckResult): string[] {
   const lines = (proofOf(check)?.promises ?? [])
     .filter((one) => one.verdict === "not-proven")
     .map(promiseLine);
   if (lines.length > 0) return [...new Set(lines)];
   if (check.waived) return [`${OWNER_WAIVED}: ${oneLine(check.waived)}`];
   return check.limited ? [oneLine(check.limited)] : [];
+}
+
+function checkLines(check: CheckResult): string[] {
+  return [...causeLines(check), ...promiseLines(check)];
 }
 
 // What was not proven, in one line each. With a feature check, only its
@@ -85,7 +100,9 @@ export function notProvenFor(
 export function provenOrStop(check: CheckResult): Outcome | null {
   if (check.limited || check.waived || check.next_step?.answer === "broken")
     return null;
-  const lines = checkLines(check);
+  // A cause not corrected is the owner's to judge in Review.
+  if (causeLines(check).length > 0) return null;
+  const lines = promiseLines(check);
   if (lines.length === 0) return null;
   const what = lines.length === 1 ? "something" : "things";
   const list = lines.map((line) => `- ${line}`).join("\n");

@@ -22,6 +22,7 @@ import type { BoardCard } from "./decide.ts";
 import type { Ending } from "./endings.ts";
 import type { Holds } from "./holds.ts";
 import type { JobsOptions } from "./jobs-options.ts";
+import type { BugCheck } from "./check-result.ts";
 import { startFinish } from "./finish-tool.ts";
 import { type BuildCopy, builderTurn } from "./turn.ts";
 
@@ -40,6 +41,8 @@ type AgentTurn = {
   env?: Record<string, string>;
   // What the builder did not prove: the check's finish answers each.
   doubts?: string[];
+  // The check of a bug (finish.ts).
+  bug?: BugCheck;
 };
 
 export async function buildAgent(
@@ -65,6 +68,7 @@ export async function buildAgent(
     ending: turn.ending,
     copy: copy.path,
     ...(turn.doubts ? { doubts: turn.doubts } : {}),
+    ...(turn.bug ? { bug: turn.bug } : {}),
   });
   const stop = () => options.claude.interrupt?.(turn.conversation.id);
   try {

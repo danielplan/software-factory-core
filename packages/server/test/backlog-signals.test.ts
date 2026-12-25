@@ -61,7 +61,7 @@ test("the Backlog's issues become signals once; stuck cards, finished work and e
 test("an issue that leaves the Backlog another way takes its signal with it", async () => {
   const records = store();
   const { board, work } = boardOf([card(7), card(8), card(9), card(10)]);
-  const { cards } = cardsOf();
+  const { cards } = cardsOf({}, true, new Set([8]));
   const { sync } = syncOf(records, work, cards);
   await sync.run();
   assert.equal(records.all("signals").length, 4);

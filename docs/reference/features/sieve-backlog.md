@@ -10,8 +10,7 @@ row says "Backlog · #N" (a link to the issue), the issue's title as what
 was said and its text under it. A thing with issues in it acts on the
 issues themselves:
 
-- **Hand off** moves the issue to To do with Bolt's plan as its agreed
-  plan, and makes no new card. With several issues in one thing, the oldest
+- **Hand off** moves the issue to To do as it is, and makes no new card. With several issues in one thing, the oldest
   is the card; the others are closed with the comment "Moved into #N", and
   the thing's other signals go to the card as a comment.
 - **Add to #N** adds the signals to the open card as a comment and closes

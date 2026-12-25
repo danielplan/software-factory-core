@@ -1,88 +1,94 @@
-// Sieve on the Signals page: goes through the new signals only when the
-// team presses Go through them (sort.ts), one run at a time: it files them
-// into signals and topics, writes the words of each signal it touched
-// (describe.ts), and asks Bolt for a plan for every bug before showing them,
-// a few at a time; so Hand off makes the card at once. Then what the team
-// does with each signal: hand it off (a bug only: a new card with Bolt's plan,
-// or the quotes added to the open card it is the same as), explore it or
-// dismiss it. What was done is listed under Done. New signals after that:
-// Sieve goes through only those when asked, adding each quote to a signal
-// already there or making a new one among them; what is there and Done stay.
-// A run that fails keeps what there was and says why.
+// Sieve on the Signals page: goes through what waits only when the team
+// presses Go through them, one round at a time (sieve-round.ts): an agent
+// with its own files and tools, which files the signals onto tickets
+// (sieve-write.ts). Then what the team does with each ticket: hand it off (a
+// card in To do, or the quotes added to the open card it is the same as),
+// explore it or dismiss it. What was done is listed under Done.
 
 import type {
   Claude,
   Exploration,
-  KobbleSignal,
   KobbleStore,
   PersonaTest,
-  TryOut,
 } from "@software-factory/core";
 
 import type { Cards } from "../../cards/cards.ts";
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import { Refused } from "../../refused.ts";
 import { dismissSignals, exploreSignals } from "./actions.ts";
+import { closeTicket } from "./issue-acts.ts";
+import { type Tickets, WAITING } from "./tickets.ts";
 import { handOffGroups } from "./hand-off.ts";
 import { answered } from "./proposals.ts";
-import { describeTouched } from "./describe.ts";
+import type { SignalsPlug } from "../../plugs/signals.ts";
+import type { SieveCard } from "./sieve-deps.ts";
+import { historyOf } from "./sieve-history.ts";
 import {
-  dismissedOf,
+  type Progress,
+  Round,
+  textsWaiting,
+  unsortedOf,
+} from "./sieve-round.ts";
+import {
   freshOf,
-  inBatches,
-  keptOf,
+  type SortGroup,
+  type Sorting,
   stillOpen,
 } from "./sorter-helpers.ts";
+import { arranged, doneView } from "./sorting-view.ts";
+import { type Waits, withWaits } from "./by-itself.ts";
 import { type Doing, heldSignals, WorkingThings } from "./working.ts";
-import type { FixPlan, Heard } from "./fix-plan.ts";
-import {
-  askSieve,
-  handledOf,
-  mergedOf,
-  type OpenCard,
-  type SortGroup,
-  type SortInput,
-  type Sorting,
-} from "./sort.ts";
 
-// How many plans Bolt makes at once.
-const PLANS_AT_ONCE = 3;
 // How many done things Done keeps, the last ones.
 const DONE_KEPT = 30;
 
 type Done = Sorting["done"][number];
 
 export type SortingView = {
-  // Sieve is going through them now (Bolt's plans included).
+  // Sieve is going through them now.
   sorting: boolean;
   // When it last went through them; none before the first time.
   at: string | null;
-  groups: SortGroup[];
-  // The things Bolt is planning now, moved to Hand off.
-  planning: string[];
+  // Each with what a clear one waits for before it goes by itself.
+  groups: (SortGroup & { waits?: Waits })[];
   // The things being handed off or dismissed now (working.ts).
   working: { id: string; did: Doing }[];
   // What became of each; a card's column on the board now, when known.
-  done: (Done & { column: string | null })[];
+  done: (Omit<Done, "group"> & { column: string | null; back: boolean })[];
   // The new signals Sieve has not gone through yet.
   unsorted: string[];
   problem: string | null;
+  // While it goes through them: what it does now, and how far it is.
+  doing: string | null;
+  progress: Progress | null;
+  // The texts it still has to take signals out of.
+  texts: number;
+  // Where each signal of the last round went.
+  last: NonNullable<Sorting["last"]>;
+  // The tickets planned next, and each group's icon.
+  next: string[];
+  icons: Record<string, string>;
+  // The signals put away, with why.
+  putAway: { id: string; text: string; why: string }[];
 };
 
 type SorterOptions = {
   claude: Claude;
   project: string;
+  // The project's factory/ folder, for its own Sieve files.
+  factory: string;
+  // Signals' plug: what is taken out of a text is kept there.
+  report: SignalsPlug["report"];
   // The records, or null before the factory is made.
   store: () => KobbleStore | null;
-  // What Sieve is given beside the signals (other extensions' plugs).
+  // What Sieve may look at beside the signals (other extensions' plugs).
   explorations: () => Exploration[];
-  cards: () => OpenCard[];
+  cards: () => SieveCard[];
   test: (id: string) => PersonaTest | null;
-  // Bolt's quick, read-only plan for signals (fix-plan.ts), from what Sieve
-  // saw when it tried the bug out, when it did.
-  plan: (heard: Heard[], tryOut?: TryOut | null) => Promise<FixPlan>;
   // New things that came out of a run as bugs: Sieve tries them out.
   tryOut?: (ids: string[]) => void;
+  // Writes the things to the board (tickets.ts); without it they stay here.
+  tickets?: Pick<Tickets, "sync">;
   // Something changed for the page.
   changed: () => void;
   // Done before Sieve reads the signals (the board's Backlog read in).
@@ -91,8 +97,10 @@ type SorterOptions = {
 
 export class Sorter {
   private running: Promise<void> | null = null;
+  private round: Round | null = null;
   private problem: string | null = null;
-  private readonly planning = new Set<string>();
+  // Stop was pressed during the last round: nothing starts another by itself.
+  private halted = false;
   private readonly options: SorterOptions;
   private readonly working: WorkingThings;
 
@@ -108,32 +116,59 @@ export class Sorter {
   }
 
   view(): SortingView {
-    const sorting = this.options.store()?.sorting() ?? null;
-    const fresh = freshOf(this.options.store());
-    const sorted = new Set(sorting?.sorted ?? []);
+    const store = this.options.store();
+    const sorting = store?.sorting() ?? null;
     const working = this.working.list();
     const held = heldSignals(sorting?.groups ?? [], working);
     return {
       sorting: this.running !== null,
       at: sorting?.at ?? null,
-      groups: sorting ? stillOpen(sorting, new Set([...fresh, ...held])) : [],
+      groups: sorting
+        ? withWaits(
+            stillOpen(sorting, new Set([...freshOf(store), ...held])),
+            sorting.next,
+          )
+        : [],
       working,
-      planning: [...this.planning],
-      done: (sorting?.done ?? []).map((one) => ({ ...one, column: null })),
-      unsorted: [...fresh].filter((id) => !sorted.has(id)),
+      done: doneView(sorting),
+      unsorted: unsortedOf(store),
       problem: this.problem,
+      ...this.roundView(store),
+      ...arranged(store, sorting),
+      last: sorting?.last ?? [],
     };
   }
 
-  // Go through them: all the new signals, once; pressed again during a
-  // run, the same run.
+  // The round that is going, if one is.
+  private roundView(store: KobbleStore | null) {
+    return {
+      doing: this.round?.doing ?? null,
+      progress: this.round?.progress() ?? null,
+      texts: textsWaiting(store).length,
+    };
+  }
+
+  // Go through them: all that waits, once; pressed again during a round,
+  // the same round.
   sort(): Promise<void> {
     this.running ??= this.once().finally(() => {
       this.running = null;
+      this.round = null;
       this.options.changed();
     });
     this.options.changed();
     return this.running;
+  }
+
+  // Stop: what is placed stays, the rest still waits.
+  stop(): void {
+    this.halted = this.round !== null;
+    this.round?.halt(this.options.claude);
+    this.options.changed();
+  }
+
+  get stopped(): boolean {
+    return this.halted;
   }
 
   // A thing, as it stands now; refused when it is gone.
@@ -143,26 +178,53 @@ export class Sorter {
     return group;
   }
 
+  // The things being handed off or dismissed now.
+  busy(): Set<string> {
+    return new Set(this.working.list().map((one) => one.id));
+  }
+
+  // Brings the board in line after a person changed the tickets.
+  writeBoard(): Promise<void> {
+    return this.options.tickets?.sync() ?? Promise.resolve();
+  }
+
+  // Puts the things that stayed on this computer on the board too.
+  async putOnBoard(): Promise<void> {
+    this.change((groups) =>
+      groups.map((one) => (one.ticket ? one : { ...one, ticket: WAITING })),
+    );
+    await this.options.tickets?.sync();
+  }
+
+  // A person closed a thing's ticket, or moved it on, on the board.
+  decided(id: string, did: "card" | "dismissed", number: number): void {
+    const group = this.view().groups.find((one) => one.id === id);
+    if (!group) return;
+    const to = did === "card" ? `#${String(number)}` : null;
+    const store = this.records();
+    for (const one of group.signals) {
+      const signal = store.get("signals", one);
+      if (signal)
+        store.put("signals", {
+          ...signal,
+          status: did === "card" ? "fixed" : "dismissed",
+          to,
+        });
+    }
+    this.finish(group, did, to);
+  }
+
   // Yes or No to one of Sieve's proposals for a thing (proposals.ts): Yes
-  // changes the things, No only takes the proposal away. A thing that holds
-  // other signals after it has no plan: Bolt plans it again when it goes to
-  // Hand off.
+  // changes the things, No only takes the proposal away.
   answer(id: string, proposal: string, yes: boolean): void {
     const { proposals } = this.thing(id);
     this.working.free(id);
     const other = proposals.find((one) => one.id === proposal)?.with;
     if (other) this.working.free(other);
-    const before = new Set(this.view().groups.map((one) => one.id));
+    const before = this.records().sorting().groups;
     this.change((groups) => answered(groups, id, proposal, yes));
-    if (!yes) return;
-    for (const one of this.view().groups)
-      if (
-        (one.id === id || !before.has(one.id)) &&
-        one.kind === "handoff" &&
-        one.card === null &&
-        one.plan === null
-      )
-        void this.planOne(one);
+    this.closeJoined(before, id);
+    void this.options.tickets?.sync();
   }
 
   // Hand off (hand-off.ts).
@@ -177,7 +239,14 @@ export class Sorter {
     ids: readonly string[],
     cards: () => Cards,
   ): Promise<Done[]> {
+    // A thing still waiting for its issue is written first.
+    if (ids.some((id) => this.thing(id).ticket?.number === null))
+      await this.options.tickets?.sync();
     const groups = ids.map((id) => this.thing(id));
+    if (groups.some((one) => one.ticket?.number === null && one.card === null))
+      throw new Refused(
+        "It is not on the board yet. Try again once the board answers.",
+      );
     return this.working.during(ids, "handoff", () =>
       handOffGroups(
         groups,
@@ -194,7 +263,7 @@ export class Sorter {
       this.records(),
       group.signals,
       ideas,
-      group,
+      { ...group, ticket: group.ticket?.number ?? null },
     );
     return this.finish(group, "exploration", exploration.id);
   }
@@ -204,6 +273,10 @@ export class Sorter {
   async dismiss(id: string, cards?: () => Cards): Promise<Done> {
     const group = this.thing(id);
     return this.working.during([id], "dismiss", async () => {
+      // Its own ticket is closed too; the issues are closed below.
+      const { number, borrowed } = group.ticket ?? {};
+      if (cards && number && !borrowed)
+        await closeTicket(cards(), number, `Dismissed by Sieve: ${group.why}`);
       await dismissSignals(
         this.records(),
         group.signals,
@@ -220,16 +293,38 @@ export class Sorter {
       did,
       id: to,
       title: group.title,
-      ...(did === "dismissed" ? { at: new Date().toISOString() } : {}),
+      ...(did === "dismissed" ? { at: new Date().toISOString(), group } : {}),
     };
     const store = this.records();
     const sorting = store.sorting();
     store.saveSorting({
       ...sorting,
       groups: sorting.groups.filter((one) => one.id !== group.id),
+      next: sorting.next?.filter((one) => one !== group.id),
       done: [...sorting.done, done].slice(-DONE_KEPT),
     });
-    return done;
+    // The ticket as it was is only kept, not told.
+    const told = { ...done };
+    delete told.group;
+    return told;
+  }
+
+  // The tickets a merge took away: their issues are closed as moved into
+  // the one that stayed.
+  private closeJoined(before: SortGroup[], into: string): void {
+    const store = this.records();
+    const sorting = store.sorting();
+    const there = new Set(sorting.groups.map((one) => one.id));
+    const closing = before.flatMap(({ id, ticket }) =>
+      !there.has(id) && ticket?.number && !ticket.borrowed
+        ? [{ number: ticket.number, into }]
+        : [],
+    );
+    if (closing.length)
+      store.saveSorting({
+        ...sorting,
+        closing: [...(sorting.closing ?? []), ...closing],
+      });
   }
 
   private change(next: (groups: SortGroup[]) => SortGroup[]): void {
@@ -239,131 +334,43 @@ export class Sorter {
     this.options.changed();
   }
 
-  private heard(group: SortGroup): Heard[] {
-    const store = this.records();
-    return group.signals.flatMap((id) => {
-      const signal = store.get("signals", id);
-      if (!signal) return [];
-      const test = signal.step ? this.options.test(signal.step.test) : null;
-      return [{ signal, test }];
-    });
-  }
-
-  // Bolt's plan for one thing, kept with it; none when Bolt could not make
-  // one (Hand off then makes the card without a plan).
-  private async planned(group: SortGroup): Promise<SortGroup> {
-    try {
-      return {
-        ...group,
-        plan: await this.options.plan(this.heard(group), group.tryOut),
-      };
-    } catch {
-      return group;
-    }
-  }
-
-  // Bolt's plan again, from what Sieve saw when it tried the bug out.
-  replan(id: string): void {
-    const group = this.view().groups.find((one) => one.id === id);
-    if (group?.kind === "handoff" && group.card === null)
-      void this.planOne(group);
-  }
-
-  private async planOne(group: SortGroup): Promise<void> {
-    this.planning.add(group.id);
-    this.options.changed();
-    const { plan } = await this.planned(group);
-    this.planning.delete(group.id);
-    this.change((groups) =>
-      groups.map((one) => (one.id === group.id ? { ...one, plan } : one)),
-    );
-  }
-
-  // What Sieve is given: the signals it has not seen, the open
-  // explorations and cards, the signals handled before and the things
-  // already on the page.
-  private inputOf(
-    unseen: KobbleSignal[],
-    all: KobbleSignal[],
-    things: SortGroup[],
-  ): SortInput {
-    return {
-      signals: unseen.map((signal) => ({
-        signal,
-        test: signal.step ? this.options.test(signal.step.test) : null,
-      })),
-      explorations: this.options
-        .explorations()
-        .filter((one) => one.status === "exploring"),
-      cards: this.options.cards(),
-      handled: handledOf(all),
-      dismissed: dismissedOf(this.records().sorting()),
-      things: things.map(({ id, title, type, topic }) => ({
-        id,
-        title,
-        type,
-        topic,
-      })),
-    };
-  }
-
   private async once(): Promise<void> {
     await this.options.prepare?.();
     const store = this.options.store();
     if (!store) return;
-    const all = store.all("signals");
-    const before = store.sorting();
-    const fresh = freshOf(store);
-    const seen = new Set(before.sorted);
-    const unseen = all.filter((one) => fresh.has(one.id) && !seen.has(one.id));
-    const things = stillOpen(before, fresh);
+    const round = new Round(store);
+    this.problem = null;
+    this.halted = false;
+    if (round.empty) return;
+    this.round = round;
+    this.options.changed();
+    const before = new Set(store.sorting().groups.map((one) => one.id));
     try {
-      const sorted =
-        unseen.length === 0
-          ? { groups: [], joins: new Map(), before: new Map() }
-          : await askSieve(
-              { claude: this.options.claude, project: this.options.project },
-              this.inputOf(unseen, all, things),
-            );
-      const planned = mergedOf(things, sorted);
-      await describeTouched(
-        { claude: this.options.claude, project: this.options.project },
-        planned,
-        sorted,
-        (signal) => ({
-          signal,
-          test: signal.step ? this.options.test(signal.step.test) : null,
-        }),
-        all,
-      );
-      await inBatches(
-        planned.filter(
-          (one) =>
-            one.kind === "handoff" && one.card === null && one.plan === null,
-        ),
-        PLANS_AT_ONCE,
-        async (group) => {
-          const index = planned.findIndex((one) => one.id === group.id);
-          planned[index] = await this.planned(group);
-        },
-      );
-      const now = store.sorting();
-      store.saveSorting({
-        at: new Date().toISOString(),
-        sorted: [
-          ...new Set([...before.sorted, ...unseen.map((one) => one.id)]),
-        ],
-        groups: keptOf(planned, sorted.groups, now.groups),
-        done: now.done,
+      await round.run(this.options.claude, {
+        store,
+        project: this.options.project,
+        factory: this.options.factory,
+        cards: this.options.cards,
+        explorations: this.options.explorations,
+        report: this.options.report,
+        test: this.options.test,
+        history: (words) => historyOf(this.options.project, words),
+        board: this.options.tickets !== undefined,
+        saved: this.options.changed,
       });
-      this.problem = null;
-      // The things this run made, as they came out: the bugs are tried out.
-      this.options.tryOut?.(sorted.groups.map((one) => one.id));
     } catch (error) {
       this.problem =
         error instanceof Refused
           ? error.message
           : `Sieve stopped: ${String(error)}`;
     }
+    // Written once, when the round is over, however it ended.
+    await this.options.tickets?.sync();
+    this.options.tryOut?.(
+      store
+        .sorting()
+        .groups.map((one) => one.id)
+        .filter((id) => !before.has(id)),
+    );
   }
 }

@@ -15,14 +15,9 @@ import { kept } from "../../kobble/records.ts";
 import type { Host, Served } from "../../plugs/extension.ts";
 import { field } from "../../asked.ts";
 import { Refused } from "../../refused.ts";
-import {
-  dismissSignal,
-  exploreSignal,
-  fixSignals,
-  fresh as signalOf,
-} from "./actions.ts";
+import { dismissSignal, exploreSignal, fixSignals } from "./actions.ts";
+import { arrangeRoutes } from "./arrange-routes.ts";
 import { BacklogSync } from "./backlog.ts";
-import { fixAskedSchema, planFix, planText } from "./fix-plan.ts";
 import type { Interviews } from "./interviews.ts";
 import type { Sorter } from "./sorter.ts";
 import { signalsOffer } from "./offer.ts";
@@ -67,7 +62,7 @@ export function serve(host: Host): Served {
       host.changed("signals");
     },
   });
-  const { sorter, tries } = sortingOf(host, backlog);
+  const { sorter, tries, tickets } = sortingOf(host, backlog);
   const interviews = interviewsOf(host, sorter);
   const sync = new LiveSync({
     store: host.records,
@@ -85,6 +80,7 @@ export function serve(host: Host): Served {
       ...liveRoutes(host, sync),
       ...buttonRoutes(host),
       ...groupRoutes(host, sorter),
+      ...arrangeRoutes(host, sorter),
       ...tryOutRoutes(host, tries),
     },
     offers: {
@@ -103,10 +99,12 @@ export function serve(host: Host): Served {
       tries.recover();
       sync.start();
       backlog.start();
+      tickets.start();
     },
     stop: () => {
       sync.close();
       backlog.close();
+      tickets.close();
     },
   };
 }
@@ -174,33 +172,9 @@ function liveRoutes(host: Host, sync: LiveSync): Record<string, Route> {
 function buttonRoutes(host: Host): Record<string, Route> {
   const changing = changingOf(host);
   return {
-    // What the builder would do, before Fix makes the card (fix-plan.ts).
-    "POST /api/kobble/signals/fix-plan": (body) =>
-      kept(async () => {
-        const heard = idsOf(body).map((id) => {
-          const signal = signalOf(host.store(), id);
-          const test = signal.step
-            ? (host.plug("tests")?.of([signal.step.test])[0] ?? null)
-            : null;
-          return { signal, test };
-        });
-        const asked = fixAskedSchema.parse(body);
-        return {
-          plan: await planFix(
-            { claude: host.claude, project: host.project },
-            { heard, before: asked.before, correction: asked.correction },
-          ),
-        };
-      }),
     // One signal (id) or a group (ids): one card.
     "POST /api/kobble/signals/fix": changing(async (body) => {
-      const { plan } = fixAskedSchema.parse(body);
-      const signals = await fixSignals(
-        host.store(),
-        idsOf(body),
-        host.cards,
-        plan ? { title: plan.title, text: planText(plan) } : null,
-      );
+      const signals = await fixSignals(host.store(), idsOf(body), host.cards);
       return { signal: signals[0], signals };
     }),
     "POST /api/kobble/signals/explore": changing((body) =>
@@ -236,6 +210,16 @@ function groupRoutes(host: Host, sorter: Sorter): Record<string, Route> {
       void sorter.sort();
       return { sorting: sorter.view() };
     },
+    "POST /api/kobble/signals/stop": () => {
+      sorter.stop();
+      return { sorting: sorter.view() };
+    },
+    // The things from before tickets, put on the board too.
+    "POST /api/kobble/signals/tickets": changing(async () => {
+      host.cards();
+      await sorter.putOnBoard();
+      return { sorting: sorter.view() };
+    }),
     "POST /api/kobble/signals/group/handoff": changing(async (body) => ({
       done: await sorter.handOff(id(body), host.cards),
     })),

@@ -44,6 +44,8 @@ export type Opening = {
   title: string;
   body: string;
   draft: boolean;
+  // Labels for it, which the repository has already.
+  labels?: string[];
 };
 
 export type PullRequests = {

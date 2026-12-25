@@ -10,10 +10,10 @@ import {
   titleOf,
 } from "@software-factory/core";
 
-import { type Cards, withPlan } from "../../cards/cards.ts";
+import { type Cards } from "../../cards/cards.ts";
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import { Refused } from "../../refused.ts";
-import { cardSource, cardWords } from "./fix-plan.ts";
+import { cardSource, cardWords } from "./card-words.ts";
 import {
   dismissedIssues,
   handOffIssues,
@@ -51,17 +51,15 @@ function told(signal: KobbleSignal): string[] {
 const toldAll = (signals: KobbleSignal[]): string =>
   signals.map((signal) => told(signal).join("\n")).join("\n\n---\n\n");
 
-// Fix: a GitHub issue on the connected board, in To do, with what the
-// signal says and where it came from, and the plan the team agreed to (the
-// card's agreed plan, so the builder does not plan again); the signal goes
-// to it.
+// Fix: a GitHub issue on the connected board, in To do and labelled a bug,
+// with what the signal says and where it came from; the signal goes to it. It
+// carries no plan: Bolt plans it when it builds it.
 export async function fixSignal(
   store: KobbleStore,
   id: string,
   cards: () => Cards,
-  plan: { title: string; text: string } | null = null,
 ): Promise<KobbleSignal> {
-  const [signal] = await fixSignals(store, [id], cards, plan);
+  const [signal] = await fixSignals(store, [id], cards);
   if (!signal) throw new Refused(`There is no signal “${id}”.`);
   return signal;
 }
@@ -72,7 +70,7 @@ export async function fixSignals(
   store: KobbleStore,
   ids: string[],
   cards: () => Cards,
-  plan: { title: string; text: string } | null = null,
+  title: string | null = null,
   more = "",
 ): Promise<KobbleSignal[]> {
   const signals = ids.map((id) => fresh(store, id));
@@ -83,12 +81,13 @@ export async function fixSignals(
     throw new Refused(`A card for signal ${busy} is being made already.`);
   for (const id of ids) fixing.add(id);
   try {
-    const body = [toldAll(signals), more].filter(Boolean).join("\n\n");
     const card = await cards().create(
-      plan?.title ?? first.title ?? titleOf(cardWords(first)),
-      plan ? withPlan(body, plan.text) : body,
+      title ?? first.title ?? titleOf(cardWords(first)),
+      [toldAll(signals), more].filter(Boolean).join("\n\n"),
       "todo",
     );
+    if (signals.every((one) => one.type === "bug"))
+      await cards().setType?.(card.number, "bug");
     return ids.map((id) =>
       store.put("signals", {
         ...fresh(store, id),
@@ -131,12 +130,11 @@ export async function addToCard(
 }
 
 // Hand off with issues in it: the oldest issue itself becomes the card, in
-// To do with the plan as its agreed plan; no new card is made.
+// To do; no new card is made.
 export async function handOffToIssue(
   store: KobbleStore,
   ids: string[],
   cards: () => Cards,
-  plan: string | null,
   more = "",
 ): Promise<{ card: number; signals: KobbleSignal[] }> {
   const signals = ids.map((id) => fresh(store, id));
@@ -145,7 +143,7 @@ export async function handOffToIssue(
     throw new Refused(`A card for signal ${busy} is being made already.`);
   for (const id of ids) fixing.add(id);
   try {
-    const handed = await handOffIssues(store, signals, cards, plan, toldAll);
+    const handed = await handOffIssues(store, signals, cards, toldAll);
     if (more) await cards().comment(handed.card, more);
     return handed;
   } finally {
@@ -186,7 +184,13 @@ export function exploreSignals(
   store: KobbleStore,
   ids: string[],
   ideas: IdeasPlug | null,
-  group: { title: string; why: string; exploration: string | null },
+  group: {
+    title: string;
+    why: string;
+    exploration: string | null;
+    // Its ticket on the board, the exploration's issue from now on.
+    ticket?: number | null;
+  },
 ): { signals: KobbleSignal[]; exploration: Exploration } {
   const signals = ids.map((id) => fresh(store, id));
   if (!ideas)
@@ -209,7 +213,9 @@ export function exploreSignals(
       idea: group.why,
       ...(persona ? { persona } : {}),
       // From an issue (the oldest): handing the exploration off fills it in.
-      ...(issue ? { issue: issue.issue.number } : {}),
+      ...((group.ticket ?? issue?.issue.number)
+        ? { issue: group.ticket ?? issue?.issue.number }
+        : {}),
     });
   let exploration = target;
   const explored = signals.map((signal) => {

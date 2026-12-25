@@ -62,6 +62,12 @@ test("the team's lines from the factory's folder", () => {
     ],
   );
   assert.equal(cardFlow(folder, FLOW, ["type: bug"]), FLOW);
+  // A bug is always tried, whatever its line leaves out.
+  assert.ok(
+    cardFlow(folder, FLOW, ["line: short", "type: bug"]).line.some(
+      (step) => step.id === "check-feature",
+    ),
+  );
 });
 
 test("a card with a line's label is built on that line", async () => {

@@ -47,6 +47,8 @@ export type Finish =
       answers: FinishAnswer[];
       suggested: string;
       finished: string;
+      // The question is what should be true: it is explored.
+      goal?: true;
     }
   | {
       result: "factory_problem";

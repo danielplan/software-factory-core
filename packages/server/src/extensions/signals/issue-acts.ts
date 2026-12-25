@@ -1,6 +1,5 @@
 // What the buttons do with the issues in a thing (signals from the board's
-// Backlog): Hand off moves the issue itself to To do, with Bolt's plan as
-// its agreed plan; with several, the oldest is the card and the others are
+// Backlog): Hand off moves the issue itself to To do; with several, the oldest is the card and the others are
 // closed with "Moved into #N". Add to #N closes them the same way, Dismiss
 // with "Dismissed by Sieve: <why>". A board that cannot close an issue
 // leaves it open there: the signal is handled in Kobble only.
@@ -32,6 +31,9 @@ async function closeWith(
   await cards.close(number, "not-needed");
 }
 
+// Sieve's own ticket, closed as not wanted, with a line on it first.
+export const closeTicket = closeWith;
+
 // These issues moved into the card (#N): closed, with that line on each.
 export async function movedInto(
   cards: Cards,
@@ -56,23 +58,20 @@ export async function dismissedIssues(
     await closeWith(connected, issue.number, line);
 }
 
-// Hand off with issues in it: the oldest issue is the card (moved to To do,
-// with the plan as its agreed plan, written first so the builder never
-// takes it without), the other signals go to it as a comment, and the other
+// Hand off with issues in it: the oldest issue is the card (moved to To do),
+// the other signals go to it as a comment, and the other
 // issues are closed as moved into it. Answers the signals as handled, and
 // what is left to do on the board for the others.
 export async function handOffIssues(
   store: KobbleStore,
   signals: KobbleSignal[],
   cards: () => Cards,
-  plan: string | null,
   told: (signals: KobbleSignal[]) => string,
 ): Promise<{ card: number; signals: KobbleSignal[] }> {
   const [first] = issuesOf(signals);
   if (!first) throw new Refused("There is no issue to hand off.");
   const card = first.issue.number;
   const connected = cards();
-  if (plan) await connected.writePlan(card, plan);
   await connected.move(card, "todo");
   const rest = signals.filter((one) => one.id !== first.id);
   if (rest.length > 0)

@@ -321,5 +321,11 @@
     "waiting": "Doodle ti aspetta"
   },
   "livePicture": "Immagine dal vivo del prototipo",
-  "prototypeUpdated": "Prototipo aggiornato {{when}}"
+  "prototypeUpdated": "Prototipo aggiornato {{when}}",
+  "goal": {
+    "title": "Una domanda mentre si costruiva #{{number}}",
+    "found": "Cosa è emerso",
+    "suggested": "Risposta suggerita",
+    "agree": "D’accordo, si va avanti"
+  }
 }

@@ -1,6 +1,6 @@
 // One signal picked, beside the list: who said it and where, its words,
-// where a test found it, what exists for it already, and Fix (Bolt's plan
-// first, in a popup), Explore (or Add to) and Dismiss.
+// where a test found it, what exists for it already, and Fix (a card in To
+// do; Bolt plans when it builds), Explore (or Add to) and Dismiss.
 
 import { FlaskConical, Wrench, X } from "lucide-react";
 import { useState } from "react";
@@ -21,7 +21,6 @@ import {
 import { cn } from "@/lib/utils";
 
 import { Already } from "./already";
-import { FixDialog } from "./fix-dialog";
 import { ReproOf } from "./repro";
 import { StepOf } from "./step";
 
@@ -61,7 +60,6 @@ export function SignalDetail({
   onFailed: (said: string) => void;
 }>) {
   const { busy, act } = useAct(signal, onDone, onFailed);
-  const [fixing, setFixing] = useState(false);
   const t = useTranslation().t;
   const primary = primaryOf(signal);
   const button = (what: Act, words: string, dark: boolean) => (
@@ -72,8 +70,7 @@ export function SignalDetail({
       disabled={busy !== null}
       className={cn(what === "dismiss" && "ml-auto")}
       onClick={() => {
-        if (what === "fix") setFixing(true);
-        else act(what);
+        act(what);
       }}
     >
       {what === "fix" && <Wrench aria-hidden />}
@@ -103,15 +100,6 @@ export function SignalDetail({
         <ReproOf signal={signal} />
       </div>
       <Already signal={signal} />
-      {fixing && (
-        <FixDialog
-          ids={[signal.id]}
-          text={signal.text}
-          onClose={setFixing}
-          onDone={onDone}
-          onFailed={onFailed}
-        />
-      )}
       <div className="flex flex-wrap gap-2.5">
         {button("fix", t("signals.fix"), primary === "fix")}
         {button("explore", exploreWords(signal, t), primary === "explore")}

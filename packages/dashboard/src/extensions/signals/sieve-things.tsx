@@ -1,74 +1,114 @@
-// What Sieve made of the new signals: the signals in folding groups, one per
-// topic (thing-group.tsx), each signal a small card of its own
-// (thing-row.tsx); signals from before topics sit in "Not sorted yet", last.
-// Under them, Done: a row per signal, the last first, with where it went.
-// Hand off N bugs, for the whole page, is in the title line (hand-off-all.tsx).
+// The tickets: Next first, the team's own plan, then the groups, each with
+// its icon, its name and its count (ticket-group.tsx), and under them what
+// was handed off and finished (finished.tsx).
 
 import { useTranslation } from "react-i18next";
 
 import type { SignalRow } from "@/api/client";
-import type { SortingView } from "@/api/schemas/signals";
+import type { SortGroup, SortingView } from "@/api/schemas/signals";
 
-import { DoneList } from "./sieve-done";
-import { ThingGroup } from "./thing-group";
-import { onlyFrom, topicsOf } from "./thing-groups";
+import { Finished } from "./finished";
+import { GroupIcon, NextIcon } from "./group-icon";
+import { aroundOf } from "./row-around";
 import { LeavingRow, useLeaving } from "./thing-leaving";
 import { ThingRow } from "./thing-row";
+import { onlyFrom, topicsOf } from "./thing-groups";
+import { TicketGroup } from "./ticket-group";
+import { arrangeWith } from "./use-arrange";
+import { type HandingAll, NextAll } from "./hand-off-all";
+import { wayOf } from "./way-out";
 
-export function Things({
-  sorting,
-  byId,
-  waiting,
-  handingOff,
-  source,
-  onSaid,
-}: Readonly<{
+type Props = Readonly<{
   sorting: SortingView;
   byId: Map<string, SignalRow>;
-  // New signals wait above, not gone through yet.
-  waiting: boolean;
-  // The ids of the signals being handed off with Hand off N bugs.
-  handingOff: readonly string[];
-  // Only the signals with a quote from this source, when one is picked.
+  handAll: HandingAll;
+  // Only the tickets with a signal from this source, when one is picked.
   source: SignalRow["source"] | null;
   onSaid: (said: string) => void;
-}>) {
+}>;
+
+// The tickets planned next, in the team's order, and the rest.
+function split(groups: SortGroup[], next: readonly string[]) {
+  const byId = new Map(groups.map((one) => [one.id, one]));
+  const planned = next.flatMap((id) => byId.get(id) ?? []);
+  const taken = new Set(planned.map((one) => one.id));
+  return { planned, rest: groups.filter((one) => !taken.has(one.id)) };
+}
+
+export function Things({ sorting, byId, handAll, source, onSaid }: Props) {
   const t = useTranslation().t;
-  const { groups } = sorting;
-  const { shown: all, gone } = useLeaving(groups, sorting.done);
-  const shown = onlyFrom(all, byId, source);
+  const { shown: all, gone } = useLeaving(sorting.groups, sorting.done);
+  const { planned, rest } = split(onlyFrom(all, byId, source), sorting.next);
+  const arrange = arrangeWith(onSaid);
+  const topics = [...new Set(sorting.groups.flatMap((one) => one.topic ?? []))];
   const doing = (id: string) =>
     sorting.working.find((one) => one.id === id)?.did ??
-    (handingOff.includes(id) ? ("handoff" as const) : null);
+    (handAll.going.includes(id) ? ("handoff" as const) : null);
+  const row = (group: SortGroup, list: SortGroup[], next: boolean) =>
+    gone.has(group.id) ? (
+      <LeavingRow key={group.id} group={group} />
+    ) : (
+      <ThingRow
+        key={group.id}
+        group={group}
+        signals={group.signals.flatMap((id) => byId.get(id) ?? [])}
+        working={doing(group.id)}
+        around={aroundOf({ group, list, next, topics, arrange })}
+        onSaid={onSaid}
+      />
+    );
+  const clear = planned.filter(
+    (one) => wayOf(one) === "clear" && doing(one.id) === null,
+  );
+  const nothing = sorting.groups.length === 0;
   return (
     <>
-      {groups.length === 0 && !waiting && (
-        <p className="py-10 text-center text-muted-foreground">
-          {t("signals.sieve.allDone")}
-        </p>
-      )}
-      {topicsOf(shown).map((topic) => (
-        <ThingGroup
-          key={topic.name ?? ""}
-          title={topic.name ?? t("signals.sieve.notSorted")}
+      {!nothing && (
+        <TicketGroup
+          next
+          icon={<NextIcon />}
+          title={t("signals.sieve.next")}
+          count={planned.length}
+          action={<NextAll clear={clear} all={handAll} />}
+          onDrop={(ticket) => {
+            void arrange.place({ group: ticket, next: true, before: null });
+          }}
         >
-          {topic.groups.map((group) =>
-            gone.has(group.id) ? (
-              <LeavingRow key={group.id} group={group} />
-            ) : (
-              <ThingRow
-                key={group.id}
-                group={group}
-                signals={group.signals.flatMap((id) => byId.get(id) ?? [])}
-                planning={sorting.planning.includes(group.id)}
-                working={doing(group.id)}
-                onSaid={onSaid}
-              />
-            ),
+          {planned.map((group) => row(group, planned, true))}
+          {planned.length === 0 && (
+            <p className="m-0 p-4 text-[13.5px] text-muted-foreground">
+              {t("signals.sieve.nextEmpty")}
+            </p>
           )}
-        </ThingGroup>
-      ))}
-      <DoneList done={sorting.done} />
+        </TicketGroup>
+      )}
+      {topicsOf(rest).map((topic) => {
+        const name = topic.name ?? t("signals.sieve.notSorted");
+        return (
+          <TicketGroup
+            key={topic.name ?? ""}
+            icon={
+              <GroupIcon
+                topic={name}
+                chosen={sorting.icons[topic.name ?? ""]}
+              />
+            }
+            title={name}
+            count={topic.groups.length}
+            onDrop={(ticket) => {
+              void arrange.place({
+                group: ticket,
+                next: false,
+                topic: topic.name,
+                before: null,
+              });
+            }}
+          >
+            {topic.groups.map((group) => row(group, topic.groups, false))}
+          </TicketGroup>
+        );
+      })}
+      <Finished sorting={sorting} arrange={arrange} />
     </>
   );
 }

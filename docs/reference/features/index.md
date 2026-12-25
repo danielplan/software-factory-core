@@ -24,6 +24,7 @@ Feature behavior, implementation, and checks. Server test names refer to `packag
 | [A copy's own settings](copy-settings.md)                        | A copy's settings, and what the builder is told without an example                           | Factory        | `/factory`           |
 | [Explorations](explorations.md)                                  | Doodle, the whiteboard, the hand-off card                                                    | Explorations   | `/explorations`      |
 | [Quick questions in an exploration](exploration-questions.md)    | Doodle's quick questions, one at a time                                                      | Explorations   | `/explorations/<id>` |
+| [Bolt's question about a goal](goal-questions.md)                | A question about what should be true goes to Explore, and back to the card                   | Explorations   | `/explorations/<id>` |
 | [What you'll get](what-you-will-get.md)                          | Before a hand-off, the expected result and the few choices that change it                    | Explorations   | `/explorations/<id>` |
 | [The Expert does its point](expert-does.md)                      | Do it, the Expert's own changes on the board, their label, Keep and Undo                     | Explorations   | `/explorations/<id>` |
 | [The Expert asks before the drawing](expert-asks.md)             | One question about the team's business before Doodle draws; Why? explains                    | Explorations   | `/explorations/<id>` |
@@ -38,10 +39,10 @@ Feature behavior, implementation, and checks. Server test names refer to `packag
 | [Start over](prototype-start-over.md)                            | Start a prototype from fresh demo data; the setup kept working                               | Explorations   | `/explorations/<id>` |
 | [Joined from the start](prototype-based-on.md)                   | A prototype's arrows from the ideas it is built from                                         | Explorations   | `/explorations/<id>` |
 | [Signals](signals.md)                                            | The live app, tests and feedback as signals; the "already" check; Fix, Explore               | Signals        | `/signals`           |
-| [Sieve](sieve.md)                                                | Going through the new signals: hand off or explore, proposals the team confirms              | Signals        | `/signals`           |
+| [Sieve](sieve.md)                                                | Going through what waits: tickets in groups, Next, what the team does with one               | Signals        | `/signals`           |
 | [Interviews](interviews.md)                                      | Interviews put in as audio, video, documents or text, read into signals                      | Signals        | `/signals`           |
 | [Sieve and the Backlog](sieve-backlog.md)                        | What a thing's buttons do to the Backlog's issues in it                                      | Signals        | `/signals`           |
-| [A card of Sieve's things](sieve-rows.md)                        | The quick actions on a card, the ready check, Hand off N                                     | Signals        | `/signals`           |
+| [A ticket in the list](sieve-rows.md)                            | A ticket's row and buttons, Hand off N clear ones                                            | Signals        | `/signals`           |
 | [Planned cards](planned-cards.md)                                | Big work waits in To do under a label until Let in                                           | Factory        | `/factory`           |
 | [To do](to-do-order.md)                                          | Drag, Build next                                                                             | Factory        | `/factory`           |
 | [Sprocket's action cards](sprocket-cards.md)                     | A signal Sprocket made and a card it paused show as a small card                             | Sprocket       | every page           |

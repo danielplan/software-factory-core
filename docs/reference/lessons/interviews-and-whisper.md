@@ -13,7 +13,7 @@
   the flag ([run](../../../factory/runs/issue-611-whisper-loops-and-sieve-reading.md)).
 - **A transcript is not an interview of one customer.** The old guide assumed
   one customer and an interviewer, and so left out a team walking through its
-  own product. Keep: `read-interview.md` expects a raw transcript (no speaker
+  own product. Keep: the guide (now `packages/skills/sieve/docs/interviews.md`) expects a raw transcript (no speaker
   names, repeats, misheard names), counts remarks from the team as well, asks
   for the whole text read, and wants each quote copied exactly, never stitched
   from two places. Measured by the planner on one recording: 97 items, 96 of

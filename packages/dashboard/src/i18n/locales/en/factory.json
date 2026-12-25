@@ -328,6 +328,16 @@
     "sayTried": "You tried it and it works.",
     "sayNotSeen": "Not seen working: {{what}}."
   },
+  "marks": {
+    "auto-fix": {
+      "name": "auto-fix",
+      "why": "Went to the factory by itself"
+    },
+    "recurring": {
+      "name": "recurring",
+      "why": "Fixed before, and back"
+    }
+  },
   "merging": {
     "main": "Bringing in main",
     "settling": "Settling the clash",

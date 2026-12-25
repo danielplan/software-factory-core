@@ -18,6 +18,8 @@ Spend a few minutes: try the problem as described (the narrowest test, the code 
 When the problem no longer happens or the feature is there already, build nothing and say what you tried and saw; in the factory, finish `done` with `already_done: true`.
 When you are not sure there is something to build, build as asked.
 
+**A bug is fixed from its goal** ([bugs.md](bugs.md)): the card says what should be true, so see it fail, prove the cause and correct it there.
+
 **When the card is unclear, look, then ask** ([unclear.md](unclear.md)): a name it does not explain, a part the prototype lacks, a drawing that differs from the text. Read the exploration, then build what it settles or ask on the card.
 
 **List what the change reaches** before you build ([reach.md](reach.md)): the other places that show the data you change, the other users of a shared part. Write it in the run file under "Reach"; the check reads it.

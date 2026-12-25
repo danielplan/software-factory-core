@@ -40,7 +40,7 @@ const PACKAGES = [
 ];
 // What each package needs besides its compiled code, as its own files.
 const ASSETS = {
-  skills: ["skills", "templates", "guides"],
+  skills: ["skills", "templates", "guides", "sieve"],
   "knowledge-base": ["template"],
   kits: ["rules", "starters"],
 };

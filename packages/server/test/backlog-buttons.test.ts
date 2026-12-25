@@ -2,37 +2,23 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { KobbleStore } from "@software-factory/core";
+import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { join } from "node:path";
 
-import type { FixPlan } from "../src/extensions/signals/fix-plan.ts";
-import { Sorter } from "../src/extensions/signals/sorter.ts";
+import { putBack } from "../src/extensions/signals/arrange.ts";
 import { boardOf, card, cardsOf, store, syncOf } from "./backlog-board.ts";
 import { plugsOf } from "./plugs.ts";
-import { standIn } from "./pretend-claude.ts";
+import { sieving, type Thing, written } from "./pretend-sieve.ts";
+import { sorterOn } from "./sorter-fixture.ts";
 
 // Sieve's buttons on a thing with issues in it.
 
-const PLAN: FixPlan = {
-  title: "Bolt's title",
-  happens: "It happens.",
-  cause: "Because.",
-  change: ["Change it"],
-  check: "We will know.",
-};
-
 // Sieve's one thing: all of these signals.
-function sorterOf(records: KobbleStore, answer: object) {
-  const { claude } = standIn([JSON.stringify(answer)]);
-  return new Sorter({
-    claude,
-    project: tmpdir(),
-    store: () => records,
-    explorations: () => [],
-    cards: () => [{ number: 41, title: "Basket" }],
-    test: () => null,
-    plan: () => Promise.resolve(PLAN),
-    changed: () => {},
-  });
+function sorterOf(records: KobbleStore, thing: Thing) {
+  const factory = mkdtempSync(join(tmpdir(), "buttons-"));
+  const { claude } = sieving([[written(thing)]]);
+  return sorterOn(records, factory, claude);
 }
 
 async function sorted(
@@ -41,9 +27,10 @@ async function sorted(
   more: { card?: number; extra?: boolean } = {},
 ) {
   const records = store();
-  const { work } = boardOf(numbers.map((n) => card(n)));
+  const { board, work } = boardOf(numbers.map((n) => card(n)));
   const { cards, calls } = cardsOf();
-  await syncOf(records, work, cards).sync.run();
+  const { sync } = syncOf(records, work, cards);
+  await sync.run();
   const ids = records.all("signals").map((one) => one.id);
   if (more.extra)
     ids.push(
@@ -64,22 +51,17 @@ async function sorted(
         .map((one) => one.id),
     );
   const sorter = sorterOf(records, {
-    things: [
-      {
-        title: "Gloves",
-        why: "Clear.",
-        signals: ids,
-        type: kind === "handoff" ? "bug" : "wish",
-        card: more.card ?? null,
-        exploration: null,
-      },
-    ],
+    title: "Gloves",
+    why: "Clear.",
+    signals: ids,
+    type: kind === "handoff" ? "bug" : "wish",
+    card: more.card ?? null,
   });
   await sorter.sort();
-  return { records, sorter, cards, calls };
+  return { records, sorter, cards, calls, board, sync };
 }
 
-test("Hand off moves the issue itself to To do with Bolt's plan: no new card", async () => {
+test("Hand off moves the issue itself to To do, with no plan: no new card", async () => {
   const { sorter, records, cards, calls } = await sorted("handoff", [7]);
   const made: string[] = [];
   const done = await sorter.handOff("G-1", () => ({
@@ -91,10 +73,7 @@ test("Hand off moves the issue itself to To do with Bolt's plan: no new card", a
   }));
   assert.deepEqual(done, { did: "card", id: "#7", title: "Gloves" });
   assert.deepEqual(made, []);
-  const [plan] = calls.plans;
-  assert.ok(plan);
-  assert.equal(plan[0], 7);
-  assert.match(plan[1], /### Likely cause/);
+  assert.deepEqual(calls.plans, []);
   assert.deepEqual(calls.moved, [[7, "todo"]]);
   assert.deepEqual(calls.closed, []);
   const [signal] = records.all("signals");
@@ -172,6 +151,23 @@ test("Dismiss closes the issue with one line; a board that cannot close marks it
   assert.deepEqual(plain.calls.comments, []);
   assert.deepEqual(plain.calls.closed, []);
   assert.equal(other.records.all("signals")[0]?.status, "dismissed");
+});
+
+test("Put back keeps the ticket on screen while the board's reading still says closed", async () => {
+  const { sorter, records, cards, board, sync } = await sorted("handoff", [7]);
+  await sorter.dismiss("G-1", () => cards);
+  board.cards = [card(7, { closed: true })];
+  const at = sorter.view().done[0]?.at ?? "";
+  await putBack(records, at, () => ({
+    ...cards,
+    reopen: () => Promise.resolve(),
+  }));
+  await sync.run();
+  assert.equal(records.all("signals")[0]?.status, "new");
+  assert.deepEqual(
+    sorter.view().groups.map((one) => one.id),
+    ["G-1"],
+  );
 });
 
 test("Explore starts the exploration from the oldest issue, which stays in Backlog and is linked from it", async () => {

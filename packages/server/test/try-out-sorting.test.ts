@@ -6,15 +6,13 @@ import { test } from "node:test";
 import type { KobbleStore, TryOut } from "@software-factory/core";
 
 import type { Cards } from "../src/cards/cards.ts";
-import { keptOf } from "../src/extensions/signals/sorter-helpers.ts";
-import { Sorter } from "../src/extensions/signals/sorter.ts";
-import { seenText } from "../src/extensions/signals/try-out-card.ts";
 import { tryOutShots } from "@software-factory/core";
-import { acme, PLAN, SAID, wordsSaid } from "./sort-fixture.ts";
-import { standIn } from "./pretend-claude.ts";
+import { sieving, writes } from "./pretend-sieve.ts";
+import { acme, SAID } from "./sort-fixture.ts";
+import { sorterOn } from "./sorter-fixture.ts";
 
 // What Sieve's run and the hand-off do with a try-out: a bug the run made is
-// tried out, a result stays when a run saves, the plan and the card use it.
+// tried out, a result stays when a run saves, the card uses it.
 
 const SEEN: TryOut = {
   state: "seen",
@@ -22,8 +20,6 @@ const SEEN: TryOut = {
   steps: ["Add gloves", "Reload the page"],
   happened: "The basket is empty again.",
   expected: "The gloves are still there.",
-  cause: "Likely: the basket lives only in the page.",
-  file: "src/basket.ts",
   tried: [],
   needs: "",
   why: "",
@@ -31,34 +27,19 @@ const SEEN: TryOut = {
   others: [],
 };
 
-function sorterOf(store: KobbleStore, factory: string, answers: string[]) {
-  const { claude } = standIn(answers);
+function sorterOf(store: KobbleStore, factory: string) {
   const tried: string[][] = [];
-  const planned: (TryOut | null | undefined)[] = [];
-  const sorter = new Sorter({
-    claude,
-    project: factory,
-    store: () => store,
-    explorations: () => [],
+  const { claude } = sieving([writes(SAID)]);
+  const sorter = sorterOn(store, factory, claude, {
     cards: () => [],
-    test: () => null,
-    plan: (_heard, tryOut) => {
-      planned.push(tryOut);
-      return Promise.resolve(PLAN);
-    },
     tryOut: (ids) => tried.push(ids),
-    changed: () => undefined,
   });
-  return { sorter, tried, planned };
+  return { sorter, tried };
 }
 
 test("a run tells which things it made, so its bugs are tried out; a wish is among them too, for the try-out to refuse", async () => {
   const { store, factory } = acme();
-  const { sorter, tried } = sorterOf(store, factory, [
-    SAID,
-    wordsSaid("The basket forgets", "bug"),
-    wordsSaid("Delivery hour", "wish"),
-  ]);
+  const { sorter, tried } = sorterOf(store, factory);
   await sorter.sort();
   assert.deepEqual(tried, [["G-1", "G-2"]]);
   assert.deepEqual(
@@ -70,53 +51,9 @@ test("a run tells which things it made, so its bugs are tried out; a wish is amo
   );
 });
 
-test("a try-out that ended while Sieve read stays with its thing", () => {
-  const group = {
-    id: "G-1",
-    title: "T",
-    why: "W",
-    signals: ["S-0002"],
-    kind: "handoff" as const,
-    topic: null,
-    about: "",
-    detail: "",
-    type: "bug" as const,
-    area: null,
-    proposals: [],
-    again: null,
-    card: null,
-    exploration: null,
-    plan: null,
-    moved: false,
-    fresh: [],
-    tryOut: null,
-  };
-  const kept = keptOf(
-    [group, { ...group, id: "G-2" }],
-    [{ ...group, id: "G-2" }],
-    [{ ...group, tryOut: SEEN }],
-  );
-  assert.equal(kept[0]?.tryOut?.state, "seen");
-  assert.equal(kept[1]?.tryOut, null);
-});
-
-test("the plan starts from what was seen: its steps and cause, and the steps again as the check", () => {
-  const said = seenText(SEEN);
-  assert.match(said, /SAW it/);
-  assert.match(said, /1\. Add gloves\n2\. Reload the page/);
-  assert.match(said, /Likely cause \(in src\/basket\.ts\)/);
-  assert.match(said, /same steps done again/);
-  assert.equal(seenText({ ...SEEN, state: "not-seen" }), "");
-  assert.equal(seenText(null), "");
-});
-
-test("Hand off on a seen bug: the card has the steps, what happened, the cause and the picture", async () => {
+test("Hand off on a seen bug: the card has the steps, what happened and the picture, and no cause", async () => {
   const { store, factory } = acme();
-  const { sorter } = sorterOf(store, factory, [
-    SAID,
-    wordsSaid("The basket forgets", "bug"),
-    wordsSaid("Delivery hour", "wish"),
-  ]);
+  const { sorter } = sorterOf(store, factory);
   await sorter.sort();
   const sorting = store.sorting();
   store.saveSorting({
@@ -140,7 +77,7 @@ test("Hand off on a seen bug: the card has the steps, what happened, the cause a
   assert.match(card.body, /What Sieve saw when it tried it out/);
   assert.match(card.body, /1\. Add gloves\n2\. Reload the page/);
   assert.match(card.body, /What happened: The basket is empty again\./);
-  assert.match(card.body, /Likely cause \(in `src\/basket\.ts`\)/);
+  assert.doesNotMatch(card.body, /Likely cause/);
   const link = /!\[after\.png\]\(([^)]+)\)/.exec(card.body);
   assert.ok(link);
   // The picture is kept where the team's git keeps it, for the card's page.

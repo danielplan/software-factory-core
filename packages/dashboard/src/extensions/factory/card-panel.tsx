@@ -20,6 +20,7 @@ import {
 import { type CardType, TypeMenu } from "@/components/card-type";
 
 import { type BuildNext, CardMenu } from "./card-menu";
+import { FixMarks } from "./fix-marks";
 import { type Chip, chipOf } from "./card-chip";
 import { type Known, Tabbed } from "./panel-tabs";
 import { StatusSign } from "./status-sign";
@@ -116,7 +117,14 @@ function PanelTop({
         number={number}
         away={site && panel?.url ? { url: panel.url, site } : null}
         onClose={onClose}
-        chip={panel && <TypeMenu type={panel.type} onPick={pick} />}
+        chip={
+          panel && (
+            <>
+              <TypeMenu type={panel.type} onPick={pick} />
+              <FixMarks marks={panel.marks} />
+            </>
+          )
+        }
         sign={chip && <StatusSign chip={chip} />}
         menu={
           panel && (

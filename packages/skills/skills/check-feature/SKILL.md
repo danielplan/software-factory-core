@@ -25,8 +25,7 @@ one by one ([proof.md](proof.md)). First decide what there is to see:
   sent back.
 
 For a **bug**, also say whether the cause was **corrected or only covered
-up** (a symptom hidden, an error swallowed, a special case for the reported
-input). Covered up goes back: finish `back` with the cause.
+up** ([bugs.md](bugs.md)).
 
 ## What you check against
 

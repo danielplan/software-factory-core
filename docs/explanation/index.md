@@ -18,3 +18,6 @@ Read these in order the first time.
 - [One layout for both halves](one-layout-for-both-halves.md): shared →
   features → app on the server and the page, how it is checked, each part's
   kit, and what is not separated yet.
+- [An agent is a core with texts and tools](agents-as-a-core-and-texts.md):
+  what is stable, what a team can change, what Kobble promises, what the
+  person sees.

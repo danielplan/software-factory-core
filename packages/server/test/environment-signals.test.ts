@@ -2,13 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { inEnvironment } from "./environment.ts";
-import { standIn } from "./pretend-claude.ts";
-import { wordsSaid } from "./sort-fixture.ts";
+import { sieving, writes } from "./pretend-sieve.ts";
 
 // A signal from the first sight to the board, in the environment: Sieve goes
-// through the new signals (the AI's reply is the only thing made up), the
-// owner hands one thing off, Bolt's plan is made, and a card stands in To do
-// on the board that was there, with the signals pointing to it.
+// through the new signals (what the agent asks of its tools is the only thing
+// made up), its tickets go on the board that was there, the owner hands one
+// off, and it stands in To do with the signals pointing to it.
 
 const SIEVE = JSON.stringify({
   things: [
@@ -30,22 +29,8 @@ const SIEVE = JSON.stringify({
     },
   ],
 });
-const PLAN = JSON.stringify({
-  title: "The basket is kept for the customer",
-  happens: "The basket is empty when a customer comes back.",
-  cause: "The basket lives only in the page.",
-  change: ["Keep the basket with the customer"],
-  check: "A customer comes back and finds the basket as they left it.",
-});
-
 test("signals go through Sieve and a hand-off makes a card on Acme's board", async () => {
-  // Filing, the words of each of the two signals, then Bolt's plan.
-  const { claude } = standIn([
-    SIEVE,
-    wordsSaid("The basket is empty when people come back", "bug"),
-    wordsSaid("Reorder in one tap", "wish"),
-    PLAN,
-  ]);
+  const { claude } = sieving([writes(SIEVE)]);
   const env = await inEnvironment(claude);
   try {
     type Sorting = {
@@ -71,7 +56,7 @@ test("signals go through Sieve and a hand-off makes a card on Acme's board", asy
     const card = await env.read<{ title: string; column: string }>(
       "/api/kobble/factory/card?number=57",
     );
-    assert.equal(card.title, "The basket is kept for the customer");
+    assert.equal(card.title, "The basket is empty when people come back");
     assert.equal(card.column, "To do");
     assert.deepEqual(
       env.store

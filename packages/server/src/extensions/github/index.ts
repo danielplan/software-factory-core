@@ -22,7 +22,12 @@ import {
 import type { Route } from "../../http.ts";
 import { githubCards, type GitHubBoard } from "./cards.ts";
 import { GitHub } from "./github.ts";
-import { addIssueLabels, removeIssueLabels } from "./labels.ts";
+import {
+  addIssueLabels,
+  describeLabel,
+  labelAbout,
+  removeIssueLabels,
+} from "./labels.ts";
 import { type Cli, realCli } from "../../github-cli.ts";
 
 export function githubAddOn(cli: Cli = realCli()): ExtensionModule {
@@ -52,6 +57,9 @@ export function githubAddOn(cli: Cli = realCli()): ExtensionModule {
           addIssueLabels(cli, board.repository, number, labels),
         removeLabels: (number: number, labels: string[]) =>
           removeIssueLabels(cli, board.repository, number, labels),
+        describeLabel: (label: string, about: string) =>
+          describeLabel(cli, board.repository, label, about),
+        labelAbout: (label: string) => labelAbout(cli, board.repository, label),
       };
       return { cards, repository: board.repository };
     },

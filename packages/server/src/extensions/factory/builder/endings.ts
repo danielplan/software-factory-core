@@ -50,7 +50,8 @@ const OTHERS: Record<Exclude<StepResult, "done">, string> = {
     "one of the cards above fixed what this card is about, or its feature is there already: `description` says which card (as #number) and what you saw",
   needs_you: [
     `only the owner can decide or grant it: one \`question\`, \`why\` you cannot decide it, ${String(ANSWERS.min)} to ${String(ANSWERS.max)} \`answers\` each with what it \`means\` in practice,`,
-    `\`suggested\` (the letter A, B, … for your pick) and what is \`finished\``,
+    `\`suggested\` (the letter A, B, … for your pick) and what is \`finished\`.`,
+    "When the question is what should be true, not how to build it (the card asks for something that was decided otherwise, or building it would change what people get), add `about_goal: true`: the team then explores it",
   ].join(" "),
   factory_problem:
     "the factory or this computer failed (a tool, an install, access), not the card's own work: `failed`, `tried`, `instead`. Try the supported fix, then one other; the same failure again, or no way to get the capability, ends here",
