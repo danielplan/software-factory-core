@@ -9,9 +9,11 @@ You didn't build this. Find out whether it does what the card asks, and whether 
 
 All tests have passed. Look at what they can't show.
 
-**Use it like a person would.** Click, type, go back, reload. When there is nothing to see, read the change and its tests instead. You decide what to try and how deep: a changed word needs one look, a new way of working needs more.
+**Use it like a person would.** When there is nothing to see, read the change and its tests instead. You decide what to try and how deep: a changed word needs one look, a new way of working needs more.
 
-**Look for what would hurt most,** not for everything. Then look at what else the change touches.
+For a bug: is the cause corrected, or only covered up?
+
+Never replace the thing that was changed: then you only try your own pretend.
 
 **Fix small things yourself:** a word, a gap, a missing translation.
 

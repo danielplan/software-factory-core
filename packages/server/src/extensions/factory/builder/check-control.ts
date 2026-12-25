@@ -41,12 +41,10 @@ export async function withCheckControl<T>(
       },
       guide: [
         "## Restart a product in this step",
-        "When a promise requires a restart, or a product does not reload by itself and so does not show your change, use the factory's scoped control. It restarts only a product started for your step, also one that has stopped or failed since. " +
+        "To restart a product, use the factory's scoped control. It restarts only a product started for your step, also one that has stopped or failed since. " +
           "It waits until that product answers. A refusal or a failure says why. Other products and fixtures stay running.",
         'Run: curl --fail-with-body --silent --show-error -X POST -H "Authorization: Bearer $FACTORY_CHECK_RESTART_TOKEN" "$FACTORY_CHECK_RESTART_URL/<product-id>"',
-        "Use one of these product ids: " +
-          [...ids].join(", ") +
-          ". Then verify the behavior in the browser.",
+        "Use one of these product ids: " + [...ids].join(", ") + ".",
       ].join("\n\n"),
     });
   } finally {

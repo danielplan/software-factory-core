@@ -216,7 +216,7 @@ async function oneMoreGo<R extends { ok: boolean }>(
 // What still clashes after the turn, for its one more go.
 function stillClashing(files: string[]): string {
   const named = files.map((file) => "`" + file + "`").join(", ");
-  return `These files still clash with main: ${named}. Settle each one keeping what both sides meant (both sides' additions in lists, lessons and docs), \`git add\` them and commit the merge. Ask only when the two sides truly contradict each other. Then call \`done\` again.`;
+  return `These files still clash with main: ${named}. Settle each one keeping what both sides meant, commit the merge, then call \`done\` again.`;
 }
 
 // A clash the builder did not settle: the merge is given up, and the files

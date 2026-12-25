@@ -80,9 +80,7 @@ export function shellNote(
   return `## Your shell
 
 A command may run for up to ${String(minutes)} minutes here; one that runs longer is stopped (exit 143).
-Background commands are off, so run a long check (the tests, verify, the knowledge base check,
-a package build) in the foreground and pass a longer \`timeout\` for it (up to ${String(limitMs)} ms).
-Split a long chain of commands into separate calls rather than piping everything into one.
+Background commands are off; a command may be given a longer \`timeout\`, up to ${String(limitMs)} ms.
 ${interpreterLine(here)}`;
 }
 

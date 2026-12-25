@@ -81,4 +81,5 @@ one choice each, with the options considered and the reasons.
 - [0990: Short pages, one page per card, and stuck only when a person is needed](0990-the-factory-guides-and-stuck-only-when-needed.md)
 - [0992: A decision takes its card's number](0992-a-decision-takes-its-cards-number.md)
 - [1006: The usage log is on by default, while only test users use Kobble](1006-the-usage-log-is-on-by-default.md)
+- [1023: A line an agent reads stays only when it passes one test](1023-a-line-stays-only-when-it-passes-the-test.md)
 - [1025: Nothing leaves Signals without a person](1025-nothing-leaves-signals-without-a-person.md)

@@ -30,6 +30,7 @@ import { kindsKitsNowKnow } from "./kinds-kits.ts";
 import { knowledgeShape } from "./knowledge-shape.ts";
 import { retiredStepsLeftOut } from "./lines-steps.ts";
 import { onePagePerStage } from "./one-page-per-stage.ts";
+import { pagesGone } from "./pages-gone.ts";
 import { prototypeResetSaid } from "./prototype-reset.ts";
 import { scratchLeftOutSaid } from "./scratch-left-out.ts";
 
@@ -225,6 +226,12 @@ export const MIGRATIONS: Migration[] = [
     about:
       "A card has one page in place of the run file: your ground rules say so",
     run: ({ root }) => cardPageSaid(root),
+  },
+  {
+    version: "0.16.8",
+    about:
+      "Build and Try it have fewer pages: your unchanged copies of the ones that went are removed",
+    run: ({ root }) => pagesGone(root),
   },
 ];
 

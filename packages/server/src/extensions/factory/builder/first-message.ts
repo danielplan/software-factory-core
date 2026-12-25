@@ -21,8 +21,8 @@ export type FirstMessage = {
   // The step's files (skill-folder.ts).
   guide: GuideFile[];
   // What this step is for, when it is not the whole card: a clash, red
-  // tests; with the page it is pointed to.
-  task?: { says: string; page?: string };
+  // tests.
+  task?: { says: string };
   // The card as it stands, with its conversation.
   cardText: string;
   // Facts for this step, each a section of its own; empty ones are left out.
@@ -43,13 +43,6 @@ function guideSection({ step, copy, guide }: FirstMessage): string {
   return [body(skill?.text ?? ""), where ? `The pages: ${where}.` : ""]
     .filter(Boolean)
     .join("\n\n");
-}
-
-function ownPage(message: FirstMessage): string {
-  const page = message.task?.page;
-  return page
-    ? ` Read \`${join(guideFolderOf(message.copy, message.step), page)}\`.`
-    : "";
 }
 
 function cantKnow({ card, copy }: FirstMessage): string {
@@ -74,7 +67,7 @@ export function firstMessage(message: FirstMessage): string {
   return [
     "You are the software factory, started on the owner's computer while nobody watches.",
     guideSection(message),
-    task ? `## This time\n\n${task.says}${ownPage(message)}` : "",
+    task ? `## This time\n\n${task.says}` : "",
     report ? `## What came back to this step\n\n${report}` : "",
     cardText,
     cantKnow(message),
