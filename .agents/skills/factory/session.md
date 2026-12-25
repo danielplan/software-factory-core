@@ -9,9 +9,8 @@ allows, so you never spend a turn on a command it refuses.
 
 - Never use `gh` and never `git push`: the factory does every write on
   GitHub. Nothing in your work needs them: a run is named after its card
-  (`factory/runs/issue-<card number>-…`), a new decision takes the next free number
-  in `docs/decisions/` (a clash with main is settled when main is brought
-  in), and cards are read with `npx software-factory card show <number>`
+  (`factory/runs/issue-<card number>-…`), a new decision in `docs/decisions/`
+  takes its card's number (`0962`, a second one `0962b`), and cards are read with `npx software-factory card show <number>`
   or `card list`.
 - Run a `npx software-factory card …` command as a command of its own, not
   chained with others (`&&`, `;`, a pipe). Read files with the reading

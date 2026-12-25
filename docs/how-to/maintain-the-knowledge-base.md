@@ -64,10 +64,17 @@ A decision record has MADR front matter (`status`, `date`,
 `decision-makers`) and the sections Context and Problem Statement, Considered
 Options, Decision Outcome (with Consequences) and More Information.
 
+A decision takes its card's number: card 962 records `0962-title.md`; a second
+one, or one whose number an older decision has, `0962b`, then `0962c`. Without
+a card, take the pull request's number, or make a card first. The list in
+`decisions/index.md` is written by `npx software-factory check-docs --write`, never
+by hand.
+
 ## 4. Link it
 
-1. Add a one-line entry to the section's index page. Every page must be linked
-   from somewhere; the check reports orphans.
+1. Add a one-line entry to the section's index page (the decisions' list is
+   written by the command above). Every page must be linked from somewhere; the
+   check reports orphans.
 2. Remove or replace any older text that said the same thing, so the fact
    stays in one place.
 3. Run the docs check: `npm run check:docs` at the root. It checks the whole
@@ -86,7 +93,8 @@ The docs check proves that every local link and `#anchor` points at a file or
 heading that exists, that every file or folder path written in backticks
 exists (outside history: runs, change logs and sources), that every page sits
 in a Diátaxis folder with a matching type line and an `Answers:` question,
-that decision records have the MADR name, fields and sections, that every page
+that decision records have the MADR name, fields and sections, that no two have
+the same number and their list is the one written from them, that every page
 is linked, and that pages and blueprints carry no run-diary headings. It
 cannot tell whether a statement is still true or said twice: reviewing that is
 part of every run.

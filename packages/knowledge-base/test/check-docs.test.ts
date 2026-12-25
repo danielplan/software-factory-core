@@ -112,7 +112,7 @@ test("a decision record needs its name, front matter and MADR headings", async (
       "---\nstatus: accepted\n---\n\n# A choice\n\n## Considered Options\n",
   });
   assert.deepEqual(await messages(root), [
-    "company/context/decisions/choice.md: Decision not named NNNN-title.md",
+    "company/context/decisions/choice.md: Decision not named NNNN-title.md (at least four digits, then b, c… for a second one)",
     'company/context/decisions/choice.md: Decision without "date:" front matter',
     'company/context/decisions/choice.md: Decision without "decision-makers:" front matter',
     'company/context/decisions/choice.md: Decision without "## Context and Problem Statement"',

@@ -7,12 +7,21 @@
 //   the folder and says which question the page answers ("Answers:");
 // - decision records are MADR: NNNN-title.md, front matter, the three headings;
 // - every page is linked from another Markdown file (no orphans);
+// - no two decisions have the same number, and their list is the one written
+//   from the records (decisions.ts);
 // - pages and blueprints say what is true now: no "run NNN" headings;
 // - the knowledge base keeps its shape: its index and every section's
 //   index (SKELETON), so each kind of page has its home.
 
 import { dirname, posix } from "node:path";
 
+import {
+  DECISION_INDEX,
+  DECISION_NAME,
+  LIST_COMMAND,
+  sameNumbers,
+  writtenLists,
+} from "./decisions.ts";
 import type { Problem } from "./problem.ts";
 
 const KINDS: Record<string, string> = {
@@ -73,8 +82,10 @@ export function placeInContext(
 
 function decisionProblems(name: string, text: string): string[] {
   const problems: string[] = [];
-  if (!/^\d{4}-[a-z0-9-]+\.md$/.test(name))
-    problems.push("Decision not named NNNN-title.md");
+  if (!DECISION_NAME.test(name))
+    problems.push(
+      "Decision not named NNNN-title.md (at least four digits, then b, c… for a second one)",
+    );
   const front = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1];
   for (const field of DECISION_FIELDS)
     if (!front || !new RegExp(`^${field}: .+`, "m").test(front))
@@ -157,6 +168,66 @@ function lengthHint(file: string, text: string): Problem[] {
   ];
 }
 
+// A folder of decisions' own index, or one in a folder below it.
+const DECISION_LIST = /^decisions\/([^/]+\/)?index\.md$/;
+
+// The records and lists of each folder of decisions, by their path in it.
+function decisionFolders(
+  pages: Map<string, string>,
+  whole: boolean,
+  bases: string[],
+): Map<string, Map<string, string>> {
+  const folders = new Map<string, Map<string, string>>();
+  for (const [file, text] of pages) {
+    const inside = placeInContext(file, whole, bases)?.inside ?? "";
+    const [section, ...rest] = inside.split("/");
+    if (section !== "decisions") continue;
+    if (rest.length > 1 && !DECISION_LIST.test(inside)) continue;
+    const name = rest.join("/");
+    const folder = file.slice(0, -(name.length + 1));
+    const files = folders.get(folder) ?? new Map<string, string>();
+    folders.set(folder, files.set(name, text));
+  }
+  return folders;
+}
+
+// The same number twice, and lists that are not the records'.
+function decisionSetProblems(
+  folder: string,
+  files: Map<string, string>,
+): Problem[] {
+  const problems = sameNumbers(files).map(({ file, message }) => ({
+    file: posix.join(folder, file),
+    message,
+  }));
+  const lists = new Map(
+    [...files].filter(([name]) => posix.basename(name) === DECISION_INDEX),
+  );
+  for (const [path, written] of writtenLists(lists, files))
+    if (written !== lists.get(path))
+      problems.push({
+        file: posix.join(folder, path),
+        message: `The list of decisions is not up to date: write it with \`${LIST_COMMAND}\``,
+      });
+  return problems;
+}
+
+function decisionsProblems(
+  pages: Map<string, string>,
+  whole: boolean,
+  bases: string[],
+): Problem[] {
+  return [...decisionFolders(pages, whole, bases)].flatMap(([folder, files]) =>
+    decisionSetProblems(folder, files),
+  );
+}
+
+// A page of a knowledge base past a screen or two; the list of decisions
+// grows with each one, and nobody writes it by hand.
+function pageLength(file: string, inside: string, text: string): Problem[] {
+  return DECISION_LIST.test(inside) ? [] : lengthHint(file, text);
+}
+
 // pages: every Markdown file under the root checked, with its text; whole:
 // the root checked is a knowledge base itself (a project's docs/); bases: the
 // folders under the root that are knowledge bases, each keeping the shape.
@@ -165,7 +236,7 @@ export function checkRules(
   whole = false,
   bases: string[] = [],
 ): Problem[] {
-  const problems: Problem[] = [];
+  const problems = decisionsProblems(pages, whole, bases);
   const linked = linkedFiles(pages);
   for (const [file, text] of pages) {
     const place = placeInContext(file, whole, bases);
@@ -175,7 +246,8 @@ export function checkRules(
     for (const message of pageProblems(place.inside, text))
       problems.push({ file, message });
     if (place.inside.startsWith("sources/")) continue;
-    problems.push(...runHeadings(file, text), ...lengthHint(file, text));
+    problems.push(...runHeadings(file, text));
+    problems.push(...pageLength(file, place.inside, text));
     if (place.inside !== "index.md" && !linked.has(file))
       problems.push({
         file,

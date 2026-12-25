@@ -8,6 +8,9 @@ Numbered decision records in the [MADR](https://adr.github.io/madr/) format,
 one choice each, with the options considered and the reasons.
 
 - [0001 to 0050: the first fifty decisions](first-fifty/index.md)
+
+<!-- Written from the records by `npx software-factory check-docs --write`. Numbered by card after 2026-12-24. -->
+
 - [0051: Sieve suggests how to sort the new signals; a person decides](0051-sieve-suggests-how-to-sort-the-signals.md) (partly superseded by 0052)
 - [0052: Sieve goes through the signals when asked: hand off, explore first or later](0052-sieve-goes-through-them-when-asked.md)
 - [0053: Doodle follows up once Tinker is done: one question, or ready to hand off](0053-doodle-follows-up-once-tinker-is-done.md)
@@ -32,7 +35,7 @@ one choice each, with the options considered and the reasons.
 - [0072: The owner's own assistant presses the page's buttons with an owner token](0072-the-owners-assistant-presses-the-buttons.md)
 - [0073: Sprocket finds out what is wrong and presses the page's buttons for the team](0073-sprocket-presses-the-buttons.md)
 - [0074: The Expert makes its own changes on Do it, and labels them](0074-the-expert-makes-its-own-changes-on-do-it.md)
-- [0075: "You decide" still shows what will be built](0075-you-decide-still-shows-what-will-be-built.md)
+- [0075: "You decide" still shows what will be built](0075-you-decide-still-shows-what-will-be-built.md) (superseded by 0077)
 - [0076: The builder's status lives in one comment on the card, edited in place](0076-the-builders-status-is-an-edited-comment.md)
 - [0077: Doodle decides the rest, draws in HTML, and has a slim set of tools](0077-doodle-decides-the-rest-and-draws-in-html.md)
 - [0078: The board's Backlog issues are signals, sorted by Sieve](0078-backlog-issues-are-signals.md)
@@ -63,7 +66,7 @@ one choice each, with the options considered and the reasons.
 - [0103: A sketch is a collage, and a new thing fits the real ones](0103-a-sketch-is-a-collage-and-a-new-thing-fits-the-real-ones.md)
 - [0104: The Expert asks before it checks](0104-the-expert-asks-before-it-checks.md)
 - [0105: The builder ends a build with a typed finish](0105-the-builder-ends-with-a-typed-finish.md) (extended by 0107)
-- [0106: A card that cannot be checked goes to Review](0106-a-card-that-cannot-be-checked-goes-to-review.md)
+- [0106: A card that cannot be checked goes to Review, marked not proven](0106-a-card-that-cannot-be-checked-goes-to-review.md)
 - [0107: Every step of the build ends with a typed finish](0107-every-step-ends-with-a-typed-finish.md)
 - [0108: A card has one owner, one folder, and its work is saved when it stops](0108-one-card-one-owner-one-folder.md)
 - [0109: Design rules come only from what the team said or picked](0109-design-rules-only-from-the-team.md)
@@ -73,3 +76,4 @@ one choice each, with the options considered and the reasons.
 - [0113: The drawn line is the whole logic: merge only when everything is proven](0113-the-drawn-line-is-the-whole-logic.md)
 - [0114: Folders go when their card or exploration is done, never with work still needed](0114-folders-go-when-their-card-is-done.md)
 - [0115: Build, all tests, try it, merge: the same code is never tested twice](0115-build-all-tests-try-it-merge.md)
+- [0992: A decision takes its card's number](0992-a-decision-takes-its-cards-number.md)

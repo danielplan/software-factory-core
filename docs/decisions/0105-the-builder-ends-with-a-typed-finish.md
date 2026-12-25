@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: extended by 0107
 date: 2026-12-21
 decision-makers: the maintainer
 ---

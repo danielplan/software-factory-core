@@ -217,4 +217,16 @@ test("check-docs runs the knowledge base's checks of the project's docs", async 
   const fine = await said(["check-docs"], project);
   assert.equal(fine.code, 0);
   assert.match(fine.said, /Hint: /);
+
+  // A new record leaves the list behind, until --write writes it.
+  writeFileSync(
+    join(project, "docs", "decisions", "0962-spot.md"),
+    "---\nstatus: accepted\ndate: 2026-03-01\ndecision-makers: us\n---\n\n# Spot\n\n## Context and Problem Statement\n\n## Considered Options\n\n## Decision Outcome\n",
+  );
+  const stale = await said(["check-docs"], project);
+  assert.equal(stale.code, 1);
+  assert.match(stale.said, /check-docs --write/);
+  const written = await said(["check-docs", "--write"], project);
+  assert.equal(written.code, 0);
+  assert.match(written.said, /Wrote the list of decisions/);
 });
