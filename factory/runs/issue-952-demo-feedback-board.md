@@ -44,3 +44,34 @@ Card: https://github.com/danielplan/software-factory-core/issues/952
 
 - Connecting GitHub or Jira by hand inside a demo would still use real
   sign-ins.
+
+## Feature check
+
+### Journeys
+
+1. **A wish from Send feedback** (demo). Send feedback, "I wish Kobble
+   could…", a title, one answer, Send. The window showed "as @trial", then #1
+   followed as "Sent"; its link is `#trial-board/1` and opens the demo itself.
+   ![the wish](issue-952-check-wish-sent.png)
+2. **A bug through Sprocket, real AI.** Ask a question, "send a bug … now".
+   Sprocket answered "Sent: … as post #2". ![Sprocket](issue-952-check-sprocket.png)
+3. **The builder's own report, real builder.** A made-up card (#913 in the
+   demo) told to end with a Kobble problem; #48 and #49 moved to Backlog
+   first. The card kept `"sent":"#trial-board/3"`; the made-up board holds #3.
+   The builder was switched off again.
+4. **Retrospectives:** not installed in the demo; `trial-board.test.ts`.
+5. The real repository's issues afterwards, signed out: newest #996, a card of
+   the team's; none of the three trial titles.
+
+### Fixed while checking
+
+- A prototype of a Kobble made before the made-up board still reached the real
+  one. `kobble-prototype.mjs` now gives such a copy a `GH_TOKEN` that cannot
+  work. Tested with a stand-in old copy (`trial-board.test.ts`); no real old
+  copy was started, so that `gh` refuses with it rests on gh's documented
+  order (`GH_TOKEN` before the stored sign-in).
+
+### Later
+
+- In Sprocket's window a followed post with a long title runs past the right
+  edge (also before this card).

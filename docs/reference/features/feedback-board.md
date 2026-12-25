@@ -64,7 +64,9 @@ The program that starts such a Kobble says so with `KOBBLE_TRIAL=1`
 (`scripts/kobble-demo-server.mjs`, `scripts/kobble-prototype.mjs`, the
 builder's and Try it's copies); no setting of a factory can. It covers what
 Kobble sends, not an agent running a host's own tools, and reading Kobble's
-releases for updates stays as it is.
+releases for updates stays as it is. A prototype of a Kobble made before the
+made-up board gets a GitHub sign-in that cannot work, so sending there is
+refused.
 
 ## In the makers' factory
 

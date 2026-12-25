@@ -232,3 +232,41 @@ test("the demo server tells its Kobble it is only a trial", () => {
   assert.equal(ran.status, 0, ran.stderr);
   assert.equal(readFileSync(join(`${copy}-demo-server`, "told"), "utf8"), "1");
 });
+
+// The prototype's start command with a copy whose server only writes down the
+// sign-in it was given, then ends the watcher that runs it.
+function signInOfPrototype(trialBoard: boolean): string {
+  const copy = coreCopy();
+  const file = (path: string, text: string) => {
+    mkdirSync(dirname(join(copy, path)), { recursive: true });
+    writeFileSync(join(copy, path), text);
+  };
+  file("package-lock.json", "{}");
+  file("node_modules/.prototype-lock.json", "{}");
+  if (trialBoard) file("packages/server/src/feedback/trial-board.ts", "");
+  file(
+    "packages/server/bin/software-factory.ts",
+    `import { writeFileSync } from "node:fs";
+writeFileSync(process.argv[2] + "/told", process.env.GH_TOKEN ?? "own");
+process.kill(process.ppid, "SIGTERM");
+`,
+  );
+  const env: NodeJS.ProcessEnv = { ...process.env, FACTORY_COPY: copy };
+  delete env.GH_TOKEN;
+  const script = join(
+    import.meta.dirname,
+    "../../../scripts/kobble-prototype.mjs",
+  );
+  const ran = spawnSync(process.execPath, [script], {
+    env,
+    encoding: "utf8",
+    timeout: 30_000,
+  });
+  assert.equal(ran.status, 0, ran.stderr);
+  return readFileSync(join(`${copy}-demo`, "told"), "utf8");
+}
+
+test("a prototype of an older Kobble, without the made-up board, cannot sign in to GitHub", () => {
+  assert.equal(signInOfPrototype(false), "kobble-trial-no-sign-in");
+  assert.equal(signInOfPrototype(true), "own");
+});
