@@ -80,6 +80,7 @@ test("the copy's settings are filled in from its place", () => {
     {
       FACTORY_COPY: copy,
       SOFTWARE_FACTORY_HOME: `${copy}-home`,
+      KOBBLE_TRIAL: "1",
       FACTORY_COPY_NUMBER: "2",
       FACTORY_PORT: "20100",
       E2E_PORT: "20100",

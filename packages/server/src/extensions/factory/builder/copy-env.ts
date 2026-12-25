@@ -32,6 +32,7 @@ import {
   loadFactory,
   type Product,
 } from "@software-factory/core";
+import { TRIAL_ENV } from "../../../feedback/trial-board.ts";
 
 // The tests keep their places in a folder of their own
 // (KOBBLE_COPY_PLACES, scripts/test-setup.mjs): their copies, left in the
@@ -118,8 +119,13 @@ export function envOfCopy(
   folder?: string,
 ): Record<string, string> {
   const place = placeOf(copy, folder);
-  // A Kobble started in a copy never reads the owner's list of projects.
-  const own = { FACTORY_COPY: copy, SOFTWARE_FACTORY_HOME: `${copy}-home` };
+  // A Kobble started in a copy never reads the owner's list of projects, and
+  // sends no feedback to the real board.
+  const own = {
+    FACTORY_COPY: copy,
+    SOFTWARE_FACTORY_HOME: `${copy}-home`,
+    ...TRIAL_ENV,
+  };
   if (!place) return own;
   const filled = checkEnvs.flatMap((env) =>
     Object.entries(env).map(([key, value]): [string, string] => [

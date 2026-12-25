@@ -132,14 +132,24 @@ async function answers(url) {
 
 // The prototype's Kobble is its own: a fresh home, so its list holds only the
 // demo, and nothing the running Kobble tells its own processes. With the
-// owner's home it built the owner's real cards in the same copies.
+// owner's home it built the owner's real cards in the same copies. It is only
+// a trial, so what it sends as feedback stays on a made-up board. A copy made
+// before there was one gets a GitHub sign-in that cannot work, so its sending
+// is refused and never reaches the real board.
 function ownEnv() {
   const home = `${copy}-home`;
   rmSync(home, { recursive: true, force: true });
   const told = Object.entries(process.env).filter(
     ([name]) => !name.startsWith("SOFTWARE_FACTORY_"),
   );
-  return { ...Object.fromEntries(told), SOFTWARE_FACTORY_HOME: home };
+  return {
+    ...Object.fromEntries(told),
+    SOFTWARE_FACTORY_HOME: home,
+    KOBBLE_TRIAL: "1",
+    ...(existsSync(join(copy, "packages/server/src/feedback/trial-board.ts"))
+      ? {}
+      : { GH_TOKEN: "kobble-trial-no-sign-in" }),
+  };
 }
 
 packages();

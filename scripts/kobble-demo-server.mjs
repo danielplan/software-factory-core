@@ -18,6 +18,9 @@ const folder = `${repo}-demo-server`;
 
 const home = process.env.SOFTWARE_FACTORY_HOME ?? `${repo}-demo-home`;
 process.env.SOFTWARE_FACTORY_HOME = home;
+// The demo only tries Kobble: its feedback board is made up, on this
+// computer, so nothing sent there reaches the real one.
+process.env.KOBBLE_TRIAL = "1";
 
 const fixture = process.env.FACTORY_CHECK_FIXTURE;
 const marker = join(home, ".check-fixture");
