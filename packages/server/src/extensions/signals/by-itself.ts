@@ -32,6 +32,7 @@ export function waitsFor(
 ): Waits | null | undefined {
   if (group.type !== "bug" || group.way !== "clear" || !group.agreed)
     return undefined;
+  const tried = group.tryOut?.state;
   const reasons: [Waits, boolean][] = [
     ["takenBack", group.takenBack === true],
     // In Next by a person's hand, not only by Sieve's suggestion.
@@ -39,12 +40,9 @@ export function waitsFor(
     ["edited", touched(group)],
     ["about", group.card !== null || group.exploration !== null],
     ["notOnBoard", !group.ticket?.number],
-    ["notTried", group.tryOut === null],
-    [
-      "untried",
-      group.tryOut?.state === "waiting" || group.tryOut?.state === "running",
-    ],
-    ["notSeen", group.tryOut?.state !== "seen"],
+    ["notTried", tried === undefined],
+    ["untried", tried === "waiting" || tried === "running"],
+    ["notSeen", tried !== "seen"],
   ];
   return reasons.find(([, holds]) => holds)?.[0] ?? null;
 }
