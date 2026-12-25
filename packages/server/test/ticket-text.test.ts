@@ -73,6 +73,16 @@ test("a customer's id counts as theirs; a public issue's own words do not", () =
     text: "The basket is empty when I come back to pay",
   });
   assert.equal(repeats("The basket is empty when I come back", [issue]), false);
+  const found = signal({ source: "test", text: issue.text });
+  assert.equal(repeats(issue.text, [found]), false);
+  const short = signal({
+    source: "app",
+    text: "The Pay button does nothing on my old tablet.",
+  });
+  assert.equal(
+    repeats("The Pay button does nothing on an old tablet", [short]),
+    false,
+  );
 });
 
 test("issues the signals came from are listed below", () => {

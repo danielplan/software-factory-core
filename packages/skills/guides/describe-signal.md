@@ -12,6 +12,10 @@ again from the evidence, not from the old words.
 
 ## What you write
 
+It goes on the team's board, which may be public: say it in your own words,
+never copy what somebody said, and leave out names and anything that points
+to a person or a customer.
+
 - **title**: what the evidence shares, as a short claim ("Setup forgets the
   prices it was told"), never a topic label.
 - **about**: the short description, at most two short sentences (about 25

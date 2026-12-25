@@ -1,7 +1,8 @@
 // What a ticket says on the team's board: Sieve's own words, how often it was
 // heard and from where, the issues it came from and a hidden mark. What
 // people said never goes there: a text that repeats it, or names a customer,
-// is left out (a public issue's own words are public already).
+// is left out. A public issue's own words are public already, and a test's
+// are a made-up persona's, not anybody's.
 
 import type { KobbleSignal } from "@software-factory/core";
 
@@ -18,14 +19,17 @@ export const groupLabel = (topic: string): string =>
   `${GROUP}${topic.replaceAll(",", " ")}`.slice(0, LABEL_MOST).trim();
 export const isGroupLabel = (label: string): boolean => label.startsWith(GROUP);
 
-// This many words in a row are somebody's words, not a chance.
-const RUN = 6;
+// This many words in a row are somebody's words, not a chance: fewer is how
+// any two people describe the same button.
+const RUN = 8;
 
 const wordsIn = (text: string): string[] =>
   text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 
 export function repeats(text: string, signals: KobbleSignal[]): boolean {
-  const hidden = signals.filter((one) => one.source !== "backlog");
+  const hidden = signals.filter(
+    (one) => one.source !== "backlog" && one.source !== "test",
+  );
   if (hidden.some((one) => one.customer && text.includes(one.customer)))
     return true;
   const mine = ` ${wordsIn(text).join(" ")} `;
