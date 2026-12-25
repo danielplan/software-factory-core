@@ -43,6 +43,10 @@ it, and waits for a file's words, not only for the file.
 Each test process has a temporary folder of its own (`os.tmpdir()`, set by
 `scripts/test-setup.mjs`) and removes it when it ends, so a test need not
 remove what it makes there. A path written by hand (`/tmp`) is outside it.
+It is never inside a project with a factory, where a test would find that
+factory above its files and start a real Kobble: a run whose temporary folder
+is in one uses the computer's normal folder instead, and says so in one line
+(`scripts/test-temp.ts`).
 
 One test file:
 `npm run test:file -- packages/core/test/some.test.ts` (it refuses to run
