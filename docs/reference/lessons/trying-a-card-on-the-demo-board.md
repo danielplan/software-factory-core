@@ -7,8 +7,9 @@
 - **A card with real code comes from one command.** `npm run demo:case` lists
   the cases (ready to merge, main moved on, clashes, red tests, unfinished
   work) and `npm run demo:case -- <name>` makes one in the copy's demo, the
-  server running; a new case is an entry in `scripts/demo-case/cases.ts`. Main moved on and clashes add work to main, so merge
-  a ready card before making one of them.
+  server running; a new case is an entry in `scripts/demo-case/cases.ts`. No
+  tests are recorded for a made card, so Merge always starts a merge job,
+  which runs them before it merges.
 - **The demo server starts from a fresh environment every time.**
   `scripts/kobble-demo-server.mjs` makes the project again before it starts
   the server, so a card written to the store after that is not there next
@@ -86,7 +87,7 @@
   choosing above or below the card
   ([card 942](../../../factory/runs/issue-942-order-to-do.md)).
 - **No made-up card offers Merge**, as none has a pull request. Keep: make
-  one with `npm run demo:case -- ready-to-merge`; Merge then merges it
+  one with `npm run demo:case -- ready-to-merge`; Merge then runs its tests and merges it
   ([card 900](../../../factory/runs/issue-900-auto-merge-pill.md)).
 - **A language is tried in a context of its own.** The page takes its language
   from the browser: a second browser context with `locale: "de-DE"` shows the

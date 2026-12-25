@@ -20,8 +20,9 @@ import { GIT } from "@software-factory/knowledge-base";
 import { CASES } from "../../../scripts/demo-case/cases.ts";
 import { makeCase } from "../../../scripts/demo-case/make.ts";
 import { notProvenIn } from "../src/extensions/factory/builder/not-seen.ts";
+import { codeOf } from "../src/extensions/factory/builder/kept.ts";
 import {
-  branchHoldsMain,
+  branchReady,
   mergeOne,
 } from "../src/extensions/factory/merge-routes.ts";
 import { localCards } from "../src/extensions/local/cards.ts";
@@ -85,11 +86,31 @@ function testsPass(branch: string): boolean {
   return ran.status === 0;
 }
 
+// Whether Merge would merge the card at once, had all tests passed on its
+// branch as it is: then only the newest main can be missing.
+async function holdsMain(number: number): Promise<boolean> {
+  git(project, "fetch", "--quiet", "origin");
+  const ref = `origin/factory/issue-${String(number)}`;
+  const code = await codeOf(project, ref);
+  return await branchReady(project, "main", number, code);
+}
+
+// Merge as the board asks it, with a merge queue that only takes the job in.
 const merging = () => ({
   cards: cards(),
   host: host(),
-  holdsMain: (number: number) => branchHoldsMain(project, "main", number),
+  ready: holdsMain,
+  take: () => Promise.resolve(),
+  queue: {
+    add: () => ({ after: null }),
+    busy: () => false,
+    has: () => false,
+    stop: () => undefined,
+    of: () => null,
+  },
 });
+
+const job = { merging: true, after: null };
 
 async function inReview(name: string) {
   const { number } = await makeCase(project, name);
@@ -110,7 +131,7 @@ test("the product the cases change fits the demo's factory", () => {
   );
 });
 
-test("ready to merge: Merge merges it at once, and twice makes two cards", async () => {
+test("ready to merge: once its tests passed, Merge merges it at once; twice makes two cards", async () => {
   const first = await inReview("ready-to-merge");
   const second = await inReview("ready-to-merge");
   assert.notEqual(first.number, second.number);
@@ -122,23 +143,16 @@ test("ready to merge: Merge merges it at once, and twice makes two cards", async
   assert.equal((await cards().show(second.number)).stage, "review");
 });
 
-test("main moved on: no clash, and Merge sends the card to To do", async () => {
+test("main moved on: no clash, and Merge starts a merge job", async () => {
   const made = await inReview("main-moved-on");
   assert.equal(made.conflicting, false);
-  assert.deepEqual(await mergeOne(merging(), made.number), { moved: "todo" });
+  assert.deepEqual(await mergeOne(merging(), made.number), job);
 });
 
-test("a case says when it moved main, which the cards made before are behind", async () => {
-  const before = await makeCase(project, "ready-to-merge");
-  assert.equal(before.movedMain, false);
-  assert.equal((await makeCase(project, "main-moved-on")).movedMain, true);
-  assert.deepEqual(await mergeOne(merging(), before.number), { moved: "todo" });
-});
-
-test("clashes: the pull request clashes, and Merge sends the card to To do", async () => {
+test("clashes: the pull request clashes, and Merge starts a merge job", async () => {
   const made = await inReview("clashes");
   assert.equal(made.conflicting, true);
-  assert.deepEqual(await mergeOne(merging(), made.number), { moved: "todo" });
+  assert.deepEqual(await mergeOne(merging(), made.number), job);
 });
 
 test("red tests: the card's branch has a failing test", async () => {

@@ -60,7 +60,7 @@ async function main(name: string | undefined): Promise<number> {
     );
     return 1;
   }
-  const { number, title, stage, movedMain } = await makeCase(demo.folder, name);
+  const { number, title, stage } = await makeCase(demo.folder, name);
   const column = stage === "review" ? "Review" : "Building";
   const made = `Made #${String(number)} “${title}”: in ${column} on the demo's Factory page`;
   if (await shown(demo.mark)) {
@@ -70,10 +70,6 @@ async function main(name: string | undefined): Promise<number> {
       `${made}. No demo answered, so it shows when one is running on ${demo.folder}.`,
     );
   }
-  if (movedMain)
-    say(
-      "Main has new work now: Merge sends a card made before this one back to To do, to bring it in first.",
-    );
   return 0;
 }
 

@@ -43,8 +43,6 @@ export type Made = {
   number: number;
   title: string;
   stage: Case["stage"];
-  // Main has new work now, so the branches made before are behind it.
-  movedMain: boolean;
 };
 
 type Undo = (() => unknown)[];
@@ -117,8 +115,7 @@ export async function makeCase(project: string, name: string): Promise<Made> {
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }
-  const movedMain = one.stage === "review" && Boolean(one.before ?? one.after);
-  return { number, title, stage: one.stage, movedMain };
+  return { number, title, stage: one.stage };
 }
 
 async function takeBack(undo: Undo): Promise<void> {

@@ -53,6 +53,17 @@ agreed plan is on the card.
 - `/factory?card=N`, the address a card on this computer gets, does not open
   the card's panel. Not changed here.
 
+## After main brought Merge on the spot (card 962)
+
+- Merge no longer sends a card back to To do: it starts a merge job. No tests
+  are recorded for a made card, so this is so for a ready one too.
+- The test, the lesson and the command follow: the command no longer warns
+  that a case which adds work to main sends earlier cards back.
+- Tried in the running demo: Merge on a new ready card, with main already
+  moved by a clashing case, ran the job and merged it. Merge on a clashing
+  card was not tried again. What the journeys below say about Merge is from
+  before.
+
 ## Feature check
 
 ### Journeys
