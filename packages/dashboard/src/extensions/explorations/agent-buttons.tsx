@@ -1,7 +1,7 @@
 // The Doodle and Expert buttons in an exploration's bar: each opens the
 // agents' panel with the files that one works from.
 
-import { useState } from "react";
+import { type ReactNode, use, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 
@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { memberOf } from "@/lib/kobolds";
 
 import { EXPERT } from "./expert/expert-face";
+import { type Agent, OpenAgent } from "./open-agent.ts";
 
 const agentsSchema = z.object({
   doodle: z.array(agentFileSchema),
@@ -20,15 +21,10 @@ const agentsSchema = z.object({
 
 const doodle = memberOf("explorer");
 
-export function AgentButtons() {
+function useAgents() {
   const t = useTranslation().t;
-  const [open, setOpen] = useState<"doodle" | "expert" | null>(null);
-  const { data } = useRead(
-    open ? "/api/kobble/explorations/agents" : null,
-    agentsSchema,
-  );
   const agents: {
-    id: "doodle" | "expert";
+    id: Agent;
     name: string;
     about: string;
     hat: KoboldHat;
@@ -48,28 +44,52 @@ export function AgentButtons() {
       ...EXPERT,
     },
   ];
+  return agents;
+}
+
+// The two panels, opened by their button in the bar or by their name in the
+// talk.
+export function AgentPanels({ children }: Readonly<{ children: ReactNode }>) {
+  const agents = useAgents();
+  const [open, setOpen] = useState<Agent | null>(null);
+  const { data } = useRead(
+    open ? "/api/kobble/explorations/agents" : null,
+    agentsSchema,
+  );
+  return (
+    <OpenAgent value={setOpen}>
+      {children}
+      {agents.map((one) => (
+        <AgentPanel
+          key={one.id}
+          face={<KoboldHead size={32} hat={one.hat} color={one.color} />}
+          name={one.name}
+          about={one.about}
+          files={data?.[one.id] ?? []}
+          open={open === one.id}
+          onOpenChange={(now) => {
+            setOpen(now ? one.id : null);
+          }}
+        />
+      ))}
+    </OpenAgent>
+  );
+}
+
+export function AgentButtons() {
+  const agents = useAgents();
+  const open = use(OpenAgent);
   return agents.map((one) => (
-    <span key={one.id} className="contents">
-      <Button
-        variant="ring"
-        size="pill-sm"
-        onClick={() => {
-          setOpen(one.id);
-        }}
-      >
-        <KoboldHead size={18} hat={one.hat} color={one.color} />
-        {one.name}
-      </Button>
-      <AgentPanel
-        face={<KoboldHead size={32} hat={one.hat} color={one.color} />}
-        name={one.name}
-        about={one.about}
-        files={data?.[one.id] ?? []}
-        open={open === one.id}
-        onOpenChange={(now) => {
-          setOpen(now ? one.id : null);
-        }}
-      />
-    </span>
+    <Button
+      key={one.id}
+      variant="ring"
+      size="pill-sm"
+      onClick={() => {
+        open?.(one.id);
+      }}
+    >
+      <KoboldHead size={18} hat={one.hat} color={one.color} />
+      {one.name}
+    </Button>
   ));
 }

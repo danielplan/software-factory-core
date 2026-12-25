@@ -27,6 +27,7 @@ import { PlanShown } from "./show-plan";
 import { ShowOnBoardProvider } from "./show-on-board";
 import { useOnOwnTurn } from "./newest-own-turn";
 import { TalkPanel } from "./side-panel";
+import { AgentPanels } from "./agent-buttons";
 import { TopBarPress } from "./top-bar-press";
 import { TopBar } from "./top-bar";
 
@@ -52,35 +53,37 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
       <ProblemBox title={t("explore.cannotRead")} text={problem} />
     ) : null;
   return (
-    <div className="flex h-dvh flex-col">
-      <TopBar
-        page={data}
-        press={press}
-        pending={pending}
-        plan={plan}
-        onPlan={() => {
-          setPlan((now) => !now);
-        }}
-      />
-      <QuestionStrip page={data} press={press} pending={pending} />
-      <ShowOnBoardProvider>
-        <TopBarPress value={{ press, pending }}>
-          <ExpertLookingProvider thinking={data.expert.thinking}>
-            <PlanShown value={setPlan}>
-              <Workspace
-                page={data}
-                plan={plan}
-                said={said}
-                say={say}
-                onClosePlan={() => {
-                  setPlan(false);
-                }}
-              />
-            </PlanShown>
-          </ExpertLookingProvider>
-        </TopBarPress>
-      </ShowOnBoardProvider>
-    </div>
+    <AgentPanels>
+      <div className="flex h-dvh flex-col">
+        <TopBar
+          page={data}
+          press={press}
+          pending={pending}
+          plan={plan}
+          onPlan={() => {
+            setPlan((now) => !now);
+          }}
+        />
+        <QuestionStrip page={data} press={press} pending={pending} />
+        <ShowOnBoardProvider>
+          <TopBarPress value={{ press, pending }}>
+            <ExpertLookingProvider thinking={data.expert.thinking}>
+              <PlanShown value={setPlan}>
+                <Workspace
+                  page={data}
+                  plan={plan}
+                  said={said}
+                  say={say}
+                  onClosePlan={() => {
+                    setPlan(false);
+                  }}
+                />
+              </PlanShown>
+            </ExpertLookingProvider>
+          </TopBarPress>
+        </ShowOnBoardProvider>
+      </div>
+    </AgentPanels>
   );
 }
 

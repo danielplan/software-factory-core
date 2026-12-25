@@ -44,3 +44,29 @@ export function promisesIn(text: string): string {
   const from = lines.findIndex((line) => line.startsWith("**"));
   return from < 0 ? "" : lines.slice(from).join("\n").trim();
 }
+
+// Which icon a tool gets: by its name, as the tools files write them.
+const TOOL_KINDS: Record<string, string> = {
+  card: "card",
+  arrange: "arrange",
+  look: "look",
+  ask: "ask",
+  "write the plan": "write",
+  "run the app": "run",
+  "use the app": "use",
+  search: "search",
+  "call the Expert": "call",
+  park: "park",
+  "send or drop": "send",
+  point: "point",
+  "change a card": "change",
+  "list signals": "signals",
+  "list tickets": "tickets",
+  read: "read",
+  "take out a signal": "extract",
+  "write ticket": "write",
+  "put away": "park",
+  remember: "remember",
+};
+
+export const toolKind = (name: string): string => TOOL_KINDS[name] ?? "other";
