@@ -12,8 +12,9 @@ factory only through the board: a card's comments and, in Review, the card.
    What is red goes back to Build.
 3. **Try it** ([try-it](../try-it/SKILL.md)): somebody who didn't build it uses
    it, and writes the card's page, ticking what they saw.
-4. **Merge**: a card whose page is fully ticked and that works merges by itself
-   when Auto-merge is on. Every other card waits in Review for a person.
+4. **Merge**: a card that works, with something ticked, merges by itself when
+   Auto-merge is on, also with lines still open. Every other card waits in
+   Review for a person.
 
 A step ends with one word (`ready`, `nothing to do`, `works`, `broken`,
 `needs you`) or with a question. Kobble reads that word, the ticks and the

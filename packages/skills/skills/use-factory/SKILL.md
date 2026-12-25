@@ -102,4 +102,4 @@ End with the card or exploration, its state and what it waits for, in a line or 
 
 ## Never through the command
 
-Releases (refused anyway), deleting, the factory's settings. Those stay on the page, unless the owner asks you for that exact press there. Merging is `npx software-factory card merge <number>`, only on the owner's word for that card (`--anyway` only after they heard what was not proven).
+Releases (refused anyway), deleting, the factory's settings. Those stay on the page, unless the owner asks you for that exact press there. Merging is `npx software-factory card merge <number>`, only on the owner's word for that card (`--anyway` only after they heard why it was refused).

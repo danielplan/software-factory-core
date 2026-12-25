@@ -63,3 +63,11 @@
   stands in for GitHub, so say so. A file the checker swaps to take a "before"
   picture is committed if the card is paused meanwhile: put it back at once
   ([card 867](../../../factory/runs/issue-867-before-after.md)).
+- **A stand-in `claude` must still answer `--version`.** Kobble asks for it
+  before it uses the tool, so one that fails everything reads as not installed.
+  The demo's pretended outage fails only a run (`-p`).
+- **A full disk holds every waiting card.** The wait is shared and lasts until
+  the time it names, so ending a pretended full disk frees no card at once.
+- **A made-up page must keep what was done to it.** An eval page whose deleted
+  data came back on reload was rightly called broken; the fault was the page's
+  ([card 1041](../../../factory/runs/issue-1041-try-its-word-decides.md)).

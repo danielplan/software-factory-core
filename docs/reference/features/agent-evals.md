@@ -21,16 +21,17 @@ synthetic data and local stand-ins for code host and board actions.
 
 Select cases for the part of the factory you changed:
 
-| Change                                   | Cases                                                    |
-| ---------------------------------------- | -------------------------------------------------------- |
-| Checker prompt, pages or drawing guides  | `checker-empty`, `checker-content`                       |
-| Checker navigation or persistence        | `checker-navigation`, `checker-reset`, `checker-persist` |
-| Checker's second round                   | `checker-recheck`                                        |
-| Builder's first look and questions       | `builder-unresolved`                                     |
-| Exploration conversation or plan tool    | `exploration-correction`                                 |
-| Hand-off plan refresh                    | `handoff-named-parts`                                    |
-| Sieve's try-out                          | `try-out-reproduce-reset`                                |
-| Owner's coding assistant and exploration | `use-factory-open-decision`                              |
+| Change                                   | Cases                                                        |
+| ---------------------------------------- | ------------------------------------------------------------ |
+| Checker prompt, pages or drawing guides  | `checker-empty`, `checker-content`                           |
+| Checker navigation or persistence        | `checker-navigation`, `checker-reset`, `checker-persist`     |
+| Checker's second round                   | `checker-recheck`                                            |
+| Builder's first look and questions       | `builder-unresolved`                                         |
+| Exploration conversation or plan tool    | `exploration-correction`                                     |
+| Hand-off plan refresh                    | `handoff-named-parts`                                        |
+| Sieve's try-out                          | `try-out-reproduce-reset`                                    |
+| Try it's page or its three words         | `word-deletes-data`, `word-cannot-try`, `word-planted-fault` |
+| Owner's coding assistant and exploration | `use-factory-open-decision`                                  |
 
 Use `--case all` for all saved cases and `--trials 2` or `--trials 3` to see
 whether a result repeats. Redirect stdout to a JSON file and attach it to the

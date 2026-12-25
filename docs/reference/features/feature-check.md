@@ -17,7 +17,7 @@ own call.
 
 | It says     | The card                                                                |
 | ----------- | ----------------------------------------------------------------------- |
-| `works`     | goes on to the pull request; merges by itself only if all is proven     |
+| `works`     | goes on to the pull request; merges by itself; open lines stop nothing  |
 | `broken`    | goes back to Build with the page, twice at most; then a person is asked |
 | `needs you` | goes on to the pull request and waits in Review                         |
 
