@@ -85,7 +85,7 @@ the builder and Try it work from the same pages.
 3. **The builder** writes the rule while it builds, only from the team's
    words and picks, into the product's pages, on the card's branch: the rule
    in one line, a line of context, good beside not with why
-   (`packages/skills/skills/build/docs/design-rules.md`). No hand-off,
+   (`packages/skills/skills/build/docs/screens.md`). No hand-off,
    no rule. A rule understood wrong is corrected with a comment on the pull
    request before it is merged.
 4. It writes `Learned: <rule>` on the card's page, a line each.

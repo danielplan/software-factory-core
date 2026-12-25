@@ -8,14 +8,15 @@ The skills are in `packages/skills/skills/`.
 Every upgrade puts them in `.claude/skills` and `.agents/skills` of every project (`packages/server/src/install-skills.ts`).
 
 The `factory` skill routes to `plan`, `prototype`, `build`, `try-it` and `demo`.
-The builder's two agent steps follow `build` (also for a clash and red tests,
-pointed to `docs/red-tests.md`) and `try-it`: one short page each, with pages
-of advice beside it in `docs/`. A project adds its own files in
+The builder's two agent steps follow `build` (also for a clash and red tests)
+and `try-it`: one short page each, with a few pages beside it in `docs/`,
+each line of which passes [one test](../decisions/1023-a-line-stays-only-when-it-passes-the-test.md). A project adds its own files in
 `factory/build/` and `factory/try-it/`; one with the same name replaces
 Kobble's, and `docs/our-way.md` always wins (`skill-folder.ts`). An upgrade
 removes the skills these replaced, names them anew in `AGENTS.md` and says
 which of a project's own guides are read no longer
-(`upgrade/renamed-skills.ts`).
+(`upgrade/renamed-skills.ts`). A project's unchanged copy of a page that is gone
+is removed too; a changed one is kept and named (`upgrade/pages-gone.ts`).
 Mimic follows `persona-test`, Doodle follows `explore` and the team's signals follow `understand`.
 
 Three are for a person's own coding agent (Claude Code, Codex) in a chat:

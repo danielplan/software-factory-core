@@ -15,7 +15,7 @@ import type { StepKind } from "./step-tools.ts";
 
 export type OwnTurn = {
   step: StepKind;
-  task?: { says: string; page?: string };
+  task?: { says: string };
   report: string | null;
   // What this turn is told besides.
   facts: string[];

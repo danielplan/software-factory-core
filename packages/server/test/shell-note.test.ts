@@ -48,13 +48,12 @@ test("this computer runs node", async () => {
   assert.ok((await interpretersHere()).has("node"));
 });
 
-test("the note says the limit, to pass a longer timeout and to split chains", () => {
+test("the note says the limit, and that a longer timeout may be passed", () => {
   const note = shellNote(new Set(["node", "python3"]));
   assert.match(note, /^## Your shell/);
   assert.match(note, /up to 10 minutes/);
   assert.match(note, /exit 143/);
   assert.match(note, /`timeout`.*600000 ms/);
-  assert.match(note, /Split a long chain of commands/);
 });
 
 test("the note names the interpreters found", () => {

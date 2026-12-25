@@ -18,12 +18,10 @@ test("Doodle notes a correction in the plan and asks only on a clash", () => {
   assert.match(page, /only when it clashes/);
 });
 
-test("the builder writes design rules only from the team's words and picks, and says each on the card's page", () => {
-  const rules = skill("build/docs/design-rules.md");
-  assert.match(rules, /Only from what the team said or picked on this card/);
-  assert.match(rules, /good beside not/);
-  assert.match(rules, /`Learned: a card carries one label, its type`/);
-  assert.match(rules, /no sources or quotes/i);
+test("the builder writes design rules only from the team's words, and says each on the card's page", () => {
+  const rules = skill("build/docs/screens.md");
+  assert.match(rules, /Only what the team said becomes a rule/);
+  assert.match(rules, /`Learned: …`/);
 });
 
 test("Build and Try it read the same design pages", () => {
@@ -31,12 +29,11 @@ test("Build and Try it read the same design pages", () => {
     assert.match(skill(file), /design pages \(`design` in `factory\.json`\)/);
 });
 
-test("the builder's pages take a prototype's states as the full list and expect the whole page", () => {
+test("the builder's pages count every state of a prototype", () => {
   assert.match(
     skill("build/docs/screens.md"),
-    /the whole page it changes, and every state it lists/,
+    /what people agreed on, every state included/,
   );
-  assert.match(skill("build/docs/screens.md"), /the full list, not a start/);
   assert.match(
     skill("try-it/docs/screens.md"),
     /every state the prototype lists, by its address/,

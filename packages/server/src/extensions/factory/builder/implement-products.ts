@@ -64,7 +64,6 @@ The factory tried to start your copy's products for this step and could not:
 ${why.trim()}
 
 Go on building: this alone never stops the card.
-When your change may be what keeps them from starting, fix that.
 Never start them yourself, and never write a server or a script to show their pages.
 What you could not see on screen and that touches a promise of the card, leave open on your page (\`- [ ]\`) with why.`;
 }

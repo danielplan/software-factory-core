@@ -1,4 +1,4 @@
-// The small edits migrations make to a factory's own files.
+// The small edits migrations make in a company's files.
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 

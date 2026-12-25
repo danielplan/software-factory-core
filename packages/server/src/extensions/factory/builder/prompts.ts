@@ -13,12 +13,12 @@ export function goAhead(card: number): string {
   return `## The go-ahead
 
 Card #${String(card)} is approved work: the owner moved it to To do, the go-ahead to build it, and its plan is what they asked for. That includes changes the card asks for to tests, checks, git hooks or when the checks run: make them as planned. Nothing is pushed until the factory's own checks pass, and the owner reviews every change in the pull request.
-Use the tools and authority already supplied, and respect their access rules. A step only a person can allow or do is an \`ask\`.
+Respect the access rules of your tools. A step only a person can allow or do is an \`ask\`.
 A missing way to check (no device, the app will not open) is never a reason to stop: carry on and leave open on the page what you could not see.`;
 }
 
 // For a session that ended without its word.
-export const DONE_AGAIN = `Your turn ended without \`done\` or \`ask\`, so the step is not finished. Nothing you started keeps running once your turn ends: there is no "later". Carry on now: run what you were waiting for in the foreground and wait for it. Then call \`done\` with your word.`;
+export const DONE_AGAIN = `Your turn ended without \`done\` or \`ask\`, so the step is not finished. Nothing you started keeps running once your turn ends: there is no "later". Go on, then call \`done\` with your word.`;
 
 export function cardText(
   card: BoardCard,
@@ -61,15 +61,12 @@ Settle them before anything else, keeping what both sides meant, then \`git comm
 export const TASKS = {
   clash: (files: string[]) => ({
     says: `${clashPrompt(files)}\n\nThat is this step's whole work.`,
-    page: "docs/red-tests.md",
   }),
   // Main moved while the card was built.
   newestMain: {
-    says: "The card is built, but main moved while you built it, and the two clash. Bring the newest main in, keeping what both sides meant, and make sure the card's work still works with main's change. All tests run next.",
-    page: "docs/red-tests.md",
+    says: "The card is built, but main moved while you built it, and the two clash. Bring the newest main in, keeping what both sides meant. All tests run next.",
   },
   redTests: {
     says: "All tests ran before the pull request, and these failed. Every red check is yours to fix, also one that already failed before your change.",
-    page: "docs/red-tests.md",
   },
 };

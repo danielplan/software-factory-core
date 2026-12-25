@@ -145,7 +145,7 @@ export class BuildLine {
 
   // A turn of the shared conversation on one piece of work.
   private async work(
-    task: { says: string; page?: string },
+    task: { says: string },
     report: string | null = null,
     clashes?: string[],
   ): Promise<Answer> {

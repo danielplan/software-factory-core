@@ -74,7 +74,7 @@ export function screenshotsSection(copy: string, card: number): string {
   const scratch = join(copy, FACTORY_FOLDER, "scratch");
   return `## Your screenshots
 
-Take a screenshot with your browser's tools, never with a script or a test of the product: \`browser_navigate\` to the page, then \`browser_take_screenshot\` with \`filename\` set to its full path in the run's folder (\`${shot}\`). Look at it by opening that same path with Read.
+Take a screenshot with your browser's tools, never with a script or a test of the product: call \`browser_take_screenshot\` with \`filename\` set to its full path in the run's folder (\`${shot}\`).
 A picture given only a short name (no folder) is saved in the run's folder too, and every screenshot's answer says its full path.
 The browser reads any other short path from your copy's top folder, never from the folder your shell is in, and refuses a file outside your copy (a temporary folder, the owner's project).
 That holds for every file the browser reads or writes: a helper script for it (to run in the page, to upload) goes in your copy's scratch folder (\`${scratch}\`, which git ignores), never in a temporary folder.`;
@@ -90,7 +90,7 @@ export function noScreenshotsSection(why: string): string {
   return `## No screenshots this turn
 
 Your browser did not start (${why}), so its tools are not there and you cannot take a screenshot this turn. That is not yours to solve: never write a script, a test or a temporary file to take one, and never look for a browser program of your own.
-Describe what you saw in words instead (the steps you tried and what happened), by reading the code and running the product's tests where that shows it. Say on the card's page that screenshots are missing because the browser did not start.`;
+Say on the card's page, in words, what you saw, and that screenshots are missing because the browser did not start.`;
 }
 
 // What a turn that must look at a page says when it has no browser: it

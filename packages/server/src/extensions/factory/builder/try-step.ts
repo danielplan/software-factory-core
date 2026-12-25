@@ -200,7 +200,7 @@ export class OwnSteps {
   private async lookAgain(input: StepInput): Promise<string | null> {
     const { tried } = this.keeping.kept;
     if (!tried?.stale) return input.report;
-    const why = `You are asked again: the card was tried at commit ${tried.at}, and the product was changed for it since (red tests fixed, or a clash with main). Look again at what that change touches (\`git diff ${tried.at} HEAD\`); what it does not touch keeps what your page said.`;
+    const why = `You are asked again: the card was tried at commit ${tried.at}, and the product was changed for it since (red tests fixed, or a clash with main): \`git diff ${tried.at} HEAD\`. What that change does not touch keeps what your page said.`;
     return [input.report, why].filter(Boolean).join("\n\n");
   }
 

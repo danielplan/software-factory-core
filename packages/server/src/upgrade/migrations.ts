@@ -38,6 +38,7 @@ import { kindsKitsNowKnow } from "./kinds-kits.ts";
 import { knowledgeShape } from "./knowledge-shape.ts";
 import { retiredStepsLeftOut } from "./lines-steps.ts";
 import { onePagePerStage } from "./one-page-per-stage.ts";
+import { pagesGone } from "./pages-gone.ts";
 import { prototypeResetSaid } from "./prototype-reset.ts";
 import { scratchLeftOutSaid } from "./scratch-left-out.ts";
 
@@ -238,6 +239,12 @@ export const MIGRATIONS: Migration[] = [
     version: "0.16.8",
     about: "Agents are no longer asked to write lessons pages",
     run: ({ root }) => lessonsNotAsked(root),
+  },
+  {
+    version: "0.16.8",
+    about:
+      "Build and Try it have fewer pages: your unchanged copies of the ones that went are removed",
+    run: ({ root }) => pagesGone(root),
   },
   {
     version: "0.16.8",
