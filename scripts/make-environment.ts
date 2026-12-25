@@ -3,7 +3,8 @@
 // guides every real project has (so a card built here can follow the
 // factory's guide to its end), its board on
 // this computer, the builder switched off (Acme's cards are made up: nothing
-// should build them unless the owner says so on the Factory page).
+// should build them unless the owner says so on the Factory page). It is
+// marked as a demo, so `npm run demo:case` sets up cases only there.
 //
 //   node --experimental-strip-types scripts/make-environment.ts <folder>
 //
@@ -19,6 +20,7 @@ import { openEnvironment } from "../packages/server/src/app/environment/open.ts"
 import { rememberBuilder } from "../packages/server/src/extensions/factory/builder/builder-switch.ts";
 import { copiesFolder } from "../packages/server/src/extensions/factory/builder/work-for.ts";
 import { homeOf } from "../packages/server/src/prototypes/copies.ts";
+import { addTill, markDemo } from "./demo-case/demo.ts";
 
 const into = process.argv[2];
 if (!into) {
@@ -40,6 +42,9 @@ makeEnvironment(demo, folder);
 // Before the first commit, so the builder's copies have them as a real
 // project's do.
 installSkills(folder);
+// The product the cases of `npm run demo:case` change.
+addTill(folder);
 await openEnvironment(folder);
+markDemo(folder);
 rememberBuilder(copiesFolder(folder), false);
 process.stdout.write(`${folder}\n`);

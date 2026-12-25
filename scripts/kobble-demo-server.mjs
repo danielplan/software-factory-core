@@ -13,6 +13,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { markDemo } from "./demo-case/demo.ts";
+
 const repo = dirname(dirname(fileURLToPath(import.meta.url)));
 const folder = `${repo}-demo-server`;
 
@@ -109,6 +111,13 @@ function seedDemo() {
     if (seeded.status !== 0) process.exit(seeded.status ?? 1);
   }
 }
+
+// Where this demo answers, so `npm run demo:case` can have a new card shown
+// at once.
+markDemo(folder, {
+  url: `http://127.0.0.1:${process.env.PORT ?? "4300"}/`,
+  project: "acme",
+});
 
 const server = spawn(
   process.execPath,

@@ -26,6 +26,7 @@
     "check:docs": "software-factory check-docs",
     "check:borders:dashboard": "depcruise --config packages/dashboard/.dependency-cruiser.cjs packages/dashboard/src",
     "acme": "node scripts/kobble-prototype.mjs",
+    "demo:case": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/demo-case.ts",
     "record": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/record-run.ts",
     "check:records": "node packages/server/bin/software-factory.ts check examples/acme",
     "verify": "software-factory verify && npm run check:docs",
@@ -48,7 +49,7 @@
     "knip": "^6.41.0",
     "lefthook": "2.2.1",
     "prettier": "^3.9.10",
-    "software-factory": "github:danielplan/software-factory-core#release-0.16.6",
+    "software-factory": "github:danielplan/software-factory-core#release-0.16.7",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.71.2"
   },
