@@ -55,7 +55,6 @@ test("a bigger change is a moment: the Expert posts one point, the rest folded, 
     [
       changeTurn(true),
       { calls: [], reply: POINT },
-      { calls: [], reply: "Plan card updated." },
       { calls: [], reply: "Good point." },
     ],
     undefined,
@@ -82,13 +81,7 @@ test("a bigger change is a moment: the Expert posts one point, the rest folded, 
     assert.match(look.instructions ?? "", /# The Expert/);
     assert.match(look.prompt, /changed prototype A with a new screen/);
     assert.match(look.prompt, /proto\/X-1-a/);
-    // The plan card is updated after the prototype; Doodle does not answer
-    // the Expert point itself.
-    await until(
-      async () => factory.seen.length,
-      (length) => length >= 3,
-    );
-    assert.match(factory.seen[2]?.prompt ?? "", /Bring the plan card/);
+    // Doodle does not answer the Expert's point itself.
     assert.equal(messages.at(-1)?.from, "expert");
     assert.equal((await factory.page("X-1")).expert.thinking, false);
     // Doodle hears of it with the team's next words, and teaches with a
@@ -99,7 +92,7 @@ test("a bigger change is a moment: the Expert posts one point, the rest folded, 
       (now) => now.at(-1)?.from === "kobold",
     );
     assert.match(
-      factory.seen[3]?.prompt ?? "",
+      factory.seen[2]?.prompt ?? "",
       /the Expert posted in the chat \(screens\): Free and full .*; it would change: I'd write Full on the full slots\..*Do it, Leave it or Why\?.*explain that idea in a drawing/,
     );
     // Kept in conversation.md with its point.
@@ -112,9 +105,9 @@ test("a bigger change is a moment: the Expert posts one point, the rest folded, 
   }
 });
 
-test("a small fix does not wake the Expert; the plan card is still updated", async () => {
+test("a small fix does not wake the Expert", async () => {
   const factory = await explorationsFactory(
-    [changeTurn(false), { calls: [], reply: "Plan card updated." }],
+    [changeTurn(false)],
     undefined,
     true,
   );
@@ -126,8 +119,7 @@ test("a small fix does not wake the Expert; the plan card is still updated", asy
     assert.equal(page.talk.messages.at(-1)?.from, "kobold");
     assert.match(page.talk.messages.at(-1)?.text ?? "", /Made/);
     await new Promise((resolve) => setTimeout(resolve, 100));
-    assert.equal(factory.seen.length, 2);
-    assert.match(factory.seen[1]?.prompt ?? "", /Bring the plan card/);
+    assert.equal(factory.seen.length, 1);
   } finally {
     await factory.close();
   }

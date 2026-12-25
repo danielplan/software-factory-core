@@ -6,7 +6,7 @@
 
 import { join } from "node:path";
 
-import type { Claude, KobbleStore } from "@software-factory/core";
+import type { Board, Claude, KobbleStore } from "@software-factory/core";
 import { expertFolder } from "@software-factory/skills";
 
 import { asked, field } from "../../asked.ts";
@@ -25,13 +25,13 @@ import {
   freshExploration,
   newExploration,
   startExploration,
+  prototypeToHandOff,
 } from "./actions.ts";
 import { ExplorationPrototypes } from "./prototypes.ts";
 import { PrototypeKeeper } from "./keeper.ts";
 import { keepWorkedVariants } from "./worked-variants.ts";
 import { toldOfPrototypes } from "./told.ts";
 import { unmadeIn } from "./unmade.ts";
-import { builtAct } from "./hand-off-tool.ts";
 import { beforeSending } from "./last-read.ts";
 import { ExplorationTalks } from "./talks.ts";
 import { talkRoutes } from "./talk-routes.ts";
@@ -125,7 +125,11 @@ export function servedExplorations(options: ExplorationsOptions) {
   const routes = {
     ...readRoutes(store, parts, options),
     ...expertRoutes(store, button, () => talks.pointActs()),
-    ...buttonRoutes(store, button, { ...parts, personas: options.personas }),
+    ...buttonRoutes(store, button, {
+      ...parts,
+      personas: options.personas,
+      unmade: (board) => unmadeIn(options.project, board),
+    }),
     ...talkRoutes(store, talks, button),
     ...boardRoutes(store, button, talks, options),
     ...versionRoutes(store, button, { root: options.root, talks, prototypes }),
@@ -233,6 +237,8 @@ function buttonRoutes(
     keeper: PrototypeKeeper;
     handOffNow: HandOffNow;
     personas: () => PersonasPlug | null;
+    // The prototypes never made, left out of a hand-off.
+    unmade: (board: Board) => string[];
     worlds: ExplorationWorlds;
   },
 ): Record<string, Route> {
@@ -273,10 +279,11 @@ function buttonRoutes(
     // The Expert reads the plan first; stopped once, the next press sends.
     "POST /api/kobble/explorations/hand-off": button(async (body) => {
       const exploration = id(body);
+      // What would refuse the hand-off is said before the Expert reads.
+      const board = store().board(exploration);
+      prototypeToHandOff(board, on.unmade(board));
       const stopped = await beforeSending(talks.sendingOn(), exploration);
       if (stopped) return stopped;
-      const act = builtAct(store().board(exploration));
-      if (act) talks.act(exploration, act, "person");
       return await on.handOffNow(exploration, {
         split: (body as { split?: unknown } | null)?.split === true,
       });

@@ -18,12 +18,10 @@ import type { ExpertInChat } from "./expert.ts";
 import { handingOff } from "./hand-off-tool.ts";
 import { beforeSending, type SendingOn } from "./last-read.ts";
 import type { Makers } from "./makers.ts";
-import { addPage } from "./page-tool.ts";
 import { prototypeTool } from "./prototype-acts.ts";
 import { type CardSources, cardTools } from "./talk-card.ts";
 import { drawnLikeTheProduct, onTheBoard } from "./talk-things.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
-import type { PageReading } from "./web-pages.ts";
 
 // What the tools of an exploration's turn are made of.
 export type ToolsOn = {
@@ -33,8 +31,7 @@ export type ToolsOn = {
     store: () => KobbleStore;
     worlds: ExplorationWorlds;
     onChange: () => void;
-  } & CardSources &
-    PageReading;
+  } & CardSources;
   talk: Talk;
   asking: Asking;
   expert: ExpertInChat;
@@ -93,10 +90,6 @@ export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
       return on.look();
     },
     addIdea: (idea) => parkIdea(options, idea),
-    addPage: (asked) => {
-      before();
-      return `${addPage({ ...options, store: options.store() }, id, asked)}\n\n${on.look()}`;
-    },
     askExpert: (asked) => {
       expert.ask(id, asked);
       return "The Expert is looking; its one point lands in the chat as its own message in a minute or two, and you hear it with the team's next words. Say so in a few words; do not answer for it.";

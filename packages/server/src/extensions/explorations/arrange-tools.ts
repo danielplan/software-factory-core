@@ -1,8 +1,6 @@
-// Doodle's board tools that sort out what is there rather than add to it
-// (served with the others, board-tools.ts): decide (record the team's
-// answer), pick_way (settle ways the team worked on past), remove, arrange
-// (an arrow, a group, a point), and agree (the prototype the team will
-// build).
+// The kobolds' board tools that sort out what is there rather than add to it
+// (served with the others, board-tools.ts): arrange (an arrow, a group,
+// putting cards away or back, a point) and remove (a prototype).
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
@@ -20,43 +18,9 @@ export type BoardTool = {
 
 export const ARRANGE_TOOLS: BoardTool[] = [
   {
-    name: "decide",
-    description:
-      "Record the team's answer to a choice, once they gave it in words: way (its letter; null takes it back), or for the other modes picked (letters ticked), scope ({A: now | later | not}), order (letters, first first) or value (a number).",
-    input: {
-      id: z.string(),
-      way: z.string().nullable().optional(),
-      picked: z.array(z.string()).optional(),
-      scope: z.record(z.string(), z.enum(["now", "later", "not"])).optional(),
-      order: z.array(z.string()).optional(),
-      value: z.number().nullable().optional(),
-    },
-    act: ({ id, way, ...answer }) => {
-      if (way !== undefined)
-        return {
-          act: "choose",
-          id: String(id),
-          option: typeof way === "string" ? way.toUpperCase() : null,
-        };
-      return { act: "answer", id: String(id), ...answer };
-    },
-  },
-  {
-    name: "pick_way",
-    description: [
-      "Settle ways the team never tapped Pick this way on, because they went on past them:",
-      "the way a prototype is built on, or the way they keep working in, is the pick.",
-      "The others are removed.",
-      'Say so in one line ("We\'re working in B, so I took B"); never ask them to tap it.',
-      "Not for a real open choice between ways: that stays theirs.",
-    ].join(" "),
-    input: { id: z.string().describe("The drawing of that way.") },
-    act: (a) => ({ act: "pick-way", id: String(a.id) }),
-  },
-  {
     name: "remove",
     description:
-      "Take a thing off the board, with its arrows. A prototype too, once the team says it is not to be built: its app stops, its copy of the code is not deleted. This does not drop the exploration (that is `drop`).",
+      "Take a prototype off the board, once the team says it is not to be built: its app stops, its copy of the code is not deleted. Cards are never removed: put them away (arrange away). This does not drop the exploration (that is `drop`).",
     input: { id: z.string() },
     act: (a) => ({ act: "remove", id: String(a.id) }),
   },

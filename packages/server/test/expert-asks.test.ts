@@ -215,12 +215,17 @@ test(
 );
 
 test("with the Expert not speaking up by itself it asks nothing", async () => {
-  const factory = await explorationsFactory([{ ...draws, reply: "Two ways." }]);
+  const factory = await explorationsFactory([
+    {
+      calls: [["card", { title: "A way", content: "<b>One</b>" }]],
+      reply: "A way.",
+    },
+  ]);
   try {
     await factory.press("/start", { id: "X-3" });
     const page = await factory.settled("X-3");
     assert.equal(
-      page.board.things.some((one) => one.kind === "choice"),
+      page.board.things.some((one) => one.kind === "card"),
       true,
     );
     assert.equal(factory.seen.length, 1);

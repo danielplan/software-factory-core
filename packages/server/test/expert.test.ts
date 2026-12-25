@@ -15,7 +15,6 @@ import {
 import type { Talk } from "../src/coach/talk.ts";
 import { ExpertInChat } from "../src/extensions/explorations/expert.ts";
 import { inEnvironment } from "./environment.ts";
-import { table } from "./table-call.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 import { pretendClaude } from "./pretend-claude.ts";
 
@@ -28,10 +27,6 @@ const POINT = `I opened the pictures.
 
 \`\`\`json
 {"point": {"area": "screens", "what": "Free and full slots differ only by colour.", "todo": "Write full on the full ones.", "change": "I'd write Full on the full slots.", "why": "About one in twelve men cannot tell red from green (WCAG 1.4.1).", "steps": ["Tom opens the week view.", "Monday has free and full slots side by side.", "Only their colour differs, red or green."], "rule": "WCAG 1.4.1", "on": "prototype-a", "source": "WCAG 1.4.1 Use of colour"}}
-\`\`\``;
-
-const NOTHING = `\`\`\`json
-{"point": null}
 \`\`\``;
 
 const ANSWER = `\`\`\`json
@@ -73,53 +68,9 @@ const builtDone = async (factory: Factory) => {
   );
 };
 
-test("a tech choice drawn is a moment; it waits for Doodle's turn to end, and when nothing clears the bar it posts nothing", async () => {
-  const factory = await explorationsFactory(
-    [
-      {
-        calls: [
-          table({
-            title: "Where are bookings kept?",
-            area: "tech",
-            ways: [
-              { name: "Our own list", means: "We keep it ourselves" },
-              { name: "The shop's till", means: "The till keeps it" },
-            ],
-          }),
-        ],
-        reply: "Two ways to keep them.",
-      },
-      { calls: [], reply: NOTHING },
-    ],
-    undefined,
-    true,
-  );
-  try {
-    await factory.press("/say", { id: "X-1", text: "Where do they live?" });
-    await until(
-      async () => factory.seen.length,
-      (seen) => seen >= 2,
-    );
-    // It looked only once Doodle had answered.
-    assert.match(factory.seen[1]?.prompt ?? "", /choice-2 on the board/);
-    const page = await until(
-      () => factory.page("X-1"),
-      (now) => !now.expert.thinking,
-    );
-    assert.deepEqual(experts(page.talk.messages), []);
-    assert.equal(page.talk.messages.at(-1)?.from, "kobold");
-  } finally {
-    await factory.close();
-  }
-});
-
 test("@Expert gets an answer, with jumps in off too; Doodle takes no turn", async () => {
   const factory = await explorationsFactory(
-    [
-      changeTurn(true),
-      { calls: [], reply: "Plan card updated." },
-      { calls: [], reply: ANSWER },
-    ],
+    [changeTurn(true), { calls: [], reply: ANSWER }],
     undefined,
     true,
   );
@@ -133,10 +84,9 @@ test("@Expert gets an answer, with jumps in off too; Doodle takes no turn", asyn
     await new Promise((resolve) => setTimeout(resolve, 100));
     await until(
       async () => factory.seen.length,
-      (length) => length >= 2,
+      (length) => length >= 1,
     );
-    assert.equal(factory.seen.length, 2);
-    assert.match(factory.seen[1]?.prompt ?? "", /Bring the plan card/);
+    assert.equal(factory.seen.length, 1);
     // Asked, it answers.
     await factory.press("/say", {
       id: "X-1",
@@ -151,12 +101,12 @@ test("@Expert gets an answer, with jumps in off too; Doodle takes no turn", asyn
       answer?.point?.asked,
       "@Expert does the green work outside in the sun?",
     );
-    assert.match(factory.seen[2]?.prompt ?? "", /The team asks you/);
+    assert.match(factory.seen[1]?.prompt ?? "", /The team asks you/);
     assert.deepEqual(
       messages.slice(-2).map((one) => one.from),
       ["you", "expert"],
     );
-    assert.equal(factory.seen.length, 3);
+    assert.equal(factory.seen.length, 2);
   } finally {
     await factory.close();
   }
@@ -208,12 +158,7 @@ test("a point is short enough to read at a glance; a longer one is asked for aga
   assert.equal(pointProblem(POINT), null);
   assert.equal(pointProblem("no json"), null);
   const factory = await explorationsFactory(
-    [
-      changeTurn(true),
-      { calls: [], reply: LONG },
-      { calls: [], reply: POINT },
-      { calls: [], reply: "Plan card updated." },
-    ],
+    [changeTurn(true), { calls: [], reply: LONG }, { calls: [], reply: POINT }],
     undefined,
     true,
   );
@@ -246,14 +191,21 @@ test('handing off starts no Expert look: no "Expert is thinking…" on a plan th
   const pretend = pretendClaude([]);
   const env = await inEnvironment(pretend.claude);
   try {
-    const handed = await env.press("/api/kobble/explorations/hand-off", {
-      id: "X-1",
-    });
-    assert.equal(handed.status, 200, JSON.stringify(handed.body));
+    // Its read of the plan cannot run here, so the first press says so.
+    for (let press = 0; press < 2; press++) {
+      const handed = await env.press("/api/kobble/explorations/hand-off", {
+        id: "X-1",
+      });
+      assert.equal(handed.status, 200, JSON.stringify(handed.body));
+    }
     await new Promise((resolve) => setTimeout(resolve, 100));
-    assert.equal(
-      pretend.seen.some((run) => /Exploration X-1/.test(run.prompt)),
-      false,
+    assert.deepEqual(
+      pretend.seen.filter(
+        (run) =>
+          /Exploration X-1/.test(run.prompt) &&
+          !/is about to be sent/.test(run.prompt),
+      ),
+      [],
     );
     const page = await env.read<{ expert: { thinking: boolean } }>(
       "/api/kobble/exploration?id=X-1",

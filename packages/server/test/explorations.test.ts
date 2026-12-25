@@ -11,7 +11,6 @@ import type { Cards } from "../src/cards/cards.ts";
 import { handOff } from "../src/extensions/explorations/actions.ts";
 import type { ExplorationsView } from "../src/extensions/explorations/views.ts";
 import { inGit } from "./git-project.ts";
-import { table } from "./table-call.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 import { plugsOf } from "./plugs.ts";
 
@@ -68,52 +67,27 @@ test("the list: being explored with the board in small and the kobold's line, do
   }
 });
 
-test("starting one, the kobold draws on the board with its tools and points at what it means", async () => {
+test("starting one, the kobold puts cards on the board with its tools and points at what it means", async () => {
   const factory = await explorationsFactory([
     {
       calls: [
-        table({
-          title: "How do guests know the order worked?",
-          ways: [
-            { name: "A page that says so", means: "Right after paying" },
-            { name: "A text message", means: "Arrives a bit later" },
-          ],
-        }),
-        [
-          "draw",
-          {
-            kind: "mermaid",
-            title: "After paying",
-            diagram: "flowchart LR\n A --> B",
-          },
-        ],
-        [
-          "draw",
-          {
-            kind: "html",
-            title: "Noah",
-            html: "<b>Noah checks email first</b>",
-          },
-        ],
-        ["arrange", { arrow: { from: "idea", to: "choice-1", label: "asks" } }],
-        ["arrange", { point: "choice-1" }],
+        ["card", { title: "Two ways", content: "<b>A page or a text</b>" }],
+        ["card", { title: "Noah", content: "<b>Noah checks email first</b>" }],
+        ["arrange", { arrow: { from: "idea", to: "card-1", label: "asks" } }],
+        ["arrange", { point: "card-1" }],
         ["name_exploration", { idea: "Guests are not sure the order worked." }],
       ],
-      reply: "I put two ways on the board. What matters most to Noah?",
+      reply: "I put two cards on the board. What matters most to Noah?",
     },
     {
       calls: [
-        table({ id: "choice-1", ways: [{ key: "B", name: "An SMS" }] }),
-        [
-          "arrange",
-          { group: { title: " What guests see ", ids: ["drawing-1"] } },
-        ],
-        ["arrange", { arrow: { from: "idea", to: "choice-1", off: true } }],
-        ["remove", { id: "diagram-1" }],
-        ["look_at_board", {}],
+        ["card", { id: "card-1", content: "<b>A page or an SMS</b>" }],
+        ["arrange", { group: { title: " What guests see ", ids: ["card-2"] } }],
+        ["arrange", { arrow: { from: "idea", to: "card-1", off: true } }],
+        ["remove", { id: "card-2" }],
         ["remove", { id: "idea" }],
       ],
-      reply: "Changed B.",
+      reply: "Changed it.",
     },
   ]);
   try {
@@ -126,72 +100,46 @@ test("starting one, the kobold draws on the board with its tools and points at w
     );
     assert.deepEqual(
       started.board.things.map((t) => t.id),
-      ["idea", "choice-1", "diagram-1", "drawing-1"],
+      ["idea", "card-1", "card-2"],
     );
     assert.deepEqual(
       started.board.links.map((l) => l.label),
       ["asks"],
     );
-    assert.deepEqual(started.talk.pointed, { thing: "choice-1", times: 1 });
-    assert.match(factory.answers[0]?.[0] ?? "", /Added choice-1/);
+    assert.deepEqual(started.talk.pointed, { thing: "card-1", times: 1 });
+    assert.match(factory.answers[0]?.[0] ?? "", /card-1/);
     // A person moves a thing and attaches; the kobold hears it.
     await factory.press("/board", {
       id: "X-3",
-      do: { act: "move", id: "drawing-1", x: 10, y: 20 },
+      do: { act: "move", id: "card-2", x: 10, y: 20 },
     });
     await factory.press("/say", {
       id: "X-3",
       text: "Call it an SMS.",
-      attached: ["choice-1", "gone"],
+      attached: ["card-1", "gone"],
     });
     const said = await factory.settled("X-3");
-    const choice = said.board.things.find((t) => t.id === "choice-1");
-    assert.ok(choice?.kind === "choice");
-    assert.equal(choice.options[1]?.name, "An SMS");
+    const changed = said.board.things.find((t) => t.id === "card-1");
+    assert.ok(changed?.kind === "card");
+    assert.equal(changed.versions.length, 2);
     assert.deepEqual(said.board.links, []);
-    assert.equal(
-      said.board.things.find((t) => t.id === "drawing-1")?.group,
-      "What guests see",
-    );
-    assert.deepEqual(
-      said.board.things.find((t) => t.id === "drawing-1")?.place,
-      {
-        x: 10,
-        y: 20,
-      },
-    );
+    const moved = said.board.things.find((t) => t.id === "card-2");
+    assert.equal(moved?.group, "What guests see");
+    assert.deepEqual(moved.place, { x: 10, y: 20 });
     const [, second] = factory.seen;
     assert.ok(second);
-    assert.match(
-      second.prompt,
-      /They attached, from the board: choice choice-1\./,
-    );
+    assert.match(second.prompt, /They attached, from the board: card card-1\./);
     assert.equal(second.session?.resume, true);
-    assert.match(
-      factory.answers[1]?.[5] ?? "",
-      /The idea card stays on the board/,
-    );
+    assert.match(factory.answers[1]?.[3] ?? "", /never removed/);
+    assert.match(factory.answers[1]?.[4] ?? "", /stays/);
     const kept = readFileSync(
       join(factory.store.root, "explorations", "X-3", "conversation.md"),
       "utf8",
     );
     assert.match(kept, /^<!-- conversation: [\w-]+ -->/);
-    // Picking an option is said in the conversation, and the kobold goes on.
-    await factory.press("/board", {
-      id: "X-3",
-      do: { act: "choose", id: "choice-1", option: "A" },
-    });
-    const picked = await factory.settled("X-3");
-    const chosen = picked.board.things.find((t) => t.id === "choice-1");
-    assert.ok(chosen?.kind === "choice");
-    assert.equal(chosen.chosen, "A");
-    assert.match(
-      factory.seen[2]?.prompt ?? "",
-      /^I pick A: A page that says so\./,
-    );
     // Started already: no second first look.
     await factory.press("/start", { id: "X-3" });
-    assert.equal(factory.seen.length, 3);
+    assert.equal(factory.seen.length, 2);
     const refused = await fetch(
       `${factory.base}/api/kobble/explorations/mcp/X-3`,
       { method: "POST", body: "{}" },
@@ -300,6 +248,8 @@ test("people agree, choose, add pictures and remove their own", async () => {
       "Several prototypes are on the board (A, B): the team says once which one to build, or none (from the plan); they mark that one on the board, or Doodle takes the others off.",
     );
     await agree("prototype-b", true);
+    // The Expert cannot read here: it says so, and the next press sends.
+    await factory.press("/hand-off", { id: "X-1" });
     assert.match(
       String((await factory.press("/hand-off", { id: "X-1" })).body.error),
       /No board is connected yet/,

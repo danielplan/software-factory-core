@@ -191,6 +191,8 @@ function theirs(board: Board, act: Act): void {
     throw new Refused(
       `${act.id} is the team's own: you may move it, never change or remove it.`,
     );
+  if (act.act === "remove" && thing.kind !== "prototype")
+    throw new Refused("Only a prototype is taken off: everything else stays.");
 }
 
 export function applyAct(board: Board, act: Act, by: By): Done {

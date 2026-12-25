@@ -5,7 +5,6 @@ import {
   checkHtml,
   saysOf,
 } from "../src/extensions/explorations/drawing-html.ts";
-import { explorationsFactory } from "./explorations-factory.ts";
 
 // A spot in a sketch that says something when it is clicked (data-say): the
 // words go to Doodle as the team's message, like a tapped answer.
@@ -35,29 +34,4 @@ test("the words of a drawing's data-say spots are read in its order, with their 
     saysOf('<b data-say="We&apos;re in, it&#8217;s B &#x1F44D;">x</b>'),
     ["We're in, it’s B 👍"],
   );
-});
-
-test("a click on a data-say spot is said to Doodle as the team's own words; words the drawing does not carry are refused", async () => {
-  const factory = await explorationsFactory([
-    {
-      calls: [["draw", { kind: "html", title: "Two ways", html: SKETCH }]],
-      reply: "I sketched the ways.",
-    },
-    { calls: [], reply: "B it is." },
-  ]);
-  try {
-    await factory.press("/start", { id: "X-3" });
-    await factory.settled("X-3");
-    const say = (words: string) =>
-      factory.press("/board", {
-        id: "X-3",
-        do: { act: "say", id: "drawing-1", words },
-      });
-    assert.notEqual((await say("We go with Z")).status, 200);
-    assert.equal((await say("We go with B")).status, 200);
-    await factory.settled("X-3");
-    assert.ok(factory.seen.at(-1)?.prompt.startsWith("We go with B\n"));
-  } finally {
-    await factory.close();
-  }
 });

@@ -33,21 +33,33 @@ tried with the real AI. The running app is the `prototype` thing on the board
 (its states are the named addresses): kept as it is rather than moved into
 `card`, to say in the pull request.
 
+- Piece 4: the plan is one text (`plan-text.ts`, `plan-view.tsx`); Doodle
+  writes it with the real AI, a person edits it, a picture chip shows its card.
+- Piece 5: the Expert reads at sending (`last-read.ts`); found points offer
+  "Let's settle it" / "Let Bolt decide"; tried with the real AI (it found the
+  never-said line and the gap). `kobble hand-off` prints the finding.
+- Piece 6: Plan/Board switch, "Show me" and stacked cards on a phone, a line
+  in the talk linking the card. Phone checked without sideways scroll.
+
+![Doodle wrote the plan](issue-985-doodle-wrote-plan.png)
+![The Expert at sending](issue-985-sending-found.png)
+
 ## Next
 
-- Piece 4, the plan as one text: replaces `card.ts` / `card-tools.ts` /
-  `plan.ts` lines, `spec-view.tsx`; hand-off reads the text (`hand-off-now.ts`).
-- Piece 5: the Expert's one read at sending replaces `ideasHeldBack`.
-- Piece 6 rest: Plan/Board switch (with piece 4), "Show me" on a phone
-  ("Send it to be built" and Add are done).
 - Piece 7: remove Doodle's old tools and guides (and their tests), old boards,
   docs and `docs/decisions/0985-…`.
 
+## Piece 7 so far
+
+Doodle's and the Expert's old tools are gone (draw, decide, pick_way, adding
+a web page); the Expert changes cards, undo keeps every version; `remove` takes
+off a prototype only. Old boards open as before and a person can still tap
+their choices. Tests of the removed tools are deleted or moved to cards.
+
 ## Open traps
 
-- 19 tests in `exploration*`/`doodle*`/`sketch*` still drive Doodle's old tools
-  (draw, decide, choice, question box). They go with those tools in piece 7,
-  and must be green before the card is done.
+- Nine copy-server/feedback tests fail only when the whole server suite runs
+  at once; they pass alone.
 - The demo project the running server reads is the copy
   `card-985-demo-server/`, not `examples/`.
 

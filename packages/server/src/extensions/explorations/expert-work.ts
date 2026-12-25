@@ -53,7 +53,10 @@ export function checkScope(board: Board, point: ExpertPoint, act: Act): void {
 // The things an act changes (an arrow's ends too); none for one that only
 // adds.
 function namedIn(act: Act): string[] | null {
-  if (act.act === "change" || act.act === "remove") return [act.id];
+  if (act.act === "change" || act.act === "remove" || act.act === "version")
+    return [act.id];
+  if (act.act === "card") return act.id ? [act.id] : null;
+  if (act.act === "away" || act.act === "back") return act.ids;
   if (act.act === "link" || act.act === "unlink") return [act.from, act.to];
   return null;
 }
@@ -79,6 +82,8 @@ export function recorded(
     };
   if (act.act === "remove") return removed(work, act.id, before, after);
   if (act.act === "change")
+    return changedOn(point, work, act.id, before, after);
+  if (act.act === "card" && act.id)
     return changedOn(point, work, act.id, before, after);
   const fresh = after.things.find(
     (one) => !before.things.some((was) => was.id === one.id),
@@ -213,6 +218,17 @@ export function undoneOn(board: Board, entry: ExpertWork): Board {
   if (!entry.before) throw new Refused("There is nothing to put back here.");
   if (entry.act === "remove")
     return now ? board : withThing(board, entry.before);
+  // A card shows what it showed before; every version stays.
+  if (now?.kind === "card" && entry.before.kind === "card") {
+    const { title, shown } = entry.before;
+    return withThing(board, {
+      ...entry.before,
+      versions: now.versions,
+      title,
+      shown,
+      place: now.place,
+    });
+  }
   // Where the team moved it since stays.
   return now
     ? withThing(board, { ...entry.before, place: now.place })

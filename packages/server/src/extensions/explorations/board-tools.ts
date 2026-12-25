@@ -1,6 +1,6 @@
 // The kobold's tools in an exploration's conversation, served over MCP (the
-// standard way to give Claude new actions): it looks at the board, draws,
-// records an answer, removes and arranges things, writes
+// standard way to give Claude new actions): it looks at the board, makes
+// and arranges cards, takes a prototype off, writes
 // the plan, asks, calls the Expert, parks another idea, works the made-up
 // world, hands off, and has the prototype's copy to build in. Each answers
 // with what it did and, for the board's tools, the whole board. Only the
@@ -24,8 +24,6 @@ import { addAskTool, type AskTool } from "./ask-tool.ts";
 import { addExpertTool } from "./expert-tool.ts";
 import { addArrangeTool, ARRANGE_TOOLS } from "./arrange-tools.ts";
 import { addCardTool } from "./card-tool.ts";
-import { addDrawTool } from "./draw-tool.ts";
-import type { PageAsked } from "./page-tool.ts";
 import { addPrototypeTool, type PrototypeTool } from "./prototype-tool.ts";
 
 export type BoardTools = {
@@ -34,8 +32,6 @@ export type BoardTools = {
   look: () => string;
   point: (id: string) => string;
   rename: (change: { title?: string; idea?: string }) => string;
-  // Puts a web page on the board, photographed in the background.
-  addPage: (asked: PageAsked) => string;
   // Keeps another idea as a signal in Signals.
   addIdea: (idea: { title: string; idea: string }) => string;
   // Asks the Expert, on the team's word.
@@ -51,10 +47,9 @@ export type BoardTools = {
   AskTool;
 
 // What the tools that put things on the board and sort them need: the Expert
-// has some of them (expert-tools.ts), without a page photo or pointing.
+// has some of them (expert-tools.ts), without pointing.
 export type ThingsOn = {
   act: (act: Act) => string | Promise<string>;
-  addPage?: (asked: PageAsked) => string;
   point?: (id: string) => string;
 };
 
@@ -67,7 +62,6 @@ export function addThingTools(
 ): void {
   const has = (name: string) => !only || only.includes(name);
   if (has("card")) addCardTool(server, on);
-  if (has("draw")) addDrawTool(server, on);
   if (has("arrange")) addArrangeTool(server, on);
   for (const tool of ARRANGE_TOOLS.filter((one) => has(one.name)))
     server.registerTool(
@@ -79,7 +73,7 @@ export function addThingTools(
 
 function serverFor(on: BoardTools): McpServer {
   const server = new McpServer({ name: "board", version: "1.0.0" });
-  addThingTools(server, on, ["card", "arrange"]);
+  addThingTools(server, on, ["card", "arrange", "remove"]);
   server.registerTool(
     "look_at_board",
     {
