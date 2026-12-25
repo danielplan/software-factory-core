@@ -63,6 +63,8 @@ module.exports = defineConfig([
       '.expo-export*/**',
       'coverage/**',
       'node_modules/**',
+      // The factory's scratch folder: throwaway files, project copies too.
+      '**/factory/scratch/**',
       'expo-env.d.ts',
       // MSW's service worker for the prototype, written by `msw init`.
       'public/mockServiceWorker.js',

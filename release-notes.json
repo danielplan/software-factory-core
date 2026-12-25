@@ -1,6 +1,258 @@
 {
   "releases": [
     {
+      "version": "0.16.6",
+      "date": "2026-12-25",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "Cards go through four steps.",
+            "text": "A card now goes through Build, All tests, Try it and Merge. Tidying up and writing down what was learned are now part of Build, and code that already passed the tests is not tested again."
+          },
+          {
+            "kind": "Changed",
+            "title": "A card merges only when everything is proven.",
+            "text": "All the checks now come before the merge, and nothing comes after it. If something new is still open after you press Merge, the card comes back to Review and says why."
+          },
+          {
+            "kind": "Changed",
+            "title": "Auto-merge has its switch in Review, and Merge all is gone.",
+            "text": "The top of Review always shows whether Auto-merge is on, lets you switch it and says what is waiting there. The Merge all button and the settings menu in Review have been removed."
+          },
+          {
+            "kind": "New",
+            "title": "You decide the order of To do.",
+            "text": "Bolt builds To do from the top. Drag a card up or down, or choose Build next in its menu to put it first; agents can change the order too."
+          },
+          {
+            "kind": "New",
+            "title": "Doodle can drop an exploration when you say so.",
+            "text": "Pick \"Drop it\" or say it in your own words. The prototypes stop, their copies of the code go, and the conversation is kept."
+          },
+          {
+            "kind": "New",
+            "title": "A started card says which computer it is on.",
+            "text": "When several computers work on the same board, you can see where a card is being built. Only cards being built on your computer show movement."
+          },
+          {
+            "kind": "Changed",
+            "title": "Pull requests show before and after.",
+            "text": "A card's pull request now starts with what was built, then shows the screens before and after side by side, then the proof. Any other pictures are folded away at the end."
+          },
+          {
+            "kind": "Changed",
+            "title": "The sidebar is calmer.",
+            "text": "A working kobold is in full colour with a small, still green dot, and a resting one is paler. Nothing bobs or breathes there any more."
+          },
+          {
+            "kind": "Changed",
+            "title": "Folders are cleared away when their work is done.",
+            "text": "The folders of finished cards and explorations are now removed. Work that is not on GitHub yet is saved there first, and a card in progress keeps its folder."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Cards wait when git or Claude Code cannot be found.",
+            "text": "Instead of getting stuck, a card keeps its work, tells you what to check and carries on by itself once the program is found. The same goes for Codex if you chose it for building."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A full disk no longer makes cards fail.",
+            "text": "When space is short, Kobble first tidies up unused copies. If that is not enough, the card waits and then carries on without building again."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The feature check no longer stops a card over a word.",
+            "text": "A card could be stopped because of how something was worded, with no real problem behind it. That no longer happens."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Kobble's own upgrade gets through to GitHub.",
+            "text": "GitHub could hang up while the checks were still running. The checks now run first, and a dropped connection is tried again by itself."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A half-copied packages folder no longer stops a card.",
+            "text": "A card could fail while bringing in the latest changes because leftovers in its copy could not be cleaned up. It now gets past them."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Parked ideas keep their title.",
+            "text": "When you send a parked idea to the builder, the new card has the idea's title. Ideas parked before this release have already lost theirs and stay as they are."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Throwaway files stay out of the checks.",
+            "text": "In new products, checks and test runs no longer pick up files from the agents' scratch folder. The settings of existing products are not touched."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "Le card passano per quattro passi.",
+            "text": "Ora una card passa per costruzione, tutti i test, prova e merge. Il riordino e la scrittura di ciò che si è imparato fanno parte della costruzione, e il codice che ha già superato i test non viene testato di nuovo."
+          },
+          {
+            "kind": "Changed",
+            "title": "Una card viene unita solo quando tutto è dimostrato.",
+            "text": "Tutti i controlli ora vengono prima del merge, e dopo non c'è più nulla. Se dopo il tuo via al merge resta aperto qualcosa di nuovo, la card torna in revisione e dice perché."
+          },
+          {
+            "kind": "Changed",
+            "title": "L'auto-merge ha il suo interruttore in revisione, e il pulsante per unire tutto non c'è più.",
+            "text": "In cima alla colonna di revisione vedi sempre se l'auto-merge è attivo, puoi cambiarlo e leggi che cosa è in attesa. Il pulsante per unire tutte le card insieme e il menu delle impostazioni della colonna sono stati tolti."
+          },
+          {
+            "kind": "New",
+            "title": "Decidi tu l'ordine delle card da fare.",
+            "text": "Bolt costruisce le card da fare partendo dall'alto. Trascina una card su o giù, oppure mettila per prima dal suo menu; anche gli agenti possono cambiare l'ordine."
+          },
+          {
+            "kind": "New",
+            "title": "Doodle può abbandonare un'esplorazione quando lo dici tu.",
+            "text": "Scegli l'opzione per abbandonarla o dillo con parole tue. I prototipi si fermano, le loro copie del codice vengono tolte e la conversazione resta."
+          },
+          {
+            "kind": "New",
+            "title": "Una card avviata dice su quale computer si trova.",
+            "text": "Quando più computer lavorano sulla stessa bacheca, vedi dove viene costruita una card. Si muovono solo le card in costruzione sul tuo computer."
+          },
+          {
+            "kind": "Changed",
+            "title": "Le pull request mostrano il prima e il dopo.",
+            "text": "La pull request di una card ora comincia da ciò che è stato costruito, poi mostra le schermate prima e dopo affiancate e infine le prove. Le altre immagini sono raccolte in fondo, chiuse."
+          },
+          {
+            "kind": "Changed",
+            "title": "La barra laterale è più tranquilla.",
+            "text": "Un coboldo al lavoro è a colori pieni con un piccolo punto verde fermo, uno a riposo è più chiaro. Lì non c'è più nulla che si muove."
+          },
+          {
+            "kind": "Changed",
+            "title": "Le cartelle vengono tolte quando il lavoro è finito.",
+            "text": "Le cartelle delle card e delle esplorazioni concluse ora vengono rimosse. Il lavoro che non è ancora su GitHub viene prima salvato lì, e una card in corso mantiene la sua cartella."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le card aspettano quando git o Claude Code non si trovano.",
+            "text": "Invece di bloccarsi, la card conserva il suo lavoro, ti dice che cosa controllare e riprende da sola quando il programma viene trovato. Lo stesso vale per Codex, se lo hai scelto per costruire."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Un disco pieno non fa più fallire le card.",
+            "text": "Quando lo spazio è poco, Kobble elimina prima le copie inutilizzate. Se non basta, la card aspetta e poi riprende senza essere costruita di nuovo."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il controllo della funzione non ferma più una card per una parola.",
+            "text": "Una card poteva essere fermata per come era scritta una cosa, senza un problema reale. Ora non succede più."
+          },
+          {
+            "kind": "Fixed",
+            "title": "L'aggiornamento automatico di Kobble arriva su GitHub.",
+            "text": "GitHub poteva chiudere la connessione mentre i controlli erano ancora in corso. Ora i controlli vengono prima, e una connessione caduta viene ritentata da sola."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una cartella di pacchetti copiata a metà non ferma più una card.",
+            "text": "Una card poteva fallire mentre riceveva le ultime modifiche, perché i resti nella sua copia non si potevano eliminare. Ora va avanti."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le idee messe da parte mantengono il titolo.",
+            "text": "Quando mandi al costruttore un'idea messa da parte, la nuova card ha il titolo dell'idea. Le idee messe da parte prima di questa versione lo hanno già perso e restano come sono."
+          },
+          {
+            "kind": "Fixed",
+            "title": "I file usa e getta restano fuori dai controlli.",
+            "text": "Nei nuovi prodotti, controlli e test non prendono più i file dalla cartella di appunti degli agenti. Le impostazioni dei prodotti esistenti non vengono toccate."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Karten durchlaufen vier Schritte.",
+            "text": "Eine Karte durchläuft jetzt Bauen, alle Tests, Ausprobieren und Merge. Aufräumen und das Festhalten des Gelernten gehören zum Bauen, und Code, der die Tests schon bestanden hat, wird nicht noch einmal getestet."
+          },
+          {
+            "kind": "Changed",
+            "title": "Eine Karte wird erst gemergt, wenn alles belegt ist.",
+            "text": "Alle Prüfungen kommen jetzt vor dem Merge, danach folgt nichts mehr. Ist nach deinem Merge noch etwas Neues offen, kommt die Karte zurück ins Review und sagt, warum."
+          },
+          {
+            "kind": "Changed",
+            "title": "Auto-Merge hat seinen Schalter im Review, und der Knopf für alle Karten ist weg.",
+            "text": "Oben im Review siehst du immer, ob Auto-Merge an ist, kannst es umschalten und liest, was dort wartet. Der Knopf, der alle Karten auf einmal mergt, und das Einstellungsmenü der Spalte wurden entfernt."
+          },
+          {
+            "kind": "New",
+            "title": "Du bestimmst die Reihenfolge der anstehenden Karten.",
+            "text": "Bolt baut die anstehenden Karten von oben nach unten. Zieh eine Karte nach oben oder unten, oder setze sie über ihr Menü an die erste Stelle; auch Agenten können die Reihenfolge ändern."
+          },
+          {
+            "kind": "New",
+            "title": "Doodle kann eine Erkundung verwerfen, wenn du es sagst.",
+            "text": "Wähle die Option zum Verwerfen oder sag es in eigenen Worten. Die Prototypen stoppen, ihre Kopien des Codes verschwinden, und das Gespräch bleibt erhalten."
+          },
+          {
+            "kind": "New",
+            "title": "Eine begonnene Karte sagt, auf welchem Computer sie liegt.",
+            "text": "Arbeiten mehrere Computer am selben Board, siehst du, wo eine Karte gebaut wird. Nur Karten, die auf deinem Computer gebaut werden, bewegen sich."
+          },
+          {
+            "kind": "Changed",
+            "title": "Pull Requests zeigen Vorher und Nachher.",
+            "text": "Der Pull Request einer Karte beginnt jetzt mit dem, was gebaut wurde, zeigt dann die Bildschirme vorher und nachher nebeneinander und danach die Belege. Weitere Bilder sind am Ende eingeklappt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Die Seitenleiste ist ruhiger.",
+            "text": "Ein arbeitender Kobold ist in voller Farbe mit einem kleinen, stillen grünen Punkt zu sehen, ein ruhender ist blasser. Dort wippt und atmet nichts mehr."
+          },
+          {
+            "kind": "Changed",
+            "title": "Ordner verschwinden, wenn ihre Arbeit erledigt ist.",
+            "text": "Die Ordner abgeschlossener Karten und Erkundungen werden jetzt entfernt. Arbeit, die noch nicht auf GitHub liegt, wird vorher dort gesichert, und eine Karte in Arbeit behält ihren Ordner."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Karten warten, wenn git oder Claude Code nicht gefunden wird.",
+            "text": "Statt stecken zu bleiben, behält die Karte ihre Arbeit, sagt dir, was du prüfen sollst, und macht von selbst weiter, sobald das Programm gefunden wird. Das gilt auch für Codex, wenn du es zum Bauen gewählt hast."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Eine volle Festplatte lässt Karten nicht mehr scheitern.",
+            "text": "Wird der Platz knapp, räumt Kobble zuerst ungenutzte Kopien auf. Reicht das nicht, wartet die Karte und macht dann weiter, ohne neu gebaut zu werden."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Funktionsprüfung hält keine Karte mehr wegen eines Wortes an.",
+            "text": "Eine Karte konnte wegen einer Formulierung angehalten werden, ohne dass es ein echtes Problem gab. Das passiert nicht mehr."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Kobbles eigenes Upgrade kommt bei GitHub an.",
+            "text": "GitHub konnte die Verbindung trennen, während die Prüfungen noch liefen. Jetzt laufen die Prüfungen zuerst, und eine abgebrochene Verbindung wird von selbst erneut versucht."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein halb kopierter Paketordner hält keine Karte mehr auf.",
+            "text": "Eine Karte konnte beim Übernehmen der neuesten Änderungen scheitern, weil sich Reste in ihrer Kopie nicht aufräumen ließen. Jetzt geht es trotzdem weiter."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Geparkte Ideen behalten ihren Titel.",
+            "text": "Schickst du eine geparkte Idee zum Bauen, trägt die neue Karte den Titel der Idee. Ideen, die vor dieser Version geparkt wurden, haben ihren Titel schon verloren und bleiben, wie sie sind."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Wegwerfdateien bleiben aus den Prüfungen heraus.",
+            "text": "In neuen Produkten erfassen Prüfungen und Testläufe keine Dateien aus dem Notizordner der Agenten mehr. Die Einstellungen bestehender Produkte werden nicht angetastet."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.16.5",
       "date": "2026-12-24",
       "notes": {

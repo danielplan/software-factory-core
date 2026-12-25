@@ -41,6 +41,12 @@ module.exports = {
   // Matched below the project, so a parent folder starting with a dot
   // (.factory-workspaces) does not hide the tests.
   testMatch: ['**/test/**/*.test.{ts,tsx}'],
+  // Nor in the factory's scratch folder, with its throwaway project copies.
+  testPathIgnorePatterns: [
+    '/node_modules/',
+    '<rootDir>/(.*/)?factory/scratch/',
+  ],
+  modulePathIgnorePatterns: ['<rootDir>/(.*/)?factory/scratch/'],
   setupFiles: [...(expo.setupFiles ?? []), '<rootDir>/test/setup-env.ts'],
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   // Whole-app journeys run many screens; under a busy computer they need time.

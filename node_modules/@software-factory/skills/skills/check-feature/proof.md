@@ -93,7 +93,8 @@ decide nothing.
 Proven needs your own check in this round: you looked at the screen yourself,
 or, where that is what shows the promise, rerunning the product's `verify`
 command (or the part of it that does). Its `did`, `saw` and pictures are from
-this round. What the builder found, what anyone else reports (an outside
+this round. The one exception: when you are asked to look again at what a later
+change touches, a promise it does not touch keeps its earlier verdict. What the builder found, what anyone else reports (an outside
 report, a comment) and what an earlier round saw only say what to check; they
 are never proof. A promise you cannot check again stays `not-proven`.
 

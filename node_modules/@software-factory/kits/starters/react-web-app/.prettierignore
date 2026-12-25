@@ -1,1 +1,3 @@
 prototype/public/
+# The factory's scratch folder: throwaway files.
+**/factory/scratch/
