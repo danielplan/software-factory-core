@@ -80,7 +80,7 @@ export function shellNote(
   return `## Your shell
 
 A command may run for up to ${String(minutes)} minutes here; one that runs longer is stopped (exit 143).
-Background commands are off; a command may be given a longer \`timeout\`, up to ${String(limitMs)} ms.
+Background commands are off; pass a longer \`timeout\` for a long command, up to ${String(limitMs)} ms.
 ${interpreterLine(here)}`;
 }
 
