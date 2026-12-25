@@ -55,7 +55,7 @@ test("states that open, look different and open the same again have no problem",
     assert.ok(readFileSync(one.file).length > 0);
   assert.match(
     statesReport(checked),
-    /every state in a fresh browser; each opens/,
+    /every address in a fresh browser; each opens/,
   );
 });
 
@@ -124,7 +124,7 @@ test("without a browser nothing is checked and nothing is refused", async () => 
   const checked = await checkStates(on({ photograph }));
   assert.deepEqual(checked.problems, []);
   assert.equal(checked.unchecked, "no browser");
-  assert.match(statesReport(checked), /could not open the states in a browser/);
+  assert.match(statesReport(checked), /could not open the addresses in a browser/);
 });
 
 test("each state is opened with the data it carries, the first again with its own", async () => {
