@@ -5,6 +5,7 @@ import { test } from "node:test";
 
 import { run } from "@software-factory/core";
 
+import { notSeenIn } from "../src/extensions/factory/builder/not-seen.ts";
 import {
   answerOfNote,
   proofOfNote,
@@ -178,6 +179,8 @@ test("after the owner's Merge, Try it asks for changes: Review, with them", asyn
   assert.equal(proofOfNote(note), null);
   assert.equal(answerOfNote(note)?.kind, "broken");
   assert.match(answerOfNote(note)?.say ?? "", /Say goodbye too/);
+  // The card shows it, with no Proof on the note.
+  assert.equal(notSeenIn(card.comments).answer?.kind, "broken");
 });
 
 test("after the owner's Merge, Try it finds something newly open: Review", async () => {

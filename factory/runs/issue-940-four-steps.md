@@ -90,3 +90,34 @@ Journeys:
    back, naming the cause.
 
 Not yet done: a check that reaches the 15 minutes.
+
+## Third feature check
+
+The Try it after the owner's Merge works, with real Claude.
+
+Fixed while checking: changes that second look asks for did not show on the
+card (no Proof on the note, so the answer was dropped): no "Something is
+broken", no button to send it back, and Merge did not ask. `decideAnswer`
+now keeps "broken" without a Proof.
+
+Journeys:
+
+1. The map in English, German and Italian, at 1700 and 390 px; a team line
+   naming the retired steps.
+2. Demo, real Claude: two server-only cards changing the same file, each
+   through Build, All tests, Try it to Review.
+3. The server restarted during Try it: Build not repeated, All tests passed
+   "on this code already", Try it made again.
+4. Merge on one, then on the other: clash, Resolve conflicts, All tests,
+   Try it, Review ("something is open that was not").
+5. The changes-asked note put on that card (the agent's answer stood in):
+   broken, Merge asks, Send back puts it in To do.
+6. Fresh agents with the new check skill: a covered-up fix sent back; with a
+   made-up clock past 15 minutes, a limited check naming what was not tried.
+
+## Later
+
+- After the owner's Merge, "not checked" lines are compared word for word, so
+  the same gap said in other words brings the card back to Review once.
+- The Live tab of a Merge or Resolve lists Build and Check if main fixes it as
+  to come, though that walk has neither (as before this card).
