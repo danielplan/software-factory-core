@@ -75,7 +75,7 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
       }
     >
       {/* A drawing of before is only read: nothing in it is tapped. */}
-      <div inert className="contents">
+      <div inert className="contents [&_[data-slot=button]]:hidden">
         <SketchLook value={data.page.look}>
           <Body
             thing={thing}

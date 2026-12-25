@@ -75,7 +75,7 @@ export function ChoiceNode({ data }: NodeProps<ThingNode>) {
       waiting={table ? stateOf(thing) : undefined}
     >
       {/* A choice of before is only read. */}
-      <div inert className="contents">
+      <div inert className="contents [&_[data-slot=button]]:hidden">
         {own && <ChoiceAnswer thing={thing} act={act} />}
         {!own &&
           (thing.points?.length ? (
