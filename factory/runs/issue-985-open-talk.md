@@ -20,7 +20,17 @@ Judged good enough on the first try: each card is understood without the talk,
 they look like one product, none is broken, each asks one question a non-builder
 can answer. Left to improve: cards were narrow, so two ways stacked.
 
+Also done: cards set side by side widen; a card that stops is told to Doodle
+with the next words (`broke` act). Checked in the browser: Bigger, the version
+before and newer, "1 other, show it", Bring back, phone width without sideways
+scroll. Not checked: German and Italian on screen, keyboard, a broken card live.
+
 ## Next
+
+Start with piece 3 in `prototype-tool.ts`, `start-plan.ts` and the `prototype`
+board thing (`core/src/kobble/schemas.ts`): a `card` gets an optional running
+copy with named addresses, and the app example card goes in
+`skills/doodle/cards/`.
 
 - Pieces 3 to 7 (running app card, plan text, sending, page, old boards,
   docs and decision).
