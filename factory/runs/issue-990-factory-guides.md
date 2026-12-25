@@ -68,3 +68,41 @@ Not seen with the real AI: Try it saying `broken` or `needs you`, a program endi
 - "Where it goes" of Try it in How it builds does not name `needs you`.
 - An answered card stands in To do until Bolt takes it, not in Building, and its chip still says "Hint sent".
 - The out-of-sessions question of old cards says "Continue", the button "Let it try again".
+
+## Change asked on 25 December, 19:32
+
+Done: the three points (finish what could be tried, no giving up early in Try it, pictures that explain) and the clean-up.
+
+### Taken out of what an agent is told
+
+- "An open line is fine" and "Say so and go on" (Try it now leaves a line open only when it really could not see it).
+- "Can't tell? Then it needs you" (now: leave that line open).
+- "Stop trying" after one failed stand-in sign-in, and "sign in once" (now: look why, try again).
+- "Keep the runs short" about the real AI.
+- "Round 2 of 3" in the red-tests task.
+- "Keep a done finish to one or two short sentences, nothing about tests, pictures or guides" in a merge.
+- "Say when you finish" (screenshots) and "under **Noticed**" (settings files): both now "on the card's page".
+- "If a run file is absent, reconstruct it" (repository tools), and the unused "The run file" section.
+- The `factory` skill's run file with Request, Plan and checks, Status, Result and Later, its status values and its "Ending a run"; the same in the `AGENTS.md` template, `demo`, `plan` and the extension guides.
+
+The limits that catch something that hangs stay (decision 0990).
+
+### Found and fixed while trying
+
+- A page's picture showed "This picture can't be found" on a board kept on this computer, and no picture opened large.
+- A card that merged by itself had no page in Done.
+- How it builds showed a step's description in English in German and Italian.
+- The out-of-sessions question said "Continue", its button "Let it try again".
+
+### Seen in the demo, real AI
+
+- Two tiny cards merged by themselves with Auto-merge on (#918, #919).
+- A card in Review from before pages (`npm run demo:case -- old-review`) merged after "Merge anyway".
+- A page with a picture: a tap shows it large.
+- The Stuck bar with four cards and with one.
+- One stuck card of each kind answered (two by tap, two in own words): the Could not finish and Needs something cards reached Review, the decision card was being built, the out-of-sessions card waited its turn.
+- How it builds on a phone in English, German and Italian.
+
+Not seen: an upgrade of a real older project, a failure in the middle, a full disk.
+
+Four tests about stopping a server left in a copy (`copy-servers`, `try` tests) fail in this session, on files this change does not touch.
