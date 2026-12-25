@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { Cards } from "../src/cards/cards.ts";
-import { keepIdea } from "../src/extensions/explorations/actions.ts";
+import { keepIdea } from "../src/extensions/explorations/parking.ts";
 import type { ExplorationsView } from "../src/extensions/explorations/views.ts";
 import { explorationsPlug } from "../src/extensions/explorations/support.ts";
 import { fixSignal } from "../src/extensions/signals/actions.ts";

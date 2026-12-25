@@ -28,6 +28,10 @@ Read the diff, every place that writes or reports a signal, and the callers of
 read in one (`fixSignals`), and `text` stays what every other reader shows. No
 new library. Tests not rerun, as no code changed.
 
+After main came in, `explorations/actions.ts` had grown to 397 lines, so
+parking (`parkIdea`, `keepIdea`) moved unchanged to `explorations/parking.ts`.
+Type check, lint and the related tests passed; the server restarted with it.
+
 ## Tried in the app (second builder session)
 
 Parked "Gift wrapping" through Doodle: signal S-0012 kept the title. Asked
