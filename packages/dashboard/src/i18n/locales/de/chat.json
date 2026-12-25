@@ -20,7 +20,11 @@
     "pickAny": "Beliebig viele wählen",
     "answered": "Beantwortet",
     "change": "Ändern",
-    "recommended": "Empfohlen"
+    "recommended": "Empfohlen",
+    "whatDoYouMean": "Wie meinst du das?",
+    "whatWouldYouDo": "Was würdest du tun?",
+    "iWouldTake": "Ich würde „{{label}}“ nehmen.",
+    "doThat": "Mach das"
   },
   "pictures": {
     "add": "Bild hinzufügen",

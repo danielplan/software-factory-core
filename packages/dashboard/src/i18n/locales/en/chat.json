@@ -20,7 +20,11 @@
     "pickAny": "Pick any",
     "answered": "Answered",
     "change": "Change",
-    "recommended": "Recommended"
+    "recommended": "Recommended",
+    "whatDoYouMean": "What do you mean?",
+    "whatWouldYouDo": "What would you do?",
+    "iWouldTake": "I would take “{{label}}”.",
+    "doThat": "Do that"
   },
   "pictures": {
     "add": "Add a picture",
