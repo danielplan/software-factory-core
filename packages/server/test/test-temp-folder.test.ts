@@ -5,12 +5,15 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve, sep } from "node:path";
 import { test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
+
+import { normalTemps } from "../../../scripts/test-temp.ts";
 
 // Each test process has one temporary folder of its own (scripts/test-setup.mjs):
 // tried with real test runs, for which a new folder stands in for the
@@ -172,4 +175,67 @@ test("one", () => {
   for (const folder of folders)
     assert.match(folder.slice(temp.length + 1), /^kobtest-\d+-\w{6}$/);
   assert.deepEqual(left(temp), theirs);
+});
+
+// A test that needs a folder without a factory would find the project's own
+// above it, and start a real Kobble there: the run uses another folder.
+function project() {
+  const top = mkdtempSync(join(tmpdir(), "p-"));
+  mkdirSync(join(top, "factory", "scratch", "tmp"), { recursive: true });
+  writeFileSync(join(top, "factory", "factory.json"), "{}");
+  return { top, scratch: join(top, "factory", "scratch", "tmp") };
+}
+
+const SAID = /^The tests' temporary folder .+ is inside a project with a factory/gm;
+
+for (const how of ["directly", "through a link"])
+  test(`a run with its temporary folder inside a project, ${how}, uses one outside`, () => {
+    const { top, scratch } = project();
+    let named = scratch;
+    if (how === "through a link") {
+      named = join(mkdtempSync(join(tmpdir(), "l-")), "tmp");
+      symlinkSync(scratch, named, "junction");
+    }
+    const { theirs, run } = computer("", named);
+    const ran = run();
+    assert.equal(ran.status, 0, ran.stdout);
+    const child = /^CHILD (.+)$/m.exec(ran.stdout)?.[1] ?? "";
+    assert.match(child, /kobtest-\d+-\w{6}$/);
+    assert.ok(!resolve(child).startsWith(top + sep), child);
+    assert.ok(!existsSync(child), "the run's folder is removed");
+    assert.equal(ran.stdout.match(SAID)?.length, 1, ran.stdout);
+    assert.deepEqual(left(scratch), theirs);
+  });
+
+test("a run with its temporary folder outside a project keeps it, and says nothing", () => {
+  const { temp, run } = computer("");
+  const ran = run();
+  assert.equal(ran.status, 0, ran.stdout);
+  assert.ok(/^CHILD (.+)$/m.exec(ran.stdout)?.[1]?.startsWith(temp + sep));
+  assert.equal(ran.stdout.match(SAID), null, ran.stdout);
+});
+
+test("the computer's normal temporary folder, whatever TMPDIR, TEMP and TMP name", () => {
+  const named = { TMPDIR: "/in", TEMP: "/in", TMP: "/in" };
+  assert.deepEqual(normalTemps("linux", named), ["/tmp", "/var/tmp"]);
+  assert.deepEqual(
+    normalTemps("darwin", named, () => "/var/folders/ab/cd/T/\n"),
+    ["/var/folders/ab/cd/T", "/tmp"],
+  );
+  assert.deepEqual(
+    normalTemps("darwin", named, () => ""),
+    ["/tmp"],
+  );
+  assert.deepEqual(
+    normalTemps("win32", {
+      ...named,
+      LOCALAPPDATA: "C:\\Users\\sam\\AppData\\Local",
+      SystemRoot: "C:\\Windows",
+    }),
+    ["C:\\Users\\sam\\AppData\\Local\\Temp", "C:\\Windows\\Temp"],
+  );
+  assert.deepEqual(
+    normalTemps("win32", { ...named, USERPROFILE: "C:\\Users\\sam" }),
+    ["C:\\Users\\sam\\AppData\\Local\\Temp", "C:\\Windows\\Temp"],
+  );
 });
