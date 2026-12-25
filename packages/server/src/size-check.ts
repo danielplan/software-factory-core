@@ -73,6 +73,9 @@ const LEFT_ALONE =
 // they are never edited by hand, so they keep no limit (like runs/).
 const HISTORY_PAGE = /(^|\/)(CHANGES|CHANGELOG)\.md$/;
 
+// The list of decisions is written from the records (check-docs --write).
+const WRITTEN_PAGE = /(^|\/)(docs|context)\/decisions\/([^/]+\/)?index\.md$/;
+
 const WORDS_FILE = /(^|\/)(locales?|i18n|lang|messages)\/.*\.json$/;
 
 type Kind = "code" | "page";
@@ -81,6 +84,7 @@ function kindOf(file: string): Kind | undefined {
   if (
     LEFT_ALONE.test(file) ||
     HISTORY_PAGE.test(file) ||
+    WRITTEN_PAGE.test(file) ||
     /\.(min|generated|gen)\./.test(file)
   )
     return undefined;

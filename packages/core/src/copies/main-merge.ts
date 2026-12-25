@@ -6,7 +6,11 @@
 // the same page, so two cards built side by side clash there although both
 // lessons belong. When main comes into a card's copy, such a clash is
 // settled by keeping both sides (git's union merge), so no agent session is
-// spent on it. Any other clash stays for the agent.
+// spent on it.
+//
+// The list of decisions is written from the records, so when two cards'
+// records meet on it, it is written again here, when the words around it
+// merge. Any other clash stays for the agent.
 //
 // A clash counts as long as it is there: a merge left open (files git
 // still has unmerged), and conflict markers the branch brought into a file
@@ -17,6 +21,12 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
+import {
+  listAfterMerge,
+  listAside,
+  sinceOf,
+} from "@software-factory/knowledge-base";
 
 import { run } from "../processes.ts";
 
@@ -41,7 +51,7 @@ export async function mergeMain(
   const message = `Bring in the latest ${name}`;
   if (await ok("merge", "--quiet", "--no-edit", "-m", message, main))
     return await stillClashing(copy, main);
-  const left = await keepBothLessons(copy, await unmerged(copy));
+  const left = await settle(copy, await unmerged(copy));
   return left.length > 0 ? left : await stillClashing(copy, main);
 }
 
@@ -100,16 +110,21 @@ async function marked(copy: string, main: string): Promise<string[]> {
 // lessons folder, or a single lessons.md (a kit's rules, an older docs).
 const GROWS = /(^|\/)lessons(\/[^/]+)?\.md$/;
 
-// Settles the lessons pages among the clashing files, and commits the merge
-// when nothing else clashes (without the git hooks, like the merge); the
-// files that still clash.
-async function keepBothLessons(
-  copy: string,
-  clashing: string[],
-): Promise<string[]> {
+// A list of decisions, in a knowledge base's decisions folder or a folder
+// of its own below it: the decisions folder, then the list's path in it.
+const LIST = /^((?:.*\/)?decisions)\/((?:[^/]+\/)?index\.md)$/;
+
+// Settles the lessons pages and the lists of decisions among the clashing
+// files, and commits the merge when nothing else clashes (without the git
+// hooks, like the merge); the files that still clash.
+async function settle(copy: string, clashing: string[]): Promise<string[]> {
   const left: string[] = [];
-  for (const file of clashing)
-    if (!GROWS.test(file) || !(await keepBoth(copy, file))) left.push(file);
+  for (const file of clashing) {
+    const settled = GROWS.test(file)
+      ? await keepBoth(copy, file)
+      : await writeList(copy, file, clashing);
+    if (!settled) left.push(file);
+  }
   if (left.length === 0 && (await mergeOpen(copy)))
     await run("git", ["-C", copy, "commit", "--quiet", "--no-edit"], {
       env: { LEFTHOOK: "0" },
@@ -133,33 +148,82 @@ async function mergeOpen(copy: string): Promise<boolean> {
   );
 }
 
-// Both sides of one clashing page, base included (empty when both sides
-// added the page), merged keeping every line; false when it could not be.
-async function keepBoth(copy: string, file: string): Promise<boolean> {
-  const git = (...args: string[]) => run("git", ["-C", copy, ...args]);
-  const side = (stage: number) => git("show", `:${String(stage)}:${file}`);
-  const folder = mkdtempSync(join(tmpdir(), "lessons-"));
+// One clashing page's three sides: ours, the base (empty when both sides
+// added the page) and theirs.
+async function sidesOf(copy: string, file: string): Promise<Sides> {
+  const side = (stage: number) =>
+    run("git", ["-C", copy, "show", `:${String(stage)}:${file}`]);
+  return [await side(2), await side(1).catch(() => ""), await side(3)];
+}
+
+type Sides = [ours: string, base: string, theirs: string];
+
+// The three sides merged by git; throws when they clash (unless `union`,
+// which keeps every line of both).
+async function merged(sides: Sides, union: string[] = []): Promise<string> {
+  const folder = mkdtempSync(join(tmpdir(), "merge-"));
   try {
-    const [ours, base, theirs] = ["ours", "base", "theirs"].map((name) =>
-      join(folder, name),
-    ) as [string, string, string];
-    writeFileSync(ours, await side(2));
-    writeFileSync(base, await side(1).catch(() => ""));
-    writeFileSync(theirs, await side(3));
-    const merged = await run("git", [
-      "merge-file",
-      "-p",
-      "--union",
-      ours,
-      base,
-      theirs,
-    ]);
-    writeFileSync(join(copy, file), merged);
-    await git("add", "--", file);
+    const files = sides.map((text, at) => {
+      const path = join(folder, String(at));
+      writeFileSync(path, text);
+      return path;
+    });
+    return await run("git", ["merge-file", "-p", ...union, ...files]);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
+
+async function resolved(copy: string, file: string, text: string) {
+  writeFileSync(join(copy, file), text);
+  await run("git", ["-C", copy, "add", "--", file]);
+}
+
+// Both sides of one clashing lessons page, merged keeping every line; false
+// when it could not be.
+async function keepBoth(copy: string, file: string): Promise<boolean> {
+  try {
+    const sides = await sidesOf(copy, file);
+    await resolved(copy, file, await merged(sides, ["--union"]));
     return true;
   } catch {
     return false;
-  } finally {
-    rmSync(folder, { recursive: true, force: true });
+  }
+}
+
+// A list of decisions written again from the records, which the merge has
+// brought together; false when it is no such list, when a record clashes
+// itself (the agent settles that first), when what stands around the list
+// clashes too, or when neither side's list was written from the records.
+async function writeList(
+  copy: string,
+  file: string,
+  clashing: string[],
+): Promise<boolean> {
+  const [, folder, path] = LIST.exec(file) ?? [];
+  if (folder === undefined || path === undefined) return false;
+  if (
+    clashing.some(
+      (other) => other.startsWith(`${folder}/`) && !LIST.test(other),
+    )
+  )
+    return false;
+  try {
+    const sides = await sidesOf(copy, file);
+    const since = sides.map(sinceOf).find((date) => date !== undefined);
+    if (since === undefined) return false;
+    const aside = sides.map((text) => listAside(text, since)) as Sides;
+    const written = listAfterMerge(
+      join(copy, folder),
+      path,
+      await merged(aside),
+      sides,
+      since,
+    );
+    if (written === undefined) return false;
+    await resolved(copy, file, written);
+    return true;
+  } catch {
+    return false;
   }
 }

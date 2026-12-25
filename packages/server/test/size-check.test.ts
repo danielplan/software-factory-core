@@ -95,6 +95,13 @@ test("a page keeps to its words, and a long one may not grow", () => {
   );
 });
 
+test("the list of decisions is written by a command and keeps no limit", () => {
+  assert.deepEqual(
+    sizeProblems("docs/decisions/index.md", words(3000), words(100)),
+    [],
+  );
+});
+
 test("no more long lines than before, except ones that can't be broken", () => {
   assert.ok(longLine.length > LINE_CHARACTERS);
   assert.match(

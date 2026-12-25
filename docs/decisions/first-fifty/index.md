@@ -7,6 +7,8 @@
 The first fifty decision numbers, one choice each. Later ones are on the
 [decisions page](../index.md).
 
+<!-- Written from the records by `npx software-factory check-docs --write`. Numbered by card after 2026-12-24. -->
+
 - [0001: Record decisions as MADR records](../0001-record-decisions.md)
 - [0002: No planning stage: a card in To do is the go-ahead](../0002-no-planning-stage.md)
 - [0003: Build from the agreed prototype and its variant](../0003-build-from-the-agreed-prototype.md)

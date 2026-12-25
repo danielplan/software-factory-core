@@ -23,6 +23,7 @@ import { trackedWith } from "../extension-switch.ts";
 import { moveOut } from "./move-out.ts";
 import { projectFilesSaid } from "../project-files.ts";
 import { companyOf } from "./company-of.ts";
+import { decisionNumbers } from "./decision-numbers.ts";
 import { designPagesNamed } from "./design-pages.ts";
 import { kindsKitsNowKnow } from "./kinds-kits.ts";
 import { knowledgeShape } from "./knowledge-shape.ts";
@@ -211,6 +212,12 @@ export const MIGRATIONS: Migration[] = [
     about:
       "Build ends with tidying up and writing down what it learned: your own lines no longer name Refactor or Record learnings",
     run: ({ root }) => retiredStepsLeftOut(root),
+  },
+  {
+    version: "0.16.7",
+    about:
+      "A decision takes its card's number, and the list of decisions is written from the records",
+    run: ({ root }) => decisionNumbers(root),
   },
 ];
 

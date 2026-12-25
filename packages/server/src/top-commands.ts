@@ -4,11 +4,16 @@
 // taken for a folder.
 
 import { existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
 import { parseArgs, type ParseArgsOptionsConfig } from "node:util";
 
-import { CORE_VERSION, findFactory } from "@software-factory/core";
+import {
+  CORE_VERSION,
+  findFactory,
+  knowledgeBaseOf,
+} from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
+import { writeDecisionList } from "@software-factory/knowledge-base";
 
 import { appToken, OWNER_TOKEN_FILE } from "./app-token.ts";
 import { CARD_USAGE } from "./cards/command.ts";
@@ -87,9 +92,11 @@ const COMMANDS = new Map<string, Command>([
   [
     "check-docs",
     {
-      usage: `software-factory check-docs                  the knowledge base's checks (docs/)`,
-      options: {},
-      answer: (from, _rest, out) => checkDocsHere(from, out),
+      usage: `software-factory check-docs [--write]        the knowledge base's checks (docs/);
+                                             --write: the list of decisions written again first`,
+      options: { write: { type: "boolean" } },
+      answer: (from, _rest, out, values) =>
+        checkDocsHere(from, values.write === true, out),
     },
   ],
   [
@@ -271,12 +278,18 @@ function version(out: Out): number {
 }
 
 // The checks of the project's knowledge base (its docs/).
-async function checkDocsHere(from: string, out: Out): Promise<number> {
+async function checkDocsHere(
+  from: string,
+  write: boolean,
+  out: Out,
+): Promise<number> {
   const factory = findFactory(from);
   if (!factory) {
     out("There is no factory here: run it in a project.");
     return 1;
   }
+  if (write && writeDecisions(factory))
+    out("Wrote the list of decisions: docs/decisions/index.md.");
   const { faults, hints } = await checkKnowledge(factory);
   for (const fault of faults) out(fault);
   for (const hint of hints) out(`Hint: ${hint}`);
@@ -286,6 +299,12 @@ async function checkDocsHere(from: string, out: Out): Promise<number> {
       : "The knowledge base holds: links, written paths, page types, decision records, no orphans.",
   );
   return faults.length > 0 ? 1 : 0;
+}
+
+// The list of decisions written from the records; whether it changed.
+function writeDecisions(factory: string): boolean {
+  const folder = join(knowledgeBaseOf(factory), "decisions");
+  return existsSync(folder) && writeDecisionList(folder);
 }
 
 // The factory's app token (another program on this computer) or owner
