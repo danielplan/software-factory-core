@@ -44,17 +44,20 @@ tried with the real AI. The running app is the `prototype` thing on the board
 ![Doodle wrote the plan](issue-985-doodle-wrote-plan.png)
 ![The Expert at sending](issue-985-sending-found.png)
 
-## Next
+## Piece 7, done
 
-- Piece 7: remove Doodle's old tools and guides (and their tests), old boards,
-  docs and `docs/decisions/0985-…`.
+- The Expert looks unasked only as its SKILL.md description says (Doodle reads
+  it with `call_expert`); no code triggers. Its switch is gone; the upgrade
+  (0.16.8) writes "No Expert before I ask." for a team that had it off.
+- Gone as the plan's table says: Get Expert opinion buttons, "Yours", "Taken
+  in", Looks right, Keep and Undo, topic groups. Old boards' choices and
+  sketches are only read and hold the hand-off back no longer.
+- Decision 0985 and the feature pages; Bolt's plan skill reads the new form.
+- Tried with the real AI on an old exploration: a new card, the our-way line
+  ("phone screen") followed, the Expert called unasked before the first card.
 
-## Piece 7 so far
-
-Doodle's and the Expert's old tools are gone (draw, decide, pick_way, adding
-a web page); the Expert changes cards, undo keeps every version; `remove` takes
-off a prototype only. Old boards open as before and a person can still tap
-their choices. Tests of the removed tools are deleted or moved to cards.
+![An old exploration goes on](issue-985-old-exploration-goes-on.png)
+![An old board, only read](issue-985-old-board-read-only.png)
 
 ## Open traps
 
@@ -65,5 +68,5 @@ their choices. Tests of the removed tools are deleted or moved to cards.
 
 ## Where old lessons go
 
-- `exploration-design-rules.md` (a correction becomes a `Correction:` line in
+- Done: `exploration-design-rules.md` (a correction becomes a `Correction:` line in
   the plan, asked only on a clash): into the plan-writing guide, piece 4.
