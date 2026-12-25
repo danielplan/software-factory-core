@@ -79,7 +79,7 @@ export function addThingTools(
 
 function serverFor(on: BoardTools): McpServer {
   const server = new McpServer({ name: "board", version: "1.0.0" });
-  addThingTools(server, on);
+  addThingTools(server, on, ["card", "arrange"]);
   server.registerTool(
     "look_at_board",
     {

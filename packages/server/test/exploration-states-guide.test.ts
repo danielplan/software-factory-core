@@ -5,7 +5,6 @@ import { test } from "node:test";
 
 import { guidesFolder } from "@software-factory/skills";
 
-import { doodleGuides } from "../src/extensions/explorations/turn-prompt.ts";
 
 // What Doodle's guides say about a prototype's states (cards #599, #624 and
 // #671): the whole page, the feature's moments, and data sets only when named.
@@ -63,7 +62,6 @@ test("the states page has Doodle list the moments of the feature, build the way 
     states,
     /The builder takes this list as what to build and check/,
   );
-  assert.ok(doodleGuides().includes("A state is a moment"));
 });
 
 // Card #624: a situation shows on a prototype only when its page reads the

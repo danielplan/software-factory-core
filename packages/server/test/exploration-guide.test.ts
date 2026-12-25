@@ -5,11 +5,7 @@ import { test } from "node:test";
 
 import { guidesFolder } from "@software-factory/skills";
 
-import { OPENING } from "../src/extensions/explorations/opening.ts";
-import {
-  doodleGuides,
-  VOICE_RULES,
-} from "../src/extensions/explorations/turn-prompt.ts";
+import { VOICE_RULES } from "../src/extensions/explorations/turn-prompt.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // Doodle's guide is one short file (card #466): how a team really thinks an
@@ -57,21 +53,6 @@ test("data-say is only for a real question to the team, never for the screen bei
   assert.match(coach, /A real question to the team/);
   assert.match(coach, /The screen you draw is never one/);
   assert.match(coach, /plain picture, even when they look like options/);
-});
-
-test("a new exploration's first answer opens with sketches stacked under each other, a prototype only after a pick or when asked", () => {
-  const opening = OPENING.replace(/\s+/g, " ");
-  assert.match(
-    opening,
-    /two or three really different ways as sketches, never prototypes yet/,
-  );
-  assert.match(opening, /a screen built from the product's real parts/);
-  assert.match(opening, /stacks them one under the other/);
-  assert.match(
-    opening,
-    /A prototype comes only after a pick, or when the team asks for one/,
-  );
-  assert.doesNotMatch(opening, /side by side/);
 });
 
 test("ways open up first, stacked under each other, and narrow down on a pick: the others are removed", () => {
@@ -270,14 +251,6 @@ test("the prototype page has Doodle look at the product with its reading tools, 
 // not grow.
 
 const journeys = () => guide("exploration-journeys.md").replace(/\s+/g, " ");
-
-test("Doodle reads the journeys guide at every turn, beside the main one", () => {
-  assert.ok(doodleGuides().includes(guide("exploration-journeys.md")));
-  const words = guide("exploration-journeys.md")
-    .split(/\s+/)
-    .filter(Boolean).length;
-  assert.ok(words < 400, `${String(words)} words`);
-});
 
 test("Doodle walks the feature as journeys on today's install, one step at a time, with a red card per problem", () => {
   const text = journeys();

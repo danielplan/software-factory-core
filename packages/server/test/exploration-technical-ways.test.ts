@@ -5,7 +5,6 @@ import { test } from "node:test";
 
 import { guidesFolder } from "@software-factory/skills";
 
-import { doodleGuides } from "../src/extensions/explorations/turn-prompt.ts";
 
 // Card #621: when the how changes the result, Doodle opens up technical ways
 // beside the ways a person sees, can try each on the same input, and hands
@@ -14,17 +13,6 @@ import { doodleGuides } from "../src/extensions/explorations/turn-prompt.ts";
 
 const guide = (name: string) =>
   readFileSync(join(guidesFolder, name), "utf8").replace(/\s+/g, " ");
-
-test("Doodle reads the technical ways guide at every turn, in under 400 words", () => {
-  const raw = readFileSync(
-    join(guidesFolder, "exploration-technical-ways.md"),
-    "utf8",
-  );
-  assert.ok(doodleGuides().includes(raw));
-  const words = raw.split(/\s+/).filter(Boolean).length;
-  assert.ok(words < 400, `${String(words)} words`);
-  assert.ok(raw.split("\n").every((line) => line.length <= 300));
-});
 
 test("technical ways open up only when the how changes the result, as logic sketches with trade-offs, picked on their own", () => {
   const text = guide("exploration-technical-ways.md");

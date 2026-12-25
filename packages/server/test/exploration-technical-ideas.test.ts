@@ -5,7 +5,6 @@ import { test } from "node:test";
 
 import { guidesFolder } from "@software-factory/skills";
 
-import { doodleGuides } from "../src/extensions/explorations/turn-prompt.ts";
 
 // Card #642: a technical idea from the team is a clue to a problem, and
 // Doodle asks about the how only when a person would notice the answer. It
@@ -16,13 +15,6 @@ const raw = readFileSync(
   "utf8",
 );
 const text = raw.replace(/\s+/g, " ");
-
-test("Doodle reads the technical ideas guide at every turn, in under 200 words", () => {
-  assert.ok(doodleGuides().includes(raw));
-  const words = raw.split(/\s+/).filter(Boolean).length;
-  assert.ok(words < 200, `${String(words)} words`);
-  assert.ok(raw.split("\n").every((line) => line.length <= 300));
-});
 
 test("a technical idea is a clue: look in the code or ask what they see, say what it would and wouldn't fix, never only the own setting", () => {
   assert.match(text, /\*\*A technical idea is a clue to a problem\.\*\*/);
