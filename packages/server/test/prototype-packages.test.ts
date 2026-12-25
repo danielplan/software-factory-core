@@ -84,7 +84,10 @@ test("where the disk cannot clone, nothing half-made is left", async () => {
 });
 
 test("a half clone that cannot be removed never fails the copy's start", async (t) => {
-  if (process.getuid?.() === 0) return t.skip("root removes anything");
+  if (process.getuid?.() === 0) {
+    t.skip("root removes anything");
+    return;
+  }
   const { project, copy } = madeProject();
   const locked: string[] = [];
   t.after(() => {

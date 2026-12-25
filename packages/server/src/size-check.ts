@@ -197,12 +197,9 @@ function gitVersions(root: string): Versions {
     const onDisk = resolve(root, file);
     const staged = show(`:${file}`);
     const before = show(`HEAD:${file}`);
+    const asItIs = staged === undefined || staged === before;
     const now =
-      staged === undefined || staged === before
-        ? existsSync(onDisk)
-          ? readFileSync(onDisk, "utf8")
-          : staged
-        : staged;
+      asItIs && existsSync(onDisk) ? readFileSync(onDisk, "utf8") : staged;
     return merging
       ? { now, before, merged: { theirs: show(`MERGE_HEAD:${file}`) } }
       : { now, before };
