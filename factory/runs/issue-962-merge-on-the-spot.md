@@ -157,3 +157,17 @@ Network and console: nothing that pointed at this card.
   only at its next reading; with Bolt off it does not mark it (as on main).
 - The question box does not say to press **Merge** again; the card's comment
   does.
+
+## Feature check, round 4 (25 December): after main was brought in
+
+Since round 3, main changed how it is brought in: the list of decisions is
+written again from the records (#992). The merge tests, `main-merge.test.ts`
+and `decisions.test.ts` pass. In the running demo, with the real AI, two new
+cards (#913, #914) both changed the README heading and added a decision:
+
+- **Merge #913:** merged at once, Done.
+- **Merge #914:** "Bringing in main", "Settling 1 file", "Running all tests",
+  Done after 39 s. The list of decisions was settled without the agent and
+  holds 0913 and 0914; the agent settled only the README. No console errors.
+
+![settling](factory/runs/issue-962-r5-settling.png)
