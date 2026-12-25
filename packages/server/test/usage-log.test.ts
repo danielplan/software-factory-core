@@ -79,10 +79,12 @@ test("the notice is due only while the default switched the log on, and never af
 
 test("each line says which Kobble version wrote it, also next to a prototype's own version", () => {
   const folder = mkdtempSync(join(tmpdir(), "usage-"));
-  new UsageLog(folder).write("X-1", [{ event: "version-restored", version: 3 }]);
+  new UsageLog(folder).write("X-1", [
+    { event: "version-restored", version: 3 },
+  ]);
   const [line] = lines(folder);
   assert.equal(line?.kobble, CORE_VERSION);
-  assert.equal(line?.version, 3);
+  assert.equal(line.version, 3);
 });
 
 test("a folder that cannot be written to stops nothing", () => {

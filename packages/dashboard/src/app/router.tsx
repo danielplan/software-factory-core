@@ -137,14 +137,17 @@ function Frame({
   // Without a page the sidebar keeps to Home, and the screen says so.
   const shown = place ?? { page: "home" as const, open: null };
   const extension = pages.find((one) => one.id === shown.page);
+  const fill = place ? (extension?.fills?.(shown.open) ?? false) : false;
   return (
     <FactoryShell
       state={state}
       pages={pages}
       current={shown.page === "connect" ? "settings" : shown.page}
       open={shown.open}
-      fill={place ? (extension?.fills?.(shown.open) ?? false) : false}
+      fill={fill}
     >
+      {/* A page that fills the window (a board) has no room for a line. */}
+      {!fill && <UsageNotice />}
       <Notices state={state} />
       {place ? (
         (children ?? <Outlet />)
@@ -155,14 +158,12 @@ function Frame({
   );
 }
 
-// What the factory's files say is wrong (red) or ignored (amber), and that the
-// usage log is on by default.
+// What the factory's files say is wrong (red) or ignored (amber).
 function Notices({ state }: Readonly<{ state: FactoryState }>) {
   const t = useTranslation().t;
   const count = state.unknownSettings.length;
   return (
     <>
-      <UsageNotice />
       {state.problems.length > 0 && (
         <ProblemBox
           title={t("shell.misfit")}
