@@ -20,7 +20,9 @@ export function PlanSwitch({
   return (
     <Button variant="ring" size="pill-sm" onClick={onSwitch}>
       <Icon aria-hidden />
-      {showing ? t("explore.card.back") : t("explore.card.open")}
+      <span className="max-sm:sr-only">
+        {showing ? t("explore.card.back") : t("explore.card.open")}
+      </span>
       {written && !showing && (
         <span className="inline-flex items-center">
           <span

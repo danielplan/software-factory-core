@@ -117,7 +117,12 @@ function Workspace({
               <PlanView
                 page={page}
                 onShowCard={onClosePlan}
-                onAbout={setAbout}
+                onAbout={(words) => {
+                  setAbout(words);
+                  // On a phone the plan covers the talk: back to it.
+                  if (window.matchMedia("(max-width: 639px)").matches)
+                    onClosePlan();
+                }}
               />
             </div>
           )}
@@ -142,23 +147,26 @@ function Workspace({
           />
         </PrototypeStage>
       </BoardProblem>
-      <BoardProblem value={say}>
-        <TalkPanel
-          page={page}
-          attached={attached}
-          about={about}
-          onDropAbout={() => {
-            setAbout(null);
-          }}
-          onSent={() => {
-            setAttached([]);
-            setAbout(null);
-          }}
-          onDetach={(thing) => {
-            setAttached((now) => now.filter((one) => one !== thing));
-          }}
-        />
-      </BoardProblem>
+      {/* On a phone the plan takes the whole screen. */}
+      <div className={plan ? "contents max-sm:hidden" : "contents"}>
+        <BoardProblem value={say}>
+          <TalkPanel
+            page={page}
+            attached={attached}
+            about={about}
+            onDropAbout={() => {
+              setAbout(null);
+            }}
+            onSent={() => {
+              setAttached([]);
+              setAbout(null);
+            }}
+            onDetach={(thing) => {
+              setAttached((now) => now.filter((one) => one !== thing));
+            }}
+          />
+        </BoardProblem>
+      </div>
     </div>
   );
 }

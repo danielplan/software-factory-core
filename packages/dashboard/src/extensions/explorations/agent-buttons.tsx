@@ -89,7 +89,7 @@ export function AgentButtons() {
       }}
     >
       <KoboldHead size={18} hat={one.hat} color={one.color} />
-      {one.name}
+      <span className="max-sm:sr-only">{one.name}</span>
     </Button>
   ));
 }

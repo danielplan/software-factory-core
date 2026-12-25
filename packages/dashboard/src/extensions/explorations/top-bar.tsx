@@ -58,7 +58,9 @@ function HandOffButton({
         }}
       >
         <Send aria-hidden />
-        {busy ? t("explore.handingOff") : words}
+        <span className="max-sm:sr-only">
+          {busy ? t("explore.handingOff") : words}
+        </span>
       </Button>
     </>
   );
@@ -117,7 +119,9 @@ export function TopBar({
             }}
           >
             <Archive aria-hidden />
-            {pending === "drop" ? t("explore.dropping") : t("explore.drop")}
+            <span className="max-sm:sr-only">
+              {pending === "drop" ? t("explore.dropping") : t("explore.drop")}
+            </span>
           </Button>
           {!exploration.question && (
             <HandOffButton page={page} press={press} pending={pending} />
