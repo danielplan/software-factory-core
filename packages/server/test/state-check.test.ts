@@ -124,7 +124,10 @@ test("without a browser nothing is checked and nothing is refused", async () => 
   const checked = await checkStates(on({ photograph }));
   assert.deepEqual(checked.problems, []);
   assert.equal(checked.unchecked, "no browser");
-  assert.match(statesReport(checked), /could not open the addresses in a browser/);
+  assert.match(
+    statesReport(checked),
+    /could not open the addresses in a browser/,
+  );
 });
 
 test("each state is opened with the data it carries, the first again with its own", async () => {
