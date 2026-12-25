@@ -254,6 +254,7 @@
     "biggerAbout": "Diese Karte in groß.",
     "show": "Anzeigen",
     "versionBefore": "Die Version davor",
+    "notRunning": "Die App läuft nicht mehr.",
     "versionAfter": "Die neuere Version",
     "version": "{{at}} von {{of}}",
     "bringBack": "Zurückholen",

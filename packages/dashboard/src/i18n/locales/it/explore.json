@@ -257,6 +257,7 @@
     "biggerAbout": "Questa scheda, in grande.",
     "show": "Mostra",
     "versionBefore": "La versione precedente",
+    "notRunning": "L'app non è più in esecuzione.",
     "versionAfter": "La versione più nuova",
     "version": "{{at}} di {{of}}",
     "bringBack": "Riprendi",

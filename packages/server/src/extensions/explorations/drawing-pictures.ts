@@ -8,7 +8,13 @@
 // its labels, and the card says so.
 
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -24,6 +30,7 @@ import {
   notesScript,
   PICTURE_FIT,
   pictureDocument,
+  runsApp,
   shownVersion,
   sketchPictureDocument,
   type Thing,
@@ -31,6 +38,7 @@ import {
 
 import type { Photograph } from "../../kobble/usage-pictures.ts";
 import { cardRefs } from "./card.ts";
+import { pictureName, picturesFolder } from "./version-pictures.ts";
 
 type DrawingThing = Extract<Thing, { kind: "drawing" }>;
 type CardThing = Extract<Thing, { kind: "card" }>;
@@ -85,6 +93,8 @@ type DrawingWork = {
   exploration: string;
   photograph: Photograph;
   waitMs?: number;
+  // The factory's folder, where the pictures of the app's versions are.
+  root?: string;
 };
 
 // An interactive sketch is pictured in the state that was sent: from the
@@ -178,6 +188,37 @@ function asDrawing(thing: DrawingThing | CardThing): HtmlDrawing | null {
 const escaped = (text: string) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
 
+// The card that runs the app shows the app, not its one line of words: the
+// last picture taken of a version of it, kept with the other pictures.
+function appPicture(
+  on: DrawingWork,
+  thing: CardThing & { key: string },
+): string | null {
+  const taken = (thing.history ?? []).findLast(
+    (one) => one.commit && (one.pictures?.length ?? 0) > 0,
+  );
+  if (!taken?.commit || !on.root) return null;
+  const name = pictureName(thing.key, taken.commit, taken.pictures?.[0] ?? "");
+  const file = join(picturesFolder(on.root, on.exploration), name);
+  if (!existsSync(file)) return null;
+  return on.store.saveOwn(
+    on.exploration,
+    "pictures",
+    `${thing.id}-${taken.commit.slice(0, 8)}.png`,
+    readFileSync(file),
+  );
+}
+
+// The picture of one thing: taken before (the app's), or drawn now.
+async function pictureOfThing(
+  on: DrawingWork,
+  thing: DrawingThing | CardThing,
+): Promise<string | null> {
+  if (thing.kind === "card" && runsApp(thing)) return appPicture(on, thing);
+  const drawing = asDrawing(thing);
+  return drawing ? await drawn(on, thing, drawing) : null;
+}
+
 // Each agreed drawing in HTML, and each card the plan shows, drawn and kept; one the browser cannot draw is
 // left out (its labels carry it).
 export async function pictureDrawings(
@@ -188,10 +229,9 @@ export async function pictureDrawings(
     ...agreedDrawings(on.board),
     ...shownCards(on.board, on.plan),
   ]) {
-    const drawing = asDrawing(thing);
-    if (!drawing) continue;
     try {
-      const file = await drawn(on, thing, drawing);
+      const file = await pictureOfThing(on, thing);
+      if (!file) continue;
       const path = pictureWhere(on.exploration, file);
       made.set(thing.id, { file, link: path });
     } catch {

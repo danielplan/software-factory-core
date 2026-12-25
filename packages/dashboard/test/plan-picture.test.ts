@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { planPicture } from "../src/extensions/explorations/plan-pieces.ts";
+import {
+  appPicture,
+  planPicture,
+} from "../src/extensions/explorations/plan-pieces.ts";
 
 const card = { id: "card-1", kind: "card", title: "The basket" };
 const app = {
@@ -35,4 +38,12 @@ test("a card that runs the app is shown by the last picture taken of it", () => 
 test("what is not a card, or gone, is only named", () => {
   assert.equal(planPicture(things, "choice-1", "X-1"), null);
   assert.equal(planPicture(things, "card-9", "X-1"), null);
+});
+
+test("the app's last picture, none when none was taken", () => {
+  assert.equal(
+    appPicture(app as never, "X-1"),
+    "/api/kobble/explorations/version-picture?id=X-1&name=A-bbbbbbbbbbbb-base.png",
+  );
+  assert.equal(appPicture({ key: "B" }, "X-1"), null);
 });

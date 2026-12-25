@@ -9,8 +9,10 @@ import { useTranslation } from "react-i18next";
 
 import type { ExplorationPage } from "@/api/client";
 
+import { appPicture } from "../plan-pieces.ts";
 import type { AppCard } from "../running.ts";
 import { commitBefore, shownAt } from "./card-app-picks";
+import { isClosed } from "./closed.ts";
 import { useBoardDo } from "./frame";
 import { OnYourPhone } from "./prototype-phone";
 import { RunState } from "./prototype-run-state";
@@ -20,7 +22,41 @@ import { ScreenContext } from "./screen-kind";
 import { StartNotes, startNotes } from "./start-setup";
 import { SwitchContext } from "./switch-reload";
 
-export function CardApp({
+// Sent or dropped, its copy is gone: how the app looked last.
+function AppAsItWas({
+  card,
+  exploration,
+}: Readonly<{ card: AppCard; exploration: string }>) {
+  const t = useTranslation().t;
+  const src = appPicture(card, exploration);
+  return (
+    <div className="grid gap-1.5">
+      {src && (
+        <img
+          src={src}
+          alt={card.title}
+          className="w-full rounded-xl border border-line-soft"
+        />
+      )}
+      <p className="text-[12.5px] text-muted-foreground">
+        {t("explore.card.notRunning")}
+      </p>
+    </div>
+  );
+}
+
+export function CardApp(
+  props: Readonly<{ card: AppCard; page: ExplorationPage }>,
+) {
+  const { card, page } = props;
+  return isClosed(page.exploration.status) ? (
+    <AppAsItWas card={card} exploration={page.exploration.id} />
+  ) : (
+    <RunningApp card={card} page={page} />
+  );
+}
+
+function RunningApp({
   card,
   page,
 }: Readonly<{ card: AppCard; page: ExplorationPage }>) {

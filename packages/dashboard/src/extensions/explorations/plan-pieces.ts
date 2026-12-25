@@ -9,6 +9,18 @@ import { isAppCard } from "./running.ts";
 type Thing = ExplorationPage["board"]["things"][number];
 type Card = Extract<Thing, { kind: "card" }>;
 
+// The last picture taken of the app a card runs; null when none was.
+export function appPicture(
+  card: Pick<Card, "key" | "history">,
+  exploration: string,
+): string | null {
+  const taken = (card.history ?? []).findLast(
+    (version) => (version.pictures?.length ?? 0) > 0,
+  );
+  if (!card.key || !taken) return null;
+  return pictureOf(exploration, card.key, taken, taken.pictures?.[0] ?? "");
+}
+
 // What a plan's picture shows: the card's content, or, for a card that runs
 // the app, the last picture taken of it.
 export function planPicture(
@@ -22,11 +34,7 @@ export function planPicture(
   const card = things.find((one) => one.id === id);
   if (card?.kind !== "card") return null;
   if (!isAppCard(card)) return { kind: "card", card };
-  const taken = (card.history ?? []).findLast(
-    (version) => (version.pictures?.length ?? 0) > 0,
-  );
-  const src =
-    taken && pictureOf(exploration, card.key, taken, taken.pictures?.[0] ?? "");
+  const src = appPicture(card, exploration);
   return src ? { kind: "app", card, src } : { kind: "card", card };
 }
 

@@ -75,14 +75,19 @@ export const planNow = (store: KobbleStore, id: string): string =>
 const headingAt = (lines: string[], title: string) =>
   lines.findIndex((line) => line.trim() === `## ${title}`);
 
-// The text with the passage at the end of a part, the part made in its place
-// among the three when it is not there yet.
+// The text with the passage at the end of a part (before the folded one for
+// Bolt, which stays last), the part made in its place among the three when it
+// is not there yet.
 function added(text: string, part: PlanPart, passage: string): string {
   const lines = text.split("\n");
   const at = headingAt(lines, PLAN_PARTS[part]);
   if (at >= 0) {
     const next = lines.findIndex((line, i) => i > at && line.startsWith("## "));
-    const end = next < 0 ? lines.length : next;
+    let end = next < 0 ? lines.length : next;
+    const folded = lines.findIndex(
+      (line, i) => i > at && i < end && line.startsWith("<details"),
+    );
+    if (folded >= 0 && !passage.startsWith("<details")) end = folded;
     const before = lines.slice(0, end).join("\n").trimEnd();
     const after = lines.slice(end).join("\n");
     return [before, passage, after].filter(Boolean).join("\n\n");

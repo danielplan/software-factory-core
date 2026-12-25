@@ -133,17 +133,16 @@ hears of it with the team's next words.
 (`before-it-is-sent.md`) and looks for what the builder would have to guess
 that people would notice, and for what nobody ever said. Nothing found: it
 goes. Something found: one short message, with **Let's settle it** and **Let
-Bolt decide**. The second writes what is open into the plan as statements left to Bolt and
-sends. The same plan sent again means the same. When the Expert cannot run,
+Bolt decide**. The second writes what is open into the plan as left to Bolt, never asked
+again, and sends. The same plan sent again means the same. When the Expert cannot run,
 the message says so and the plan can still be sent. `kobble hand-off` prints
 what it found; the same command again means Let Bolt decide.
 
 Once sent, the page keeps Plan, Doodle and Expert, and its board and plan are
-read only. Then:
+read only; a running app shows its last picture, as on the ticket. Then:
 
-1. The plan is the ticket. An exploration that came from a ticket puts its plan
-   into that ticket, which moves to **To do**; one started in Explore creates
-   one. The board on the ticket is read only.
+1. The plan is the ticket: the one the exploration came from, moved to
+   **To do**, or a new one. The board on the ticket is read only.
 2. It reads the board again first and refuses when the agreement changed.
 3. **The estimate** is a range from the last 30 cards Bolt built
    (`past-builds.ts`). Over the team's limit (Settings › AI models, Builder,
@@ -157,8 +156,8 @@ read only. Then:
    removed; its branch stays and the builder starts from it
    ([decision 0003](../../decisions/0003-build-from-the-agreed-prototype.md)).
 
-What the team sees meanwhile: [quiet hand-off](quiet-hand-off.md). What reaches
-the builder: [agreed reaches the builder](agreed-reaches-builder.md).
+See [quiet hand-off](quiet-hand-off.md) and
+[agreed reaches the builder](agreed-reaches-builder.md).
 
 ## Rules that must hold
 

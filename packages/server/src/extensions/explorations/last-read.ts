@@ -9,6 +9,7 @@ import { createHash } from "node:crypto";
 import type { Claude, KobbleStore, Said } from "@software-factory/core";
 import { z } from "zod";
 
+import { LEFT_TO_BOLT } from "../../cards/readiness.ts";
 import type { Talk } from "../../coach/talk.ts";
 import type { ChatNews } from "./chat-news.ts";
 import { guideFiles, instructionsOf } from "../../skill-folder.ts";
@@ -159,7 +160,7 @@ function leaveToBolt(on: SendingOn, id: string, plan: string): void {
     id,
     changed(plan, {
       part: "behind",
-      text: `**Left to Bolt to decide:**\n\n${points}`,
+      text: `${LEFT_TO_BOLT}\n\n${points}`,
     }),
     "kobold",
   );

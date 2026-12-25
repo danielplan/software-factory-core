@@ -9,9 +9,13 @@ import { test } from "node:test";
 
 import { type Claude, KobbleStore, type Said } from "@software-factory/core";
 
+import type { Cards } from "../src/cards/cards.ts";
+import { ownerCheck } from "../src/cards/readiness.ts";
 import type { Talk } from "../src/coach/talk.ts";
 import { newExploration } from "../src/extensions/explorations/actions.ts";
+import { planSpec } from "../src/extensions/explorations/card.ts";
 import { ChatNews } from "../src/extensions/explorations/chat-news.ts";
+import { finishedCards } from "../src/extensions/explorations/hand-off-cards.ts";
 import {
   beforeSending,
   type SendingOn,
@@ -131,6 +135,69 @@ test("an Expert that cannot run says so, and the next send goes", async () => {
     assert.equal(posted[0]?.sending?.failed, true);
     assert.equal(await beforeSending(on, "X-1"), null);
     assert.doesNotMatch(store.plan("X-1") ?? "", /Left to Bolt/);
+  } finally {
+    close();
+  }
+});
+
+test("what is left to Bolt stands before the folded part", async () => {
+  const { on, store, close } = world(() =>
+    found("What when empty?", ["What an empty basket shows is open."]),
+  );
+  try {
+    savePlan(
+      store,
+      "X-1",
+      "## What happens behind the scenes\n\nReads the fee.\n\n<details><summary>The same, exact, for Bolt</summary>\n\n- Shows the fee.\n\n</details>",
+      "kobold",
+    );
+    await beforeSending(on, "X-1");
+    await beforeSending(on, "X-1");
+    assert.match(
+      store.plan("X-1") ?? "",
+      /Reads the fee\.\n\n\*\*Left to Bolt to decide:\*\*\n\n- What an empty basket shows is open\.\n\n<details>[\s\S]*<\/details>$/,
+    );
+  } finally {
+    close();
+  }
+});
+
+test("a card handed off with points left to Bolt goes to To do: they are not asked again", async () => {
+  const { on, store, close } = world(() =>
+    found("What when empty?", [
+      "What an empty basket shows is open.",
+      "Whether the fee has tax is open.",
+    ]),
+  );
+  try {
+    await beforeSending(on, "X-1");
+    await beforeSending(on, "X-1");
+    const moved: string[] = [];
+    const cards = {
+      move: (_number: number, stage: string) => {
+        moved.push(stage);
+        return Promise.resolve();
+      },
+      comment: () => Promise.resolve(),
+      removeLabels: () => Promise.resolve(),
+    } as unknown as Cards;
+    // A judgement that asks the owner whenever it reads an open point.
+    const check = ownerCheck(
+      {
+        run: async ({ prompt }: { prompt: string }) => ({
+          ok: true,
+          text: / is open\./.test(prompt) ? "OWNER: What is open?" : "READY",
+        }),
+      },
+      "/tmp",
+    );
+    const text = planSpec(store.plan("X-1") ?? "", null);
+    assert.match(text, /is open\./);
+    assert.deepEqual(
+      await finishedCards(cards, [{ number: 4, text }], check),
+      [],
+    );
+    assert.deepEqual(moved, ["todo"]);
   } finally {
     close();
   }

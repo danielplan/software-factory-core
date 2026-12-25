@@ -67,6 +67,7 @@ export function handOffRunner(
         (board, plan) =>
           pictureDrawings({
             store: options.store(),
+            root: options.root,
             exploration: id,
             board,
             plan,

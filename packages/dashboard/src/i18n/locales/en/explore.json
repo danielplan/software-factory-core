@@ -254,6 +254,7 @@
     "biggerAbout": "This card, large.",
     "show": "Show",
     "versionBefore": "The version before",
+    "notRunning": "The app is not running any more.",
     "versionAfter": "The newer version",
     "version": "{{at}} of {{of}}",
     "bringBack": "Bring back",
