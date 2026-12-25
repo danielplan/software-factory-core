@@ -186,7 +186,8 @@ function project() {
   return { top, scratch: join(top, "factory", "scratch", "tmp") };
 }
 
-const SAID = /^The tests' temporary folder .+ is inside a project with a factory/gm;
+const SAID =
+  /^The tests' temporary folder .+ is inside a project with a factory/gm;
 
 for (const how of ["directly", "through a link"])
   test(`a run with its temporary folder inside a project, ${how}, uses one outside`, () => {
@@ -217,14 +218,17 @@ test("a run with its temporary folder outside a project keeps it, and says nothi
 
 test("the computer's normal temporary folder, whatever TMPDIR, TEMP and TMP name", () => {
   const named = { TMPDIR: "/in", TEMP: "/in", TMP: "/in" };
-  assert.deepEqual(normalTemps("linux", named), ["/tmp", "/var/tmp"]);
+  const linux = normalTemps("linux", named);
+  assert.deepEqual(linux, ["/tmp", "/var/tmp"]);
+  // macOS falls back to the folder Linux shares with everybody.
+  const [shared] = linux;
   assert.deepEqual(
     normalTemps("darwin", named, () => "/var/folders/ab/cd/T/\n"),
-    ["/var/folders/ab/cd/T", "/tmp"],
+    ["/var/folders/ab/cd/T", shared],
   );
   assert.deepEqual(
     normalTemps("darwin", named, () => ""),
-    ["/tmp"],
+    [shared],
   );
   assert.deepEqual(
     normalTemps("win32", {

@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { after } from "node:test";
 
 import { holdPlaces } from "./test-ports.ts";
+import { keepTempOutsideFactories } from "./test-temp.ts";
 
 // Loaded before every test (`--import`): what each test process gets of its own.
 
@@ -20,8 +21,9 @@ setDefaultResultOrder("ipv4first");
 // start make goes in it: they all ask for the temporary folder (os.tmpdir()),
 // which these settings name. It is deleted when the process ends. A run that
 // was killed leaves its folders, and a later run deletes them. The name is
-// short, because the path of a socket has a length limit on macOS.
-const computer = tmpdir();
+// short, because the path of a socket has a length limit on macOS. It is never
+// inside a project with a factory (test-temp.ts).
+const computer = keepTempOutsideFactories();
 const RUN_FOLDER = /^kobtest-(\d+)-\w{6}$/;
 const runFolder = mkdtempSync(
   join(computer, `kobtest-${String(process.pid)}-`),
