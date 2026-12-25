@@ -26,7 +26,8 @@ const lineOf = (group: SortGroup, next: boolean): string =>
 function ThingWords({
   group,
   next,
-}: Readonly<{ group: SortGroup; next: boolean }>) {
+  open,
+}: Readonly<{ group: SortGroup; next: boolean; open: boolean }>) {
   const { t, i18n } = useTranslation();
   return (
     <span className="min-w-0 flex-1">
@@ -41,9 +42,11 @@ function ThingWords({
         )}
         {group.type === "bug" && <TryOutHintPill tryOut={group.tryOut} />}
       </span>
-      <span className="line-clamp-1 text-[13px] break-words text-muted-foreground">
-        {lineOf(group, next)}
-      </span>
+      {!open && (
+        <span className="line-clamp-1 text-[13px] break-words text-muted-foreground">
+          {lineOf(group, next)}
+        </span>
+      )}
       {group.again && (
         <span className="block text-[12.5px] font-medium text-[#8a5a00]">
           {t("signals.sieve.again", {
@@ -167,7 +170,7 @@ export function ThingRow({
           onKeyDown={onKeyDown}
           className="flex min-w-0 flex-1 cursor-pointer rounded-md text-left"
         >
-          <ThingWords group={group} next={next} />
+          <ThingWords group={group} next={next} open={open} />
         </button>
         {!open && (
           <>

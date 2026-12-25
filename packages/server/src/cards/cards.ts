@@ -279,7 +279,10 @@ export function aboutOf(text: string): string {
   const body = withoutKept(text);
   const at = body.indexOf(START);
   const cut = at >= 0 ? at : body.indexOf(`${PLAN_HEADING}\n`);
-  return (cut >= 0 ? body.slice(0, cut) : body).trim();
+  // A hidden mark (Sieve's ticket) is not words for the card's page.
+  return (cut >= 0 ? body.slice(0, cut) : body)
+    .replaceAll(/<!-- factory:[a-z-]+ -->/g, "")
+    .trim();
 }
 
 // The word the factory uses for a stage when it speaks of it (the board's

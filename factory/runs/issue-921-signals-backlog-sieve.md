@@ -26,3 +26,24 @@ Built the three missing things: another computer's tickets (`others.ts`), the gr
 - The Fix popup is gone: with no plan to show there is nothing to confirm, as for Explore and Dismiss.
 
 `npx software-factory card show` reads the real board, not the copy's local one.
+
+## Feature check, round 1 (sent back)
+
+### Journeys
+
+1. Signals, 7 demo signals: Sieve panel, **Go through them** (real AI): slim row, then 6 tickets in groups and What went where.
+2. A ticket: open, Do this next, Edit (title, text, group), Alt+Up, reload, Dismiss, Put back.
+3. Add → Message (made-up call with a name and a private wish): 2 exact quotes, nothing private on the board. The start-page bug was marked clear; after **Try it out** it went to To do by itself; **Take back** moved the card back but the ticket stayed "handed off" (fault).
+4. Phone width and German: no sideways scrolling, words translated. Console: no errors.
+
+In the demo project: tickets #913 to #918, one interview, card #917 (now in Backlog). The builder switch stayed off.
+
+### Fixed while checking
+
+- An opened ticket showed its first line twice (`thing-row.tsx`).
+- The hidden ticket mark showed as text in the card panel (`cards.ts`, `aboutOf`).
+
+### Later
+
+- The sidebar count still counts sorted signals (8 with nothing waiting); the sketch counts tickets.
+- `our-way.md` shows its HTML comment as text in the panel.
