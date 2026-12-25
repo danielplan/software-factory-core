@@ -1,11 +1,9 @@
 // What the team does with a point of the Expert's, from its buttons in the
 // chat: Do it has the Expert make the change itself on the board (and ask
 // Doodle for a prototype), its steps ticking off on the point; Leave it
-// marks it decided, with an optional reason that may become a house rule;
-// Why? has the Expert explain it in the chat, a reply quoting the point
-// (expert-explains.ts). A
-// point with no change is a remark: it has no Do it, and Why? explains
-// the worry the same way. Each decision is logged (decisions.json).
+// marks it decided, with an optional reason that may become a house rule.
+// A point with no change is a remark: it has no Do it. Anything else about
+// it is asked in the talk. Each decision is logged (decisions.json).
 
 import type { Claude, ExpertPoint, KobbleStore } from "@software-factory/core";
 
@@ -13,7 +11,6 @@ import type { CoachMessage } from "../../api.ts";
 import type { Talk } from "../../coach/talk.ts";
 import { Refused } from "../../refused.ts";
 import type { ChatNews } from "./chat-news.ts";
-import { explain } from "./expert-explains.ts";
 import { decisionsOf, logDecision } from "./expert-files.ts";
 import { keptNote } from "./expert-words.ts";
 import { proposeRules } from "./house-rules.ts";
@@ -61,23 +58,6 @@ export function keepPoint(
   if (why)
     void proposeRules(on).then(() => {
       on.onChange();
-    });
-}
-
-// Why?: the Expert explains its point in a short turn of its own (why it
-// matters here, a small example, the principle), as a reply quoting the
-// point; when that turn fails, its `why` line is the reply.
-export function whyPoint(on: PointActs, id: string, point: string): void {
-  const { text, point: found } = pointIn(on.talk(id), point);
-  void on
-    .thinking(id, () => explain(on, id, text, found))
-    .catch(() => null)
-    .then((explained) => {
-      on.talk(id).post({
-        from: "expert",
-        text: explained ?? found.why,
-        reply: { point: found.id, quote: text },
-      });
     });
 }
 

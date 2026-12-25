@@ -98,7 +98,7 @@ test("asked after a change, the Expert posts one point, the rest folded, and Doo
     );
     assert.match(
       factory.seen[2]?.prompt ?? "",
-      /the Expert, asked "The app runs", posted in the chat \(screens\): Free and full .*; it would change: I'd write Full on the full slots\..*Do it, Leave it or Why\?.*explain that idea in a drawing/,
+      /the Expert, asked "The app runs", posted in the chat \(screens\): Free and full .*; it would change: I'd write Full on the full slots\..*Do it or Leave it, or answers in the talk.*explain that idea in a drawing/,
     );
     // Kept in conversation.md with its point.
     assert.equal(

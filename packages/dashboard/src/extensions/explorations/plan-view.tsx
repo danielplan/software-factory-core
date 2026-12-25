@@ -1,6 +1,6 @@
 // The plan as it stands, one text in three parts, written by Doodle while the
 // team talks. A person can write in it themselves; a picture in it points at a
-// card on the board, and a click shows that card. The estimate and Copy for
+// card on the board, and a click shows that card. Copy for
 // GitHub sit on top; the part for Bolt is folded.
 
 import { Check, Copy, Image, Pencil } from "lucide-react";
@@ -15,7 +15,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { useBoardDo } from "./board/frame";
 import { piecesOf } from "./plan-pieces.ts";
 import { useShowOnBoard } from "./show-on-board";
-import { spanWords } from "./span-words";
 
 export function PlanView({
   page,
@@ -136,15 +135,10 @@ function PlanBar({
 }>) {
   const t = useTranslation().t;
   const [copied, setCopied] = useState(false);
-  const { card, spec, exploration } = page;
+  const { spec, exploration } = page;
   const open = exploration.status === "exploring";
   return (
     <div className="flex flex-wrap items-center gap-2.5 border-b border-line-soft px-4 py-2.5">
-      <span className="text-[12.5px] text-muted-foreground">
-        {card?.estimate
-          ? t("explore.card.estimate", { span: spanWords(card.estimate, t) })
-          : t("explore.card.noEstimate")}
-      </span>
       <span className="ml-auto flex flex-wrap gap-2">
         {editing ? (
           <>
