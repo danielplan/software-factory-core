@@ -117,3 +117,28 @@ prototype (done once by mistake, removed again).
 ## Later
 
 - Candidate to split: `upgrade/migrations.ts` grows with every release and reached the size limit while main was merged in (its small file edits moved to `file-edits.ts`); the list of migrations itself could go per release.
+
+## Feature check, round 2: sent back
+
+The eleven points of round 1 were seen working, with three things left (the
+checker's finish). Made in the demo project: X-7 "Sold out today on the start
+page" (run_app, sent in German as #916), test cards on X-3.
+
+Fixed while checking: German step line "Den Experten gefragt".
+
+### Journeys (round 2)
+
+1. **A new idea, made to work in a copy.** Doodle drew a card, ran the app on a
+   second card with "Sold-out day" and "Normal day", called the Expert. Bigger,
+   new tab and start over are there. ![panel](issue-985-check2-days.png)
+2. **The plan.** A click on a paragraph puts "About: …" over the talk box; a
+   picture of a plain card shows it; a picture of the running-app card shows
+   only its text. ![app picture](issue-985-check2-app-picture.png)
+3. **Misbehaving cards.** Only the looping and the erring card stop.
+   ![broken](issue-985-check2-broken.png)
+4. **Sending, in German.** The Expert's message is short; Let Bolt decide makes
+   #916, which then waits for an answer and does not go to To do.
+   ![finding](issue-985-check2-de-finding.png) ![ticket](issue-985-check2-ticket.png)
+5. **After sending.** Plan, Doodle and Expert stay; the app card is an empty
+   grey box. ![sent](issue-985-check2-de-sent.png) ![plan](issue-985-check2-sent-plan.png)
+6. **Phone, German.** No sideways scroll. ![phone](issue-985-check2-de-phone.png)
