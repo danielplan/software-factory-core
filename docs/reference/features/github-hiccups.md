@@ -25,7 +25,7 @@ pauses ten minutes, never stuck, and the factory carries on with it by
 itself, like after Claude's usage limit; a comment on the card makes it try
 sooner. Its run is closed at once, with the step that failed `stopped`.
 
-The Run the checks step asks the same way for what it needs from GitHub: the
+The All tests step asks the same way for what it needs from GitHub: the
 repository's main branch, whether this factory still has the card, and the
 push of the checked work. Only the call that got no answer is made again: the
 checks run once, and the card's work is committed once. The push of Kobble's

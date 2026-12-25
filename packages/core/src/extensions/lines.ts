@@ -19,7 +19,7 @@ export const teamLineSchema = z.object({
   id,
   name: z.string().min(1),
   about: z.string().min(1),
-  leaveOut: z.array(id).min(1),
+  leaveOut: z.array(id),
 });
 
 export const linesFileSchema = z.object({
@@ -27,6 +27,10 @@ export const linesFileSchema = z.object({
 });
 
 export type TeamLine = z.infer<typeof teamLineSchema>;
+
+// Steps the line had once: Build does both now. A line that still names one
+// loads; the upgrade takes the name out.
+export const RETIRED_STEPS = ["refactor", "record-learnings"];
 
 // The label a card carries to walk the line.
 export const lineLabel = (line: string) => `line: ${line}`;
@@ -81,7 +85,7 @@ export function narrowFlow(flow: FlowLine, line: TeamLine): FlowLine {
 // The line a card walks when it is built already and only main moved
 // (Resolve, or the owner's Merge when main moved on since the checks): the runner's
 // steps, with the fixers of those (resolve the clash, fix the checks). No
-// agent step builds, refactors or checks the feature again: the clash is
+// agent step builds or tries the feature again: the clash is
 // settled, the checks run on all of it, and the pull request is updated.
 export function catchUpFlow(flow: FlowLine): FlowLine {
   const line = flow.line.filter((step) => step.who === "runner");
@@ -111,7 +115,11 @@ export function readLines(
     };
   const lines: TeamLine[] = [];
   const problems: string[] = [];
-  for (const line of parsed.data.lines) {
+  for (const read of parsed.data.lines) {
+    const line = {
+      ...read,
+      leaveOut: read.leaveOut.filter((step) => !RETIRED_STEPS.includes(step)),
+    };
     if (lines.some((one) => one.id === line.id)) {
       problems.push(`Two lines are called "${line.id}": the first counts.`);
       continue;

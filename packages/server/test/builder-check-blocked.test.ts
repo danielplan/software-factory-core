@@ -34,7 +34,7 @@ test("a feature check that could not look sends the card to Review marked not pr
     ],
   ]);
   const { claude } = pretendClaude((options) => {
-    if (options.prompt.includes("Your step: Check the feature"))
+    if (options.prompt.includes("Your step: Try it"))
       return "Couldn't test: there is no device acme-emulator.\n\n## Detail\n\nMore.\nSTATUS: setup";
     if (options.prompt.includes("building card"))
       writeFileSync(join(options.cwd, "app", "UNTESTED.md"), "x");
@@ -68,7 +68,7 @@ test("an answer to a card stuck at the feature check resumes at the check, not a
   ]);
   let answered = false;
   const { claude, prompts } = pretendClaude((options) => {
-    if (options.prompt.includes("Your step: Check the feature"))
+    if (options.prompt.includes("Your step: Try it"))
       return answered
         ? "Checked.\nSTATUS: done"
         : ownerQuestion("Which of the two should the servers show?");
@@ -97,7 +97,7 @@ test("an answer to a card stuck at the feature check resumes at the check, not a
   await settled(work);
   assert.equal(built().length, 1);
   assert.equal(
-    prompts.filter((p) => p.includes("Your step: Check the feature")).length,
+    prompts.filter((p) => p.includes("Your step: Try it")).length,
     2,
   );
 });
@@ -152,7 +152,7 @@ async function silentCheck(answers: string[]) {
   const sessions: string[] = [];
   const { claude } = pretendClaude((options) => {
     const id = options.session?.id ?? "";
-    if (options.prompt.includes("Check the feature") || sessions.includes(id)) {
+    if (options.prompt.includes("Your step: Try it") || sessions.includes(id)) {
       sessions.push(id);
       return answers.shift() ?? "Still looking.";
     }

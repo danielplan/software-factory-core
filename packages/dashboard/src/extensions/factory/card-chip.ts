@@ -1,6 +1,6 @@
 // The one small chip a board card shows when it is in a special case (the
 // column already names its stage, so a plain card shows none): building (the
-// step it is on, "Refactor 4 min"), a
+// step it is on, "All tests 4 min"), a
 // question for the owner, paused, held, stuck, something not seen (Review),
 // a pull request that clashes with main, the owner's hint with the builder, waiting for the new Kobble,
 // a hand-off that did not finish. Kept apart from the component so it is
@@ -34,7 +34,7 @@ export type ChipKind =
 export type Chip = {
   kind: ChipKind;
   tint: Tint;
-  // One or two words: "Refactor 4 min", "Clash", "Hint sent".
+  // One or two words: "All tests 4 min", "Clash", "Hint sent".
   label: string;
   // The label in its two parts: the words (in the chip's weight) and what
   // goes with them, lighter and set apart by space (the minutes).
@@ -69,7 +69,7 @@ export function minutesSince(iso: string | null, now: number): number | null {
   return Math.max(1, Math.floor((now - started) / 60_000));
 }
 
-// What a build says: the step it is on ("Refactor", or "Building" before the
+// What a build says: the step it is on ("All tests", or "Building" before the
 // first one begins) and the minutes of that step, lighter. The sessions of a
 // long step are in the panel's sentence, not here.
 function buildingParts(

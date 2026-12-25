@@ -22,9 +22,10 @@ Settings, so each place changes the others. When saving fails, the switch stays
 as it was and the problem is said under it. Switching it on leaves the cards
 already in Review waiting for **Merge**.
 
-A card is merged only while its branch holds the newest main
-(`builder/merge-step.ts`). When main moved, it goes back to **Run the checks**;
-after three times it waits in Review. A code host that cannot merge, or
+A card is merged only when all tests passed on exactly its code, with the
+newest main in it (`builder/merge-step.ts`,
+[the build line](build-line.md#the-same-code-is-never-tested-twice)).
+Otherwise it goes back to **All tests**; after three times it waits in Review. A code host that cannot merge, or
 refuses, leaves it in Review too. When another computer merged in between and
 the merged code differs from what was checked, the builder makes a stuck card
 "Check main: …". One factory merges one card at a time.
@@ -35,7 +36,14 @@ holds the newest main; when main moved, or the pull request clashes or the code 
 the builder with the merge ask, to bring main in, settle the clash and merge
 once every check passes. It walks only the runner's steps (take,
 sync, the checks, the pull request, Everything proven?, Merge) with their fixers, not the whole line
-again ([decision 0058](../../decisions/0058-resolve-only-brings-main-in.md)). A card's pull request button has the
+again ([decision 0058](../../decisions/0058-resolve-only-brings-main-in.md)).
+
+**Try it** looks again on that walk only when the product was changed to get
+there (a clash, red tests). The earlier **Merge** still merges when everything
+is proven (with Auto-merge on), or when nothing is open beyond what the card
+showed in Review. Otherwise the card comes back to Review and says why; changes
+Try it asks for are listed there, with the button that sends them back to be
+built. A card's pull request button has the
 colour of its state: green when it is ready for review, grey as a draft or
 closed (closed is struck through), purple once merged, red when it clashes with
 main, with **Resolve** under it (`board-card.tsx`).

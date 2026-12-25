@@ -1,7 +1,8 @@
 // The build line's "Everything proven?" step: the card goes on to Merge
 // only when the feature check proved every promise, looked at all of it,
 // listed nothing as not checked and the team chose Auto-merge; the
-// owner's own Merge counts as that yes. Else the card ends in Review with
+// owner's own Merge counts as that yes, but not for what a second look found
+// after it (the product changed: try-step.ts). Else the card ends in Review with
 // what is open and why. Read from the check's kept result, nowhere else
 // (hand-over.ts).
 
@@ -19,19 +20,25 @@ import {
 } from "./hand-over.ts";
 import { learnedIn } from "./learned.ts";
 import { builtWords, uncheckedReason } from "./no-checks.ts";
+import { lastReviewReady } from "./not-seen.ts";
 import {
   answerMark,
   learnedMark,
   notCheckedMark,
+  notCheckedOf,
   notProvenMark,
+  notProvenOf,
   proofMark,
   type ReviewAnswer,
 } from "./protocol.ts";
+import type { BoardCard } from "./decide.ts";
 import { askedToMerge } from "./pull-requests.ts";
 import { decideAnswer, isCheckAgain } from "./review-answer.ts";
 import type { Outcome } from "./walk.ts";
 
 export type ProvenTools = HandOverTools & {
+  // What Try it found when it looked again in this job or one cut off.
+  triedAgain?: () => { changes?: string } | undefined;
   // Whether the team chose Auto-merge, read when the question is asked.
   mergeOnGreen?: () => boolean;
 };
@@ -54,25 +61,66 @@ export async function askIfProven(
   doubts: string[],
   calls: HandOverCalls,
 ): Promise<Outcome> {
-  if (askedToMerge(tools.card)) return { kind: "pass" };
+  const again = tools.triedAgain?.();
+  const open =
+    again?.changes === undefined
+      ? await whyOpen(tools, doubts, again !== undefined)
+      : { why: LOOKED_AGAIN_CHANGES, changes: again.changes };
+  if (open === null) return { kind: "pass" };
+  await toReview(tools, doubts, calls, open);
+  return { kind: "end", to: "review" };
+}
+
+// Why the card waits in Review; null: it is merged. `again`: Try it looked
+// again after the owner's last word, so their Merge does not cover what that
+// look found open.
+async function whyOpen(
+  tools: ProvenTools,
+  doubts: string[],
+  again: boolean,
+): Promise<{ why?: string } | null> {
+  const asked = askedToMerge(tools.card);
+  if (asked && !again) return null;
   const copy = (await tools.at.build()).path;
   const found = foundFor(copy, tools.card, doubts);
-  if (tools.mergeOnGreen?.() && everythingProven(found))
-    return { kind: "pass" };
-  await toReview(tools, doubts, calls);
-  return { kind: "end", to: "review" };
+  if (tools.mergeOnGreen?.() && everythingProven(found)) return null;
+  if (!asked) return {};
+  return newlyOpen(found, tools.card) ? { why: LOOKED_AGAIN_OPEN } : null;
+}
+
+const LOOKED_AGAIN_CHANGES =
+  "Try it looked again after the product changed and asks for changes";
+// The card's button then sends what it asks for back to be built.
+const sendBack = (changes: string): ReviewAnswer => ({
+  kind: "broken",
+  say: changes,
+  tryReal: "",
+  tried: false,
+});
+const LOOKED_AGAIN_OPEN =
+  "Try it looked again after the product changed, and something is open that was not when you pressed Merge";
+
+// Whether something is open that the owner did not see on the card's last
+// note in Review.
+function newlyOpen(found: Found, card: Pick<BoardCard, "thread">): boolean {
+  const seen = lastReviewReady(card.thread)?.body ?? "";
+  const known = new Set([...notProvenOf(seen), ...notCheckedOf(seen)]);
+  return (
+    [...found.notProven, ...found.notChecked].some((one) => !known.has(one)) ||
+    (found.limited !== null && !seen.includes(found.limited))
+  );
 }
 
 // The card ends in Review: its note says what is open, or why it waits.
 // What was not proven, what was not checked, the design rules learned and
 // the proof list ride on the note as hidden marks, so the card shows them;
 // Merge asks first when something was not proven. `why`: why a card that
-// was to be merged was not.
+// was to be merged was not; `changes`: what a second look asks for.
 export async function toReview(
   tools: ProvenTools,
   doubts: string[],
   { call }: HandOverCalls,
-  why: string | null = null,
+  { why = null, changes }: { why?: string | null; changes?: string } = {},
 ): Promise<void> {
   const { card, cards, codeHost, at } = tools;
   const copy = (await at.build()).path;
@@ -82,26 +130,31 @@ export async function toReview(
   const found = foundFor(copy, card, doubts, (file) =>
     codeHost.fileLink(commit, file),
   );
+  // Changes asked for by a second look leave no result: the one from before
+  // the product changed, which the card's last note still carries, is out.
+  const proof = changes ? null : found.proof;
   const made = await call(() => codeHost.find(branchOf(card.number)));
   const base = await call(() => codeHost.baseBranch());
   const changed = await changedFiles(copy, base);
   await call(() =>
     tools.say(
-      reviewNote(made?.url ?? "The pull request", found, {
-        why,
-        none: uncheckedReason(copy, tools.available, changed),
-        off: !tools.mergeOnGreen?.(),
-        learned: learnedIn(copy, card.number),
-        answer: decideAnswer(
-          found.proof,
-          found.answer,
-          found.notProven.length,
-          {
-            realAi: realAiOf(copy, tools.available).map((one) => one.name),
-            again: card.thread.some((m) => isCheckAgain(m.body)),
-          },
-        ),
-      }),
+      reviewNote(
+        made?.url ?? "The pull request",
+        { ...found, proof },
+        {
+          why,
+          changes,
+          none: uncheckedReason(copy, tools.available, changed),
+          off: !tools.mergeOnGreen?.(),
+          learned: learnedIn(copy, card.number),
+          answer: changes
+            ? sendBack(changes)
+            : decideAnswer(proof, found.answer, found.notProven.length, {
+                realAi: realAiOf(copy, tools.available).map((one) => one.name),
+                again: card.thread.some((m) => isCheckAgain(m.body)),
+              }),
+        },
+      ),
       "review-ready",
     ),
   );
@@ -113,12 +166,14 @@ function reviewNote(
   found: Found,
   {
     why,
+    changes,
     none,
     off,
     learned,
     answer,
   }: {
     why: string | null;
+    changes: string | undefined;
     // Why no check ran, when none did (no-checks.ts).
     none: string | null;
     off: boolean;
@@ -135,6 +190,7 @@ function reviewNote(
   ].join("\n");
   return [
     headline(url, found, { why, none, off }),
+    ...(changes ? [`**Changes asked for**\n\n${changes}`] : []),
     ...openSections(found),
     ...listed("Learned", learned),
     marks,

@@ -126,7 +126,7 @@ const on = { mergeOnGreen: () => true };
 test("to Done: built, proven and merged, after a red check and a change sent back", async () => {
   let checks = 0;
   const { copy, folder, kept, claude } = await stage((prompt) =>
-    prompt.includes("Your step: Check the feature") && ++checks === 1
+    prompt.includes("Your step: Try it") && ++checks === 1
       ? "1. No way to add the first item.\nSTATUS: back"
       : null,
   );
@@ -150,6 +150,19 @@ test("main moved: back to the checks, then merged", async () => {
       await mainMoves(folder);
     }),
   });
+  assert.equal(kept.get(2)?.stage, "done");
+});
+
+test("Try it changes the product: back to the tests, then merged", async () => {
+  const { copy, folder, kept, claude } = await stage();
+  const fixes: Parameters<typeof setUp>[1] = {
+    run: async (options) => {
+      if (options.prompt.includes("Your step: Try it"))
+        writeFileSync(join(options.cwd, "app", "WORD.md"), "a word");
+      return await claude.run(options);
+    },
+  };
+  await walk(kept, fixes, copy, { ...on, codeHost: merging(folder).codeHost });
   assert.equal(kept.get(2)?.stage, "done");
 });
 
@@ -260,7 +273,7 @@ test("to Done with nothing to change, to open no pull request", async () => {
     run: (options) =>
       Promise.resolve({
         ok: true,
-        text: options.prompt.includes("Your step: Check the feature")
+        text: options.prompt.includes("Your step: Try it")
           ? found({ promises: [proven("x")] })
           : "Done.\nSTATUS: done",
       }),

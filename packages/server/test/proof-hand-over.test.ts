@@ -63,7 +63,7 @@ function neverMerging() {
   return { prs, codeHost };
 }
 
-const CHECK = "Your step: Check the feature";
+const CHECK = "Your step: Try it";
 const UNPROVEN = [
   proven("The page greets."),
   notProven("The greeting changes with the name.", "the page never reads it."),

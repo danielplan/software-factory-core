@@ -15,7 +15,7 @@ import { cardFour } from "./card-four.ts";
 // pushed: asked again, the card goes on. Only a GitHub that stays silent
 // pauses the card, which carries on by itself ten minutes later.
 
-const CHECKS = "Run the checks";
+const CHECKS = "All tests";
 const SILENT = "fatal: unable to access GitHub: Could not resolve host";
 
 // What misses its answer during the checks, so many times.

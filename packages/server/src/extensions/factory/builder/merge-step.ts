@@ -1,7 +1,7 @@
 // The build line's "Merge" step, its last: merges the card's pull request,
-// only while the branch that passed the checks holds the newest main. Main
-// that moved (another card merged first) sends the card back to the checks,
-// which bring it in (walk.ts, at most MERGE_ROUNDS times, then Review).
+// only when all tests passed on exactly this code, with the newest main in it.
+// Otherwise (another card merged first) the card goes back to the tests,
+// which bring main in (walk.ts, at most MERGE_ROUNDS times, then Review).
 // Cards ready together go one at a time. When another computer merged in
 // between, so the merged code is not what was checked, a card says so;
 // nothing is run again. A code host that cannot merge leaves the card in
@@ -12,13 +12,13 @@ import { run } from "@software-factory/core";
 import { branchOf } from "../../../cards/cards.ts";
 import { headOf } from "../../../push.ts";
 import { changedFiles } from "./checks.ts";
-import type { HandOverCalls } from "./hand-over.ts";
+import { CHANGED_SINCE_TESTS, type HandOverCalls } from "./hand-over.ts";
+import { codeOf } from "./kept.ts";
 import { builtWords, uncheckedReason } from "./no-checks.ts";
 import { type ProvenTools, toReview } from "./proven-step.ts";
 import type { Outcome } from "./walk.ts";
 
 export type MergeStepTools = ProvenTools & {
-  onActivity: (line: string) => void;
   // Runs one merge at a time in this factory.
   inMergeTurn: <T>(work: () => Promise<T>) => Promise<T>;
 };
@@ -32,7 +32,7 @@ export async function mergeCard(
 ): Promise<Outcome> {
   const { card, codeHost, at } = tools;
   const leave = async (why: string): Promise<Outcome> => {
-    await toReview(tools, doubts, calls, why);
+    await toReview(tools, doubts, calls, { why });
     return { kind: "end", to: "review" };
   };
   const merge = codeHost.merge;
@@ -48,6 +48,8 @@ export async function mergeCard(
   return await tools.inMergeTurn(async () => {
     if (!(await holdsNewestMain(copy, base)))
       return { kind: "fail", report: MAIN_MOVED };
+    if ((await codeOf(copy)) !== tools.tested())
+      return { kind: "fail", report: CHANGED_SINCE_TESTS };
     tools.onActivity("Merging the pull request");
     let commit: string;
     try {

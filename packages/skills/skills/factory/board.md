@@ -44,12 +44,11 @@ signal to fix. You are on the card's branch in the factory's
 own working copy; it has its own settings files, made from the examples.
 
 - Follow the factory's workflow: open the run file with the agreed plan
-  (`factory/runs/issue-<card number>-short-name.md`, linking the card), then `implement`, `refactor`
-  and `record-learnings`, one step per turn as the prompt says. Between
-  them a checker that did not build it (`check-feature`) tries the
-  feature in its own conversation; what it sends back is a change list
-  to make before anything else. When the prompt says earlier work exists,
-  follow what it says about the run file.
+  (`factory/runs/issue-<card number>-short-name.md`, linking the card), then
+  `implement`. The factory runs all tests, and only then does a checker that
+  did not build it (`check-feature`) try the feature; what it sends back is a
+  change list to make first. When the prompt says earlier work exists, follow
+  what it says about the run file.
 - **Look at the card itself before building** ([first-look.md](first-look.md)):
   whether its problem still happens (`done` with `already_done`), and whether a
   step of its plan is still the owner's call (stop at the start, ask,
@@ -58,11 +57,9 @@ own working copy; it has its own settings files, made from the examples.
   every state it lists: [from-a-prototype.md](from-a-prototype.md) says how.
 - Commit as you go (`git commit` only); leave nothing uncommitted.
 - Install packages where they are missing before running anything.
-- Check lightly while you build, fully once. While building, run the tests
-  for what you changed and the type check; run the product's full verify
-  command (its `product.json`) once, when the scope is built. The factory
-  runs it again before the pull request, so never run it twice for the same
-  code, and in a round of fixing run only the check that failed.
+- Check lightly: run the tests near what you changed and the type check. The
+  factory runs the full check next, on all of it, so in a round of fixing
+  run only the check that failed.
 - Words people see, every state a screen can be in, and screenshots:
   [building-screens.md](building-screens.md).
 - Stop only for a real problem that only the owner can solve, and decide the rest yourself: [stopping.md](stopping.md) says which is which.

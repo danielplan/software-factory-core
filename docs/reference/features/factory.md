@@ -65,7 +65,8 @@ name; a runner step (the factory's own code) is a grey square. A fixer
 (Resolve conflicts, Fix the checks) sits under the step it fixes; red dashed
 arrows say what a failure does, and a hand marks a step that can stop and
 ask. **Everything proven?** is a diamond; Review and Done are both drawn as
-ends, and an arrow goes back from Merge when main moved. With Auto-merge
+ends, and arrows go back from Open the pull request and Merge to All tests
+when the code (or main) changed after the tests passed. With Auto-merge
 off the map shows that every card goes to Review; the switch is on the
 decision step. Choosing a step opens what it is over the chart: who does it, which
 extension adds it, its skill, its limit, where it goes when it passes or
@@ -80,37 +81,6 @@ links to **Run of #N**: its last run on the line, each step passed, failed
 next to its working copies (`build-runs.json`, the newest 30,
 `builder/build-runs.ts`; `GET /api/kobble/factory/runs`).
 
-### The team's own lines
-
-A team can keep other lines beside it, in `factory/lines.json` (core
-`lines.ts`, read by the server's `lines.ts`): each has an id, a name, a line
-saying what it is for, and the agent steps of the default line it leaves out.
-
-```json
-{
-  "lines": [
-    {
-      "id": "short",
-      "name": "Short line",
-      "about": "Small changes, built and merged quickly.",
-      "leaveOut": ["refactor", "record-learnings"]
-    }
-  ]
-}
-```
-
-A card carrying the label `line: short` walks that line; every other card
-walks the default one. The runner's steps (take the card, sync, the checks,
-the pull request) are never left out, so every card is still checked and
-goes through a pull request; neither is a step another kept step goes back
-to (Check the feature goes back to Implement), and a fixer goes with the step
-it fixes. A line that breaks these is left out and said among the factory's
-problems. A team's line may also leave out Check the feature itself (nothing
-goes back to it): its cards then reach Review without that check, so the
-example above keeps it.
-"How it builds" then offers **Every card** and each line above the chart,
-and draws the one chosen; an opened card says which line it is built on.
-
 ## The builder
 
 **Bolt**, the builder, works the cards in To do, up to five at once (Settings
@@ -123,7 +93,7 @@ was at work: Explorations estimates a hand-off from the last built cards
 
 It walks the card's build line (the default one, or the team's line its
 label chooses), the one "How it builds" shows, step by step
-(`builder/walk.ts`, what each step does in `builder/build-line.ts`). Every
+(`builder/walk.ts`, what each step does in `builder/build-line.ts` and `builder/try-step.ts`). Every
 agent step is a turn of the same Claude Code conversation, told which step
 it is on and which skill to follow, except the feature check, which keeps a
 conversation of its own (`conversation: "own"` on the step). Each new
@@ -133,74 +103,9 @@ checks or git hooks included, reviewed in its pull request; when the
 session refuses an action the card needs, the builder stops and asks on the
 card instead of looking for a way around it.
 
-1. **Take the card** (In progress, "started") and **sync with main**: the
-   latest main is merged into its branch, `factory/issue-<number>`, before
-   any work; a clash goes to **Resolve conflicts** (`resolve-conflicts`),
-   which gets one more go at what still clashes, and what it cannot settle
-   goes back to the team (a run that failed before trying is a failure, not
-   a question). Main may move again while a clash is settled: a second
-   clash gets a second round before the card stops. A lessons page that
-   clashes (a page of a `lessons/` folder or a `lessons.md`) keeps both
-   sides: only the other files go to Resolve conflicts
-   (`packages/core/src/copies/main-merge.ts`). A merge left open, or
-   conflict markers the branch committed, clash too. Before taking a card from
-   To do (`builder/take-guards.ts`): one whose pull request is merged
-   already, with nothing asked since, goes to Done ("nothing-to-change")
-   instead of being built again; one the owner's last comment says was
-   merged into another card ("merged into #12", "duplicate of #12") is not
-   taken, and waits in Backlog, stuck, with a question. A card that is built already and only needs the newest main
-   (since it was handed over the owner said only Resolve's or Merge's
-   words)
-   walks just the runner's steps and their fixers (`catchUpFlow`,
-   `onlyCatchesUp`): sync, Resolve conflicts when it clashes, the checks,
-   the pull request, Everything proven?, Merge. The copy's
-   packages follow main's lock file, cloned or installed ([the builder's working copies](build-copies.md)). An install that stops on
-   links leading round in a circle (`ELOOP`) removes the copy's
-   `node_modules` folders and installs once more. An upgrade card from an
-   earlier Kobble ("Upgrade Kobble to 0.15.0") whose release main already
-   pins, or a newer one, is said done ("nothing-to-change") and goes to Done
-   without a conversation (`builder/upgrade-card.ts`). Then [**Check if main fixes it**](main-check.md) before Implement.
-2. **Implement** (`implement`), test-first. The card's text is the plan
-   ([decision 0004](../../decisions/0004-hand-off-card-is-the-plan.md)); a
-   card with a prototype starts from the prototype's code and look
-   ([decision 0003](../../decisions/0003-build-from-the-agreed-prototype.md)).
-   It is up to three sessions in a row: a session that ends unfinished is
-   followed by the next, with a short note on the card; two sessions in a
-   row that add no commit end it. What it says when it is done becomes the
-   pull request's description ([typed finish](stuck-cards.md)). It first looks whether the card's problem
-   still happens; when not, it builds nothing (`already_done`) and
-   the card goes to Done ("nothing-to-change") with what it saw.
-3. **Refactor** (`refactor`, once per card: work the check sends back
-   goes from Implement straight to the check again, `once` on the step),
-   then **Check the feature**
-   (`check-feature`): every card on the default line is checked once (a
-   [team's own line](#the-teams-own-lines) may leave it out), by a checker that did not
-   build it, in its own conversation, using the running product
-   like a person ([the feature check](feature-check.md)): journeys
-   clicked through to the end, errors hunted. A flow needing a sign-in or
-   live AI with no stand-in makes it [limited](limited-feature-check.md); one
-   it could not click through otherwise is limited too. What needs changes goes back to Implement as a change list
-   (`back`), up to two rounds. When the factory closed on a job
-   after its check passed (a restart), the next job skips the
-   check while Implement and Refactor commit nothing new
-   (`build-runs.json`).
-4. **Record learnings** (`record-learnings`), and one more round when the
-   branch still owes the knowledge base (`knowledge-kept.ts`).
-5. **Run the checks**: main again if it moved (`builder/newest-main.ts`),
-   each changed product's checks, the knowledge base's and a team
-   extension's checks, then a commit and push through the repository's own
-   git hooks ([the builder's checks](factory-checks.md)). A check that runs longer than an hour is stopped with all it
-   started (`builder/shell.ts`) and counts as red, so a test waiting on a
-   service that no longer answers cannot hold the card in the checks.
-   Red goes to **Fix the checks** (`fix-checks`), up to three
-   rounds. Only work whose checks pass is pushed; there are no draft pull
-   requests ([decision 0007](../../decisions/0007-push-only-passing-work.md)).
-6. **Open the pull request** where the code lives (the `code` slot). A branch
-   with no change from main has no pull request: the builder found the card
-   done already, says so with what it found ("nothing-to-change"), and the
-   card goes to Done.
-7. **Everything proven?** then **Merge**: the card goes to Done merged, or
-   to Review with what is open ([merging](merging.md)). Nothing runs after it.
+It takes the card and syncs it with main, then goes through four steps:
+**Build**, **All tests**, **Try it** and **Merge**. Each step, the team's own
+lines and what is kept for a later job: [the build line](build-line.md).
 
 The line as drawn (**How it builds**) is all the builder does: a step ends a
 card only where an arrow goes, Review or Done, and a step that cannot go on
@@ -212,7 +117,7 @@ failed with the error, and the card waits in Backlog, stuck, instead of
 being taken again at once.
 A card in Review changes only through **Ask for a change** in its panel:
 the owner says what to change, the card goes back to To do, and the builder
-walks the line again on the same branch (Implement starts from the ask) and
+walks the line again on the same branch (Build starts from the ask) and
 updates the same pull request. Comments written on the pull request start
 nothing (`POST /api/kobble/factory/change`, like Resolve).
 When Claude's usage limit stops a job, the card says so and waits where it

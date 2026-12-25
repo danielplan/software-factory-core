@@ -73,10 +73,11 @@ export function LineChoice({
       {chosen && (
         <p className="text-[13px] text-muted-foreground">
           {chosen.about}{" "}
-          {t("factory.flow.lineAbout", {
-            label: chosen.label,
-            steps: chosen.leaveOut.map(nameOf).join(", "),
-          })}
+          {chosen.leaveOut.length > 0 &&
+            t("factory.flow.lineAbout", {
+              label: chosen.label,
+              steps: chosen.leaveOut.map(nameOf).join(", "),
+            })}
         </p>
       )}
     </div>

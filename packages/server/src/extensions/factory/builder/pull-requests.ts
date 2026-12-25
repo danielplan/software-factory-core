@@ -36,7 +36,7 @@ export function askedToMerge(card: Pick<BoardCard, "thread">): boolean {
 
 // The owner's last words on the card, since it was last handed over, are the
 // ask to check the feature again (review-answer.ts): only the feature check
-// is walked again, not Implement or Refactor.
+// is walked again, not Build.
 export function askedToCheckAgain(card: Pick<BoardCard, "thread">): boolean {
   const handed = card.thread.findLastIndex(
     (m) => readNote(m.body) === "review-ready",

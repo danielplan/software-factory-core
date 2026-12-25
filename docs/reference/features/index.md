@@ -8,7 +8,7 @@ Feature behavior, implementation, and checks. Server test names refer to `packag
 
 | Feature                                                          | What it is                                                                                   | Brought by     | Page                 |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------- | -------------------- |
-| [The Factory](factory.md)                                        | The board, Bolt the builder, stuck cards, [one session](one-session.md)                      | Factory        | `/factory`           |
+| [The Factory](factory.md)                                        | The board, Bolt, [the build line](build-line.md), [one session](one-session.md)              | Factory        | `/factory`           |
 | [Factory readiness and run history](factory-history.md)          | Preparing build tools and tracking stops and retries                                         | Factory        | `/factory/flow`      |
 | [Stuck and paused cards](stuck-and-paused-cards.md)              | Stuck, Pause, Resume, Take it back, Close card                                               | Factory        | `/factory`           |
 | [Stuck cards](stuck-cards.md)                                    | The four kinds of stop, the typed finish                                                     | Factory        | `/factory`           |

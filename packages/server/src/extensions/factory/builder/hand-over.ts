@@ -13,6 +13,8 @@ import type { Available } from "@software-factory/core";
 import type { Cards } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import { headOf } from "../../../push.ts";
+import { commitTurn, publishBranch } from "./branches.ts";
+import { codeOf } from "./kept.ts";
 import { changedFiles } from "./checks.ts";
 import { readCheck } from "./check-file.ts";
 import type { CodeHostCall } from "../../../code-host-calls.ts";
@@ -44,7 +46,14 @@ export type HandOverTools = {
   available: Available;
   at: { build: () => Promise<{ path: string }> };
   say: (text: string, note: Note) => Promise<void>;
+  onActivity: (line: string) => void;
+  // The code all tests passed on (kept.ts).
+  tested: () => string | undefined;
+  stillOurs?: () => Promise<void>;
 };
+
+export const CHANGED_SINCE_TESTS =
+  "The code changed since all tests passed on it.";
 
 // The calls: one for each ask of GitHub, and one for opening the pull
 // request as a whole (it asks a few times).
@@ -118,6 +127,14 @@ export async function openPullRequest(
     await call(() => cards.move(card.number, "done"));
     return { kind: "end", to: "done" };
   }
+  // What was changed since the tests (a word Try it fixed) is tested before
+  // it is pushed; the run file and pictures are pushed as they are.
+  await commitTurn(copy, card, tools.onActivity);
+  if ((await codeOf(copy)) !== tools.tested())
+    return { kind: "fail", report: CHANGED_SINCE_TESTS };
+  await tools.stillOurs?.();
+  const refused = await publishBranch(copy, card, call);
+  if (refused !== null) return { kind: "fail", report: refused };
   // A card says "every check passes" only when checks ran.
   const none = uncheckedReason(copy, tools.available, changed);
   // The proof pictures are linked in the commit that was pushed, so they

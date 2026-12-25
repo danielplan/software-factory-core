@@ -26,6 +26,7 @@ import { companyOf } from "./company-of.ts";
 import { designPagesNamed } from "./design-pages.ts";
 import { kindsKitsNowKnow } from "./kinds-kits.ts";
 import { knowledgeShape } from "./knowledge-shape.ts";
+import { retiredStepsLeftOut } from "./lines-steps.ts";
 import { onePagePerStage } from "./one-page-per-stage.ts";
 import { prototypeResetSaid } from "./prototype-reset.ts";
 import { scratchLeftOutSaid } from "./scratch-left-out.ts";
@@ -204,6 +205,12 @@ export const MIGRATIONS: Migration[] = [
     about:
       "Checks and tests leave the factory's scratch folder out: each product's own settings say so",
     run: scratchLeftOutSaid,
+  },
+  {
+    version: "0.16.6",
+    about:
+      "Build ends with tidying up and writing down what it learned: your own lines no longer name Refactor or Record learnings",
+    run: ({ root }) => retiredStepsLeftOut(root),
   },
 ];
 

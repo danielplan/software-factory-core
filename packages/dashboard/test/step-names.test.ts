@@ -6,6 +6,7 @@ import { LOCALES } from "../src/i18n/locale.ts";
 import { messagesIn } from "../src/i18n/messages.ts";
 import {
   CORE_STEPS,
+  RETIRED_STEPS,
   firstSentence,
   stepDoes,
   stepName,
@@ -22,7 +23,9 @@ const de = messagesIn("de");
 test("every step of the core's line has its words in every language", () => {
   assert.deepEqual(
     [...CORE_STEPS].sort((a, b) => a.localeCompare(b)),
-    FACTORY_FLOW.map((one) => one.id).sort((a, b) => a.localeCompare(b)),
+    [...FACTORY_FLOW.map((one) => one.id), ...RETIRED_STEPS].sort((a, b) =>
+      a.localeCompare(b),
+    ),
   );
   for (const locale of LOCALES) {
     const t = messagesIn(locale);

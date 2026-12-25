@@ -9,7 +9,7 @@
 A board card is quiet: its number, the type as a small coloured icon (the
 name is its tooltip) and its title. The column names the stage, so only a
 special case shows a small chip top right: the step a building card is on,
-**Refactor 4 min** (the step in the chip's weight, the minutes of that step
+**All tests 4 min** (the step in the chip's weight, the minutes of that step
 lighter beside it, no dot between; **Building** only before the first step
 begins), grey when another computer builds it; **Waiting**, **Hint
 sent**, **Clash** (red border), or a pause or question from the status sign.

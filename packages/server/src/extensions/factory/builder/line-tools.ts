@@ -5,6 +5,7 @@ import type { Available } from "@software-factory/core";
 import type { Cards } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import type { PullRequestLeft } from "./build-runs.ts";
+import type { Kept } from "./kept.ts";
 import type { StepNeeds } from "./copy-products.ts";
 import type { CheckResult } from "./check-result.ts";
 import type { Shell } from "./checks.ts";
@@ -76,11 +77,15 @@ export type LineTools = {
   // everything and stopped only at handing it over (build-runs.ts): the line
   // that follows hands it over and does nothing else.
   description?: string;
-  checkedHead?: string;
   notProven?: string[];
+  // What the card's run kept (kept.ts), and hears what it keeps next.
+  kept?: Kept;
+  onKeep?: (kept: Kept) => void;
   // The card only takes in the newest main (catchUpFlow): the job builds
-  // and checks nothing.
+  // nothing, and tries only a product changed since it was tried.
   catchUp?: boolean;
+  // The job only hands the card over (only-pull-request.ts): the same.
+  handingOnly?: boolean;
   // Hears what the builder did not prove, kept with the card's run.
   onDoubts?: (doubts: string[]) => void;
   // Hears that GitHub did not answer while the pull request was opened:

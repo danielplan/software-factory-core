@@ -101,9 +101,14 @@ test("the builder's guides take a prototype's states as the full list and expect
     board,
     /Its states are the full list, not a start\.\*\* Each is a moment of the feature and opens by its address/,
   );
-  const check = readFileSync(
-    join(guidesFolder, "..", "skills", "check-feature", "SKILL.md"),
-    "utf8",
-  ).replace(/\s+/g, " ");
-  assert.match(check, /every state the prototype lists, by its address/);
+  const checker = (name: string) =>
+    readFileSync(
+      join(guidesFolder, "..", "skills", "check-feature", name),
+      "utf8",
+    ).replace(/\s+/g, " ");
+  assert.match(checker("SKILL.md"), /\[against\.md\]\(against\.md\)/);
+  assert.match(
+    checker("against.md"),
+    /every state the prototype lists, by its address/,
+  );
 });

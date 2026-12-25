@@ -81,12 +81,10 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
       "sync:passed",
       "check-main:passed",
       "implement:passed",
-      "refactor:passed",
-      "check-feature:passed",
-      "record-learnings:passed",
       "checks:failed",
       "fix-checks:passed",
       "checks:passed",
+      "check-feature:passed",
       "pull-request:passed",
       "proven:passed",
     ],
@@ -435,7 +433,7 @@ test("the feature check runs in a conversation of its own and sends a change lis
   let built = 0;
   const { claude, prompts } = pretendClaude((options) => {
     const session = options.session ?? { id: "", resume: false };
-    if (options.prompt.includes("Your step: Check the feature")) {
+    if (options.prompt.includes("Your step: Try it")) {
       checker.push(session);
       return checker.length === 1
         ? "1. The empty list has no way to add the first item.\nSTATUS: back"
@@ -460,7 +458,7 @@ test("the feature check runs in a conversation of its own and sends a change lis
   assert.ok(builder.every((one) => one.id !== checker[0]?.id));
   const rebuild = prompts.filter((p) => p.includes("building card"))[1] ?? "";
   assert.match(rebuild, /no way to add the first item[\s\S]*## The run file/);
-  const again = prompts.filter((p) => p.includes("Check the feature"))[1] ?? "";
+  const again = prompts.filter((p) => p.includes("Your step: Try it"))[1] ?? "";
   assert.match(again, /Check that each change you asked for is made/);
 });
 

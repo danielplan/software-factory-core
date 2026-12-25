@@ -32,7 +32,7 @@ line with what it built before each pull request.
   `packages/knowledge-base/src/rules.ts`). A page past 1200 words gets a hint
   to split it.
 - **Page size:** a page that grows past 1200 words is refused at the commit
-  (`software-factory check-size`). The `record-learnings` step runs that check
+  (`software-factory check-size`). The `record-learnings` skill runs that check
   on its staged pages before it finishes, and puts a lesson whose page is full
   on a new topic page listed in the lessons index.
 - **In a company:** `npx software-factory check-docs` runs them on the
@@ -58,7 +58,7 @@ the builder and the feature check work from the same pages.
    (`packages/skills/guides/exploration-design-rules.md`).
 2. **A clash** with a rule is asked in the chat at once, in the question box:
    keep the rule or replace it, each answer saying what it does, or own words.
-3. **The builder** writes the rule at Record learnings, only from the team's
+3. **The builder** writes the rule at the end of Build, only from the team's
    words and picks, into the product's pages, on the card's branch: the rule
    in one line, a line of context, good beside not with why
    (`packages/skills/skills/record-learnings/design-rules.md`). No hand-off,

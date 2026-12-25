@@ -72,3 +72,4 @@ one choice each, with the options considered and the reasons.
 - [0112: The test files run side by side, each in a process of its own](0112-test-files-run-side-by-side.md)
 - [0113: The drawn line is the whole logic: merge only when everything is proven](0113-the-drawn-line-is-the-whole-logic.md)
 - [0114: Folders go when their card or exploration is done, never with work still needed](0114-folders-go-when-their-card-is-done.md)
+- [0115: Build, all tests, try it, merge: the same code is never tested twice](0115-build-all-tests-try-it-merge.md)

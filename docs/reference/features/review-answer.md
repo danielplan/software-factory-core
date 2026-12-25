@@ -58,8 +58,8 @@ Nothing merges by itself because of an answer; Auto-merge keeps its rules.
   stops asking. A new hand-off starts again.
 - **Check again** puts the card back in To do with "Please check the feature
   again" and what to try for real. The builder walks the line from the feature
-  check on (Implement and Refactor are skipped: `askedToCheckAgain` in
-  `builder/pull-requests.ts`, `resumeAt` in `builder/jobs.ts`), so the card
+  check on (Build and All tests are skipped: `askedToCheckAgain` in
+  `builder/pull-requests.ts`, `resumedAt` in `builder/jobs.ts`), so the card
   shows as building while it is checked, and the new answer replaces the old.
 - **Send back to the builder** puts the card back in To do with the fault as the
   change to make, and a sentence of the owner's if they wrote one.

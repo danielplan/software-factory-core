@@ -46,7 +46,13 @@ export function answerOf(check: CheckResult | null): Written | null {
   };
 }
 
-// The answer, corrected. Only a card with a feature check (a Proof) has one.
+// Without a Proof the only answer kept is "broken".
+const brokenOnly = (written: Written | null): ReviewAnswer | null =>
+  written?.kind === "broken" ? { ...written, tried: false } : null;
+
+// The answer, corrected. Only a card with a feature check (a Proof) has one,
+// but for "broken": changes a second look asks for come with no Proof
+// (proven-step.ts).
 // `unseen`: how many things were not seen (promises not proven, or the
 // owner's word that no proof is needed). Nothing unseen is "Ready to merge",
 // whatever was written; something unseen is never "Ready to merge" (it is
@@ -63,7 +69,7 @@ export function decideAnswer(
     again: false,
   },
 ): ReviewAnswer | null {
-  if (proof === null) return null;
+  if (proof === null) return brokenOnly(written);
   const said = (kind: AnswerKind, keep: boolean): ReviewAnswer => ({
     kind,
     say: keep ? (written?.say ?? "") : "",

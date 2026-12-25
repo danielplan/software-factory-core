@@ -33,7 +33,7 @@ import { found } from "./pretend-finish.ts";
 // branch holds the newest main, else Review or back to the checks, and
 // nothing runs after the merge.
 
-const CHECK = "Your step: Check the feature";
+const CHECK = "Your step: Try it";
 const checkSays = (result: Parameters<typeof found>[0]) => (prompt: string) =>
   prompt.includes(CHECK) ? found(result) : null;
 
@@ -212,11 +212,12 @@ test("main moved: the card is checked again with it, then merged; red there is f
   assert.equal(kept.get(2)?.stage, "done");
   assert.deepEqual(stages, ["doing", "doing", "doing"]);
   assert.ok(prompts.some((one) => one.includes("1 test failed")));
-  assert.deepEqual(stepsOf(runs).slice(-7), [
+  assert.deepEqual(stepsOf(runs).slice(-8), [
     "merge:failed",
     "checks:failed",
     "fix-checks:passed",
     "checks:passed",
+    "check-feature:passed",
     "pull-request:passed",
     "proven:passed",
     "merge:passed",

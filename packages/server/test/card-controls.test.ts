@@ -86,7 +86,7 @@ test("Pause stops a building card at a safe point, keeps its branch and frees it
   const two = kept.get(2);
   assert.equal(two?.stage, "doing");
   assert.equal(readNote(lastOf(two)), "held");
-  assert.match(lastOf(two), /Paused at \*\*Implement\*\*/);
+  assert.match(lastOf(two), /Paused at \*\*Build\*\*/);
   assert.equal(
     await run("git", ["-C", source, "show", "factory/issue-2:app/WIP.md"]),
     "half done",
