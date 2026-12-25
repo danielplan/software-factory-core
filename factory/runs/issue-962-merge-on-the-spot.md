@@ -74,3 +74,25 @@ Each test failed before its fix.
 
 `npm run verify:all` passes: 2585 tests, none failing. Nothing on screen
 changed.
+
+## Feature check, round 2 (25 December): sent back
+
+The three fixes of round 1 hold (their tests read and run). In the running
+demo, with the real AI, two small cards (#913, #914) built by the demo's
+builder, both changing the README heading:
+
+1. **Merge #913 from its panel, Bolt off:** merged at once, card in Done.
+2. **Merge on #914's clash box:** the line said "Bringing in main" for the
+   whole 22 seconds while the agent settled; then one question in Review.
+   The agent's own question (which heading?) is not on the card.
+3. **Merge again, then Stop:** the server said "settling, 1 file" after
+   0.9 s, the screen still "Bringing in main" 7 s later. Stop ended it within
+   about a second: Review, nothing merged, said on the card.
+   ![behind](factory/runs/issue-962-r2-settling.png)
+   ![the question](factory/runs/issue-962-r2-stopped.png)
+
+A script of the check to seed merge requests in the demo was blocked by auto
+mode, so the demo's builder made them instead.
+
+Later: with Bolt off the board does not mark a new clash (as on main), so
+the clash box with Resolve does not appear.
