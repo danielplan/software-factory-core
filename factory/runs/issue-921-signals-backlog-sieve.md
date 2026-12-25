@@ -75,3 +75,19 @@ Put back after Dismiss: `leave` in `signals/backlog.ts` marked a reopened signal
 Only `docs/decisions/index.md` clashed. Main now gives a decision its card's number, so the card's 0116 to 0118 became one record, `docs/decisions/0921-sieve-is-an-open-agent.md`: the installed 0.16.6 check (commit hook, `npm run check:docs`) refuses `0921b`, so three records were not possible yet. The list is written from the records.
 
 Later: once the repository installs a release with the new numbering, a second decision of one card can be `NNNNb`.
+
+## Feature check, round 3
+
+The Put back fix holds, and the feature works on the merged main.
+
+### Journeys
+
+1. Signals: Go through them (6 new tickets), Add → Message about an empty start page, **Yes, do it** (#917, a goal and no plan).
+2. Dismiss #52's ticket, refresh the board, **Put back**: still there after more than a minute.
+3. Do this next, reorder with Alt+ArrowUp (kept after reload), edit #51 (reached the board).
+4. Sieve's panel with the project's own `our-way.md`; German at phone width; chips on the Factory board.
+5. Add with made-up names (none reached a card); **Stop** and go again.
+6. A local ticket put on the board; another computer's ticket arrived.
+7. A clear bug was tried by itself, went to To do (#922), **Take back** held.
+
+Builder switch is off.
