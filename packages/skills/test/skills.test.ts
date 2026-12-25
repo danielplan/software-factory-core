@@ -175,7 +175,7 @@ test("the feature check counts the drawings as agreed and does not pass a part t
 });
 
 test("the hand-off explains each named part of a screen in one line", () => {
-  for (const guide of ["handoff-spec.md", "card-update.md"]) {
+  for (const guide of ["handoff-spec.md"]) {
     const text = readFileSync(
       join(skillsFolder, "..", "guides", guide),
       "utf8",

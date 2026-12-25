@@ -9,3 +9,4 @@ One text that grows while you talk. It is what you both understood, and what Bol
 - **At the end of the last part,** the same once more, exact, for Bolt.
 - **Others can read it.** It goes onto the team's board, which may be public. No names, nothing that points to a customer, and never word for word what somebody said in a signal or an interview. The same goes for its pictures.
 - **Only what was said in the talk.** If something is missing, bring it up there.
+- **A correction the team made** about how this product looks or is built goes in as a `Correction:` line, so it is kept for the next time. Ask about it only when it clashes with what is there.
