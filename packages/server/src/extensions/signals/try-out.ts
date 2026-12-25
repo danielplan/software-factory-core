@@ -52,8 +52,6 @@ export type TryOutOptions = {
   report: (signals: NewSignal[]) => KobbleSignal[];
   // The page's state changed.
   changed: () => void;
-  // A try-out ended with a result: a clear bug may go by itself now.
-  tried?: (id: string) => void;
   now?: () => Date;
   sleep?: (ms: number) => Promise<void>;
   waitMs?: number;
@@ -129,7 +127,7 @@ export class TryOuts {
   }
 
   // Tried out by itself after a run: each clear bug not tried yet, whoever
-  // said it, as it goes to the factory once seen; and each other new bug from
+  // said it, so it is ready to hand off once seen; and each other new bug from
   // people's own words (not a whole interview's, not one Sieve itself found
   // on the way). A thing that cannot start is left, never an error to the run.
   auto(fresh: string[]): void {
@@ -235,7 +233,6 @@ export class TryOuts {
     const result = await this.tryIt(id, this.at.session);
     if (this.stopped.has(id)) return;
     this.set(id, result);
-    this.options.tried?.(id);
   }
 
   // Never slows a build: it waits while the builder is at work.

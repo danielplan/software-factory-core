@@ -279,7 +279,7 @@ test("a person's edit of somebody else's issue reaches the issue", async () => {
   await handOffGroups(
     [group],
     { store: records, project: ".", cards: () => pretend.cards },
-    () => null,
+    { done: () => null, failed: () => undefined },
   );
   assert.equal(pretend.issues.get(7)?.body, "New words.");
 });

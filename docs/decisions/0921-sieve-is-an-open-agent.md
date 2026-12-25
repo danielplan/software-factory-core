@@ -72,6 +72,8 @@ once agreed.
 
 A clear bug the try-out has seen goes to To do by itself, unless a person has
 had a hand in it; the rule is code, not Sieve's files.
+_No longer:_ a person hands off every bug
+([decision 1025](1025-nothing-leaves-signals-without-a-person.md)).
 
 ### Consequences
 
@@ -93,4 +95,4 @@ The tools' refusals are tested with a stand-in that tries to break them
 
 `tickets.test.ts` and `ticket-text.test.ts`, with a pretend board.
 
-`bug-check.test.ts`, `goal-question.test.ts`, `by-itself.test.ts`.
+`bug-check.test.ts`, `goal-question.test.ts`, `ready.test.ts`.

@@ -161,3 +161,62 @@ test("Dismiss waits the same way", async () => {
   await dismissing;
   assert.deepEqual(sorter.view().working, []);
 });
+
+test("Hand off all: one that fails says why, the others still go", async () => {
+  const { sorter } = await sorted();
+  const board = slowBoard();
+  const handing = sorter.handOffAll(["G-1", "G-2"], board.cards);
+  await tick();
+  board.waiting[0]?.fail();
+  await tick();
+  board.waiting[1]?.make();
+  await assert.rejects(handing, /GitHub is down/);
+  const [left, ...rest] = sorter.view().groups;
+  assert.equal(left?.id, "G-1");
+  assert.match(left.failed ?? "", /GitHub is down/);
+  assert.equal(rest.length, 0);
+  assert.equal(sorter.view().done.length, 1);
+  // Pressed again, the old reason is gone.
+  const again = sorter.handOffAll(["G-1", "G-2"], board.cards);
+  await tick();
+  assert.equal(sorter.view().groups[0]?.failed, undefined);
+  board.waiting[2]?.make();
+  assert.equal((await again).length, 1);
+});
+
+test("two presses of Hand off all make one card each", async () => {
+  const { sorter } = await sorted();
+  const board = slowBoard();
+  const first = sorter.handOffAll(["G-1", "G-2"], board.cards);
+  await assert.rejects(
+    sorter.handOffAll(["G-1", "G-2"], board.cards),
+    /already/,
+  );
+  await tick();
+  board.waiting[0]?.make();
+  await tick();
+  board.waiting[1]?.make();
+  await first;
+  await assert.rejects(sorter.handOffAll(["G-1"], board.cards), /no thing/);
+  assert.equal(board.waiting.length, 2);
+});
+
+test("a recurring bug's card gets the label when it is handed off", async () => {
+  const { sorter, store } = await sorted();
+  const sorting = store.sorting();
+  store.saveSorting({
+    ...sorting,
+    groups: sorting.groups.map((one) => ({ ...one, recurs: [12] })),
+  });
+  const labels: string[] = [];
+  const cards = {
+    create: () =>
+      Promise.resolve({ number: 90, url: "https://example.com/90" }),
+    addLabels: (number: number, added: string[]) => {
+      labels.push(`${String(number)} ${added.join()}`);
+      return Promise.resolve();
+    },
+  } as unknown as Cards;
+  await sorter.handOff("G-1", () => cards);
+  assert.deepEqual(labels, ["90 recurring"]);
+});

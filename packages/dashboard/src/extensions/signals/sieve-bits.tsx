@@ -62,12 +62,15 @@ export function PillButton({
   tone,
   busy = false,
   disabled = false,
+  describedBy,
   onClick,
   children,
 }: Readonly<{
   tone: PillTone;
   busy?: boolean;
   disabled?: boolean;
+  // What the press is about, when its words do not say.
+  describedBy?: string;
   onClick: () => unknown;
   children: ReactNode;
 }>) {
@@ -76,6 +79,7 @@ export function PillButton({
       busy={busy}
       disabled={disabled}
       onClick={onClick}
+      aria-describedby={describedBy}
       className={cn(
         "h-auto gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium transition-[background] duration-[120ms]",
         PILL_TONE[tone],
