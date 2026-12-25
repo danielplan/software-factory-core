@@ -115,7 +115,7 @@ There is no button.
 - **A short path.** Doodle reads the product's design system, builds in one
   place from the product's own pieces and adds the made-up data the change
   needs. A small change goes straight to the place and changes only what was
-  asked; a bigger one (`bigger`: a new screen or flow, several pages, data
+  asked; a bigger one (a new screen or flow, several pages, data
   the prototype lacks) takes the time it needs. Once Doodle's turn is over,
   the factory commits and pushes what it made, then checks that the
   prototype starts and its page answers, nothing more: no code checks, tests

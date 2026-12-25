@@ -22,7 +22,6 @@ export type StartAsked = {
   states?: string[];
   change?: string;
   variant?: string;
-  bigger?: boolean;
 };
 
 // A prototype's copy, ready for Doodle to build in: its key, its folder and branch, and

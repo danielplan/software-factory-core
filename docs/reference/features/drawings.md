@@ -2,7 +2,11 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md)
 
-**Type:** Reference · Answers: what are the drawings Doodle puts on an exploration's board, and how does the team answer them?
+**Type:** Reference · Answers: what are the drawings on a board made before cards, and how does the team answer them?
+
+Doodle now draws on [cards](explorations.md#the-whiteboard)
+([decision 0985](../../decisions/0985-explore-is-one-open-talk.md)) and no
+longer makes drawings: what follows is how the ones on older boards open.
 
 ## What it does
 

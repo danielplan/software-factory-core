@@ -12,9 +12,8 @@ Expert makes that change itself, with the same board tools as Doodle, and
 labels what it did
 ([decision 0074](../../decisions/0074-the-expert-makes-its-own-changes-on-do-it.md),
 which replaces the hand-off of
-[0050](../../decisions/0050-the-expert-in-the-teams-flow.md)). The team
-never reads the plan: the Expert changes board things (notes, diagrams,
-choices) and asks Doodle to change the prototype.
+[0050](../../decisions/0050-the-expert-in-the-teams-flow.md)). The Expert changes
+cards (`card`, `arrange`), and asks Doodle to change the prototype.
 
 ## The journey
 
@@ -28,7 +27,7 @@ choices) and asks Doodle to change the prototype.
 2. **Do it** (`expert/do`, `expert-acts.ts`). The point is logged as
    decided and the Expert takes a turn of its own (`expert-does.ts`): its
    guide `expert-does.md`, read-only for files, the board's tools
-   `draw`, `remove`, `arrange` and `change_prototype` (`expert-tools.ts`, served at
+   `card`, `arrange` and `change_prototype` (`expert-tools.ts`, served at
    `/api/kobble/explorations/expert-mcp/<exploration>/<point>`, one token
    per point). It acts only after the press.
 3. **Only what the point is about.** It may change or take off the thing
@@ -46,7 +45,7 @@ choices) and asks Doodle to change the prototype.
 5. **Done.** The point shows **Done**, the chat gets one quiet line
    ("Expert changed 2 things on the board · Show", `changed` on the
    message), and Doodle hears what changed with the team's next words so it
-   does not redo it, and keeps the plan card in line. When the Expert needs
+   does not redo it, and keeps the plan in line. When the Expert needs
    input first it changes nothing: its words go under the point (a reply
    quoting it), the point stays open, and Do it can be pressed again. When
    nothing was made (Doodle could not), the point also goes back to open, with

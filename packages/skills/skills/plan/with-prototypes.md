@@ -10,7 +10,7 @@ When the plan is for a card on the board (the `factory` skill picked it), the pe
   Pretend data is clearly made up and never real people's.
   Try, don't check: no tests or lint while prototyping; change it as they react.
 - **Prototype the real thing where it matters.** When the card is about what an AI agent says, asks or builds, the prototype calls the real agent, at least once: scripted answers look fine and hide weak ones.
-- **Write the plan for someone who was not here, in the four steps.** Use the same headings as a hand-off card (Product, UX/UI, Architecture and design, Testing, Open points), so a plan and a spec are one thing.
+- **Write the plan for someone who was not here, in the four steps.** Use these headings: Product, UX/UI, Architecture and design, Testing, Open points.
   The plan in the card is all the builder gets besides the prototype:
   the goal and the journey, the screens, a section **What in the prototype is final** (and what is only a stand-in, such as made-up data or a shortcut to a screen), the parts touched and the choices with their reasons, the checks, and what is out of scope or still open.
   Name the places in the code.

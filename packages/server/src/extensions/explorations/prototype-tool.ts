@@ -104,12 +104,6 @@ const input = {
     .describe(
       "start, again: the variant's letter when the change is for that variant alone.",
     ),
-  bigger: z
-    .boolean()
-    .optional()
-    .describe(
-      "start, again: true for a bigger change (a new screen, layout or step).",
-    ),
   opens: page.optional(),
   states: z
     .array(z.string().min(1).max(30))
@@ -217,7 +211,6 @@ export function startOf(args: Args): StartAsked {
     ...(args.states ? { states: args.states } : {}),
     ...(args.change ? { change: args.change } : {}),
     ...(args.variant ? { variant: args.variant } : {}),
-    ...(args.bigger ? { bigger: true } : {}),
   };
 }
 

@@ -86,7 +86,7 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   opened, a picture at a computer's and a phone's width. The Expert is in
   it too: each point it posted (with its area and the notes folded under
   it), what the team did with a point (fixed or kept, with why), house
-  rules proposed or confirmed, the "jumps in" box, and each concept card
+  rules proposed or confirmed, and each concept card
   put on the board. So is each variant of a prototype chosen over the
   others, with who chose it (`variant-chosen`), and each going back to an
   earlier version of a prototype (`version-restored`), and the newest main

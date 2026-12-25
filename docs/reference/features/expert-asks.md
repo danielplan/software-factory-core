@@ -32,7 +32,8 @@ the Expert's points (`expert.md`, [the Expert does its point](expert-does.md)).
    answered and asks only about what is still assumed and important; it is
    asked once per exploration (a question with `when: "hand-off"` is in the
    chat, or the turn had nothing). The Hand off button is not gated. It
-   needs the exploration's idea, and follows the "jumps in" setting: with it
+   needs the exploration's idea, and followed the Expert's switch, gone since
+   [0985](../../decisions/0985-explore-is-one-open-talk.md): with it
    off, the Expert asks nothing by itself.
 2. **The turn.** A read-only conversation of its own that reads `docs/` and
    nothing else (`Read`, `Grep`, `Glob`; no web, no shell), with the guide
@@ -82,7 +83,7 @@ the Expert's points (`expert.md`, [the Expert does its point](expert-does.md)).
 
 `packages/server/test/expert-asks.test.ts` (the question before a choice
 and before a first prototype, hand-off asked once more, nothing to ask, a
-second try refused while open, the "jumps in" setting, a board past its
+second try refused while open, a board past its
 first drawing, the usage log), `expert-decides.test.ts` (Why? explains and
 falls back), `packages/core/test/conversation.test.ts` (the question is kept
 and read back). All 18 focused tests passed after merging main. The

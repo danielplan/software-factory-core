@@ -124,7 +124,7 @@ test("the prototype tool's states action hands the moments to the factory", asyn
           return "set";
         },
       }) as never,
-    expert: { biggerNext: () => undefined } as never,
+    expert: {} as never,
   });
   assert.equal(
     tool.moments("A", { moments, data: ["empty"] }).includes("3 states"),
@@ -222,7 +222,7 @@ test("the prototype tool's check and situation actions go to the factory", async
           return Promise.resolve();
         },
       }) as never,
-    expert: { biggerNext: () => undefined } as never,
+    expert: {} as never,
   });
   assert.equal(await tool.check("A"), "every state opened");
   assert.match(await tool.situation("A", "busy"), /“busy”/);
