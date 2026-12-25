@@ -1,9 +1,9 @@
 // The plan as it stands, one text in three parts, written by Doodle while the
 // team talks. A person can write in it themselves; a picture in it points at a
-// card on the board, and a click shows that card. Copy for
+// card on the board and shows what it shows (plan-picture.tsx). Copy for
 // GitHub sit on top; the part for Bolt is folded.
 
-import { Check, Copy, Image, Pencil } from "lucide-react";
+import { Check, Copy, Pencil } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
 import { useBoardDo } from "./board/frame";
+import { PlanPicture } from "./plan-picture";
 import { piecesOf } from "./plan-pieces.ts";
 import { useShowOnBoard } from "./show-on-board";
 
@@ -80,7 +81,9 @@ function PlanText({
   if (!page.plan.trim())
     return (
       <p className="text-[13.5px] text-muted-foreground">
-        {t("explore.card.empty")}
+        {page.exploration.status === "exploring"
+          ? t("explore.card.empty")
+          : t("explore.card.emptySent")}
       </p>
     );
   return (
@@ -90,18 +93,16 @@ function PlanText({
           return <Markdown key={at} text={piece.text} pictures />;
         if (piece.kind === "card")
           return (
-            <button
+            <PlanPicture
               key={at}
-              type="button"
-              className="inline-flex w-fit items-center gap-1.5 rounded-lg border border-line-soft bg-muted px-3 py-2 text-left text-[13px] font-medium hover:border-blue/45"
-              onClick={() => {
+              page={page}
+              card={piece.card}
+              caption={piece.caption}
+              onShow={() => {
                 show(piece.card);
                 onShowCard?.();
               }}
-            >
-              <Image aria-hidden className="size-4" />
-              {t("explore.card.pictureOf", { caption: piece.caption })}
-            </button>
+            />
           );
         return (
           <details key={at} className="rounded-lg bg-muted px-3 py-2">

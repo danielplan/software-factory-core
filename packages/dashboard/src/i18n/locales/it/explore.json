@@ -267,6 +267,7 @@
     "edit": "Modifica",
     "editLabel": "Il testo del piano",
     "save": "Salva",
+    "emptySent": "Nel piano non è stato scritto niente.",
     "empty": "Ancora niente di scritto. Doodle scrive il piano mentre parlate.",
     "pictureOf": "Immagine: {{caption}}",
     "forBolt": "Lo stesso, esatto, per Bolt"

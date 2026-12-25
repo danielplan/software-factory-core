@@ -263,6 +263,7 @@
     "edit": "Bearbeiten",
     "editLabel": "Der Text des Plans",
     "save": "Speichern",
+    "emptySent": "Im Plan wurde nichts geschrieben.",
     "empty": "Noch nichts geschrieben. Doodle schreibt den Plan, während ihr redet.",
     "pictureOf": "Bild: {{caption}}",
     "forBolt": "Dasselbe, genau, für Bolt"

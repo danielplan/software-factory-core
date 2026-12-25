@@ -2,6 +2,34 @@
 // card (`![caption](card:ID)`) and the folded part for Bolt
 // (`<details><summary>…</summary>…</details>`); the rest is plain Markdown.
 
+import type { ExplorationPage } from "../../api/client.ts";
+import { pictureOf } from "./board/history-rows.ts";
+import { isAppCard } from "./running.ts";
+
+type Thing = ExplorationPage["board"]["things"][number];
+type Card = Extract<Thing, { kind: "card" }>;
+
+// What a plan's picture shows: the card's content, or, for a card that runs
+// the app, the last picture taken of it.
+export function planPicture(
+  things: Thing[],
+  id: string,
+  exploration: string,
+):
+  | { kind: "card"; card: Card }
+  | { kind: "app"; card: Card; src: string }
+  | null {
+  const card = things.find((one) => one.id === id);
+  if (card?.kind !== "card") return null;
+  if (!isAppCard(card)) return { kind: "card", card };
+  const taken = (card.history ?? []).findLast(
+    (version) => (version.pictures?.length ?? 0) > 0,
+  );
+  const src =
+    taken && pictureOf(exploration, card.key, taken, taken.pictures?.[0] ?? "");
+  return src ? { kind: "app", card, src } : { kind: "card", card };
+}
+
 export type PlanPiece =
   | { kind: "text"; text: string }
   | { kind: "card"; caption: string; card: string }
