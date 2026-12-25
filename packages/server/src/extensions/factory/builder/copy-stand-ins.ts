@@ -1,5 +1,5 @@
-// What the feature check (and Implement, the stand-ins) is told its copy has where the owner's keys and
-// accounts are missing: the stand-ins the factory switched on (and the
+// What a step is told its copy has where the owner's keys and accounts are
+// missing: the stand-ins the factory switched on (and the
 // made-up sign-in some offer), and the real AI (#649, #608).
 
 import type { Available } from "@software-factory/core";
@@ -27,7 +27,7 @@ export function standInsSection(
       `- **${one.name}** (\`${one.id}\`): ${one.about}${signInLine(one.signIn)}`,
   );
   return `
-Stand-ins are switched on in these products for this step, in place of what needs a key or an outside account. Click the flows behind them through to the end against these answers, and name them as \`mocked\` in the promises they stand for:
+Stand-ins are switched on in these products for this step, in place of what needs a key or an outside account. Click the flows behind them through to the end against these answers, and say on the page that they stood in:
 
 ${lines.join("\n")}
 `;
@@ -41,9 +41,9 @@ function signInLine(signIn?: { user: string; password: string }): string {
   return [
     `\n  Stand-in sign-in: user \`${signIn.user}\`, password \`${signIn.password}\`.`,
     `A feature behind sign-in is not limited: sign in once with it on the product's own sign-in page,`,
-    `and name it as \`mocked\` ("stand-in sign-in") in the promises behind it.`,
+    `and say on the page that you used the stand-in sign-in.`,
     `Never make an account yourself.`,
-    `When this one sign-in fails, stop trying (do not retry or wait on it) and make the check limited, for the owner to confirm by hand.`,
+    `When this one sign-in fails, stop trying (do not retry or wait on it) and leave open what is behind it, for the owner to see by hand.`,
   ].join("\n  ");
 }
 
@@ -67,16 +67,15 @@ export function realAiSection(
 The real AI is there in these products, with no stand-in.
 When the card touches the AI, make the situation the feature needs in your copy's own project,
 use the AI as a person would and judge what really happens.
-The Proof quotes what was said, and "needs live AI" is no reason to call a promise Not proven.
+The page quotes what was said, and "needs live AI" is no reason to leave a line open.
 Keep the runs short, and only when the card touches the AI:
 
 ${lines.join("\n")}
 `;
 }
 
-// What the check's `try_it` may say for the products that declare how a
-// situation is made (`tryIt`): "Set up" in their words, so "Try it" on the
-// card makes it (#686).
+// For the products that declare how a situation is made (`tryIt`): what
+// Try it may give `done`, so the owner's "Try it" on the card makes it (#686).
 export function tryItSection(
   copy: string,
   available: Available,
@@ -89,8 +88,7 @@ export function tryItSection(
   );
   return `
 The owner can press Try it on the card: the factory starts the card's version in a copy and makes a situation there.
-When you finish, give \`try_it\`: \`open\` (a page's path) and \`set_up\` (the situation, in these words),
-as the check-feature skill's try-it page says:
+You may give \`done\` an \`open\` (a page's path) and a \`set_up\` (the situation, in these words):
 
 ${lines.join("\n")}
 `;

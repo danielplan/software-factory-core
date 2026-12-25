@@ -35,3 +35,35 @@ export function writePage(copy: string, card: number, text: string): void {
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, `${inFolder(text.trim(), dirname(file))}\n`);
 }
+
+// What Try it told the product's own command about the situation to make and
+// the page to open (Try it, try-it/run.ts): passed on as it is, unread. Kept
+// hidden on the page, so it travels with the card's branch.
+export type TryWith = { open: string; setUp: string };
+
+const TRY = /\n*<!-- software-factory:try-it (\S+) -->/g;
+
+export const withoutTryMark = (text: string) => text.replace(TRY, "");
+
+export function writeTryWith(copy: string, card: number, tryWith: TryWith) {
+  const mark = encodeURIComponent(JSON.stringify(tryWith));
+  writePage(
+    copy,
+    card,
+    `${withoutTryMark(pageText(copy, card))}\n\n<!-- software-factory:try-it ${mark} -->`,
+  );
+}
+
+export function tryWithOf(copy: string, card: number): TryWith | null {
+  const found = [...pageText(copy, card).matchAll(TRY)].at(-1)?.[1];
+  try {
+    const value = found
+      ? (JSON.parse(decodeURIComponent(found)) as Partial<TryWith>)
+      : null;
+    return value
+      ? { open: String(value.open ?? ""), setUp: String(value.setUp ?? "") }
+      : null;
+  } catch {
+    return null;
+  }
+}

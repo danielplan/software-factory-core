@@ -13,13 +13,12 @@ import { waitingPause } from "./builder/decide.ts";
 import {
   type Note,
   type PauseReason,
-  type NotSeenItem,
-  type Proof,
-  type ReviewAnswer,
   readNote,
   stripMarker,
 } from "./builder/protocol.ts";
-import { notSeenIn, proofIn } from "./builder/not-seen.ts";
+import { provenOf } from "./builder/page.ts";
+import { reviewedIn } from "./builder/review-note.ts";
+import type { Page, Proven } from "../../page-view.ts";
 import { type PullRequests } from "../../code-host.ts";
 import {
   aboutOf,
@@ -32,7 +31,6 @@ import {
 } from "../../cards/cards.ts";
 import { cardsFor, type TaskBoards } from "../../cards/cards-for.ts";
 import { Refused } from "../../refused.ts";
-import { answerRoutes } from "./answer-routes.ts";
 import { backToTodo } from "./back-to-todo.ts";
 import { readRuns, runsFileIn } from "./builder/build-runs.ts";
 import { copiesFolder } from "./builder/work-for.ts";
@@ -75,18 +73,13 @@ export type CardPanel = {
     text: string;
     at: string;
   }[];
-  // In Review: what the last review-ready note says was not seen (what, why
-  // and how to try it), and the feature check's proof list (each promise with
-  // its verdict and screenshots). Merge asks first when something is not seen.
-  notSeen: NotSeenItem[];
-  // What the feature check lists as not checked, a line each.
-  notChecked: string[];
-  // The same as short steps to try: what to do, what should be seen.
+  // In Review: the card's page as its last review-ready note holds it, how
+  // much of it is proven (none when nothing is ticked), and its open lines as
+  // short steps to try. Merge asks first when something is open.
+  page: Page | null;
+  proven: Proven | null;
+  broken: boolean;
   steps: TryStep[];
-  // What to do next, on top of the card (review-answer.ts); null for a card
-  // with no feature check.
-  answer: ReviewAnswer | null;
-  proof: Proof | null;
   pullRequest: {
     url: string;
     state: string;
@@ -161,7 +154,6 @@ export function factoryCardRoutes(
       const tested = runs.findLast((one) => one.card === number)?.kept?.tested;
       return await branchReady(project, base, number, tested);
     }),
-    ...answerRoutes(connected, codeHost),
     ...typeRoute(connected),
     // Ask for a change: the owner's words on the card, and the card back in
     // To do; the builder walks its line again on the same branch and updates
@@ -249,26 +241,17 @@ function panelOf(
   };
 }
 
-// In Review: what to do next, what was not seen and the proof list.
+// In Review: the card's page and what it proves.
 function reviewPart(
   card: CardDetail,
   comments: CardDetail["comments"],
-): Pick<CardPanel, "notSeen" | "notChecked" | "steps" | "answer" | "proof"> {
-  if (card.stage !== "review")
-    return {
-      notSeen: [],
-      notChecked: [],
-      steps: [],
-      answer: null,
-      proof: null,
-    };
-  const seen = notSeenIn(comments);
+): Pick<CardPanel, "page" | "proven" | "broken" | "steps"> {
+  const reviewed = card.stage === "review" ? reviewedIn(comments) : null;
   return {
-    notSeen: seen.items,
-    notChecked: seen.notChecked,
-    steps: stepsOf(seen.items),
-    answer: seen.answer,
-    proof: proofIn(comments),
+    page: reviewed?.page ?? null,
+    proven: provenOf(reviewed?.page ?? null),
+    broken: reviewed?.word === "broken",
+    steps: stepsOf(reviewed?.page.lines ?? []),
   };
 }
 

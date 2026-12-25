@@ -23,7 +23,6 @@ export function mergeTools(
   run: {
     at: LineTools["at"];
     kept: Kept;
-    doubts: string[];
     changed: string[];
     record: BuildRun | null;
   },
@@ -65,7 +64,6 @@ export function mergeTools(
       on.phase("merging");
     },
     changed: () => short(run.changed),
-    notProven: run.doubts,
     kept: run.kept,
     onKeep: (kept) => run.record?.keep(kept),
     ...passedOn(options),

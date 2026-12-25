@@ -19,14 +19,22 @@ import {
 import { builderEnvOf, withMissingSettings } from "./copy-settings.ts";
 import { prepareCopyTools } from "./copy-tools.ts";
 import type { BoardCard } from "./decide.ts";
-import type { Ending } from "./endings.ts";
 import type { Holds } from "./holds.ts";
 import type { JobsOptions } from "./jobs-options.ts";
-import type { BugCheck } from "./check-result.ts";
-import { startFinish } from "./finish-tool.ts";
+import { type StepKind, startStepTools } from "./step-tools.ts";
+import { tryItOf } from "./copy-servers.ts";
 import { type BuildCopy, builderTurn } from "./turn.ts";
 
 const DEFAULT_TURN_LIMIT = 3 * 60 * 60_000;
+
+// The board's columns as a person names them (wait_for).
+const COLUMNS = {
+  backlog: "Backlog",
+  todo: "To do",
+  doing: "Building",
+  review: "Review",
+  done: "Done",
+};
 
 type AgentTurn = {
   card: BoardCard;
@@ -36,13 +44,9 @@ type AgentTurn = {
   conversation: Conversation;
   clashes: string[] | undefined;
   needsBrowser: boolean;
-  // How the session may end (endings.ts).
-  ending: Ending;
+  // Which step the session is, for the words it may end with.
+  step: StepKind;
   env?: Record<string, string>;
-  // What the builder did not prove: the check's finish answers each.
-  doubts?: string[];
-  // The check of a bug (finish.ts).
-  bug?: BugCheck;
 };
 
 export async function buildAgent(
@@ -64,11 +68,16 @@ export async function buildAgent(
   const told = await toldOf(options, card, copy.path, [prompt, setup.guide]);
   // Paused meanwhile: the session ends now, and the turn commits what it
   // left before the job stops.
-  const finish = await startFinish({
-    ending: turn.ending,
+  const look = opened.browser?.look;
+  const tools = await startStepTools({
+    step: turn.step,
     copy: copy.path,
-    ...(turn.doubts ? { doubts: turn.doubts } : {}),
-    ...(turn.bug ? { bug: turn.bug } : {}),
+    card: card.number,
+    ...(look ? { look } : {}),
+    column: async (number) =>
+      COLUMNS[(await options.cards.show(number)).stage ?? "backlog"],
+    situations: tryItOf(copy.path, available).length > 0,
+    ...(options.wait ? { wait: options.wait } : {}),
   });
   const stop = () => options.claude.interrupt?.(turn.conversation.id);
   try {
@@ -87,7 +96,7 @@ export async function buildAgent(
         host: options.codeHost,
         now: options.now?.() ?? new Date(),
         browser: opened.browser ? browserMcp(opened.browser.url) : null,
-        finish,
+        tools,
         env: { ...builderEnvOf(copy.path, available), ...turn.env },
         conversation: turn.conversation,
         prepared: true,
@@ -96,7 +105,7 @@ export async function buildAgent(
     );
   } finally {
     opened.browser?.close();
-    await finish.close();
+    await tools.close();
   }
 }
 

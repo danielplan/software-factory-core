@@ -1,29 +1,22 @@
 // What the board says about each card in Review, read from its last
-// review-ready note: what was not seen (not-seen.ts) and the design rules
-// its run learned (learned.ts).
+// review-ready note: how much of its page is proven (review-note.ts).
 
 import type { Asking } from "../../../api.ts";
 import type { Card } from "../../../cards/cards.ts";
+import type { Proven } from "../../../page-view.ts";
 import { askingOf, type BoardCard } from "./decide.ts";
-import { lastReviewReady, unprovenCards } from "./not-seen.ts";
-import { learnedOf, type NotSeenSummary } from "./protocol.ts";
+import { provenIn } from "./review-note.ts";
 
-export type ReviewSays = {
-  notSeen: NotSeenSummary | null;
-  learned: string[];
-};
+export type ReviewSays = { proven: Proven };
 
 export function reviewMarks(
-  board: Parameters<typeof unprovenCards>[0],
+  board: readonly Pick<BoardCard, "number" | "stage" | "thread">[],
 ): Map<number, ReviewSays> {
-  const unproven = unprovenCards(board);
   const marks = new Map<number, ReviewSays>();
   for (const card of board) {
     if (card.stage !== "review") continue;
-    const notSeen = unproven.get(card.number) ?? null;
-    const learned = learnedOf(lastReviewReady(card.thread)?.body ?? "");
-    if (notSeen || learned.length > 0)
-      marks.set(card.number, { notSeen, learned });
+    const proven = provenIn(card.thread);
+    if (proven) marks.set(card.number, { proven });
   }
   return marks;
 }

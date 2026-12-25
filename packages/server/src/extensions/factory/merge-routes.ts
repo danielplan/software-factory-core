@@ -13,7 +13,8 @@ import { Refused } from "../../refused.ts";
 import { codeOf } from "./builder/kept.ts";
 import { holdsNewestMain } from "./builder/merge-step.ts";
 import type { MergeQueue } from "./builder/merge-queue.ts";
-import { notProvenIn } from "./builder/not-seen.ts";
+import { reviewedIn } from "./builder/review-note.ts";
+import { provenOf } from "./builder/page.ts";
 
 type Started = { merged: number } | { merging: true; after: number | null };
 
@@ -66,7 +67,7 @@ function numberOf(body: unknown): number {
   return number;
 }
 
-// The lines of what was not seen, each ended by a full stop, as one text.
+// The open lines, each ended by a full stop, as one text.
 const sentences = (lines: string[]) =>
   lines.map((line) => line.replace(/[.:;!?]$/, "") + ".").join(" ");
 
@@ -93,11 +94,16 @@ export async function mergeOne(
   const { cards, host, queue, ready } = merges;
   if (!host.merge)
     throw new Refused("Merge it where the code lives, on its own page.");
+  const reviewed = reviewedIn((await cards.show(number)).comments);
+  if (reviewed?.word === "broken")
+    throw new Refused(
+      `Try it says #${String(number)} is broken: ask for a change.`,
+    );
   if (!anyway) {
-    const unproven = notProvenIn((await cards.show(number)).comments);
-    if (unproven.length > 0)
+    const open = provenOf(reviewed?.page ?? null)?.open ?? [];
+    if (open.length > 0)
       throw new Refused(
-        `#${String(number)} has something not seen: ${sentences(unproven)} Look at it yourself, then merge it anyway.`,
+        `#${String(number)} has something not proven: ${sentences(open)} Look at it yourself, then merge it anyway.`,
       );
   }
   if (queue.has(number)) return queued(merges, number, true);
@@ -153,9 +159,6 @@ export async function branchReady(
 
 // The buttons that change a card in Review, refused while it is merged.
 const CHANGING = [
-  "/api/kobble/factory/tried",
-  "/api/kobble/factory/check-again",
-  "/api/kobble/factory/send-back",
   "/api/kobble/factory/change",
   "/api/kobble/factory/delete",
   "/api/kobble/factory/try-it/send-back",

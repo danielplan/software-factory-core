@@ -12,7 +12,7 @@ import type {
   StuckView,
   WorkView,
 } from "../../api.ts";
-import type { NotSeenSummary } from "./builder/protocol.ts";
+import type { Proven } from "../../page-view.ts";
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import type { SignalsPlug } from "../../plugs/signals.ts";
 
@@ -48,9 +48,7 @@ export type FactoryCard = {
   // In Review with something not seen (what the check or the builder
   // could not show): a yellow mark that says how much and what, and Merge
   // asks first.
-  notSeen: NotSeenSummary | null;
-  // In Review: the design rules its run learned, in short words.
-  learned: string[];
+  proven: Proven | null;
   // A merge or Resolve on it: where it is, or which one it waits for.
   merging: CardView["merging"] | null;
   // It clashes, and the card is back in To do or Building: the builder is
@@ -217,7 +215,7 @@ function ordered(column: Column, cards: FactoryCard[]): FactoryCard[] {
 }
 
 // What a card in Review or being settled shows: a clash with main (Resolve),
-// the builder settling it, and something not proven (Merge asks first).
+// the builder settling it, and how much of its page is proven.
 function marksOf(card: CardView, column: Column | null) {
   const clashes = card.conflict ?? false;
   const merging = card.merging ?? null;
@@ -225,8 +223,7 @@ function marksOf(card: CardView, column: Column | null) {
     merging,
     conflict: clashes && column === "review" && !merging,
     resolving: clashes && (column === "todo" || column === "building"),
-    notSeen: column === "review" ? (card.notSeen ?? null) : null,
-    learned: column === "review" ? (card.learned ?? []) : [],
+    proven: column === "review" ? (card.proven ?? null) : null,
   };
 }
 

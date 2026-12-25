@@ -4,15 +4,12 @@
 // settle (its turn brings main in again and names the files); what it
 // cannot settle stops the card.
 
-import type { BoardCard } from "./decide.ts";
-import { newestMainPrompt } from "./prompts.ts";
 import type { BuildCopy } from "./turn.ts";
 
 // Null when the newest main is in; otherwise the card stops, with why.
 export async function onNewestMain(
   copy: BuildCopy,
-  settle: (prompt: string) => Promise<{ status: string; text: string }>,
-  card: BoardCard,
+  settle: () => Promise<{ status: string; text: string }>,
   onActivity: (line: string) => void,
   onFiles: (files: number) => void = () => undefined,
 ): Promise<{ passed: false; report: ""; blocked: string } | null> {
@@ -21,7 +18,7 @@ export async function onNewestMain(
   await copy.abortMerge();
   onFiles(clashes.length);
   onActivity(`Bringing the newest main in: ${clashes.join(", ")} clash`);
-  const settled = await settle(newestMainPrompt(card));
+  const settled = await settle();
   return settled.status === "done"
     ? null
     : { passed: false, report: "", blocked: settled.text };

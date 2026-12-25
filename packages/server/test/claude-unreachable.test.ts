@@ -77,10 +77,10 @@ function answering(answers: Answer[]) {
 }
 
 function turnWith(claude: Claude, build: BuildCopy, waits = [0, 0, 0]) {
-  return withFinish(build.path, (finish) =>
+  return withFinish(build.path, (tools) =>
     builderTurn({
       claude: finishing(claude),
-      finish,
+      tools,
       copy: build,
       card: CARD,
       prompt: "Build it.",
@@ -120,10 +120,10 @@ test("a first run that never began is tried again as a new conversation", async 
     { ok: true, text: "Built.\nSTATUS: done" },
   ]);
   const build = await copy();
-  const result = await withFinish(build.path, (finish) =>
+  const result = await withFinish(build.path, (tools) =>
     builderTurn({
       claude: finishing(claude),
-      finish,
+      tools,
       copy: build,
       card: CARD,
       prompt: "Build it.",

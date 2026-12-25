@@ -4,29 +4,17 @@
 // through the factory's settings and the computer's programs and ports,
 // and was refused (#381).
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
 import { beforeAnswer } from "../../../extension-guides.ts";
 import type { Browser, BrowserWish } from "../../../kobble/browser.ts";
-import type { BoardCard } from "./decide.ts";
-import { bugCheck, bugSection } from "./bug-check.ts";
-import type { BugCheck } from "./check-result.ts";
-import { withCheckControl } from "./check-control.ts";
-import type { Ending } from "./endings.ts";
-import { stepPrompt } from "./prompts.ts";
-import {
-  copyParts,
-  type Started,
-  withRestartableCopyProducts,
-} from "./copy-servers.ts";
-import { ScreensDidNotStart } from "./screens-failed.ts";
+import { copyParts, type Started } from "./copy-servers.ts";
 import {
   realAiSection,
   standInsSection,
   tryItSection,
 } from "./copy-stand-ins.ts";
-import { runFileSection, runFoldersOf, runsFolderOf } from "./run-folder.ts";
+import { runsFolderOf } from "./run-folder.ts";
 import {
   addressOf,
   type Available,
@@ -41,8 +29,8 @@ export function productsSection(
   copy: string,
   available: Available,
   started: Started[] = [],
-  // Implement is not told what only the check writes (its Proof, Try it).
-  step: "check" | "implement" = "check",
+  // Try it may also say which situation the card's "Try it" makes.
+  trying = false,
 ): string {
   const root = join(copy, FACTORY_FOLDER);
   const parts = copyParts(copy, available);
@@ -71,8 +59,8 @@ export function productsSection(
 ${intro} These are the addresses: never read the factory's settings or list the computer's programs and ports to find them.
 
 ${lines.join("\n")}
-${standInsSection(copy, available, started)}${step === "check" ? realAiSection(copy, available, started) + tryItSection(copy, available, started) : ""}
-An address not listed here (the owner's app at its usual port, another card's) is not your copy's: do not check the feature there; say what you could not try and why when you finish.`;
+${standInsSection(copy, available, started)}${realAiSection(copy, available, started)}${trying ? tryItSection(copy, available, started) : ""}
+An address not listed here (the owner's app at its usual port, another card's) is not your copy's: do not check the feature there; say on the page what you could not try and why.`;
 }
 
 // Where a turn with a browser saves its screenshots: a full path in the
@@ -105,11 +93,10 @@ Your browser did not start (${why}), so its tools are not there and you cannot t
 Describe what you saw in words instead (the steps you tried and what happened), by reading the code and running the product's tests where that shows it. Say when you finish that screenshots are missing because the browser did not start.`;
 }
 
-// What a turn that must look at a page says when it has no browser: the
-// check cannot do its work, so it is not run and the card waits for the owner
-// (blocked). Left to the agent, it fell back to the shell, took no
-// screenshots and still ended `done` (#606). Null when the turn has a
-// browser or needs none.
+// What a turn that must look at a page says when it has no browser: it
+// cannot do its work, so it is not run and is tried again later. Left to the
+// agent, it fell back to the shell, took no screenshots and still ended
+// `done` (#606). Null when the turn has a browser or needs none.
 export function browserMissing(
   turn: TurnBrowser,
   needed: boolean,
@@ -117,7 +104,7 @@ export function browserMissing(
   if (turn.browser || !needed) return null;
   return {
     status: "setup",
-    text: `The feature check could not look at the product in a page, because no browser started: ${turn.why}\n\nNothing was checked on screen, so the check is still pending.`,
+    text: `Try it could not look at the product in a page, because no browser started: ${turn.why}\n\nNothing was tried on screen.`,
   };
 }
 
@@ -135,210 +122,6 @@ export function withScreenshots(
       ? screenshotsSection(copy, card)
       : noScreenshotsSection(turn.why),
   );
-}
-
-// The pictures the builder left for the card: those saved in the run's
-// folder (`issue-<card>-….png`), and those its run file names that are not
-// there (never saved, or not carried into the copy). The check was told
-// neither, and opened a missing one three times (#415). Both are looked for
-// in the factory's folder and in the project's own `runs/`.
-export function builderScreenshots(
-  copy: string,
-  card: number,
-): { saved: string[]; missing: string[] } {
-  const runs = runsFolderOf(copy);
-  const own = `issue-${String(card)}-`;
-  const folders = runFoldersOf(copy);
-  const filesOf = (folder: string) =>
-    (existsSync(folder) ? readdirSync(folder) : [])
-      .filter((name) => name.startsWith(own))
-      .sort((a, b) => a.localeCompare(b))
-      .map((name) => join(folder, name));
-  const saved = folders.flatMap(filesOf).filter((path) => IMAGE.test(path));
-  const named = [
-    ...new Set(
-      folders
-        .flatMap(filesOf)
-        .filter((path) => path.endsWith(".md"))
-        .flatMap((path) =>
-          readFileSync(path, "utf8")
-            .split(WORD_END)
-            .filter((word) => IMAGE.test(word)),
-        ),
-    ),
-  ];
-  const places = (ref: string) => [
-    resolve(copy, ref),
-    resolve(copy, FACTORY_FOLDER, ref),
-    resolve(runs, ref),
-  ];
-  const missing = named.filter(
-    (ref) =>
-      !/^[a-z]+:\/\//i.test(ref) &&
-      !places(ref).some((path) => existsSync(path)),
-  );
-  return { saved, missing };
-}
-
-const IMAGE = /\.(png|jpe?g|webp)$/i;
-const WORD_END = /[\s()[\]`"'<>]+/;
-
-// What the card's activity says of them, so a later look back can tell who
-// missed them: the builder who never saved them or the copy that lost them.
-export function screenshotsActivity(found: {
-  saved: string[];
-  missing: string[];
-}): string {
-  const count = found.saved.length;
-  const gone = found.missing.length;
-  const left = count === 0 ? "no" : String(count);
-  const lost =
-    gone > 0 ? `; ${String(gone)} named in the run file: missing` : "";
-  return `The builder left ${left} ${count === 1 ? "screenshot" : "screenshots"} in the run's folder${lost}`;
-}
-
-// The check's instructions about the builder's pictures: which are in its
-// copy, and which are not, so it takes its own and does not look again.
-function builderScreenshotsSection(
-  found: ReturnType<typeof builderScreenshots>,
-  copy: string,
-): string {
-  const list = (paths: string[]) => paths.map((p) => `- \`${p}\``).join("\n");
-  const saved =
-    found.saved.length > 0
-      ? `The builder's screenshots in your copy (open them with Read, from these paths):\n\n${list(found.saved)}`
-      : `The builder left no screenshots in your copy's run folder (\`${runsFolderOf(copy)}\`): take your own.`;
-  const missing =
-    found.missing.length > 0
-      ? `\n\nThe run file names these pictures, but they are not in your copy:\n\n${list(found.missing)}\n\nThey were never saved or did not reach your copy: take your own screenshot of that screen with your browser and do not try to open it again.`
-      : "";
-  return `## The builder's screenshots
-
-${saved}${missing}`;
-}
-
-// What the builder said it did not prove: each is one more thing the check
-// must answer, and its finish is refused while one has no verdict.
-export function doubtsSection(doubts: string[]): string {
-  if (doubts.length === 0) return "";
-  const list = doubts
-    .map((line, at) => `${String(at + 1)}. ${line}`)
-    .join("\n");
-  return `## The builder's doubts
-
-The builder wrote that it did not prove these. They are part of what must be proven: give every one a verdict in \`promises\`, naming its number in \`doubts\` (\`doubts: [1]\`; one promise may answer several). Your finish is refused while one has none.
-
-${list}
-
-Try each, and prove it or report it as \`not-proven\` (with \`why\`, \`look_at\` and \`try_it\`, as proof.md says).`;
-}
-
-// The prompt of a step in a conversation of its own (the feature check),
-// with its copy's products (those the factory `started` for it, with their
-// addresses); `resume`: it checked this card before.
-export async function ownStepPrompt(
-  tools: {
-    card: BoardCard;
-    available: Available;
-    at: { build: () => Promise<{ path: string }> };
-    // What the builder said it did not prove (its "Not proven" list): the
-    // feature check settles each one.
-    doubts?: () => string[];
-  },
-  step: Parameters<typeof stepPrompt>[1],
-  input: { report: string | null },
-  conversation: { resume: boolean; ending: Ending },
-  started: Started[] = [],
-): Promise<string> {
-  const { resume: again, ending } = conversation;
-  const own = { own: true, again, ending };
-  const prompt = stepPrompt(tools.card, step, input, own);
-  const copy = (await tools.at.build()).path;
-  const shots = builderScreenshotsSection(
-    builderScreenshots(copy, tools.card.number),
-    copy,
-  );
-  const run = runFileSection(copy, tools.card.number);
-  const products = beforeAnswer(
-    beforeAnswer(beforeAnswer(prompt, run), shots),
-    productsSection(copy, tools.available, started),
-  );
-  if (step.skill !== "check-feature") return products;
-  const doubted = beforeAnswer(products, doubtsSection(tools.doubts?.() ?? []));
-  return beforeAnswer(doubted, bugSection(tools.card));
-}
-
-// What a turn needs besides its prompt: a browser, what its session is told
-// (env), and the builder's doubts its finish must answer.
-export type StepNeeds = {
-  browser: boolean;
-  env?: Record<string, string>;
-  doubts?: string[];
-  bug?: BugCheck;
-};
-
-// The step's turn in its own conversation, its copy's products with a
-// screen running meanwhile, started and stopped by the factory
-// (copy-servers.ts). When they do not start, the turn is not taken: `stopped`
-// says why, with what the products wrote.
-export async function ownStepTurn<A>(
-  tools: Parameters<typeof ownStepPrompt>[0] & {
-    onActivity: (line: string) => void;
-    agent: (
-      prompt: string,
-      conversation: { id: string; resume: boolean },
-      clashes: undefined,
-      needs: StepNeeds,
-      ending: Ending,
-    ) => Promise<A>;
-  },
-  step: Parameters<typeof stepPrompt>[1],
-  input: { report: string | null },
-  conversation: { id: string; resume: boolean },
-  ending: Ending,
-): Promise<{ answer: A } | { stopped: string }> {
-  const copy = (await tools.at.build()).path;
-  tools.onActivity(
-    screenshotsActivity(builderScreenshots(copy, tools.card.number)),
-  );
-  try {
-    return await withRestartableCopyProducts(
-      copy,
-      tools.available,
-      tools.onActivity,
-      async (open) =>
-        await withCheckControl(open, async (control) => {
-          const prompt = await ownStepPrompt(
-            tools,
-            step,
-            input,
-            { ...conversation, ending },
-            open.started,
-          );
-          return {
-            answer: await tools.agent(
-              control ? beforeAnswer(prompt, control.guide) : prompt,
-              { ...conversation },
-              undefined,
-              {
-                browser: open.started.some((one) => one.screen),
-                ...(control ? { env: control.env } : {}),
-                ...(step.skill === "check-feature" && tools.doubts
-                  ? { doubts: tools.doubts() }
-                  : {}),
-                ...(step.skill === "check-feature"
-                  ? bugCheck(tools.card, conversation.resume)
-                  : {}),
-              },
-              ending,
-            ),
-          };
-        }),
-    );
-  } catch (error) {
-    if (error instanceof ScreensDidNotStart) return { stopped: error.message };
-    throw error;
-  }
 }
 
 const BROWSER_TRIES = 2;

@@ -1,32 +1,25 @@
 // A pretend agent ends its words with a STATUS line; a real one ends by
-// calling its finish tool, so the line is turned into that call, over MCP as
-// the real one does it. A feature check that says done has one promise,
-// proven, unless its words carry what it found (`found`).
+// calling the factory's tools, so the line is turned into those calls, over
+// MCP as the real one does it. A Try it that says done has one line, ticked,
+// unless its words carry what it found (`found`).
 
 import type { Claude, RunOptions } from "@software-factory/core";
 
-import type { CheckInput } from "../src/extensions/factory/builder/check-result.ts";
-import {
-  startFinish,
-  type FinishTool,
-} from "../src/extensions/factory/builder/finish-tool.ts";
 import { readAsk } from "../src/extensions/factory/builder/protocol.ts";
+import {
+  startStepTools,
+  type StepKind,
+  type StepTools,
+} from "../src/extensions/factory/builder/step-tools.ts";
+import { type Found, linesOf, proven } from "./check-stage.ts";
 
 const FOUND = "FOUND: ";
 
-// The words of a pretend check that ends as done with this result.
-export const found = (result: CheckInput, status = "done"): string =>
+// The words of a pretend Try it that found this, ending as said.
+export const found = (result: Found, status = "done"): string =>
   `Checked.\n${FOUND}${JSON.stringify(result)}\nSTATUS: ${status}`;
 
-const PROVEN: CheckInput = {
-  promises: [
-    {
-      promise: "The card does what it says.",
-      verdict: "proven",
-      saw: "It works.",
-    },
-  ],
-};
+const PROVEN: Found = { promises: [proven("The card does what it says.")] };
 
 function read(said: string) {
   const lines = said.trimEnd().split("\n");
@@ -39,21 +32,23 @@ function read(said: string) {
       .filter((line) => line !== result)
       .join("\n")
       .trim(),
-    result: result
-      ? (JSON.parse(result.slice(FOUND.length)) as CheckInput)
-      : PROVEN,
+    found: result
+      ? (JSON.parse(result.slice(FOUND.length)) as Found)
+      : null,
   };
 }
 
-// Calls the session's finish tool; the tool's words when it was refused.
-export async function callFinish(
+// Calls one of the session's factory tools; the tool's words when it was
+// refused.
+export async function callTool(
   options: Pick<RunOptions, "mcp" | "alsoMcp">,
+  name: string,
   args: Record<string, unknown>,
 ): Promise<string | null> {
   const mcp = [options.mcp, ...(options.alsoMcp ?? [])].find(
-    (one) => one?.name === "finish",
+    (one) => one?.name === "factory",
   );
-  if (!mcp) return "no finish tool";
+  if (!mcp) return "no factory tools";
   const answer = await fetch(mcp.url, {
     method: "POST",
     headers: {
@@ -65,7 +60,7 @@ export async function callFinish(
       jsonrpc: "2.0",
       id: 1,
       method: "tools/call",
-      params: { name: "finish", arguments: args },
+      params: { name, arguments: args },
     }),
   });
   const { result } = (await answer.json()) as {
@@ -74,58 +69,43 @@ export async function callFinish(
   return result?.isError ? (result.content[0]?.text ?? "") : null;
 }
 
+// The question a pretend agent's words ask, as `ask` takes it.
+function asked(text: string) {
+  const ask = readAsk(text);
+  if (!ask) return { question: text || "It could not go on.", kind: "cant" };
+  const answers = ask.answers
+    .map((one, at) => `${String(at + 1)}. ${one.answer}\n   ${one.means}`)
+    .join("\n");
+  return {
+    question: [ask.question, ask.where, answers].filter(Boolean).join("\n\n"),
+    kind: "decide",
+  };
+}
+
 export async function finishLike(
   options: RunOptions,
   said: string,
 ): Promise<void> {
-  const { text, status, result } = read(said);
-  if (!status) return;
-  const send = (args: Record<string, unknown>) => callFinish(options, args);
-  const ask = readAsk(text);
-  if (status === "done" || status === "already-done")
-    await send({
-      ...result,
-      result: "done",
-      description: text || "Done.",
-      already_done: status === "already-done",
-    });
-  else if (status === "back") await send({ result: "back", changes: text });
-  else if (status === "already-fixed")
-    await send({ result: "already_fixed", description: text });
-  else if (status === "continue")
-    await send({ result: "continue", done: text, next: "The rest." });
-  else if (status === "blocked" && ask)
-    await send({
-      result: "needs_you",
-      question: ask.question,
-      why: ask.where || "Only the owner can decide.",
-      answers:
-        ask.answers.length >= 2
-          ? ask.answers
-          : [
-              { answer: "Granted", means: "It goes on with it." },
-              { answer: "Not now", means: "It stays stopped." },
-            ],
-      suggested: ask.suggested ?? ask.answers[0]?.key ?? "A",
-      finished: "What was asked.",
-    });
-  else if (status === "blocked" || status === "setup")
-    await send({
-      result: "factory_problem",
-      failed: text || "It could not go on.",
-      tried: "What it could.",
-      instead: "Nothing.",
-    });
-  else
-    await send({
-      result: "gave_up",
-      done: "Some.",
-      missing: "The rest.",
-      why: text || "It could not finish.",
-    });
+  const { text, status, found: seen } = read(said);
+  if (!status || status === "continue") return;
+  if (!["done", "back", "already-done", "already-fixed"].includes(status)) {
+    await callTool(options, "ask", asked(text));
+    return;
+  }
+  // Which words the session takes tells whether it is Try it: its own are
+  // refused elsewhere.
+  const own = status === "back" ? "broken" : "works";
+  const trying = (await callTool(options, "done", { word: own })) === null;
+  const lines = seen ?? (trying && status === "done" ? PROVEN : null);
+  const page = [text, lines ? linesOf(lines) : ""].filter(Boolean).join("\n\n");
+  if (page) await callTool(options, "note", { page });
+  if (status.startsWith("already"))
+    await callTool(options, "done", { word: "nothing to do" });
+  else if (!trying && status === "done")
+    await callTool(options, "done", { word: "ready" });
 }
 
-// A Claude whose every turn calls the finish tool its words amount to.
+// A Claude whose every turn calls the tools its words amount to.
 export function finishing(claude: Claude): Claude {
   return {
     ...claude,
@@ -137,15 +117,17 @@ export function finishing(claude: Claude): Claude {
   };
 }
 
-// A finish tool for a turn run by itself, closed when the work is over.
+// The factory's tools for a turn run by itself, closed when the work is
+// over.
 export async function withFinish<T>(
   copy: string,
-  work: (finish: FinishTool) => Promise<T>,
+  work: (tools: StepTools) => Promise<T>,
+  step: StepKind = "build",
 ): Promise<T> {
-  const finish = await startFinish({ ending: "build", copy });
+  const tools = await startStepTools({ step, copy, card: 7 });
   try {
-    return await work(finish);
+    return await work(tools);
   } finally {
-    await finish.close();
+    await tools.close();
   }
 }

@@ -26,7 +26,7 @@ import { earlierRun, openingOnly, withTryIt } from "./only-pull-request.ts";
 import { type Walked, walkLine } from "./walk.ts";
 import { type BoardCard, onlyCatchesUp } from "./decide.ts";
 import { MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
-import { keptFor, resumedAt } from "./resume-at.ts";
+import { resumedAt } from "./resume-at.ts";
 import { byHand } from "./by-hand.ts";
 import { BACK_ASK, Held, Holds, RESUME_ASK } from "./holds.ts";
 import { buildAgent } from "./build-agent.ts";
@@ -39,12 +39,7 @@ import { type Place, Stopping } from "./stopping.ts";
 import { lookingAt, waitForTools, withTools } from "./tools-pause.ts";
 import type { MergeJob, Ran } from "./merge-queue.ts";
 import { type MergeWatch, runMerge } from "./merge-run.ts";
-import {
-  descriptionOf,
-  endStoppedStep,
-  type Waiting,
-  waitedOn,
-} from "./stopped-step.ts";
+import { endStoppedStep, type Waiting, waitedOn } from "./stopped-step.ts";
 
 export type { JobsOptions } from "./jobs-options.ts";
 
@@ -222,7 +217,7 @@ export class Jobs {
     // did not answer: nothing but that is done now.
     const earlier = await earlierRun(this.options.runs, card, at);
     const flow = this.flow(card);
-    const resumeAt = resumedAt(flow, card, earlier);
+    const resumeAt = resumedAt(flow, earlier);
     const record = this.options.runs
       ? new BuildRun(this.options.runs, card.number, () => this.now(), at.name)
       : null;
@@ -245,12 +240,9 @@ export class Jobs {
       passedBefore: earlier.passedBefore,
       inMergeTurn: (work) => this.merges.run("main", work),
       ...this.handingOff(card.number),
-      notProven: earlier.doubts,
-      onDoubts: (doubts) => record?.keepDoubts(doubts),
-      kept: keptFor(card, earlier.kept),
+      kept: earlier.kept,
       onKeep: (kept) => record?.keep(kept),
       ...passedOn(this.options),
-      ...descriptionOf(earlier.opening),
       catchUp: catchesUp(card),
       handingOnly: earlier.opening !== null,
       onlyPullRequestLeft: (found) => record?.leavePullRequest(found),
@@ -283,7 +275,7 @@ export class Jobs {
     at: Place,
     onActivity: (line: string) => void,
   ): LineTools["agent"] {
-    return (prompt, conversation, clashes, needs, ending = "task") =>
+    return (prompt, conversation, clashes, needs, step = "build") =>
       buildAgent(this.options, this.holds, {
         card,
         at,
@@ -293,9 +285,7 @@ export class Jobs {
         clashes,
         needsBrowser: needs?.browser ?? false,
         ...(needs?.env ? { env: needs.env } : {}),
-        ...(needs?.doubts ? { doubts: needs.doubts } : {}),
-        ...(needs?.bug ? { bug: needs.bug } : {}),
-        ending,
+        step,
       });
   }
 

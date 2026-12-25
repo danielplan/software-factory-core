@@ -93,8 +93,7 @@ export function withMarks(
     ...marks.signsOn(card.number),
     asks: marks.asks(card.number),
     hint: marks.hinted.has(card.number),
-    notSeen: marks.inReview.get(card.number)?.notSeen ?? null,
-    learned: marks.inReview.get(card.number)?.learned,
+    proven: marks.inReview.get(card.number)?.proven ?? null,
     waitsForHold: marks.holding.keeps(card.number),
     merging: marks.merges.of(card.number),
   }));

@@ -23,7 +23,7 @@ import { isScreen } from "../builder/copy-ports.ts";
 import { ScreensDidNotStart } from "../builder/screens-failed.ts";
 import { shellWithin } from "../builder/shell.ts";
 import { makeTryCopy, removeTryCopy } from "./copy.ts";
-import { readCheck } from "../builder/check-file.ts";
+import { tryWithOf } from "../builder/page-file.ts";
 import { TRIAL_ENV } from "../../../feedback/trial-board.ts";
 
 const HOUR_MS = 60 * 60_000;
@@ -272,9 +272,9 @@ export function pageAt(address: string, path: string): string {
 
 const OPEN_LINE = /^FACTORY_OPEN=(\/(?!\/)\S*)\s*$/;
 
-// The situation the check described, made by the product's own command in
+// The situation Try it named, made by the product's own command in
 // the copy that runs; what page to open (the command's FACTORY_OPEN, else
-// the check's Open, else none: the page's start) and what went wrong, in
+// Try it's page, else none: the page's start) and what went wrong, in
 // words, when the command failed (the copy still runs).
 export async function makeSituation(tools: {
   copy: string;
@@ -283,8 +283,10 @@ export async function makeSituation(tools: {
   commit: string;
   started: Started[];
 }): Promise<{ open: string; problem: string | null }> {
-  const said = readCheck(tools.copy, tools.number)?.try_it;
-  const asked = { open: said?.open ?? "", setUp: said?.set_up ?? "" };
+  const asked = tryWithOf(tools.copy, tools.number) ?? {
+    open: "",
+    setUp: "",
+  };
   const loaded = loadFactory(join(tools.copy, FACTORY_FOLDER), tools.available);
   const product =
     "problem" in loaded ? undefined : loaded.products.find((one) => one.tryIt);

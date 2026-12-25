@@ -3,7 +3,7 @@
 // factory comment ends with a hidden mark naming what kind of note it is.
 
 import { withoutFinish } from "./finish-mark.ts";
-import { stripReviewMarks } from "./review-marks.ts";
+import { withoutReviewMarks } from "./review-note.ts";
 
 export const NOTES = [
   "question",
@@ -116,6 +116,8 @@ export const PAUSE_REASONS = [
   "folder-busy",
   // git or the agent's command cannot be run.
   "tool-missing",
+  // Something went wrong: tried again in a little while (retries.ts).
+  "try-again",
 ] as const;
 export type PauseReason = (typeof PAUSE_REASONS)[number];
 
@@ -164,23 +166,6 @@ export function heldInOf(body: string): string | null {
     return null;
   }
 }
-
-export type { NotSeenItem, Proof, ProofPromise } from "./proof-types.ts";
-export {
-  answerMark,
-  answerOfNote,
-  learnedMark,
-  learnedOf,
-  notCheckedMark,
-  notCheckedOf,
-  notProvenMark,
-  notProvenOf,
-  proofMark,
-  proofOfNote,
-  type AnswerKind,
-  type NotSeenSummary,
-  type ReviewAnswer,
-} from "./review-marks.ts";
 
 // A question in a shape the Factory page can answer: what the card is
 // about, where the factory is, the question in plain words, two to four
@@ -279,6 +264,8 @@ export function ownerAsk(body: string): Ask | null {
   const ask = readAsk(body);
   if (readNote(body) === "question") return ask ?? plainAsk(body);
   if (!ask) return null;
+  // Asked with `ask`: always a question, whatever its answers.
+  if (ask.kind) return ask;
   if (ask.needs === "authority" && ask.where.trim()) return ask;
   const outcomes = new Set(
     ask.answers
@@ -305,7 +292,7 @@ export function isFactory(body: string): boolean {
 export function stripMarker(body: string): string {
   const match = MARKER.exec(body);
   const text = match ? body.slice(0, match.index).trimEnd() : body;
-  const unmarked = stripReviewMarks(text)
+  const unmarked = withoutReviewMarks(text)
     .replace(UNTIL, "")
     .replace(REASON, "")
     .replace(HELD_IN, "");

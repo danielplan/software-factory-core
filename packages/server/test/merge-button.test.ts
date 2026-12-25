@@ -252,10 +252,10 @@ async function clashingCopy(left: string[][]) {
 
 function turnWith(copy: BuildCopy, answers: (string | null)[]) {
   const { claude, prompts } = pretendClaude(() => answers.shift() ?? null);
-  const done = withFinish(copy.path, (finish) =>
+  const done = withFinish(copy.path, (tools) =>
     builderTurn({
       claude: finishing(claude),
-      finish,
+      tools,
       copy,
       card: CARD,
       prompt: "Build it.",

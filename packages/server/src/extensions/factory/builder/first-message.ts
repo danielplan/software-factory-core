@@ -64,7 +64,7 @@ function cantKnow({ card, copy }: FirstMessage): string {
 
 function endSection({ step }: FirstMessage): string {
   const words = WORDS[step].map((one) => "`" + one + "`").join(", ");
-  return `## How you end
+  return `## Your answer
 
 Call \`done\` with one word (${words}) as your last act, or \`ask\` when a person is needed. Kobble reads only that word, the ticks on the page and your question, never your last words.`;
 }

@@ -10,7 +10,7 @@ import type { PullRequests } from "../../../code-host.ts";
 import type { Route } from "../../../http.ts";
 import { Refused } from "../../../refused.ts";
 import { backToTodo } from "../back-to-todo.ts";
-import { notSeenIn } from "../builder/not-seen.ts";
+import { reviewedIn } from "../builder/review-note.ts";
 import type { TryIts } from "./run.ts";
 import { stepFailed, stepsOf } from "./steps.ts";
 
@@ -62,7 +62,7 @@ export function tryItRoutes(
       const words = wordsOf(body);
       if (words === "") throw new Refused("Say in a few words what you saw.");
       const card = await inReview(number);
-      const steps = stepsOf(notSeenIn(card.comments).items);
+      const steps = stepsOf(reviewedIn(card.comments)?.page.lines ?? []);
       const id = Number((body as { step?: unknown }).step);
       const step = steps.find((one) => one.id === id);
       if (!step) throw new Refused("That step is not on the card.");
@@ -79,9 +79,6 @@ export function tryItRoutes(
 // The routes that decide a card, each also stopping its copy when it is done.
 const DECIDING = [
   "/api/kobble/factory/merge",
-  "/api/kobble/factory/tried",
-  "/api/kobble/factory/check-again",
-  "/api/kobble/factory/send-back",
   "/api/kobble/factory/change",
   "/api/kobble/factory/resolve",
   "/api/kobble/factory/delete",

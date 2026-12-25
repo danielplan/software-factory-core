@@ -30,6 +30,11 @@ export function outcomeOf(
 ): Outcome {
   if (answer.status === "done") return { kind: "pass" };
   if (answer.status === "back") return { kind: "fail", report: answer.text };
+  if (answer.status === "continue")
+    return setupStop(
+      answer.text || "The session ended without a word, twice asked to go on.",
+      setupReason,
+    );
   const note = stopNote(answer);
   return note === "setup-failed"
     ? setupStop(answer.text, setupReason)

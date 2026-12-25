@@ -13,7 +13,7 @@ import { toolAnswer } from "../../../mcp.ts";
 import { VERDICTS } from "../../../page-view.ts";
 import { Refused } from "../../../refused.ts";
 import { ASK_KINDS, readQuestion } from "./ask.ts";
-import { pageText, writePage } from "./page-file.ts";
+import { pageText, writePage, writeTryWith } from "./page-file.ts";
 import type { Ask } from "./protocol.ts";
 import { LONGEST_S, waitFor, type Watched } from "./wait-for.ts";
 
@@ -42,6 +42,9 @@ export type StepSession = {
   step: StepKind;
   copy: string;
   card: number;
+  // Whether a product here makes a situation for Try it (`tryIt`): only
+  // then may `done` say which.
+  situations?: boolean;
 } & Watched;
 
 const END = "End your turn now: say nothing more.";
@@ -151,26 +154,51 @@ function waiting(tools: McpServer, watched: Watched): void {
   );
 }
 
+// `done`, with one word; for Try it, also the situation its Try it button
+// makes, when a product can make one.
+function ending(
+  tools: McpServer,
+  { step, copy, card, situations }: StepSession,
+  end: (ended: Ended) => string,
+): void {
+  const words = WORDS[step];
+  const situation: Record<string, ReturnType<typeof optional>> = step ===
+    "try" && situations
+    ? {
+        open: optional("The path of the page Try it opens."),
+        set_up: optional(
+          "The situation Try it makes, in the product's own words.",
+        ),
+      }
+    : {};
+  tools.registerTool(
+    "done",
+    {
+      description: `Ends the step, as your last act, with one word: ${quoted(words)}.`,
+      inputSchema: { word: z.enum<readonly Word[]>(words), ...situation },
+    },
+    (args: Record<string, unknown>) =>
+      toolAnswer(() => {
+        const said = (one: unknown) => (typeof one === "string" ? one : "");
+        const tryWith = { open: said(args.open), setUp: said(args.set_up) };
+        if (tryWith.open || tryWith.setUp) writeTryWith(copy, card, tryWith);
+        return end({ word: args.word as Word });
+      }),
+  );
+}
+
 export async function startStepTools(session: StepSession): Promise<StepTools> {
   let ended: Ended | null = null;
   const end = (one: Ended) => {
     ended = one;
     return END;
   };
-  const words = WORDS[session.step];
   const server = await localMcp("factory", () => {
     const tools = new McpServer({ name: "factory", version: "1.0.0" });
     noting(tools, session);
     asking(tools, end);
     waiting(tools, session);
-    tools.registerTool(
-      "done",
-      {
-        description: `Ends the step, as your last act, with one word: ${quoted(words)}.`,
-        inputSchema: { word: z.enum(words) },
-      },
-      (args) => toolAnswer(() => end({ word: args.word })),
-    );
+    ending(tools, session, end);
     return tools;
   });
   return { mcp: server.mcp, ended: () => ended, close: server.close };

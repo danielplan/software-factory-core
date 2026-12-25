@@ -1,34 +1,30 @@
-// A copy with a feature check's result kept in it, and short words for one.
+// Short words for what a pretend Try it saw: lines its page ticks.
 
-import { mkdirSync, mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
+export type Seen = {
+  promise: string;
+  verdict: "proven" | "not-proven";
+  why?: string;
+};
 
-import { writeCheck } from "../src/extensions/factory/builder/check-file.ts";
-import type {
-  CheckedPromise,
-  CheckResult,
-} from "../src/extensions/factory/builder/check-result.ts";
+export type Found = { promises: Seen[] };
 
 export const proven = (
   promise: string,
-  over: Partial<CheckedPromise> = {},
-): CheckedPromise => ({ promise, verdict: "proven", saw: "It.", ...over });
+  over: Partial<Seen> = {},
+): Seen => ({ promise, verdict: "proven", ...over });
 
 export const notProven = (
   promise: string,
   why: string,
-  over: Partial<CheckedPromise> = {},
-): CheckedPromise => ({ promise, verdict: "not-proven", why, ...over });
+  over: Partial<Seen> = {},
+): Seen => ({ promise, verdict: "not-proven", why, ...over });
 
-export const checkOf = (
-  promises: CheckedPromise[],
-  over: Partial<CheckResult> = {},
-): CheckResult => ({ promises, ...over });
+export const checkOf = (promises: Seen[]): Found => ({ promises });
 
-export function copyWith(result: CheckResult | null): string {
-  const copy = mkdtempSync(join(tmpdir(), "check-"));
-  mkdirSync(join(copy, "factory", "runs"), { recursive: true });
-  if (result) writeCheck(copy, 7, result);
-  return copy;
-}
+export const linesOf = ({ promises }: Found): string =>
+  promises
+    .map(
+      (one) =>
+        `- [${one.verdict === "proven" ? "x" : " "}] ${one.promise}${one.why ? `\n  ${one.why}` : ""}`,
+    )
+    .join("\n");
