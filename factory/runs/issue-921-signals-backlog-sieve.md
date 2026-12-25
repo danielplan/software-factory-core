@@ -8,7 +8,7 @@ The agreed sketch is in the owner's first comment on the card (save it in `facto
 
 1. Bolt fixes a bug from a goal, and the feature check's extra question. **Done** (not tried on screen).
 2. The version on signals, tickets on the board, today's things taken over. **Mostly done, seen on screen** (real AI, local board: `issue-921-tickets.png`, `issue-921-handed-off.png`). Not yet: a merge proposal does not close the removed thing's ticket ("Moved into #N"); a second computer does not take in another's tickets; a group's icon is not in its label's description; persona tests record no version; the "Put these on the board" bar not seen on screen (needs things sorted before this change). A dismissed ticket shows in the board's Done column: check that is wanted.
-3. Sieve's folder, its tools and the one run, saved signal by signal. Not started.
+3. Sieve's folder, its tools and the one run, saved signal by signal. **Built and tested, not switched on** (`sieve-*.ts`, `packages/skills/sieve/`, `test/sieve.test.ts`). One real-AI run on two made-up signals: 36 s, two sensible tickets, no quotes or file names.
 4. The page: groups, Next, the slim row, editing, the Sieve panel. Not started.
 5. Bolt's question to Explore and back to the same card. Not started (bugs.md only says to ask with `needs_you` for now).
 6. Clear bugs go by themselves (only when the real-AI test holds). Not started, with the `auto-fix` and `recurring` labels.
@@ -16,11 +16,13 @@ The agreed sketch is in the owner's first comment on the card (save it in `facto
 
 ## Next step
 
-Piece 3: Sieve's folder (texts are on the card), its tools and the one run, saved signal by signal. Where things are:
+Switch the new run on (`runSieve` in `sieve-run.ts`), then take out `sort.ts`, `describe.ts`, `read-interview.ts` and their guides. Still missing before that:
 
-- Tickets: `server/src/extensions/signals/tickets.ts` and `ticket-text.ts`; the write-ticket tool should go through them.
-- Sieve today: `sorter.ts`, `sort.ts`, `describe.ts`, `read-interview.ts`; `actions.ts`, `hand-off.ts`.
-- Agent tools served over MCP: `explorations/board-tools.ts` with `answers.ts`, `factory/builder/finish-tool.ts` (`local-mcp.ts`).
+- `Sorter.once` calls it: `saved` syncs the tickets and tells the page, `doing` shows in `view()`, a Stop sets `stopped`; new bug tickets are tried out.
+- Interviews: keep the text, let Sieve take the signals out (no `makeSignals`).
+- write_ticket does not yet set `again`, `card`, `exploration`, `area`, a group's icon, "Next", or offer a change to a person's ticket as a Yes / No suggestion.
+- A way to see and bring back what was put away (`status: dismissed` + `putAway`).
+- The real-AI comparison over 40 mixed signals and a long interview, before the old way goes. The sort tests (`sort*.test.ts`) fake the old answer form and need rewriting.
 
 ## Docs still to bring in line (piece 7, or before `done`)
 

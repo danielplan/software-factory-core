@@ -1,6 +1,6 @@
 # Our way
 
-*This page is yours. Kobble never overwrites it. Write how your team wants it, in your own words. Sieve adds a line when you correct the same thing twice.*
+_This page is yours. Kobble never overwrites it. Write how your team wants it, in your own words. Sieve adds a line when you correct the same thing twice._
 
 <!-- For example:
 - Three sentences are enough.
