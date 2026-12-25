@@ -97,6 +97,8 @@ async function photographVersion(
   mkdirSync(folder, { recursive: true });
   addToGitignore(on.root, IGNORED_LOOKS);
   const take = on.photograph ?? playwrightPhotograph;
+  // As the card opens it: on its first address, when it lists any.
+  const opens = made.moments?.[0]?.opens ?? made.opens;
   const shown =
     (made.variants?.length ?? 0) > 1
       ? (made.variants ?? []).map((one) => one.key)
@@ -106,7 +108,7 @@ async function photographVersion(
     try {
       const file = join(folder, pictureName(key, commit, variant));
       await take(
-        shownAddress(url, { ...made, variant }),
+        shownAddress(url, { ...made, ...(opens ? { opens } : {}), variant }),
         file,
         SIZES[made.screen ?? "desktop"],
       );

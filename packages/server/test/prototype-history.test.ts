@@ -102,6 +102,44 @@ test("every version Doodle builds is kept; going back is a new version with the 
   }
 });
 
+test("a version's picture is of what the card shows: its first address", async () => {
+  const factory = await explorationsFactory([], SERVER);
+  // Each picture says which address it is of.
+  const { prototypes } = prototypesOf(factory, { shows: (url) => url });
+  try {
+    inGit(factory.project);
+    const x1 = explorationOf(factory.store, "X-1");
+    factory.store.saveBoard(
+      "X-1",
+      withThing(factory.store.board("X-1"), {
+        ...made(factory, "A"),
+        moments: [
+          { name: "Sold out", opens: "/?day=sold-out" },
+          { name: "Normal day", opens: "/?day=normal" },
+        ],
+      }),
+    );
+    await builds(
+      prototypes,
+      x1,
+      { card: "prototype-a", change: "Say one" },
+      { "screen.txt": "one" },
+    );
+    await until(
+      () => made(factory, "A").history?.at(-1)?.pictures?.length === 1,
+    );
+    const commit = made(factory, "A").history?.at(-1)?.commit ?? "";
+    const picture = join(
+      picturesFolder(factory.root, "X-1"),
+      pictureName("A", commit, ""),
+    );
+    assert.match(readFileSync(picture, "utf8"), /\/\?day=sold-out$/);
+  } finally {
+    prototypes.close();
+    await factory.close();
+  }
+});
+
 test("going back is refused while a persona tests the prototype, then is made", async () => {
   const factory = await explorationsFactory();
   let status: PersonaTest["status"] = "running";
