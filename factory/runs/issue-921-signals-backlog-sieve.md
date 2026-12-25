@@ -51,3 +51,17 @@ In the demo project: tickets #913 to #918, one interview, card #917 (now in Back
 ## The check's four findings, fixed
 
 Take back with an older board reading (`takenUp` asks the card first); `auto-fix` / `recurring` chips on Factory cards (`fix-marks.tsx`; the Board gallery holds whiteboard cards only, so the cases went into the demo's made-up board); every clear untried bug is tried out; a person's edit reaches the issue (`issue-words.ts`). Found on the way and fixed: Sieve's own Next suggestion held a clear bug back, and `waits: null` made Signals unreadable. Seen with the real AI: clear, tried by itself, went, taken back and stayed; an edit reached #52.
+
+## Feature check, round 2 (sent back)
+
+### Journeys
+
+1. Factory board: `auto-fix` / `recurring` chips in Review and Done.
+2. Signals: Go through them, Add → Message, **Stop** during the round, Go through them again: nothing doubled.
+3. The interview's clear bug was tried by itself, went to To do, **Take back** held ("Taken back: it waits for you").
+4. An edit of somebody else's issue (#52) reached the board.
+5. Put these on the board (a ticket set back to its old shape); another computer's ticket with Try it out; Italian at phone width.
+6. A made-up bug meant that way (#913): Bolt built it and put it in Review, with no question. The card asked for the change outright, so this is not counted as a fault.
+7. Dismiss then **Put back** on #920: the ticket vanished (fault).
+
+Builder switch is off again.
