@@ -1,27 +1,37 @@
-// A signal as a small card of its own: the round icon of its type, its
-// title and its short description. Tapping the card opens it in place
-// (thing-open.tsx); Explore, Hand off (a bug only) and Dismiss are always
-// there (thing-quick.tsx). One the team dismissed before says when, and how many said it since.
+// A ticket in the list: the round icon of its type, its title, one line, one
+// button (Hand off, Yes, do it, or Explore) and dismiss. It opens in place
+// (thing-open.tsx). Dragged, it moves into Next, between groups and into
+// another order; without a mouse, Alt with the arrow keys moves it up or down
+// while its title has the focus.
 
-import { useState } from "react";
+import { X } from "lucide-react";
+import { type DragEvent, type KeyboardEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { SignalRow } from "@/api/client";
 import type { SortGroup } from "@/api/schemas/signals";
 import { cn } from "@/lib/utils";
 
-import { ThingOpen } from "./thing-open";
-import { QuickActions } from "./thing-quick";
+import { MainButton } from "./main-button";
+import { ThingOpen, type Around } from "./thing-open";
 import { TypeIcon } from "./thing-type";
+import { allowDrop, dragged, DRAGGED } from "./ticket-group";
 import { TryOutHintPill } from "./try-out-hint";
 import { type Doing, useThingAct } from "./use-thing-act";
 
-function ThingWords({ group }: Readonly<{ group: SortGroup }>) {
+// The one line under the title: why Sieve suggests it next, else what it says.
+const lineOf = (group: SortGroup, next: boolean): string =>
+  (next && group.nextWhy) || group.about || group.why;
+
+function ThingWords({
+  group,
+  next,
+}: Readonly<{ group: SortGroup; next: boolean }>) {
   const { t, i18n } = useTranslation();
   return (
     <span className="min-w-0 flex-1">
       <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-        <span className="text-[14.5px] font-medium break-words">
+        <span className="text-[15px] font-medium break-words">
           {group.title}
         </span>
         {group.fresh.length > 0 && (
@@ -31,18 +41,11 @@ function ThingWords({ group }: Readonly<{ group: SortGroup }>) {
         )}
         {group.type === "bug" && <TryOutHintPill tryOut={group.tryOut} />}
       </span>
-      <span className="block text-[13px] break-words text-muted-foreground">
-        {group.about || group.why}
+      <span className="line-clamp-1 text-[13px] break-words text-muted-foreground">
+        {lineOf(group, next)}
       </span>
-      {group.ticket && (
-        <span className="block text-[12.5px] text-muted-foreground">
-          {group.ticket.number === null
-            ? t("signals.sieve.board.notYet")
-            : t("signals.sieve.board.number", { number: group.ticket.number })}
-        </span>
-      )}
       {group.again && (
-        <span className="block text-[12.5px] font-medium text-[#9a6b00]">
+        <span className="block text-[12.5px] font-medium text-[#8a5a00]">
           {t("signals.sieve.again", {
             when: new Date(group.again.dismissed).toLocaleDateString(
               i18n.language,
@@ -52,56 +55,137 @@ function ThingWords({ group }: Readonly<{ group: SortGroup }>) {
           })}
         </span>
       )}
+      {group.ticket?.number === null && (
+        <span className="block text-[12.5px] text-muted-foreground">
+          {t("signals.sieve.board.notYet")}
+        </span>
+      )}
     </span>
   );
 }
+
+function Dismiss({
+  doing,
+  disabled,
+  onClick,
+}: Readonly<{
+  doing: Doing | null;
+  disabled: boolean;
+  onClick: () => void;
+}>) {
+  const t = useTranslation().t;
+  return (
+    <button
+      type="button"
+      title={t("signals.sieve.menu.dismiss")}
+      aria-label={t("signals.sieve.menu.dismiss")}
+      aria-busy={doing === "dismiss"}
+      disabled={disabled}
+      onClick={onClick}
+      className="grid size-[30px] flex-none cursor-pointer place-items-center rounded-full text-faint hover:bg-secondary hover:text-foreground disabled:opacity-50 max-sm:hidden"
+    >
+      <X aria-hidden className="size-3.5" />
+    </button>
+  );
+}
+
+// What makes a row draggable, and a place to drop another one before it.
+const dragProps = (
+  group: SortGroup,
+  open: boolean,
+  onPlaceBefore: (ticket: string) => void,
+) => ({
+  draggable: !open,
+  onDragStart: (event: DragEvent) => {
+    event.dataTransfer.setData(DRAGGED, group.id);
+    event.dataTransfer.effectAllowed = "move" as const;
+  },
+  onDragOver: allowDrop,
+  onDrop: (event: DragEvent) => {
+    const ticket = dragged(event);
+    if (!ticket) return;
+    event.stopPropagation();
+    if (ticket !== group.id) onPlaceBefore(ticket);
+  },
+});
 
 export function ThingRow({
   group,
   signals,
   working,
+  around,
   onSaid,
 }: Readonly<{
   group: SortGroup;
   signals: SignalRow[];
-  // What is being done with it now (handed off along with all the bugs, too).
+  // What is being done with it now (handed off along with others, too).
   working: Doing | null;
+  around: Around;
   onSaid: (said: string) => void;
 }>) {
   const [open, setOpen] = useState(false);
   const acting = useThingAct(group, working, onSaid);
   const { busy, doing, leaving, act } = acting;
+  const { next, onPlaceBefore, onStep } = around;
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (!event.altKey) return;
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+    event.preventDefault();
+    onStep(event.key === "ArrowUp" ? -1 : 1);
+  };
   return (
     <article
       aria-label={group.title}
+      {...dragProps(group, open, onPlaceBefore)}
       className={cn(
-        "group overflow-hidden rounded-[14px] border border-border bg-panel",
-        leaving ? "animate-thing-out" : "animate-thing-in",
+        "bg-panel",
+        !open && "cursor-grab",
+        leaving && "animate-thing-out",
       )}
     >
-      <div className="flex items-center gap-3 px-4 py-3 hover:bg-hover">
+      <div className="flex items-center gap-3 py-[11px] pr-2.5 pl-3.5">
+        <span className="flex-none">
+          <TypeIcon type={group.type} />
+        </span>
         <button
           type="button"
           aria-expanded={open}
+          aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
           onClick={() => {
             setOpen(!open);
           }}
-          className="flex min-w-0 flex-1 cursor-pointer items-start gap-3 text-left"
+          onKeyDown={onKeyDown}
+          className="flex min-w-0 flex-1 cursor-pointer rounded-md text-left"
         >
-          <span className="mt-0.5 flex-none">
-            <TypeIcon type={group.type} />
-          </span>
-          <ThingWords group={group} />
+          <ThingWords group={group} next={next} />
         </button>
-        <QuickActions
-          group={group}
-          handOff={group.type === "bug"}
-          disabled={busy || leaving}
-          doing={doing}
-          act={act}
-        />
+        {!open && (
+          <>
+            <MainButton
+              group={group}
+              doing={doing}
+              disabled={busy || leaving}
+              tone="grey"
+              act={act}
+            />
+            <Dismiss
+              doing={doing}
+              disabled={busy || leaving}
+              onClick={() => {
+                act("dismiss");
+              }}
+            />
+          </>
+        )}
       </div>
-      {open && <ThingOpen group={group} signals={signals} acting={acting} />}
+      {open && (
+        <ThingOpen
+          group={group}
+          signals={signals}
+          acting={acting}
+          around={around}
+        />
+      )}
     </article>
   );
 }

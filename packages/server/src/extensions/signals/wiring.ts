@@ -93,6 +93,7 @@ export function interviewsOf(host: Host, sorter: Sorter): Interviews {
       await sorter.sort();
       return sorter.view().problem;
     },
+    stopped: () => sorter.stopped,
     changed: () => {
       host.changed("signals");
     },

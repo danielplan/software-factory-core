@@ -64,6 +64,9 @@ const sortingViewSchema = z.object({
       title: z.string(),
       // Missing from a factory that is not restarted yet.
       column: z.string().nullable().default(null),
+      at: z.string().optional(),
+      // A dismissed one that can be put back.
+      back: z.boolean().default(false),
     }),
   ),
   unsorted: z.array(z.string()),
@@ -76,6 +79,12 @@ const sortingViewSchema = z.object({
     .default(null),
   // The texts it still has to take signals out of.
   texts: z.number().default(0),
+  // The tickets planned next, each group's icon and what was put away.
+  next: z.array(z.string()).default([]),
+  icons: z.record(z.string(), z.string()).default({}),
+  putAway: z
+    .array(z.object({ id: z.string(), text: z.string(), why: z.string() }))
+    .default([]),
   // Where each signal of the last round went.
   last: z
     .array(

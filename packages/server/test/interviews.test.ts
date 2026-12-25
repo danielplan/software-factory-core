@@ -77,6 +77,22 @@ test("a round that could not read a text says why on it", async () => {
   assert.match(failed.problem ?? "", /no access/);
 });
 
+test("Stop: an unread text waits, and no second round starts by itself", async () => {
+  const { store } = acme();
+  let rounds = 0;
+  const { interviews } = interviewsOn(store, {
+    sort: () => {
+      rounds += 1;
+      return Promise.resolve(null);
+    },
+    stopped: () => true,
+  });
+  const added = interviews.add({ text: "The export is hidden." });
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.equal(rounds, 1);
+  assert.equal(store.get("interviews", added.id)?.state, "reading");
+});
+
 test("audio is transcribed first and says what it is doing; a failure says why on the interview", async () => {
   const { store } = acme();
   const heard: string[] = [];

@@ -15,6 +15,7 @@ const done = (id: string, did: SortDone["did"]): SortDone => ({
   id: null,
   title: `Title ${id}`,
   column: null,
+  back: false,
 });
 
 const all = [group("a"), group("b"), group("c")];

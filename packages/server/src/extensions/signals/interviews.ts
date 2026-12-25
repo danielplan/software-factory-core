@@ -56,6 +56,8 @@ export type InterviewsOptions = {
   // Sieve goes through what waits, this text included; why it could not,
   // or null.
   sort: () => Promise<string | null>;
+  // Stop was pressed: what was not read waits for Go through them.
+  stopped?: () => boolean;
   changed: () => void;
 };
 
@@ -155,11 +157,7 @@ export class Interviews {
         throw new Refused("There was nothing said in it to read.");
       this.doing.delete(id);
       this.put(id, { state: "reading", text: said });
-      let problem = await this.options.sort();
-      // A round that was already going may not have seen it: one more.
-      if (!problem && this.state(id) === "reading")
-        problem = await this.options.sort();
-      if (problem && this.state(id) === "reading") throw new Refused(problem);
+      await this.read(id);
     } catch (error) {
       this.doing.delete(id);
       const why =
@@ -168,6 +166,18 @@ export class Interviews {
           : `It stopped: ${String(error)}`;
       this.put(id, { state: "failed", problem: why });
     }
+  }
+
+  // Sieve's round. One that was already going may not have seen it: one
+  // more, unless somebody stopped it.
+  private async read(id: string): Promise<void> {
+    let problem = await this.options.sort();
+    if (!problem && this.unread(id)) problem = await this.options.sort();
+    if (problem && this.unread(id)) throw new Refused(problem);
+  }
+
+  private unread(id: string): boolean {
+    return this.state(id) === "reading" && !this.options.stopped?.();
   }
 
   private state(id: string): Interview["state"] | undefined {

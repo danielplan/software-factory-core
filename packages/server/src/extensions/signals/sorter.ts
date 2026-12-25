@@ -97,6 +97,8 @@ export class Sorter {
   private running: Promise<void> | null = null;
   private round: Round | null = null;
   private problem: string | null = null;
+  // Stop was pressed during the last round: nothing starts another by itself.
+  private halted = false;
   private readonly options: SorterOptions;
   private readonly working: WorkingThings;
 
@@ -155,8 +157,13 @@ export class Sorter {
 
   // Stop: what is placed stays, the rest still waits.
   stop(): void {
+    this.halted = this.round !== null;
     this.round?.halt(this.options.claude);
     this.options.changed();
+  }
+
+  get stopped(): boolean {
+    return this.halted;
   }
 
   // A thing, as it stands now; refused when it is gone.
@@ -328,6 +335,7 @@ export class Sorter {
     if (!store) return;
     const round = new Round(store);
     this.problem = null;
+    this.halted = false;
     if (round.empty) return;
     this.round = round;
     this.options.changed();
