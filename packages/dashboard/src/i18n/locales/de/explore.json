@@ -27,10 +27,10 @@
   "starting": "Startet…",
   "drop": "Verwerfen",
   "dropping": "Verwerfe…",
-  "handOff": "{{key}} übergeben",
+  "handOff": "{{key}} zum Bauen schicken",
   "handOffAgain": "Erneut übergeben",
   "handOffUnfinished": "Die letzte Übergabe ist nicht fertig: Ihre Karten warten auf dem Board, markiert mit „Übergabe nicht fertig“. Übergib erneut, um sie abzuschließen.",
-  "handOffBoard": "Übergeben",
+  "handOffBoard": "Zum Bauen schicken",
   "handOffMissing": {
     "prototype": "Auf dem Board sind mehrere Prototypen: sag Doodle, welcher gebaut wird.",
     "variant": "Der Prototyp ist beschlossen, aber nicht welche Variante gebaut wird: wählt eine.",
@@ -161,7 +161,9 @@
       "yoursHint": "Du hast das hier abgelegt: du kannst es verschieben und entfernen. Doodle kann es verschieben, aber nie umschreiben oder löschen.",
       "takenIn": "Aufgenommen",
       "takenInHint": "Doodle hat das aufgenommen. Es kann es verschieben, aber nie umschreiben oder löschen: nur du kannst das.",
-      "remove": "Vom Board entfernen (nur du kannst das)"
+      "remove": "Vom Board entfernen (nur du kannst das)",
+      "add": "Hinzufügen",
+      "addHint": "Eine Datei, ein Bild oder einen Link hinzufügen"
     },
     "onlyFilesAndLinks": "Auf das Board können nur Dateien und Webadressen.",
     "scope": {

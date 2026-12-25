@@ -27,10 +27,10 @@
   "starting": "Avvio…",
   "drop": "Lascia",
   "dropping": "Lascio…",
-  "handOff": "Consegna {{key}}",
+  "handOff": "Manda {{key}} a costruire",
   "handOffAgain": "Consegna di nuovo",
   "handOffUnfinished": "L'ultima consegna non è finita: le sue schede aspettano sulla bacheca, segnate “Consegna non finita”. Consegna di nuovo per finirla.",
-  "handOffBoard": "Consegna",
+  "handOffBoard": "Manda a costruire",
   "handOffMissing": {
     "prototype": "Ci sono più prototipi sulla lavagna: di' a Doodle quale costruire.",
     "variant": "Il prototipo è concordato, ma non quale variante costruire: sceglietene una.",
@@ -162,7 +162,9 @@
       "yoursHint": "L'hai messo tu: puoi spostarlo e toglierlo. Doodle può spostarlo, mai riscriverlo o cancellarlo.",
       "takenIn": "Preso in carico",
       "takenInHint": "Doodle l'ha preso in carico. Può spostarlo, ma non lo riscrive né lo cancella mai: solo tu puoi.",
-      "remove": "Toglilo dalla lavagna (solo tu puoi)"
+      "remove": "Toglilo dalla lavagna (solo tu puoi)",
+      "add": "Aggiungi",
+      "addHint": "Aggiungi un file, un'immagine o un link"
     },
     "onlyFilesAndLinks": "Sulla lavagna possono andare solo file e indirizzi web.",
     "scope": {

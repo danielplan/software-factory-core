@@ -38,7 +38,8 @@ tried with the real AI. The running app is the `prototype` thing on the board
 - Piece 4, the plan as one text: replaces `card.ts` / `card-tools.ts` /
   `plan.ts` lines, `spec-view.tsx`; hand-off reads the text (`hand-off-now.ts`).
 - Piece 5: the Expert's one read at sending replaces `ideasHeldBack`.
-- Piece 6 rest: Plan/Board switch, "Send it to be built", "Show me", Add.
+- Piece 6 rest: Plan/Board switch (with piece 4), "Show me" on a phone
+  ("Send it to be built" and Add are done).
 - Piece 7: remove Doodle's old tools and guides (and their tests), old boards,
   docs and `docs/decisions/0985-…`.
 
@@ -48,7 +49,7 @@ tried with the real AI. The running app is the `prototype` thing on the board
   (draw, decide, choice, question box). They go with those tools in piece 7,
   and must be green before the card is done.
 - The demo project the running server reads is the copy
-  `card-985-demo-server/`, not `examples/`. X-7 there is a throwaway.
+  `card-985-demo-server/`, not `examples/`.
 
 ## Where old lessons go
 

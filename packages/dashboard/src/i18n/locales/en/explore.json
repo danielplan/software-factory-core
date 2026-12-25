@@ -27,10 +27,10 @@
   "starting": "Starting…",
   "drop": "Drop",
   "dropping": "Dropping…",
-  "handOff": "Hand off {{key}}",
+  "handOff": "Send {{key}} to be built",
   "handOffAgain": "Hand off again",
   "handOffUnfinished": "The last hand-off did not finish: its cards wait on the board, marked “Hand-off not finished”. Hand off again to finish it.",
-  "handOffBoard": "Hand off",
+  "handOffBoard": "Send it to be built",
   "handOffMissing": {
     "prototype": "Several prototypes are on the board: tell Doodle which one to build.",
     "variant": "The prototype is agreed, but not which variant to build: choose one.",
@@ -161,7 +161,9 @@
       "yoursHint": "You put this here: you can move it and take it off. Doodle can move it, never rewrite or delete it.",
       "takenIn": "Taken in",
       "takenInHint": "Doodle has taken this in. It can move it, but never rewrites or deletes it: only you can.",
-      "remove": "Take it off the board (only you can)"
+      "remove": "Take it off the board (only you can)",
+      "add": "Add",
+      "addHint": "Add a file, a picture or a link"
     },
     "onlyFilesAndLinks": "Only files and web addresses can go on the board.",
     "scope": {
