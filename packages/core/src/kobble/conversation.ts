@@ -193,6 +193,8 @@ export const chatPicturesSchema = z
 export const sendingSchema = z.object({
   plan: z.string(),
   failed: z.boolean().optional(),
+  // What is open, each a statement: what goes into the plan when left to Bolt.
+  left: z.array(z.string()).optional(),
 });
 
 // Who said it: the team ("you"), whose message may carry pictures, Doodle

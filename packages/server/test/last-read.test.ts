@@ -70,8 +70,8 @@ function world(answer: () => string | null) {
   };
 }
 
-const found = (words: string | null) =>
-  "```json\n" + JSON.stringify({ found: words }) + "\n```";
+const found = (words: string | null, left?: string[]) =>
+  "```json\n" + JSON.stringify({ found: words, left }) + "\n```";
 
 test("nothing found: it goes", async () => {
   const { on, posted, close } = world(() => found(null));
@@ -85,21 +85,25 @@ test("nothing found: it goes", async () => {
 
 test("something found: said once, and the next send of the same plan leaves it to Bolt", async () => {
   const { on, store, reads, posted, close } = world(() =>
-    found("What does an empty basket show?"),
+    found("What does an empty basket show? Say, or let Bolt decide.", [
+      "What an empty basket shows is open.",
+    ]),
   );
   try {
     assert.deepEqual(await beforeSending(on, "X-1"), {
-      found: "What does an empty basket show?",
+      found: "What does an empty basket show? Say, or let Bolt decide.",
       failed: false,
     });
     assert.equal(posted[0]?.from, "expert");
     assert.match(reads[0] ?? "", /Shows the fee\./);
     assert.equal(await beforeSending(on, "X-1"), null);
     assert.equal(reads.length, 1);
+    // The plan says what is open; what the team was asked stays in the talk.
     assert.match(
       store.plan("X-1") ?? "",
-      /Left to Bolt to decide:\*\*\n\nWhat does an empty basket show\?/,
+      /Left to Bolt to decide:\*\*\n\n- What an empty basket shows is open\./,
     );
+    assert.doesNotMatch(store.plan("X-1") ?? "", /let Bolt decide/);
   } finally {
     close();
   }

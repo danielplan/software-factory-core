@@ -44,7 +44,10 @@ const RIGHTS = {
 };
 const WHO = { kobold: "Doodle", tinker: "Doodle", expert: "Expert" } as const;
 
-const answerSchema = z.object({ found: z.string().trim().min(1).nullable() });
+const answerSchema = z.object({
+  found: z.string().trim().min(1).nullable(),
+  left: z.array(z.string().trim().min(1)).optional(),
+});
 
 const planHash = (plan: string) =>
   createHash("sha256").update(plan).digest("hex").slice(0, 16);
@@ -56,7 +59,9 @@ function promptOf(on: SendingOn, id: string, plan: string): string {
   const store = on.store();
   return [
     `Exploration ${id}, "${explorationOf(store, id).title}", is about to be sent to be built. Read it once, as your before-it-is-sent.md says.`,
-    'Answer with one JSON block: `{"found": "…"}`, one short message with all of it, in the team\'s language; or `{"found": null}` when there is nothing.',
+    'Answer with one JSON block: `{"found": "…", "left": ["…"]}`, in the team\'s language; or `{"found": null}` when there is nothing.',
+    "`found` is your one short message to the team: at most three sentences, only what matters most.",
+    "`left` is the same points for Bolt, one short statement each of what is open, never a question and never addressed to the team.",
     "It may be written into the plan, which others may read: name no customer and no person.",
     "",
     "## The plan",
@@ -80,7 +85,7 @@ async function read(
   on: SendingOn,
   id: string,
   plan: string,
-): Promise<{ found: string | null } | null> {
+): Promise<z.infer<typeof answerSchema> | null> {
   const run = expertRun(on, {
     rights: RIGHTS,
     instructions: inLanguage(
@@ -115,10 +120,15 @@ export async function beforeSending(
   if (answer && answer.found === null) return null;
   const failed = answer === null;
   const text = answer?.found ?? "";
+  const left = answer?.left ?? [];
   on.talk(id).post({
     from: "expert",
     text,
-    sending: { plan: hash, ...(failed ? { failed: true } : {}) },
+    sending: {
+      plan: hash,
+      ...(failed ? { failed: true } : {}),
+      ...(left.length > 0 ? { left } : {}),
+    },
   });
   if (!failed)
     on.news.add(
@@ -132,12 +142,12 @@ export async function beforeSending(
 // (never word for word what somebody said).
 function leaveToBolt(on: SendingOn, id: string, plan: string): void {
   const store = on.store();
-  const found = lastSent(on, id)?.text;
-  if (!found) return;
+  const left = lastSent(on, id)?.sending?.left;
   const heard = store.get("explorations", id)?.heard.map((one) => one.text);
-  const points = quoted(found, heard ?? [])
-    ? "What the Expert raised as it was sent, in the talk."
-    : found;
+  const points =
+    !left || quoted(left.join("\n"), heard ?? [])
+      ? "What the Expert raised as it was sent, in the talk."
+      : left.map((one) => `- ${one}`).join("\n");
   savePlan(
     store,
     id,
