@@ -247,12 +247,16 @@ function signInOfPrototype(trialBoard: boolean): string {
   file(
     "packages/server/bin/software-factory.ts",
     `import { writeFileSync } from "node:fs";
-writeFileSync(process.argv[2] + "/told", process.env.GH_TOKEN ?? "own");
+writeFileSync(
+  process.argv[2] + "/told",
+  [process.env.KOBBLE_TRIAL, process.env.GH_TOKEN ?? "own"].join(" "),
+);
 process.kill(process.ppid, "SIGTERM");
 `,
   );
   const env: NodeJS.ProcessEnv = { ...process.env, FACTORY_COPY: copy };
   delete env.GH_TOKEN;
+  delete env.KOBBLE_TRIAL;
   const script = join(
     import.meta.dirname,
     "../../../scripts/kobble-prototype.mjs",
@@ -267,6 +271,6 @@ process.kill(process.ppid, "SIGTERM");
 }
 
 test("a prototype of an older Kobble, without the made-up board, cannot sign in to GitHub", () => {
-  assert.equal(signInOfPrototype(false), "kobble-trial-no-sign-in");
-  assert.equal(signInOfPrototype(true), "own");
+  assert.equal(signInOfPrototype(false), "1 kobble-trial-no-sign-in");
+  assert.equal(signInOfPrototype(true), "1 own");
 });
