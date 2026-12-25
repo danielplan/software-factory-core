@@ -17,6 +17,7 @@ import { ProblemBox } from "@/components/layout/problem-box";
 import { KOBOLDS } from "@/lib/kobolds";
 
 import { AddButton } from "./add-button";
+import { ByItselfRow } from "./by-itself-row";
 import { InterviewRows } from "./interview-rows";
 import { NewStack } from "./new-stack";
 import { PutOnBoard } from "./put-on-board";
@@ -134,6 +135,7 @@ export function SieveView({
       )}
       <InterviewRows interviews={data.interviews} sorting={sorting.sorting} />
       <Waiting data={data} byId={byId} onSaid={onSaid} />
+      <ByItselfRow done={sorting.done} arrange={arrangeWith(onSaid)} />
       <PutOnBoard groups={sorting.groups} byId={byId} onSaid={onSaid} />
       <Things
         sorting={sorting}

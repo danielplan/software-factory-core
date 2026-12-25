@@ -3,6 +3,7 @@
 // what was built, its pictures and the proof (description.ts); and what the
 // owner asks when one clashes (Resolve).
 
+import { AUTO_FIX_LABEL } from "../../../cards/cards.ts";
 import { run } from "@software-factory/core";
 
 import type { PullRequests } from "../../../code-host.ts";
@@ -131,7 +132,8 @@ export async function openOrUpdate(
   pullRequests: PullRequests & {
     fileLink: (commit: string, path: string) => string;
   },
-  card: Pick<BoardCard, "number" | "title">,
+  card: Pick<BoardCard, "number" | "title"> &
+    Partial<Pick<BoardCard, "labels">>,
   said: Said,
   at?: { build: () => Promise<{ path: string }> },
   // Why no check ran on the card's code, when none did (no-checks.ts).
@@ -182,6 +184,8 @@ export async function openOrUpdate(
     title: card.title,
     body: `${body}\n\nCloses #${String(card.number)}.`,
     draft: false,
+    // Nobody pressed a button for it: said on the pull request too.
+    labels: (card.labels ?? []).filter((one) => one === AUTO_FIX_LABEL),
   });
   return made.url;
 }

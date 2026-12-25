@@ -10,7 +10,7 @@ export const doneView = (sorting: Sorting | null): SortingView["done"] =>
   (sorting?.done ?? []).map(({ group, ...one }) => ({
     ...one,
     column: null,
-    back: group !== undefined,
+    back: group !== undefined && one.did === "dismissed",
   }));
 
 // Next, the groups' icons and what was put away.

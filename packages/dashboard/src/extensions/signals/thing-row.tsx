@@ -55,6 +55,11 @@ function ThingWords({
           })}
         </span>
       )}
+      {group.waits && group.waits !== "notOnBoard" && (
+        <span className="block text-[12.5px] text-muted-foreground">
+          {t(`signals.sieve.waits.${group.waits}`)}
+        </span>
+      )}
       {group.ticket?.number === null && (
         <span className="block text-[12.5px] text-muted-foreground">
           {t("signals.sieve.board.notYet")}

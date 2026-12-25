@@ -43,5 +43,6 @@ function createArgs(repo: string[], opening: Opening): string[] {
     "--body",
     opening.body,
     ...(opening.draft ? ["--draft"] : []),
+    ...(opening.labels ?? []).flatMap((label) => ["--label", label]),
   ];
 }

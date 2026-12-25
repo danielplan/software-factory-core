@@ -182,6 +182,21 @@
       "tools": "Seine Werkzeuge",
       "last": "Letztes Mal",
       "own": "eigene"
+    },
+    "byItself": {
+      "title_one": "{{count}} klarer Fehler ging an die Fabrik",
+      "title_other": "{{count}} klare Fehler gingen an die Fabrik",
+      "agreed": "Verstößt gegen das Vereinbarte in {{place}}",
+      "takeBack": "Zurückholen"
+    },
+    "waits": {
+      "takenBack": "Zurückgeholt: wartet auf dich",
+      "edited": "Jemand hat es geändert, deshalb wartet es auf dich",
+      "next": "Als Nächstes geplant, deshalb wartet es auf dich",
+      "about": "Daran wird schon etwas getan",
+      "notOnBoard": "Noch nicht auf dem Board",
+      "untried": "Geht von selbst an die Fabrik, wenn das Ausprobieren den Fehler sieht",
+      "notSeen": "Wartet auf dich: Beim Ausprobieren nicht gesehen"
     }
   },
   "repro": {

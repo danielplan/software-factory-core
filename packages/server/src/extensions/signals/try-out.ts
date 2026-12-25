@@ -52,6 +52,8 @@ export type TryOutOptions = {
   report: (signals: NewSignal[]) => KobbleSignal[];
   // The page's state changed.
   changed: () => void;
+  // A try-out ended with a result: a clear bug may go by itself now.
+  tried?: (id: string) => void;
   now?: () => Date;
   sleep?: (ms: number) => Promise<void>;
   waitMs?: number;
@@ -227,6 +229,7 @@ export class TryOuts {
     const result = await this.tryIt(id, this.at.session);
     if (this.stopped.has(id)) return;
     this.set(id, result);
+    this.options.tried?.(id);
   }
 
   // Never slows a build: it waits while the builder is at work.

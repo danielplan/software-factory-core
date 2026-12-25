@@ -32,5 +32,6 @@ export function arrangeWith(onSaid: (said: string) => void) {
     }) => send("group/edit", ask),
     move: (signal: string, to: string | null) => send("move", { signal, to }),
     putBack: (at: string) => send("back", { at }),
+    takeBack: (at: string) => send("take-back", { at }),
   };
 }

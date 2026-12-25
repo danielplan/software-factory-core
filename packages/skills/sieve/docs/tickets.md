@@ -16,6 +16,7 @@ Never invent a number, a name or a cause. Write more when there is more to say.
 **The way out.** Say for each ticket which one it is:
 
 - **Clear:** it breaks something that was agreed. Name where that is written. "It should surely do this" is not agreed.
+  A bug that is already fixed, merged or being worked on is not clear: say which card on the ticket.
 - **Easy:** nothing says so yet, but there is one obvious answer, the product already does it that way elsewhere, and it's small and simple to undo. Propose it as the goal.
 - **Open:** you can see two good answers. Write the question, not a favourite.
 

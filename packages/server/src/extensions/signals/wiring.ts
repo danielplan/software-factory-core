@@ -3,6 +3,7 @@
 
 import type { BacklogSync } from "./backlog.ts";
 import type { Host } from "../../plugs/extension.ts";
+import { goByItself } from "./by-itself.ts";
 import { Interviews } from "./interviews.ts";
 import { signalsOffer } from "./offer.ts";
 import { Sorter } from "./sorter.ts";
@@ -26,6 +27,21 @@ export function sortingOf(
     report: signalsOffer(host.store, () => host.plug("ideas")).report,
     changed: () => {
       host.changed("signals");
+    },
+    // A clear bug that was seen goes by itself; when the board does not
+    // answer, it waits with its button.
+    tried: (id) => {
+      const store = host.records();
+      if (!store) return;
+      goByItself(id, {
+        store,
+        cards: host.cards,
+        handOff: (one) => sorter.handOff(one, host.cards),
+      })
+        .then(() => {
+          host.changed("signals");
+        })
+        .catch(() => undefined);
     },
   });
   // The sorter and the tickets call each other once both are there.

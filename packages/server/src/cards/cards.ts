@@ -143,6 +143,10 @@ export type Cards = {
   reopen?: (number: number) => Promise<void>;
 };
 
+// A clear bug that went to the factory by itself: on its card and pull
+// request, also after it is merged.
+export const AUTO_FIX_LABEL = "auto-fix";
+
 // What kind of work a card is, kept as a label ("type: bug").
 // The branch a card is built on: the same one a prototype of the card is
 // pushed to while planning (the plan skill), so the build continues it.

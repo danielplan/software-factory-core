@@ -7,6 +7,7 @@ import type { Route } from "../../http.ts";
 import type { Host } from "../../plugs/extension.ts";
 import { Refused } from "../../refused.ts";
 import { editTicket, moveSignal, placeTicket, putBack } from "./arrange.ts";
+import { takeBack } from "./by-itself.ts";
 import { changingOf } from "./changing.ts";
 import { sieveFiles } from "./sieve-folder.ts";
 import type { Sorter } from "./sorter.ts";
@@ -67,6 +68,11 @@ export function arrangeRoutes(
     }),
     "POST /api/kobble/signals/back": changing(async (body) => {
       await putBack(host.store(), read(backSchema, body).at, host.cards);
+      return done();
+    }),
+    "POST /api/kobble/signals/take-back": changing(async (body) => {
+      const { at } = read(backSchema, body);
+      await takeBack(at, { store: host.store(), cards: host.cards });
       return done();
     }),
     "GET /api/kobble/signals/sieve": () => ({

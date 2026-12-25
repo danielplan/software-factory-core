@@ -121,6 +121,8 @@ export const sortGroupSchema = z.object({
   agreed: text.optional(),
   // Why Sieve suggests it for Next, while it is there.
   nextWhy: text.optional(),
+  // It went to the factory by itself and was taken back: not again.
+  takenBack: z.boolean().optional(),
   // Its title and text before Sieve last rewrote them.
   before: z.strictObject({ title: text, detail: z.string() }).optional(),
   // Its ticket on the board; none: it stays on this computer (a thing from
@@ -137,7 +139,10 @@ const sortDoneSchema = z.strictObject({
   title: text,
   // When it was done; none in an entry from before it was kept.
   at: time.optional(),
-  // A dismissed one, as it was, so it can be put back.
+  // It went by itself: where what it breaks was agreed. It can be taken back.
+  auto: text.optional(),
+  // A dismissed one, or one that went by itself, as it was, so it can come
+  // back.
   group: sortGroupSchema.optional(),
 });
 

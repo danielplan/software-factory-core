@@ -52,7 +52,22 @@ export const testNowSchema = z.object({
 const sortingViewSchema = z.object({
   sorting: z.boolean(),
   at: z.string().nullable(),
-  groups: z.array(sortGroupSchema),
+  // With what a clear one waits for before it goes by itself.
+  groups: z.array(
+    sortGroupSchema.extend({
+      waits: z
+        .enum([
+          "takenBack",
+          "edited",
+          "next",
+          "about",
+          "notOnBoard",
+          "untried",
+          "notSeen",
+        ])
+        .optional(),
+    }),
+  ),
   // Missing from a factory that is not restarted yet.
   working: z
     .array(z.object({ id: z.string(), did: z.enum(["handoff", "dismiss"]) }))
@@ -65,6 +80,8 @@ const sortingViewSchema = z.object({
       // Missing from a factory that is not restarted yet.
       column: z.string().nullable().default(null),
       at: z.string().optional(),
+      // It went by itself: where what it breaks was agreed.
+      auto: z.string().optional(),
       // A dismissed one that can be put back.
       back: z.boolean().default(false),
     }),

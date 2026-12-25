@@ -36,6 +36,7 @@ import {
   stillOpen,
 } from "./sorter-helpers.ts";
 import { arranged, doneView } from "./sorting-view.ts";
+import { type Waits, withWaits } from "./by-itself.ts";
 import { type Doing, heldSignals, WorkingThings } from "./working.ts";
 
 // How many done things Done keeps, the last ones.
@@ -48,7 +49,8 @@ export type SortingView = {
   sorting: boolean;
   // When it last went through them; none before the first time.
   at: string | null;
-  groups: SortGroup[];
+  // Each with what a clear one waits for before it goes by itself.
+  groups: (SortGroup & { waits?: Waits })[];
   // The things being handed off or dismissed now (working.ts).
   working: { id: string; did: Doing }[];
   // What became of each; a card's column on the board now, when known.
@@ -122,7 +124,10 @@ export class Sorter {
       sorting: this.running !== null,
       at: sorting?.at ?? null,
       groups: sorting
-        ? stillOpen(sorting, new Set([...freshOf(store), ...held]))
+        ? withWaits(
+            stillOpen(sorting, new Set([...freshOf(store), ...held])),
+            sorting.next,
+          )
         : [],
       working,
       done: doneView(sorting),
