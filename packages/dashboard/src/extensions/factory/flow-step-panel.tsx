@@ -64,8 +64,15 @@ function useOutcomes(step: FlowStep, view: FlowView): string[] {
   const t = useTranslation().t;
   const fixed = view.line.find((one) => one.id === step.fixes?.step);
   const index = view.line.findIndex((one) => one.id === step.id);
-  const after = view.line[index + 1]?.name;
-  const next = fixed ? fixed.name : after;
+  const following = fixed ?? view.line[index + 1];
+  const next = following && stepName(following, t);
+  // A step another one leads back to, named in the language shown.
+  const named = (name: string) => {
+    const other = [...view.line, ...view.fixers].find(
+      (one) => one.name === name,
+    );
+    return other ? stepName(other, t) : name;
+  };
   return [
     ...(next ? [t("factory.flow.passes", { next })] : []),
     ...step.ends.map((end) =>
@@ -77,7 +84,7 @@ function useOutcomes(step: FlowStep, view: FlowView): string[] {
     ...outcomesOf(step, view).map((out) => {
       const when = whenWords(out.when, t);
       if (out.to === null) return t("factory.flow.asks", { when });
-      const said = { when, to: out.to, count: out.rounds ?? 1 };
+      const said = { when, to: named(out.to), count: out.rounds ?? 1 };
       if (!out.then) return t("factory.flow.goesTo", said);
       const then = t(`factory.columns.${out.then}`);
       return t("factory.flow.goesToThen", { ...said, then });

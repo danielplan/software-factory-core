@@ -36,14 +36,26 @@ test("the kobble skill is called use-factory in AGENTS.md, and the command keeps
 });
 
 test("a project's own guide nothing reads any more is kept, and said", () => {
-  const root = mkdtempSync(join(tmpdir(), "factory-"));
-  mkdirSync(join(root, ".claude", "skills", "check-feature"), {
-    recursive: true,
-  });
+  // As a project is laid out: the agents' skills beside the factory's folder,
+  // and a guide an earlier upgrade moved aside inside it.
+  const project = mkdtempSync(join(tmpdir(), "factory-"));
+  const root = join(project, "factory");
+  for (const guide of [
+    join(project, ".claude", "skills", "check-feature"),
+    join(root, "replaced-skills", "agents", "implement"),
+  ])
+    mkdirSync(guide, { recursive: true });
   const { done, left } = renamedSkills(root);
   assert.deepEqual(done, []);
-  assert.equal(left.length, 1);
-  assert.match(left[0] ?? "", /skills.check-feature.*try-it.docs.our-way\.md/);
+  assert.equal(left.length, 2);
+  assert.match(
+    left[0] ?? "",
+    /factory.replaced-skills.agents.implement.*build.docs.our-way\.md/,
+  );
+  assert.match(
+    left[1] ?? "",
+    /\.claude.skills.check-feature.*try-it.docs.our-way\.md/,
+  );
 });
 
 test("without AGENTS.md there is nothing to do", () => {

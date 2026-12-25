@@ -67,6 +67,7 @@
     "alreadyMerged": "already merged",
     "upgradedAlready": "upgraded already",
     "alreadyDone": "already done",
+    "cardUnclear": "the card is unclear",
     "broken": "broken"
   },
   "readHere": "read here",

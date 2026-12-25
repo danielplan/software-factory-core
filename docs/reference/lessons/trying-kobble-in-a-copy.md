@@ -73,14 +73,11 @@
   ([card 539](../../../runs/issue-539-build-page-hold-line.md)).
 - **A run file and its pictures can be in different folders.** In Kobble's own
   repository a new run file and its pictures go in `factory/runs/`, older run
-  files are still in `runs/`, and the factory reads a run file's Proof only
-  from `factory/runs/` when that folder exists (`runsFolderOf`): a check that
-  wrote it in `runs/` counted as having none (card #775). Code that
+  files are still in `runs/`, and a card's page is written where
+  `factory/runs/` is when that folder exists (`runsFolderOf`). Code that
   looks for what a run file names reads both folders, and a picture is
   called missing only when it is in none of the places a link can point to
-  (the copy's top folder, the factory folder, the pictures' folder). The
-  feature check is told which of the builder's pictures are in its copy and
-  which the run file names but are not there
+  (the copy's top folder, the factory folder, the pictures' folder)
   ([card 415](../../../runs/issue-415-check-finds-builders-screenshots.md)).
 - **A copy has its own settings, never the owner's.** A copy makes its
   settings files from the project's examples (`.env.example`, `.env.sample`,

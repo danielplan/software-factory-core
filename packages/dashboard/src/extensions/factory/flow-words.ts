@@ -24,6 +24,7 @@ export const WHEN = {
   "already merged": "alreadyMerged",
   "upgraded already": "upgradedAlready",
   "already done": "alreadyDone",
+  "the card is unclear": "cardUnclear",
 } as const;
 
 type Known = keyof typeof WHEN;

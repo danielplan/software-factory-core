@@ -4,7 +4,7 @@
 // the skill folders themselves (install-skills.ts).
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 import { FACTORY_FOLDER } from "@software-factory/core";
 
@@ -36,8 +36,11 @@ const RENAMED_SKILLS: [string, string][] = [
 const RETIRED = RENAMED_SKILLS.filter(([old]) => old !== "show-result");
 
 // A project's own guide under a name nothing reads any more: kept where it is,
-// and said, with where what still matters belongs.
+// and said, with where what still matters belongs. The agents' skill folders
+// are the project's, beside the factory's folder; a guide an earlier upgrade
+// moved aside is inside it. Each is named from the project's folder.
 function unusedGuides(root: string): string[] {
+  const project = dirname(root);
   return RETIRED.flatMap(([old, now]) =>
     [
       ...SKILL_FOLDERS.map((folder) => join(folder, old)),
@@ -45,7 +48,7 @@ function unusedGuides(root: string): string[] {
         join(FACTORY_FOLDER, REPLACED_FOLDER, agent, old),
       ),
     ]
-      .filter((path) => existsSync(join(root, path)))
+      .filter((path) => existsSync(join(project, path)))
       .map(
         (path) =>
           `The factory no longer reads the guide in ${path}. Put what still matters into factory/${now === "try-it" ? "try-it" : "build"}/docs/our-way.md; the folder stays as it is.`,

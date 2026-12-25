@@ -106,3 +106,25 @@ The limits that catch something that hangs stay (decision 0990).
 Not seen: an upgrade of a real older project, a failure in the middle, a full disk.
 
 Four tests about stopping a server left in a copy (`copy-servers`, `try` tests) fail in this session, on files this change does not touch.
+
+## Second feature check, 25 December
+
+### Journeys
+
+- Real AI, demo cards: #917 (logo, merged by itself, picture on its page), #918 (broken, built again, merged), #919 (needs you, no ticks, merged by hand), #920 (nothing to do), #921 (session without a word), #922 (open line), #923 (no page written).
+- Stuck bar with 10, 4 and 1 cards; one of each kind answered; five cards closed from the popup; a real question from Bolt.
+- A Review card from before pages, merged. How it builds, board and opened card on a phone and at 1280 in three languages.
+- `software-factory upgrade` on an older project made from main's skills and ground rules, with a team's own `check-feature` guide and `our-way.md`.
+
+### Fixed while checking
+
+- The upgrade never named a team's own old guides: it looked for them inside `factory/` (`upgrade/renamed-skills.ts`, test corrected to a project's real layout).
+- How it builds named the next step and "the card is unclear" in English in German and Italian.
+- A lesson still spoke of reading a run file's Proof.
+
+### Later
+
+- How it builds still shows each step's limit and "What Kobble does" in English in German and Italian, as on main.
+- On a phone in German an opened card's close button is cut off when the card carries two marks.
+- "Where it goes" of Try it does not name `needs you`.
+- An answered card stands in To do until Bolt takes it, then in Building.
