@@ -12,8 +12,9 @@ h1,h2,h3,p,ul,ol{margin:0 0 8px}h1{font-size:17px}h2{font-size:15px}h3{font-size
 ul,ol{padding-left:18px}
 .muted{color:var(--quiet)}
 .stack{display:grid;gap:10px}
-.side{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
-.side>*{flex:1 1 180px;min-width:0}
+.side{display:flex;gap:14px;align-items:flex-start}
+.side>*{flex:1 1 0;min-width:200px}
+@media(max-width:360px){.side{flex-wrap:wrap}.side>*{flex-basis:100%;min-width:0}}
 .box{border:1px solid var(--edge);border-radius:var(--radius);padding:10px;background:var(--bg)}
 .line{display:flex;justify-content:space-between;gap:8px}
 .phone{width:220px;max-width:100%;margin:0 auto;border:1px solid var(--edge);border-radius:20px;overflow:hidden;background:var(--bg);font-size:12px}

@@ -21,6 +21,7 @@ const TOOL_NAMES = [
   "**look** is look_at_board; **ask** is ask; **call the Expert** is call_expert; **park** is add_exploration;",
   "**run the app** is prototype; **write the plan** is plan; **send or drop** is hand_off and drop;",
   "**search** is Read, Grep, Glob, WebSearch and WebFetch. A card's look is the product's: its theme's colours and font are in every card's frame.",
+  'Every frame also has the ready styles of the example cards: ways or screens beside each other go in class="side" (the card widens for them), a phone screen in class="phone".',
 ].join("\n");
 
 export const doodleInstructionFiles = (factory: string): string =>
