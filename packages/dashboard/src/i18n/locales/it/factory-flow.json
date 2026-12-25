@@ -1,5 +1,5 @@
 {
-  "open": "Come costruisce",
+  "open": "Come fa",
   "title": "Come il costruttore costruisce una scheda",
   "about": "Come il costruttore porta una scheda, passo dopo passo, da «Da fare» a dove finisce, «Da rivedere» o «Fatto». Il disegno è tutto ciò che il costruttore fa. Un passo che non può andare avanti ferma la scheda: aspetta nel Backlog, bloccata, con il motivo.",
   "from": "da {{extension}}",
@@ -16,22 +16,20 @@
     "asks": "Può fermarsi e chiederti"
   },
   "agent": "Agente: Claude Code",
-  "runner": "Runner: il codice della fabbrica",
+  "runner": "Runner: il codice di Kobble",
   "addedBy": "Aggiunto da {{extension}}",
   "addedInstead": "Aggiunto da {{extension}}, al posto di {{step}}",
   "canAsk": "Può fermarsi e chiederti",
-  "skillAbout": "La skill che l'agente segue in questo passo.",
+  "skillAbout": "La skill che segue. Tocca una pagina per leggerla.",
   "outcomes": "Dove va",
   "limit": "Limite",
-  "does": "Cosa fa il runner",
+  "does": "Cosa fa Kobble",
   "passes": "passa → {{next}}",
   "asks": "{{when}} → si ferma e ti chiede sulla scheda",
   "goesTo_one": "{{when}} → {{to}} (una volta, poi ti chiede)",
   "goesTo_other": "{{when}} → {{to}} (fino a {{count}} volte, poi ti chiede)",
   "goesTo_many": "{{when}} → {{to}} (fino a {{count}} volte, poi ti chiede)",
   "close": "Chiudi",
-  "readSkill": "Leggi cosa dice",
-  "hideSkill": "Nascondi",
   "lines": "Linee",
   "everyCard": "Ogni scheda",
   "lineAbout": "Le schede con l’etichetta «{{label}}» seguono questa linea. Salta: {{steps}}.",
@@ -60,7 +58,6 @@
   "when": {
     "conflict": "conflitto",
     "red": "rosso",
-    "needsChanges": "servono modifiche",
     "codeChanged": "codice cambiato",
     "notTested": "non testata così com'è",
     "yes": "sì",
@@ -72,6 +69,19 @@
     "nothingToChange": "niente da cambiare",
     "alreadyMerged": "già unita",
     "upgradedAlready": "già aggiornata",
-    "alreadyDone": "già fatta"
+    "alreadyDone": "già fatta",
+    "cardUnclear": "la scheda non è chiara",
+    "broken": "rotta"
+  },
+  "readHere": "letta qui",
+  "code": "Il codice dietro",
+  "tools": {
+    "title": "I suoi strumenti",
+    "files": "File, comandi, web",
+    "app": "L’app",
+    "wait": "Aspetta",
+    "note": "Nota",
+    "ask": "Chiedi",
+    "done": "Fatto"
   }
 }

@@ -43,7 +43,8 @@ code.
 
 The checks of several cards run at the same time; none waits for another
 ([decision 0113](../../decisions/0113-the-drawn-line-is-the-whole-logic.md)).
-A test that fails by its time limit is a builder's to settle (`fix-checks`):
+A test that fails by its time limit is the builder's to settle, when red tests
+come back to it:
 it runs the test alone, brings main in, and gives the suite a time budget for
 a busy computer; it never asks the owner about it.
 
@@ -70,8 +71,8 @@ kept and not taken for a failure of main. The files a failure names are read
 from its failing lines, so a failure whose lines name no file is never left
 for main. Where it lives:
 `packages/server/src/extensions/factory/builder/main-fails.ts` and
-`main-result.ts`, checked by `main-fails.test.ts`. The builder's
-`fix-checks` skill no longer fixes main's failures inside a card.
+`main-result.ts`, checked by `main-fails.test.ts`. Main's failures
+are not fixed inside a card.
 
 ## Each copy its own ports and test data
 
@@ -91,7 +92,7 @@ owner's own checkout gets none of these and keeps the product's defaults. Where 
 `packages/server/src/extensions/factory/builder/copy-env.ts`, checked by
 `copy-env.test.ts` (and `warm-env.test.ts` in the core). A builder whose
 tests meet a taken port or another copy's test data gives the product its `checkEnv`
-(`fix-checks`) instead of waiting.
+instead of waiting.
 
 ## Checks after a fix
 

@@ -54,7 +54,9 @@ export async function upgradeFactory(
   const skills = installSkills(project);
   if (skills.length > 0)
     done.push(`Refreshed the skills (${String(skills.length)} folders).`);
-  done.push(...renamedSkills(root).done);
+  const renamed = renamedSkills(root);
+  done.push(...renamed.done);
+  left.push(...renamed.left);
   const used = new Set(companyOf(root).kits);
   const servers = addKitServers(
     project,

@@ -26,6 +26,7 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
+import { isBuild } from "./step-prompts.ts";
 
 // A passing GitHub error (a TLS handshake that timed out, a 5xx, GitHub
 // silent for a minute) costs a short wait, never a run or finished work:
@@ -145,7 +146,7 @@ const agreed = (title: string): Kept => ({
 
 const building = (file: string) =>
   pretendClaude((options) => {
-    if (options.prompt.includes("building card"))
+    if (isBuild(options.prompt))
       writeFileSync(join(options.cwd, "app", file), "New");
     return "Done.\nSTATUS: done";
   });

@@ -1,3 +1,9 @@
+// The agent evals (`npm run eval:agents`). Try a new case against the old
+// guides first: one that passes there too guards the behaviour, it does not
+// prove the change. One failed trial is not yet a regression, since some cases
+// judge an answer by its words: run two or more (--trials), with the old
+// guides too.
+
 import { parseArgs } from "node:util";
 import { randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";

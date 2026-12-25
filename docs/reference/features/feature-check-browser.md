@@ -1,8 +1,8 @@
-# The feature check's browser
+# Try it's browser
 
-[Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [The feature check](feature-check.md)
+[Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [Try it, the step](feature-check.md)
 
-**Type:** Reference · Answers: where does a turn's browser come from, and what happens to the feature check when there is none?
+**Type:** Reference · Answers: where does a turn's browser come from, and what happens to Try it when there is none?
 
 Each turn gets a browser of its own (Playwright's MCP server, headless). It listens on
 `127.0.0.1`, like the factory's servers, so it never takes the port number of one
@@ -32,12 +32,6 @@ and answers for it at `localhost`.
   picture was saved at …", so the agent does not try to open it. When a picture
   from an earlier call is at that path, it says no new picture was saved. Why
   some screenshots asked for by full path were missing is not known.
-- **The guides say how to show a page an agent made** (the factory skill's
-  `building-screens.md`, "A page of your own", which the check's
-  `journeys.md` points to): one file opened straight from disk, never a server
-  for it; its picture saved with the screenshot tool by full path in the run's
-  folder, since code run inside the page reads and writes no files; a page that
-  still won't show is said to be not proven, and why.
 - **Made sure of first.** Before the server starts, `usableBrowser`
   (`kobble/browser.ts`) looks for Google Chrome: when the computer has it,
   nothing changes. Otherwise it installs Playwright's Chromium once
@@ -51,10 +45,9 @@ and answers for it at `localhost`.
 - **A turn that does not look at a page** (Implement) goes on. Its prompt says
   no screenshots this turn: describe what you saw in words, build no
   screenshot tool, and say in the Result that screenshots are missing.
-- **The feature check does not.** When the copy has a product with a screen
-  and there is no browser, the check is **not run** (`browserMissing`): it
-  stops as blocked, with the reason, and the card waits for the owner. It
-  used to fall back to the shell, take no screenshots and still end `done`
+- **Try it does not.** When the copy has a product with a screen and there is
+  no browser, the step is **not run** (`browserMissing`): it is
+  [tried again](stuck-and-paused-cards.md#something-went-wrong), and the third
+  time the card asks a person, with the reason. It used to fall back to the
+  shell, take no screenshots and still say it was done
   ([card 606](../../../factory/runs/issue-606-feature-check-needs-a-browser.md)).
-  The `check-feature` skill says the same to an agent whose browser tool
-  fails in the middle: a limited check, never "proven".

@@ -17,6 +17,7 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
+import { isBuild } from "./step-prompts.ts";
 
 // A stuck card is in the Stuck box whichever column it is in: the board may
 // keep it in Building (a move that failed, or a person's own move). One
@@ -61,7 +62,7 @@ test("a stuck card in Building is in the Stuck box, and an answer starts it agai
   ]);
   const listedWhileBuilding: number[] = [];
   const { claude, prompts } = pretendClaude((options) => {
-    if (options.prompt.includes("building card")) {
+    if (isBuild(options.prompt)) {
       listedWhileBuilding.push(work.view().stuck?.length ?? 0);
       writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
     }

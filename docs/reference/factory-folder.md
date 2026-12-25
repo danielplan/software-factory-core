@@ -45,7 +45,7 @@ tests that cross parts run. A key the product needs from its owner (a sign-in's 
 service's API key) is named under `setup` in `product.json` and kept in the
 product's own `.env`, next to its code and ignored by git
 ([decision 0047](../decisions/0047-the-factory-asks-for-a-products-keys.md)).
-What the feature check cannot reach a product can stand in for (`standIns` in
+What Try it cannot reach a product can stand in for (`standIns` in
 `product.json`, with a made-up login in `standIns.signIn`), or reach for real: `realAi` says its copy has the AI and how to
 bring it into a situation
 ([what the check's copy has](features/feature-check-copy.md)).

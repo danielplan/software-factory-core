@@ -33,7 +33,7 @@ test("each builder turn's prompt says the shell's limit and the interpreters her
   const { work } = setUp(kept, claude, copy, [true]);
   work.switch("build", true);
   await settled(work);
-  const turns = prompts.filter((p) => /## Your (task|step)/.test(p));
+  const turns = prompts.filter((p) => /## Your answer/.test(p));
   assert.ok(turns.length > 0);
   for (const prompt of turns) {
     assert.match(

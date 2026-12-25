@@ -17,9 +17,9 @@ import {
   runsApp,
   runningName,
 } from "@software-factory/core";
-import { expertFolder, guidesFolder } from "@software-factory/skills";
+import { guidesFolder } from "@software-factory/skills";
 
-import { agentFiles, instructionsOf } from "../../kobble/agent-files.ts";
+import { guideFiles, instructionsOf } from "../../skill-folder.ts";
 import { z } from "zod";
 
 import { inLanguage } from "../../language.ts";
@@ -140,7 +140,7 @@ function picturesOf(root: string, exploration: string, key: string): string[] {
 // answers and its rulebooks for product, screens and tech (rules from
 // published sources, named by id), in the team's language.
 export function expertGuide(root: string): string {
-  const files = instructionsOf(agentFiles(expertFolder, join(root, "expert")));
+  const files = instructionsOf(guideFiles(root, "expert"));
   const guides = ["expert.md", "expert-answer.md", ...Object.values(RULEBOOKS)]
     .map((name) => readFileSync(join(guidesFolder, name), "utf8"))
     .join("\n\n");
@@ -150,7 +150,7 @@ export function expertGuide(root: string): string {
 // When the Expert is asked without anybody asking: its own words, the
 // description at the head of its SKILL.md (a project's own wins).
 export function expertWhen(factory: string): string {
-  const skill = agentFiles(expertFolder, join(factory, "expert")).find(
+  const skill = guideFiles(factory, "expert").find(
     (one) => one.name === "SKILL.md",
   );
   return /^description:(.*)$/m.exec(skill?.text ?? "")?.[1]?.trim() ?? "";

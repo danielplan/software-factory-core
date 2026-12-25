@@ -1,6 +1,6 @@
 // A card's building sessions in a row. A session that ends with "continue"
 // (the agreed scope is not finished and nothing blocks it) is followed by the
-// next one, which carries on from the run file, with no question to the
+// next one, which carries on from the card's page, with no question to the
 // owner, and a short note on the card says how far it is. It gives up when
 // sessions add no commit twice in a row, or when the last of CONTINUE_SESSIONS
 // still ends with "continue".
@@ -51,7 +51,7 @@ export async function runSessions(
       return {
         answer,
         gaveUp: {
-          text: `${answer.text}\n\nThe builder worked ${String(CONTINUE_SESSIONS)} sessions in a row and is still not finished: ${String(CONTINUE_SESSIONS)} sessions were not enough, so it stopped. Press **Continue** on the Factory page, or move the card to **To do**, to give it ${String(CONTINUE_SESSIONS)} more sessions, or split the card.`,
+          text: `${answer.text}\n\nThe builder worked ${String(CONTINUE_SESSIONS)} sessions in a row and is still not finished: ${String(CONTINUE_SESSIONS)} sessions were not enough, so it stopped. Press **Let it try again** on the Factory page, or move the card to **To do**, to give it ${String(CONTINUE_SESSIONS)} more sessions, or split the card.`,
           note: "out-of-sessions",
         },
       };

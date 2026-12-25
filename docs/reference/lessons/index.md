@@ -13,12 +13,6 @@ feature's rule is no lesson: it belongs on its [feature page](../features/index.
   handlers never reject, every address names the project.
 - [Working on the core](working-on-the-core.md): docs, their shape, paths that go stale, borders between features, the order setup
   makes products in, a tool's input, saved "working" states.
-- [The builder and its checks](the-builder-and-its-checks.md): runs that
-  must end, rechecks, reused copies, size limits, the push's hooks, failures main has too.
-- [Build copies and packages](build-copies-and-packages.md): a folder with
-  packages is not a lender, packages are never unsaved work, only what git
-  ignores is emptied, the room check of a folder not made yet, what a closed
-  factory can tidy, a wait said once.
 - [A kobold that uses the product](a-kobold-that-uses-the-product.md): core
   files the page reads import no Node, one owner of the copy, background
   results survive a save, a failure is never "works".
@@ -27,11 +21,8 @@ feature's rule is no lesson: it belongs on its [feature page](../features/index.
   touches, when a stop may repeat, "made after the card".
 - [Links to files the factory wrote](links-to-built-files.md): why a link
   names a commit, never the branch, and which commit.
-- [Checking the core](checking-the-core.md): what `npm run verify` does not
-  check here, running the tests by package, the example company's test, lint
-  limits, TypeScript that is only stripped.
 - [Pushing and hooks](pushing-and-hooks.md): the order.
-  limits, TypeScript that is only stripped, [test ports](ports-in-tests.md).
+- [Ports in tests](ports-in-tests.md): test ports.
 - [A reused copy's server](servers-in-a-reused-copy.md): old code.
 - [The states of a prototype](prototype-states.md): states that look the same
   are left out, a slow state needs the screens to start from loading, the
@@ -47,12 +38,10 @@ feature's rule is no lesson: it belongs on its [feature page](../features/index.
 - [The page under a project's own look](the-page-and-a-projects-look.md): the
   open menu page's icon takes the text colour (in every menu, not one), one-line
   Markdown needs a rule for each block, a component is checked by bundling it.
-- [What the feature check cannot try](what-the-check-cannot-try.md): say a
-  needed sign-in or live AI at the plan step, never make an account, a stale
-  heading holds a card back.
-- [Proving every promise](prove-every-promise.md): a reload, a version or an
-  API answer is not proof; the check lists each promise and proves it on
-  screen, or the card does not end done; Merge asks about what is not proven.
+- [What Try it cannot try](what-the-check-cannot-try.md): try before saying
+  it cannot be reached, never make an account, never stop for it.
+- [Proving what a card promises](prove-every-promise.md): a reload or an API
+  answer is not proof; open lines reach the one who merges.
 - [Interviews: Whisper and Sieve's reading](interviews-and-whisper.md):
   Whisper repeats itself on long recordings unless it gets no earlier text
   (`-mc 0`), the guide counts the team's remarks too and copies quotes exactly,
@@ -93,8 +82,6 @@ feature's rule is no lesson: it belongs on its [feature page](../features/index.
 - [The skills outside the line](the-skills-outside-the-line.md): a skill
   that leaves the checks to the line says what to do when a person uses it
   by hand.
-- [Test where the parts meet](test-where-parts-meet.md): run tests that
-  cross parts in the real environment, with only the AI and GitHub faked.
 - [Building Kobble's page](building-the-page.md): a library's package in
   backticks, toasts for what ends a screen, address parameters, state that
   follows the address, a switch on the board's reading, lint's shape of a
@@ -109,10 +96,6 @@ feature's rule is no lesson: it belongs on its [feature page](../features/index.
 - [Trying the AI in a factory copy](trying-the-ai-in-a-copy.md): the demo's
   Doodle is the real one, the builder works a small card there, the demo's
   own To do cards would be built too.
-- [Trying a card's states on the demo board](trying-a-card-on-the-demo-board.md):
-  seed a card before the server starts, the board is read every five
-  minutes, the dev server carries no stream, a stopped card's step is in the
-  run record.
 - [What is agreed reaching the builder](agreed-reaches-the-builder.md): a
   drawing's picture is made in the board's own document, a picture is checked
   against the board, a short drawing's picture is tall, skill wording is

@@ -11,7 +11,7 @@ import type { FlowLabel } from "./flow-layout";
 export const WHEN = {
   conflict: "conflict",
   red: "red",
-  "needs changes": "needsChanges",
+  broken: "broken",
   "code changed since its tests": "codeChanged",
   "not tested as it is": "notTested",
   yes: "yes",
@@ -24,6 +24,7 @@ export const WHEN = {
   "already merged": "alreadyMerged",
   "upgraded already": "upgradedAlready",
   "already done": "alreadyDone",
+  "the card is unclear": "cardUnclear",
 } as const;
 
 type Known = keyof typeof WHEN;

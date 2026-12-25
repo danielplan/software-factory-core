@@ -1,6 +1,7 @@
 // Links and anchors: every local link and #anchor in the Markdown points at a
 // file or heading that exists (remark-validate-links), and every path written
-// in backticks exists (paths.ts). The pages are processed together, the way
+// in backticks exists (paths.ts). Neither is asked of history (runs, change
+// logs, sources). The pages are processed together, the way
 // remark's command line does it (unified-engine), so links between pages and
 // headings in other pages are checked too.
 
@@ -64,14 +65,22 @@ export async function checkLinks(
       },
     );
   });
-  return files.flatMap((file) =>
-    file.messages.map((message) => ({
-      file: relative(settings.root, resolve(file.cwd, file.path)).replaceAll(
-        "\\",
-        "/",
-      ),
-      ...(message.line ? { line: message.line } : {}),
-      message: message.reason,
-    })),
-  );
+  return files.flatMap((file) => {
+    const page = relative(
+      settings.root,
+      resolve(file.cwd, file.path),
+    ).replaceAll("\\", "/");
+    // History is not rewritten when a page it links to is taken away.
+    const history = settings.history.some((pattern) => pattern.test(page));
+    return file.messages
+      .filter(
+        (message) =>
+          !history || !message.source?.startsWith("remark-validate-links"),
+      )
+      .map((message) => ({
+        file: page,
+        ...(message.line ? { line: message.line } : {}),
+        message: message.reason,
+      }));
+  });
 }

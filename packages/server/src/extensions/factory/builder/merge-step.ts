@@ -12,11 +12,17 @@ import { run } from "@software-factory/core";
 import { branchOf } from "../../../cards/cards.ts";
 import { headOf } from "../../../push.ts";
 import { changedFiles } from "./checks.ts";
-import { CHANGED_SINCE_TESTS, type HandOverCalls } from "./hand-over.ts";
+import {
+  CHANGED_SINCE_TESTS,
+  type HandOverCalls,
+  linkedPage,
+} from "./hand-over.ts";
 import { codeOf } from "./kept.ts";
 import type { LineTools } from "./line-tools.ts";
 import { builtWords, uncheckedReason } from "./no-checks.ts";
+import { readPage } from "./page.ts";
 import { type ProvenTools, toReview } from "./proven-step.ts";
+import { pageMark } from "./review-note.ts";
 import type { Outcome } from "./walk.ts";
 
 export type MergeStepTools = ProvenTools &
@@ -26,12 +32,11 @@ export const MAIN_MOVED = "Main moved on since the checks ran.";
 
 export async function mergeCard(
   tools: MergeStepTools,
-  doubts: string[],
   calls: HandOverCalls,
 ): Promise<Outcome> {
   const { card, codeHost, at } = tools;
   const leave = async (why: string): Promise<Outcome> => {
-    await toReview(tools, doubts, calls, { why });
+    await toReview(tools, calls, why);
     return { kind: "end", to: "review" };
   };
   const merge = codeHost.merge;
@@ -65,6 +70,11 @@ export async function mergeCard(
       return await leave(`${codeHost.name} did not merge it (${message})`);
     }
     const note = await comparedWithChecked(tools, copy, commit, pr.url);
+    // A card that merged by itself has no review note to keep its page.
+    const page = await linkedPage(copy, card.number, codeHost);
+    const kept = page
+      ? pageMark({ page: readPage(page), word: tools.word?.() ?? null })
+      : "";
     await calls.call(() => tools.cards.move(card.number, "done"));
     await calls.call(() =>
       tools.say(
@@ -72,6 +82,7 @@ export async function mergeCard(
           `${says}. ${pr.url} is merged: everything is proven or you pressed Merge.${advice}`,
           tools.changed?.() ?? "",
           note,
+          kept,
         ]
           .filter(Boolean)
           .join(" "),

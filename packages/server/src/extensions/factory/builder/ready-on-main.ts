@@ -26,5 +26,6 @@ export async function readyOnMain(
     kind: "stop",
     text: `Installing the packages of the newest main failed:\n\n${installProblem(installed.output)}`,
     note: "setup-failed",
+    again: true,
   };
 }

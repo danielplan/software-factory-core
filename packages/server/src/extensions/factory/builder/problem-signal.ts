@@ -24,7 +24,8 @@ export async function reportFactoryProblem(
   stop: { text: string; note: Note },
   now: Date,
 ): Promise<string> {
-  if (stop.note !== "setup-failed") return stop.text;
+  // A question may carry a problem with Kobble itself (answer.ts), whatever
+  // stopped the card.
   const finish = readFinish(stop.text);
   if (finish?.result === "factory_problem" && finish.kobble) {
     // A board that cannot be reached must not lose the stop itself.
@@ -35,6 +36,7 @@ export async function reportFactoryProblem(
     const block = finishBlock({ ...finish, sent });
     return `${withoutFinish(stop.text).trimEnd()}\n\n${block}`;
   }
+  if (stop.note !== "setup-failed") return stop.text;
   reporters.signals?.()?.report([
     {
       type: "bug",

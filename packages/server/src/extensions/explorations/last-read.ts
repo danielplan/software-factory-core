@@ -5,15 +5,13 @@
 // back: a second send of the same plan goes, and leaves the points to Bolt.
 
 import { createHash } from "node:crypto";
-import { join } from "node:path";
 
 import type { Claude, KobbleStore, Said } from "@software-factory/core";
-import { expertFolder } from "@software-factory/skills";
 import { z } from "zod";
 
 import type { Talk } from "../../coach/talk.ts";
 import type { ChatNews } from "./chat-news.ts";
-import { agentFiles, instructionsOf } from "../../kobble/agent-files.ts";
+import { guideFiles, instructionsOf } from "../../skill-folder.ts";
 import { inLanguage } from "../../language.ts";
 import { Refused } from "../../refused.ts";
 import { explorationOf } from "./actions.ts";
@@ -88,9 +86,7 @@ async function read(
 ): Promise<z.infer<typeof answerSchema> | null> {
   const run = expertRun(on, {
     rights: RIGHTS,
-    instructions: inLanguage(
-      instructionsOf(agentFiles(expertFolder, join(on.root, "expert"))),
-    ),
+    instructions: inLanguage(instructionsOf(guideFiles(on.root, "expert"))),
     timeLimitMs: TIME_LIMIT_MS,
   });
   const result = await run(promptOf(on, id, plan), false);

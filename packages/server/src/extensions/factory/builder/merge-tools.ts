@@ -11,9 +11,9 @@ import type { MergeJob } from "./merge-queue.ts";
 import type { MergeParts, MergeWatch } from "./merge-run.ts";
 import { markComment } from "./protocol.ts";
 
-// What the agent is asked to add when it settled or fixed something here.
-const SAY_SHORT =
-  "This is a merge the owner asked for: keep a done finish to one or two short sentences on what you changed, nothing about tests, pictures or guides. A question says what each side has, so the owner can answer it without opening the branch.";
+// What the agent is told besides in a merge job.
+const ASKED_MERGE =
+  "This is a merge the owner asked for. The card's page is written already: change it only where what you did here makes it untrue. A question says what each side has, so the owner can answer it without opening the branch.";
 
 export function mergeTools(
   parts: MergeParts,
@@ -23,7 +23,6 @@ export function mergeTools(
   run: {
     at: LineTools["at"];
     kept: Kept;
-    doubts: string[];
     changed: string[];
     record: BuildRun | null;
   },
@@ -40,7 +39,7 @@ export function mergeTools(
     onActivity: on.onActivity,
     agent: async (prompt, conversation, clashes, needs, ending) => {
       const answer = await agent(
-        `${prompt}\n\n${SAY_SHORT}`,
+        `${prompt}\n\n${ASKED_MERGE}`,
         conversation,
         clashes,
         needs,
@@ -65,7 +64,6 @@ export function mergeTools(
       on.phase("merging");
     },
     changed: () => short(run.changed),
-    notProven: run.doubts,
     kept: run.kept,
     onKeep: (kept) => run.record?.keep(kept),
     ...passedOn(options),

@@ -1,7 +1,7 @@
 // What a job does and writes down when its line stops or goes on to the pull
 // request (jobs.ts).
 
-import type { BuildRun, PullRequestLeft } from "./build-runs.ts";
+import type { BuildRun } from "./build-runs.ts";
 import type { Cards } from "../../../cards/cards.ts";
 import { Held, heldText } from "./holds.ts";
 import { markComment, readNote, reasonOf } from "./protocol.ts";
@@ -10,16 +10,6 @@ import { type Pause, Paused } from "./usage-limit.ts";
 
 const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
-
-// What the run before leaves for handing the card over.
-export function descriptionOf(left: PullRequestLeft | null) {
-  if (left === null) return {};
-  const { description, notProven } = left;
-  return {
-    description,
-    ...(notProven ? { notProven } : {}),
-  };
-}
 
 export function endStoppedStep(
   record: BuildRun | null,

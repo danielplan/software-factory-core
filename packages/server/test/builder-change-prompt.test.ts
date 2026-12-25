@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 
 import { branchOf, withPlan } from "../src/cards/cards.ts";
-import { buildPrompt } from "../src/extensions/factory/builder/prompts.ts";
+import { stepMessage } from "../src/extensions/factory/builder/step-message.ts";
 import { markComment } from "../src/extensions/factory/builder/protocol.ts";
 import { snapshotOf } from "../src/extensions/factory/builder/snapshot.ts";
 import {
@@ -53,7 +56,8 @@ async function promptFor(state: "OPEN" | "CLOSED", where: "card" | "pull") {
     new Set(),
   );
   assert.ok(card);
-  return { card, prompt: buildPrompt(card, null) };
+  const copy = mkdtempSync(join(tmpdir(), "change-"));
+  return { card, prompt: stepMessage({ step: "build", card, copy }) };
 }
 
 test("a change asked for on the pull request is in the build run's prompt", async () => {

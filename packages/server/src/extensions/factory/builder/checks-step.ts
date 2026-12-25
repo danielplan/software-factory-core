@@ -12,7 +12,7 @@ import type { Outcome } from "./walk.ts";
 
 export class ChecksStep {
   private readonly tools: LineTools;
-  private readonly turn: (prompt: string) => Promise<Answer>;
+  private readonly turn: () => Promise<Answer>;
   // The checks round before, while the checks are red: the next round runs
   // only what failed and what changed since.
   private earlier: Earlier | undefined;
@@ -37,14 +37,13 @@ export class ChecksStep {
   async run(): Promise<Outcome> {
     const { card, at, codeHost, onActivity } = this.tools;
     const copy = await this.again(() => at.build());
-    const settle = (prompt: string) => {
+    const settle = () => {
       this.keeping.changedSinceTried();
-      return this.turn(prompt);
+      return this.turn();
     };
     const clashed = await onNewestMain(
       copy,
       settle,
-      card,
       onActivity,
       this.tools.onFiles,
     );

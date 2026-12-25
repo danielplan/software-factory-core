@@ -33,7 +33,6 @@ explain at length. Link to the other kind instead.
 | What an area of Kobble does, its rules, where it lives, what is checked | `reference/features/<feature>.md`                  |
 | How Kobble is put together: plugs, slots, the extension module, kobolds | `reference/<topic>.md`                             |
 | How a part of Kobble is built, beyond its kit's rules                   | `reference/conventions/<part>.md`                  |
-| A trap we hit and how to avoid it                                       | `reference/lessons/<topic>.md`                     |
 | The steps for a task someone will repeat                                | `how-to/<task>.md`                                 |
 | Why Kobble is the way it is, how its parts fit together                 | `explanation/<topic>.md`                           |
 | A choice that was accepted, with the options and why                    | `decisions/NNNN-<choice>.md`                       |

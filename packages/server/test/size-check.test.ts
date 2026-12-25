@@ -167,10 +167,16 @@ test("the command reads what is staged and compares it with the last commit", ()
   assert.match(said.join("\n"), /may stay as it is, but not grow/);
 
   // Only what is staged counts
-  writeFileSync(join(project, "src", "big.ts"), lines(CODE_LINES + 10));
+  writeFileSync(join(project, "src", "big.ts"), lines(CODE_LINES + 9));
   git("add", "src/big.ts");
   writeFileSync(join(project, "src", "big.ts"), lines(CODE_LINES + 90));
   assert.equal(check(), 0);
+
+  // With nothing staged for it (run before `git add`), the file as it is
+  git("reset", "-q", "--", "src/big.ts");
+  assert.equal(check(), 1);
+  assert.match(said.join("\n"), /src\/big\.ts: 490 lines/);
+  git("checkout", "--", "src/big.ts");
 
   // A file named by hand, not staged, is read as it is
   writeFileSync(join(project, "src", "new.ts"), lines(CODE_LINES + 1));

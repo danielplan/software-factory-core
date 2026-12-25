@@ -7,16 +7,13 @@
 
 import {
   CircleAlert,
-  CircleCheck,
   CircleDashed,
-  CircleQuestionMark,
   GitPullRequestArrow,
   Hammer,
   Hourglass,
   type LucideIcon,
   MessageCircle,
   Pause,
-  RefreshCw,
 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -40,12 +37,6 @@ export const ICONS: Record<ChipKind, LucideIcon> = {
   stuck: CircleAlert,
   "no-sign": Hourglass,
   clash: GitPullRequestArrow,
-  "not-proven": CircleQuestionMark,
-  ready: CircleCheck,
-  safe: CircleCheck,
-  "try-first": CircleQuestionMark,
-  "check-again": RefreshCw,
-  broken: CircleAlert,
   hint: MessageCircle,
   waiting: Hourglass,
   unfinished: CircleDashed,

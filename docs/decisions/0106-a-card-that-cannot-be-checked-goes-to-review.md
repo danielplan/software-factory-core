@@ -23,7 +23,7 @@ Retry to press.
 ## Decision Outcome
 
 Chosen: Review, marked not proven. The check writes a
-[limited check](../reference/features/limited-feature-check.md). When it
+[limited check](../reference/features/feature-check.md#when-it-cannot-look). When it
 ends asking for a setup anyway, or the copy's products do not start, the
 factory writes that section itself. Merge on green does not merge, and Merge
 asks first. ([Decision 0113](0113-the-drawn-line-is-the-whole-logic.md): no

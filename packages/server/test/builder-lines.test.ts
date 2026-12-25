@@ -18,6 +18,7 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
+import { isBuild } from "./step-prompts.ts";
 
 // A team's own line (factory/lines.json): a card with its label walks the
 // default line without the steps the line leaves out; the others walk the
@@ -50,16 +51,7 @@ test("the team's lines from the factory's folder", () => {
   const folder = folderWith({ lines: [SHORT] });
   assert.deepEqual(
     cardFlow(folder, FLOW, ["line: short"]).line.map((step) => step.id),
-    [
-      "take",
-      "sync",
-      "check-main",
-      "implement",
-      "checks",
-      "pull-request",
-      "proven",
-      "merge",
-    ],
+    ["take", "sync", "implement", "checks", "pull-request", "proven", "merge"],
   );
   assert.equal(cardFlow(folder, FLOW, ["type: bug"]), FLOW);
   // A bug is always tried, whatever its line leaves out.
@@ -87,7 +79,7 @@ test("a card with a line's label is built on that line", async () => {
   ]);
   // Implement adds a file: a branch with no change has no pull request.
   const { claude, prompts } = pretendClaude((options) => {
-    if (options.prompt.includes("building card"))
+    if (isBuild(options.prompt))
       writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
     return "Done.\nSTATUS: done";
   });

@@ -7,6 +7,7 @@ import { beforeAnswer } from "../../../extension-guides.ts";
 import { withCheckControl } from "./check-control.ts";
 import { productsSection } from "./copy-products.ts";
 import { withRestartableCopyProducts } from "./copy-servers.ts";
+import type { StepNeeds } from "./step-needs.ts";
 import { ScreensDidNotStart } from "./screens-failed.ts";
 import type { Available } from "@software-factory/core";
 
@@ -19,10 +20,7 @@ export async function withImplementProducts<A>(
   prompt: string,
   // The turn, never refused for want of a browser, with what its session is
   // told to restart a product.
-  turn: (
-    prompt: string,
-    needs: { browser: boolean; env?: Record<string, string> },
-  ) => Promise<A>,
+  turn: (prompt: string, needs: StepNeeds) => Promise<A>,
 ): Promise<A> {
   const copy = (await tools.at.build()).path;
   const products = { started: false };
@@ -34,12 +32,7 @@ export async function withImplementProducts<A>(
       async (open) => {
         products.started = true;
         return await withCheckControl(open, async (control) => {
-          const section = productsSection(
-            copy,
-            tools.available,
-            open.started,
-            "implement",
-          );
+          const section = productsSection(copy, tools.available, open.started);
           const told = [section, control?.guide].filter(Boolean);
           return await turn(beforeAnswer(prompt, told.join("\n\n")), {
             browser: false,
@@ -73,5 +66,5 @@ ${why.trim()}
 Go on building: this alone never stops the card.
 When your change may be what keeps them from starting, fix that.
 Never start them yourself, and never write a server or a script to show their pages.
-What you could not see on screen and that touches a promise of the card, give in \`not_proven\` when you finish, a line each with why; the feature check must answer every line, so leave out what is no promise (a run of the full verify left to the factory).`;
+What you could not see on screen and that touches a promise of the card, leave open on your page (\`- [ ]\`) with why.`;
 }

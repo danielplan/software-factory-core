@@ -7,7 +7,15 @@
 The skills are in `packages/skills/skills/`.
 Every upgrade puts them in `.claude/skills` and `.agents/skills` of every project (`packages/server/src/install-skills.ts`).
 
-The build line's skills (`plan`, `prototype`, `implement`, `refactor`, `check-feature`, `demo`, `record-learnings`, `resolve-conflicts`, `fix-checks`, `check-main`) are routed by the `factory` skill. In the build line, `implement` ends with `refactor` and `record-learnings` in the same session.
+The `factory` skill routes to `plan`, `prototype`, `build`, `try-it` and `demo`.
+The builder's two agent steps follow `build` (also for a clash and red tests,
+pointed to `docs/red-tests.md`) and `try-it`: one short page each, with pages
+of advice beside it in `docs/`. A project adds its own files in
+`factory/build/` and `factory/try-it/`; one with the same name replaces
+Kobble's, and `docs/our-way.md` always wins (`skill-folder.ts`). An upgrade
+removes the skills these replaced, names them anew in `AGENTS.md` and says
+which of a project's own guides are read no longer
+(`upgrade/renamed-skills.ts`).
 Mimic follows `persona-test`, Doodle follows `explore` and the team's signals follow `understand`.
 
 Three are for a person's own coding agent (Claude Code, Codex) in a chat:
@@ -19,5 +27,5 @@ Three are for a person's own coding agent (Claude Code, Codex) in a chat:
 - `try-out`: try a reported bug in the running product, in a copy of it and a real browser, before any card is written.
   It looks around the same feature, finds each cause in the code and reports worst first; the card comes only when the owner wants the fix.
   Sieve follows the same skill and stops before the card.
-  It does not replace `check-feature`, which checks a finished card.
+  It does not replace `try-it`, which tries a finished card.
 - `upgrade-factory`: bring a project to a newer core.

@@ -18,4 +18,4 @@
 - No progress screen for something that just moves on. No spinner for opening, going to a page or copying.
 - In code, `Button` spins by itself when `onClick` returns the promise. A handler that drops it looks idle, and nothing fails. `busy` covers work known otherwise. Its failure is the caller's to show.
 
-**See:** `packages/dashboard/src/extensions/factory/stuck-picks.tsx`
+**See:** `packages/dashboard/src/extensions/factory/stuck-popup.tsx`

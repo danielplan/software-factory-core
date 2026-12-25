@@ -123,7 +123,7 @@ test("an old factory is brought to the core's version, step by step", async () =
   );
   assert.match(
     readFileSync(join(root, "AGENTS.md"), "utf8"),
-    /`record-learnings`\. When the factory is connected to a board, work comes from its cards: `npx software-factory card`/,
+    /`build`\. When the factory is connected to a board, work comes from its cards: `npx software-factory card`/,
   );
   assert.ok(existsSync(join(project, ".claude", "skills", "plan", "SKILL.md")));
   assert.match(
@@ -143,7 +143,7 @@ test("an old factory is brought to the core's version, step by step", async () =
     extensions,
   });
   assert.equal(again.from, CORE_VERSION);
-  assert.deepEqual(again.done, ["Refreshed the skills (34 folders)."]);
+  assert.deepEqual(again.done, ["Refreshed the skills (24 folders)."]);
 });
 
 test("what a migration cannot do alone is left to the owner, and said", async () => {
@@ -326,7 +326,7 @@ test("0.6.0 moves the knowledge base into the project's docs and the products ne
     kits: allKits,
     extensions,
   });
-  assert.deepEqual(again.done, ["Refreshed the skills (34 folders)."]);
+  assert.deepEqual(again.done, ["Refreshed the skills (24 folders)."]);
 });
 
 test("0.11.1 keeps signal files out of git, and says when some are tracked already", async () => {
@@ -399,7 +399,7 @@ test("0.14.0 names runs after their card in the rules and the runs' README, and 
   );
   assert.match(
     readFileSync(join(root, "AGENTS.md"), "utf8"),
-    /opens a run file named after its card, `runs\/issue-<card number>-short-name\.md`/,
+    /gives every card one page, `runs\/issue-<card number>-short-name\.md`/,
   );
   assert.match(
     readFileSync(join(root, "runs", "README.md"), "utf8"),

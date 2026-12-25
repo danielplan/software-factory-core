@@ -4,7 +4,7 @@
 
 import type { Merging } from "./api-merging.ts";
 import type { BuildSign, StartedOn } from "./build-sign-view.ts";
-import type { NotSeenSummary } from "./not-seen-view.ts";
+import type { Proven } from "./page-view.ts";
 import type { Asking, StuckView } from "./asking-view.ts";
 import type { FlowView } from "./flow-view.ts";
 import type {
@@ -74,12 +74,11 @@ export type CardView = {
   conflict?: boolean;
   // A merge or Resolve is under way or in line (merge-queue.ts).
   merging?: Merging | null;
-  // In Review, and its last note says something was not seen (a promise the
-  // feature check did not prove, or the builder's own list when no check
-  // ran): how many, of how many, and the first one's words. Merge asks first.
-  notSeen?: NotSeenSummary | null;
-  // In Review: the design rules the card's run learned.
-  learned?: string[];
+  // The owner's answer to its question, while the builder has it.
+  answered?: string | null;
+  // In Review: how much of its page is ticked, and what is open. None when
+  // its page ticks nothing.
+  proven?: Proven | null;
   // Who builds it now, while it is in In progress: the account of the
   // factory that took it, and whether that factory is this one.
   builtBy?: { who: string; here: boolean } | null;

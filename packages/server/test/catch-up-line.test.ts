@@ -23,6 +23,7 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
+import { isBuild } from "./step-prompts.ts";
 
 // A card built already that only needs the newest main (Resolve, or merge
 // on green that found main moved on) walks the runner's steps and their
@@ -121,7 +122,7 @@ test("Resolve on a card in Review: main brought in, the checks, the same pull re
     ],
   ]);
   const { claude, prompts } = pretendClaude((options) => {
-    if (options.prompt.includes("building card"))
+    if (isBuild(options.prompt))
       writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
     return "Done.\nSTATUS: done";
   });

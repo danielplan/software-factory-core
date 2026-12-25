@@ -23,7 +23,7 @@ own ([taking over a card](taking-over-a-card.md)). Two Kobbles on one computer
 share that claim, for example while an old one is closing. So a job also
 claims its card here (`builder/job-claims.ts`: a file each in `claims/`, in
 the copies' folder), and holds it for the whole job: every agent session (the
-feature check too), the checks and saving the work. While it is held, no other
+Try it too), the checks and saving the work. While it is held, no other
 Kobble here takes the card's folder away. Trying a bug out claims its copy the
 same way.
 
@@ -42,5 +42,5 @@ built before and all the work on its branch is on main: merged through
 another branch, squashed or picked (`core/src/copies/on-main.ts`). Work that
 was reverted does not count, nor does a branch that never had work of its own.
 
-A card taken again, whose problem a later change may have fixed, gets
-[the look at main](main-check.md).
+A card taken again, whose problem a later change may have fixed, is looked at
+by Build first: it says `nothing to do` and the card goes to Done.

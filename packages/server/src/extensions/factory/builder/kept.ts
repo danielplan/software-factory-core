@@ -7,11 +7,16 @@ import { relative, sep } from "node:path";
 
 import { run } from "@software-factory/core";
 
+import type { Verdict } from "../../../page-view.ts";
 import { runsFolderOf } from "./run-folder.ts";
 
 export type Kept = {
-  // Build is finished; what it said is in the built file (built-file.ts).
+  // Build is finished; what it wrote is on the card's page.
   built?: boolean;
+  // The commit this round's Build started from.
+  since?: string;
+  // The word Try it ended with.
+  word?: Verdict;
   // The code all tests passed on (codeOf).
   tested?: string;
   // The commit Try it passed on; `stale` when the product was changed for

@@ -37,7 +37,7 @@ test("the demo project is made with the skills and guides in place, in the first
         existsSync(join(folder, agent, "skills", "factory", "board.md")),
       );
       assert.ok(committed.includes(`${agent}/skills/factory/board.md`));
-      assert.ok(committed.includes(`${agent}/skills/implement/SKILL.md`));
+      assert.ok(committed.includes(`${agent}/skills/build/SKILL.md`));
     }
   } finally {
     rmSync(parent, { recursive: true, force: true });

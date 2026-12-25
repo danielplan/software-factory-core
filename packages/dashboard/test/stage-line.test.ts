@@ -34,6 +34,8 @@ const step = (
   ends: [],
   fixes: null,
   replaces: null,
+  page: null,
+  code: [],
   ...over,
 });
 

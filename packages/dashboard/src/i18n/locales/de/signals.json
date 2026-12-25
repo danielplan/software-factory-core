@@ -180,21 +180,19 @@
       "about": "Liest, was gesagt wurde, und macht daraus Gruppen mit Tickets. Was damit passiert, entscheidest du.",
       "last": "Letztes Mal"
     },
-    "byItself": {
-      "title_one": "{{count}} klarer Fehler ging an die Fabrik",
-      "title_other": "{{count}} klare Fehler gingen an die Fabrik",
-      "agreed": "Verstößt gegen das Vereinbarte in {{place}}",
-      "takeBack": "Zurückholen"
+    "ready": {
+      "title_one": "{{count}} Fehler gesehen, bereit zum Beheben",
+      "title_other": "{{count}} Fehler gesehen, bereit zum Beheben",
+      "agreed": "Verstößt gegen das Vereinbarte in {{place}}"
     },
+    "takeBack": "Zurückholen",
     "waits": {
       "takenBack": "Zurückgeholt: wartet auf dich",
-      "edited": "Jemand hat es geändert, deshalb wartet es auf dich",
-      "next": "Als Nächstes geplant, deshalb wartet es auf dich",
       "about": "Daran wird schon etwas getan",
       "notOnBoard": "Noch nicht auf dem Board",
-      "untried": "Geht von selbst an die Fabrik, wenn das Ausprobieren den Fehler sieht",
+      "untried": "Bereit zur Übergabe, wenn das Ausprobieren den Fehler sieht",
       "notSeen": "Wartet auf dich: Beim Ausprobieren nicht gesehen",
-      "notTried": "Noch nicht ausprobiert: Sieht das Ausprobieren den Fehler, geht es von selbst an die Fabrik"
+      "notTried": "Noch nicht ausprobiert: Sieht das Ausprobieren den Fehler, ist er bereit zur Übergabe"
     },
     "recurring_one": "Wiederkehrend: schon einmal behoben",
     "recurring_other": "Wiederkehrend: schon {{count}}-mal behoben"

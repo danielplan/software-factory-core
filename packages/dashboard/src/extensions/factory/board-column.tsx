@@ -3,19 +3,16 @@
 // cards, the rest under Show all. To do shows the Planned cards above its own
 // (planned-cards.tsx); its own are built from the top, and are dragged into
 // another order (todo-cards.tsx). Building has "How it builds" at its head;
-// Review has the Auto-merge pill at its head and a line saying what waits
-// there (auto-merge.tsx).
+// Review has Auto-merge at its head (auto-merge.tsx).
 
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { FactoryView } from "@/api/schemas/factory";
-import { cn } from "@/lib/utils";
 
-import { AutoMerge, MergeLine } from "./auto-merge";
+import { AutoMerge } from "./auto-merge";
 import { Card } from "./board-card";
 import type { MoveCard } from "./card-order";
-import { BOLT_NAME } from "./bolt";
 import { COLUMN_COLOURS, ColumnIcon } from "./column-icon";
 import { HowItBuildsButton } from "./flow-dialog";
 import { PlannedCards } from "./planned-cards";
@@ -72,6 +69,7 @@ export const Column = memo(function Column({
               key={card.number}
               card={card}
               at={at}
+              column={column.id}
               now={now[card.number] ?? null}
             />
           ))
@@ -97,8 +95,7 @@ export const Column = memo(function Column({
   );
 });
 
-// The column's icon, name and count, what stands at its right, and the line
-// under them: To do's says the builder starts at the top, Review's what waits.
+// The column's icon, name and count, and what stands at its right.
 function ColumnHead({
   column,
   count,
@@ -110,15 +107,13 @@ function ColumnHead({
   const colour = COLUMN_COLOURS[column];
   return (
     <>
-      {/* In a narrow column Review's pill goes under the name. */}
-      <header
-        className={cn(
-          "flex items-center justify-between gap-2 px-3.5 pt-3 pb-2.5",
-          column === "review" && "flex-wrap",
-        )}
-      >
-        <h2 className="flex items-center gap-2 text-[13px] font-semibold">
-          <ColumnIcon column={column} />
+      {/* Every head is as high as the others, and on one line: a narrow
+          column leaves its icon out. */}
+      <header className="@container flex h-[46px] flex-none items-center justify-between gap-1.5 px-2.5 whitespace-nowrap">
+        <h2 className="flex items-center gap-1.5 text-[13px] font-semibold">
+          <span className="contents @max-[16rem]:hidden">
+            <ColumnIcon column={column} />
+          </span>
           <span style={{ color: colour }}>
             {t(`factory.columns.${column}`)}
           </span>
@@ -137,12 +132,6 @@ function ColumnHead({
         {column === "building" && <HowItBuildsButton />}
         {column === "review" && <AutoMerge />}
       </header>
-      {column === "todo" && (
-        <p className="-mt-1.5 px-3.5 pb-2.5 text-xs text-muted-foreground">
-          {t("factory.order.top", { name: BOLT_NAME })}
-        </p>
-      )}
-      {column === "review" && <MergeLine cards={count} />}
     </>
   );
 }

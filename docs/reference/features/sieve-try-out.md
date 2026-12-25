@@ -18,8 +18,8 @@ and, on the page, `packages/dashboard/src/extensions/signals/try-out-*.tsx`.
 ## When it runs
 
 - **By itself**, after a run: every **clear** bug not tried yet, whoever said
-  it and however long it has been on the page, as it goes to the factory once
-  seen ([Sieve](sieve.md)). Also another bug Sieve **made new in the run** from
+  it and however long it has been on the page, so it is ready to hand off once
+  seen ([Sieve](sieve.md)); the end of a try-out hands nothing off. Also another bug Sieve **made new in the run** from
   people's own words: not one only from an interview, and not one Sieve itself
   found on the way. Never a wish or feedback.
 - **On request**: any bug has **Try it out**, or **Try again** once it has a
@@ -38,11 +38,11 @@ and, on the page, `packages/dashboard/src/extensions/signals/try-out-*.tsx`.
 
 In a copy, never the live app: the Factory offers it through its `work` plug
 (`inCopy`, `builder/try-copy.ts`), so Signals never reaches into the Factory.
-It is the feature check's own start ([the copy](feature-check-copy.md),
+It is Try it's own start ([the copy](feature-check-copy.md),
 [the browser](feature-check-browser.md)): a folder `tryout` beside the
 builder's copies, clean from the newest main, its packages following main's
 lock file, its products with a page started on the copy's own ports with the
-made-up data and stand-ins the feature check uses, and a browser that saves in
+made-up data and stand-ins Try it uses, and a browser that saves in
 the copy. Everything is stopped afterwards and what the try-out left in the
 copy is cleaned away. Claude is read-only there (Read, Grep, Glob, the
 browser): it never changes the product's code, and its pictures can only be
@@ -73,7 +73,7 @@ out by itself); until then it is not a signal.
 ## Hand off
 
 The try-out gives no cause and no file: only what was seen and what should
-have happened. **Hand off** puts the steps, what happened and the pictures on
+have happened. Only a person presses **Hand off**, which puts the steps, what happened and the pictures on
 the card (`try-out-card.ts`); the pictures are copied to
 `factory/kobble/tryouts/<G-n>-<day>/`, which git keeps, and linked as the
 board's card pages link pictures (they show once on the default branch). Bolt
@@ -87,4 +87,4 @@ limit, other bugs, the card text (`try-out*.test.ts` in the server,
 `try-out.test.ts` in the core), the copy's start and tidying
 (`try-copy.test.ts`) and the page's words (`try-out-words.test.ts`).
 Not checked: how well the real AI tries a real bug, and a real copy
-started by a real run: that rests on the guide and the feature check's start.
+started by a real run: that rests on the guide and Try it's start.

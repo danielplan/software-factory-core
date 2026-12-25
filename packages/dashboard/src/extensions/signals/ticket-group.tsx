@@ -3,9 +3,11 @@
 // the box goes to its end.
 
 import { ChevronDown } from "lucide-react";
-import { type DragEvent, type ReactNode, useId, useState } from "react";
+import { type DragEvent, type ReactNode, useId } from "react";
 
 import { cn } from "@/lib/utils";
+
+import { useAskedOpen } from "./use-asked-open";
 
 export const DRAGGED = "text/x-ticket";
 
@@ -23,6 +25,7 @@ export function TicketGroup({
   count,
   action,
   next = false,
+  asked,
   onDrop,
   children,
 }: Readonly<{
@@ -32,10 +35,12 @@ export function TicketGroup({
   action?: ReactNode;
   // The team's plan, set apart a little.
   next?: boolean;
+  // One of its tickets is asked for: it unfolds.
+  asked: boolean;
   onDrop: (ticket: string) => void;
   children: ReactNode;
 }>) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useAskedOpen(true, asked);
   const id = useId();
   return (
     <section className="mt-6" aria-label={title}>

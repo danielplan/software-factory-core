@@ -1,8 +1,7 @@
 // The one small chip a board card shows when it is in a special case (the
 // column already names its stage, so a plain card shows none): building (the
 // step it is on, "All tests 4 min"), a
-// question for the owner, paused, held, stuck, something not seen (Review),
-// a pull request that clashes with main, the owner's hint with the builder, waiting for the new Kobble,
+// question for the owner, paused, held, stuck, a pull request that clashes with main, the owner's hint with the builder, waiting for the new Kobble,
 // a hand-off that did not finish. Kept apart from the component so it is
 // checked on its own.
 
@@ -10,7 +9,6 @@ import type { TFunction } from "i18next";
 
 import type { BuildSign } from "../../api/schemas/build-sign.ts";
 import type { FactoryCard } from "../../api/schemas/factory.ts";
-import { LOOKS, sentenceOf } from "./answer-look.ts";
 import { signWords, type Tint } from "./sign-look.ts";
 
 export type ChipKind =
@@ -21,12 +19,6 @@ export type ChipKind =
   | "stuck"
   | "no-sign"
   | "clash"
-  | "not-proven"
-  | "ready"
-  | "safe"
-  | "try-first"
-  | "check-again"
-  | "broken"
   | "hint"
   | "waiting"
   | "unfinished";
@@ -101,44 +93,6 @@ function signParts(
   return { main: words, rest: null };
 }
 
-// Something not seen on a card in Review: yellow, says how much ("1 of 10
-// not seen"), and Merge asks first.
-function notSeenChip(
-  seen: NonNullable<FactoryCard["notSeen"]>,
-  t: TFunction,
-): Chip {
-  const { count, of } = seen;
-  const label =
-    of === null
-      ? t("factory.chip.notSeenAlone", { count })
-      : t("factory.chip.notSeen", { count, of });
-  return chip("not-proven", "amber", label, t("factory.card.notSeenWhy"));
-}
-
-// A card in Review with an answer: the answer in a few words, in its colour,
-// and its sentence for the hover (the opened card says it whole).
-function answerChip(
-  seen: NonNullable<FactoryCard["notSeen"]>,
-  answer: NonNullable<NonNullable<FactoryCard["notSeen"]>["answer"]>,
-  t: TFunction,
-): Chip {
-  const sentence = sentenceOf(answer, seen.line ? [seen.line] : [], seen.of, t);
-  return chip(
-    answer.kind,
-    LOOKS[answer.kind].tint,
-    t(`factory.answer.chip.${answer.kind}`),
-    sentence || t(`factory.answer.${answer.kind}`),
-  );
-}
-
-// The chip of a card in Review: its answer, else how much was not seen.
-function reviewChip(
-  seen: NonNullable<FactoryCard["notSeen"]>,
-  t: TFunction,
-): Chip {
-  return seen.answer ? answerChip(seen, seen.answer, t) : notSeenChip(seen, t);
-}
-
 // The card's chip, or none for a plain card. A build sign comes first (what
 // the builder does says the most), then the card's own marks. `stepName` says
 // a step's name in the language shown (step-names.ts).
@@ -174,7 +128,6 @@ export function chipOf(
     const label = t("factory.chip.building");
     return chip("building", "blue", label, label);
   }
-  if (card.notSeen) return reviewChip(card.notSeen, t);
   if (card.conflict)
     return chip(
       "clash",

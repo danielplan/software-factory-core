@@ -16,6 +16,10 @@ export const sieveFolder = join(import.meta.dirname, "..", "sieve");
 // Doodle's and the Expert's files, the same way.
 export const doodleFolder = join(import.meta.dirname, "..", "doodle");
 export const expertFolder = join(import.meta.dirname, "..", "expert");
+// The files the factory's two agent steps work from, in the same way:
+// Build's and Try it's. They are skills too, for an agent in a chat.
+export const buildFolder = join(skillsFolder, "build");
+export const tryItFolder = join(skillsFolder, "try-it");
 
 export type Skill = { name: string; description: string; file: string };
 

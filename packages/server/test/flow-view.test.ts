@@ -21,7 +21,6 @@ test("Factory's line goes from taking the card to the pull request", () => {
     [
       "take",
       "sync",
-      "check-main",
       "implement",
       "checks",
       "check-feature",
@@ -39,7 +38,7 @@ test("Factory's line goes from taking the card to the pull request", () => {
   );
   const implement = stepOf(view, "implement");
   assert.equal(implement.who, "agent");
-  assert.equal(implement.skill, "implement");
+  assert.equal(implement.skill, "build");
   assert.deepEqual(implement.fail, {
     when: "blocked",
     back: null,
@@ -62,10 +61,10 @@ test("the feature check goes back to implementing, and Testing adds no step", ()
   assert.ok(!ids.includes("persona-test"));
   const check = stepOf(view, "check-feature");
   assert.equal(check.by, "factory");
-  assert.equal(check.skill, "check-feature");
+  assert.equal(check.skill, "try-it");
   assert.equal(check.phase, "test");
   assert.deepEqual(check.fail, {
-    when: "needs changes",
+    when: "broken",
     back: "implement",
     rounds: 2,
     then: null,

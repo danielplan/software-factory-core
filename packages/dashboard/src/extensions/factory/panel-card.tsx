@@ -28,11 +28,8 @@ import { CardControls } from "./card-controls";
 import { Heading, ICON, STEP } from "./card-history";
 import { MergingLine } from "./merging-line";
 import { openAsk, type Place, statusOf, type Where } from "./card-view";
-import { NotCheckedList, NotSeenList } from "./not-seen";
-import { ProofList } from "./proof-list";
-import { ReviewAnswer } from "./review-answer";
-import { TryItSection } from "./try-it";
-import { useTryIt } from "./use-try-it";
+import { PageView } from "./page-view";
+import { ReviewBox } from "./review-box";
 import { StageLine } from "./stage-row";
 import { PullRequest } from "./pull-request";
 import { AskForm } from "./waiting-card";
@@ -64,8 +61,6 @@ export function CardTab({
   onSent: () => unknown;
 }>) {
   const t = useTranslation().t;
-  // Only a card in Review is tried.
-  const tryIt = useTryIt(panel.number, place === "review");
   const open = openAsk(panel.said);
   const status = statusOf(
     {
@@ -101,20 +96,13 @@ export function CardTab({
           )}
         </section>
       )}
-      {card?.merging ? (
+      {card?.merging && (
         <MergingLine number={panel.number} merging={card.merging} />
-      ) : (
-        <ReviewAnswer panel={panel} onSent={onSent} tryIt={tryIt} />
       )}
-      <TryItSection panel={panel} tryIt={tryIt} onSent={onSent} />
-      <NotSeenList panel={panel} />
-      <NotCheckedList panel={panel} />
-      <ProofList panel={panel} />
-      <PullRequest
-        panel={panel}
-        merging={card?.merging != null}
-        onMerged={onSent}
-      />
+      {place === "review" && !card?.merging && (
+        <ReviewBox panel={panel} onSent={onSent} />
+      )}
+      {panel.page && <PageView page={panel.page} />}
       {panel.about && (
         <section className="grid grid-cols-1 gap-2">
           <Heading icon={FileText}>{t("factory.panel.asksFor")}</Heading>
@@ -125,6 +113,7 @@ export function CardTab({
         </section>
       )}
       <Facts panel={panel} card={card} />
+      <PullRequest panel={panel} />
     </div>
   );
 }

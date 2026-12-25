@@ -177,8 +177,8 @@ export function sizeProblems(
   );
 }
 
-// What git stages and what the last commit holds; without a staged copy
-// (a file named by hand), the file as it is.
+// What git stages and what the last commit holds; with nothing staged for a
+// file (one named by hand, before `git add`), the file as it is.
 function gitVersions(root: string): Versions {
   const show = (spec: string): string | undefined => {
     try {
@@ -195,10 +195,11 @@ function gitVersions(root: string): Versions {
   const merging = show("MERGE_HEAD") !== undefined;
   return (file) => {
     const onDisk = resolve(root, file);
-    const now =
-      show(`:${file}`) ??
-      (existsSync(onDisk) ? readFileSync(onDisk, "utf8") : undefined);
+    const staged = show(`:${file}`);
     const before = show(`HEAD:${file}`);
+    const asItIs = staged === undefined || staged === before;
+    const now =
+      asItIs && existsSync(onDisk) ? readFileSync(onDisk, "utf8") : staged;
     return merging
       ? { now, before, merged: { theirs: show(`MERGE_HEAD:${file}`) } }
       : { now, before };

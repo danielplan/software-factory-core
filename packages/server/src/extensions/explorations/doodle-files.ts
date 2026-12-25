@@ -1,20 +1,16 @@
-// What Doodle works from: its files (kobble/agent-files.ts: the doodle/ folder
+// What Doodle works from: its files (skill-folder.ts: the doodle/ folder
 // of the skills, and a project's own in factory/doodle/, which wins). The
 // code never reads meaning from them; it only says which of Kobble's tools
 // goes by which name there.
 
-import { join } from "node:path";
-
-import { doodleFolder } from "@software-factory/skills";
-
 import {
-  type AgentFile,
-  agentFiles,
+  type GuideFile,
+  guideFiles,
   instructionsOf,
-} from "../../kobble/agent-files.ts";
+} from "../../skill-folder.ts";
 
-export const doodleFiles = (factory: string): AgentFile[] =>
-  agentFiles(doodleFolder, join(factory, "doodle"));
+export const doodleFiles = (factory: string): GuideFile[] =>
+  guideFiles(factory, "doodle");
 
 const TOOL_NAMES = [
   "Your files follow, each under its name. In them, **card**, **arrange**, **look**, **ask** and **park** are the tools of those names;",

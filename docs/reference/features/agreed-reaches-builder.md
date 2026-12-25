@@ -77,18 +77,13 @@ Drawings made before cards go on the card as before:
   of the factory's folder is followed. One the project lacks but the copy has
   committed is read there; one on neither is said, so the builder goes by the
   card and says what it could not see.
-- **Look, then ask** (`implement/unclear.md`, `factory/first-look.md`). When the card names
-  something it does not explain, the prototype lacks a part the card describes,
-  or a drawing and the text differ, the builder reads the exploration first.
-  What that settles it builds and writes in the run file. What it does not
-  settle it asks on the card before building that part, with its best guess as
-  the suggested answer (`needs_you`), and never decides only in its notes.
-  Only a gap a person would notice counts: code structure, naming and tests are
-  not asked.
-- **The feature check compares with the drawings too**, like the prototype, and
-  looks at each promise about a screen with real content from the running
-  product: a part that is present but empty is Not proven
-  ([the proof](feature-check-proof.md)).
+- **Look, then ask** (the `build` page). When the card names something it does
+  not explain, or a drawing and the text differ, the builder reads the
+  exploration first, and asks with `ask` when the answer changes what people
+  get.
+- **Try it compares with the drawings too**, like the prototype: a part that is
+  there but empty was not seen, and its line stays open
+  ([a card's page](card-page.md)).
 
 Not part of it: keeping prototypes on their branches (#594) and proving every
 promise (#623).

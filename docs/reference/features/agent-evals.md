@@ -1,6 +1,6 @@
 # Repeatable agent evals
 
-[Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [The feature check](feature-check.md)
+[Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [Try it, the step](feature-check.md)
 
 **Type:** Reference · Answers: how are saved cases of the agents' behavior run, which cases fit which change, and what does a report say?
 
@@ -23,7 +23,7 @@ Select cases for the part of the factory you changed:
 
 | Change                                   | Cases                                                    |
 | ---------------------------------------- | -------------------------------------------------------- |
-| Checker prompt, Proof or drawing guides  | `checker-empty`, `checker-content`                       |
+| Checker prompt, pages or drawing guides  | `checker-empty`, `checker-content`                       |
 | Checker navigation or persistence        | `checker-navigation`, `checker-reset`, `checker-persist` |
 | Checker's second round                   | `checker-recheck`                                        |
 | Builder's first look and questions       | `builder-unresolved`                                     |
@@ -38,4 +38,4 @@ stderr. Each row says what was expected, what the harness observed, and
 whether the trial passed, failed or was unavailable. The report uses
 `provider default` when no model was selected. An unavailable trial leaves
 the behavior unverified. These evals run separately from offline checks and
-the per-card feature check.
+a card's own Try it.

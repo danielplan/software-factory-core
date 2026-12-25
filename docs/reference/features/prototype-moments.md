@@ -30,6 +30,8 @@ states, and no lanes or variants
   it, twice at most, and then the card says what is not right. With no browser,
   nothing is refused. Pictures are taken with motion held still, so nobody
   changes a page for them.
+- The builder takes the states a card names as the full list of what to build
+  and check (the screens pages of `build` and `try-it`).
 - A board made before shows its prototype's states as it did.
 
 ## Where it lives

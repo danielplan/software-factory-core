@@ -16,10 +16,8 @@ settings ([copy settings](copy-settings.md)). The upgrade's `kobble-upgrade`
 and Sieve's `tryout` sit beside them.
 
 A code search or index tool set up on the computer may not know a new copy.
-Kobble does not add its copies to such tools. The builder's guide
-(`packages/skills/skills/factory/session.md`) tells every session to read and
-search the files directly and carry on, to note that it did, and never to
-stop for this alone.
+Kobble does not add its copies to such tools. An agent reads and searches the
+files directly and carries on.
 
 ## The work is saved each time a build stops
 
@@ -49,11 +47,9 @@ as `factory/issue-<n>-kept-<commit>`.
 
 ## A card picked up again
 
-The builder writes the card's run file itself, so a session that stopped
-early (to ask, say) can leave none, and so can work that never left another
-computer. A continued card is told to read the run file only when its copy has
-one (`builder/run-file.ts`). Otherwise it is told to check what the branch
-already holds, open a new run file from the card's plan and carry on.
+The card's page is on its branch, so a session goes on from what an earlier
+one wrote, when there is one. A card built before, with its pull request open,
+is told the owner asked for a change (`builder/step-message.ts`).
 
 ## When the folder goes
 

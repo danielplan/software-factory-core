@@ -14,6 +14,7 @@ import {
   pretendClaude,
   pretendPullRequests,
 } from "./builder-stage.ts";
+import { isBuild } from "./step-prompts.ts";
 
 export function aCard(...numbers: number[]): Map<number, Kept> {
   return new Map<number, Kept>(
@@ -36,7 +37,7 @@ export const writesHello = (
   pretendClaude((options) => {
     const card = /card-(\d+)$/.exec(options.cwd)?.[1] ?? "";
     const said = answer(options.prompt);
-    if (options.prompt.includes("building card"))
+    if (isBuild(options.prompt))
       writeFileSync(join(options.cwd, "app", `HELLO-${card}.md`), "Hello");
     return said ?? "Added a greeting.\nSTATUS: done";
   });

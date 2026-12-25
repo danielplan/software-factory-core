@@ -104,8 +104,8 @@ belongs to; an area the project has nothing for stays empty.
 5. **Bring over** (`Bring over`), only when the project worked with an
    earlier factory or keeps its own knowledge base: what you found (its
    pages, its own skills, open cards, history) and what happens to each.
-   The factory's skills always replace the project's own; their lessons go
-   into the knowledge base.
+   The factory's skills always replace the project's own; what holds
+   goes into the knowledge base.
 6. **Where to start** (`Where to start`): two or three starting points
    worth exploring first, from what you read (an open question in the docs,
    a known problem, a card waiting on the board), each a title and one line.

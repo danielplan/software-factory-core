@@ -12,7 +12,7 @@ export type Tint = "blue" | "amber" | "grey" | "red" | "green";
 export const TINTS: Record<BuildSign["state"], Tint> = {
   building: "blue",
   asks: "amber",
-  paused: "amber",
+  paused: "grey",
   held: "grey",
   stuck: "red",
   "no-sign": "amber",

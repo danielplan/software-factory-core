@@ -83,6 +83,7 @@ export function withMarks(
     signsOn: (number: number) => Partial<CardView>;
     asks: (number: number) => boolean;
     hinted: ReadonlySet<number>;
+    answered: ReadonlyMap<number, string>;
     inReview: ReadonlyMap<number, ReviewSays>;
     holding: Pick<Hold, "keeps">;
     merges: Pick<MergeQueue, "of">;
@@ -93,8 +94,8 @@ export function withMarks(
     ...marks.signsOn(card.number),
     asks: marks.asks(card.number),
     hint: marks.hinted.has(card.number),
-    notSeen: marks.inReview.get(card.number)?.notSeen ?? null,
-    learned: marks.inReview.get(card.number)?.learned,
+    answered: marks.answered.get(card.number) ?? null,
+    proven: marks.inReview.get(card.number)?.proven ?? null,
     waitsForHold: marks.holding.keeps(card.number),
     merging: marks.merges.of(card.number),
   }));

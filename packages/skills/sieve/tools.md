@@ -14,4 +14,4 @@
 Sieve uses them in any order and as often as it likes.
 
 **Kobble makes sure of the rest:** what people said is never changed, a quote must really be in the text, a signal that isn't placed keeps waiting, and every change can be undone.
-There is no tool to hand off, explore or dismiss: a person does that, and Kobble itself sends on a clear bug that was seen.
+There is no tool to hand off, explore or dismiss: a person does that.

@@ -20,8 +20,10 @@ import {
   project,
   settled,
   setUp,
+  TRIED_AT_ONCE,
 } from "./builder-stage.ts";
 import { ownerQuestion } from "./factory-question.ts";
+import { isBuild, isTry, isRedTests } from "./step-prompts.ts";
 
 test("the builder builds a card in To do: checks, one fix, a pull request, review", async () => {
   const { copy, folder } = await project();
@@ -41,7 +43,7 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
     ],
   ]);
   const { claude, prompts } = pretendClaude((options) => {
-    if (options.prompt.includes("make the checks pass")) {
+    if (isRedTests(options.prompt)) {
       writeFileSync(join(options.cwd, "app", "FIX.md"), "fixed");
       return "Fixed the test.\nSTATUS: done";
     }
@@ -49,8 +51,9 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
       writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello, renamed");
       return "Renamed it.\nSTATUS: done";
     }
-    // The line's later steps (refactor, demo, learnings) just pass.
-    if (!options.prompt.includes("building card")) return "Done.\nSTATUS: done";
+    if (isTry(options.prompt))
+      return "Added a greeting. ![it](app/HELLO.md) ![and](app/greeting.png)\nSTATUS: done";
+    if (!isBuild(options.prompt)) return "Done.\nSTATUS: done";
     writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
     writeFileSync(join(options.cwd, "app", "greeting.png"), "a picture");
     return "Added a greeting. ![it](app/HELLO.md)\nSTATUS: done";
@@ -79,7 +82,6 @@ test("the builder builds a card in To do: checks, one fix, a pull request, revie
     [
       "take:passed",
       "sync:passed",
-      "check-main:passed",
       "implement:passed",
       "checks:failed",
       "fix-checks:passed",
@@ -181,12 +183,14 @@ test("when the builder gives up or asks, the card waits in Backlog marked stuck;
     writeFileSync(join(options.cwd, "app", "RED.md"), now());
     return answer;
   });
-  const { work, prs, checks } = setUp(kept, claude, copy, [
-    false,
-    false,
-    false,
-    false,
-  ]);
+  const { work, prs, checks } = setUp(
+    kept,
+    claude,
+    copy,
+    Array<boolean>(4).fill(false),
+    1,
+    TRIED_AT_ONCE,
+  );
   const card = kept.get(5);
   assert.ok(card);
   const last = () => card.comments.at(-1)?.body ?? "";
@@ -198,11 +202,10 @@ test("when the builder gives up or asks, the card waits in Backlog marked stuck;
   const stuck = () => card.labels?.includes(STUCK_LABEL) ?? false;
   work.switch("build", true);
   await settled(work);
-  // Checked, then three rounds of fixing, each checked again: still red, so
-  // nothing is pushed and no pull request opens; the card says what fails
-  // and waits in Backlog, stuck.
+  // Still red after three rounds of fixing: nothing is pushed, no pull request
+  // opens; the card says what fails and waits in Backlog, stuck.
   assert.equal(checks.filter((c) => c === "npm test").length, 4);
-  assert.ok(prompts.some((p) => p.includes("(round 3 of 3)")));
+  assert.equal(prompts.filter((p) => p.includes("these failed")).length, 3);
   assert.equal(prs.made.length, 0);
   await assert.rejects(onOrigin(folder, "factory/issue-5"));
   assert.equal(card.stage, "backlog");
@@ -214,7 +217,6 @@ test("when the builder gives up or asks, the card waits in Backlog marked stuck;
     /is saved, and the next build carries on from it.* `factory\/issue-5` is not pushed/,
   );
   assert.match(last(), /\*\*Backlog\*\*, marked stuck/);
-  // Shown in the Stuck list, not asked as a question too.
   await work.refresh();
   await settled(work);
   assert.equal(checks.filter((c) => c === "npm test").length, 4);
@@ -236,7 +238,6 @@ test("when the builder gives up or asks, the card waits in Backlog marked stuck;
   const notes = card.comments.map((c) => readNote(c.body));
   assert.equal(notes.filter((n) => n === "started").length, 2);
   assert.match(work.view().stuck?.[0]?.text ?? "", /^Which colour\?\n/);
-  // Not handed back yet: it waits.
   await work.refresh();
   await settled(work);
   assert.equal(card.stage, "backlog");
@@ -252,14 +253,13 @@ test("when the builder gives up or asks, the card waits in Backlog marked stuck;
   assert.match(last(), /The build stopped: spawn claude ENOENT/);
   assert.match(last(), /What it did so far is saved/);
 
-  // An answer that never says how it ended gives up the same way, after it
-  // was told twice to carry on.
+  // No word at all: it goes on to the session limit, then a person is asked.
   answer = "I did something";
   handBack("Go on");
   await work.refresh();
   await settled(work);
   assert.equal(card.stage, "backlog");
-  assert.match(last(), /It ended without saying why/);
+  assert.equal(readNote(last()), "out-of-sessions");
   work.switch("build", false);
   assert.equal(work.view().builder.on, false);
 });
@@ -363,10 +363,7 @@ test("each of the builder's turns gets a browser of its own, its only MCP server
   assert.ok(firsts.length > 0);
   for (const first of firsts) {
     assert.match(first, /^## The go-ahead\n\nCard #2 is approved work/);
-    assert.match(
-      first,
-      /try supported recovery and work on any independent part/,
-    );
+    assert.match(first, /A step only a person can allow or do is an `ask`/);
   }
   assert.equal(closed, opened);
 });
@@ -412,7 +409,7 @@ test("a builder that stops halfway is told to carry on in the same conversation"
   assert.equal(kept.get(8)?.stage, "review");
   assert.equal(sessions[1]?.resume, true);
   assert.equal(sessions[1].id, sessions[0]?.id);
-  assert.match(prompts[1] ?? "", /without calling the `finish` tool/);
+  assert.match(prompts[1] ?? "", /without `done` or `ask`/);
 });
 
 test("the feature check runs in a conversation of its own and sends a change list back", async () => {
@@ -433,14 +430,14 @@ test("the feature check runs in a conversation of its own and sends a change lis
   let built = 0;
   const { claude, prompts } = pretendClaude((options) => {
     const session = options.session ?? { id: "", resume: false };
-    if (options.prompt.includes("Your step: Try it")) {
+    if (isTry(options.prompt)) {
       checker.push(session);
       return checker.length === 1
         ? "1. The empty list has no way to add the first item.\nSTATUS: back"
         : "Every change is made.\nSTATUS: done";
     }
     builder.push(session);
-    if (options.prompt.includes("building card")) {
+    if (isBuild(options.prompt)) {
       built++;
       writeFileSync(join(options.cwd, "app", "CHECKED.md"), String(built));
     }
@@ -456,10 +453,13 @@ test("the feature check runs in a conversation of its own and sends a change lis
   assert.equal(checker[1]?.resume, true);
   assert.equal(checker[1].id, checker[0].id);
   assert.ok(builder.every((one) => one.id !== checker[0]?.id));
-  const rebuild = prompts.filter((p) => p.includes("building card"))[1] ?? "";
-  assert.match(rebuild, /no way to add the first item[\s\S]*## The run file/);
-  const again = prompts.filter((p) => p.includes("Your step: Try it"))[1] ?? "";
-  assert.match(again, /Check that each change you asked for is made/);
+  const rebuild = prompts.filter((p) => isBuild(p))[1] ?? "";
+  assert.match(
+    rebuild,
+    /## What came back to this step[\s\S]*no way to add the first item/,
+  );
+  const again = prompts.filter((p) => isTry(p))[1] ?? "";
+  assert.match(again, /The card's page holds this now/);
 });
 
 // The commit a branch is at where the code lives (the test's origin);

@@ -115,10 +115,11 @@ export function serve(host: Host): Served {
     routes: {
       "GET /api/kobble/factory": () =>
         kept(() =>
-          factoryView(work.view(), {
-            ideas: host.plug("ideas"),
-            signals: host.plug("signals"),
-          }),
+          factoryView(
+            work.view(),
+            { ideas: host.plug("ideas"), signals: host.plug("signals") },
+            work.hostOrNull()?.merge !== undefined,
+          ),
         ),
       // Whether this Kobble is a copy a card is tried in (try-it/trying.ts).
       "GET /api/kobble/factory/trying": () => ({ trying: tryingIn() }),

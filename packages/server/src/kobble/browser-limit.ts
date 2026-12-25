@@ -17,7 +17,12 @@ type Message = { id?: unknown; method?: string };
 export async function limitedBrowser(
   start: () => Promise<Running>,
   limitMs: number = CALL_LIMIT_MS,
-): Promise<{ url: string; close: () => void }> {
+): Promise<{
+  url: string;
+  close: () => void;
+  // What the page the client has open says now; null when it has none.
+  look: () => Promise<string | null>;
+}> {
   const browser = restartable(start);
   const { server } = await browser.current();
   const sessions = sessionsKept(limitMs);
@@ -40,7 +45,43 @@ export async function limitedBrowser(
       proxy.close();
       browser.close();
     },
+    look: async () => {
+      const now = await browser.current();
+      const id = await sessions.latest(now.number);
+      return id ? await snapshotOf(now.server.url, id, limitMs) : null;
+    },
   };
+}
+
+// The accessibility snapshot of the client's page, asked in its own session,
+// so the page stays open as it is.
+async function snapshotOf(
+  url: string,
+  session: string,
+  limitMs: number,
+): Promise<string | null> {
+  const answer = await fetch(url, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      accept: "application/json, text/event-stream",
+      [SESSION]: session,
+    },
+    body: JSON.stringify({
+      jsonrpc: "2.0",
+      id: `look-${String(Date.now())}`,
+      method: "tools/call",
+      params: { name: "browser_snapshot", arguments: {} },
+    }),
+    signal: AbortSignal.timeout(limitMs),
+  });
+  const said = await answer.text();
+  const json = /^data: (.*)$/m.exec(said)?.[1] ?? said;
+  const read = JSON.parse(json) as {
+    result?: { content?: { text?: string }[] };
+  };
+  const text = read.result?.content?.map((one) => one.text ?? "").join("\n");
+  return text ?? null;
 }
 
 function messageOf(body: Buffer): Message {
@@ -143,6 +184,13 @@ type Session = { hello: Buffer; number: number; id: Promise<string> };
 function sessionsKept(limitMs: number) {
   const kept = new Map<string, Session>();
   return {
+    // The last session opened, on the server of that number.
+    async latest(number: number): Promise<string | null> {
+      const session = [...kept.values()].findLast(
+        (one) => one.number === number,
+      );
+      return session ? await session.id : null;
+    },
     async passing(
       asked: string | undefined,
       message: {

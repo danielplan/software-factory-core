@@ -5,7 +5,6 @@
 // alone, it leaves to the owner, said in a line.
 
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
 import {
@@ -24,8 +23,17 @@ import { moveOut } from "./move-out.ts";
 import { projectFilesSaid } from "../project-files.ts";
 import { companyOf } from "./company-of.ts";
 import { decisionNumbers } from "./decision-numbers.ts";
+import { cardPageSaid } from "./card-page-said.ts";
+import { lessonsNotAsked } from "./lessons-not-asked.ts";
 import { designPagesNamed } from "./design-pages.ts";
 import { expertSwitchSaid } from "./expert-switch.ts";
+import {
+  addAfter,
+  joined,
+  nothing,
+  replacedOrLeft,
+  replaceIn,
+} from "./file-edits.ts";
 import { kindsKitsNowKnow } from "./kinds-kits.ts";
 import { knowledgeShape } from "./knowledge-shape.ts";
 import { retiredStepsLeftOut } from "./lines-steps.ts";
@@ -223,34 +231,21 @@ export const MIGRATIONS: Migration[] = [
   {
     version: "0.16.8",
     about:
+      "A card has one page in place of the run file: your ground rules say so",
+    run: ({ root }) => cardPageSaid(root),
+  },
+  {
+    version: "0.16.8",
+    about: "Agents are no longer asked to write lessons pages",
+    run: ({ root }) => lessonsNotAsked(root),
+  },
+  {
+    version: "0.16.8",
+    about:
       "The Expert's switch is gone: a team that had it off keeps that, in words",
     run: ({ root }) => expertSwitchSaid(root),
   },
 ];
-
-function joined(...all: Migrated[]): Migrated {
-  return {
-    done: all.flatMap((m) => m.done),
-    left: all.flatMap((m) => m.left),
-  };
-}
-
-// Replaces the old words in a file; when they are not there (the owner
-// changed them) and the new ones are not either, says what to change.
-function replacedOrLeft(
-  file: string,
-  old: string,
-  text: string,
-  left: string,
-  said: string,
-): Migrated {
-  if (!existsSync(file)) return nothing();
-  const read = readFileSync(file, "utf8");
-  if (read.includes(text)) return nothing();
-  if (!read.includes(old)) return { done: [], left: [left] };
-  writeFileSync(file, read.replace(old, text));
-  return { done: [said], left: [] };
-}
 
 // The factory's .gitignore names the signal files' folder; signal files
 // already in git are left to the owner, with the command that takes them out.
@@ -272,48 +267,10 @@ function signalsOutOfGit({ project, root }: UpgradeContext): Migrated {
   return { done, left };
 }
 
-// Adds text after a sentence of a file, once.
-function addAfter(
-  file: string,
-  after: string,
-  mark: string,
-  text: string,
-): Migrated {
-  if (!existsSync(file)) return nothing();
-  const read = readFileSync(file, "utf8");
-  if (read.includes(mark)) return nothing();
-  if (!read.includes(after))
-    return {
-      done: [],
-      left: [`Add to factory/AGENTS.md:${text}`],
-    };
-  writeFileSync(file, read.replace(after, after + text));
-  return { done: ["Named the board's cards in factory/AGENTS.md."], left: [] };
-}
-
-// Replaces what the pattern finds in a file, if anything.
-function replaceIn(
-  file: string,
-  pattern: RegExp,
-  text: string,
-  said: string,
-): Migrated {
-  if (!existsSync(file)) return nothing();
-  const read = readFileSync(file, "utf8");
-  const changed = read.replace(pattern, text);
-  if (changed === read) return nothing();
-  writeFileSync(file, changed);
-  return { done: [said], left: [] };
-}
-
 export { companyOf } from "./company-of.ts";
 
 function sameList(a: string[], b: string[]): boolean {
   const sorted = (list: string[]) =>
     [...list].sort((x, y) => x.localeCompare(y)).join();
   return sorted(a) === sorted(b);
-}
-
-function nothing(): Migrated {
-  return { done: [], left: [] };
 }

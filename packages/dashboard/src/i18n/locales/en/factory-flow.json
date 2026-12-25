@@ -12,25 +12,23 @@
   },
   "legend": {
     "agent": "Agent: Claude Code following a skill",
-    "runner": "Runner: the factory's own code",
+    "runner": "Runner: Kobble’s own code",
     "asks": "Can stop and ask you"
   },
   "agent": "Agent: Claude Code",
-  "runner": "Runner: the factory's own code",
+  "runner": "Runner: Kobble’s own code",
   "addedBy": "Added by {{extension}}",
   "addedInstead": "Added by {{extension}}, in place of {{step}}",
   "canAsk": "Can stop and ask you",
-  "skillAbout": "The skill the agent follows in this step.",
+  "skillAbout": "The skill it follows. Tap a page to read it.",
   "outcomes": "Where it goes",
   "limit": "Limit",
-  "does": "What the runner does",
+  "does": "What Kobble does",
   "passes": "passes → {{next}}",
   "asks": "{{when}} → stops and asks you on the card",
   "goesTo_one": "{{when}} → {{to}} (once, then asks you)",
   "goesTo_other": "{{when}} → {{to}} (up to {{count}} times, then asks you)",
   "close": "Close",
-  "readSkill": "Read what it says",
-  "hideSkill": "Hide it",
   "lines": "Lines",
   "everyCard": "Every card",
   "lineAbout": "Cards labelled “{{label}}” walk this line. It leaves out: {{steps}}.",
@@ -57,7 +55,6 @@
   "when": {
     "conflict": "conflict",
     "red": "red",
-    "needsChanges": "needs changes",
     "codeChanged": "code changed",
     "notTested": "not tested as it is",
     "yes": "yes",
@@ -69,6 +66,19 @@
     "nothingToChange": "nothing to change",
     "alreadyMerged": "already merged",
     "upgradedAlready": "upgraded already",
-    "alreadyDone": "already done"
+    "alreadyDone": "already done",
+    "cardUnclear": "the card is unclear",
+    "broken": "broken"
+  },
+  "readHere": "read here",
+  "code": "The code behind it",
+  "tools": {
+    "title": "Its tools",
+    "files": "Files, commands, web",
+    "app": "The app",
+    "wait": "Wait for",
+    "note": "Note",
+    "ask": "Ask",
+    "done": "Done"
   }
 }

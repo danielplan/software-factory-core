@@ -1,6 +1,6 @@
-// Before a card's pull request, a record the branch adds (a run file under
-// `runs/`) is named after its card: `runs/issue-12-short-name.md` for card
-// 12. Two cards then never share a name, whatever is built at the same time.
+// Before a card's pull request, a record the branch adds (the card's page or
+// a run file under `runs/`) is named after its card: `runs/issue-12.md`, or
+// `runs/issue-12-short-name.md`, for card 12. Two cards then never share a name, whatever is built at the same time.
 // Records that are already there (`001-…`) are never looked at: only the
 // files the branch adds.
 
@@ -8,12 +8,10 @@ const RECORD = /(?:^|\/)runs\/([^/]+\.md)$/;
 
 // The records among the added files that are not named after the card.
 export function recordsNotNamed(card: number, added: string[]): string[] {
-  const prefix = `issue-${String(card)}-`;
+  const own = new RegExp(`^issue-${String(card)}(-.*)?\\.md$`);
   return added.filter((file) => {
     const name = RECORD.exec(file)?.[1];
-    return (
-      name !== undefined && name !== "README.md" && !name.startsWith(prefix)
-    );
+    return name !== undefined && name !== "README.md" && !own.test(name);
   });
 }
 

@@ -122,7 +122,7 @@ test("a product that does not start does not stop Implement, which is told why a
   assert.match(seen.prompt, /## Your copy's products did not start/);
   assert.match(seen.prompt, /\*\*Shop\*\*/);
   assert.match(seen.prompt, /missing\.js/);
-  assert.match(seen.prompt, /`not_proven`/);
+  assert.match(seen.prompt, /leave open on your page/);
   assert.doesNotMatch(seen.prompt, /the check did not run/);
   assert.doesNotMatch(seen.prompt, /npm run dev/);
 });

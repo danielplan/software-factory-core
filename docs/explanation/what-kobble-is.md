@@ -63,7 +63,7 @@ See [Sprocket](../reference/features/sprocket.md).
 ## What people decide
 
 Kobble does the work, and people decide. A person agrees a prototype before
-it is handed off, moves a card to To do or presses **Continue** to let the
+it is handed off, moves a card to To do or presses **Let it try again** to let the
 builder go on, reviews and merges every pull request, and presses the button
 that makes a release. Nothing reaches the main branch except through a pull
 request ([decision 0006](../decisions/0006-work-reaches-main-through-a-pull-request.md)).

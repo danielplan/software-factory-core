@@ -11,14 +11,14 @@ When you are asked to build or change something, use the factory skills to plan,
 - Ask before you build or change something that could affect the product scope, user experience, data ownership, or another decision that is not yours.
 - Use simple, clear and consistent language in the code, comments, and documentation.
 - Your users are not developers, but are curious and capable. Explain the trade-offs and the decisions you make, explain them in a way that is understandable to a non-technical person, and provide options when appropriate.
-- Standards before home-made code. Before writing code for a common problem (validation, forms, routing, sign-in, data access, migrations, translations, dates, charts, layout, tests), use what the framework already provides, then a widely used, maintained library that fits it. Write your own only when neither fits, and say why in the run. When you find home-made code that a standard covers, propose replacing it.
+- Standards before home-made code. Before writing code for a common problem (validation, forms, routing, sign-in, data access, migrations, translations, dates, charts, layout, tests), use what the framework already provides, then a widely used, maintained library that fits it. Write your own only when neither fits, and say why on the card's page. When you find home-made code that a standard covers, propose replacing it.
 - If the request could change more than one product, ask which one before coding.
 - Ask for an account or a purchase instead of trying to get one. A key a product needs from outside (a sign-in's keys, a service's API key) is named in its `product.json` under `setup`, with the owner's steps to get it, and built with a stand-in: the factory asks the owner for it after the build and keeps it where no agent reads it.
 - What is known lives in the repository: the knowledge base, a product's blueprint, a decision record. Never only in an agent's own memory (such as Claude Code's memory) or a chat, where no other agent or person finds it. When you find a note kept only there, write it into the knowledge base.
-- Write down what is not done: unfinished items go into the product's blueprint (under Open) or the run's Later section before a run is called done.
+- Write down what is not done: unfinished items go into the product's blueprint (under Open) or on the card's page before the work is called done.
 - Never loosen a check or add a lint-disabling comment without asking.
 - Changes to this file or the folder structure get a row in `CHANGES.md`, with the reason, before you make them.
-- The factory's skills (`.claude/skills/`, `.agents/skills/`) belong to the factory and are replaced at every upgrade: never edit them here. A convention or lesson of this company goes in the knowledge base (`docs/reference/conventions/`, `docs/reference/lessons/`); one that would hold for any company is suggested to the factory core.
+- The factory's skills (`.claude/skills/`, `.agents/skills/`) belong to the factory and are replaced at every upgrade: never edit them here. A convention of this company goes in the knowledge base (`docs/reference/conventions/`); one that would hold for any company is suggested to the factory core.
 
 <!-- company: rules only this company has. -->
 
@@ -27,7 +27,7 @@ When you are asked to build or change something, use the factory skills to plan,
 These defaults hold for every product, whatever its kind. Each kind's kit adds its own layout and its libraries, one per job: read a product's kit rules with `npx software-factory rules <product>` before building in it. A job the kit's libraries table does not have gets a row in the product's `BLUEPRINT.md` (under `## Libraries`, with why), never home-made code; the factory's checks refuse a package no table names. The company's own conventions pages add to both.
 
 - **Each product is independent:** its own folder, packages, tests, `README.md`, `BLUEPRINT.md` and `product.json`. Products do not share code until the contracts between them are stable enough to share.
-- **One command checks everything:** each product's `verify` command (named in its `product.json`) runs its format, code-quality, type and test checks, and must pass before a run is done.
+- **One command checks everything:** each product's `verify` command (named in its `product.json`) runs its format, code-quality, type and test checks, and must pass before the work is done.
 - **Organise by feature, then by job.** A feature lives in one folder; inside it, each file's name says its job. A new feature then means one new folder, and a change stays in one place.
 - **One job per file.** No catch-all files (such as `utils.ts`): they collect unrelated code and become hard to change. Keep a helper next to the feature that uses it until a second feature needs it.
 - **Split by reason to change, not by length.** Split a file when two parts change for different reasons.
@@ -38,7 +38,7 @@ These defaults hold for every product, whatever its kind. Each kind's kit adds i
 - **Real data only.** Screens show real records; missing data shows an empty, unavailable, loading or error state, never invented sample values.
 - **Guard important boundaries with a check.** A small architecture test that fails when a rule is broken keeps the structure clean after we stop watching.
 - **Small, behaviour-preserving refactors.** Change structure and behaviour in separate steps, with tests passing after each.
-- **Testing:** rules get fast unit tests; each journey gets an end-to-end check unless the run records why not. Record each check's result separately: a later success can hide an earlier failure.
+- **Testing:** rules get fast unit tests; each journey gets an end-to-end check unless the card's page says why not. Record each check's result separately: a later success can hide an earlier failure.
 
 ## The products
 
@@ -46,7 +46,7 @@ These defaults hold for every product, whatever its kind. Each kind's kit adds i
 
 ## Factory workflow
 
-Start with the `factory` skill. It opens a run file named after its card, `runs/issue-<card number>-short-name.md` (no card, no run) and routes through `plan` → `implement` → `refactor` → `demo` → `record-learnings`. When the factory is connected to a board, work comes from its cards: `npx software-factory card` lists, plans and readies them (`npx software-factory card help`).
+Start with the `factory` skill. It gives every card one page, `runs/issue-<card number>-short-name.md` (no card, no page), and routes through `plan` → `build` → `try-it` → `demo`. When the factory is connected to a board, work comes from its cards: `npx software-factory card` lists, plans and readies them (`npx software-factory card help`).
 
 - `docs/index.md` is the knowledge base's entry point, organised with Diátaxis: `tutorials/` (learn by doing), `how-to/` (steps for a task), `reference/` (the products, `features/` one page per product feature, `conventions/` one page per kind of product, `lessons/` sorted the same way), `explanation/` (product intent and system context). `docs/decisions/` holds numbered MADR decision records. `docs/sources/` is immutable: add a newly dated source instead of editing. Runs are the only history.
 - Each product has a `BLUEPRINT.md`: its kind, structure, promises (what must stay true; ask before changing) and checks.

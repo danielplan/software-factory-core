@@ -17,6 +17,7 @@ import {
   merging,
   writesHello,
 } from "./merge-stage.ts";
+import { isBuild, isCard } from "./step-prompts.ts";
 
 // The disk fills while a card is built: its checks and its fix attempts do not
 // run on it, nor the checks again before a merge. The card waits, keeps its work, and carries
@@ -72,7 +73,7 @@ async function building(story: Story) {
     stage: () => kept.get(4)?.stage,
     notes: () => notes().map((c) => readNote(c.body)),
     last: () => notes().at(-1)?.body ?? "",
-    built: () => prompts.filter((p) => p.includes("building card #4")).length,
+    built: () => prompts.filter((p) => isBuild(p) && isCard(p, 4)).length,
     fixed: () => prompts.filter((p) => p.includes("`fix-checks`")).length,
     build: async () => {
       staged.work.switch("build", true);

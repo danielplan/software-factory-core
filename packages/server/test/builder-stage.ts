@@ -25,7 +25,6 @@ import type { Message } from "../src/code-host.ts";
 import { type CodeHost } from "../src/code-host.ts";
 import { githubCodeHost } from "../src/extensions/github/code-host.ts";
 import type { PullRequest } from "../src/code-host.ts";
-import type { Said } from "../src/extensions/factory/builder/pull-requests.ts";
 import { realCli } from "../src/github-cli.ts";
 import {
   type Card,
@@ -386,7 +385,10 @@ export function origin(folder: string) {
 }
 
 // What a round says that built and checked nothing: its words alone.
-export function onlySaid(text: string): Said {
-  const round = { text, pictures: [], since: undefined, proof: false };
-  return { text: "", pictures: [], round };
+export function onlySaid(text: string): { page: string; built: boolean } {
+  return { page: text, built: true };
 }
+
+// Jobs whose clock is behind the board's: the waits before trying again
+// (retries.ts) are over at the next reading.
+export const TRIED_AT_ONCE = { now: () => new Date(-3_600_000) };

@@ -21,17 +21,12 @@ import type {
   FactoryView as Served,
 } from "../../../../server/src/extensions/factory/factory-view.ts";
 
-// What a card in Review should do next (the server's review-answer.ts).
-const answerSchema = z.object({
-  kind: z.enum(["ready", "safe", "try-first", "check-again", "broken"]),
-  say: z.string(),
-  tryReal: z.string(),
-  tried: z.boolean(),
-});
-
 const fixMarksSchema = z.array(z.enum(["auto-fix", "recurring"]));
 
 const cardTypeSchema = z.enum(["bug", "feature", "improvement"]);
+
+// How many of a card's page lines are ticked, and which are open.
+const provenSchema = z.object({ total: z.number(), open: z.array(z.string()) });
 
 const factoryCardSchema = z.object({
   number: z.number(),
@@ -54,19 +49,12 @@ const factoryCardSchema = z.object({
   // In Review with a feature check or something not seen: how many were not
   // seen, of how many promises (null without a proof list), the first one's
   // words, and what to do next (null for a card with no feature check).
-  notSeen: z
-    .object({
-      count: z.number(),
-      of: z.number().nullable(),
-      line: z.string(),
-      answer: answerSchema.nullable(),
-    })
-    .nullable(),
-  // In Review: the design rules its run learned.
-  learned: z.array(z.string()),
+  // In Review: how much of the card's page is ticked, and what is open.
+  proven: provenSchema.nullable(),
   merging: mergingSchema.nullable(),
   resolving: z.boolean(),
   hint: z.boolean(),
+  answered: z.string().nullable(),
   unfinished: z.boolean(),
   planned: z.boolean(),
   estimate: z.string().nullable(),
@@ -91,6 +79,8 @@ const askingSchema = z.object({
         z.object({ key: z.string(), answer: z.string(), means: z.string() }),
       ),
       suggested: z.string().nullable(),
+      kind: z.enum(["decide", "need", "cant"]).optional(),
+      more: z.string().optional(),
     })
     .nullable(),
 }) satisfies z.ZodType<ServedAsking>;
@@ -149,6 +139,7 @@ export const factoryViewSchema = z.object({
   problem: z.string().nullable(),
   read: z.string().nullable(),
   orders: z.boolean(),
+  merges: z.boolean(),
   columns: z.array(
     z.object({
       id: z.enum(["todo", "building", "review", "done"]),
@@ -188,43 +179,20 @@ export const cardPanelSchema = z.object({
       reason: pauseReasonSchema.nullable(),
     })
     .nullable(),
-  // What to do next, on top of the card in Review.
-  answer: answerSchema.nullable(),
-  // What was not seen: what, why in a few words, and how to try it.
-  notSeen: z.array(
-    z.object({
-      what: z.string(),
-      why: z.string(),
-      tryIt: z.string(),
-      see: z.string().optional(),
-    }),
-  ),
-  // What the feature check lists as not checked, a line each.
-  notChecked: z.array(z.string()),
-  // The same as short steps to try: what to do, what should be seen.
-  steps: z.array(
-    z.object({
-      id: z.number(),
-      what: z.string(),
-      doIt: z.string(),
-      see: z.string(),
-    }),
-  ),
-  proof: z
+  // In Review: the card's page as whoever tried it wrote it, how much of it
+  // is proven (none when nothing is ticked) and its open lines as steps.
+  page: z
     .object({
-      promises: z.array(
-        z.object({
-          promise: z.string(),
-          verdict: z.enum(["proven", "not-proven"]),
-          why: z.string(),
-          short: z.string(),
-          tryIt: z.string(),
-          see: z.string().optional(),
-          screenshots: z.array(z.object({ name: z.string(), url: z.string() })),
-        }),
+      title: z.string().nullable(),
+      intro: z.string(),
+      lines: z.array(
+        z.object({ ok: z.boolean(), text: z.string(), body: z.string() }),
       ),
+      after: z.string(),
     })
     .nullable(),
+  proven: provenSchema.nullable(),
+  broken: z.boolean(),
   said: z.array(
     z.object({
       by: z.enum(["factory", "person"]),

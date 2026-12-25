@@ -88,7 +88,7 @@
   ([card 626](../../../factory/runs/issue-626-only-real-questions-are-clickable.md)).
 - **A waiting round that ends with nothing looks like a failure.** Agents wait
   for slow work with `browser_wait_for` in
-  [rounds](../features/feature-check.md#waiting-for-slow-work), and a round
+  rounds of 30 seconds, and a round
   that times out shows on the card and its Live tab as "A tool failed: …
   TimeoutError". It means not yet: do not chase it as a broken tool
   ([card 775](../../../factory/runs/issue-775-waiting-without-sleep.md)).

@@ -23,11 +23,11 @@ const card = (over: Partial<FactoryCard> = {}): FactoryCard => ({
   pullRequest: null,
   pullRequestState: null,
   conflict: false,
-  notSeen: null,
-  learned: [],
+  proven: null,
   merging: null,
   resolving: false,
   hint: false,
+  answered: null,
   unfinished: false,
   planned: false,
   estimate: null,
@@ -199,112 +199,4 @@ test("asking and stuck chips say it in words, with no dot", () => {
     assert.deepEqual(chip.parts, { main: label, rest: null });
     assert.ok(!chip.title.includes("·"));
   }
-});
-
-const seen = (count: number, of: number | null) => ({
-  count,
-  of,
-  line: "The Live tab with a real builder at work",
-  answer: null,
-});
-
-const answered = (
-  kind: "ready" | "safe" | "try-first" | "check-again" | "broken",
-  say = "",
-) => ({
-  ...seen(kind === "ready" ? 0 : 1, 8),
-  answer: { kind, say, tryReal: "", tried: false },
-});
-
-test("a card in Review with an answer shows the answer in its own colour, in every language", () => {
-  const looks = [
-    ["ready", "green", "Ready to merge", "Pronta da unire", "Zusammenführbar"],
-    ["safe", "green", "Safe to merge", "Si può unire", "Unbedenklich"],
-    [
-      "try-first",
-      "amber",
-      "Try this first",
-      "Provala prima",
-      "Zuerst ausprobieren",
-    ],
-    [
-      "check-again",
-      "amber",
-      "Check again",
-      "Controlla di nuovo",
-      "Nochmal prüfen",
-    ],
-    ["broken", "red", "Broken", "Non funziona", "Kaputt"],
-  ] as const;
-  for (const [kind, tint, english, italian, german] of looks) {
-    const chip = chipOf(card({ notSeen: answered(kind) }), false, en, NOW);
-    assert.equal(chip?.kind, kind);
-    assert.equal(chip.tint, tint);
-    assert.equal(chip.label, english);
-    assert.ok(!chip.label.includes("·"));
-    const in_ = (language: "it" | "de") =>
-      chipOf(
-        card({ notSeen: answered(kind) }),
-        false,
-        messagesIn(language),
-        NOW,
-      )?.label;
-    assert.equal(in_("it"), italian);
-    assert.equal(in_("de"), german);
-  }
-});
-
-test("the chip's hover is the check's sentence, else what was not seen, else how many were seen", () => {
-  const hover = (notSeen: ReturnType<typeof answered>) =>
-    chipOf(card({ notSeen }), false, en, NOW)?.title;
-  assert.equal(
-    hover(answered("safe", "Look at it after your next hand-off.")),
-    "Look at it after your next hand-off.",
-  );
-  assert.equal(
-    hover(answered("try-first")),
-    "Not seen working: The Live tab with a real builder at work.",
-  );
-  assert.equal(hover(answered("ready")), "All 8 points were seen working.");
-});
-
-test("a card in Review with something not seen shows a yellow mark that says how much", () => {
-  const chip = chipOf(card({ notSeen: seen(1, 10) }), false, en, NOW);
-  assert.ok(chip);
-  assert.equal(chip.kind, "not-proven");
-  assert.equal(chip.tint, "amber");
-  assert.equal(chip.label, "1 of 10 not seen");
-  assert.ok(!chip.title.includes("·"));
-  assert.equal(
-    chipOf(card({ notSeen: seen(3, 6) }), false, en, NOW)?.label,
-    "3 of 6 not seen",
-  );
-  // Without a proof list there is no total to count in.
-  assert.equal(
-    chipOf(card({ notSeen: seen(2, null) }), false, en, NOW)?.label,
-    "2 not seen",
-  );
-  // The mark outranks a clash: the clash box shows beside it.
-  assert.equal(
-    chipOf(card({ notSeen: seen(1, 2), conflict: true }), false, en, NOW)?.kind,
-    "not-proven",
-  );
-});
-
-test("the mark is said in Italian and German too, with the right plural", () => {
-  const it = chipOf(
-    card({ notSeen: seen(1, 10) }),
-    false,
-    messagesIn("it"),
-    NOW,
-  );
-  assert.equal(it?.label, "1 su 10 non visto");
-  assert.equal(
-    chipOf(card({ notSeen: seen(3, 6) }), false, messagesIn("it"), NOW)?.label,
-    "3 su 6 non visti",
-  );
-  assert.equal(
-    chipOf(card({ notSeen: seen(3, 6) }), false, messagesIn("de"), NOW)?.label,
-    "3 von 6 nicht gesehen",
-  );
 });

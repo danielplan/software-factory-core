@@ -19,7 +19,7 @@
   answer, the agent is not run and the launcher's words and the last 15 lines
   of each failing product's output (`ScreensDidNotStart`) are kept: the card
   goes to Review marked not proven, with those words
-  ([a limited check](../features/limited-feature-check.md)). An agent handed a
+  ([Try it, the step](../features/feature-check.md#when-it-cannot-look)). An agent handed a
   dead copy only guessed "the servers are down", with no reason, and the
   0.15.34 data-folder fault stayed hidden behind that guess.
 - **"Never a stop" has to hold in every step.** The builder carried on

@@ -25,6 +25,7 @@ import {
 } from "./builder-stage.ts";
 import { aCard, merging, writesHello } from "./merge-stage.ts";
 import { finishing } from "./pretend-finish.ts";
+import { isRedTests, isClash } from "./step-prompts.ts";
 
 // Where a step of the job can be held: the agent settling a clash or fixing
 // red tests, the tests, and the merge itself.
@@ -63,7 +64,7 @@ function agent(gates: Gates, cannotSettle: boolean | string) {
   const prompts: string[] = [];
   const own = pretendClaude((options) => {
     // Asked once more about what still clashes, it says the same again.
-    if (/resolve conflicts|still clash with main/.test(options.prompt)) {
+    if (isClash(options.prompt)) {
       if (cannotSettle !== false) {
         const said =
           cannotSettle === true ? "Both change the greeting." : cannotSettle;
@@ -82,9 +83,9 @@ function agent(gates: Gates, cannotSettle: boolean | string) {
     run: async (options) => {
       prompts.push(options.prompt);
       const { prompt } = options;
-      if (prompt.includes("resolve conflicts")) await gates.pass("settle");
-      if (prompt.includes("make the checks pass")) await gates.pass("fix");
-      if (/resolve conflicts|still clash with main/.test(prompt)) {
+      if (isClash(prompt)) await gates.pass("settle");
+      if (isRedTests(prompt)) await gates.pass("fix");
+      if (isClash(prompt)) {
         const settled = await own.claude.run(options);
         if (cannotSettle === false) await commitMerge(options.cwd);
         return settled;

@@ -1,38 +1,35 @@
 // What each step of the build line does on a card (walk.ts walks them).
 // The runner's own steps: take the card, sync it with main, run the checks
-// and push, open the pull request. An agent step is a turn of the same
-// Claude Code conversation (one per job), told which step it is on and
-// which skill to follow, unless it keeps a conversation of its own (the
-// feature check), which goes on across its rounds; Build may take a few
-// sessions in a row (sessions.ts). The pull request's description is what Build said
-// when it finished.
+// and push, open the pull request, ask whether it can be merged, merge it.
+// Build, the clash and the red tests are one Claude Code conversation per
+// job; Try it keeps a conversation of its own, which goes on across its
+// rounds. Build may take a few sessions in a row (sessions.ts). What the
+// agents made of the card is on its one page (page-file.ts).
 
 import { randomUUID } from "node:crypto";
 
 import type { PlacedStep } from "@software-factory/core";
 
 import { headOf } from "../../../push.ts";
-import { keepBuilt, readBuilt } from "./built-file.ts";
 import { branchOf } from "../../../cards/cards.ts";
-import { ChecksStep } from "./checks-step.ts";
-import { implementSessions } from "./implement-sessions.ts";
-import { codeOf, type Kept, Keeping } from "./kept.ts";
-import { keepKnowledge } from "./knowledge-kept.ts";
-import { lookAtMain } from "./main-check.ts";
-import { fixChecksPrompt, resolvePrompt, stepPrompt } from "./prompts.ts";
-import type { Answer, Conversation, LineTools } from "./line-tools.ts";
-import { startCard } from "./claim.ts";
-import { openPullRequest, type Said, saidOf } from "./hand-over.ts";
-import { mergeCard } from "./merge-step.ts";
-import { OwnSteps } from "./try-step.ts";
-import { askIfProven, toReview } from "./proven-step.ts";
 import { type CodeHostCall, codeHostCall } from "../../../code-host-calls.ts";
-import { ALREADY_DONE, beforeTaking, doneAlready } from "./take-guards.ts";
-import type { Ending } from "./endings.ts";
-import type { Picture } from "./pictures.ts";
-import { readyOnMain } from "./ready-on-main.ts";
+import { ALREADY_DONE } from "./answer.ts";
+import { ChecksStep } from "./checks-step.ts";
+import { startCard } from "./claim.ts";
+import { openPullRequest, type Said } from "./hand-over.ts";
+import { implementSessions } from "./implement-sessions.ts";
+import { codeOf, Keeping } from "./kept.ts";
+import type { Answer, Conversation, LineTools } from "./line-tools.ts";
+import { mergeCard } from "./merge-step.ts";
 import { waitForRoom } from "./disk-pause.ts";
 import { waitForFolder } from "./folder-busy.ts";
+import { TASKS } from "./prompts.ts";
+import { askIfProven, type ProvenTools, toReview } from "./proven-step.ts";
+import { readyOnMain } from "./ready-on-main.ts";
+import { stepMessage } from "./step-message.ts";
+import type { StepNeeds } from "./step-needs.ts";
+import { beforeTaking, doneAlready } from "./take-guards.ts";
+import { OwnSteps } from "./try-step.ts";
 import { Paused, pauseOf } from "./usage-limit.ts";
 import { type Outcome, outcomeOf, setupStop, type StepInput } from "./walk.ts";
 
@@ -41,10 +38,7 @@ export type { Answer, Conversation, LineTools };
 const passed = (): Outcome => ({ kind: "pass" });
 
 // The end of the line (hand-over.ts, proven-step.ts, merge-step.ts).
-type EndTools = LineTools & {
-  tested: () => string | undefined;
-  triedAgain: () => Kept["again"];
-};
+type EndTools = LineTools & Pick<ProvenTools, "tested" | "word" | "triedAgain">;
 type EndStep = (
   tools: EndTools,
   said: Said,
@@ -52,8 +46,8 @@ type EndStep = (
 ) => Promise<Outcome>;
 const END_STEPS = new Map<string, EndStep>([
   ["pull-request", openPullRequest],
-  ["proven", (tools, said, calls) => askIfProven(tools, said.doubts, calls)],
-  ["merge", (tools, said, calls) => mergeCard(tools, said.doubts, calls)],
+  ["proven", (tools, _said, calls) => askIfProven(tools, calls)],
+  ["merge", (tools, _said, calls) => mergeCard(tools, calls)],
 ]);
 
 // How long opening the pull request may take in all: it asks GitHub a few
@@ -61,8 +55,7 @@ const END_STEPS = new Map<string, EndStep>([
 const OPEN_WITHIN_MS = 4 * 60_000;
 
 export class BuildLine {
-  // The check is given what Build said it did not prove.
-  private readonly tools: EndTools & { doubts: () => string[] };
+  private readonly tools: EndTools;
   // The steps with a conversation of their own (try-step.ts).
   private readonly ownSteps: OwnSteps;
   // What the card's run keeps (kept.ts).
@@ -71,16 +64,6 @@ export class BuildLine {
     id: randomUUID(),
     resume: false,
   };
-  // What Build said when it finished: the pull request's description.
-  private description: string;
-  // What it said it did not prove: the feature check settles each.
-  private notProven: string[];
-  // What this job's own steps said, before what an earlier one kept.
-  private own: string;
-  // The pictures Build gave; none yet: it has not run in this job.
-  private pictures: Picture[] | undefined;
-  // The commit this round's Build started from.
-  private since: string | undefined;
   // Whether this job handed the card over once: coming again, it only went
   // back for the tests.
   private handedOver = false;
@@ -97,16 +80,13 @@ export class BuildLine {
     this.keeping = new Keeping(tools.kept, tools.onKeep);
     this.tools = {
       ...tools,
-      doubts: () => this.notProven,
       tested: () => this.keeping.kept.tested,
+      word: () => this.keeping.kept.word,
       triedAgain: () => this.keeping.kept.again,
     };
     this.ownSteps = new OwnSteps(this.tools, this.keeping);
-    this.description = tools.description ?? "";
-    this.own = this.description;
-    this.notProven = tools.notProven ?? [];
-    this.checksStep = new ChecksStep(tools, this.keeping, (prompt) =>
-      this.turn(prompt),
+    this.checksStep = new ChecksStep(tools, this.keeping, () =>
+      this.work(TASKS.newestMain),
     );
     const calls = {
       onActivity: tools.onActivity,
@@ -122,10 +102,6 @@ export class BuildLine {
     if (step.id === "take") return await this.take();
     if (step.id === "sync") return await this.sync();
     if (step.id === "resolve-conflicts") return await this.resolve();
-    if (step.id === "check-main")
-      return await lookAtMain(this.tools, step, (prompt) =>
-        this.turn(prompt, undefined, undefined, "main"),
-      );
     if (step.id === "implement") {
       await this.ownSteps.building();
       return await this.implement(input);
@@ -137,17 +113,15 @@ export class BuildLine {
       return await this.handingOver((said, calls) =>
         atTheEnd(this.tools, said, calls),
       );
-    if (step.conversation === "own") {
-      await this.restore();
+    if (step.conversation === "own")
       return await this.ownSteps.run(step, input);
-    }
-    return outcomeOf(await this.stepTurn(step, input));
-  }
-
-  // A step of the shared conversation, which may send the work back.
-  private async stepTurn(step: PlacedStep, input: StepInput | null) {
-    const prompt = stepPrompt(this.tools.card, step, input);
-    return await this.turn(prompt, undefined, undefined, "step");
+    // A step a team added of its own.
+    return outcomeOf(
+      await this.work(
+        { says: `This step is ${step.name}: ${step.about}` },
+        input.report,
+      ),
+    );
   }
 
   private async head(): Promise<string> {
@@ -157,18 +131,30 @@ export class BuildLine {
   private async turn(
     prompt: string,
     clashes?: string[],
-    needs?: Parameters<LineTools["agent"]>[3],
-    ending: Ending = "task",
+    needs?: StepNeeds,
   ): Promise<Answer> {
     const answer = await this.tools.agent(
       prompt,
       { ...this.conversation },
       clashes,
       needs,
-      ending,
     );
     this.conversation.resume = true;
     return answer;
+  }
+
+  // A turn of the shared conversation on one piece of work.
+  private async work(
+    task: { says: string; page?: string },
+    report: string | null = null,
+    clashes?: string[],
+  ): Promise<Answer> {
+    const copy = (await this.tools.at.build()).path;
+    const { card } = this.tools;
+    return await this.turn(
+      stepMessage({ step: "build", card, copy, task, report }),
+      clashes,
+    );
   }
 
   private async take(): Promise<Outcome> {
@@ -210,23 +196,17 @@ export class BuildLine {
     const copy = await this.tools.at.build();
     const files = await copy.clashing();
     this.tools.onFiles?.(files.length);
-    const answer = await this.turn(
-      resolvePrompt(this.tools.card, files),
-      files,
-    );
-    // The pull request's words when nothing is built after it.
-    if (answer.status === "done") this.description = this.own = answer.text;
-    return outcomeOf(answer);
+    return outcomeOf(await this.work(TASKS.clash(files), null, files));
   }
 
   // A few sessions in a row while it is not finished, each with the copy's
-  // products running (implement-products.ts); what it says when it
-  // is becomes the pull request's description.
+  // products running (implement-products.ts).
   private async implement(input: StepInput): Promise<Outcome> {
     this.keeping.set({ built: undefined, again: undefined });
+    const since = await this.head();
     const [{ answer, gaveUp }, changed] = await this.watched(() =>
       implementSessions(this.tools, input.report, (prompt, needs) =>
-        this.turn(prompt, undefined, needs, "build"),
+        this.turn(prompt, undefined, needs),
       ),
     );
     if (gaveUp !== null)
@@ -237,49 +217,16 @@ export class BuildLine {
       answer.status = "done";
     }
     if (answer.status === "done") {
-      this.description = this.own = answer.text;
-      // Every doubt said on the card stays open until the check answers it.
-      this.notProven = [
-        ...new Set([...this.notProven, ...(answer.notProven ?? [])]),
-      ];
-      this.tools.onDoubts?.(this.notProven);
-      const [, keptMore] = await this.watched(() => this.keepKnowledge());
       // What it built now is tried afresh.
-      if (changed || keptMore) this.keeping.set({ tried: undefined });
-      this.keeping.set({ built: true });
-      this.pictures = answer.pictures ?? this.pictures ?? [];
-      this.since = this.ownSteps.builtFrom;
-      this.ownSteps.builtFrom = await keepBuilt(
-        this.tools,
-        {
-          description: this.description,
-          notProven: this.notProven,
-          pictures: this.pictures,
-          since: this.since,
-        },
-        this.ownSteps.builtFrom,
-      );
+      if (changed) this.keeping.set({ tried: undefined, word: undefined });
+      this.keeping.set({ built: true, since });
     }
     return outcomeOf(answer);
   }
 
-  // What an earlier job built, when this one did not run Build.
-  private async restore(): Promise<void> {
-    if (this.pictures !== undefined) return;
-    const copy = (await this.tools.at.build()).path;
-    const kept = readBuilt(copy, this.tools.card.number);
-    if (!kept) return;
-    this.description = kept.description;
-    this.notProven = [...new Set([...this.notProven, ...kept.notProven])];
-    this.pictures = kept.pictures;
-    this.since = kept.since;
-  }
-
   private async fixChecks(input: StepInput): Promise<Outcome> {
-    const { card } = this.tools;
-    const rounds = 3;
     const [answer] = await this.watched(() =>
-      this.turn(fixChecksPrompt(card, input.report ?? "", input.round, rounds)),
+      this.work(TASKS.redTests, input.report),
     );
     return outcomeOf(answer);
   }
@@ -296,17 +243,6 @@ export class BuildLine {
     return [result, changed];
   }
 
-  // One more round when the branch still owes the knowledge base
-  // (knowledge-kept.ts).
-  private async keepKnowledge(): Promise<void> {
-    await keepKnowledge(
-      this.tools.card,
-      this.tools.at,
-      this.tools.codeHost.baseBranch,
-      (prompt) => this.turn(prompt),
-    );
-  }
-
   private async code(): Promise<string> {
     return await codeOf((await this.tools.at.build()).path);
   }
@@ -314,7 +250,7 @@ export class BuildLine {
   // The card in Review, when it could not be merged after all (walk.ts:
   // never tested as it is).
   async leaveInReview(why: string): Promise<void> {
-    await toReview(this.tools, this.notProven, this.calls(), { why });
+    await toReview(this.tools, this.calls(), why);
   }
 
   private calls() {
@@ -330,17 +266,11 @@ export class BuildLine {
     ) => Promise<Outcome>,
   ): Promise<Outcome> {
     try {
-      await this.restore();
-      const said = saidOf({
-        own: this.own,
-        description: this.description,
-        doubts: this.notProven,
-        pictures: this.pictures ?? [],
-        since: this.since,
-        handedOver: this.handedOver,
-        caughtUp: this.tools.catchUp ?? false,
-      });
-      const outcome = await step(said, this.calls());
+      const built =
+        !this.tools.catchUp &&
+        !this.handedOver &&
+        this.keeping.kept.since !== undefined;
+      const outcome = await step({ built }, this.calls());
       // In Review the owner sees what the second look found.
       if (outcome.kind === "end" && outcome.to === "review")
         this.keeping.set({ again: undefined });
@@ -349,11 +279,7 @@ export class BuildLine {
       return outcome;
     } catch (error) {
       if (pauseOf(error, new Date()) instanceof Paused)
-        this.tools.onlyPullRequestLeft?.({
-          head: await this.head(),
-          description: this.description,
-          notProven: this.notProven,
-        });
+        this.tools.onlyPullRequestLeft?.({ head: await this.head() });
       throw error;
     }
   }

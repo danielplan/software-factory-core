@@ -7,9 +7,9 @@
 ## Which checks a change runs
 
 The builder runs the `verify` command of every product with a changed file in
-its folder (`checksFor` in `packages/server/src/extensions/factory/builder/checks.ts`).
+its folder, or in one it also checks (`checksFor` in `packages/server/src/extensions/factory/builder/checks.ts`).
 A product can also name other folders in `alsoChecks` in its `product.json`:
-folders from the project's top (`"."` is all of it) whose change its `verify`
+folders or single files from the project's top (`"."` is all of it) whose change its `verify`
 command checks too, such as the shared packages it builds on. Optional; a
 product without it is checked for its own folder alone, as before. The push
 hook (`software-factory verify --pushed`) reads the same field.
@@ -26,11 +26,10 @@ what to add, in every sentence that said it before:
 - ready for review: "Built, but no checks ran (Kobble's server has no verify
   command): the pull request is ready for your review." and the line to add a
   `verify` command to the product's `product.json`;
-- not merged by itself (the feature check saw only part, or something was not
-  proven): the same start, then why it waits;
+- not merged by itself (something is not proven, or a person has to look): the same start, then why it waits;
 - merged, or left for review when it cannot merge or main moved every time:
   the same words (`no-checks.ts`: `uncheckedReason`, `builtWords`). No verify
-  command is not an open point of the feature check: a card with everything
+  command is not an open line on the page: a card with everything
   [proven](merging.md) still merges, and says that no checks ran;
 - main brought in on a pull request: "no checks ran on it (why)".
 

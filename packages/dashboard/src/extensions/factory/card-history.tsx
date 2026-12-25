@@ -161,7 +161,8 @@ function Dot({
 }
 
 // The notes whose text is read here too, not only their line: what stopped
-// the copy's products, with what they wrote.
+// the copy's products, with what they wrote. Any other note shows one line,
+// whatever text its comment holds.
 const IN_FULL = new Set(["not-started"]);
 
 // A builder step: an icon, one line, the time at the right. No name.

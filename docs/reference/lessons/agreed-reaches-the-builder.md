@@ -45,7 +45,7 @@
 - **A rule that says "build as asked" needs its case named.** `implement` said
   "When you are not sure, build as asked" for any doubt, which is how the stage
   line was built as something else. It now says it for "is there something to
-  build" only (`implement/unclear.md`). Keep: a general fallback sentence in a
+  build" only (then in the builder's skill). Keep: a general fallback sentence in a
   guide names the one case it is for.
 - **A picture's size comes from the page's unzoomed size.** The factory's
   browser takes the whole page in a window as small as it can be (one

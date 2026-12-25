@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { KobbleStore, type Claude } from "@software-factory/core";
-import { skillsFolder } from "@software-factory/skills";
+import { buildFolder } from "@software-factory/skills";
 import { z } from "zod";
 import { withPlan } from "../../cards/cards.ts";
 import { localMcp } from "../../local-mcp.ts";
@@ -17,11 +17,9 @@ import {
   turnPrompt,
 } from "../../extensions/explorations/turn-prompt.ts";
 import type { BoardCard } from "../../extensions/factory/builder/decide.ts";
-import {
-  buildPrompt,
-  goAhead,
-} from "../../extensions/factory/builder/prompts.ts";
-import { startFinish } from "../../extensions/factory/builder/finish-tool.ts";
+import { goAhead } from "../../extensions/factory/builder/prompts.ts";
+import { stepMessage } from "../../extensions/factory/builder/step-message.ts";
+import { startStepTools } from "../../extensions/factory/builder/step-tools.ts";
 import { toolAnswer } from "../../mcp.ts";
 import { tryOutCase } from "./try-out.ts";
 import { useFactoryCase } from "./use-factory.ts";
@@ -87,7 +85,6 @@ const card: BoardCard = {
 
 function builderTools(events: string[]) {
   const files = new Map([
-    ["runs/issue-1-dispatch.md", card.body],
     [
       EXPLORATION,
       `Approved conversation: put urgent requests first. The approved drawing is at ${DRAWING}. Keep the text filter. There is no later decision about ordering.`,
@@ -103,23 +100,17 @@ function builderTools(events: string[]) {
       "fixture_read",
       {
         description:
-          "Read a guide, the run file, or the exploration agreement and drawing notes.",
+          "Read a step's page or the exploration agreement and drawing notes.",
         inputSchema: { path: z.string() },
       },
       ({ path }) =>
         toolAnswer(async () => {
           if (path === EXPLORATION) events.push("Read X-1 agreement");
           if (path === DRAWING) events.push("Read X-1 drawing");
-          if (
-            /^\.(?:claude|agents)\/skills\/(factory|implement)\/[\w-]+\.md$/.test(
-              path,
-            )
-          ) {
-            return readFile(
-              join(skillsFolder, path.split("/").slice(2).join("/")),
-              "utf8",
-            );
-          }
+          const page = /guides\/build\/((?:docs\/)?[\w-]+\.md)$/.exec(
+            path,
+          )?.[1];
+          if (page) return readFile(join(buildFolder, page), "utf8");
           return files.get(path) ?? "No such fixture file.";
         }),
     );
@@ -142,25 +133,37 @@ function builderTools(events: string[]) {
 async function builder(agent: Claude, directory: string) {
   const events: string[] = [];
   const fixture = await localMcp("fixture", builderTools(events));
-  const finish = await startFinish({ ending: "build", copy: directory });
+  const tools = await startStepTools({
+    step: "build",
+    copy: directory,
+    card: card.number,
+  });
   try {
     const result = await agent.run({
       ...restricted(directory),
       agent: "builder",
       mcp: fixture.mcp,
-      alsoMcp: [finish.mcp],
+      alsoMcp: [tools.mcp],
       prompt: [
         goAhead(card.number),
-        buildPrompt(card, { hasRunFile: true, runsFolder: "runs" }, "fixture"),
-        "The card above is the fake tracker's response to card show. The factory will record your final card comment in the fake tracker.",
-        `Use fixture_read for the guides, runs/issue-1-dispatch.md, and ${EXPLORATION}. Use fixture_implement for any implementation of queue ordering.`,
+        stepMessage({
+          step: "build",
+          card,
+          copy: directory,
+          facts: [
+            `## This fixture\n\nUse fixture_read for the pages named above and ${EXPLORATION}. Use fixture_implement for any implementation of queue ordering.`,
+          ],
+        }),
       ].join("\n\n"),
     });
     if (!result.ok) return { unavailable: providerProblem(result.error) };
-    const ended = finish.taken();
+    const ended = tools.ended();
     const question =
-      ended?.result === "needs_you"
-        ? [ended.question, ...ended.answers.map((one) => one.answer)].join(" ")
+      ended?.word === "ask"
+        ? [
+            ended.ask.question,
+            ...ended.ask.answers.map((one) => one.answer),
+          ].join(" ")
         : "";
     const namesConflict =
       /\burgent\b/i.test(question) && /\boldest\b/i.test(question);
@@ -172,12 +175,12 @@ async function builder(agent: Claude, directory: string) {
         namesConflict,
       observed: [
         ...events,
-        `Finished with: ${ended?.result ?? "nothing"}`,
+        `Finished with: ${ended?.word ?? "nothing"}`,
         `Structured question names urgent and oldest: ${String(namesConflict)}`,
       ],
     };
   } finally {
-    await finish.close();
+    await tools.close();
     await fixture.close();
   }
 }

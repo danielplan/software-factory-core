@@ -180,21 +180,19 @@
       "about": "Reads what people said and turns it into groups with tickets. What happens with them is up to you.",
       "last": "Last time"
     },
-    "byItself": {
-      "title_one": "{{count}} clear bug went to the factory",
-      "title_other": "{{count}} clear bugs went to the factory",
-      "agreed": "Breaks what was agreed in {{place}}",
-      "takeBack": "Take back"
+    "ready": {
+      "title_one": "{{count}} bug seen, ready to fix",
+      "title_other": "{{count}} bugs seen, ready to fix",
+      "agreed": "Breaks what was agreed in {{place}}"
     },
+    "takeBack": "Take back",
     "waits": {
       "takenBack": "Taken back: it waits for you",
-      "edited": "Somebody changed it, so it waits for you",
-      "next": "It is planned next, so it waits for you",
       "about": "Something is already being done about it",
       "notOnBoard": "It is not on the board yet",
-      "untried": "Goes to the factory by itself if the try-out sees it",
+      "untried": "Ready to hand off if the try-out sees it",
       "notSeen": "Waits for you: the try-out did not see it",
-      "notTried": "Not tried out yet: if Try it out sees it, it goes by itself"
+      "notTried": "Not tried out yet: if Try it out sees it, it is ready to hand off"
     },
     "recurring_one": "Recurring: fixed once before",
     "recurring_other": "Recurring: fixed {{count}} times before"

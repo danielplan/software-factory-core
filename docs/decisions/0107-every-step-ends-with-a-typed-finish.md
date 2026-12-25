@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: superseded by 0990
 date: 2026-12-23
 decision-makers: the maintainer
 ---
@@ -42,4 +42,4 @@ Proof itself.
 ## More Information
 
 [How a step ends](../reference/features/stuck-cards.md#how-a-step-ends),
-[the feature check's proof](../reference/features/feature-check-proof.md).
+[the card's page](../reference/features/card-page.md).

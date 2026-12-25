@@ -33,7 +33,7 @@ open spots and tappable answers, stacked ways (product and technical), a prototy
 diagram, and a long plan. A change to board cards or to what they may hold is
 checked on it, on main and in the copy, and a new kind of card or a new limit
 adds its hard case to it (`packages/server/test/demo-board-gallery.test.ts`
-keeps it whole). A card's feature check does this through "What else it
+keeps it whole). A card's Try it does this through "What else it
 reaches" ([card 567](../../../factory/runs/issue-567-the-check-looks-at-what-a-change-reaches.md)).
 
 `npm run acme` starts Kobble on it (a fresh project made from it, next to the
@@ -59,7 +59,7 @@ when a step fails (`scripts/demo-case/`,
   board on this computer (`packages/server/src/environment/`). The project
   `scripts/make-environment.ts` makes for the demo server also has the
   factory's skills and guides (`installSkills`, before the first commit), so a
-  card built there can follow `board.md` to Review, not to Stuck.
+  card built there can follow its pages to Review, not to Stuck.
 - `checkEnvironment(demo)` fails when a demo file copies one of the starter's
   (except the theme, blueprint and world), the theme lacks a token of the kit's,
   the records do not hold, a stage of the board has no card, or the prototype
