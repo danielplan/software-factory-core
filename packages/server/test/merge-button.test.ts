@@ -25,7 +25,11 @@ import {
   type BuildCopy,
   builderTurn,
 } from "../src/extensions/factory/builder/turn.ts";
-import { mergeOne } from "../src/extensions/factory/merge-routes.ts";
+import {
+  mergeOne,
+  mergeRoutes,
+  resolveOne,
+} from "../src/extensions/factory/merge-routes.ts";
 import { Refused } from "../src/refused.ts";
 import {
   type Kept,
@@ -35,6 +39,7 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
+import { pretendQueue } from "./merge-stage.ts";
 import { finishing, withFinish } from "./pretend-finish.ts";
 
 // Merge from the board: at once when it can; a clash (or a merge GitHub
@@ -78,52 +83,81 @@ function host(pr: Partial<PullRequest> | null, refuse = false) {
   return { pullRequests, merged };
 }
 
-test("Merge: main moved on since its checks, so the card goes through the line again", async () => {
+const merging = (
+  cards: Cards,
+  host: PullRequests,
+  ready: (number: number) => Promise<boolean> = holdsMain,
+) => ({ cards, host, ready, ...pretendQueue() });
+
+test("Merge: main moved on since its checks, so a merge job starts and the card stays in Review", async () => {
   const { cards, said, moved } = board();
   const { pullRequests, merged } = host({});
   const behind = () => Promise.resolve(false);
-  assert.deepEqual(
-    await mergeOne({ cards, host: pullRequests, holdsMain: behind }, 4),
-    { moved: "todo" },
-  );
+  const merges = merging(cards, pullRequests, behind);
+  assert.deepEqual(await mergeOne(merges, 4), { merging: true, after: null });
   assert.deepEqual(merged, []);
-  assert.deepEqual(said, [{ number: 4, text: MERGE_ASK }]);
-  assert.deepEqual(moved, [{ number: 4, stage: "todo" }]);
+  assert.deepEqual(merges.added, [{ number: 4, merge: true }]);
+  assert.deepEqual(said, []);
+  assert.deepEqual(moved, []);
 });
 
 test("Merge: merged at once when it can", async () => {
   const { cards, said } = board();
   const { pullRequests, merged } = host({});
-  assert.deepEqual(
-    await mergeOne({ cards: cards, host: pullRequests, holdsMain }, 4),
-    { merged: 9 },
-  );
+  assert.deepEqual(await mergeOne(merging(cards, pullRequests), 4), {
+    merged: 9,
+  });
   assert.deepEqual(merged, [9]);
   assert.deepEqual(said, []);
 });
 
-test("Merge: a clash, or a merge GitHub refuses, goes back to To do with the merge ask", async () => {
+test("Merge: a clash, or a merge GitHub refuses, starts a merge job", async () => {
   for (const [pr, refuse] of [
     [{ conflicting: true }, false],
     [{}, true],
   ] as const) {
-    const { cards, said, moved } = board();
+    const { cards, moved } = board();
     const { pullRequests, merged } = host(pr, refuse);
-    assert.deepEqual(
-      await mergeOne({ cards: cards, host: pullRequests, holdsMain }, 4),
-      {
-        moved: "todo",
-      },
-    );
+    const merges = merging(cards, pullRequests);
+    assert.deepEqual(await mergeOne(merges, 4), {
+      merging: true,
+      after: null,
+    });
     assert.deepEqual(merged, []);
-    assert.deepEqual(said, [{ number: 4, text: MERGE_ASK }]);
-    assert.deepEqual(moved, [{ number: 4, stage: "todo" }]);
+    assert.deepEqual(moved, []);
   }
   const { cards } = board();
   await assert.rejects(
-    mergeOne({ cards: cards, host: host(null).pullRequests, holdsMain }, 4),
+    mergeOne(merging(cards, host(null).pullRequests), 4),
     Refused,
   );
+});
+
+test("Merge and Resolve: refused while the card is being built, or with a job of another computer", async () => {
+  const { cards } = board();
+  const building = {
+    ...cards,
+    show: () => Promise.resolve({ stage: "doing", comments: [] }),
+  } as unknown as Cards;
+  await assert.rejects(
+    mergeOne(merging(building, host({}).pullRequests), 4),
+    /not in Review/,
+  );
+  const taken = {
+    ...merging(cards, host({}).pullRequests, () => Promise.resolve(false)),
+    take: () => Promise.reject(new Refused("Card #4 is built on Ann.")),
+  };
+  await assert.rejects(mergeOne(taken, 4), /built on Ann/);
+  assert.deepEqual(taken.added, []);
+});
+
+test("Resolve: a job that does not merge", async () => {
+  const { cards } = board();
+  const { pullRequests, merged } = host({ conflicting: true });
+  const merges = merging(cards, pullRequests);
+  await resolveOne(merges, 4);
+  assert.deepEqual(merges.added, [{ number: 4, merge: false }]);
+  assert.deepEqual(merged, []);
 });
 
 const owner = (body: string) => ({
@@ -273,14 +307,38 @@ test("Merge: a card with something not proven is refused with the line, and merg
   const { cards, moved } = unprovenBoard();
   const { pullRequests, merged } = host({});
   await assert.rejects(
-    mergeOne({ cards: cards, host: pullRequests, holdsMain }, 4),
+    mergeOne(merging(cards, pullRequests), 4),
     /The data changes on screen\./,
   );
   assert.deepEqual(merged, []);
   assert.deepEqual(moved, []);
-  assert.deepEqual(
-    await mergeOne({ cards: cards, host: pullRequests, holdsMain }, 4, true),
-    { merged: 9 },
-  );
+  assert.deepEqual(await mergeOne(merging(cards, pullRequests), 4, true), {
+    merged: 9,
+  });
   assert.deepEqual(merged, [9]);
+});
+
+test("Merge on a card already in line for a Resolve still asks about what is not proven", async () => {
+  const { cards } = unprovenBoard();
+  const { pullRequests, merged } = host({});
+  const { queue, take, added } = pretendQueue();
+  queue.add(4, false);
+  const routes = mergeRoutes(
+    () => ({ cards }),
+    () => pullRequests,
+    () => ({ queue, take }),
+    holdsMain,
+  );
+  const press = (body: object) =>
+    Promise.resolve(
+      routes["POST /api/kobble/factory/merge"]?.(
+        { number: 4, ...body },
+        new URL("http://kobble.test/x"),
+      ),
+    );
+  await assert.rejects(press({}), /The data changes on screen\./);
+  assert.deepEqual(added, [{ number: 4, merge: false }]);
+  assert.deepEqual(merged, []);
+  await press({ anyway: true });
+  assert.deepEqual(added.at(-1), { number: 4, merge: true });
 });

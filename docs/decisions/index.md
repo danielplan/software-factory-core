@@ -77,4 +77,5 @@ one choice each, with the options considered and the reasons.
 - [0114: Folders go when their card or exploration is done, never with work still needed](0114-folders-go-when-their-card-is-done.md)
 - [0115: Build, all tests, try it, merge: the same code is never tested twice](0115-build-all-tests-try-it-merge.md)
 - [0921: Sieve is an open agent: texts and tools, tickets on the board, goals not plans](0921-sieve-is-an-open-agent.md)
+- [0962: Merge does it on the spot](0962-merge-runs-on-the-spot.md)
 - [0992: A decision takes its card's number](0992-a-decision-takes-its-cards-number.md)

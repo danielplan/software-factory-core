@@ -1,6 +1,9 @@
 // The cards of the board as the Factory page lists them: the tracker's
 // card, the pull request the builder opened for it, and its marks.
 
+import type { Hold } from "./hold.ts";
+import type { MergeQueue } from "./merge-queue.ts";
+import type { ReviewSays } from "./review-cards.ts";
 import type { CardView } from "../../../api.ts";
 import {
   type Card,
@@ -71,4 +74,28 @@ export function askingIfItWorked(
       )
       .map((card) => card.number),
   );
+}
+
+// The cards as last read, each with what the board knows of it this moment.
+export function withMarks(
+  cards: CardView[],
+  marks: {
+    signsOn: (number: number) => Partial<CardView>;
+    asks: (number: number) => boolean;
+    hinted: ReadonlySet<number>;
+    inReview: ReadonlyMap<number, ReviewSays>;
+    holding: Pick<Hold, "keeps">;
+    merges: Pick<MergeQueue, "of">;
+  },
+): CardView[] {
+  return cards.map((card) => ({
+    ...card,
+    ...marks.signsOn(card.number),
+    asks: marks.asks(card.number),
+    hint: marks.hinted.has(card.number),
+    notSeen: marks.inReview.get(card.number)?.notSeen ?? null,
+    learned: marks.inReview.get(card.number)?.learned,
+    waitsForHold: marks.holding.keeps(card.number),
+    merging: marks.merges.of(card.number),
+  }));
 }

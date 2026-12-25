@@ -117,3 +117,22 @@ export function checksThat(
     return { ok: !red(at), output: "1 test failed" };
   };
 }
+
+// A merge queue that only remembers what it was asked.
+export function pretendQueue() {
+  const added: { number: number; merge: boolean }[] = [];
+  return {
+    added,
+    queue: {
+      add: (number: number, merge: boolean) => {
+        added.push({ number, merge });
+        return { after: null };
+      },
+      busy: () => false,
+      has: (number: number) => added.some((one) => one.number === number),
+      stop: () => undefined,
+      of: () => null,
+    },
+    take: () => Promise.resolve(),
+  };
+}

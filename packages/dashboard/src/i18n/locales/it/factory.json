@@ -117,9 +117,9 @@
   },
   "conflict": {
     "clashes": "In conflitto con main",
-    "asked": "Di nuovo in Da fare: il costruttore prende main, controlla e unisce",
     "resolving": "Il costruttore sta risolvendo il conflitto con main",
-    "merge": "Unisci"
+    "merge": "Unisci",
+    "resolve": "Risolvi"
   },
   "remove": {
     "ask": "Eliminare #{{number}}? Viene chiusa come non pianificata e lascia la bacheca.",
@@ -347,5 +347,20 @@
       "name": "ricorrente",
       "why": "Già corretto, è tornato"
     }
+  },
+  "merging": {
+    "main": "Porto dentro main",
+    "settling": "Risolvo il conflitto",
+    "settlingFiles_one": "Sistemo {{count}} file",
+    "settlingFiles_many": "Sistemo {{count}} file",
+    "settlingFiles_other": "Sistemo {{count}} file",
+    "tests": "Eseguo tutti i test",
+    "fixing": "Correggo i test",
+    "merging": "Unisco",
+    "mergesAfter": "Si unisce dopo #{{card}}",
+    "resolvesAfter": "Si risolve dopo #{{card}}",
+    "waitingMerge": "In attesa di unire",
+    "waitingResolve": "In attesa di risolvere",
+    "stop": "Ferma"
   }
 }

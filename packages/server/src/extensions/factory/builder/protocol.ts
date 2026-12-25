@@ -49,6 +49,8 @@ export const NOTES = [
   // and it works (review-answer.ts): the card's answer becomes "Ready to
   // merge" and Merge no longer asks.
   "tried",
+  // Resolve brought the newest main in and all tests pass (merge-run.ts).
+  "caught-up",
 ] as const;
 export type Note = (typeof NOTES)[number];
 

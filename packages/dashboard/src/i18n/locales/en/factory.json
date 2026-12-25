@@ -111,9 +111,9 @@
   },
   "conflict": {
     "clashes": "Clashes with main",
-    "asked": "Back in To do: the builder brings in main, checks and merges it",
     "resolving": "The builder is resolving the clash with main",
-    "merge": "Merge"
+    "merge": "Merge",
+    "resolve": "Resolve"
   },
   "remove": {
     "ask": "Delete #{{number}}? It is closed as not planned and leaves the board.",
@@ -337,5 +337,19 @@
       "name": "recurring",
       "why": "Fixed before, and back"
     }
+  },
+  "merging": {
+    "main": "Bringing in main",
+    "settling": "Settling the clash",
+    "settlingFiles_one": "Settling {{count}} file",
+    "settlingFiles_other": "Settling {{count}} files",
+    "tests": "Running all tests",
+    "fixing": "Fixing the tests",
+    "merging": "Merging",
+    "mergesAfter": "Merges after #{{card}}",
+    "resolvesAfter": "Resolves after #{{card}}",
+    "waitingMerge": "Waiting to merge",
+    "waitingResolve": "Waiting to resolve",
+    "stop": "Stop"
   }
 }

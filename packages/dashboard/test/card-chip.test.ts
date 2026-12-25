@@ -25,6 +25,7 @@ const card = (over: Partial<FactoryCard> = {}): FactoryCard => ({
   conflict: false,
   notSeen: null,
   learned: [],
+  merging: null,
   resolving: false,
   hint: false,
   unfinished: false,

@@ -1,9 +1,14 @@
-// A card whose pull request clashes with main: one line that says so, and
-// Merge, which puts the card back in To do with the merge ask; the builder
-// takes it into In progress, brings in main, settles the clash and merges
-// it once every check passes.
+// A card whose pull request clashes with main: one line that says so, Merge
+// (main brought in, the clash settled, all tests run, then merged) and
+// Resolve (the same without merging), both on the spot; the card then says
+// where it is (merging-line.tsx).
 
-import { GitMerge, LoaderCircle, TriangleAlert } from "lucide-react";
+import {
+  GitMerge,
+  LoaderCircle,
+  type LucideIcon,
+  TriangleAlert,
+} from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -11,21 +16,23 @@ import { messageOf, post } from "@/api/client";
 
 export function ConflictBox({ number }: Readonly<{ number: number }>) {
   const t = useTranslation().t;
-  const [state, setState] = useState<"idle" | "asking" | "asked">("idle");
+  const [asking, setAsking] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const resolve = () => {
-    setState("asking");
+  const press = (path: "merge" | "resolve") => {
+    setAsking(true);
     setProblem(null);
-    post("/api/kobble/factory/merge", { number }).then(
-      () => {
-        setState("asked");
-        post("/api/work/refresh").catch(() => undefined);
-      },
-      (error: unknown) => {
-        setState("idle");
-        setProblem(messageOf(error));
-      },
-    );
+    post(`/api/kobble/factory/${path}`, { number })
+      .then(
+        () => {
+          post("/api/work/refresh").catch(() => undefined);
+        },
+        (error: unknown) => {
+          setProblem(messageOf(error));
+        },
+      )
+      .finally(() => {
+        setAsking(false);
+      });
   };
   return (
     <span
@@ -43,27 +50,52 @@ export function ConflictBox({ number }: Readonly<{ number: number }>) {
           strokeWidth={2}
           className="size-3 flex-none"
         />
-        {state === "asked"
-          ? t("factory.conflict.asked")
-          : t("factory.conflict.clashes")}
-        {state !== "asked" && (
-          <button
-            type="button"
-            disabled={state === "asking"}
-            onClick={resolve}
-            className="ml-auto inline-flex h-[22px] items-center gap-1 rounded-md border border-type-bug/30 bg-card px-2 font-medium text-type-bug hover:bg-type-bug/10 disabled:opacity-60"
-          >
-            {state === "asking" ? (
-              <LoaderCircle aria-hidden className="size-3 animate-spin" />
-            ) : (
-              <GitMerge aria-hidden strokeWidth={2} className="size-3" />
-            )}
-            {t("factory.conflict.merge")}
-          </button>
-        )}
+        {t("factory.conflict.clashes")}
+      </span>
+      <span className="flex flex-wrap justify-end gap-1.5">
+        <Ask
+          busy={asking}
+          label={t("factory.conflict.resolve")}
+          onPress={() => {
+            press("resolve");
+          }}
+        />
+        <Ask
+          busy={asking}
+          label={t("factory.conflict.merge")}
+          icon={GitMerge}
+          onPress={() => {
+            press("merge");
+          }}
+        />
       </span>
       {problem && <span className="text-muted-foreground">{problem}</span>}
     </span>
+  );
+}
+
+function Ask({
+  busy,
+  label,
+  icon: Icon,
+  onPress,
+}: Readonly<{
+  busy: boolean;
+  label: string;
+  icon?: LucideIcon;
+  onPress: () => void;
+}>) {
+  return (
+    <button
+      type="button"
+      disabled={busy}
+      onClick={onPress}
+      className="inline-flex h-[22px] items-center gap-1 rounded-md border border-type-bug/30 bg-card px-2 font-medium text-type-bug hover:bg-type-bug/10 disabled:opacity-60"
+    >
+      {busy && <LoaderCircle aria-hidden className="size-3 animate-spin" />}
+      {!busy && Icon && <Icon aria-hidden strokeWidth={2} className="size-3" />}
+      {label}
+    </button>
   );
 }
 

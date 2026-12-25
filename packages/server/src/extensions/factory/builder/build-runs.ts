@@ -72,6 +72,9 @@ export type CardRun = {
   kept?: Kept;
   // What the builder said it did not prove, until the check answers it.
   doubts?: string[];
+  // A merge job's run (merge-run.ts): it says nothing about where the card's
+  // build carries on.
+  merge?: boolean;
 };
 
 export const RUN_HISTORY_DAYS = 30;
@@ -156,6 +159,7 @@ export class BuildRun {
     card: number,
     now: () => Date = () => new Date(),
     worker?: string,
+    kind?: "merge",
   ) {
     this.file = file;
     this.now = now;
@@ -169,6 +173,7 @@ export class BuildRun {
         ended: null,
         steps: [],
         ...(worker ? { worker } : {}),
+        ...(kind ? { merge: true } : {}),
         ...(previous?.kept ? { kept: previous.kept } : {}),
         ...(previous
           ? {
@@ -257,7 +262,7 @@ function appendRun(file: string, run: CardRun): void {
 // factory closed or restarted on it): what the next job on the card need
 // not do again (build-line.ts). None when its last run ended.
 export function passedBeforeStop(runs: CardRun[], card: number): string[] {
-  const last = runs.filter((one) => one.card === card).at(-1);
+  const last = runs.filter((one) => one.card === card && !one.merge).at(-1);
   if (!last || last.ended !== null) return [];
   return last.steps
     .filter((one) => one.outcome === "passed")
@@ -272,7 +277,7 @@ function lastRunThatGotOn(runs: CardRun[], card: number): CardRun | undefined {
     const step = one.steps.at(-1);
     const waited =
       step?.reason === "transient" && ["take", "sync"].includes(step.step);
-    return one.card === card && !waited;
+    return one.card === card && !one.merge && !waited;
   });
 }
 

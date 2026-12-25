@@ -91,3 +91,7 @@ The Put back fix holds, and the feature works on the merged main.
 7. A clear bug was tried by itself, went to To do (#922), **Take back** held.
 
 Builder switch is off.
+
+## Main brought in again (2026-12-25, #962 merge on the spot)
+
+Clashed: the decisions index (both rows kept), `board-card.tsx` (both imports kept) and the dashboard's `factory.json` in three languages (`marks` and `merging` both kept). Type check, lint, format, docs check and 246 tests near both sides pass; the factory runs the full check next.

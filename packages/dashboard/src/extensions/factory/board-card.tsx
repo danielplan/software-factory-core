@@ -6,7 +6,8 @@
 // computer is building has a blue edge and Bolt saying what he does now
 // (card-building.tsx; the step by step is in the card's panel). The
 // exploration it came from and the account are in its panel, not here.
-// With a pull request: its link, and Resolve when it clashes with main.
+// With a pull request: its link, Merge and Resolve when it clashes with main,
+// and while it is merged a line saying where the merge is.
 
 import { ArrowUpRight, GitPullRequest } from "lucide-react";
 import { createContext, memo, use } from "react";
@@ -26,6 +27,7 @@ import { chipOf } from "./card-chip";
 import { buildsHere, whereLine } from "./card-where";
 import { ConflictBox, ResolvingLine } from "./conflict-box";
 import { FixMarks } from "./fix-marks";
+import { MergingLine } from "./merging-line";
 import { StatusSign } from "./status-sign";
 import { useStepNamer } from "./use-flow";
 
@@ -158,9 +160,9 @@ export const OpenCard = createContext<(number: number) => void>(
   () => undefined,
 );
 
-// The card's pull request, in the colour of its state, and Resolve when it
-// clashes with main in Review; once asked (back in To do or Building), a
-// quiet line that the builder is settling it.
+// The card's pull request, in the colour of its state, and Merge and Resolve
+// when it clashes with main in Review; while merged, where the merge is. A
+// card an older Kobble sent back to settle a clash says so quietly.
 function PullRequest({
   card,
   building,
@@ -172,6 +174,9 @@ function PullRequest({
         state={card.conflict ? "conflict" : (card.pullRequestState ?? null)}
       />
       {card.conflict && !building && <ConflictBox number={card.number} />}
+      {card.merging && (
+        <MergingLine number={card.number} merging={card.merging} />
+      )}
       {card.resolving && <ResolvingLine />}
     </>
   );

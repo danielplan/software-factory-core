@@ -165,11 +165,15 @@ export async function earlierRun(
 }> {
   const runs = file ? readRuns(file) : [];
   const left = pullRequestLeftBy(runs, card.number);
-  const last = runs.findLast((one) => one.card === card.number);
+  // A merge job's run says nothing about where a build carries on, but what
+  // it tested counts.
+  const last = runs.findLast((one) => one.card === card.number && !one.merge);
+  const tested = runs.findLast((one) => one.card === card.number)?.kept?.tested;
   const opening = (await onlyPullRequestLeft(card, left, at)) ? left : null;
   const stopped = stoppedAtStep(runs, card.number);
   const passedBefore = passedBeforeStop(runs, card.number);
   const kept = await keptBy(last, opening, stopped, at);
+  if (tested) kept.tested = tested;
   return {
     passedBefore,
     opening,

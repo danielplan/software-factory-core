@@ -14,14 +14,13 @@ import { headOf } from "../../../push.ts";
 import { changedFiles } from "./checks.ts";
 import { CHANGED_SINCE_TESTS, type HandOverCalls } from "./hand-over.ts";
 import { codeOf } from "./kept.ts";
+import type { LineTools } from "./line-tools.ts";
 import { builtWords, uncheckedReason } from "./no-checks.ts";
 import { type ProvenTools, toReview } from "./proven-step.ts";
 import type { Outcome } from "./walk.ts";
 
-export type MergeStepTools = ProvenTools & {
-  // Runs one merge at a time in this factory.
-  inMergeTurn: <T>(work: () => Promise<T>) => Promise<T>;
-};
+export type MergeStepTools = ProvenTools &
+  Pick<LineTools, "inMergeTurn" | "beforeMerge" | "handOff" | "changed">;
 
 export const MAIN_MOVED = "Main moved on since the checks ran.";
 
@@ -45,18 +44,23 @@ export async function mergeCard(
   const changed = await changedFiles(copy, base);
   const none = uncheckedReason(copy, tools.available, changed);
   const { says, advice } = builtWords(none);
+  // A card whose build ends here while main moved (or another merge runs)
+  // goes to the merge queue; a merge job goes back to the tests itself.
+  const handedOff: Outcome = { kind: "end", to: "done" };
+  const moved = (): Outcome =>
+    tools.handOff?.(false) ? handedOff : { kind: "fail", report: MAIN_MOVED };
   return await tools.inMergeTurn(async () => {
-    if (!(await holdsNewestMain(copy, base)))
-      return { kind: "fail", report: MAIN_MOVED };
+    if (!(await holdsNewestMain(copy, base))) return moved();
     if ((await codeOf(copy)) !== tools.tested())
       return { kind: "fail", report: CHANGED_SINCE_TESTS };
+    if (tools.handOff?.(true)) return handedOff;
+    tools.beforeMerge?.();
     tools.onActivity("Merging the pull request");
     let commit: string;
     try {
       commit = await merge(pr.number);
     } catch (error) {
-      if (!(await holdsNewestMain(copy, base)))
-        return { kind: "fail", report: MAIN_MOVED };
+      if (!(await holdsNewestMain(copy, base))) return moved();
       const message = error instanceof Error ? error.message : String(error);
       return await leave(`${codeHost.name} did not merge it (${message})`);
     }
@@ -66,6 +70,7 @@ export async function mergeCard(
       tools.say(
         [
           `${says}. ${pr.url} is merged: everything is proven or you pressed Merge.${advice}`,
+          tools.changed?.() ?? "",
           note,
         ]
           .filter(Boolean)

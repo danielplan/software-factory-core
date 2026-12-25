@@ -4,6 +4,8 @@
 
 import { z } from "zod";
 
+import { mergingSchema } from "./work.ts";
+
 import {
   buildSignSchema,
   pauseReasonSchema,
@@ -62,6 +64,7 @@ const factoryCardSchema = z.object({
     .nullable(),
   // In Review: the design rules its run learned.
   learned: z.array(z.string()),
+  merging: mergingSchema.nullable(),
   resolving: z.boolean(),
   hint: z.boolean(),
   unfinished: z.boolean(),
