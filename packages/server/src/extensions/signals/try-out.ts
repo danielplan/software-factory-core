@@ -52,8 +52,6 @@ export type TryOutOptions = {
   report: (signals: NewSignal[]) => KobbleSignal[];
   // The page's state changed.
   changed: () => void;
-  // A bug was seen: its plan is made again from the result.
-  seen?: (id: string) => void;
   now?: () => Date;
   sleep?: (ms: number) => Promise<void>;
   waitMs?: number;

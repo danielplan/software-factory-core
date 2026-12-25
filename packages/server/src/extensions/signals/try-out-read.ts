@@ -25,8 +25,6 @@ const saidSchema = z.object({
   steps: lines,
   happened: words,
   expected: words,
-  cause: words,
-  file: line.nullable().catch(null).default(null),
   pictures: z.array(z.string()).catch([]).default([]),
   tried: lines,
   needs: words,
@@ -82,8 +80,6 @@ export function resultOf(said: string, at: string): TryOut {
       steps: one.steps,
       happened: one.happened,
       expected: one.expected,
-      cause: one.cause,
-      file: one.file,
     });
   }
   if (one.tried.length === 0) return couldNot(COULD_NOT_READ, at);
@@ -103,8 +99,6 @@ function fill(
     steps: [],
     happened: "",
     expected: "",
-    cause: "",
-    file: null,
     tried: [],
     needs: "",
     why: "",

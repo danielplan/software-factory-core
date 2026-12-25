@@ -1,14 +1,14 @@
 // Hand off one of Sieve's things (a bug): the signals added to the open card
 // it is the same as (the issues among them moved into it), or the oldest issue
-// in it moved to To do (no new card), or a new card in To do; with Bolt's plan
-// as its agreed plan, and what Sieve saw when it tried the bug out.
+// in it moved to To do (no new card), or a new card in To do; with what Sieve
+// saw when it tried the bug out. The card gets no plan: Bolt plans it when it
+// builds it. It is labelled a bug.
 
 import type { KobbleStore } from "@software-factory/core";
 
 import type { Cards } from "../../cards/cards.ts";
 import { addToCard, fixSignals, handOffToIssue } from "./actions.ts";
 import { issuesOf } from "./issue-acts.ts";
-import { planText } from "./fix-plan.ts";
 import type { SortGroup } from "./sort.ts";
 import { tryOutCardText } from "./try-out-card.ts";
 
@@ -34,22 +34,16 @@ async function handOffGroup(
       to: `#${String(group.card)}`,
     };
   }
-  const plan = group.plan;
   if (issues.length > 0) {
-    const { card } = await handOffToIssue(
-      store,
-      group.signals,
-      cards,
-      plan ? planText(plan) : null,
-      more,
-    );
+    const { card } = await handOffToIssue(store, group.signals, cards, more);
+    await cards().setType?.(card, "bug");
     return { did: "card", to: `#${String(card)}` };
   }
   const [first] = await fixSignals(
     store,
     group.signals,
     cards,
-    plan ? { title: plan.title, text: planText(plan) } : null,
+    group.title,
     more,
   );
   return { did: "card", to: first?.to ?? null };

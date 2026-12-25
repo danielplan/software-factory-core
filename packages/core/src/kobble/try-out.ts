@@ -3,8 +3,8 @@
 // stay as they were. One of three results in plain words, or the line that it
 // waits its turn or is at work.
 //
-// - seen: the steps, what happened, what should happen, the likely cause with
-//   its file, and pictures (file names in the thing's folder).
+// - seen: the steps, what happened, what should happen, and pictures (file
+//   names in the thing's folder). Never a cause: Bolt proves it when it builds.
 // - not-seen: what it tried, and what it would need to know.
 // - could-not: why it could not try (the product did not start, no account).
 //   Never read as "not seen".
@@ -37,17 +37,16 @@ const otherSchema = z.strictObject({
   added: z.boolean().default(false),
 });
 
-export const tryOutSchema = z.strictObject({
+// Not strict: a try-out kept by an earlier version also gave a cause and a
+// file, which are left out.
+export const tryOutSchema = z.object({
   state: z.enum(TRY_OUT_STATES),
   // When it was asked for (waiting), started (running) or ended.
   at: time,
-  // Seen: how to see it again, what happened, what should, and the likely
-  // cause with the file it is in.
+  // Seen: how to see it again, what happened and what should.
   steps: z.array(text).default([]),
   happened: z.string().trim().default(""),
   expected: z.string().trim().default(""),
-  cause: z.string().trim().default(""),
-  file: text.nullable().default(null),
   // Not seen: what it tried, and what it would need to know.
   tried: z.array(text).default([]),
   needs: z.string().trim().default(""),

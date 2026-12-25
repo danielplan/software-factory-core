@@ -10,8 +10,7 @@ type Groups = ReturnType<KobbleStore["sorting"]>["groups"];
 type Group = Groups[number];
 type Proposal = Group["proposals"][number];
 
-// A thing the team changed: its plan is made again, as it is another thing
-// now, and the proposal just answered is gone.
+// A thing the team changed: it is another thing now, and the proposal just answered is gone.
 function changed(group: Group, over: Partial<Group>, rest: Proposal[]): Group {
   return { ...group, ...over, proposals: rest, moved: true };
 }
@@ -33,7 +32,7 @@ function merged(
   return groups
     .filter((one) => one.id !== other.id)
     .map((one) =>
-      one.id === group.id ? changed(one, { signals, plan: null }, rest) : one,
+      one.id === group.id ? changed(one, { signals }, rest) : one,
     );
 }
 
@@ -53,13 +52,12 @@ function split(
     title: proposal.title ?? group.title,
     signals: leaving,
     proposals: [],
-    plan: null,
     moved: true,
     fresh: [],
   };
   return groups.flatMap((one) =>
     one.id === group.id
-      ? [changed(one, { signals: staying, plan: null }, rest), apart]
+      ? [changed(one, { signals: staying }, rest), apart]
       : [one],
   );
 }

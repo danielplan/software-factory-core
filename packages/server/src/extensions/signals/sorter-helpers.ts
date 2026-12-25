@@ -48,8 +48,8 @@ export function keptOf(
 }
 
 // A thing with the words Sieve wrote for it from its evidence. The type
-// decides the way on, so a thing that stops being a bug has no plan and no
-// open card to join, and one that becomes a bug has its plan made next.
+// decides the way on, so a thing that stops being a bug has no open card to
+// join.
 export function withWords(group: SortGroup, words: Words): SortGroup {
   const kind = words.type === "bug" ? "handoff" : "explore";
   const changed = kind !== group.kind;
@@ -57,9 +57,7 @@ export function withWords(group: SortGroup, words: Words): SortGroup {
     ...group,
     ...words,
     kind,
-    ...(changed
-      ? { plan: null, card: kind === "handoff" ? group.card : null }
-      : {}),
+    ...(changed ? { card: kind === "handoff" ? group.card : null } : {}),
   };
 }
 
@@ -69,14 +67,4 @@ export function dismissedOf(sorting: Sorting): SortInput["dismissed"] {
     .filter((one) => one.did === "dismissed" && one.at)
     .map((one) => ({ title: one.title, at: one.at ?? "" }))
     .reverse();
-}
-
-// Each of the items, at most `size` at once.
-export async function inBatches<T>(
-  items: T[],
-  size: number,
-  each: (item: T) => Promise<void>,
-): Promise<void> {
-  for (let at = 0; at < items.length; at += size)
-    await Promise.all(items.slice(at, at + size).map(each));
 }

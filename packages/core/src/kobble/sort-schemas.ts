@@ -11,8 +11,7 @@ const time = z.iso.datetime({ offset: true });
 
 // What Sieve, the sorter, made of the new signals when it went through
 // them (sorting.ts keeps it): things that one change answers, each to hand
-// off or explore first; a hand-off with Bolt's plan for it, made before it
-// is shown. (There is no "later": what is not decided waits as it is, or is
+// off or explore first. (There is no "later": what is not decided waits as it is, or is
 // dismissed.)
 const SORT_KINDS = ["handoff", "explore"] as const;
 
@@ -35,17 +34,9 @@ const proposalSchema = z.strictObject({
   why: text,
 });
 
-// Bolt's plan for a thing to hand off: what happens, the likely cause, what
-// it would change, how we will know, and the card's title.
-const sortPlanSchema = z.strictObject({
-  title: text,
-  happens: text,
-  cause: text,
-  change: z.array(text).min(1),
-  check: text,
-});
-
-export const sortGroupSchema = z.strictObject({
+// Not strict: a thing kept by an earlier version also held Bolt's plan,
+// which is left out (Bolt plans when it builds).
+export const sortGroupSchema = z.object({
   // G-1, G-2 … in the order to take them on: the first first.
   id: text.regex(/^G-\d+$/, "a group's id is G- and a number"),
   // What the signals share, as a short claim in plain words.
@@ -83,8 +74,6 @@ export const sortGroupSchema = z.strictObject({
   card: z.number().int().positive().nullable(),
   // The open exploration it is about (explore first).
   exploration: text.nullable(),
-  // Bolt's plan, once made (hand off, without a card to add to).
-  plan: sortPlanSchema.nullable(),
   // A person moved it to its kind (with the menu).
   moved: z.boolean(),
   // The signals Sieve added to it the last time it went through new ones,

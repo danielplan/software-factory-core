@@ -9,7 +9,7 @@ import type { KobbleSignal, PersonaTest } from "@software-factory/core";
 import { guidesFolder, skillsFolder } from "@software-factory/skills";
 
 import type { TryCopy } from "../../plugs/work.ts";
-import { cardSource, cardWords, momentOf } from "./fix-plan.ts";
+import { cardSource, cardWords, momentOf } from "./card-words.ts";
 import type { SortGroup } from "./sort.ts";
 
 // The guide, then the skill it follows, without its frontmatter.

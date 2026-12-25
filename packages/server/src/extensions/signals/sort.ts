@@ -26,7 +26,7 @@ import { guidesFolder } from "@software-factory/skills";
 import { z } from "zod";
 
 import { Refused } from "../../refused.ts";
-import { momentOf } from "./fix-plan.ts";
+import { momentOf } from "./card-words.ts";
 
 // What Sieve made of them, as the store keeps it.
 export type Sorting = ReturnType<KobbleStore["sorting"]>;
@@ -262,7 +262,6 @@ function groupOf(
     card: card !== null && cards.has(card) ? card : null,
     exploration:
       exploration !== null && open.has(exploration) ? exploration : null,
-    plan: null,
     moved: false,
     fresh: input.things.length ? signals : [],
     tryOut: null,
@@ -327,8 +326,7 @@ export async function askSieve(
 }
 
 // The new things and the joined signals put among the things there: a
-// thing with new signals gets them (and its plan made again when it had
-// one), a new thing goes before the one Sieve named, else last.
+// thing with new signals gets them, a new thing goes before the one Sieve named, else last.
 export function mergedOf(things: SortGroup[], sorted: Sorted): SortGroup[] {
   const joined = things.map((one) => {
     const added = sorted.joins.get(one.id) ?? [];
@@ -336,7 +334,6 @@ export function mergedOf(things: SortGroup[], sorted: Sorted): SortGroup[] {
       ...one,
       signals: [...one.signals, ...added],
       fresh: added,
-      ...(added.length && one.plan ? { plan: null } : {}),
     };
   });
   for (const group of sorted.groups) {

@@ -19,10 +19,8 @@ import {
   dismissSignal,
   exploreSignal,
   fixSignals,
-  fresh as signalOf,
 } from "./actions.ts";
 import { BacklogSync } from "./backlog.ts";
-import { fixAskedSchema, planFix, planText } from "./fix-plan.ts";
 import type { Interviews } from "./interviews.ts";
 import type { Sorter } from "./sorter.ts";
 import { signalsOffer } from "./offer.ts";
@@ -174,33 +172,9 @@ function liveRoutes(host: Host, sync: LiveSync): Record<string, Route> {
 function buttonRoutes(host: Host): Record<string, Route> {
   const changing = changingOf(host);
   return {
-    // What the builder would do, before Fix makes the card (fix-plan.ts).
-    "POST /api/kobble/signals/fix-plan": (body) =>
-      kept(async () => {
-        const heard = idsOf(body).map((id) => {
-          const signal = signalOf(host.store(), id);
-          const test = signal.step
-            ? (host.plug("tests")?.of([signal.step.test])[0] ?? null)
-            : null;
-          return { signal, test };
-        });
-        const asked = fixAskedSchema.parse(body);
-        return {
-          plan: await planFix(
-            { claude: host.claude, project: host.project },
-            { heard, before: asked.before, correction: asked.correction },
-          ),
-        };
-      }),
     // One signal (id) or a group (ids): one card.
     "POST /api/kobble/signals/fix": changing(async (body) => {
-      const { plan } = fixAskedSchema.parse(body);
-      const signals = await fixSignals(
-        host.store(),
-        idsOf(body),
-        host.cards,
-        plan ? { title: plan.title, text: planText(plan) } : null,
-      );
+      const signals = await fixSignals(host.store(), idsOf(body), host.cards);
       return { signal: signals[0], signals };
     }),
     "POST /api/kobble/signals/explore": changing((body) =>
