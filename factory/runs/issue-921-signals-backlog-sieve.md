@@ -47,3 +47,7 @@ In the demo project: tickets #913 to #918, one interview, card #917 (now in Back
 
 - The sidebar count still counts sorted signals (8 with nothing waiting); the sketch counts tickets.
 - `our-way.md` shows its HTML comment as text in the panel.
+
+## The check's four findings, fixed
+
+Take back with an older board reading (`takenUp` asks the card first); `auto-fix` / `recurring` chips on Factory cards (`fix-marks.tsx`; the Board gallery holds whiteboard cards only, so the cases went into the demo's made-up board); every clear untried bug is tried out; a person's edit reaches the issue (`issue-words.ts`). Found on the way and fixed: Sieve's own Next suggestion held a clear bug back, and `waits: null` made Signals unreadable. Seen with the real AI: clear, tried by itself, went, taken back and stayed; an edit reached #52.
