@@ -31,6 +31,9 @@ async function closeWith(
   await cards.close(number, "not-needed");
 }
 
+// Sieve's own ticket, closed as not wanted, with a line on it first.
+export const closeTicket = closeWith;
+
 // These issues moved into the card (#N): closed, with that line on each.
 export async function movedInto(
   cards: Cards,

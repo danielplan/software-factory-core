@@ -130,6 +130,17 @@
       "foundBy": "Found by Sieve",
       "add": "Add as a signal",
       "added": "Added"
+    },
+    "board": {
+      "here_one": "{{count}} thing is only on this computer. Putting it on the board makes {{issues}}.",
+      "here_other": "{{count}} things are only on this computer. Putting them on the board makes {{issues}}.",
+      "issues_zero": "no new issue",
+      "issues_one": "{{count}} new issue",
+      "issues_other": "{{count}} new issues",
+      "put": "Put these on the board",
+      "putting": "Putting them on the board…",
+      "notYet": "Not on the board yet",
+      "number": "On the board as #{{number}}"
     }
   },
   "repro": {

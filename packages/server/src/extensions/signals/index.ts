@@ -61,7 +61,7 @@ export function serve(host: Host): Served {
       host.changed("signals");
     },
   });
-  const { sorter, tries } = sortingOf(host, backlog);
+  const { sorter, tries, tickets } = sortingOf(host, backlog);
   const interviews = interviewsOf(host, sorter);
   const sync = new LiveSync({
     store: host.records,
@@ -97,10 +97,12 @@ export function serve(host: Host): Served {
       tries.recover();
       sync.start();
       backlog.start();
+      tickets.start();
     },
     stop: () => {
       sync.close();
       backlog.close();
+      tickets.close();
     },
   };
 }
@@ -206,6 +208,12 @@ function groupRoutes(host: Host, sorter: Sorter): Record<string, Route> {
       void sorter.sort();
       return { sorting: sorter.view() };
     },
+    // The things from before tickets, put on the board too.
+    "POST /api/kobble/signals/tickets": changing(async () => {
+      host.cards();
+      await sorter.putOnBoard();
+      return { sorting: sorter.view() };
+    }),
     "POST /api/kobble/signals/group/handoff": changing(async (body) => ({
       done: await sorter.handOff(id(body), host.cards),
     })),

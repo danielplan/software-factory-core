@@ -34,6 +34,24 @@ const proposalSchema = z.strictObject({
   why: text,
 });
 
+const written = z.strictObject({
+  title: text,
+  body: text,
+  group: text.nullable(),
+});
+
+// The thing's ticket on the team's board: its issue (none while it waits to
+// be written), what Sieve wrote there last, and whether a person changed it
+// since (then Sieve writes it no more). `borrowed`: somebody else's issue,
+// which is only given its group.
+const ticketSchema = z.strictObject({
+  number: z.number().int().positive().nullable(),
+  url: text.nullable(),
+  borrowed: z.boolean(),
+  wrote: written.nullable(),
+  theirs: z.boolean(),
+});
+
 // Not strict: a thing kept by an earlier version also held Bolt's plan,
 // which is left out (Bolt plans when it builds).
 export const sortGroupSchema = z.object({
@@ -81,6 +99,9 @@ export const sortGroupSchema = z.object({
   fresh: z.array(text).default([]),
   // What Sieve found when it tried the bug out (try-out.ts); none before.
   tryOut: tryOutSchema.nullable().default(null),
+  // Its ticket on the board; none: it stays on this computer (a thing from
+  // before tickets, until the team puts it there).
+  ticket: ticketSchema.optional(),
 });
 
 // What a person did with a thing, as the Done line says it: a card made

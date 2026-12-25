@@ -130,6 +130,17 @@
       "foundBy": "Von Sieve gefunden",
       "add": "Als Signal hinzufügen",
       "added": "Hinzugefügt"
+    },
+    "board": {
+      "here_one": "{{count}} Punkt ist nur auf diesem Computer. Aufs Board gebracht, entsteht {{issues}}.",
+      "here_other": "{{count}} Punkte sind nur auf diesem Computer. Aufs Board gebracht, entstehen {{issues}}.",
+      "issues_zero": "kein neues Issue",
+      "issues_one": "{{count}} neues Issue",
+      "issues_other": "{{count}} neue Issues",
+      "put": "Aufs Board bringen",
+      "putting": "Wird aufs Board gebracht…",
+      "notYet": "Noch nicht auf dem Board",
+      "number": "Auf dem Board als #{{number}}"
     }
   },
   "repro": {

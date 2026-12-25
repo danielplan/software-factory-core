@@ -34,6 +34,13 @@ function ThingWords({ group }: Readonly<{ group: SortGroup }>) {
       <span className="block text-[13px] break-words text-muted-foreground">
         {group.about || group.why}
       </span>
+      {group.ticket && (
+        <span className="block text-[12.5px] text-muted-foreground">
+          {group.ticket.number === null
+            ? t("signals.sieve.board.notYet")
+            : t("signals.sieve.board.number", { number: group.ticket.number })}
+        </span>
+      )}
       {group.again && (
         <span className="block text-[12.5px] font-medium text-[#9a6b00]">
           {t("signals.sieve.again", {

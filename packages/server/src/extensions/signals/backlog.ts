@@ -17,6 +17,7 @@ import type { CardView } from "../../api.ts";
 import type { Card, Cards } from "../../cards/cards.ts";
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import type { WorkPlug } from "../../plugs/work.ts";
+import { TICKET_MARK } from "./ticket-text.ts";
 
 // How many new issues are read at once (one read of the issue's text each);
 // the rest come with the next run.
@@ -104,6 +105,8 @@ export class BacklogSync {
   private running: Promise<void> | null = null;
   private timer: NodeJS.Timeout | null = null;
   private readonly options: Options;
+  // Issues found to be Sieve's own tickets: not read again.
+  private readonly tickets = new Set<number>();
 
   constructor(options: Options) {
     this.options = options;
@@ -180,9 +183,16 @@ export class BacklogSync {
         ...(one.partCards ?? []),
       ]),
     );
+    // Sieve's own tickets are not signals: those of the things on the page
+    // and, by their mark, any other.
+    for (const { ticket } of store.sorting().groups)
+      if (ticket?.number && !ticket.borrowed) this.tickets.add(ticket.number);
     const wanted = ideas
       .filter(
-        (one) => !known.has(sourceIdOf(one.number)) && !taken.has(one.number),
+        (one) =>
+          !known.has(sourceIdOf(one.number)) &&
+          !taken.has(one.number) &&
+          !this.tickets.has(one.number),
       )
       .sort((a, b) => a.number - b.number)
       .slice(0, AT_ONCE);
@@ -205,6 +215,10 @@ export class BacklogSync {
         at = new Date(detail.changedAt).toISOString();
     } catch {
       // The title says what it is about.
+    }
+    if (body.includes(TICKET_MARK)) {
+      this.tickets.add(card.number);
+      return;
     }
     const text = issueWords(card.title, body);
     const signals = store.all("signals");

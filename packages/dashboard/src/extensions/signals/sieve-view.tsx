@@ -19,6 +19,7 @@ import { ProblemBox } from "@/components/layout/problem-box";
 
 import { AddButton } from "./add-button";
 import { HandOffAll } from "./hand-off-all";
+import { PutOnBoard } from "./put-on-board";
 import { InterviewRows } from "./interview-rows";
 import { NewStack } from "./new-stack";
 import { SourceChips } from "./source-chips";
@@ -109,6 +110,7 @@ export function SieveView({
       {news.length > 0 && (
         <NewStack signals={news} reading={sorting.sorting} onGo={go} />
       )}
+      <PutOnBoard groups={sorting.groups} byId={byId} onSaid={onSaid} />
       {sorted && (
         <Things
           sorting={sorting}

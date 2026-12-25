@@ -21,6 +21,8 @@ import type { Cards } from "../../cards/cards.ts";
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import { Refused } from "../../refused.ts";
 import { dismissSignals, exploreSignals } from "./actions.ts";
+import { closeTicket } from "./issue-acts.ts";
+import { type Tickets, WAITING } from "./tickets.ts";
 import { handOffGroups } from "./hand-off.ts";
 import { answered } from "./proposals.ts";
 import { describeTouched } from "./describe.ts";
@@ -67,6 +69,8 @@ type SorterOptions = {
   test: (id: string) => PersonaTest | null;
   // New things that came out of a run as bugs: Sieve tries them out.
   tryOut?: (ids: string[]) => void;
+  // Writes the things to the board (tickets.ts); without it they stay here.
+  tickets?: Pick<Tickets, "sync">;
   // Something changed for the page.
   changed: () => void;
   // Done before Sieve reads the signals (the board's Backlog read in).
@@ -125,6 +129,37 @@ export class Sorter {
     return group;
   }
 
+  // The things being handed off or dismissed now.
+  busy(): Set<string> {
+    return new Set(this.working.list().map((one) => one.id));
+  }
+
+  // Puts the things that stayed on this computer on the board too.
+  async putOnBoard(): Promise<void> {
+    this.change((groups) =>
+      groups.map((one) => (one.ticket ? one : { ...one, ticket: WAITING })),
+    );
+    await this.options.tickets?.sync();
+  }
+
+  // A person closed a thing's ticket, or moved it on, on the board.
+  decided(id: string, did: "card" | "dismissed", number: number): void {
+    const group = this.view().groups.find((one) => one.id === id);
+    if (!group) return;
+    const to = did === "card" ? `#${String(number)}` : null;
+    const store = this.records();
+    for (const one of group.signals) {
+      const signal = store.get("signals", one);
+      if (signal)
+        store.put("signals", {
+          ...signal,
+          status: did === "card" ? "fixed" : "dismissed",
+          to,
+        });
+    }
+    this.finish(group, did, to);
+  }
+
   // Yes or No to one of Sieve's proposals for a thing (proposals.ts): Yes
   // changes the things, No only takes the proposal away.
   answer(id: string, proposal: string, yes: boolean): void {
@@ -133,6 +168,7 @@ export class Sorter {
     const other = proposals.find((one) => one.id === proposal)?.with;
     if (other) this.working.free(other);
     this.change((groups) => answered(groups, id, proposal, yes));
+    void this.options.tickets?.sync();
   }
 
   // Hand off (hand-off.ts).
@@ -147,7 +183,14 @@ export class Sorter {
     ids: readonly string[],
     cards: () => Cards,
   ): Promise<Done[]> {
+    // A thing still waiting for its issue is written first.
+    if (ids.some((id) => this.thing(id).ticket?.number === null))
+      await this.options.tickets?.sync();
     const groups = ids.map((id) => this.thing(id));
+    if (groups.some((one) => one.ticket?.number === null && one.card === null))
+      throw new Refused(
+        "It is not on the board yet. Try again once the board answers.",
+      );
     return this.working.during(ids, "handoff", () =>
       handOffGroups(
         groups,
@@ -164,7 +207,7 @@ export class Sorter {
       this.records(),
       group.signals,
       ideas,
-      group,
+      { ...group, ticket: group.ticket?.number ?? null },
     );
     return this.finish(group, "exploration", exploration.id);
   }
@@ -174,6 +217,10 @@ export class Sorter {
   async dismiss(id: string, cards?: () => Cards): Promise<Done> {
     const group = this.thing(id);
     return this.working.during([id], "dismiss", async () => {
+      // Its own ticket is closed too; the issues are closed below.
+      const { number, borrowed } = group.ticket ?? {};
+      if (cards && number && !borrowed)
+        await closeTicket(cards(), number, `Dismissed by Sieve: ${group.why}`);
       await dismissSignals(
         this.records(),
         group.signals,
@@ -267,15 +314,23 @@ export class Sorter {
         all,
       );
       const now = store.sorting();
+      const added = new Set(sorted.groups.map((one) => one.id));
+      // The new things go to the board.
+      const written = this.options.tickets
+        ? planned.map((one) =>
+            added.has(one.id) ? { ...one, ticket: WAITING } : one,
+          )
+        : planned;
       store.saveSorting({
         at: new Date().toISOString(),
         sorted: [
           ...new Set([...before.sorted, ...unseen.map((one) => one.id)]),
         ],
-        groups: keptOf(planned, sorted.groups, now.groups),
+        groups: keptOf(written, sorted.groups, now.groups),
         done: now.done,
       });
       this.problem = null;
+      await this.options.tickets?.sync();
       // The things this run made, as they came out: the bugs are tried out.
       this.options.tryOut?.(sorted.groups.map((one) => one.id));
     } catch (error) {

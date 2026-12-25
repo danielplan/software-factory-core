@@ -184,7 +184,13 @@ export function exploreSignals(
   store: KobbleStore,
   ids: string[],
   ideas: IdeasPlug | null,
-  group: { title: string; why: string; exploration: string | null },
+  group: {
+    title: string;
+    why: string;
+    exploration: string | null;
+    // Its ticket on the board, the exploration's issue from now on.
+    ticket?: number | null;
+  },
 ): { signals: KobbleSignal[]; exploration: Exploration } {
   const signals = ids.map((id) => fresh(store, id));
   if (!ideas)
@@ -207,7 +213,9 @@ export function exploreSignals(
       idea: group.why,
       ...(persona ? { persona } : {}),
       // From an issue (the oldest): handing the exploration off fills it in.
-      ...(issue ? { issue: issue.issue.number } : {}),
+      ...((group.ticket ?? issue?.issue.number)
+        ? { issue: group.ticket ?? issue?.issue.number }
+        : {}),
     });
   let exploration = target;
   const explored = signals.map((signal) => {

@@ -7,6 +7,7 @@ import { Interviews } from "./interviews.ts";
 import { readInterview } from "./read-interview.ts";
 import { signalsOffer } from "./offer.ts";
 import { Sorter } from "./sorter.ts";
+import { Tickets } from "./tickets.ts";
 import { TryOuts } from "./try-out.ts";
 import { whisperTranscriber } from "./transcribe.ts";
 
@@ -15,7 +16,7 @@ import { whisperTranscriber } from "./transcribe.ts";
 export function sortingOf(
   host: Host,
   backlog: BacklogSync,
-): { sorter: Sorter; tries: TryOuts } {
+): { sorter: Sorter; tries: TryOuts; tickets: Tickets } {
   const tries = new TryOuts({
     claude: host.claude,
     project: host.project,
@@ -28,11 +29,30 @@ export function sortingOf(
       host.changed("signals");
     },
   });
-  return { sorter: sorterOf(host, backlog, tries), tries };
+  // The sorter and the tickets call each other once both are there.
+  const tickets: Tickets = new Tickets({
+    store: host.records,
+    cards: host.cards,
+    board: () => host.plug("work")?.view()?.cards ?? [],
+    busy: () => sorter.busy(),
+    decided: (id, did, number) => {
+      sorter.decided(id, did, number);
+    },
+    changed: () => {
+      host.changed("signals");
+    },
+  });
+  const sorter: Sorter = sorterOf(host, backlog, { tries, tickets });
+  return { sorter, tries, tickets };
 }
 
-function sorterOf(host: Host, backlog: BacklogSync, tries: TryOuts): Sorter {
+function sorterOf(
+  host: Host,
+  backlog: BacklogSync,
+  { tries, tickets }: { tries: TryOuts; tickets: Tickets },
+): Sorter {
   return new Sorter({
+    tickets,
     claude: host.claude,
     project: host.project,
     store: host.records,

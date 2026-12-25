@@ -117,7 +117,8 @@ export async function describeTouched(
   ]);
   const byId = new Map(all.map((one) => [one.id, one]));
   await inBatches(
-    planned.filter((one) => touched.has(one.id)),
+    // A ticket a person changed keeps their words.
+    planned.filter((one) => touched.has(one.id) && !one.ticket?.theirs),
     WORDS_AT_ONCE,
     async (group) => {
       const evidence = group.signals.flatMap((id) => {

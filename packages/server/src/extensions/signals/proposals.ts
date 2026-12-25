@@ -5,6 +5,7 @@
 import type { KobbleStore } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
+import { WAITING } from "./tickets.ts";
 
 type Groups = ReturnType<KobbleStore["sorting"]>["groups"];
 type Group = Groups[number];
@@ -54,6 +55,8 @@ function split(
     proposals: [],
     moved: true,
     fresh: [],
+    // A ticket of its own.
+    ...(group.ticket ? { ticket: WAITING } : {}),
   };
   return groups.flatMap((one) =>
     one.id === group.id

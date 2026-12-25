@@ -134,6 +134,17 @@
       "foundBy": "Trovato da Sieve",
       "add": "Aggiungi come segnale",
       "added": "Aggiunto"
+    },
+    "board": {
+      "here_one": "{{count}} voce è solo su questo computer. Portandola sulla bacheca si crea {{issues}}.",
+      "here_other": "{{count}} voci sono solo su questo computer. Portandole sulla bacheca si creano {{issues}}.",
+      "issues_zero": "nessuna issue nuova",
+      "issues_one": "{{count}} issue nuova",
+      "issues_other": "{{count}} issue nuove",
+      "put": "Porta sulla bacheca",
+      "putting": "Sto portando sulla bacheca…",
+      "notYet": "Non ancora sulla bacheca",
+      "number": "Sulla bacheca come #{{number}}"
     }
   },
   "repro": {

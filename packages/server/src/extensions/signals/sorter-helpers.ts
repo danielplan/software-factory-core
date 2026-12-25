@@ -28,8 +28,8 @@ export function stillOpen(sorting: Sorting, fresh: Set<string>): SortGroup[] {
 }
 
 // What a person did while Sieve read is kept: a thing done is gone (and
-// in Done), and a try-out that began or ended meanwhile stays with its
-// thing. The new things stay.
+// in Done), and a try-out that began or ended meanwhile, or a ticket written
+// meanwhile, stays with its thing. The new things stay.
 export function keptOf(
   planned: SortGroup[],
   made: SortGroup[],
@@ -42,7 +42,11 @@ export function keptOf(
     .map((one) => {
       const there = now.get(one.id);
       return there && !added.has(one.id)
-        ? { ...one, tryOut: there.tryOut }
+        ? {
+            ...one,
+            tryOut: there.tryOut,
+            ...(there.ticket ? { ticket: there.ticket } : {}),
+          }
         : one;
     });
 }
