@@ -15,6 +15,7 @@ import { checkRules } from "./rules.ts";
 
 export {
   DECISION_INDEX,
+  listAfterMerge,
   listAside,
   LIST_COMMAND,
   listedRecords,

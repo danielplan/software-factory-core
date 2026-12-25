@@ -12,6 +12,7 @@ import {
   DECISION_INDEX,
   LIST_COMMAND,
   listedRecords,
+  listsIn,
   writeDecisionList,
 } from "@software-factory/knowledge-base";
 
@@ -56,7 +57,8 @@ function listWritten(folder: string, done: string[], left: string[]): void {
   const index = join(folder, DECISION_INDEX);
   if (!existsSync(index)) return;
   const more: string[] = [];
-  for (const { file, after } of listedRecords(readFileSync(index, "utf8"))) {
+  const listed = [...listsIn(folder).values()].flatMap(listedRecords);
+  for (const { file, after } of listed) {
     if (after === "" || !existsSync(join(folder, file))) continue;
     if (!movedIntoRecord(join(folder, file), after)) more.push(file);
   }

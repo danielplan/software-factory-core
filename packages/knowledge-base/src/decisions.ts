@@ -266,6 +266,29 @@ export function listsIn(folder: string): Map<string, string> {
   );
 }
 
+// One list of a folder, after a merge brought the records of both sides
+// together: `text` is what stands around it, merged; `sides` are the list as
+// each side had it. A list below the folder keeps the records any side named
+// there.
+export function listAfterMerge(
+  folder: string,
+  path: string,
+  text: string,
+  sides: string[],
+  since: string,
+): string | undefined {
+  const records = recordsIn(folder);
+  if (path === DECISION_INDEX)
+    return writtenLists(listsIn(folder).set(path, text), records, since).get(
+      path,
+    );
+  const named = new Set(
+    sides.flatMap((side) => listedRecords(side).map(({ file }) => file)),
+  );
+  const own = new Map([...records].filter(([file]) => named.has(file)));
+  return writtenList(text, own, since, "../");
+}
+
 // Writes the lists of a decisions folder again; whether one changed.
 export function writeDecisionList(folder: string): boolean {
   const lists = listsIn(folder);

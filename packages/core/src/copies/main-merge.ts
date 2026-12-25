@@ -23,13 +23,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import {
+  listAfterMerge,
   listAside,
-  listedRecords,
-  listsIn,
-  recordsIn,
   sinceOf,
-  writtenList,
-  writtenLists,
 } from "@software-factory/knowledge-base";
 
 import { run } from "../processes.ts";
@@ -217,23 +213,13 @@ async function writeList(
     const since = sides.map(sinceOf).find((date) => date !== undefined);
     if (since === undefined) return false;
     const aside = sides.map((text) => listAside(text, since)) as Sides;
-    const records = recordsIn(join(copy, folder));
-    const text = await merged(aside);
-    let written: string | undefined;
-    if (path === "index.md")
-      written = writtenLists(
-        listsIn(join(copy, folder)).set(path, text),
-        records,
-        since,
-      ).get(path);
-    else {
-      // A list below keeps the records either side named there.
-      const named = new Set(
-        sides.flatMap((side) => listedRecords(side).map((one) => one.file)),
-      );
-      const own = new Map([...records].filter(([name]) => named.has(name)));
-      written = writtenList(text, own, since, "../");
-    }
+    const written = listAfterMerge(
+      join(copy, folder),
+      path,
+      await merged(aside),
+      sides,
+      since,
+    );
     if (written === undefined) return false;
     await resolved(copy, file, written);
     return true;
