@@ -195,6 +195,11 @@ export type Ask = {
   needs?: "authority";
   // The question is what should be true, not how: it is explored.
   goal?: true;
+  // What kind of stop it is, as the asker said (ask.ts); none on a question
+  // from before.
+  kind?: "decide" | "need" | "cant";
+  // What is behind Read more.
+  more?: string;
 };
 
 const ASK_START = "<!-- software-factory:ask";
@@ -250,10 +255,20 @@ export function readAsk(body: string): Ask | null {
       suggested: typeof read.suggested === "string" ? read.suggested : null,
       ...(read.needs === "authority" ? { needs: read.needs } : {}),
       ...(read.goal === true ? { goal: read.goal } : {}),
+      ...askExtras(read),
     };
   } catch {
     return null;
   }
+}
+
+function askExtras({ kind, more }: Partial<Ask>): Partial<Ask> {
+  return {
+    ...(kind === "decide" || kind === "need" || kind === "cant"
+      ? { kind }
+      : {}),
+    ...(typeof more === "string" && more ? { more } : {}),
+  };
 }
 
 // The question a stuck card puts to the owner. A comment noted `question` is

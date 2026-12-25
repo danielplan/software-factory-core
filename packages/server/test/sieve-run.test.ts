@@ -9,14 +9,11 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import type { Claude, KobbleStore } from "@software-factory/core";
 import { describe, it } from "node:test";
 
-import {
-  instructionsOf,
-  sieveFiles,
-} from "../src/extensions/signals/sieve-folder.ts";
 import { runSieve } from "../src/extensions/signals/sieve-run.ts";
 import { remember } from "../src/extensions/signals/sieve-take.ts";
 
 import { historyOf } from "../src/extensions/signals/sieve-history.ts";
+import { guideFiles, instructionsOf } from "../src/skill-folder.ts";
 import { git } from "./git-project.ts";
 import { setup } from "./sieve-fixture.ts";
 
@@ -42,7 +39,7 @@ describe("Sieve's folder", () => {
     };
     write("docs/tickets.md", "Ours.");
     write("docs/more.md", "Also ours.");
-    const files = sieveFiles(factory);
+    const files = guideFiles(factory, "sieve");
     assert.deepEqual(
       files.map((one) => one.name),
       [
