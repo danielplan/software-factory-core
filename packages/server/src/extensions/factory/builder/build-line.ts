@@ -27,6 +27,7 @@ import { TASKS } from "./prompts.ts";
 import { askIfProven, type ProvenTools, toReview } from "./proven-step.ts";
 import { readyOnMain } from "./ready-on-main.ts";
 import { stepMessage } from "./step-message.ts";
+import type { StepNeeds } from "./step-needs.ts";
 import { beforeTaking, doneAlready } from "./take-guards.ts";
 import { OwnSteps } from "./try-step.ts";
 import { Paused, pauseOf } from "./usage-limit.ts";
@@ -130,11 +131,16 @@ export class BuildLine {
     return await headOf((await this.tools.at.build()).path);
   }
 
-  private async turn(prompt: string, clashes?: string[]): Promise<Answer> {
+  private async turn(
+    prompt: string,
+    clashes?: string[],
+    needs?: StepNeeds,
+  ): Promise<Answer> {
     const answer = await this.tools.agent(
       prompt,
       { ...this.conversation },
       clashes,
+      needs,
     );
     this.conversation.resume = true;
     return answer;
@@ -203,10 +209,9 @@ export class BuildLine {
     const since = await this.head();
     const [{ answer, gaveUp }, changed] = await this.watched(() =>
       implementSessions(this.tools, input.report, (prompt, needs) =>
-        this.tools.agent(prompt, { ...this.conversation }, undefined, needs),
+        this.turn(prompt, undefined, needs),
       ),
     );
-    this.conversation.resume = true;
     if (gaveUp !== null)
       return { kind: "stop", text: gaveUp.text, note: gaveUp.note };
     if (answer.status === ALREADY_DONE) {

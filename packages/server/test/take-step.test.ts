@@ -20,6 +20,7 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
+import { isBuild } from "./step-prompts.ts";
 
 // Which card the builder takes, and when: never one whose pull request is
 // merged already, nor one the owner merged into another card, nor one
@@ -34,7 +35,7 @@ const agreed = (title: string): Kept => ({
 });
 
 const building = pretendClaude((options) => {
-  if (options.prompt.includes("building card"))
+  if (isBuild(options.prompt))
     writeFileSync(join(options.cwd, "app", "NEW.md"), "New");
   return "Done.\nSTATUS: done";
 });
@@ -98,7 +99,7 @@ async function takenAgain(merge: boolean) {
     where: "card",
   });
   const { claude, prompts } = pretendClaude((options) => {
-    if (options.prompt.includes("building card"))
+    if (isBuild(options.prompt))
       writeFileSync(join(options.cwd, "app", "NEW.md"), "New");
     return "Done.\nSTATUS: done";
   });
@@ -200,7 +201,7 @@ test("a job that ends while the board is read is not taken again on that reading
     run: async (options) => {
       turns++;
       if (turns === 1) await gate;
-      if (options.prompt.includes("building card"))
+      if (isBuild(options.prompt))
         writeFileSync(join(options.cwd, "app", "ONCE.md"), "Once");
       return { ok: true, text: "Done.\nSTATUS: done" };
     },

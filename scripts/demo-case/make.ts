@@ -1,6 +1,6 @@
 // Sets up one case (cases.ts) in a demo project, with the parts the factory
 // itself uses: the board and the code host on this computer, a card's copy
-// and claim, the proof and notes of a card in Review. Merge and the build
+// and claim, the page and notes of a card in Review. Merge and the build
 // line then treat the card as any other. The card shows only once all of it
 // is there; when a step fails, what was made is taken back.
 
@@ -17,18 +17,16 @@ import { dirname, join } from "node:path";
 import { computerName, KobbleStore, run } from "@software-factory/core";
 
 import { branchOf } from "../../packages/server/src/cards/cards.ts";
-import { writeCheck } from "../../packages/server/src/extensions/factory/builder/check-file.ts";
 import {
   builderIdIn,
   withBuilder,
 } from "../../packages/server/src/extensions/factory/builder/claim.ts";
 import { Claims } from "../../packages/server/src/extensions/factory/builder/claims.ts";
 import { heldText } from "../../packages/server/src/extensions/factory/builder/holds.ts";
-import {
-  markComment,
-  type Proof,
-  proofMark,
-} from "../../packages/server/src/extensions/factory/builder/protocol.ts";
+import { writePage } from "../../packages/server/src/extensions/factory/builder/page-file.ts";
+import { readPage } from "../../packages/server/src/extensions/factory/builder/page.ts";
+import { markComment } from "../../packages/server/src/extensions/factory/builder/protocol.ts";
+import { pageMark } from "../../packages/server/src/extensions/factory/builder/review-note.ts";
 import {
   copiesFolder,
   copyMaker,
@@ -163,14 +161,8 @@ async function inReview(
   if (one.before)
     await commit(clone, one.before(number), `Before card #${String(number)}`);
   await git(clone, "checkout", "--quiet", "-b", branch);
-  const proof = proofFor(title);
-  writeCheck(clone, number, {
-    promises: proof.promises.map(({ promise, why }) => ({
-      promise,
-      verdict: "proven" as const,
-      saw: why,
-    })),
-  });
+  const page = pageFor(title);
+  writePage(clone, number, page);
   await git(clone, "add", "--", "factory/runs");
   await commit(clone, one.work(number), `#${String(number)} ${title}`);
   await git(clone, "checkout", "--quiet", base);
@@ -210,25 +202,15 @@ async function inReview(
     stage: "review",
     comments: [
       markComment(
-        `Built, and every check passes: ${request.url} is ready for your review.\n\n${proofMark(proof)}`,
+        `Built, and every check passes: ${request.url} is ready for your review.\n\n${page}\n\n${pageMark({ page: readPage(page), word: "works" })}`,
         "review-ready",
       ),
     ],
   });
 }
 
-const proofFor = (title: string): Proof => ({
-  promises: [
-    {
-      promise: title,
-      verdict: "proven",
-      why: "made up for the demo: nobody checked it",
-      short: "",
-      tryIt: "",
-      screenshots: [],
-    },
-  ],
-});
+const pageFor = (title: string) =>
+  `- [x] ${title}\n  Made up for the demo: nobody checked it.`;
 
 async function unfinished(
   making: Making,

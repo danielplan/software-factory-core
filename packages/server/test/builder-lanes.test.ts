@@ -61,7 +61,7 @@ test("with two cards at once, two agreed cards are built side by side, each in a
     ["card-4", "card-5"],
   );
   assert.equal(prs.made.length, 2);
-  assert.ok(prompts.some((p) => p.includes("Your working copy is `card-5`")));
+  assert.ok(prompts.some((p) => p.includes("/card-5`")));
   assert.equal(kept.get(4)?.stage, "review");
   assert.equal(kept.get(5)?.stage, "review");
 });

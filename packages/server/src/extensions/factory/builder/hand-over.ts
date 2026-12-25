@@ -22,7 +22,7 @@ import { uncheckedReason } from "./no-checks.ts";
 import { pageText } from "./page-file.ts";
 import { linkRepositoryFiles, type Note } from "./protocol.ts";
 import { openOrUpdate } from "./pull-requests.ts";
-import { runsFolderOf } from "./run-folder.ts";
+import { builtFiles, runsFolderOf } from "./run-folder.ts";
 import type { Outcome } from "./walk.ts";
 
 export type HandOverTools = {
@@ -79,7 +79,7 @@ export async function openPullRequest(
   const { card, cards, codeHost, at } = tools;
   const copy = (await at.build()).path;
   const base = await call(() => codeHost.baseBranch());
-  const changed = await changedFiles(copy, base);
+  const changed = builtFiles(await changedFiles(copy, base), card.number);
   if (changed.length === 0) {
     await call(() =>
       tools.say(

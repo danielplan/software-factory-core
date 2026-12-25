@@ -24,6 +24,7 @@ import {
   setUp,
 } from "./builder-stage.ts";
 import { STUCK_LABEL, withPlan } from "../src/cards/cards.ts";
+import { isBuild } from "./step-prompts.ts";
 
 // git or Claude Code that cannot be run: the card waits, keeps its work,
 // says what to do, and carries on by itself once it is fixed.
@@ -133,7 +134,7 @@ test(
       const kept = new Map<number, Kept>([[2, agreed("Git breaks")]]);
       let breaks = true;
       const { claude } = pretendClaude((options) => {
-        if (breaks && options.prompt.includes("building card")) {
+        if (breaks && isBuild(options.prompt)) {
           writeFileSync(join(options.cwd, "app", "NEW.md"), "New");
           git.break();
         }

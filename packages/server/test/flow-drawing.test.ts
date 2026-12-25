@@ -26,6 +26,7 @@ import {
   writesHello,
 } from "./merge-stage.ts";
 import { found } from "./pretend-finish.ts";
+import { isBuild, isTry } from "./step-prompts.ts";
 
 // The drawing is the logic: every ending of every step is walked with
 // stand-ins. Each move of a card must be an arrow of the flow, and every
@@ -126,7 +127,7 @@ const on = { mergeOnGreen: () => true };
 test("to Done: built, proven and merged, after a red check and a change sent back", async () => {
   let checks = 0;
   const { copy, folder, kept, claude } = await stage((prompt) =>
-    prompt.includes("Your step: Try it") && ++checks === 1
+    isTry(prompt) && ++checks === 1
       ? "1. No way to add the first item.\nSTATUS: back"
       : null,
   );
@@ -158,7 +159,7 @@ test("Try it changes the product: back to the tests, then merged", async () => {
   const { copy, folder, kept, claude } = await stage();
   const fixes: Parameters<typeof setUp>[1] = {
     run: async (options) => {
-      if (options.prompt.includes("Your step: Try it"))
+      if (isTry(options.prompt))
         writeFileSync(join(options.cwd, "app", "WORD.md"), "a word");
       return await claude.run(options);
     },
@@ -173,7 +174,7 @@ test("main clashing with the card's work goes to the fixer and back", async () =
   const writes: Parameters<typeof setUp>[1] = {
     run: async (options) => {
       const fixing = options.prompt.includes("app/SAME.md");
-      if (fixing || options.prompt.includes("building card"))
+      if (fixing || isBuild(options.prompt))
         writeFileSync(
           join(options.cwd, "app", "SAME.md"),
           fixing ? "both" : "ours",
@@ -258,7 +259,7 @@ test("to Done before anything is built: merged already, upgraded already, done a
     run: (options) =>
       Promise.resolve({
         ok: true,
-        text: options.prompt.includes("building card")
+        text: isBuild(options.prompt)
           ? "It is there.\nSTATUS: already-done"
           : "Done.\nSTATUS: done",
       }),
@@ -274,7 +275,7 @@ test("to Done with nothing to change, to open no pull request", async () => {
     run: (options) =>
       Promise.resolve({
         ok: true,
-        text: options.prompt.includes("Your step: Try it")
+        text: isTry(options.prompt)
           ? found({ promises: [proven("x")] })
           : "Done.\nSTATUS: done",
       }),
@@ -285,7 +286,7 @@ test("to Done with nothing to change, to open no pull request", async () => {
 
 test("a step that cannot go on stops the card in Backlog, stuck", async () => {
   const { copy, kept, claude } = await stage((prompt) =>
-    prompt.includes("building card") ? "Which colour?\nSTATUS: blocked" : null,
+    isBuild(prompt) ? "Which colour?\nSTATUS: blocked" : null,
   );
   await walk(kept, claude, copy, {});
   assert.equal(kept.get(2)?.stage, "backlog");

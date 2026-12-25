@@ -32,9 +32,7 @@ function read(said: string) {
       .filter((line) => line !== result)
       .join("\n")
       .trim(),
-    found: result
-      ? (JSON.parse(result.slice(FOUND.length)) as Found)
-      : null,
+    found: result ? (JSON.parse(result.slice(FOUND.length)) as Found) : null,
   };
 }
 
@@ -82,19 +80,24 @@ function asked(text: string) {
   };
 }
 
+const TRY_WORDS = new Map([
+  ["back", "broken"],
+  ["needs-you", "needs you"],
+]);
+
 export async function finishLike(
   options: RunOptions,
   said: string,
 ): Promise<void> {
   const { text, status, found: seen } = read(said);
   if (!status || status === "continue") return;
-  if (!["done", "back", "already-done", "already-fixed"].includes(status)) {
+  if (!["done", "back", "needs-you", "already-done"].includes(status)) {
     await callTool(options, "ask", asked(text));
     return;
   }
   // Which words the session takes tells whether it is Try it: its own are
   // refused elsewhere.
-  const own = status === "back" ? "broken" : "works";
+  const own = TRY_WORDS.get(status) ?? "works";
   const trying = (await callTool(options, "done", { word: own })) === null;
   const lines = seen ?? (trying && status === "done" ? PROVEN : null);
   const page = [text, lines ? linesOf(lines) : ""].filter(Boolean).join("\n\n");

@@ -62,6 +62,9 @@ export function guideFiles(factory: string, guide: GuideName): GuideFile[] {
 // scratch folder, which git ignores): what was there before goes.
 export function writeGuide(files: GuideFile[], into: string): void {
   rmSync(into, { recursive: true, force: true });
+  mkdirSync(into, { recursive: true });
+  // Never committed, also where the factory's .gitignore does not name it.
+  writeFileSync(join(into, ".gitignore"), "*\n");
   for (const one of files) {
     const at = join(into, one.name);
     mkdirSync(dirname(at), { recursive: true });

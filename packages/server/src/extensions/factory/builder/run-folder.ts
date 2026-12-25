@@ -14,6 +14,16 @@ export const checkFileName = (card: number) =>
 // The card's one page (page-file.ts).
 export const pageName = (card: number) => `issue-${String(card)}.md`;
 
+// The changed files without the card's own page and its pictures: what was
+// built. The page alone is no work.
+export function builtFiles(files: string[], card: number): string[] {
+  const own = new RegExp(
+    `(^|/)runs/issue-${String(card)}(\\.md|-[^/]*\\.(png|jpe?g|webp|gif))$`,
+    "i",
+  );
+  return files.filter((file) => !own.test(file));
+}
+
 export const builtFileName = (card: number) => `issue-${String(card)}-built.md`;
 
 // The two places a run's files may be, from the project's top folder, the

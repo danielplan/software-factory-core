@@ -16,6 +16,7 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
+import { isBuild } from "./step-prompts.ts";
 
 // How a card's run ends when it ends without a pull request: the builder
 // found nothing to change, or a step threw. Either way the run is closed
@@ -79,7 +80,7 @@ test("a step that throws ends the run as failed and stops the card in Backlog, s
     ],
   ]);
   const { claude } = pretendClaude((options) => {
-    if (options.prompt.includes("building card"))
+    if (isBuild(options.prompt))
       writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
     return "Done.\nSTATUS: done";
   });
@@ -121,7 +122,7 @@ test("a built card's run ends the moment its pull request is open, with the card
     ],
   ]);
   const { claude } = pretendClaude((options) => {
-    if (options.prompt.includes("building card"))
+    if (isBuild(options.prompt))
       writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
     return "Done.\nSTATUS: done";
   });
@@ -237,7 +238,7 @@ test("a card whose problem no longer happens ends at Implement: Done, no pull re
   assert.equal(card?.stage, "done");
   assert.equal(prs.made.length, 0);
   assert.equal(prompts.length, 1);
-  assert.match(prompts[0] ?? "", /already_done: true/);
+  assert.match(prompts[0] ?? "", /`nothing to do`/);
   const last = card.comments.at(-1)?.body ?? "";
   assert.equal(readNote(last), "nothing-to-change");
   assert.match(last, /the list stays still/);

@@ -5,8 +5,6 @@ import { narrowFlow } from "@software-factory/core";
 
 import { STUCK_LABEL } from "../src/cards/cards.ts";
 import { FACTORY_LINE } from "../src/extensions/factory/builder/factory-line.ts";
-import { checkProblems } from "../src/extensions/factory/builder/check-result.ts";
-import { withoutOpenList } from "../src/extensions/factory/builder/hand-over.ts";
 import { readNote } from "../src/extensions/factory/builder/protocol.ts";
 import { MERGE_ASK } from "../src/extensions/factory/builder/pull-requests.ts";
 import { readRuns } from "../src/extensions/factory/builder/build-runs.ts";
@@ -28,14 +26,14 @@ import {
   writesHello,
 } from "./merge-stage.ts";
 import { found } from "./pretend-finish.ts";
+import { isTry } from "./step-prompts.ts";
 
 // The end of the line: merged only when everything is proven and the checked
 // branch holds the newest main, else Review or back to the checks, and
 // nothing runs after the merge.
 
-const CHECK = "Your step: Try it";
-const checkSays = (result: Parameters<typeof found>[0]) => (prompt: string) =>
-  prompt.includes(CHECK) ? found(result) : null;
+const checkSays = (answer: string) => (prompt: string) =>
+  isTry(prompt) ? answer : null;
 
 const notesOf = (card: Kept | undefined) =>
   (card?.comments ?? []).map((one) => readNote(one.body));
@@ -68,41 +66,30 @@ test("everything proven: merged, Done, and the next card is taken at once", asyn
   assert.doesNotMatch(host.prs.made[0]?.body ?? "", /Not proven/);
 });
 
-// Each way not everything is proven, or the card is not to be merged.
-const REVIEW: [string, Parameters<typeof found>[0], RegExp][] = [
+// Each way the card is not to be merged by itself, though Auto-merge is on.
+const REVIEW: [string, string, RegExp][] = [
   [
-    "a promise broken",
-    {
-      promises: [notProven("The greeting shows.", "it does not.")],
-      next_step: { answer: "broken", say: "It is broken." },
-    },
-    /not everything was proven/,
+    "a line left open",
+    found({ promises: [notProven("The greeting shows.", "it does not.")] }),
+    /1 of 1 not proven/,
   ],
   [
-    "something not checked",
-    { promises: [proven("It greets.")], not_checked: ["A phone."] },
-    /not everything was checked/,
+    "a page that ticks nothing",
+    'Looked at it.\nFOUND: {"promises":[]}\nSTATUS: done',
+    /does not say what was proven/,
   ],
   [
-    "a limited check",
-    {
-      promises: [proven("It greets.")],
-      limited: "Needs sign-in.",
-    },
-    /could only look at part/,
-  ],
-  [
-    "proof waived",
-    { promises: [], waived: "No proof needed." },
-    /not everything was proven/,
+    "Try it needs a person",
+    found({ promises: [proven("It greets.")] }, "needs-you"),
+    /A person has to look/,
   ],
 ];
 
-for (const [name, result, why] of REVIEW) {
+for (const [name, answer, why] of REVIEW) {
   test(`${name}: Review, with why, and nothing merged`, async () => {
     const { copy, folder } = await project();
     const kept = aCard();
-    const { claude } = writesHello(checkSays(result));
+    const { claude } = writesHello(checkSays(answer));
     const host = merging(folder);
     const { work } = setUp(kept, claude, copy, [], 1, {
       codeHost: host.codeHost,
@@ -117,6 +104,26 @@ for (const [name, result, why] of REVIEW) {
     assert.equal(host.prs.made[0]?.state, "OPEN");
   });
 }
+
+test("Try it finding it broken goes back to Build twice, then stops: never merged", async () => {
+  const { copy, folder } = await project();
+  const kept = aCard();
+  const { claude, prompts } = writesHello(
+    checkSays("It does not greet.\nSTATUS: back"),
+  );
+  const host = merging(folder);
+  const { work } = setUp(kept, claude, copy, [], 1, {
+    codeHost: host.codeHost,
+    mergeOnGreen: () => true,
+    shell: checksThat(),
+  });
+  work.switch("build", true);
+  await settled(work);
+
+  assert.notEqual(kept.get(2)?.stage, "done");
+  assert.equal(prompts.filter((p) => isTry(p)).length, 3);
+  assert.equal(host.prs.made.length, 0);
+});
 
 test("with no feature check on the line, the card is never merged by itself", async () => {
   const { copy, folder } = await project();
@@ -139,7 +146,7 @@ test("with no feature check on the line, the card is never merged by itself", as
   await settled(work);
 
   assert.equal(kept.get(2)?.stage, "review");
-  assert.match(lastOf(kept.get(2)), /no feature check proved it/);
+  assert.equal(host.prs.made[0]?.state, "OPEN");
 });
 
 test("Auto-merge off: everything proven still waits in Review", async () => {
@@ -298,10 +305,9 @@ test("the owner's Merge with something open goes through the same steps, and cou
   const { copy, folder } = await project();
   const kept = aCard();
   const { claude, prompts } = writesHello(
-    checkSays({
-      promises: [notProven("The greeting shows.", "it does not.")],
-      next_step: { answer: "broken", say: "It is broken." },
-    }),
+    checkSays(
+      found({ promises: [notProven("The greeting shows.", "it does not.")] }),
+    ),
   );
   const host = merging(folder);
   const { work } = setUp(kept, claude, copy, [], 1, {
@@ -329,38 +335,4 @@ test("the owner's Merge with something open goes through the same steps, and cou
   assert.equal(kept.get(2)?.stage, "done");
   assert.equal(prompts.length, turns);
   assert.ok(await onMain(folder, "app/HELLO-2.md"));
-});
-
-// #850 merged by itself with a list of what was not proven. Such lines are
-// now part of what the check must answer.
-const DOUBTS = [
-  "The clash question was not opened on a phone.",
-  "German and Italian were not looked at.",
-];
-
-test("a check that leaves out a doubt of the builder is refused, naming it", () => {
-  const input = {
-    promises: [proven("It greets.", { doubts: [1] })],
-  };
-  const problems = checkProblems(input, "/nowhere", DOUBTS);
-  assert.equal(problems.length, 1);
-  assert.match(problems[0] ?? "", /doubt 2 \("German and Italian/);
-  assert.deepEqual(
-    checkProblems(
-      { promises: [proven("It greets.", { doubts: [1, 2] })] },
-      "/nowhere",
-      DOUBTS,
-    ),
-    [],
-  );
-});
-
-test("the builder's own list of what is open is left out of the description", () => {
-  assert.equal(
-    withoutOpenList(
-      "# Title\n\nBuilt.\n\n### Not proven\n\n- A phone.\n\n## Screenshots\n\nx",
-    ),
-    "# Title\n\nBuilt.\n\n## Screenshots\n\nx",
-  );
-  assert.equal(withoutOpenList("Built.\n\n### Not proven\n\n- A"), "Built.");
 });

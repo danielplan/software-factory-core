@@ -45,7 +45,8 @@ describe("the first message", () => {
     const ours = guideFiles(join(copy, "factory"), "build").find(
       (one) => one.name === "docs/our-way.md",
     );
-    assert.equal(ours?.own, true);
-    assert.match(ours?.text ?? "", /Keep it short/);
+    assert.ok(ours);
+    assert.equal(ours.own, true);
+    assert.match(ours.text, /Keep it short/);
   });
 });

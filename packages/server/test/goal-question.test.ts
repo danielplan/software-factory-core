@@ -3,10 +3,8 @@ import { test } from "node:test";
 
 import { agreeRoutes } from "../src/extensions/explorations/agree.ts";
 import { goalQuestion } from "../src/extensions/explorations/ideas.ts";
-import {
-  checkFinish,
-  finishAnswer,
-} from "../src/extensions/factory/builder/finish.ts";
+import { answerOf } from "../src/extensions/factory/builder/answer.ts";
+import { readQuestion } from "../src/extensions/factory/builder/ask.ts";
 import { exploreQuestion } from "../src/extensions/factory/builder/goal-question.ts";
 import { acme } from "./sort-fixture.ts";
 
@@ -14,22 +12,19 @@ import { acme } from "./sort-fixture.ts";
 // agreeing there puts the goal on the same card.
 
 const asked = (aboutGoal: boolean) =>
-  finishAnswer(
-    checkFinish(
-      {
-        result: "needs_you",
-        question: "Should the basket stay after signing out?",
-        why: "It is cleared on purpose: a shared computer.",
-        answers: [
-          { answer: "Keep clearing it", means: "Nothing changes." },
-          { answer: "Keep it", means: "The next person sees it." },
-        ],
-        suggested: "A",
-        finished: "Nothing built.",
-        about_goal: aboutGoal,
+  answerOf(
+    {
+      word: "ask",
+      ask: {
+        ...readQuestion(
+          "Should the basket stay after signing out?\n\nIt is cleared on purpose: a shared computer.\n\n1. Keep clearing it\n   Nothing changes.\n2. Keep it\n   The next person sees it.",
+          "decide",
+        ),
+        ...(aboutGoal ? { goal: true as const } : {}),
       },
-      { ending: "build", copy: "/copy" },
-    ),
+    },
+    "/copy",
+    44,
   ).text;
 
 const CARD = { number: 44, title: "The basket is lost" };

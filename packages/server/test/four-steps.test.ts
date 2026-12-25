@@ -5,11 +5,10 @@ import { test } from "node:test";
 
 import { run } from "@software-factory/core";
 
-import { notSeenIn } from "../src/extensions/factory/builder/not-seen.ts";
 import {
-  answerOfNote,
-  proofOfNote,
-} from "../src/extensions/factory/builder/protocol.ts";
+  reviewedIn,
+  reviewedOf,
+} from "../src/extensions/factory/builder/review-note.ts";
 import { MERGE_ASK } from "../src/extensions/factory/builder/pull-requests.ts";
 import {
   BuildRun,
@@ -22,14 +21,13 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
-import { proven } from "./check-stage.ts";
+import { notProven, proven } from "./check-stage.ts";
 import { aCard, checksThat, mainMoves, merging } from "./merge-stage.ts";
 import { found } from "./pretend-finish.ts";
+import { isBuild, isTry, isRedTests, isClash } from "./step-prompts.ts";
 
 // Build, all tests, try it, merge: the same code is never tested twice, and
 // Try it is not made again while the product stays as it was.
-
-const TRY = "Your step: Try it";
 
 type Walk = {
   // Files Try it writes, from the copy's top.
@@ -58,11 +56,11 @@ async function walk({
   const order: string[] = [];
   const prompts: string[] = [];
   const { claude } = pretendClaude((options) => {
-    if (options.prompt.includes("building card"))
+    if (isBuild(options.prompt))
       writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
-    if (options.prompt.includes("make the checks pass"))
+    if (isRedTests(options.prompt))
       writeFileSync(join(options.cwd, "app", "FIX.md"), "fixed");
-    if (options.prompt.includes(TRY))
+    if (isTry(options.prompt))
       return again !== undefined &&
         order.filter((one) => one === "try").length > 1
         ? again
@@ -73,7 +71,7 @@ async function walk({
     run: async (options) => {
       prompts.push(options.prompt);
       // Settles the clash as the skill says: merge, keep both, commit.
-      if (/the two clash|resolve conflicts, card/.test(options.prompt)) {
+      if (isClash(options.prompt)) {
         const git = (...args: string[]) =>
           run("git", ["-C", options.cwd, ...args]);
         // The merge stops at the clash.
@@ -82,7 +80,7 @@ async function walk({
         await git("add", "app");
         await git("commit", "--no-edit");
       }
-      if (options.prompt.includes(TRY)) {
+      if (isTry(options.prompt)) {
         order.push("try");
         for (const file of writes) {
           mkdirSync(dirname(join(options.cwd, file)), { recursive: true });
@@ -175,19 +173,17 @@ test("after the owner's Merge, Try it asks for changes: Review, with them", asyn
   assert.equal(card.stage, "review");
   assert.match(card.comments.at(-1)?.body ?? "", /Say goodbye too\./);
   // The result from before the change no longer says it is ready.
-  const note = card.comments.at(-1)?.body ?? "";
-  assert.equal(proofOfNote(note), null);
-  assert.equal(answerOfNote(note)?.kind, "broken");
-  assert.match(answerOfNote(note)?.say ?? "", /Say goodbye too/);
-  // The card shows it, with no Proof on the note.
-  assert.equal(notSeenIn(card.comments).answer?.kind, "broken");
+  assert.equal(reviewedOf(card.comments.at(-1)?.body ?? "")?.word, "broken");
+  assert.equal(reviewedIn(card.comments)?.word, "broken");
 });
 
 test("after the owner's Merge, Try it finds something newly open: Review", async () => {
   const { card } = await ownersMerge(CLASH, {
     again: found({
-      promises: [proven("It greets.")],
-      not_checked: ["The page on a phone."],
+      promises: [
+        proven("It greets."),
+        notProven("The page on a phone.", "Not opened."),
+      ],
     }),
   });
   assert.equal(card.stage, "review");
@@ -232,10 +228,7 @@ test("red tests after Try it: it looks again at what the fix touches", async () 
   });
   assert.deepEqual(order, ["tests 1", "try", "tests 2", "tests 3", "try"]);
   assert.match(prompts.at(-1) ?? "", /Look again at what that change touches/);
-  assert.match(
-    prompts.at(-1) ?? "",
-    /git show [0-9a-f]{40}:factory\/runs\/issue-2-feature-check\.md/,
-  );
+  assert.match(prompts.at(-1) ?? "", /The card's page holds this now/);
 });
 
 test("main clashed as a card merged by itself: settled, tested and merged, not tried again", async () => {
@@ -287,7 +280,7 @@ async function restarted(tried: { at: string; stale: boolean } | null) {
   const { copy } = await project();
   const kept = aCard();
   const { claude, prompts } = pretendClaude((options) =>
-    options.prompt.includes(TRY)
+    isTry(options.prompt)
       ? found({ promises: [proven("It greets.")] })
       : "Done.\nSTATUS: done",
   );
@@ -312,7 +305,7 @@ async function restarted(tried: { at: string; stale: boolean } | null) {
 test("a card stopped at the old feature check is tested before it is tried", async () => {
   const { copy } = await project();
   const { claude } = pretendClaude((options) =>
-    options.prompt.includes(TRY)
+    isTry(options.prompt)
       ? found({ promises: [proven("It greets.")] })
       : "Done.\nSTATUS: done",
   );
@@ -333,7 +326,7 @@ test("a card stopped at the old feature check is tested before it is tried", asy
 
 test("after a restart, Build that finished is not run again", async () => {
   const { prompts, steps } = await restarted(null);
-  assert.ok(!prompts.some((one) => one.includes("building card")));
+  assert.ok(!prompts.some((one) => isBuild(one)));
   assert.ok(steps.includes("checks"));
   assert.ok(!steps.includes("implement"));
 });

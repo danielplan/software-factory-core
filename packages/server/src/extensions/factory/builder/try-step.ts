@@ -4,6 +4,7 @@
 // word, and leaves what it saw on the card's page.
 
 import { randomUUID } from "node:crypto";
+import { existsSync, statSync } from "node:fs";
 
 import type { PlacedStep } from "@software-factory/core";
 
@@ -12,11 +13,16 @@ import { headOf } from "../../../push.ts";
 import { changedFiles } from "./checks.ts";
 import type { Keeping } from "./kept.ts";
 import type { Answer, Conversation, LineTools } from "./line-tools.ts";
-import { pageText, withoutTryMark } from "./page-file.ts";
+import { pageFileOf, pageText, withoutTryMark } from "./page-file.ts";
+import { builtFiles } from "./run-folder.ts";
 import { ownTurn } from "./try-turn.ts";
 import { type Outcome, outcomeOf, type StepInput } from "./walk.ts";
 
 const passed = (): Outcome => ({ kind: "pass" });
+
+// When the file was last written; null when there is none.
+const writtenAt = (file: string): bigint | null =>
+  existsSync(file) ? statSync(file, { bigint: true }).mtimeNs : null;
 
 const NO_PAGE =
   "The card's page does not yet say what you saw. Write it with `note`, then call `done` with your word again.";
@@ -87,6 +93,7 @@ export class OwnSteps {
     const { number } = this.tools.card;
     const page = () => withoutTryMark(pageText(copy, number));
     const before = page();
+    const written = writtenAt(pageFileOf(copy, number));
     const turn = (report: string | null, from: Conversation) =>
       ownTurn(
         this.tools,
@@ -102,8 +109,9 @@ export class OwnSteps {
         from,
       );
     let answer = await turn(await this.lookAgain(input), conversation);
-    // An empty page is asked for once; then the card goes on without.
-    if (answer.word && page() === before)
+    // A page not written is asked for once; then the card goes on without.
+    const missing = !page() || writtenAt(pageFileOf(copy, number)) === written;
+    if (answer.word && missing)
       answer = await turn(NO_PAGE, { ...conversation, resume: true });
     const word = VERDICTS.find((one) => one === answer.word);
     if (word) this.keeping.set({ word });
@@ -114,7 +122,8 @@ export class OwnSteps {
   private async nothingBuilt(): Promise<boolean> {
     const base = await this.tools.codeHost.baseBranch();
     const copy = (await this.tools.at.build()).path;
-    const nothing = (await changedFiles(copy, base)).length === 0;
+    const changed = await changedFiles(copy, base);
+    const nothing = builtFiles(changed, this.tools.card.number).length === 0;
     if (nothing) this.tools.onActivity("Nothing was built, so nothing to try");
     return nothing;
   }

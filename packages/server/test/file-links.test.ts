@@ -21,6 +21,7 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
+import { isBuild, isTry } from "./step-prompts.ts";
 
 // A link to a file the factory wrote names a commit, not the card's branch:
 // the branch is deleted once its pull request is merged (card #654).
@@ -44,7 +45,10 @@ test("built again with a changed picture, the first description keeps the old on
       writeFileSync(join(options.cwd, "app", "greeting.png"), text);
     };
     if (options.prompt.includes("asked for a change")) write("a new picture");
-    else if (options.prompt.includes("building card")) write("a picture");
+    else if (isBuild(options.prompt)) write("a picture");
+    // Try it's page is the card's, pictures and all.
+    if (isTry(options.prompt))
+      return "![the greeting](app/greeting.png)\nSTATUS: done";
     return "Done.\nSTATUS: done";
   });
   const { work, prs } = setUp(kept, claude, copy, [true, true]);

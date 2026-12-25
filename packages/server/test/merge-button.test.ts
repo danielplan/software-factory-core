@@ -13,9 +13,10 @@ import { onlyCatchesUp } from "../src/extensions/factory/builder/decide.ts";
 import type { BoardCard } from "../src/extensions/factory/builder/decide.ts";
 import {
   markComment,
-  notProvenMark,
   readNote,
 } from "../src/extensions/factory/builder/protocol.ts";
+import { pageMark } from "../src/extensions/factory/builder/review-note.ts";
+import { readPage } from "../src/extensions/factory/builder/page.ts";
 import {
   askedToMerge,
   MERGE_ASK,
@@ -287,11 +288,12 @@ test("a run that failed never tried the clash: a failure, not a question", async
   assert.deepEqual(aborted, [true]);
 });
 
-// A card whose last note says something was not proven: Merge asks first.
-function unprovenBoard() {
+// A card whose last note has this page, with Try it's word: Merge asks
+// first when a line is open.
+function reviewedBoard(page: string, word: "works" | "broken" | "needs you") {
   const { cards, said, moved } = board();
   const note = markComment(
-    `Built.\n\n${notProvenMark(["The data changes on screen."])}`,
+    `Built.\n\n${pageMark({ page: readPage(page), word })}`,
     "review-ready",
   );
   const shown = {
@@ -303,8 +305,30 @@ function unprovenBoard() {
   return { cards: { ...cards, ...shown } as unknown as Cards, said, moved };
 }
 
+test("Merge: a card Try it says is broken is never merged, anyway or not", async () => {
+  const { cards, moved } = reviewedBoard("- [ ] It saves.", "broken");
+  const { pullRequests, merged } = host({});
+  await assert.rejects(
+    mergeOne(merging(cards, pullRequests), 4, true),
+    /broken/,
+  );
+  assert.deepEqual(merged, []);
+  assert.deepEqual(moved, []);
+});
+
+test("Merge: a page that ticks nothing is merged without asking", async () => {
+  const { cards } = reviewedBoard("Looked at it.", "needs you");
+  const { pullRequests } = host({});
+  assert.deepEqual(await mergeOne(merging(cards, pullRequests), 4), {
+    merged: 9,
+  });
+});
+
 test("Merge: a card with something not proven is refused with the line, and merged anyway when the person says so", async () => {
-  const { cards, moved } = unprovenBoard();
+  const { cards, moved } = reviewedBoard(
+    "- [ ] The data changes on screen.",
+    "works",
+  );
   const { pullRequests, merged } = host({});
   await assert.rejects(
     mergeOne(merging(cards, pullRequests), 4),
@@ -319,7 +343,7 @@ test("Merge: a card with something not proven is refused with the line, and merg
 });
 
 test("Merge on a card already in line for a Resolve still asks about what is not proven", async () => {
-  const { cards } = unprovenBoard();
+  const { cards } = reviewedBoard("- [ ] The data changes on screen.", "works");
   const { pullRequests, merged } = host({});
   const { queue, take, added } = pretendQueue();
   queue.add(4, false);

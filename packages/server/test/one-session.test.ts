@@ -15,6 +15,7 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
+import { isBuild } from "./step-prompts.ts";
 
 // One session in a working copy and on a card at a time, also between two
 // Kobbles working the same copies.
@@ -55,7 +56,7 @@ test("a claim is held until given back; one left behind is taken over", () => {
 // A Claude whose sessions wait until let go.
 function gated() {
   const inner = pretendClaude((options) => {
-    if (options.prompt.includes("building card"))
+    if (isBuild(options.prompt))
       writeFileSync(join(options.cwd, "app", "NEW.md"), "New");
     return "Done.\nSTATUS: done";
   });

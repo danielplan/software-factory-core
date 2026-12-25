@@ -1,22 +1,18 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
 import {
-  builderScreenshots,
-  ownStepPrompt,
   browserMissing,
-  ownStepTurn,
   productsSection,
-  screenshotsActivity,
   screenshotsSection,
   turnBrowser,
   withScreenshots,
 } from "../src/extensions/factory/builder/copy-products.ts";
-import type { BoardCard } from "../src/extensions/factory/builder/decide.ts";
 import { runsFolderOf } from "../src/extensions/factory/builder/run-folder.ts";
+import { ownTurn } from "../src/extensions/factory/builder/try-turn.ts";
 import { beforeAnswer } from "../src/extension-guides.ts";
 
 import { available, copyWithShop } from "./copy-with-shop.ts";
@@ -59,32 +55,6 @@ test("a copy whose factory cannot be read, or has no products, adds nothing", ()
   const empty = mkdtempSync(join(tmpdir(), "copy-products-"));
   assert.equal(productsSection(empty, available), "");
   assert.equal(beforeAnswer("Task", ""), "Task");
-});
-
-test("the feature check's own prompt carries its copy's products before its answer", async () => {
-  const copy = copyWithShop();
-  const card = {
-    number: 7,
-    title: "List",
-    url: "https://example.com/7",
-    body: "Show the list.",
-    thread: [],
-    labels: [],
-  } as unknown as BoardCard;
-  const prompt = await ownStepPrompt(
-    { card, available, at: { build: () => Promise.resolve({ path: copy }) } },
-    { name: "Check the feature", about: "Try it.", skill: "check-feature" },
-    { report: null },
-    { resume: false, ending: "check" },
-  );
-  assert.match(prompt, /in a conversation of your own/);
-  assert.ok(
-    prompt.includes(`\`${join(copy, "factory", "runs", "issue-7-")}`),
-    "the check is told the run file's full path",
-  );
-  assert.ok(
-    prompt.indexOf("Your copy's products") < prompt.indexOf("## Your answer"),
-  );
 });
 
 // A turn with a browser is told the full path its screenshots go to: the
@@ -192,7 +162,7 @@ test("a turn that must look at a page and has no browser is not run: it reports 
   assert.ok(answer);
   assert.equal(answer.status, "setup");
   assert.match(answer.text, /Chrome is not installed/);
-  assert.match(answer.text, /check is still pending/);
+  assert.match(answer.text, /Nothing was tried on screen/);
   // Not when the turn needs no page, or has its browser.
   assert.equal(browserMissing(none, false), null);
   assert.equal(browserMissing({ browser: browser() }, true), null);
@@ -205,12 +175,12 @@ test("a project whose factory keeps no runs folder saves in its own runs/", () =
   assert.equal(runsFolderOf(copy), join(copy, "runs"));
 });
 
-// The products did not start: the check's agent is not run, and the step is
-// stopped with why (the launcher's words and the products' output).
-test("a check whose copy's screen does not start is stopped with the reason, and the agent does not run", async () => {
+// The products did not start: Try it still runs, told why, so what the change
+// and its tests show is looked at.
+test("Try it runs when its copy's screen does not start, told why", async () => {
   const copy = copyWithShop();
-  let ran = false;
-  const turn = await ownStepTurn(
+  const prompts: string[] = [];
+  const answer = await ownTurn(
     {
       card: {
         number: 3,
@@ -221,102 +191,21 @@ test("a check whose copy's screen does not start is stopped with the reason, and
         labels: [],
       } as never,
       available,
-      at: { build: () => Promise.resolve({ path: copy }) },
-      onActivity: () => {},
-      agent: () => {
-        ran = true;
-        return Promise.resolve("never");
+      at: {
+        name: "card-3",
+        build: () => Promise.resolve({ path: copy } as never),
       },
-    },
-    { name: "Check the feature", about: "Checks it." },
-    { report: null },
+      onActivity: () => {},
+      agent: (prompt: string) => {
+        prompts.push(prompt);
+        return Promise.resolve({ status: "done", text: "" });
+      },
+    } as never,
+    { step: "try", report: null, facts: [] },
     { id: "c", resume: false },
-    "check",
   );
-  assert.equal(ran, false);
-  assert.ok("stopped" in turn);
-  assert.match(turn.stopped, /could not start the copy's products/);
-  assert.match(turn.stopped, /\*\*Shop\*\*/);
-});
-
-// The check was told nothing about the builder's pictures, so it opened
-// ones the run file named but that were never saved, three times (#415).
-function copyWithRun(run: string, saved: string[]): string {
-  const copy = copyWithShop();
-  const runs = join(copy, "factory", "runs");
-  mkdirSync(runs, { recursive: true });
-  writeFileSync(join(runs, "issue-7-list.md"), run);
-  for (const name of saved) writeFileSync(join(runs, name), "png");
-  return copy;
-}
-
-test("the builder's screenshots are listed, and a picture the run file names but is not there is missing", () => {
-  const copy = copyWithRun(
-    [
-      "![the list](factory/runs/issue-7-list.png)",
-      "![empty](factory/runs/issue-7-empty.png)",
-      "![web](https://example.com/outside.png)",
-    ].join("\n"),
-    ["issue-7-list.png", "issue-7-other.png", "issue-8-elsewhere.png"],
-  );
-  const found = builderScreenshots(copy, 7);
-  assert.deepEqual(
-    found.saved.map((path) => path.replace(copy, "")),
-    ["/factory/runs/issue-7-list.png", "/factory/runs/issue-7-other.png"],
-  );
-  assert.deepEqual(found.missing, ["factory/runs/issue-7-empty.png"]);
-});
-
-test("the check's prompt lists the saved pictures and names the missing ones, so it takes its own without retrying", async () => {
-  const copy = copyWithRun("![gone](factory/runs/issue-7-gone.png)", [
-    "issue-7-list.png",
-  ]);
-  const card = {
-    number: 7,
-    title: "List",
-    body: "",
-    thread: [],
-    labels: ["type: bug"],
-  } as never;
-  const ask = (dir: string) =>
-    ownStepPrompt(
-      { card, available, at: { build: () => Promise.resolve({ path: dir }) } },
-      { name: "Check the feature", about: "Try it.", skill: "check-feature" },
-      { report: null },
-      { resume: false, ending: "check" },
-    );
-  const prompt = await ask(copy);
-  assert.match(prompt, /## The builder's screenshots/);
-  assert.match(prompt, /issue-7-list\.png/);
-  assert.match(prompt, /not in your copy[^]*issue-7-gone\.png/);
-  assert.match(prompt, /take your own[^]*do not try to open it again/);
-  assert.ok(
-    prompt.indexOf("The builder's screenshots") <
-      prompt.indexOf("## Your answer"),
-  );
-  // None saved: it says so.
-  const none = await ask(copyWithRun("No pictures.", []));
-  assert.match(none, /left no screenshots/);
-});
-
-test("the card's activity says how many screenshots the builder left", () => {
-  const some = builderScreenshots(copyWithRun("x", ["issue-7-a.png"]), 7);
-  assert.match(screenshotsActivity(some), /1 screenshot\b/);
-  const none = builderScreenshots(copyWithRun("![a](issue-7-a.png)", []), 7);
-  assert.match(screenshotsActivity(none), /no screenshots/);
-  assert.match(screenshotsActivity(none), /1 named in the run file: missing/);
-});
-
-// Where the factory keeps pictures (`factory/runs/`) and where the project
-// keeps its run files (`runs/`) can differ, as in Kobble's own repository.
-test("a run file in the project's runs/ is read although the pictures go to the factory's folder", () => {
-  const copy = copyWithRun("x", ["issue-7-list.png"]);
-  mkdirSync(join(copy, "runs"));
-  writeFileSync(
-    join(copy, "runs", "issue-7-list.md"),
-    "![gone](factory/runs/issue-7-gone.png) ![here](factory/runs/issue-7-list.png)",
-  );
-  const found = builderScreenshots(copy, 7);
-  assert.deepEqual(found.missing, ["factory/runs/issue-7-gone.png"]);
-  assert.equal(found.saved.length, 1);
+  assert.equal(answer.status, "done");
+  assert.equal(prompts.length, 1);
+  assert.match(prompts[0] ?? "", /The app did not start this time/);
+  assert.match(prompts[0] ?? "", /\*\*Shop\*\*/);
 });

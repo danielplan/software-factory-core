@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { finishAnswer } from "../src/extensions/factory/builder/finish.ts";
+import { answerOf } from "../src/extensions/factory/builder/answer.ts";
+import { readQuestion } from "../src/extensions/factory/builder/ask.ts";
 import { readFinish } from "../src/extensions/factory/builder/finish-mark.ts";
 import { reportFactoryProblem } from "../src/extensions/factory/builder/problem-signal.ts";
 import type { ReportInput } from "../src/feedback/report.ts";
@@ -11,7 +12,7 @@ const card = { number: 7, title: "Export orders" };
 
 async function reported(
   text: string,
-  note: "setup-failed" | "failed",
+  note: "setup-failed" | "failed" | "blocked",
   toKobble?: (input: ReportInput) => Promise<string | null>,
 ) {
   const signals: NewSignal[] = [];
@@ -39,21 +40,23 @@ test("every problem of the project's is a signal, also one that came without a f
   assert.deepEqual(gaveUp.signals, []);
 });
 
-const kobbles = finishAnswer({
-  result: "factory_problem",
-  failed: "The finish tool refused a whole answer.",
-  tried: "Twice.",
-  instead: "Ended.",
-  kobble: {
-    title: "The finish tool refuses a whole answer",
-    what: "It refused.",
-    expected: "It takes it.",
+const kobbles = answerOf(
+  {
+    word: "ask",
+    ask: readQuestion("The done tool refused a whole answer.", "cant"),
+    kobble: {
+      title: "The finish tool refuses a whole answer",
+      what: "It refused.",
+      expected: "It takes it.",
+    },
   },
-}).text;
+  "/copy",
+  7,
+).text;
 
 test("Kobble's own problem goes to its board in general words, never to Signals, and the stop keeps where", async () => {
   const posts: ReportInput[] = [];
-  const { signals, said } = await reported(kobbles, "setup-failed", (input) => {
+  const { signals, said } = await reported(kobbles, "blocked", (input) => {
     posts.push(input);
     return Promise.resolve("https://board/12");
   });

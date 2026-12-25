@@ -85,6 +85,25 @@ async function openPullRequest(
   return { number: pr.number, conflicting: pr.conflicting ?? false };
 }
 
+// Refused for a card Try it says is broken; with something open on its page,
+// only the person who says so anyway merges it.
+async function mayMerge(
+  cards: Merges["cards"],
+  number: number,
+  anyway: boolean,
+): Promise<void> {
+  const reviewed = reviewedIn((await cards.show(number)).comments);
+  if (reviewed?.word === "broken")
+    throw new Refused(
+      `Try it says #${String(number)} is broken: ask for a change.`,
+    );
+  const open = provenOf(reviewed?.page ?? null)?.open ?? [];
+  if (!anyway && open.length > 0)
+    throw new Refused(
+      `#${String(number)} has something not proven: ${sentences(open)} Look at it yourself, then merge it anyway.`,
+    );
+}
+
 // One card: merged now, or a merge job started.
 export async function mergeOne(
   merges: Merges,
@@ -94,18 +113,7 @@ export async function mergeOne(
   const { cards, host, queue, ready } = merges;
   if (!host.merge)
     throw new Refused("Merge it where the code lives, on its own page.");
-  const reviewed = reviewedIn((await cards.show(number)).comments);
-  if (reviewed?.word === "broken")
-    throw new Refused(
-      `Try it says #${String(number)} is broken: ask for a change.`,
-    );
-  if (!anyway) {
-    const open = provenOf(reviewed?.page ?? null)?.open ?? [];
-    if (open.length > 0)
-      throw new Refused(
-        `#${String(number)} has something not proven: ${sentences(open)} Look at it yourself, then merge it anyway.`,
-      );
-  }
+  await mayMerge(cards, number, anyway);
   if (queue.has(number)) return queued(merges, number, true);
   const pr = await openPullRequest(merges, number);
   if (!queue.busy() && !pr.conflicting && (await ready(number))) {

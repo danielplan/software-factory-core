@@ -19,12 +19,13 @@ import {
   removeTryCopy,
   tryFolder,
 } from "../src/extensions/factory/try-it/copy.ts";
-import { notSeenIn } from "../src/extensions/factory/builder/not-seen.ts";
-import { proofOf } from "../src/extensions/factory/builder/not-proven.ts";
+import { writeTryWith } from "../src/extensions/factory/builder/page-file.ts";
+import { readPage } from "../src/extensions/factory/builder/page.ts";
+import { markComment } from "../src/extensions/factory/builder/protocol.ts";
 import {
-  markComment,
-  proofMark,
-} from "../src/extensions/factory/builder/protocol.ts";
+  pageMark,
+  reviewedIn,
+} from "../src/extensions/factory/builder/review-note.ts";
 import {
   makeSituation,
   pageAt,
@@ -33,8 +34,6 @@ import {
 import { tryingIn } from "../src/extensions/factory/try-it/trying.ts";
 import { stepFailed, stepsOf } from "../src/extensions/factory/try-it/steps.ts";
 import { available } from "./copy-with-shop.ts";
-import { writeCheck } from "../src/extensions/factory/builder/check-file.ts";
-import { checkOf, copyWith, notProven, proven } from "./check-stage.ts";
 
 // "Try it" on a card in Review (#686): the card's own branch, in a copy of
 // its own, started the way the feature check starts it and kept until the
@@ -151,29 +150,24 @@ test("a page opens on the copy's own address, at the path asked", () => {
   );
 });
 
-test("steps are what the check could not see: what to do, what should be seen; a step that fails says both", () => {
-  const steps = stepsOf([
-    {
-      what: "Doodle's first answer",
-      why: "x",
-      tryIt: "Send the idea.",
-      see: "A question back.",
-    },
-    { what: "The long idea", why: "y", tryIt: "" },
-  ]);
+const PAGE = `- [x] The page opens.
+- [ ] Doodle's first answer
+  Send the idea, and it should ask back.
+- [ ] The long idea`;
+
+test("steps are the lines left open, with what is under them; a step that fails says both", () => {
+  const steps = stepsOf(readPage(PAGE).lines);
   assert.deepEqual(steps, [
     {
       id: 0,
       what: "Doodle's first answer",
-      doIt: "Send the idea.",
-      see: "A question back.",
+      doIt: "Send the idea, and it should ask back.",
     },
-    { id: 1, what: "The long idea", doIt: "The long idea", see: "" },
+    { id: 1, what: "The long idea", doIt: "The long idea" },
   ]);
   const failed = stepFailed(steps[0]!, " It said nothing. ");
   assert.match(failed, /Doodle's first answer/);
-  assert.match(failed, /Send the idea\./);
-  assert.match(failed, /A question back\./);
+  assert.match(failed, /Send the idea/);
   assert.match(failed, /It said nothing\.$/);
 });
 
@@ -191,7 +185,7 @@ test("the copy's products are told whose version runs, run in a home folder of t
   assert.equal(page?.env?.FACTORY_TRY_CARD, "686");
 });
 
-test("the situation is made by the product's own command, told what the check described, and may name the page", async () => {
+test("the situation is made by the product's own command, told what Try it named, and may name the page", async () => {
   const copy = mkdtempSync(join(tmpdir(), "try-it-situation-"));
   mkdirSync(join(copy, "factory", "runs"), { recursive: true });
   mkdirSync(join(copy, "shop"), { recursive: true });
@@ -224,8 +218,7 @@ console.log("FACTORY_OPEN=/explore/X-9");`,
     }),
   );
   const set_up = 'an exploration with the idea "Dark mode"';
-  const try_it = { open: "/explore", set_up };
-  writeCheck(copy, 7, checkOf([proven("It opens.")], { try_it }));
+  writeTryWith(copy, 7, { open: "/explore", setUp: set_up });
   const made = await makeSituation({
     copy,
     available,
@@ -244,7 +237,7 @@ console.log("FACTORY_OPEN=/explore/X-9");`,
   assert.equal(env.FACTORY_TRY_CARD, "7");
   assert.equal(env.FACTORY_URL_SHOP_APP, "http://127.0.0.1:20099/");
 
-  // A command that fails does not stop the copy: it opens where the check said, and says so.
+  // A command that fails does not stop the copy: it opens where Try it said, and says so.
   writeFileSync(
     join(copy, "shop", "make.mjs"),
     'console.error("the board is closed"); process.exit(1);',
@@ -260,7 +253,7 @@ console.log("FACTORY_OPEN=/explore/X-9");`,
   assert.match(failed.problem ?? "", /the board is closed/);
   // Nothing described, nothing to make.
   const none = await makeSituation({
-    copy: copyWith(null),
+    copy: mkdtempSync(join(tmpdir(), "try-it-none-")),
     available,
     number: 7,
     commit: "abc",
@@ -279,26 +272,11 @@ test("a Kobble started for a card's Try it knows whose version it is; the owner'
   assert.equal(tryingIn({ FACTORY_TRY_CARD: "0" }), null);
 });
 
-test("what a person should see is kept on the note, so it reaches the card's steps", () => {
-  const proof = proofOf(
-    checkOf([
-      notProven("Doodle asks back.", "taste.", {
-        look_at: "Doodle's first answer",
-        try_it: "Send the idea.",
-        should_see: "A question back.",
-      }),
-    ]),
+test("what is left open is kept on the note, so it reaches the card's steps", () => {
+  const note = markComment(
+    `Built.\n\n${pageMark({ page: readPage(PAGE), word: "works" })}`,
+    "review-ready",
   );
-  assert.ok(proof);
-  const note = markComment(`Built.\n\n${proofMark(proof)}`, "review-ready");
-  const seen = notSeenIn([{ body: note }]);
-  assert.equal(seen.items[0]?.see, "A question back.");
-  assert.deepEqual(stepsOf(seen.items), [
-    {
-      id: 0,
-      what: "Doodle's first answer",
-      doIt: "Send the idea.",
-      see: "A question back.",
-    },
-  ]);
+  const seen = reviewedIn([{ body: note }]);
+  assert.equal(stepsOf(seen?.page.lines ?? []).length, 2);
 });

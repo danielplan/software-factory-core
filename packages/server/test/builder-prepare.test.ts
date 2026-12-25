@@ -11,6 +11,7 @@ import {
   settled,
   setUp,
 } from "./builder-stage.ts";
+import { isBuild } from "./step-prompts.ts";
 
 test("a product's prepare command runs after the sync, before the agent's first turn, and again for the checks only because its code changed since", async () => {
   const { copy } = await project({ prepare: "npm run make-types" });
@@ -28,7 +29,7 @@ test("a product's prepare command runs after the sync, before the agent's first 
   let seen: string[] = [];
   const { claude } = pretendClaude((options) => {
     if (seen.length === 0) seen = [...ran.checks];
-    if (!options.prompt.includes("building card")) return "Done.\nSTATUS: done";
+    if (!isBuild(options.prompt)) return "Done.\nSTATUS: done";
     writeFileSync(join(options.cwd, "app", "HELLO.md"), "Hello");
     return "Added a greeting.\nSTATUS: done";
   });

@@ -59,21 +59,6 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     fail: { when: "can't resolve", ask: true },
   },
   {
-    id: "check-main",
-    name: "Check if main fixes it",
-    about: [
-      "Looks whether a card merged on the newest main since this card was made or first taken already fixed what it is about, so nothing is built twice.",
-      "Only when something was merged since (a plain look at main's history); then a short look at those cards.",
-      "A match sends the card back to the team, naming the card that fixed it.",
-    ].join(" "),
-    phase: "prepare",
-    who: "agent",
-    icon: "eye",
-    skill: "check-main",
-    limit: "1 short turn, only when needed",
-    fail: { when: "already fixed", ask: true },
-  },
-  {
     id: "implement",
     name: "Build",
     about: [

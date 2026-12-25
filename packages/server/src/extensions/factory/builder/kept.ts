@@ -14,7 +14,7 @@ export type Kept = {
   // Build is finished; what it wrote is on the card's page.
   built?: boolean;
   // The commit this round's Build started from.
-  since?: string | undefined;
+  since?: string;
   // The word Try it ended with.
   word?: Verdict;
   // The code all tests passed on (codeOf).

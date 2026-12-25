@@ -8,10 +8,11 @@ export type Seen = {
 
 export type Found = { promises: Seen[] };
 
-export const proven = (
-  promise: string,
-  over: Partial<Seen> = {},
-): Seen => ({ promise, verdict: "proven", ...over });
+export const proven = (promise: string, over: Partial<Seen> = {}): Seen => ({
+  promise,
+  verdict: "proven",
+  ...over,
+});
 
 export const notProven = (
   promise: string,
@@ -22,9 +23,10 @@ export const notProven = (
 export const checkOf = (promises: Seen[]): Found => ({ promises });
 
 export const linesOf = ({ promises }: Found): string =>
-  promises
-    .map(
-      (one) =>
-        `- [${one.verdict === "proven" ? "x" : " "}] ${one.promise}${one.why ? `\n  ${one.why}` : ""}`,
-    )
-    .join("\n");
+  promises.map(lineOf).join("\n");
+
+function lineOf({ promise, verdict, why }: Seen): string {
+  const tick = verdict === "proven" ? "x" : " ";
+  const under = why ? `\n  ${why}` : "";
+  return `- [${tick}] ${promise}${under}`;
+}

@@ -12,6 +12,7 @@ import { branchOf, type Cards } from "../../../cards/cards.ts";
 import type { BoardCard } from "./decide.ts";
 import type { Note } from "./protocol.ts";
 import { readNote } from "./protocol.ts";
+import { builtFiles } from "./run-folder.ts";
 import { MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
 import type { Outcome } from "./walk.ts";
 
@@ -110,7 +111,8 @@ export async function doneAlready(
 ): Promise<Outcome | null> {
   const base = await tools.codeHost.baseBranch();
   const copy = (await tools.at.build()).path;
-  if ((await changedFiles(copy, base)).length > 0) return null;
+  const changed = await changedFiles(copy, base);
+  if (builtFiles(changed, tools.card.number).length > 0) return null;
   const why = `${text.trim()}\n\nThe builder found nothing to build, so there is no pull request, and the card goes to Done. If it still happens for you, say how in a comment and move the card to **To do**.`;
   await tools.say(why, "nothing-to-change");
   await tools.cards.move(tools.card.number, "done");

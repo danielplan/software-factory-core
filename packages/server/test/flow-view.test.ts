@@ -21,7 +21,6 @@ test("Factory's line goes from taking the card to the pull request", () => {
     [
       "take",
       "sync",
-      "check-main",
       "implement",
       "checks",
       "check-feature",

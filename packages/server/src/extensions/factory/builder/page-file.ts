@@ -41,9 +41,9 @@ export function writePage(copy: string, card: number, text: string): void {
 // hidden on the page, so it travels with the card's branch.
 export type TryWith = { open: string; setUp: string };
 
-const TRY = /\n*<!-- software-factory:try-it (\S+) -->/g;
+const TRY = /<!-- software-factory:try-it (\S+) -->/g;
 
-export const withoutTryMark = (text: string) => text.replace(TRY, "");
+export const withoutTryMark = (text: string) => text.replace(TRY, "").trimEnd();
 
 export function writeTryWith(copy: string, card: number, tryWith: TryWith) {
   const mark = encodeURIComponent(JSON.stringify(tryWith));
@@ -60,9 +60,7 @@ export function tryWithOf(copy: string, card: number): TryWith | null {
     const value = found
       ? (JSON.parse(decodeURIComponent(found)) as Partial<TryWith>)
       : null;
-    return value
-      ? { open: String(value.open ?? ""), setUp: String(value.setUp ?? "") }
-      : null;
+    return value ? { open: value.open ?? "", setUp: value.setUp ?? "" } : null;
   } catch {
     return null;
   }
