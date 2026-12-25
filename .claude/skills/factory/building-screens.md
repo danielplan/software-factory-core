@@ -13,8 +13,19 @@ Read this with [board.md](board.md) (Building).
   data does not have them, and take a screenshot of each state that changes,
   with the browser, never inside a test (a test's pictures are never looked at
   and slow every later run).
-- Screenshots: save them in the run's folder, commit them, and show them as
-  `![what it shows](path/in/the/repository.png)`; the factory links them.
+- Screenshots: save them in the run's folder and commit them. Those that show
+  what changed go to the pull request as `pictures` in your `finish`, never
+  as Markdown in its description: each with its path, a `caption` (what it
+  shows, not the file's name), a `kind` (`before`, `after`, `step` of a flow,
+  or `state`) and, for what belongs together, the same `group`. A changed
+  screen is a `before` and an `after`; a new one an `after` alone. **Take the
+  before picture first**, before you change the screen, as it is on main,
+  with the same data and window size as the after one. When it cannot be
+  taken, give the after picture alone and say so in its caption. A change
+  with nothing to see gives none. On a card that has a pull request already,
+  give only this round's pictures: its comment shows them. Elsewhere (a
+  card's comment), show one as
+  `![what it shows](path/in/the/repository.png)`; the factory links it.
   Give the browser's screenshot the full path your prompt names in the
   run's folder (`…/factory/runs/issue-<card>-<what>.png`) and open it from
   that path: a short name is read from your copy's top folder, not your
