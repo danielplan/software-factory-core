@@ -111,7 +111,7 @@ test("Doodle is sent back twice, then the prototype says what is not right", asy
       assert.ok(only);
       assert.match(
         only,
-        /^failed A: The states are not right: .*looks the same/,
+        /^failed A: Its addresses are not right: .*looks the same/,
       );
       assert.deepEqual(prototypes.states.pending("X-1"), []);
       assert.deepEqual(prototypes.states.take("X-1"), []);
