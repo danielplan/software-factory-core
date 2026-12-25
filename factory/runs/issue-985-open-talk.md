@@ -98,3 +98,12 @@ surprise at pickup" (sent as #913), test cards on X-3.
    marks every card stopped. ![broken](issue-985-check-broken-card.png)
 
 Not compared with main.
+
+## Fix round after the feature check (2026-12-25)
+
+- [x] 1 Running app is a `card` with `key`/`branch`/`moments` (named addresses): core `running.ts`, server `app-card.ts`, `addresses.ts`, `run-app-*.ts`, dashboard `board/card-app.tsx`. Tools renamed to the plan's; world tools, lanes and variants gone; old prototypes read only. Seen live with the real AI (demo X-7).
+- [ ] 2 lessons list  [ ] 3 plan pictures  [ ] 4 click a paragraph  [ ] 5 sent keeps Plan/Doodle/Expert
+- [ ] 6 broken card  [ ] 7 estimate line  [ ] 8 "Why?"  [ ] 9 Let Bolt decide  [ ] 10 panels  [ ] 11 phone plan
+- [ ] docs (prototypes.md, explorations.md, decision 0985), Board gallery hard case for a running-app card
+
+Next: 6. Trap: the server suite needs `run_app` in fake Claude calls; `test/as-card.ts` makes an old prototype a card.
