@@ -17,6 +17,8 @@ export type Case = {
   | {
       // A card in Review with a pull request.
       stage: "review";
+      // Its note is one from before pages: a proof list, no page.
+      old?: true;
       // On main before the card's branch starts.
       before?: (card: number) => Files;
       // The card's work, on its branch.
@@ -66,6 +68,14 @@ export const CASES: Case[] = [
     about: "a card in Review with code and a pull request, everything proven",
     title: "Deliver an order in two days",
     stage: "review",
+    work: built,
+  },
+  {
+    name: "old-review",
+    about: "a card waiting in Review since before pages, with a pull request",
+    title: "Deliver an order in two days",
+    stage: "review",
+    old: true,
     work: built,
   },
   {

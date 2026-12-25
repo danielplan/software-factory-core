@@ -1,4 +1,4 @@
-// What a card in Review says, read back from its last review-ready note: the
+// What a card in Review or Done says, read back from its last note: the
 // card's page as it was (its ticks read), and the word Try it ended with. It
 // rides on the note as a hidden block, so a card shows it on every computer.
 // A note from before pages holds a proof list or lines not proven: they are
@@ -95,18 +95,16 @@ function oldPage(body: string): Reviewed | null {
   return { page: { title: null, intro: "", lines, after: "" }, word: null };
 }
 
-export function lastReviewReady(
-  thread: Thread,
-): Pick<Message, "body"> | undefined {
-  return thread.findLast((m) => readNote(m.body) === "review-ready");
-}
-
 export function reviewedOf(body: string): Reviewed | null {
   return read(marked(PAGE, body)) ?? oldPage(body);
 }
 
+// The last note that keeps a page: ready for review, or merged.
 export function reviewedIn(thread: Thread): Reviewed | null {
-  const note = lastReviewReady(thread);
+  const note = thread.findLast((m) => {
+    const kind = readNote(m.body);
+    return kind === "review-ready" || (kind === "merged" && PAGE.test(m.body));
+  });
   return note ? reviewedOf(note.body) : null;
 }
 

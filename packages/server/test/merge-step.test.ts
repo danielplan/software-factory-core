@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { reviewedIn } from "../src/extensions/factory/builder/review-note.ts";
 import { test } from "node:test";
 
 import { narrowFlow } from "@software-factory/core";
@@ -61,6 +62,10 @@ test("everything proven: merged, Done, and the next card is taken at once", asyn
     assert.equal(kept.get(number)?.stage, "done");
     assert.deepEqual(notesOf(kept.get(number)), ["started", "merged"]);
     assert.ok(await onMain(folder, `app/HELLO-${String(number)}.md`));
+    // A card merged by itself still opens with its page.
+    const page = reviewedIn(kept.get(number)?.comments ?? []);
+    assert.equal(page?.word, "works");
+    assert.ok(page.page.lines.length > 0);
   }
   assert.deepEqual(stepsOf(runs).slice(-2), ["proven:passed", "merge:passed"]);
   assert.doesNotMatch(host.prs.made[0]?.body ?? "", /Not proven/);

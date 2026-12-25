@@ -84,7 +84,7 @@ test("a product that ignores its settings file with no example is named in the p
   assert.match(told, /`api\/\.env`/);
   assert.match(told, /owner's is never brought/);
   assert.match(told, /\.env\.example/);
-  assert.match(told, /Noticed/);
+  assert.match(told, /card.s page/);
   // Before the answer's section, as the other sections are.
   assert.ok(told.indexOf("api/.env") < told.indexOf("## Your answer"));
 });

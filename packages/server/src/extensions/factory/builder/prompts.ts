@@ -68,8 +68,8 @@ export const TASKS = {
     says: "The card is built, but main moved while you built it, and the two clash. Bring the newest main in, keeping what both sides meant, and make sure the card's work still works with main's change. All tests run next.",
     page: "docs/red-tests.md",
   },
-  redTests: (round: number, rounds: number) => ({
-    says: `All tests ran before the pull request, and these failed (round ${String(round)} of ${String(rounds)}). Every red check is yours to fix, also one that already failed before your change.`,
+  redTests: {
+    says: "All tests ran before the pull request, and these failed. Every red check is yours to fix, also one that already failed before your change.",
     page: "docs/red-tests.md",
-  }),
+  },
 };

@@ -35,15 +35,15 @@ ${lines.join("\n")}
 
 // The made-up login a product offers for the check, said so the agent signs
 // in on the product's real sign-in page. A feature behind sign-in is then not
-// limited; it is limited only when the sign-in fails.
+// limited.
 function signInLine(signIn?: { user: string; password: string }): string {
   if (!signIn) return "";
   return [
     `\n  Stand-in sign-in: user \`${signIn.user}\`, password \`${signIn.password}\`.`,
-    `A feature behind sign-in is not limited: sign in once with it on the product's own sign-in page,`,
+    `A feature behind sign-in is not limited: sign in with it on the product's own sign-in page,`,
     `and say on the page that you used the stand-in sign-in.`,
     `Never make an account yourself.`,
-    `When this one sign-in fails, stop trying (do not retry or wait on it) and leave open what is behind it, for the owner to see by hand.`,
+    `When the sign-in fails, look why and try again.`,
   ].join("\n  ");
 }
 
@@ -68,7 +68,7 @@ The real AI is there in these products, with no stand-in.
 When the card touches the AI, make the situation the feature needs in your copy's own project,
 use the AI as a person would and judge what really happens.
 The page quotes what was said, and "needs live AI" is no reason to leave a line open.
-Keep the runs short, and only when the card touches the AI:
+Use it only when the card touches the AI:
 
 ${lines.join("\n")}
 `;

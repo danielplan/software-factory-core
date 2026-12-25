@@ -38,7 +38,7 @@ test("a stuck card says why in one plain line", () => {
   );
   assert.equal(
     reasonOf(stuck({ note: "out-of-sessions", text: "Step 3 is next." })),
-    "It used its five sessions and is not finished yet. Continue gives it five more.",
+    "It used its five sessions and is not finished yet. Let it try again, and it gets five more.",
   );
   assert.equal(
     reasonOf(

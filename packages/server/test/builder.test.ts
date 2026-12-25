@@ -205,7 +205,7 @@ test("when the builder gives up or asks, the card waits in Backlog marked stuck;
   // Still red after three rounds of fixing: nothing is pushed, no pull request
   // opens; the card says what fails and waits in Backlog, stuck.
   assert.equal(checks.filter((c) => c === "npm test").length, 4);
-  assert.ok(prompts.some((p) => p.includes("(round 3 of 3)")));
+  assert.equal(prompts.filter((p) => p.includes("these failed")).length, 3);
   assert.equal(prs.made.length, 0);
   await assert.rejects(onOrigin(folder, "factory/issue-5"));
   assert.equal(card.stage, "backlog");

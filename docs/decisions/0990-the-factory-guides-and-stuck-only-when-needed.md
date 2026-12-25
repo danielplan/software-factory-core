@@ -40,6 +40,10 @@ Chosen: the second. The steps and their order stay
 - Something that went wrong is tried again, after one and after five minutes.
   A person is asked when there is something to decide or to grant, the same
   thing failed three times, or the builder used its sessions up.
+- No page or first message limits an agent's time or effort. The limits in the
+  code (ten minutes for one command, three hours for a session, the rounds)
+  only catch something that hangs or goes round in circles; they are not a
+  budget, and no page mentions them as one.
 - The step "Check if main fixes it" is gone; Build looks first.
 
 This replaces [decision 0105](0105-the-builder-ends-with-a-typed-finish.md)

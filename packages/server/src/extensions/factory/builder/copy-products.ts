@@ -90,7 +90,7 @@ export function noScreenshotsSection(why: string): string {
   return `## No screenshots this turn
 
 Your browser did not start (${why}), so its tools are not there and you cannot take a screenshot this turn. That is not yours to solve: never write a script, a test or a temporary file to take one, and never look for a browser program of your own.
-Describe what you saw in words instead (the steps you tried and what happened), by reading the code and running the product's tests where that shows it. Say when you finish that screenshots are missing because the browser did not start.`;
+Describe what you saw in words instead (the steps you tried and what happened), by reading the code and running the product's tests where that shows it. Say on the card's page that screenshots are missing because the browser did not start.`;
 }
 
 // What a turn that must look at a page says when it has no browser: it

@@ -28,4 +28,3 @@ When the plan is for a card on the board (the `factory` skill picked it), the pe
   commit the prototype on its branch ("Prototype for #<number>"), push it (`git push -u origin factory/issue-<number>`), write the plan into a file, and run `npx software-factory card agree <number> --plan-file <file> --prototype factory/issue-<number>`.
   It writes the plan into the card, notes who agreed and when, and moves the card to ready for the builder, unless it leaves a decision to the owner: the question goes on the card, which waits in the backlog.
   Without a prototype, leave out `--prototype`.
-  Then commit the run file with its agreed plan.

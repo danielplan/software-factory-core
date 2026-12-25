@@ -88,7 +88,7 @@ the builder and Try it work from the same pages.
    (`packages/skills/skills/build/docs/design-rules.md`). No hand-off,
    no rule. A rule understood wrong is corrected with a comment on the pull
    request before it is merged.
-4. It writes `Learned: <rule>` in the card's run file, a line each.
+4. It writes `Learned: <rule>` on the card's page, a line each.
 
 ## Where it lives
 

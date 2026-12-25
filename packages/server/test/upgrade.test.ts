@@ -399,7 +399,7 @@ test("0.14.0 names runs after their card in the rules and the runs' README, and 
   );
   assert.match(
     readFileSync(join(root, "AGENTS.md"), "utf8"),
-    /opens a run file named after its card, `runs\/issue-<card number>-short-name\.md`/,
+    /gives every card one page, `runs\/issue-<card number>-short-name\.md`/,
   );
   assert.match(
     readFileSync(join(root, "runs", "README.md"), "utf8"),

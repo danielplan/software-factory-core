@@ -6,6 +6,13 @@ import { type ReactNode, isValidElement, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { inProject } from "@/api/project";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { useDiagram } from "@/lib/diagram";
 import { cardPictureSrc, mermaidOf } from "@/lib/card-picture";
 
@@ -22,16 +29,41 @@ export function CardPicture({
         {t("words.pictureMissing")}
       </span>
     );
+  const shown = inProject(address);
   return (
-    <img
-      src={inProject(address)}
-      alt={alt ?? ""}
-      loading="lazy"
-      onError={() => {
-        setLost(true);
-      }}
-      className="block h-auto max-w-full rounded-lg border border-line-soft"
-    />
+    <Dialog>
+      <DialogTrigger
+        type="button"
+        aria-label={t("words.pictureEnlarge", { name: alt ?? "" })}
+        className="block w-fit max-w-full cursor-zoom-in rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      >
+        <img
+          src={shown}
+          alt={alt ?? ""}
+          loading="lazy"
+          onError={() => {
+            setLost(true);
+          }}
+          className="block h-auto max-h-[300px] max-w-full rounded-lg border border-line-soft"
+        />
+      </DialogTrigger>
+      <DialogContent
+        showCloseButton={false}
+        aria-describedby={undefined}
+        className="w-auto max-w-[calc(100%-2rem)] border-0 bg-transparent p-0 shadow-none sm:max-w-[calc(100%-4rem)]"
+      >
+        <DialogTitle className="sr-only">
+          {alt || t("words.picture")}
+        </DialogTitle>
+        <DialogClose className="cursor-zoom-out">
+          <img
+            src={shown}
+            alt={alt ?? ""}
+            className="max-h-[calc(100vh-4rem)] w-[min(1100px,calc(100vw-4rem))] rounded-lg bg-card object-contain"
+          />
+        </DialogClose>
+      </DialogContent>
+    </Dialog>
   );
 }
 

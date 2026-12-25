@@ -47,11 +47,9 @@ as `factory/issue-<n>-kept-<commit>`.
 
 ## A card picked up again
 
-The builder writes the card's run file itself, so a session that stopped
-early (to ask, say) can leave none, and so can work that never left another
-computer. A continued card is told to read the run file only when its copy has
-one (`builder/run-file.ts`). Otherwise it is told to check what the branch
-already holds, open a new run file from the card's plan and carry on.
+The card's page is on its branch, so a session goes on from what an earlier
+one wrote, when there is one. A card built before, with its pull request open,
+is told the owner asked for a change (`builder/step-message.ts`).
 
 ## When the folder goes
 

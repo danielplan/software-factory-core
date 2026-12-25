@@ -59,6 +59,15 @@ export function stepDoes(
     : firstSentence(step.about);
 }
 
+// What the step is, for the panel: the core's steps in the language shown,
+// any other in all the words it gave.
+export function stepAbout(
+  step: Named & { about: string | null },
+  t: TFunction,
+): string | null {
+  return isCore(step.id) ? stepDoes(step, t) : step.about;
+}
+
 // A step's name as the sign says it (the server's name), in the language
 // shown: found on the line by that name.
 export function stepNamer(

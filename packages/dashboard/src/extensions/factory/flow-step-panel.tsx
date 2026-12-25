@@ -18,7 +18,7 @@ import {
   type StepMark,
 } from "./flow-layout";
 import { whenWords } from "./flow-words";
-import { stepName } from "./step-names";
+import { stepAbout, stepName } from "./step-names";
 
 const CHIP =
   "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11.5px] [&_svg]:size-3";
@@ -152,7 +152,9 @@ export function FlowStepPanel({
       <div className="grid gap-2">
         <h3 className="pr-8 text-base font-semibold">{stepName(step, t)}</h3>
         <Chips step={step} from={from} />
-        <p className="text-[13.5px] text-muted-foreground">{step.about}</p>
+        <p className="text-[13.5px] text-muted-foreground">
+          {stepAbout(step, t)}
+        </p>
       </div>
       {mark && card && (
         <p

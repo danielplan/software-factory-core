@@ -17,6 +17,8 @@ All tests have passed. Look at what they can't show.
 
 **Write the card's page** for the person who decides whether it is merged. They haven't seen any of this. What is different now, what did you try, what did you find? Show it with pictures where a picture says it better. Write it your way; there is no form.
 
+Only pictures of the finished version, each showing something new. Before and after show the same moment.
+
 Kobble needs only one thing from it: tick what you saw, and leave open what you didn't.
 
 ```
@@ -29,7 +31,7 @@ Kobble needs only one thing from it: tick what you saw, and leave open what you 
   Why you couldn't see it, and how they could.
 ```
 
-The text under a line opens when they click it. An open line is fine. A tick for something you didn't see is not.
+The text under a line opens when they click it. Leave a line open only when you really couldn't see it, not because it takes longer. A tick for something you didn't see is not.
 
 **Then end with one of these:**
 

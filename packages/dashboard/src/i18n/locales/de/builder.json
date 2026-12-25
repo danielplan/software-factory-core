@@ -36,7 +36,7 @@
   "why": {
     "checksFailed": "Die Prüfungen blieben nach drei Versuchen rot.",
     "failed": "Der Baumeister konnte sie nicht fertigstellen.",
-    "outOfSessions": "Er hat seine fünf Sitzungen gebraucht und ist noch nicht fertig. Weiter gibt ihm fünf weitere.",
+    "outOfSessions": "Er hat seine fünf Sitzungen gebraucht und ist noch nicht fertig. Nochmal versuchen gibt ihm fünf weitere.",
     "asks": "Der Baumeister fragt: {{question}}",
     "stopped": "Der Baumeister hat angehalten und fragt dich.",
     "byHand": "Ihr Branch ist in `{{folder}}` geöffnet.",

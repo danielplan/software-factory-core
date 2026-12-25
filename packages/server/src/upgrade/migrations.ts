@@ -24,6 +24,7 @@ import { moveOut } from "./move-out.ts";
 import { projectFilesSaid } from "../project-files.ts";
 import { companyOf } from "./company-of.ts";
 import { decisionNumbers } from "./decision-numbers.ts";
+import { cardPageSaid } from "./card-page-said.ts";
 import { designPagesNamed } from "./design-pages.ts";
 import { kindsKitsNowKnow } from "./kinds-kits.ts";
 import { knowledgeShape } from "./knowledge-shape.ts";
@@ -218,6 +219,12 @@ export const MIGRATIONS: Migration[] = [
     about:
       "A decision takes its card's number, and the list of decisions is written from the records",
     run: ({ root }) => decisionNumbers(root),
+  },
+  {
+    version: "0.16.8",
+    about:
+      "A card has one page in place of the run file: your ground rules say so",
+    run: ({ root }) => cardPageSaid(root),
   },
 ];
 

@@ -38,7 +38,7 @@
   "why": {
     "checksFailed": "I controlli sono rimasti rossi dopo tre tentativi.",
     "failed": "Il costruttore non è riuscito a finirla.",
-    "outOfSessions": "Ha usato le sue cinque sessioni e non ha ancora finito. Continua gliene dà altre cinque.",
+    "outOfSessions": "Ha usato le sue cinque sessioni e non ha ancora finito. Con Riprova ne ha altre cinque.",
     "asks": "Il costruttore chiede: {{question}}",
     "stopped": "Il costruttore si è fermato e ti chiede.",
     "byHand": "Il suo branch è aperto in `{{folder}}`.",

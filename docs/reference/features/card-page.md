@@ -42,8 +42,10 @@ One page per card, kept with the card's run files on its branch. Whoever tries
 it writes it, in their own words: a heading, what is different, pictures
 (`![what it shows](issue-7-name.png)`), and lines to tick, with what is under a
 line indented below it. Pictures are linked in the pushed commit, so they open
-where the code lives. The page opens the pull request; a card built again gets
-the new page as a comment there.
+where the code lives, also with a board kept on this computer; a tap shows one
+large. The page opens the pull request; a card built again gets the new page as
+a comment there. A card that merged by itself keeps its page on the note that
+says it merged, so Done shows it too.
 
 A page with no ticks says nothing about what was proven: the card shows no
 number, waits in Review and can be merged. A page Try it did not write is asked

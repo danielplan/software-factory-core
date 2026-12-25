@@ -36,7 +36,7 @@
   "why": {
     "checksFailed": "The checks stayed red after three tries.",
     "failed": "The builder could not finish it.",
-    "outOfSessions": "It used its five sessions and is not finished yet. Continue gives it five more.",
+    "outOfSessions": "It used its five sessions and is not finished yet. Let it try again, and it gets five more.",
     "asks": "The builder asks: {{question}}",
     "stopped": "The builder stopped and asks you.",
     "byHand": "Its branch is open in `{{folder}}`.",

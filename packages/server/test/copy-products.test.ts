@@ -89,7 +89,7 @@ function browser() {
 
 // A turn whose browser did not start is told plainly what to do instead, so
 // it does not build a screenshot tool of its own (#421).
-test("a turn without a browser is told: no screenshots, say what you saw, build no tool, and say so in the Result", () => {
+test("a turn without a browser is told: no screenshots, say what you saw, build no tool, and say so on the card's page", () => {
   const copy = copyWithShop();
   const prompt = withScreenshots("Task\n\n## Your answer\nEnd.", copy, 7, {
     browser: null,
@@ -99,7 +99,7 @@ test("a turn without a browser is told: no screenshots, say what you saw, build 
   assert.match(prompt, /it did not start/);
   assert.match(prompt, /never write a script, a test or a temporary file/);
   assert.match(prompt, /in words/);
-  assert.match(prompt, /when you finish/);
+  assert.match(prompt, /on the card.s page/);
   assert.doesNotMatch(prompt, /## Your screenshots/);
   assert.ok(
     prompt.indexOf("No screenshots") < prompt.indexOf("## Your answer"),

@@ -54,9 +54,6 @@ const END_STEPS = new Map<string, EndStep>([
 // times, a minute each at most.
 const OPEN_WITHIN_MS = 4 * 60_000;
 
-// How often red tests go back to be fixed (flow-steps.ts).
-const FIX_ROUNDS = 3;
-
 export class BuildLine {
   private readonly tools: EndTools;
   // The steps with a conversation of their own (try-step.ts).
@@ -229,7 +226,7 @@ export class BuildLine {
 
   private async fixChecks(input: StepInput): Promise<Outcome> {
     const [answer] = await this.watched(() =>
-      this.work(TASKS.redTests(input.round, FIX_ROUNDS), input.report),
+      this.work(TASKS.redTests, input.report),
     );
     return outcomeOf(answer);
   }
