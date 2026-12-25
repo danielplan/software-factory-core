@@ -9,20 +9,22 @@ import type { FlowView } from "../../api/schemas/flow.ts";
 // The ids of the core's own steps (server: factory/flow-steps.ts), the ones
 // whose words are in the catalogue. Not the line: its steps and their order
 // come from the server.
+// Steps the line no longer has, still named in the runs that walked them.
+export const RETIRED_STEPS = ["refactor", "record-learnings"] as const;
+
 export const CORE_STEPS = [
   "take",
   "sync",
   "resolve-conflicts",
   "check-main",
   "implement",
-  "refactor",
   "check-feature",
-  "record-learnings",
   "checks",
   "fix-checks",
   "pull-request",
   "proven",
   "merge",
+  ...RETIRED_STEPS,
 ] as const;
 
 type CoreStep = (typeof CORE_STEPS)[number];
