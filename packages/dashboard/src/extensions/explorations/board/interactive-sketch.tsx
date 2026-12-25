@@ -17,6 +17,7 @@ import { HtmlDrawing } from "./drawing-html";
 import { type SketchMessage, sketchMessage } from "./sketch-messages";
 import type { SketchAnswer } from "./sketch-answer";
 import { SketchSend } from "./sketch-send";
+import { sketchSuspects } from "./sketch-suspects";
 import { watchSketch } from "./sketch-watch";
 
 export type SentAnswer = SketchAnswer & { html?: string };
@@ -121,23 +122,49 @@ function useStopped(
   return [stopped, stop] as const;
 }
 
-// Stops a sketch gone silent, and starts watching again with a new document.
+// Watches a sketch gone silent, and starts again with a new document. Since
+// one that never ends silences the others too, which is at fault is found out
+// (sketch-suspects.ts): meanwhile this one may be held, its frame taken away.
 function useWatch(
   stopped: object | null,
   document: object,
-  heard: { current: number },
+  refs: {
+    frame: { current: HTMLIFrameElement | null };
+    heard: { current: number };
+    picture: { current: string | undefined };
+  },
   stop: () => void,
-): void {
+): { picture?: string } | null {
+  const { frame, heard, picture } = refs;
+  const [held, setHeld] = useState<{ picture?: string } | null>(null);
   const latest = useRef(stop);
   useEffect(() => {
     latest.current = stop;
   });
   useEffect(() => {
     if (stopped) return;
-    return watchSketch(heard, () => {
-      latest.current();
+    return sketchSuspects.join({
+      hold: (now) => {
+        heard.current = 0;
+        setHeld(now ? { picture: picture.current } : null);
+      },
+      alive: () => Date.now() - heard.current < 1200,
+      focused: () =>
+        frame.current !== null &&
+        globalThis.document.activeElement === frame.current,
+      stop: () => {
+        setHeld(null);
+        latest.current();
+      },
     });
-  }, [stopped, document, heard]);
+  }, [stopped, frame, heard, picture]);
+  useEffect(() => {
+    if (stopped || held) return;
+    return watchSketch(heard, () => {
+      sketchSuspects.silent();
+    });
+  }, [stopped, held, document, heard]);
+  return held;
 }
 
 export function InteractiveSketch(props: Props) {
@@ -194,10 +221,12 @@ function Sketch({
       if (atOnce) send(withPicture({ words, state }, picture.current));
     },
   });
-  useWatch(stopped, built, heard, stop);
+  const held = useWatch(stopped, built, { frame, heard, picture }, stop);
 
   const drawing = { sketch, tokens, notesHidden, onNeed };
   if (stopped) return <Stopped {...drawing} html={stopped.picture ?? html} />;
+  // Held for a moment while the one at fault is found: its last picture.
+  if (held) return <HtmlDrawing {...drawing} html={held.picture ?? html} />;
   return (
     <>
       <iframe
