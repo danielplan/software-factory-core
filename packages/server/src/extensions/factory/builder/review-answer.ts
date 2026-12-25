@@ -46,6 +46,10 @@ export function answerOf(check: CheckResult | null): Written | null {
   };
 }
 
+// Without a Proof the only answer kept is "broken".
+const brokenOnly = (written: Written | null): ReviewAnswer | null =>
+  written?.kind === "broken" ? { ...written, tried: false } : null;
+
 // The answer, corrected. Only a card with a feature check (a Proof) has one,
 // but for "broken": changes a second look asks for come with no Proof
 // (proven-step.ts).
@@ -65,8 +69,7 @@ export function decideAnswer(
     again: false,
   },
 ): ReviewAnswer | null {
-  if (proof === null)
-    return written?.kind === "broken" ? { ...written, tried: false } : null;
+  if (proof === null) return brokenOnly(written);
   const said = (kind: AnswerKind, keep: boolean): ReviewAnswer => ({
     kind,
     say: keep ? (written?.say ?? "") : "",
