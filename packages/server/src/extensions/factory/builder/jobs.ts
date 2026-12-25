@@ -37,7 +37,7 @@ import { type Pause, Paused, pauseOf } from "./usage-limit.ts";
 import { StatusKeeper } from "./status-keeper.ts";
 import { type Place, Stopping } from "./stopping.ts";
 import { lookingAt, waitForTools, withTools } from "./tools-pause.ts";
-import type { MergeJob } from "./merge-queue.ts";
+import type { MergeJob, Ran } from "./merge-queue.ts";
 import { type MergeWatch, runMerge } from "./merge-run.ts";
 import {
   descriptionOf,
@@ -144,11 +144,7 @@ export class Jobs {
 
   // A merge or Resolve the owner asked for, or one a build handed on
   // (merge-run.ts).
-  async merge(
-    job: MergeJob,
-    card: BoardCard,
-    on: MergeWatch,
-  ): Promise<{ retryAt?: Date }> {
+  async merge(job: MergeJob, card: BoardCard, on: MergeWatch): Promise<Ran> {
     return await runMerge(
       {
         options: this.options,

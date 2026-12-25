@@ -182,3 +182,38 @@ test("Resolve: main brought in and tested on the spot, nothing merged", async ()
   assert.equal(notesOf(stage.kept.get(2)).at(-1), "caught-up");
   assert.match(lastOf(stage.kept.get(2)), /Kept both greetings/);
 });
+
+test("Merge pressed while a Resolve runs: it merges once the tests passed", async () => {
+  const stage = await inReview();
+  await mainMoves(stage.folder, "app/HELLO-2.md", "Hi");
+  const reached = stage.gates.close("tests");
+  stage.work.merges.add(2, false);
+  await reached;
+  stage.work.merges.add(2, true);
+  stage.gates.open("tests");
+  await settled(stage.work);
+
+  assert.equal(stage.kept.get(2)?.stage, "done");
+  assert.ok(await onMain(stage.folder, "app/HELLO-2.md"));
+  assert.equal(notesOf(stage.kept.get(2)).at(-1), "merged");
+  assert.equal(stage.trees.length, 1, "the same code is not tested twice");
+  assert.equal(stage.trees[0], await mainTree(stage.folder));
+});
+
+test("Merge pressed while a Resolve gets stuck: the one question stands", async () => {
+  const stage = await inReview({ cannotSettle: true });
+  await mainMoves(stage.folder, "app/HELLO-2.md", "Hi");
+  const reached = stage.gates.close("settle");
+  stage.work.merges.add(2, false);
+  await reached;
+  stage.work.merges.add(2, true);
+  stage.gates.open("settle");
+  await settled(stage.work);
+
+  assert.equal(stage.kept.get(2)?.stage, "review");
+  assert.equal(
+    notesOf(stage.kept.get(2)).filter((note) => note === "blocked").length,
+    1,
+  );
+  assert.ok(!mergeSteps(stage.runs).includes("merge"));
+});

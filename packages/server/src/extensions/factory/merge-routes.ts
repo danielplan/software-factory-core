@@ -93,7 +93,6 @@ export async function mergeOne(
   const { cards, host, queue, ready } = merges;
   if (!host.merge)
     throw new Refused("Merge it where the code lives, on its own page.");
-  if (queue.has(number)) return queued(merges, number, true);
   if (!anyway) {
     const unproven = notProvenIn((await cards.show(number)).comments);
     if (unproven.length > 0)
@@ -101,6 +100,7 @@ export async function mergeOne(
         `#${String(number)} has something not seen: ${sentences(unproven)} Look at it yourself, then merge it anyway.`,
       );
   }
+  if (queue.has(number)) return queued(merges, number, true);
   const pr = await openPullRequest(merges, number);
   if (!queue.busy() && !pr.conflicting && (await ready(number))) {
     try {

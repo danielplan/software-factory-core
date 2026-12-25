@@ -47,7 +47,8 @@ changed is said in the note.
 - One merge at a time (`builder/merge-queue.ts`); the next says "Merges after
   #942". A card merging by itself whose main moved joins the same line.
 - **Stop** works until the merge itself; what was committed is kept. A test
-  run already going finishes first.
+  run already going finishes first. A card merging by itself goes to Review,
+  as it does when its merge fails, so the builder never takes it up again.
 - It stops only with one question on the card in Review: a clash it cannot
   settle, or tests still red. Main moving on starts it again, three times.
 

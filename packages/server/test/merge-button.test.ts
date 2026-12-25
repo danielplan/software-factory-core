@@ -27,6 +27,7 @@ import {
 } from "../src/extensions/factory/builder/turn.ts";
 import {
   mergeOne,
+  mergeRoutes,
   resolveOne,
 } from "../src/extensions/factory/merge-routes.ts";
 import { Refused } from "../src/refused.ts";
@@ -315,4 +316,29 @@ test("Merge: a card with something not proven is refused with the line, and merg
     merged: 9,
   });
   assert.deepEqual(merged, [9]);
+});
+
+test("Merge on a card already in line for a Resolve still asks about what is not proven", async () => {
+  const { cards } = unprovenBoard();
+  const { pullRequests, merged } = host({});
+  const { queue, take, added } = pretendQueue();
+  queue.add(4, false);
+  const routes = mergeRoutes(
+    () => ({ cards }),
+    () => pullRequests,
+    () => ({ queue, take }),
+    holdsMain,
+  );
+  const press = (body: object) =>
+    Promise.resolve(
+      routes["POST /api/kobble/factory/merge"]?.(
+        { number: 4, ...body },
+        new URL("http://kobble.test/x"),
+      ),
+    );
+  await assert.rejects(press({}), /The data changes on screen\./);
+  assert.deepEqual(added, [{ number: 4, merge: false }]);
+  assert.deepEqual(merged, []);
+  await press({ anyway: true });
+  assert.deepEqual(added.at(-1), { number: 4, merge: true });
 });

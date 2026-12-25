@@ -55,3 +55,22 @@ Pictures: `issue-962-board-en.png`, `-phone-it.png`, `-phone-de.png`,
 3. **The board at phone width**, merge states put into the board's answer in
    the browser: the lines, Stop, Resolve and Merge fit.
    ![phone](factory/runs/issue-962-check-phone-en.png)
+
+## Fixes after the feature check, round 1
+
+Each test failed before its fix.
+
+1. **Stop on a card that merges by itself** now holds, running or waiting in
+   line: a stopped job is kept, marked stopped, until it took the card to
+   Review (also after a restart). A merge that stops on an error moves it to
+   Review too. A card another computer took over stays as it is: it is theirs.
+   Tests: `merge-job-handoff.test.ts` (also the hand-off itself),
+   `merge-queue.test.ts`.
+2. **Merge pressed while a Resolve runs**: once the Resolve got through, the
+   job runs again as a merge, without testing the same code twice. A Resolve
+   that stops on a question stays at that question. `merge-job.test.ts`.
+3. **Not proven** is asked before anything else, also for a card already in
+   line. `merge-button.test.ts`.
+
+`npm run verify:all` passes: 2585 tests, none failing. Nothing on screen
+changed.
