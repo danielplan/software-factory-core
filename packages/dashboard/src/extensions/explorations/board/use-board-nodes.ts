@@ -13,6 +13,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ExplorationPage } from "@/api/client";
 
 import { arrangeGroups, type Frame } from "@/lib/group-layout";
+import { onPhone } from "./on-phone";
 import {
   edgesOf,
   isOpenWay,
@@ -74,6 +75,7 @@ export function useBoardNodes(
     void arrangeGroups(
       boxesOf(latest.current.nodes),
       latest.current.edges,
+      onPhone(),
     ).then((laidOut) => {
       if (stale) return;
       const { places } = laidOut;

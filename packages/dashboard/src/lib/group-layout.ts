@@ -166,6 +166,7 @@ function wayColumnOf(boxes: GroupedBox[]) {
 export async function arrangeGroups(
   boxes: GroupedBox[],
   arrows: { id: string; source: string; target: string }[],
+  narrow = false,
 ): Promise<{ places: Map<string, Point>; frames: Frame[] }> {
   const groups = groupsOf(boxes);
   const packed = new Map<string, Packed>();
@@ -187,7 +188,10 @@ export async function arrangeGroups(
       ? [{ id: WAYS, width: ways.column.width, height: ways.column.height }]
       : []),
   ];
-  const laidOut = await arrange(top, topArrows(arrows, owner));
+  // On a phone everything stands below each other, in order.
+  const laidOut = narrow
+    ? columnOf(top).places
+    : await arrange(top, topArrows(arrows, owner));
   const placed = new Map(
     boxes.flatMap((box) => (box.place ? [[box.id, box.place] as const] : [])),
   );
