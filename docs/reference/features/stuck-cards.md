@@ -13,6 +13,9 @@ waits (a full disk, no internet, the AI's limit, a failed try) is a
 
 ## The bar
 
+The board judges its cards only while Bolt (or Sprocket on the cards) is
+switched on, so the bar fills only then.
+
 While a card waits, an amber **Stuck** bar is above the board with how many
 wait for you, one tile each: its kind, how long it has waited and its title
 (`stuck-bar.tsx`). Wide screens put the tiles side by side, a phone stacks

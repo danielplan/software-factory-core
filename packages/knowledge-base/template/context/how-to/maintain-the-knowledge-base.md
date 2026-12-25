@@ -30,7 +30,6 @@ explain at length. Link to the other kind instead.
 | ----------------------------------------------------------------------- | ------------------------------------------------ |
 | What a product feature does, its rules, where it lives, what is checked | `reference/features/<feature>.md`                |
 | How this company builds a kind of product, beyond its kit's rules       | `reference/conventions/<kind>.md`                |
-| A trap we hit and how to avoid it                                       | `reference/lessons/<kind>.md`                    |
 | The steps for a task someone will repeat                                | `how-to/<task>.md`                               |
 | Product intent: the people who use it, their journeys, open questions   | `explanation/<topic>.md`                         |
 | A choice that was accepted, with the options and why                    | `decisions/NNNN-<choice>.md`                     |

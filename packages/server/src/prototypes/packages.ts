@@ -59,7 +59,7 @@ async function cloneAll(
       const to = join(copy, folder, PACKAGES);
       if (!existsSync(from) || existsSync(to)) return;
       const passing = join(copy, folder, CLONING);
-      rmSync(passing, { recursive: true, force: true });
+      clear(passing);
       try {
         mkdirSync(passing);
         await clone(from, join(passing, PACKAGES));
@@ -67,9 +67,19 @@ async function cloneAll(
       } catch {
         // The project's own start installs them.
       }
-      rmSync(passing, { recursive: true, force: true });
+      clear(passing);
     }),
   );
+}
+
+// Clearing away a passing folder is best effort: one that cannot be removed
+// (a half copy still being written) must not stop the copy's start.
+function clear(folder: string): void {
+  try {
+    rmSync(folder, { recursive: true, force: true });
+  } catch (error) {
+    process.stderr.write(`Left ${folder} in place: ${String(error)}\n`);
+  }
 }
 
 // The copy's folders with a package.json git keeps ("" for the root).

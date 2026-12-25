@@ -77,6 +77,8 @@ const HISTORY_AGE = RUN_HISTORY_DAYS * 24 * 60 * 60_000;
 const MAX_HISTORY = 5000;
 const FILE = "build-runs.json";
 
+// The step a stopped card is lit on comes from here, not from its comments: a
+// made-up card needs its runs written here too, the last one `stopped`.
 export const runsFileIn = (copies: string) => join(copies, FILE);
 
 // The runs kept in the file, oldest first; none when there is no file yet

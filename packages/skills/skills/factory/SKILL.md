@@ -20,7 +20,7 @@ The skills for the work:
 - **Try it with fresh eyes → [`try-it`](../try-it/SKILL.md).** Somebody who did not build it uses it like a person and writes the card's page.
 - **Once it is ready → [`demo`](../demo/SKILL.md).** It runs the result, provides a useful way to try it and reports the limits of verification.
 
-When the person asks to remember something, or the work taught something the next one needs, write it into the knowledge base (`docs/`): a convention, a lesson, a decision, a design rule ([how a rule is kept](../build/docs/screens.md)).
+When the person asks to remember something, or the work settled something the next one needs, write it into the knowledge base (`docs/`): a convention, a decision, a design rule ([how a rule is kept](../build/docs/screens.md)).
 
 Read each skill when you need it.
 
