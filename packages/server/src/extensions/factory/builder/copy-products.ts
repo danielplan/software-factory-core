@@ -10,6 +10,8 @@ import { join, relative, resolve } from "node:path";
 import { beforeAnswer } from "../../../extension-guides.ts";
 import type { Browser, BrowserWish } from "../../../kobble/browser.ts";
 import type { BoardCard } from "./decide.ts";
+import { bugCheck, bugSection } from "./bug-check.ts";
+import type { BugCheck } from "./check-result.ts";
 import { withCheckControl } from "./check-control.ts";
 import type { Ending } from "./endings.ts";
 import { stepPrompt } from "./prompts.ts";
@@ -261,9 +263,9 @@ export async function ownStepPrompt(
     beforeAnswer(beforeAnswer(prompt, run), shots),
     productsSection(copy, tools.available, started),
   );
-  return step.skill === "check-feature"
-    ? beforeAnswer(products, doubtsSection(tools.doubts?.() ?? []))
-    : products;
+  if (step.skill !== "check-feature") return products;
+  const doubted = beforeAnswer(products, doubtsSection(tools.doubts?.() ?? []));
+  return beforeAnswer(doubted, bugSection(tools.card));
 }
 
 // What a turn needs besides its prompt: a browser, what its session is told
@@ -272,6 +274,7 @@ export type StepNeeds = {
   browser: boolean;
   env?: Record<string, string>;
   doubts?: string[];
+  bug?: BugCheck;
 };
 
 // The step's turn in its own conversation, its copy's products with a
@@ -322,6 +325,9 @@ export async function ownStepTurn<A>(
                 ...(control ? { env: control.env } : {}),
                 ...(step.skill === "check-feature" && tools.doubts
                   ? { doubts: tools.doubts() }
+                  : {}),
+                ...(step.skill === "check-feature"
+                  ? bugCheck(tools.card, conversation.resume)
                   : {}),
               },
               ending,

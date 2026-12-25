@@ -44,6 +44,13 @@ export const CHECK_FIELDS = {
   waived: maybe(
     "done, only when the owner wrote that no proof is needed: their words, and which promises they cover.",
   ),
+  cause: z
+    .object({
+      verdict: z.enum(["corrected", "covered-up", "cant-tell"]),
+      why: maybe("Not corrected: what covers it up, or could not be shown."),
+    })
+    .optional()
+    .describe("done, a bug: was the cause corrected, or only covered up?"),
   not_checked: z
     .array(z.string().trim())
     .optional()
@@ -123,11 +130,29 @@ function doubtProblems(input: CheckInput, doubts: string[]): string[] {
   );
 }
 
+// A bug's card: whether the check looks again, after sending it back.
+export type BugCheck = { again: boolean };
+
+function causeProblems(input: CheckInput, bug: BugCheck | undefined): string[] {
+  if (!bug) return [];
+  const cause = input.cause;
+  if (!cause)
+    return ["`cause`: for a bug, was it corrected or only covered up?"];
+  if (cause.verdict !== "corrected" && !cause.why)
+    return ["`cause`: `why`, what covers it up or could not be shown"];
+  if (cause.verdict === "covered-up" && !bug.again)
+    return [
+      "`cause`: it is only covered up, so end `back` with what to correct",
+    ];
+  return [];
+}
+
 // What a check's `done` still lacks, a line each; none: it is whole.
 export function checkProblems(
   input: CheckInput,
   copy: string,
   doubts: string[] = [],
+  bug?: BugCheck,
 ): string[] {
   const promises = input.promises ?? [];
   const open = input.try_it?.open;
@@ -137,6 +162,7 @@ export function checkProblems(
       : []),
     ...promises.flatMap((one, at) => promiseProblems(copy, one, at)),
     ...doubtProblems(input, doubts),
+    ...causeProblems(input, bug),
     ...nextStepProblems(input),
     ...(open && !PATH.test(open)
       ? ["`try_it`: `open` is a path of the product, starting with /"]

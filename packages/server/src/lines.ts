@@ -17,6 +17,8 @@ import {
   type TeamLine,
 } from "@software-factory/core";
 
+import { typeOf } from "./cards/cards.ts";
+
 export type TeamLines = { lines: TeamLine[]; problems: string[] };
 
 // The team's lines on the default line, from the factory's folder.
@@ -43,7 +45,14 @@ export function cardFlow(
   labels: string[],
 ): FlowLine {
   const line = lineOf(labels, teamLines(root, flow).lines);
-  return line ? narrowFlow(flow, line) : flow;
+  if (!line) return flow;
+  // A bug's fix is always checked: the check asks whether it corrects the
+  // cause (cards labelled "type: bug").
+  const leaveOut =
+    typeOf(labels) === "bug"
+      ? line.leaveOut.filter((step) => step !== "check-feature")
+      : line.leaveOut;
+  return narrowFlow(flow, { ...line, leaveOut });
 }
 
 // The installed extensions' line, as the factory's files are now; none

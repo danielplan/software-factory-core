@@ -8,6 +8,7 @@
 import { Refused } from "../../../refused.ts";
 import {
   checkProblems,
+  type BugCheck,
   type CheckInput,
   checkResultOf,
   type CheckResult,
@@ -66,6 +67,8 @@ export type Session = {
   copy: string;
   // The builder's doubts a feature check must answer.
   doubts?: string[];
+  // A feature check of a bug: its finish says how the cause was treated.
+  bug?: BugCheck;
 };
 
 // What each result must have, by field, with what it is.
@@ -108,7 +111,7 @@ const has = (value: unknown): boolean =>
 function missingOf(
   input: FinishInput,
   result: StepResult,
-  { ending, copy, doubts }: Session,
+  { ending, copy, doubts, bug }: Session,
 ): string[] {
   const record = input as Record<string, unknown>;
   const lacking = Object.entries(REQUIRED[result])
@@ -119,7 +122,7 @@ function missingOf(
   if (result === "done" && ending === "build")
     lacking.push(...pictureProblems(input.pictures, copy));
   if (result === "done" && ending === "check")
-    lacking.push(...checkProblems(input, copy, doubts));
+    lacking.push(...checkProblems(input, copy, doubts, bug));
   return lacking;
 }
 

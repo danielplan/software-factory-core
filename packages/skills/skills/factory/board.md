@@ -32,15 +32,14 @@ Use [asking.md](asking.md) for owner questions. For operational issues, see
 
 ## No planning here
 
-The factory does not plan. Work is thought through before it reaches the
-board: in an exploration (the card then carries the agreed plan and its
-prototype) or as a signal that is fixed (the card carries what was
-reported). A card in To do is the go-ahead to build it.
+The factory does not plan: what to build is thought through before it
+reaches the board. A card in To do is the go-ahead.
 
 ## Building (the builder, card in To do)
 
-The card's text is the plan: an agreed plan from an exploration, or a
-signal to fix. You are on the card's branch in the factory's
+The card's text is the plan when an exploration agreed it (with its
+prototype). A signal's card says what is wrong: plan it while building it (a
+bug as [bugs.md](../implement/bugs.md) says). You are on the card's branch in the factory's
 own working copy; it has its own settings files, made from the examples.
 
 - Follow the factory's workflow: open the run file with the agreed plan

@@ -24,12 +24,7 @@ import { dismissSignals, exploreSignals } from "./actions.ts";
 import { handOffGroups } from "./hand-off.ts";
 import { answered } from "./proposals.ts";
 import { describeTouched } from "./describe.ts";
-import {
-  dismissedOf,
-  freshOf,
-  keptOf,
-  stillOpen,
-} from "./sorter-helpers.ts";
+import { dismissedOf, freshOf, keptOf, stillOpen } from "./sorter-helpers.ts";
 import { type Doing, heldSignals, WorkingThings } from "./working.ts";
 import {
   askSieve,

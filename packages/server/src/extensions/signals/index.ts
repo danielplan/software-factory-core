@@ -15,11 +15,7 @@ import { kept } from "../../kobble/records.ts";
 import type { Host, Served } from "../../plugs/extension.ts";
 import { field } from "../../asked.ts";
 import { Refused } from "../../refused.ts";
-import {
-  dismissSignal,
-  exploreSignal,
-  fixSignals,
-} from "./actions.ts";
+import { dismissSignal, exploreSignal, fixSignals } from "./actions.ts";
 import { BacklogSync } from "./backlog.ts";
 import type { Interviews } from "./interviews.ts";
 import type { Sorter } from "./sorter.ts";
