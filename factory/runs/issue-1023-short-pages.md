@@ -38,3 +38,24 @@ owner asked, or told.
 
 - Throwaway copies that link this copy's `node_modules` broke it (an
   `npm ci` in a copy wrote through the links). Repaired with `npm ci`.
+
+## Feature check (25 December)
+
+### Journeys
+
+1. **How it builds.** Factory, How it builds, Build (opened docs/screens.md),
+   Try it, Resolve conflicts: the shorter page lists. No console errors.
+2. **A real card through the new pages** (demo project, #916, a line on the
+   shop's home; #48 and #49 moved to Backlog, builder switched off after).
+   Build and Try it each under a minute: before and after pictures, line under
+   the heading, the part with real items left open honestly.
+3. **Upgrade.** `upgradeFactory` to 0.16.8 on the v0.16.7 example company with
+   the old pages added: four unchanged ones removed, the changed one kept and
+   named with our-way.md.
+
+Not rerun: the builder's side-by-side comparison.
+
+### Later
+
+- The demo project's `factory/.gitignore` lacks `scratch/`, so #916's Build
+  committed its scratch logs (Try it noticed and removed them).
