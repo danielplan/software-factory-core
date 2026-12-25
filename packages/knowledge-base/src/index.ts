@@ -13,6 +13,18 @@ import { HISTORY, indexFiles } from "./paths.ts";
 import type { Problem } from "./problem.ts";
 import { checkRules } from "./rules.ts";
 
+export {
+  DECISION_INDEX,
+  listAside,
+  LIST_COMMAND,
+  listedRecords,
+  listsIn,
+  recordsIn,
+  sinceOf,
+  writeDecisionList,
+  writtenList,
+  writtenLists,
+} from "./decisions.ts";
 export { GIT } from "./git.ts";
 export type { Problem } from "./problem.ts";
 export { LONG_PAGE_WORDS, SKELETON } from "./rules.ts";
