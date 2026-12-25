@@ -1,11 +1,11 @@
 # Starting a copy's products
 
-[Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [The feature check](feature-check.md)
+[Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [Try it, the step](feature-check.md)
 
 **Type:** Reference · Answers: on which ports do a copy's products run, and what does the card say when they do not start?
 
 The factory starts the copy's products with a screen for Implement, the
-feature check, a try-out and a card's Try it, and stops them afterwards
+step Try it, Build, a try-out and a card's Try it button, and stops them afterwards
 (`builder/copy-servers.ts`).
 
 ## Ports of each copy's own
@@ -39,19 +39,9 @@ feature check, a try-out and a card's Try it, and stops them afterwards
   whether its port ever opened (`launcher/src/start-part.ts`).
 - **A held port is named,** an extra one too: the port and, when the program on
   it runs in another folder, that folder. The factory never stops it.
-- **The agent is not run.** What stops it is `ScreensDidNotStart`
-  (`builder/screens-failed.ts`).
-- **At the feature check the card goes on to Review, marked not proven**
-  (`checkOutcome` in `builder/check-ends.ts`). The message is a comment of its
-  own on the card, "The copy did not start", with its lines and code blocks as
-  written. The check's short line on the card only points to it. The card's
-  history in Kobble shows this note in full, not only its title. When the copy
-  also cannot be pushed from, the card stops with the message instead, and the
-  owner's answer resumes at the check, not at Implement (`stoppedAtStep` in
-  `builder/build-runs.ts`,
-  [card 527](../../../runs/issue-527-servers-always-up-retries-resume-at-the-check.md)).
-- **To check it again,** send the card back; the factory has no button that
-  only runs the check.
+- **Try it still runs**, told why, and leaves open what only a running app can
+  show; when a person has to look, it ends `needs you`
+  (`builder/try-turn.ts`). Build goes on the same way.
 - A product that makes its own folder inside a copy's `{data}` starts because
   the factory makes `{data}` itself first (`withEnv` in
   `builder/copy-servers.ts`).

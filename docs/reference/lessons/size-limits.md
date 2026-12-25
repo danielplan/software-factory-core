@@ -84,20 +84,18 @@
   or that repeat a line elsewhere in the guide
   ([card 562](../../../factory/runs/issue-562-sketches-can-be-clicked.md)).
 - **A skill page near its limit gets a page of its own for the new part.**
-  `implement` and `check-feature` sat at 1,196 to 1,199 words, so the detail
-  went to `implement/reach.md` and `check-feature/journeys.md`, and the skill
-  itself kept one short step that links it
+  Two skills of the build line sat at 1,196 to 1,199 words, so the detail
+  went to pages of their own, and each skill itself kept one short step that
+  links it
   ([card 567](../../../factory/runs/issue-567-the-check-looks-at-what-a-change-reaches.md)).
   A line over 300 characters in a skill is refused too: one sentence a line.
 - **A rule for a skill that is over its limit goes where it is read.** The
   plan's new rule went to `plan/with-prototypes.md` (read for a card on the
-  board) and the check's to a new `check-feature/limited.md`, so `SKILL.md`
-  ended no longer than before; the docs went to a page of their own
-  (`limited-feature-check.md`)
+  board) and the check's to a new page, so the skill ended no longer than
+  before; the docs went to a page of their own
   ([card 526](../../../factory/runs/issue-526-feature-check-limited.md)).
-  The same for `factory/board.md` (1,686 words): the whole "built from the
-  prototype" bullet moved to `factory/from-a-prototype.md` with the new rules,
-  and board.md kept a line that links it
+  The same for the factory skill's `board.md`: a long bullet moved to a page
+  of its own and `board.md` kept a line that links it
   ([card 599](../../../factory/runs/issue-599-prototype-states.md)).
   A guide a model reads every turn has a word limit in a test too (Doodle's
   prototype page, 480): a new rule there is paid for by trimming old words.

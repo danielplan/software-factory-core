@@ -32,9 +32,6 @@ chose or found during the run is never a rule. No such words, no rule.
 
 ## Saying it on the card
 
-For each rule you added or changed, write one line in the card's run file
-(`factory/runs/issue-<number>-name.md`):
-`Learned: <the rule in short words>`, in the team's language, for example
-`Learned: a card carries one label, its type`. Replace the line when the rule
-changes; write none when you learned no rule. The factory shows these on the
-card in Review.
+For each rule you added or changed, say it on the card's page in a line, in
+the team's language, for example `Learned: a card carries one label, its
+type`, so they see it in Review.

@@ -13,17 +13,18 @@ special case shows a small chip top right: the step a building card is on,
 lighter beside it, no dot between; **Building** only before the first step
 begins), grey when another computer builds it; **Waiting**, **Hint
 sent**, **Clash** (red border), or a pause or question from the status sign.
-In Review, a card whose run learned design rules says each, **Learned: …**
-([how a rule is learned](knowledge-base.md#design-rules-that-learn-from-the-team)).
 A started card says on which computer it is, and the one this computer is
 building has a blue edge and Bolt at work ([where a card is
-built](building-status.md#on-the-card)). A pull request shows as a link,
-**Merged** once merged. Where a card came from and the account that builds it
-are in its panel. Column heads have an icon, a name and a
-count; **How it builds** is at the head of Building and the **Auto-merge** pill
-at the head of Review, under the name where the column is narrow
-([merging](merging.md); `board-card.tsx`, `card-chip.ts`, `auto-merge.tsx`). Hover and press, signs popping in and
-Bolt hammering show only with motion allowed.
+built](building-status.md#on-the-card)). In Review a card says how much was proven, the open lines by name and has a
+small **Merge** ([a card's page](card-page.md#in-review)); its pull request is
+linked on the opened card only. Elsewhere a pull request shows as a link,
+**Merged** once merged. An answered card says "Your answer is with Bolt: …".
+Where a card came from and the account that builds it are in its panel. Column
+heads have an icon, a name and a count, all four the same height; **How it
+builds** is at the head of Building and the **Auto-merge** switch at the head of
+Review, on the same line as the name ([merging](merging.md);
+`board-card.tsx`, `card-review.tsx`, `card-chip.ts`, `auto-merge.tsx`). Hover
+and press, signs popping in and Bolt hammering show only with motion allowed.
 
 ## The panel
 
@@ -50,9 +51,10 @@ name the team gave it (`stage-line.ts`, `stage-row.tsx`, `step-names.ts`).
 **Card** has one plain status line ("Building, session 2 of 3", "Waiting for your
 answer"), **Pause** or **Resume** and **Back to To do** when no agent works,
 **Needs you** (only while the builder asks something, with its suggested
-answers, an own-answer box, Send and Talk it through), the pull request,
+answers, an own-answer box, Send and Talk it through), in Review the box
+with Merge, Try it and Ask for a change, then the [card's page](card-page.md),
 **What it asks for** (and the agreed plan, folded), the exploration it came
-from and whose factory builds it. **Activity** is the history, a timeline by
+from, whose factory builds it and last the pull request. **Activity** is the history, a timeline by
 day with one short line per builder note and a person's words as a bubble; in
 Review with an open pull request, the ask-for-a-change box is fixed at its
 foot. The status line and the note lines come from the factory's notes on the

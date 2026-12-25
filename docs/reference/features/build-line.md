@@ -12,10 +12,9 @@ first, and the agent, then the owner, only see what is left
 
 1. **Take the card** (In progress, "started") and **sync with main**: the
    latest main is merged into its branch, `factory/issue-<number>`, before
-   any work; a clash goes to **Resolve conflicts** (`resolve-conflicts`),
-   which gets one more go at what still clashes, and what it cannot settle
-   goes back to the team (a run that failed before trying is a failure, not
-   a question). Main may move again while a clash is settled: a second
+   any work; a clash goes to **Resolve conflicts** (a Build turn pointed to
+   `docs/red-tests.md`), which gets one more go at what still clashes, and what it cannot settle
+   goes back to the team. Main may move again while a clash is settled: a second
    clash gets a second round before the card stops. A lessons page that
    clashes (a page of a `lessons/` folder or a `lessons.md`) keeps both
    sides, and a clashing [list of decisions](knowledge-base.md#decisions) is
@@ -35,49 +34,43 @@ first, and the agent, then the owner, only see what is left
    `node_modules` folders and installs once. An upgrade card from an
    earlier Kobble ("Upgrade Kobble to 0.15.0") whose release main already
    pins, or a newer one, is said done ("nothing-to-change") and goes to Done
-   without a conversation (`builder/upgrade-card.ts`). Then
-   [**Check if main fixes it**](main-check.md).
-2. **Build** (`implement`), test-first, running only the tests near the change.
-   The card's text is the plan
-   ([decision 0004](../../decisions/0004-hand-off-card-is-the-plan.md)); a
-   card with a prototype starts from the prototype's code and look
+   without a conversation (`builder/upgrade-card.ts`).
+2. **Build**. It first looks whether there is still something to do; when
+   not, it says so (`nothing to do`) and the card goes to Done with what it
+   saw. Then it builds the whole card its own way, following the short
+   `build` page ([what Kobble reads](card-page.md)). The card's text is the
+   plan ([decision 0004](../../decisions/0004-hand-off-card-is-the-plan.md));
+   a card with a prototype starts from the prototype's code and look
    ([decision 0003](../../decisions/0003-build-from-the-agreed-prototype.md)).
-   The builder builds the whole plan in one go. A session that ends
-   unfinished with nothing wrong is followed by the next, in the same
-   conversation with a short message to go on, and a short note on the card;
-   up to five in a row, and two in a row that add no commit end it. It ends by tidying up what it built
-   (`refactor`) and writing down what it learned (`record-learnings`), with one
-   more round when the branch still owes the knowledge base
-   (`builder/knowledge-kept.ts`). What it says when it is done becomes the
-   pull request's description ([typed finish](stuck-cards.md)). It first looks
-   whether the card's problem still happens; when not, it builds nothing
-   (`already_done`) and the card goes to Done ("nothing-to-change") with what
-   it saw.
+   A session that ends unfinished with nothing wrong is followed by the next;
+   up to five in a row, and two in a row that add no commit end it.
 3. **All tests**, always: main again if it moved (`builder/newest-main.ts`),
    each changed product's checks, the knowledge base's and a team
    extension's checks, then a commit and push through the repository's own
    git hooks ([the builder's checks](factory-checks.md)). Red goes to **Fix
-   the checks** (`fix-checks`), up to three rounds, then all tests again. Only
-   work whose checks pass is pushed; there are no draft pull requests
+   the checks** (a Build turn pointed to `docs/red-tests.md`), up to three
+   rounds, then all tests again. Only work whose checks pass is pushed; there
+   are no draft pull requests
    ([decision 0007](../../decisions/0007-push-only-passing-work.md)).
-4. **Try it** (`check-feature`): a checker that did not build it, in its own
-   conversation, checks what tests cannot show
-   ([the feature check](feature-check.md)): the running product for up to 15
-   minutes where there is something to see, the change and its tests where
-   there is not. What needs changes goes back to Build as a change list
-   (`back`), up to two rounds.
-5. **Merge**: **Open the pull request**, **Everything proven?**, **Merge**
+4. **Try it**: someone who did not build it, in their own conversation, tries
+   it and writes the card's page ([Try it, the step](feature-check.md)).
+   `broken` goes back to Build, twice at most.
+5. **Merge**: **Open the pull request**, **Can it be merged?**, **Merge**
    ([merging](merging.md)). A branch with no change from main has no pull
    request: the card goes to Done.
+
+A step that fails because something went wrong (not a question) is
+[tried again](stuck-and-paused-cards.md#something-went-wrong) before a person
+is asked.
 
 ## The same code is never tested twice
 
 What passed the tests is kept with the card's run as a fingerprint of the
-code, without the runs folder (`builder/kept.ts`): the run file and pictures
-are not code. **Open the pull request** and **Merge** ask whether all tests
+code, without the runs folder (`builder/kept.ts`): the run file, the page and
+pictures are not code. **Open the pull request** and **Merge** ask whether all tests
 passed on exactly this code (Merge also: with the newest main in it); if not,
 the card goes back to **All tests**, three times at most. A word Try it fixed
-in the product is tested again; what it wrote in the run file is only pushed.
+in the product is tested again; its page and pictures are only pushed.
 
 **Try it** is not made again when the card only goes back for the tests,
 unless the product was changed for the card since it was tried (Fix the
@@ -89,7 +82,7 @@ spot, outside this line ([merging](merging.md)).
 The run also keeps that Build finished, so it is not run again after the
 factory closed (`builder/only-pull-request.ts`).
 Cut off while changing the product, it is tried again; a card from before
-0.16.6 stopped at the feature check is tested first.
+0.16.6 stopped at Try it is tested first.
 
 ## The team's own lines
 
@@ -104,7 +97,7 @@ saying what it is for, and the agent steps of the default line it leaves out.
       "id": "short",
       "name": "Short line",
       "about": "Small changes, built and merged quickly.",
-      "leaveOut": ["check-main"]
+      "leaveOut": ["check-feature"]
     }
   ]
 }
@@ -116,10 +109,10 @@ the pull request) are never left out, so every card is still checked and
 goes through a pull request; neither is a step another kept step goes back
 to (Try it goes back to Build), and a fixer goes with the step
 it fixes. A line that breaks these is left out and said among the factory's
-problems. A team's line may also leave out Try it itself (nothing goes back
-to it): its cards then reach Review without that check, so the example above
-keeps it. A line that still names Refactor or Record learnings, steps no
-more, loads all the same, and the upgrade to 0.16.6 takes the names out.
+problems. A line may leave out Try it, as the example does (nothing goes back
+to it): its cards then reach Review without it. A line that still names
+Refactor, Record learnings or Check if main fixes it, steps no more, loads all
+the same.
 "How it builds" offers **Every card** and each line, and an opened card names
 its own.
 

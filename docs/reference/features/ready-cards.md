@@ -47,11 +47,9 @@ do as usual, each waiting for the one before).
 
 A check that cannot answer (no Claude Code, a failed run, a last line that is
 neither `READY` nor `OWNER:`) lets the card through: planning never stops
-because of it. The builder is the second guard: before `implement` it reads
-the plan's steps for an owner decision, and when it meets one it stops at the
-start, asks on the card and ends with `needs_you`, with no code and no
-work around it (`packages/skills/skills/factory/first-look.md`, linked from the guide's "Building"). The
-card goes back to Backlog, stuck.
+because of it. The builder is the second guard: it asks only when the answer
+changes what people get or only a person can allow it (the `build` page), and
+an `ask` puts the card in Backlog, stuck.
 
 ## Where it lives and what was checked
 

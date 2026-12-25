@@ -55,8 +55,8 @@
   (`git add`, `git commit`, `card show`, `card list`; `ALLOWED` in
   `packages/core/src/agents/claude.ts`), the feature check's prompt lists
   its copy's products with their commands and addresses
-  (`builder/copy-products.ts`), and what a session can do is in the
-  factory skill's `session.md`. A check whose command is missing (exit 127) installs the copy's packages afresh and runs once more (#353).
+  (`builder/copy-products.ts`), and what a session can do is in its first
+  message. A check whose command is missing (exit 127) installs the copy's packages afresh and runs once more (#353).
 - **Sieve looked stuck.** The page showed Sieve "Sorting 2 new signals"
   for as long as new signals waited, though nothing sorted them then: a
   person did (Fix, Explore, Dismiss). Since decision 0052 Sieve goes through
