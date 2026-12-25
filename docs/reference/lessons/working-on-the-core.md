@@ -115,6 +115,3 @@
   that is gone answers 404 (`NotFound`), not 409, so the page can tell "no
   page here" from a real problem
   ([card 459](../../../runs/issue-459-normal-page-addresses.md)).
-
-The builder's and the checks' lessons are in
-[the builder and its checks](the-builder-and-its-checks.md).

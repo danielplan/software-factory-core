@@ -31,6 +31,10 @@ const preserve =
   existsSync(marker) &&
   existsSync(join(home, "projects.json")) &&
   readFileSync(marker, "utf8") === fixture;
+// The demo is made afresh at each start, so what was written into it by hand is
+// gone: write it between the seeding and the server. Only a check's restart
+// (FACTORY_CHECK_FIXTURE) keeps it, so a change to the seeding scripts shows
+// there only once they are run on the demo project by hand.
 if (!preserve) {
   seedDemo();
   if (fixture) writeFileSync(marker, fixture);

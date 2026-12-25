@@ -56,6 +56,8 @@ import { SharedWait } from "./usage-limit.ts";
 import { SeenPullRequests } from "./seen-pull-requests.ts";
 import { BuildSigns, type LocalStep } from "./build-sign.ts";
 
+// A card written straight into a board's store shows only at the next reading:
+// ask for one (POST /api/work/refresh, as `npm run demo:case` does).
 export const EVERY_MS = 5 * 60_000;
 
 export type BoardWorkOptions = {

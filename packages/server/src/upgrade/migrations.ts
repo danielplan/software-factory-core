@@ -25,6 +25,7 @@ import { projectFilesSaid } from "../project-files.ts";
 import { companyOf } from "./company-of.ts";
 import { decisionNumbers } from "./decision-numbers.ts";
 import { cardPageSaid } from "./card-page-said.ts";
+import { lessonsNotAsked } from "./lessons-not-asked.ts";
 import { designPagesNamed } from "./design-pages.ts";
 import { kindsKitsNowKnow } from "./kinds-kits.ts";
 import { knowledgeShape } from "./knowledge-shape.ts";
@@ -225,6 +226,11 @@ export const MIGRATIONS: Migration[] = [
     about:
       "A card has one page in place of the run file: your ground rules say so",
     run: ({ root }) => cardPageSaid(root),
+  },
+  {
+    version: "0.16.8",
+    about: "Agents are no longer asked to write lessons pages",
+    run: ({ root }) => lessonsNotAsked(root),
   },
 ];
 

@@ -228,3 +228,24 @@ test("in a git repository, what git ignores is not checked", async () => {
   // The ignored build output is not.
   assert.ok(!found.some((m) => m.startsWith("android/")));
 });
+
+test("a page of history may link to a page taken away since; any other page may not", async () => {
+  const link = "# A run\n\nSee [the lesson](../docs/gone.md).\n";
+  const root = repository({
+    "runs/issue-1.md": link,
+    "notes/today.md": link,
+  });
+  assert.deepEqual(
+    (await checkDocs(root)).map((p) => p.file),
+    ["notes/today.md"],
+  );
+});
+
+test("a project in a folder git ignores is still checked", async () => {
+  const outer = repository({ ".gitignore": "scratch/\n" });
+  execFileSync(GIT, ["init", "-q"], { cwd: outer });
+  const inner = join(outer, "scratch");
+  mkdirSync(inner);
+  writeFileSync(join(inner, "page.md"), "# Page\n\n[gone](gone.md)\n");
+  assert.equal((await checkDocs(inner)).length, 1);
+});
