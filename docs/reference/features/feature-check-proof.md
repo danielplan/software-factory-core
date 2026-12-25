@@ -124,6 +124,5 @@ The description of an open pull request stays about the card. The comment on it
 shows the same layout with what this round made: its pictures, the branch's
 pictures that changed since the round started (folded), and the proof. A card
 that was only checked again shows only the check's proof. A card that only took
-in the newest main (Resolve, Merge), or is handed over a second time because
-main moved before [Merge](merging.md), built nothing, so its comment has words
+in the newest main ([Resolve or Merge](merging.md)) built nothing, so its comment has words
 alone.
