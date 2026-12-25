@@ -53,7 +53,9 @@ test("each condition missing keeps it waiting, and says which", () => {
     [{ ticket: undefined }, "notOnBoard"],
   ] as const)
     assert.equal(waitsFor(clear(over), []), why, JSON.stringify(over));
-  assert.equal(waitsFor(clear(), ["G-1"]), "next");
+  // A person planned it; Sieve's own suggestion holds nothing back.
+  assert.equal(waitsFor(clear({ moved: true }), ["G-1"]), "next");
+  assert.equal(waitsFor(clear({ nextWhy: "Breaks trust." }), ["G-1"]), null);
   // Not a clear bug: only a person sends it.
   assert.equal(waitsFor(clear({ way: "easy" }), []), undefined);
   assert.equal(waitsFor(clear({ type: "wish" }), []), undefined);

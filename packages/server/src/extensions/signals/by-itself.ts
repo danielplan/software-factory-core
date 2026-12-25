@@ -34,8 +34,9 @@ export function waitsFor(
     return undefined;
   const reasons: [Waits, boolean][] = [
     ["takenBack", group.takenBack === true],
+    // In Next by a person's hand, not only by Sieve's suggestion.
+    ["next", next.includes(group.id) && touched(group)],
     ["edited", touched(group)],
-    ["next", next.includes(group.id)],
     ["about", group.card !== null || group.exploration !== null],
     ["notOnBoard", !group.ticket?.number],
     ["notTried", group.tryOut === null],

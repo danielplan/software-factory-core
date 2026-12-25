@@ -10,6 +10,7 @@ import type { KobbleStore } from "@software-factory/core";
 import type { Cards } from "../../cards/cards.ts";
 import { addToCard, fixSignals, handOffToIssue } from "./actions.ts";
 import { closeTicket, issuesOf, movedInto } from "./issue-acts.ts";
+import { writeEdit } from "./issue-words.ts";
 import { recurringLine } from "./recurring.ts";
 import type { SortGroup } from "./sorter-helpers.ts";
 import { tryOutCardText } from "./try-out-card.ts";
@@ -87,6 +88,8 @@ async function handOffTicket(
   const { store } = on;
   const connected = on.cards();
   const signals = group.signals.flatMap((id) => store.get("signals", id) ?? []);
+  // A person's edit not on the issue yet: written before the card moves.
+  await writeEdit(connected, group);
   await connected.move(number, "todo");
   if (group.type === "bug") await connected.setType?.(number, "bug");
   if (more) await connected.comment(number, more);

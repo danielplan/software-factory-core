@@ -11,13 +11,9 @@ import type { KobbleSignal, KobbleStore } from "@software-factory/core";
 import type { CardView } from "../../api.ts";
 import type { Cards } from "../../cards/cards.ts";
 import { closeTicket, issuesOf } from "./issue-acts.ts";
+import { changedSince, editWaits, writeEdit } from "./issue-words.ts";
 import type { SortGroup } from "./sorter-helpers.ts";
-import {
-  groupLabel,
-  isGroupLabel,
-  ticketOf,
-  type Written,
-} from "./ticket-text.ts";
+import { groupLabel, ticketOf, type Written } from "./ticket-text.ts";
 
 export type Ticket = NonNullable<SortGroup["ticket"]>;
 
@@ -44,22 +40,6 @@ type Options = {
   decided: (id: string, did: "card" | "dismissed", number: number) => void;
   changed: () => void;
 };
-
-// Two texts alike, whatever the board did to their line ends.
-const same = (one: string, other: string): boolean =>
-  one.replaceAll("\r\n", "\n").trim() === other.replaceAll("\r\n", "\n").trim();
-
-// Whether the issue is not as Sieve left it.
-function changedSince(
-  now: { title: string; body: string; labels: string[] },
-  wrote: Written,
-): boolean {
-  return (
-    !same(now.title, wrote.title) ||
-    !same(now.body, wrote.body) ||
-    now.labels.find(isGroupLabel) !== (wrote.group ?? undefined)
-  );
-}
 
 // What a card's place says was decided about it, if anything.
 function movedOn(card: {
@@ -151,6 +131,7 @@ export class Tickets {
 
   private async one(group: SortGroup, ticket: Ticket): Promise<boolean> {
     if (await this.takenUp(group, ticket)) return true;
+    if (editWaits(ticket)) await this.edit(group, ticket);
     if (ticket.theirs) return false;
     const signals = this.signalsOf(group);
     const [issue] = issuesOf(signals);
@@ -162,6 +143,12 @@ export class Tickets {
     const own = ticket.borrowed ? WAITING : ticket;
     if (own.number === null) return await this.make(group, want);
     return await this.rewrite(group, own, own.number, want);
+  }
+
+  private async edit(group: SortGroup, ticket: Ticket): Promise<void> {
+    await writeEdit(this.options.cards(), group);
+    this.keep(group.id, { ...ticket, edited: undefined });
+    this.options.changed();
   }
 
   private signalsOf(group: SortGroup): KobbleSignal[] {
@@ -194,6 +181,7 @@ export class Tickets {
     if (ticket.number === issue.number && had === want) return false;
     await this.label(issue.number, had, want);
     this.keep(group.id, {
+      ...ticket,
       number: issue.number,
       url: issue.url,
       borrowed: true,
@@ -260,7 +248,7 @@ export class Tickets {
       ...one,
       title: now.title,
       detail,
-      ticket: { ...ticket, theirs: true },
+      ticket: { ...ticket, theirs: true, edited: undefined },
     }));
     return true;
   }

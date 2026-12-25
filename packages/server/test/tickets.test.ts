@@ -9,6 +9,8 @@ import type { KobbleStore } from "@software-factory/core";
 
 import type { CardView } from "../src/api.ts";
 import type { Cards } from "../src/cards/cards.ts";
+import { editTicket } from "../src/extensions/signals/arrange.ts";
+import { handOffGroups } from "../src/extensions/signals/hand-off.ts";
 import { TICKET_MARK } from "../src/extensions/signals/ticket-text.ts";
 import { Tickets, WAITING } from "../src/extensions/signals/tickets.ts";
 import { boardOf, card, cardsOf, store, syncOf } from "./backlog-board.ts";
@@ -44,6 +46,9 @@ function board() {
       return Promise.resolve(issue);
     },
     bring: () => Promise.resolve({ url: "" }),
+    move: () => Promise.resolve(),
+    setType: () => Promise.resolve(),
+    comment: () => Promise.resolve(),
     show: (number: number) => Promise.resolve(issues.get(number)),
     rewrite: (number: number, title: string, body: string) => {
       refuse("all");
@@ -252,4 +257,29 @@ test("Sieve's own ticket never comes back as a signal", async () => {
     records.all("signals").map((one) => one.sourceId),
     ["#101"],
   );
+});
+
+test("a person's edit of somebody else's issue reaches the issue", async () => {
+  const { records, pretend, tickets } = setup();
+  pretend.issues.set(7, { title: "Theirs", body: "Old words.", labels: [] });
+  signalIn(records, "S-0001", 7);
+  thing(records, ["S-0001"]);
+  await tickets.sync();
+  editTicket(records, "G-1", { title: "My title" });
+  await tickets.sync();
+  assert.equal(pretend.issues.get(7)?.title, "My title");
+  assert.equal(pretend.issues.get(7)?.body, "Old words.");
+  // The board does not answer: Hand off writes it before the card moves.
+  pretend.down("all");
+  editTicket(records, "G-1", { detail: "New words." });
+  await tickets.sync();
+  pretend.down("off");
+  const [group] = records.sorting().groups;
+  assert.ok(group);
+  await handOffGroups(
+    [group],
+    { store: records, project: ".", cards: () => pretend.cards },
+    () => null,
+  );
+  assert.equal(pretend.issues.get(7)?.body, "New words.");
 });

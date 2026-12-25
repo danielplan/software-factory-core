@@ -64,6 +64,8 @@ const ticketSchema = z.strictObject({
   number: z.number().int().positive().nullable(),
   url: text.nullable(),
   borrowed: z.boolean(),
+  // What a person changed that the issue does not have yet (issue-words.ts).
+  edited: z.array(z.enum(["title", "text"])).optional(),
   wrote: written.nullable(),
   theirs: z.boolean(),
 });

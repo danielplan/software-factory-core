@@ -23,6 +23,20 @@ const without = (ids: string[] | undefined, id: string): string[] =>
 
 export type Edit = { title?: string; detail?: string; topic?: string | null };
 
+// Which words a person changed, kept until the ticket's issue has them.
+function editedTicket(group: SortGroup, title: string, detail: string) {
+  const { ticket } = group;
+  if (!ticket) return {};
+  const edited = [
+    ...new Set([
+      ...(ticket.edited ?? []),
+      ...(title === group.title ? [] : (["title"] as const)),
+      ...(detail === group.detail ? [] : (["text"] as const)),
+    ]),
+  ];
+  return edited.length > 0 ? { ticket: { ...ticket, edited } } : {};
+}
+
 export function editTicket(store: KobbleStore, id: string, edit: Edit): void {
   const sorting = store.sorting();
   const group = groupIn(sorting, id);
@@ -37,6 +51,7 @@ export function editTicket(store: KobbleStore, id: string, edit: Edit): void {
     about: detail.split("\n\n")[0] ?? "",
     topic: topic || null,
     moved: true,
+    ...editedTicket(group, title, detail),
   };
   store.saveSorting({
     ...sorting,
