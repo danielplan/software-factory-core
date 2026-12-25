@@ -61,3 +61,5 @@ The map with everything in view: `issue-940-map-en.png`, `issue-940-map-de.png`,
 ## After bringing main in
 
 Type check, the tests near the line (91, board chips and map layout among them) and the map in the running page at computer width: green, no console errors. The Board gallery (X-6) holds exploration cards only, none with a build step, so the step names do not show there.
+
+A second look after bringing main in (the build line's new parts): no new responsibility to split, and the files are within their limits. Changed only comments that still named Implement or "main moved", and All tests asks GitHub for the base branch only when it runs the tests.

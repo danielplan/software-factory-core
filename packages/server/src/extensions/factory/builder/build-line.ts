@@ -3,8 +3,8 @@
 // and push, open the pull request. An agent step is a turn of the same
 // Claude Code conversation (one per job), told which step it is on and
 // which skill to follow, unless it keeps a conversation of its own (the
-// feature check), which goes on across its rounds; Implement may take a few
-// sessions in a row (sessions.ts). The pull request's description is what Implement said
+// feature check), which goes on across its rounds; Build may take a few
+// sessions in a row (sessions.ts). The pull request's description is what Build said
 // when it finished.
 
 import { randomUUID } from "node:crypto";
@@ -58,7 +58,7 @@ const END_STEPS = new Map<string, EndStep>([
 const OPEN_WITHIN_MS = 4 * 60_000;
 
 export class BuildLine {
-  // The check is given what Implement said it did not prove.
+  // The check is given what Build said it did not prove.
   private readonly tools: EndTools & { doubts: () => string[] };
   // The steps with a conversation of their own (try-step.ts).
   private readonly ownSteps: OwnSteps;
@@ -68,15 +68,16 @@ export class BuildLine {
     id: randomUUID(),
     resume: false,
   };
-  // What Implement said when it finished: the pull request's description.
+  // What Build said when it finished: the pull request's description.
   private description: string;
   // What it said it did not prove: the feature check settles each.
   private notProven: string[];
-  // The pictures Implement gave; none yet: it has not run in this job.
+  // The pictures Build gave; none yet: it has not run in this job.
   private pictures: Picture[] | undefined;
-  // The commit this round's Implement started from.
+  // The commit this round's Build started from.
   private since: string | undefined;
-  // Whether this job handed the card over once: main then moved before Merge.
+  // Whether this job handed the card over once: coming again, it only went
+  // back for the tests.
   private handedOver = false;
   // The checks, with what their rounds keep (checks-step.ts).
   private readonly checksStep: ChecksStep;
@@ -254,7 +255,7 @@ export class BuildLine {
     return outcomeOf(answer);
   }
 
-  // What an earlier job built, when this one did not run Implement.
+  // What an earlier job built, when this one did not run Build.
   private async restore(): Promise<void> {
     if (this.pictures !== undefined) return;
     const copy = (await this.tools.at.build()).path;
@@ -303,7 +304,7 @@ export class BuildLine {
   }
 
   // The card in Review, when it could not be merged after all (walk.ts:
-  // main moved every time).
+  // never tested as it is).
   async leaveInReview(why: string): Promise<void> {
     await toReview(this.tools, this.notProven, this.calls(), why);
   }

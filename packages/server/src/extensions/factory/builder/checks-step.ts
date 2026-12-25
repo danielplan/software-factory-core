@@ -44,7 +44,6 @@ export class ChecksStep {
     const clashed = await onNewestMain(copy, settle, card, onActivity);
     if (clashed)
       return { kind: "stop", text: clashed.blocked, note: "blocked" };
-    const base = await this.again(() => codeHost.baseBranch());
     const publish = async () => {
       await this.again(async () => this.tools.stillOurs?.());
       return await publishBranch(copy.path, card, this.again);
@@ -56,6 +55,7 @@ export class ChecksStep {
         ? { kind: "pass" }
         : { kind: "fail", report: refused };
     }
+    const base = await this.again(() => codeHost.baseBranch());
     const once = () =>
       checkOnce({
         copy: copy.path,
