@@ -197,7 +197,9 @@
       "notOnBoard": "Noch nicht auf dem Board",
       "untried": "Geht von selbst an die Fabrik, wenn das Ausprobieren den Fehler sieht",
       "notSeen": "Wartet auf dich: Beim Ausprobieren nicht gesehen"
-    }
+    },
+    "recurring_one": "Wiederkehrend: schon einmal behoben",
+    "recurring_other": "Wiederkehrend: schon {{count}}-mal behoben"
   },
   "repro": {
     "title": "So tritt es auf ({{n}} Momente aufgezeichnet)",

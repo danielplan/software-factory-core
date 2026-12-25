@@ -37,6 +37,8 @@ export type Asked = {
   question?: string;
   // The signals to put on it.
   signals?: string[];
+  // Recurring: the finished cards that fixed it before.
+  recurs?: number[];
   // Other tickets one change answers too: their signals move onto this one.
   joins?: string[];
   // The open card (#N) or exploration (X-n) about the same thing.
@@ -116,6 +118,12 @@ function wordsOf(before: SortGroup, asked: Asked) {
   };
 }
 
+// What the way out names: where it was agreed, the fixes before it.
+const namedBy = (asked: Asked) => ({
+  ...(asked.agreed ? { agreed: asked.agreed.trim() } : {}),
+  ...(asked.recurs?.length ? { recurs: asked.recurs } : {}),
+});
+
 // Its type and way out with what was asked.
 function wayOf(before: SortGroup, asked: Asked) {
   const type = asked.type ?? before.type;
@@ -128,7 +136,7 @@ function wayOf(before: SortGroup, asked: Asked) {
     type,
     kind,
     ...(way ? { way } : {}),
-    ...(asked.agreed ? { agreed: asked.agreed.trim() } : {}),
+    ...namedBy(asked),
     why: asked.question?.trim() || standard || before.why,
   };
 }

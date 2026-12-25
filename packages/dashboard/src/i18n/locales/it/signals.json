@@ -208,7 +208,10 @@
       "notOnBoard": "Non è ancora sulla bacheca",
       "untried": "Va alla fabbrica da solo se la prova lo vede",
       "notSeen": "Aspetta te: la prova non l’ha visto"
-    }
+    },
+    "recurring_one": "Ricorrente: già corretto una volta",
+    "recurring_many": "Ricorrente: già corretto {{count}} volte",
+    "recurring_other": "Ricorrente: già corretto {{count}} volte"
   },
   "repro": {
     "title": "Come riprodurlo ({{n}} momenti registrati)",

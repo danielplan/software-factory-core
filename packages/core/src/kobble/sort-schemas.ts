@@ -121,6 +121,8 @@ export const sortGroupSchema = z.object({
   agreed: text.optional(),
   // Why Sieve suggests it for Next, while it is there.
   nextWhy: text.optional(),
+  // Recurring: the finished cards that fixed it before (recurring.ts).
+  recurs: z.array(z.number().int().positive()).optional(),
   // It went to the factory by itself and was taken back: not again.
   takenBack: z.boolean().optional(),
   // Its title and text before Sieve last rewrote them.

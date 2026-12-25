@@ -10,6 +10,7 @@ import type { KobbleStore } from "@software-factory/core";
 import type { Cards } from "../../cards/cards.ts";
 import { addToCard, fixSignals, handOffToIssue } from "./actions.ts";
 import { closeTicket, issuesOf, movedInto } from "./issue-acts.ts";
+import { recurringLine } from "./recurring.ts";
 import type { SortGroup } from "./sorter-helpers.ts";
 import { tryOutCardText } from "./try-out-card.ts";
 
@@ -24,7 +25,12 @@ async function handOffGroup(
   on: { store: KobbleStore; project: string; cards: () => Cards },
 ): Promise<HandedOff> {
   const { store, cards } = on;
-  const more = tryOutCardText(group, { store, project: on.project });
+  const more = [
+    recurringLine(group),
+    tryOutCardText(group, { store, project: on.project }),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
   const issues = issuesOf(
     group.signals.flatMap((one) => store.get("signals", one) ?? []),
   );

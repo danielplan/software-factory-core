@@ -3,7 +3,7 @@
 // what was built, its pictures and the proof (description.ts); and what the
 // owner asks when one clashes (Resolve).
 
-import { AUTO_FIX_LABEL } from "../../../cards/cards.ts";
+import { AUTO_FIX_LABEL, RECURRING_LABEL } from "../../../cards/cards.ts";
 import { run } from "@software-factory/core";
 
 import type { PullRequests } from "../../../code-host.ts";
@@ -185,7 +185,9 @@ export async function openOrUpdate(
     body: `${body}\n\nCloses #${String(card.number)}.`,
     draft: false,
     // Nobody pressed a button for it: said on the pull request too.
-    labels: (card.labels ?? []).filter((one) => one === AUTO_FIX_LABEL),
+    labels: (card.labels ?? []).filter(
+      (one) => one === AUTO_FIX_LABEL || one === RECURRING_LABEL,
+    ),
   });
   return made.url;
 }

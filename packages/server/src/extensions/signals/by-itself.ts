@@ -4,7 +4,11 @@
 
 import type { KobbleStore } from "@software-factory/core";
 
-import { AUTO_FIX_LABEL, type Cards } from "../../cards/cards.ts";
+import {
+  AUTO_FIX_LABEL,
+  type Cards,
+  RECURRING_LABEL,
+} from "../../cards/cards.ts";
 import { Refused } from "../../refused.ts";
 import { touched } from "./sieve-deps.ts";
 import type { Sorting, SortGroup } from "./sorter-helpers.ts";
@@ -68,7 +72,12 @@ export async function goByItself(id: string, on: Going): Promise<boolean> {
   const number = group.ticket?.number;
   const done = await on.handOff(id);
   if (!number || done.id === null) return false;
-  await on.cards().addLabels?.(number, [AUTO_FIX_LABEL]);
+  await on
+    .cards()
+    .addLabels?.(number, [
+      AUTO_FIX_LABEL,
+      ...(group.recurs?.length ? [RECURRING_LABEL] : []),
+    ]);
   const now = on.store.sorting();
   on.store.saveSorting({
     ...now,

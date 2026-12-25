@@ -17,6 +17,7 @@ Never invent a number, a name or a cause. Write more when there is more to say.
 
 - **Clear:** it breaks something that was agreed. Name where that is written. "It should surely do this" is not agreed.
   A bug that is already fixed, merged or being worked on is not clear: say which card on the ticket.
+  **Recurring:** it was fixed by a finished card and somebody saw it again in a version that has that fix. It is clear again: name the earlier cards in `recurs`. A report from an older version is not recurring.
 - **Easy:** nothing says so yet, but there is one obvious answer, the product already does it that way elsewhere, and it's small and simple to undo. Propose it as the goal.
 - **Open:** you can see two good answers. Write the question, not a favourite.
 

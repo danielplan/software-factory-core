@@ -7,6 +7,7 @@
 import type { KobbleSignal } from "@software-factory/core";
 
 import { cardSource } from "./card-words.ts";
+import { recurringLine } from "./recurring.ts";
 import type { SortGroup } from "./sorter-helpers.ts";
 
 // Marks an issue as Sieve's own ticket, so it is never read as a signal.
@@ -54,7 +55,7 @@ function heardLine(signals: KobbleSignal[]): string {
 // The ticket for one of Sieve's things; null: even its title repeats what
 // somebody said, so it stays on this computer.
 export function ticketOf(
-  group: Pick<SortGroup, "title" | "about" | "detail" | "topic">,
+  group: Pick<SortGroup, "title" | "about" | "detail" | "topic" | "recurs">,
   signals: KobbleSignal[],
 ): Written | null {
   if (repeats(group.title, signals)) return null;
@@ -70,6 +71,7 @@ export function ticketOf(
       text ?? "",
       "---",
       heardLine(signals),
+      recurringLine(group),
       ...(issues.length > 0 ? [`From: ${issues.join(", ")}`] : []),
       TICKET_MARK,
     ]

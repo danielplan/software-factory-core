@@ -197,7 +197,9 @@
       "notOnBoard": "It is not on the board yet",
       "untried": "Goes to the factory by itself if the try-out sees it",
       "notSeen": "Waits for you: the try-out did not see it"
-    }
+    },
+    "recurring_one": "Recurring: fixed once before",
+    "recurring_other": "Recurring: fixed {{count}} times before"
   },
   "repro": {
     "title": "How to reproduce ({{n}} moments recorded)",

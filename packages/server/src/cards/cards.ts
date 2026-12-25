@@ -146,6 +146,7 @@ export type Cards = {
 // A clear bug that went to the factory by itself: on its card and pull
 // request, also after it is merged.
 export const AUTO_FIX_LABEL = "auto-fix";
+export const RECURRING_LABEL = "recurring";
 
 // What kind of work a card is, kept as a label ("type: bug").
 // The branch a card is built on: the same one a prototype of the card is

@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import { toolAnswer } from "../../mcp.ts";
 import { Refused } from "../../refused.ts";
+import { checkRecurs } from "./recurring.ts";
 import type { SieveDeps } from "./sieve-deps.ts";
 import { listSignals, listTickets, read, search } from "./sieve-read.ts";
 import { remember, takeOut } from "./sieve-take.ts";
@@ -27,6 +28,10 @@ const TICKET = {
     .describe("clear: the file of the product, or the card (#41)."),
   question: z.string().optional().describe("open: the question to decide."),
   signals: z.array(z.string()).optional().describe("Signals to put on it."),
+  recurs: z
+    .array(z.number().int().positive())
+    .optional()
+    .describe("Fixed before, seen again: the finished cards that fixed it."),
   joins: z
     .array(z.string())
     .optional()
@@ -82,7 +87,9 @@ export function sieveServer(deps: SieveDeps): McpServer {
 function addWriting(
   server: McpServer,
   deps: SieveDeps,
-  answer: (act: () => string) => ReturnType<typeof toolAnswer>,
+  answer: (
+    act: () => string | Promise<string>,
+  ) => ReturnType<typeof toolAnswer>,
 ): void {
   server.registerTool(
     "write_ticket",
@@ -91,7 +98,11 @@ function addWriting(
         "Makes or changes a ticket, with its way out and its group. A new one needs title, text, group, way and signals.",
       inputSchema: TICKET,
     },
-    (asked) => answer(() => writeTicket(deps, asked)),
+    (asked) =>
+      answer(async () => {
+        await checkRecurs(deps, asked);
+        return writeTicket(deps, asked);
+      }),
   );
   server.registerTool(
     "put_away",

@@ -55,6 +55,11 @@ function ThingWords({
           })}
         </span>
       )}
+      {group.recurs?.length && (
+        <span className="block text-[12.5px] text-muted-foreground">
+          {t("signals.sieve.recurring", { count: group.recurs.length })}
+        </span>
+      )}
       {group.waits && group.waits !== "notOnBoard" && (
         <span className="block text-[12.5px] text-muted-foreground">
           {t(`signals.sieve.waits.${group.waits}`)}

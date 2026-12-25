@@ -47,3 +47,27 @@ export async function historyOf(
     return "";
   }
 }
+
+// The first release that holds the fix of a card: its newest change that
+// names it. None while it is not released.
+export async function releaseOf(
+  project: string,
+  card: number,
+): Promise<string | null> {
+  const git = async (args: string[]) =>
+    (await run(GIT, args, { cwd: project })).stdout.trim();
+  try {
+    const hash = await git([
+      "log",
+      "--extended-regexp",
+      "--max-count=1",
+      "--format=%H",
+      `--grep=#${String(card)}([^0-9]|$)`,
+    ]);
+    if (!hash) return null;
+    const tags = await git(["tag", "--contains", hash, "--sort=creatordate"]);
+    return tags.split("\n")[0] || null;
+  } catch {
+    return null;
+  }
+}
