@@ -24,6 +24,19 @@ The agreed plan on the card, built as written.
   the building card, the panel's faces).
 - The Board gallery: no board card changes, so no case.
 
+## Refactor
+
+Reviewed the diff, the callers of the removed `HammerSign` (none left) and the
+kit's libraries table.
+
+- The test counted dots with a global regular expression; now a small helper.
+- The blueprint said there are no component tests; it now names the one that
+  renders to markup, and that it moves to Testing Library.
+
+## Later
+
+- Component tests with Testing Library, as the kit says: a step of its own.
+
 ## Status
 
 built

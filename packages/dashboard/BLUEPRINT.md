@@ -102,7 +102,9 @@ the kit's library, one card at a time; nothing new is added to it.
   write into it too.
 - **Tests:** the logic is tested with node's test runner (`test/`); there
   are no component tests with Testing Library and MSW, no click-throughs
-  with Playwright, and no prototype mode.
+  with Playwright, and no prototype mode. One test renders components to
+  markup through Vite (`test/work-dot.test.ts`), to move to Testing Library
+  with the first component tests.
 - **Shared pieces with their own actions:** a few pieces in
   `src/components/` save what they show (a settings group's card,
   `settings-card.tsx`), where the kit keeps actions in the features.

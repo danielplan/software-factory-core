@@ -49,7 +49,7 @@ async function render(
   );
 }
 
-const DOT = /<span[^>]*data-work-dot[^>]*>/g;
+const dots = (html: string) => html.split("data-work-dot").length - 1;
 
 test("in the row of faces only the working kobold shows the dot", async () => {
   const html = await render(
@@ -75,7 +75,7 @@ test("on its page's row a kobold has the dot only while it works", async () => {
     page: "build",
     doing: { builder: "Building #9001" },
   });
-  assert.equal(working.match(DOT)?.length, 1);
+  assert.equal(dots(working), 1);
   assert.match(working, /sr-only">Bolt[^<]*Building #9001</);
   assert.doesNotMatch(working, /animate-(breathe|bob)/);
 
@@ -83,7 +83,7 @@ test("on its page's row a kobold has the dot only while it works", async () => {
     page: "build",
     doing: {},
   });
-  assert.doesNotMatch(resting, DOT);
+  assert.equal(dots(resting), 0);
   assert.match(resting, /sr-only">Bolt</);
 });
 
@@ -96,10 +96,10 @@ test("the Live tab is there only while an agent works, with the dot", async () =
       (child) => createElement(Tabs.Root, { value: "card", children: child }),
     );
   const live = await tabs(true);
-  assert.equal(live.match(DOT)?.length, 1);
+  assert.equal(dots(live), 1);
   assert.match(live, /data-work-dot[^>]*><\/span>Live</);
   assert.doesNotMatch(live, /<svg/);
   const card = await tabs(false);
-  assert.doesNotMatch(card, DOT);
+  assert.equal(dots(card), 0);
   assert.doesNotMatch(card, />Live</);
 });
