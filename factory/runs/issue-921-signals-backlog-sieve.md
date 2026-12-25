@@ -7,7 +7,7 @@ The agreed sketch is in the owner's first comment on the card (save it in `facto
 ## Order (from the plan), and where it stands
 
 1. Bolt fixes a bug from a goal, and the feature check's extra question. **Done** (not tried on screen).
-2. The version on signals, tickets on the board, today's things taken over. **Partly:** the version is kept (live export, app API, retrospective issue). Not from persona tests (a test records no version). Tickets on the board: not started.
+2. The version on signals, tickets on the board, today's things taken over. **Mostly done, seen on screen** (real AI, local board: `issue-921-tickets.png`, `issue-921-handed-off.png`). Not yet: a merge proposal does not close the removed thing's ticket ("Moved into #N"); a second computer does not take in another's tickets; a group's icon is not in its label's description; persona tests record no version; the "Put these on the board" bar not seen on screen (needs things sorted before this change). A dismissed ticket shows in the board's Done column: check that is wanted.
 3. Sieve's folder, its tools and the one run, saved signal by signal. Not started.
 4. The page: groups, Next, the slim row, editing, the Sieve panel. Not started.
 5. Bolt's question to Explore and back to the same card. Not started (bugs.md only says to ask with `needs_you` for now).
@@ -16,12 +16,11 @@ The agreed sketch is in the owner's first comment on the card (save it in `facto
 
 ## Next step
 
-Piece 2, tickets on the board. Where things are:
+Piece 3: Sieve's folder (texts are on the card), its tools and the one run, saved signal by signal. Where things are:
 
-- Today's records: `.sorting.json` (`core/src/kobble/sort-schemas.ts`, `sorting.ts`), groups = tickets to be; `done` = Handed off and finished.
-- Sieve today: `server/src/extensions/signals/` (`sorter.ts`, `sort.ts`, `describe.ts`, `read-interview.ts`; `actions.ts`, `hand-off.ts`, `issue-acts.ts`; `backlog.ts` reads Backlog issues as signals and must leave out issues carrying Sieve's hidden mark).
-- The board: the `Cards` type in `server/src/cards/cards.ts` (`list`, `show`, `create`, `comment`, `move`, `place`, `close`, `setType`). Never call GitHub from Signals.
-- Agent tools served over MCP: `explorations/board-tools.ts` with `answers.ts` (how Doodle gets its tools), `factory/builder/finish-tool.ts` (`local-mcp.ts`).
+- Tickets: `server/src/extensions/signals/tickets.ts` and `ticket-text.ts`; the write-ticket tool should go through them.
+- Sieve today: `sorter.ts`, `sort.ts`, `describe.ts`, `read-interview.ts`; `actions.ts`, `hand-off.ts`.
+- Agent tools served over MCP: `explorations/board-tools.ts` with `answers.ts`, `factory/builder/finish-tool.ts` (`local-mcp.ts`).
 
 ## Docs still to bring in line (piece 7, or before `done`)
 
@@ -40,8 +39,10 @@ Pages that still say Hand off makes Bolt's plan, or that the try-out gives a cau
 - "Back to Bolt once": the finish refuses `done` with `covered-up` on the check's first round (`factory/builder/bug-check.ts`).
 - The Fix popup is gone: with no plan to show there is nothing to confirm, as for Explore and Dismiss.
 
-## To see on screen (the products did not start in the session that built this; they should now)
+## To see on screen
 
-- Signals: a signal's Fix hands off at once; a bug row in Sieve's things has no "Bolt is planning" line.
+- A signal's Fix button hands off at once.
 - A Seen try-out shows steps, what happened and pictures, no cause.
 - Before pictures: only possible from main; else after alone, said in the caption.
+
+`npx software-factory card show` reads the real board, not the copy's local one.
