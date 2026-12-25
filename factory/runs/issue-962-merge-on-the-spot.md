@@ -14,7 +14,7 @@ Merge (button, `card merge`, Sprocket) brings main in, settles a clash, runs all
 4. The auto-merge at the end of a build hands to the same queue when main moved.
 5. `software-factory card merge`, Sprocket, the factory and resolve-conflicts skills.
 6. The board: where the card is, Stop, Resolve; en, de, it; the Board gallery.
-7. Decision 0116, merging.md, build-line.md.
+7. Decision 0962, merging.md, build-line.md.
 
 ## Reach
 
@@ -25,7 +25,7 @@ Merge (button, `card merge`, Sprocket) brings main in, settles a clash, runs all
 
 ## Result
 
-Built as planned; decision 0116.
+Built as planned; decision 0962.
 
 - A merge with a small clash (one line in one file, a real agent, a throwaway
   project whose tests take no time): 17 seconds, 16 of them the agent. In a

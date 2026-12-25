@@ -22,3 +22,9 @@
   small script that prints GitHub's words and exits, then hands over to
   `git-receive-pack` (`packages/server/test/self-upgrade-push.test.ts`)
   ([card 935](../../../factory/runs/issue-935-upgrade-checks-first.md)).
+- **This repository's hooks run the released Kobble, not the branch's code.**
+  A new exemption in a hook's check (here the page size) does nothing until a
+  release, so a change that needs it is refused at the commit. Keep: make the
+  change pass the released check too, and try the branch's command with
+  `node packages/server/bin/software-factory.ts`
+  ([card 992](../../../factory/runs/issue-992-decision-numbers.md)).

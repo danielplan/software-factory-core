@@ -32,7 +32,7 @@ the merged code differs from what was checked, the builder makes a stuck card
 
 **Merge** (in the card panel, on a clashing card, `software-factory card merge
 <number>`, or Sprocket's `merge_card`) counts as the yes: **Merge means
-merged** ([decision 0116](../../decisions/0116-merge-runs-on-the-spot.md)).
+merged** ([decision 0962](../../decisions/0962-merge-runs-on-the-spot.md)).
 A branch that holds the newest main, with all tests passed on its code, is
 merged at once. Otherwise a merge job starts (`builder/merge-run.ts`): bring
 main in, let the agent settle the files that clash, run all tests (the agent

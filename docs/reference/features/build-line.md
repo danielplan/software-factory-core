@@ -18,7 +18,8 @@ first, and the agent, then the owner, only see what is left
    a question). Main may move again while a clash is settled: a second
    clash gets a second round before the card stops. A lessons page that
    clashes (a page of a `lessons/` folder or a `lessons.md`) keeps both
-   sides: only the other files go to Resolve conflicts
+   sides, and a clashing [list of decisions](knowledge-base.md#decisions) is
+   written again: only the other files go to Resolve conflicts
    (`packages/core/src/copies/main-merge.ts`). A merge left open, or
    conflict markers the branch committed, clash too. Before taking a card from
    To do (`builder/take-guards.ts`): one whose pull request is merged
@@ -91,16 +92,6 @@ The run also keeps that Build finished, so it is not run again after the
 factory closed (`builder/only-pull-request.ts`).
 Cut off while changing the product, it is tried again; a card from before
 0.16.6 stopped at the feature check is tested first.
-
-## An unreliable test
-
-A product that names `testFile` under `commands` in its `product.json` (a
-command for one test file, `{file}` for its full path) has a test that fails
-in a file the card did not change run again alone
-(`builder/unreliable.ts`). Passing, the card goes on, and the test gets one
-card in the Backlog; failing again, the check is red. Only a test runner's own
-marks count as a failing test, five files at most. A product's `verify` should
-run its tests last, since a check after a failed test never ran.
 
 ## The team's own lines
 

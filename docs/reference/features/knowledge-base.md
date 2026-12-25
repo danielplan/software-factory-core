@@ -13,7 +13,7 @@ same shape everywhere, this one included:
 - an index with a reading order;
 - `tutorials/`, `how-to/`, `reference/` (with `features/`, `conventions/`,
   `lessons/`) and `explanation/`, after [Diátaxis](https://diataxis.fr);
-- `decisions/`, numbered MADR records;
+- `decisions/`, numbered MADR records ([how they are numbered](#decisions));
 - `sources/`, original material as it was given, never edited;
 - `how-to/maintain-the-knowledge-base.md`, how it is kept.
 
@@ -47,6 +47,30 @@ line with what it built before each pull request.
 
 See [decision 0013](../../decisions/0013-knowledge-base-keeps-its-shape.md)
 and [maintaining the knowledge base](../../how-to/maintain-the-knowledge-base.md).
+
+## Decisions
+
+A decision takes the number of its card: card 962 records
+`0962-title.md`. A card's second decision is `0962b`, then `0962c`; a card
+whose number an older decision has starts at `0962b`. Without a card, the
+record takes its pull request's number, or a card is made first. Records from
+before keep their numbers ([decision
+0992](../../decisions/0992-a-decision-takes-its-cards-number.md)).
+
+The list in `decisions/index.md` is written from the records, in the order of
+their numbers, with what supersedes a record taken from its `status`.
+`npx software-factory check-docs --write` writes it; the check refuses a list
+that is not up to date and the same number twice, naming the name to use. A
+long list may be split: an index in a folder below (`first-fifty/` here) keeps
+the records it names. The line above the main list names the day numbering by
+card began; records up to that day stand first, so a young project's new low
+numbers still follow its old ones. When main is brought into a card's branch
+and only a list clashes, it is written again, without an agent. The upgrade
+(0.16.7) adds the rule to the project's page on keeping the knowledge base,
+moves what its list said after a record into the record's `status`, writes the
+list and renames nothing
+(`packages/knowledge-base/src/decisions.ts`,
+`packages/server/src/upgrade/decision-numbers.ts`).
 
 ## Design rules that learn from the team
 
@@ -84,7 +108,9 @@ the builder and the feature check work from the same pages.
 
 Checked by tests: every rule above (`packages/knowledge-base/test/check-docs.test.ts`),
 the builder's round (`knowledge-kept.test.ts`), the shape put back
-(`knowledge-shape.test.ts`). The checks cannot tell whether a statement is
+(`knowledge-shape.test.ts`); decision numbers and lists
+(`decisions.test.ts`, `main-merge.test.ts`,
+`upgrade-decision-numbers.test.ts`). The checks cannot tell whether a statement is
 still true or said twice: reviewing that is part of every change.
 
 Design rules: checked by tests: the `Learned:` lines read from the run files and carried to
