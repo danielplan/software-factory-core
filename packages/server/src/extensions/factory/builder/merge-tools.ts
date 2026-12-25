@@ -13,7 +13,7 @@ import { markComment } from "./protocol.ts";
 
 // What the agent is asked to add when it settled or fixed something here.
 const SAY_SHORT =
-  "This is a merge the owner asked for: keep your finish text to one or two short sentences on what you changed, nothing about tests, pictures or guides.";
+  "This is a merge the owner asked for: keep a done finish to one or two short sentences on what you changed, nothing about tests, pictures or guides. A question says what each side has, so the owner can answer it without opening the branch.";
 
 export function mergeTools(
   parts: MergeParts,

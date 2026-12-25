@@ -31,7 +31,12 @@ import { Hold } from "./hold.ts";
 import type { Jobs } from "./jobs.ts";
 import { mergeQueueFor } from "./merge-wiring.ts";
 import type { MergeQueue } from "./merge-queue.ts";
-import { askingIfItWorked, cardViewsOf, estimatesOf } from "./card-views.ts";
+import {
+  askingIfItWorked,
+  cardViewsOf,
+  estimatesOf,
+  withMarks,
+} from "./card-views.ts";
 import { withCleanCopies } from "./card-controls.ts";
 import { applyDecision } from "./apply-decision.ts";
 import type { PullRequests } from "../../../code-host.ts";
@@ -40,12 +45,12 @@ import { TrackerLimit } from "./tracker-limit.ts";
 import {
   addStep,
   hasPlace,
-  inLane,
+  coachViewOf,
   type Running,
   builderViewOf,
 } from "./running.ts";
 import { messageOf } from "./message-of.ts";
-import { reviewMarks, reviewMarksIn } from "./review-cards.ts";
+import { inReviewIn, reviewMarks, tellIfNew } from "./review-cards.ts";
 import { Unplaced } from "./unplaced.ts";
 import { SharedWait } from "./usage-limit.ts";
 import { SeenPullRequests } from "./seen-pull-requests.ts";
@@ -141,7 +146,6 @@ export class BoardWork {
   }
 
   view(): WorkView {
-    const planning = inLane(this.running, "chat");
     const builder = builderViewOf(this.running, {
       on: this.on.build,
       problem:
@@ -152,20 +156,16 @@ export class BoardWork {
       ]),
     });
     const waiting = this.waiting();
-    const signsOn = this.signs.reader(this.options, this.now());
     return {
-      cards: this.cards.map((card) => ({
-        ...card,
-        ...signsOn(card.number),
-        asks:
-          (this.asked.has(card.number) || this.decided.has(card.number)) &&
-          waiting.has(card.number),
-        hint: this.hinted.has(card.number),
-        notSeen: this.inReview.get(card.number)?.notSeen ?? null,
-        learned: this.inReview.get(card.number)?.learned,
-        waitsForHold: this.holding.keeps(card.number),
-        merging: this.merges.of(card.number),
-      })),
+      cards: withMarks(this.cards, {
+        signsOn: this.signs.reader(this.options, this.now()),
+        asks: (n) =>
+          (this.asked.has(n) || this.decided.has(n)) && waiting.has(n),
+        hinted: this.hinted,
+        inReview: this.inReview,
+        holding: this.holding,
+        merges: this.merges,
+      }),
       problem: this.problem,
       read: this.read,
       asking: this.asking,
@@ -173,12 +173,7 @@ export class BoardWork {
       stuck: this.stuck.filter((one) => !this.running.has(one.number)),
       builder,
       orders: this.options.cards.place !== undefined,
-      coach: {
-        on: this.on.chat,
-        working: planning[0]?.job.number ?? null,
-        also: planning.slice(1).map((one) => one.job.number),
-        steps: planning[0]?.steps ?? [],
-      },
+      coach: coachViewOf(this.running, this.on.chat),
     };
   }
 
@@ -280,7 +275,11 @@ export class BoardWork {
       this.estimates = await estimatesOf(listed, this.options.cards);
       const worked = this.on.chat || this.on.build;
       if (!worked)
-        this.inReview = await reviewMarksIn(listed, (c) => this.snapshot(c));
+        [this.inReview, this.asking] = await inReviewIn(
+          listed,
+          this.snapshot,
+          this.asking,
+        );
       this.show(listed);
       // Out of reach now, it is tried again with the next reading.
       await this.options.settle?.(listed, this.taken()).catch(() => undefined);
@@ -314,15 +313,17 @@ export class BoardWork {
     this.options.onChange();
   }
 
-  private snapshot(listed: Card[]): Promise<BoardCard[]> {
-    return snapshotOf(listed, this.options, this.waiting(), this.kept);
-  }
+  private readonly snapshot = (listed: Card[]): Promise<BoardCard[]> =>
+    snapshotOf(listed, this.options, this.waiting(), this.kept);
 
   private async work(listed: Card[]): Promise<void> {
     const board = await this.snapshot(listed);
     this.signs.note(board);
     this.notePullRequests(board);
+    // Shown before this was worked out, so a new question is told too.
+    const before = this.asking;
     this.asking = askingOf(board);
+    tellIfNew(before, this.asking, this.options);
     this.stuck = await withCleanCopies(stuckCards(board));
     this.hinted = new Set(board.filter(handedBack).map((card) => card.number));
     this.inReview = reviewMarks(board);

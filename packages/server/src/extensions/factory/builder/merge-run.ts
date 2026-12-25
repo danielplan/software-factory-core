@@ -18,7 +18,7 @@ import { mergeLine } from "./merge-line.ts";
 import { mergeTools, short } from "./merge-tools.ts";
 import type { MergeJob, MergeRun, Ran } from "./merge-queue.ts";
 import { type Owned, TakenOver } from "./owned.ts";
-import { markComment, type Note } from "./protocol.ts";
+import { markComment, type Note, readAsk } from "./protocol.ts";
 import type { StatusKeeper } from "./status-keeper.ts";
 import { waitedOn } from "./stopped-step.ts";
 import { waitForRoom } from "./disk-pause.ts";
@@ -302,7 +302,12 @@ async function ended(
 
 // The one question a merge that did not get through asks.
 function question(walked: Exclude<Walked, { kind: "done" | "end" | "left" }>) {
-  if (walked.kind === "stop") return `Nothing was merged. ${walked.text}`;
+  if (walked.kind === "stop") {
+    const then = readAsk(walked.text)
+      ? "\n\nAnswer here, then press **Merge** again."
+      : "";
+    return `Nothing was merged. ${walked.text}${then}`;
+  }
   return `Nothing was merged: the tests are still red after one round of fixing. How should they be fixed? Say it on the card, then press **Merge** again, or ask for a change.\n\n${walked.report}`;
 }
 

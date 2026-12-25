@@ -9,7 +9,10 @@ import { type Claude, run } from "@software-factory/core";
 import { readRuns } from "../src/extensions/factory/builder/build-runs.ts";
 import { readNote } from "../src/extensions/factory/builder/protocol.ts";
 import { Jobs } from "../src/extensions/factory/builder/jobs.ts";
-import { BoardWork } from "../src/extensions/factory/builder/board-work.ts";
+import {
+  BoardWork,
+  type BoardWorkOptions,
+} from "../src/extensions/factory/builder/board-work.ts";
 import { cardCopyName } from "../src/extensions/factory/builder/card-folders.ts";
 import type { JobsOptions } from "../src/extensions/factory/builder/jobs-options.ts";
 import {
@@ -55,12 +58,17 @@ export type Checks = { trees: string[]; red: (run: number) => boolean };
 
 // The agent: builds a greeting, settles a clash keeping both, fixes red
 // tests. `cannotSettle` asks instead.
-function agent(gates: Gates, cannotSettle: boolean) {
+function agent(gates: Gates, cannotSettle: boolean | string) {
   const { claude } = writesHello();
   const prompts: string[] = [];
   const own = pretendClaude((options) => {
-    if (options.prompt.includes("resolve conflicts")) {
-      if (cannotSettle) return "Both change the greeting.\nSTATUS: blocked";
+    // Asked once more about what still clashes, it says the same again.
+    if (/resolve conflicts|still clash with main/.test(options.prompt)) {
+      if (cannotSettle !== false) {
+        const said =
+          cannotSettle === true ? "Both change the greeting." : cannotSettle;
+        return `${said}\nSTATUS: blocked`;
+      }
       const card = /card-(\d+)$/.exec(options.cwd)?.[1] ?? "";
       writeFileSync(
         join(options.cwd, "app", `HELLO-${card}.md`),
@@ -76,9 +84,9 @@ function agent(gates: Gates, cannotSettle: boolean) {
       const { prompt } = options;
       if (prompt.includes("resolve conflicts")) await gates.pass("settle");
       if (prompt.includes("make the checks pass")) await gates.pass("fix");
-      if (prompt.includes("resolve conflicts")) {
+      if (/resolve conflicts|still clash with main/.test(prompt)) {
         const settled = await own.claude.run(options);
-        if (!cannotSettle) await commitMerge(options.cwd);
+        if (cannotSettle === false) await commitMerge(options.cwd);
         return settled;
       }
       return claude.run(options);
@@ -96,11 +104,13 @@ export type StageOptions = {
   cards?: number[];
   // Tests run number `n` (from 1, after the cards were built) is red.
   red?: (n: number) => boolean;
-  cannotSettle?: boolean;
+  cannotSettle?: boolean | string;
   // Runs as each of those test runs does (main moving, say).
   during?: (n: number, folder: string) => Promise<void>;
   more?: Partial<JobsOptions>;
   places?: number;
+  // What the board work tells, as the page's stream would hear it.
+  told?: Partial<BoardWorkOptions>;
 };
 
 // Cards built and waiting in Review, the builder switched off again.
@@ -109,7 +119,7 @@ export async function inReview(options: StageOptions = {}) {
   const numbers = options.cards ?? [2];
   const kept = aCard(...numbers);
   const gates = new Gates();
-  const { claude, prompts } = agent(gates, options.cannotSettle === true);
+  const { claude, prompts } = agent(gates, options.cannotSettle ?? false);
   const host = merging(folder);
   const codeHost = {
     ...host.codeHost,
@@ -130,11 +140,19 @@ export async function inReview(options: StageOptions = {}) {
     await gates.pass("tests");
     return { ok: !options.red?.(n), output: "1 test failed" };
   };
-  const stage = setUp(kept, claude, copy, [], options.places ?? 1, {
-    codeHost,
-    shell,
-    ...options.more,
-  });
+  const stage = setUp(
+    kept,
+    claude,
+    copy,
+    [],
+    options.places ?? 1,
+    {
+      codeHost,
+      shell,
+      ...options.more,
+    },
+    options.told,
+  );
   stage.work.switch("build", true);
   await settled(stage.work);
   stage.work.switch("build", false);

@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import {
+  askMark,
+  readAsk,
+} from "../src/extensions/factory/builder/protocol.ts";
 import { settled } from "./builder-stage.ts";
 import {
   inReview,
@@ -216,4 +220,36 @@ test("Merge pressed while a Resolve gets stuck: the one question stands", async 
     1,
   );
   assert.ok(!mergeSteps(stage.runs).includes("merge"));
+});
+
+test("a clash the agent asks about: its question and answers are on the card", async () => {
+  const stage = await inReview({
+    cannotSettle: askMark({
+      about: "",
+      where: "",
+      question:
+        "Which greeting stays: 'Hi' (main) or 'Hello' (this card), or both?",
+      answers: [
+        { key: "A", answer: "Hi", means: "Main's greeting stays." },
+        { key: "B", answer: "Hello", means: "The card's replaces it." },
+      ],
+      suggested: "A",
+    }),
+  });
+  await mainMoves(stage.folder, "app/HELLO-2.md", "Hi");
+  stage.work.merges.add(2, true);
+  await settled(stage.work);
+
+  const card = stage.kept.get(2);
+  const said = lastOf(card);
+  assert.equal(notesOf(card).at(-1), "blocked");
+  assert.match(said, /Nothing was merged.*HELLO-2\.md/s);
+  assert.match(said, /'Hi' \(main\) or 'Hello' \(this card\)/);
+  assert.match(said, /press \*\*Merge\*\* again/);
+  // The merge is given up after the question: nothing is "still open".
+  assert.doesNotMatch(said, /Finished so far:/);
+  assert.deepEqual(
+    readAsk(said)?.answers.map((one) => one.answer),
+    ["Hi", "Hello"],
+  );
 });
