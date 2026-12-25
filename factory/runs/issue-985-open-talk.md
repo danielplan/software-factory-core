@@ -70,3 +70,31 @@ tried with the real AI. The running app is the `prototype` thing on the board
 
 - Done: `exploration-design-rules.md` (a correction becomes a `Correction:` line in
   the plan, asked only on a clash): into the plan-writing guide, piece 4.
+
+## Feature check, round 1: sent back
+
+The change list is in the checker's finish. Made in the demo project: X-7 "No
+surprise at pickup" (sent as #913), test cards on X-3.
+
+### Journeys
+
+1. **A new idea from somebody who does not build software.** New exploration,
+   the message, the question, "What would you do?", "Both". Doodle drew free
+   cards and wrote the plan. The Expert's point shows Leave it and Why?.
+   ![board](issue-985-check-board.png)
+   ![the Expert's point](issue-985-check-expert-point.png)
+2. **The plan.** Clicking a paragraph does nothing; no pictures; an estimate
+   line on top. ![plan](issue-985-check-plan.png)
+   On a phone the talk covers half of it. ![phone](issue-985-check-phone-plan.png)
+3. **The panels.** Files and tools show; the name in the talk opens nothing;
+   the example card is cut off. ![panel](issue-985-check-doodle-panel.png)
+   ![example card](issue-985-check-example-card.png)
+   ![Italian](issue-985-check-it-panel.png)
+4. **Sending.** The Expert found four points; Let Bolt decide handed off #913.
+   After a reload there is no Plan, Doodle or Expert button.
+   ![after a reload](issue-985-check-sent-reload.png)
+5. **Misbehaving cards** (written into X-3's board.json): the board goes on
+   working and the page and network stay out of reach, but one endless loop
+   marks every card stopped. ![broken](issue-985-check-broken-card.png)
+
+Not compared with main.
