@@ -74,8 +74,14 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
 - **The desktop start** (This computer): a file on the desktop that opens
   the factory with a double-click (`.cmd` on Windows, `.command` on macOS),
   for people who do not use a terminal.
-- **The usage log** (off by default): a record of how the factory is used,
-  for a study. Every change to an exploration is a line of JSON in a folder
+- **The usage log** (on unless the team switches it off, while only test
+  users use Kobble, [decision 1006](../../decisions/1006-the-usage-log-is-on-by-default.md)):
+  a record of how the factory is used, for a study, kept on each computer and
+  never sent. While nothing was chosen, one line at the top of the pages says
+  so, with a link to the setting; closed once, it stays away on that
+  computer. A page that fills the window (a board) does not show it. Each
+  line of the log says when, on which computer and with which Kobble version
+  (`kobble`). Every change to an exploration is a line of JSON in a folder
   next to the project; each prototype change is a patch and, when it is
   opened, a picture at a computer's and a phone's width. The Expert is in
   it too: each point it posted (with its area and the notes folded under
@@ -101,6 +107,7 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
 
 Checked by tests: updates and their safety (`project-updates.test.ts`,
 `updates-served.test.ts`), what's new (`release-notes.test.ts`,
-`kobble-notes.test.ts`, `kobble-notes-release.test.ts`), the desktop start, the usage log,
+`kobble-notes.test.ts`, `kobble-notes-release.test.ts`), the desktop start, the usage log
+and its notice (`usage-log.test.ts`, `setup-team.test.ts`),
 the settings tabs (`packages/dashboard/test/settings-tabs.test.ts`, on
 `packages/dashboard/src/lib/settings-tabs.ts`).
