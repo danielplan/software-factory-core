@@ -5,6 +5,7 @@
 import type { KobbleStore } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
+import type { SortGroup } from "./sorter-helpers.ts";
 import { WAITING } from "./tickets.ts";
 
 type Groups = ReturnType<KobbleStore["sorting"]>["groups"];
@@ -87,4 +88,25 @@ export function answered(
   return groups.map((one) =>
     one.id === group.id ? changed(one, { title }, rest) : one,
   );
+}
+
+// The tickets a merge took away: their issues are closed as moved into the
+// one that stayed.
+export function closeJoined(
+  store: KobbleStore,
+  before: SortGroup[],
+  into: string,
+): void {
+  const sorting = store.sorting();
+  const there = new Set(sorting.groups.map((one) => one.id));
+  const closing = before.flatMap(({ id, ticket }) =>
+    !there.has(id) && ticket?.number && !ticket.borrowed
+      ? [{ number: ticket.number, into }]
+      : [],
+  );
+  if (closing.length)
+    store.saveSorting({
+      ...sorting,
+      closing: [...(sorting.closing ?? []), ...closing],
+    });
 }

@@ -18,6 +18,8 @@ export function heldSignals(
 
 export class WorkingThings {
   private readonly held = new Map<string, Doing>();
+  // Why the last hand-off of each did not work, while the server runs.
+  readonly failed = new Map<string, string>();
   private readonly changed: () => void;
 
   constructor(changed: () => void) {
@@ -26,6 +28,28 @@ export class WorkingThings {
 
   list(): { id: string; did: Doing }[] {
     return [...this.held].map(([id, did]) => ({ id, did }));
+  }
+
+  // Each thing with why its last hand-off did not work.
+  withFailed<Group extends { id: string }>(
+    groups: readonly Group[],
+  ): (Group & { failed?: string })[] {
+    return groups.map((one) => {
+      const failed = this.failed.get(one.id);
+      return failed ? { ...one, failed } : one;
+    });
+  }
+
+  // Which of those asked for can start: there, and not being worked on. When
+  // none can, the first, so that asking says why. Old reasons are forgotten.
+  toStart(ids: readonly string[], there: readonly { id: string }[]): string[] {
+    const known = new Set(there.map((one) => one.id));
+    const free = ids.filter((id) => known.has(id) && !this.held.has(id));
+    const [first = ""] = ids;
+    if (free.length === 0) this.free(first);
+    const start = free.length > 0 ? free : [first];
+    for (const id of start) this.failed.delete(id);
+    return start;
   }
 
   // Refused while the thing is being handed off or dismissed.

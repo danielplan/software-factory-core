@@ -5,7 +5,7 @@
 // while its title has the focus.
 
 import { X } from "lucide-react";
-import { type DragEvent, type KeyboardEvent, useState } from "react";
+import type { DragEvent, KeyboardEvent, Ref } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { SignalRow } from "@/api/client";
@@ -17,6 +17,7 @@ import { ThingOpen, type Around } from "./thing-open";
 import { TypeIcon } from "./thing-type";
 import { allowDrop, dragged, DRAGGED } from "./ticket-group";
 import { TryOutHintPill } from "./try-out-hint";
+import { useAskedOpen, useShownWhenAsked } from "./use-asked-open";
 import { type Doing, useThingAct } from "./use-thing-act";
 
 // The one line under the title: why Sieve suggests it next, else what it says.
@@ -66,6 +67,11 @@ function ThingWords({
       {group.waits && group.waits !== "notOnBoard" && (
         <span className="block text-[12.5px] text-muted-foreground">
           {t(`signals.sieve.waits.${group.waits}`)}
+        </span>
+      )}
+      {group.failed && (
+        <span className="block text-[12.5px] font-medium text-[#8a5a00]">
+          {group.failed}
         </span>
       )}
       {group.ticket?.number === null && (
@@ -122,11 +128,48 @@ const dragProps = (
   },
 });
 
+// Opens and folds the ticket; Alt with the arrow keys moves it.
+function TitleButton({
+  ref,
+  group,
+  around,
+  open,
+  onToggle,
+}: Readonly<{
+  ref: Ref<HTMLButtonElement>;
+  group: SortGroup;
+  around: Around;
+  open: boolean;
+  onToggle: () => void;
+}>) {
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (!event.altKey) return;
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+    event.preventDefault();
+    around.onStep(event.key === "ArrowUp" ? -1 : 1);
+  };
+  return (
+    <button
+      ref={ref}
+      type="button"
+      aria-expanded={open}
+      aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+      onClick={onToggle}
+      onKeyDown={onKeyDown}
+      className="flex min-w-0 flex-1 cursor-pointer rounded-md text-left"
+    >
+      <ThingWords group={group} next={around.next} open={open} />
+    </button>
+  );
+}
+
 export function ThingRow({
   group,
   signals,
   working,
   around,
+  asked,
+  onShown,
   onSaid,
 }: Readonly<{
   group: SortGroup;
@@ -134,18 +177,16 @@ export function ThingRow({
   // What is being done with it now (handed off along with others, too).
   working: Doing | null;
   around: Around;
+  // Asked for from elsewhere on the page: it opens and comes into view.
+  asked: boolean;
+  onShown: () => void;
   onSaid: (said: string) => void;
 }>) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useAskedOpen(false, asked);
+  const title = useShownWhenAsked(asked, onShown);
   const acting = useThingAct(group, working, onSaid);
   const { busy, doing, leaving, act } = acting;
-  const { next, onPlaceBefore, onStep } = around;
-  const onKeyDown = (event: KeyboardEvent) => {
-    if (!event.altKey) return;
-    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-    event.preventDefault();
-    onStep(event.key === "ArrowUp" ? -1 : 1);
-  };
+  const { onPlaceBefore } = around;
   return (
     <article
       aria-label={group.title}
@@ -160,18 +201,15 @@ export function ThingRow({
         <span className="flex-none">
           <TypeIcon type={group.type} />
         </span>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
-          onClick={() => {
+        <TitleButton
+          ref={title}
+          group={group}
+          around={around}
+          open={open}
+          onToggle={() => {
             setOpen(!open);
           }}
-          onKeyDown={onKeyDown}
-          className="flex min-w-0 flex-1 cursor-pointer rounded-md text-left"
-        >
-          <ThingWords group={group} next={next} open={open} />
-        </button>
+        />
         {!open && (
           <>
             <MainButton

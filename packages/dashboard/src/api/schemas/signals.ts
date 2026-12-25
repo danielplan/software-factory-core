@@ -52,14 +52,15 @@ export const testNowSchema = z.object({
 const sortingViewSchema = z.object({
   sorting: z.boolean(),
   at: z.string().nullable(),
-  // With what a clear one waits for before it goes by itself.
+  // A clear bug is ready to hand off or says what it waits for.
   groups: z.array(
     sortGroupSchema.extend({
+      ready: z.literal(true).optional(),
+      // Why its last hand-off did not work.
+      failed: z.string().optional(),
       waits: z
         .enum([
           "takenBack",
-          "edited",
-          "next",
           "about",
           "notOnBoard",
           "notTried",
@@ -81,7 +82,7 @@ const sortingViewSchema = z.object({
       // Missing from a factory that is not restarted yet.
       column: z.string().nullable().default(null),
       at: z.string().optional(),
-      // It went by itself: where what it breaks was agreed.
+      // It went by itself (before a person handed bugs off): where what it breaks was agreed.
       auto: z.string().optional(),
       // A dismissed one that can be put back.
       back: z.boolean().default(false),

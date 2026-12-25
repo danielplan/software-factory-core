@@ -39,7 +39,7 @@ Feature behavior, implementation, and checks. Server test names refer to `packag
 | [Start over](prototype-start-over.md)                            | Start a prototype from fresh demo data; the setup kept working                               | Explorations   | `/explorations/<id>` |
 | [Joined from the start](prototype-based-on.md)                   | A prototype's arrows from the ideas it is built from                                         | Explorations   | `/explorations/<id>` |
 | [Signals](signals.md)                                            | The live app, tests and feedback as signals; the "already" check; Fix, Explore               | Signals        | `/signals`           |
-| [Sieve](sieve.md)                                                | Going through what waits: tickets in groups, Next, what the team does with one               | Signals        | `/signals`           |
+| [Sieve](sieve.md), [its board](sieve-board.md)                   | Going through what waits: tickets in groups, Next, what the team does with one               | Signals        | `/signals`           |
 | [Interviews](interviews.md)                                      | Interviews put in as audio, video, documents or text, read into signals                      | Signals        | `/signals`           |
 | [Sieve and the Backlog](sieve-backlog.md)                        | What a thing's buttons do to the Backlog's issues in it                                      | Signals        | `/signals`           |
 | [A ticket in the list](sieve-rows.md)                            | A ticket's row and buttons, Hand off N clear ones                                            | Signals        | `/signals`           |

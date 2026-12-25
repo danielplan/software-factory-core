@@ -18,8 +18,8 @@ and, on the page, `packages/dashboard/src/extensions/signals/try-out-*.tsx`.
 ## When it runs
 
 - **By itself**, after a run: every **clear** bug not tried yet, whoever said
-  it and however long it has been on the page, as it goes to the factory once
-  seen ([Sieve](sieve.md)). Also another bug Sieve **made new in the run** from
+  it and however long it has been on the page, so it is ready to hand off once
+  seen ([Sieve](sieve.md)); the end of a try-out hands nothing off. Also another bug Sieve **made new in the run** from
   people's own words: not one only from an interview, and not one Sieve itself
   found on the way. Never a wish or feedback.
 - **On request**: any bug has **Try it out**, or **Try again** once it has a
@@ -73,7 +73,7 @@ out by itself); until then it is not a signal.
 ## Hand off
 
 The try-out gives no cause and no file: only what was seen and what should
-have happened. **Hand off** puts the steps, what happened and the pictures on
+have happened. Only a person presses **Hand off**, which puts the steps, what happened and the pictures on
 the card (`try-out-card.ts`); the pictures are copied to
 `factory/kobble/tryouts/<G-n>-<day>/`, which git keeps, and linked as the
 board's card pages link pictures (they show once on the default branch). Bolt

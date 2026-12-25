@@ -56,24 +56,33 @@ Each ticket says how it leaves: **clear** (it breaks something agreed: handed
 off), **easy** (one obvious answer: **Yes, do it**) or **open** (two good
 answers: **Explore**).
 
-## A clear bug goes by itself
+## A clear bug waits for Hand off
 
-Code decides it (`by-itself.ts`), when the try-out ends: the ticket is a clear
-bug that names where it was agreed, the try-out has **seen** it, it is on the
-board, no card or exploration is about it, nobody has edited it or put it in
-Next, and it was never taken back. Then it moves to To do with the label
-`auto-fix`, on card and pull request. With the builder off it waits there.
+Nothing leaves Signals without a person
+([decision 1025](../../decisions/1025-nothing-leaves-signals-without-a-person.md)).
+Sieve tries bugs out by itself, which changes nothing in the product. A ticket
+is **ready** when code says so (`ready.ts`): a clear bug that names where it was
+agreed, the try-out has **seen** it, it is on the board, no card or exploration
+is about it, and it was never taken back. A ticket somebody edited or put in
+Next can be ready too.
 
-A clear one that waits says why on its row. The ones that went are one
-row, "3 clear bugs went to the factory": what each breaks, where that was
-agreed, and **Take back**, while nobody has started on the card. Taken back, it
-does not go again.
+The ready ones are one row, "3 bugs seen, ready to fix", with one **Hand off**
+for all of them, only when there is at least one. It takes the bugs it shows
+when pressed. Opened, it shows each bug, where what it breaks was agreed and its
+own **Hand off**; a tap on a bug opens its ticket, with what the try-out saw.
+The tickets stay in their groups too. A clear one that is not ready says why on
+its row.
+
+A bug that went to the factory by itself, before this, keeps its label
+`auto-fix` and has **Take back** under **Handed off and finished**, while nobody
+has started on the card. Taken back, it is a normal ticket with its own Hand
+off, never in the ready row.
 
 A bug is **recurring** when a finished card fixed it and it is seen again in a
 released version that holds the fix (`recurring.ts` checks the versions; a
 report from an older one does not count). Ticket and card say so with the
 earlier cards, the card asks Bolt to say first why the last fix did not hold,
-and it gets the label `recurring`.
+and it gets the label `recurring` when it is handed off.
 
 ## The page
 
@@ -83,6 +92,7 @@ and it gets the label `recurring`.
   "3 of 8", **Stop**, a thin line. Afterwards one line says what came of it,
   with **What went where**, where each line can be moved to another ticket
   or back to waiting.
+- Then the ready row (see above).
 - **Next** is the team's own plan, at the top, with **Hand off N clear ones**
   when it holds more than one. Then the groups, each with a name, an icon in
   its own colour and a count.
@@ -96,20 +106,8 @@ and it gets the label `recurring`.
 
 ## Tickets on the board
 
-A ticket is an issue on the team's board ([decision
-0921](../../decisions/0921-sieve-is-an-open-agent.md)),
-written once when it is new and once when Sieve's words change. Its group is a
-label `group: …`, Next is a label. Sieve's own tickets carry a hidden mark and
-are not read back as signals. Somebody else's issue keeps its text: alone it
-is the ticket and only gets a group; joined by more signals, Sieve writes a
-ticket of its own and the old issues are closed "Moved into #N" on hand-off.
-When the board cannot be reached the page says "not on the board yet" and it
-is sent once later. Things from before this change stay on the computer until
-the team presses **Put these on the board**.
-
-A ticket another computer wrote is on the page too (`others.ts`), with its
-group and the group's icon, which the label's description keeps. Its signals
-stay over there; Sieve here adds its own and never writes over it.
+A ticket is an issue on the team's board: see
+[Sieve's tickets on the board](sieve-board.md).
 
 ## Buttons
 
@@ -132,7 +130,7 @@ A signal from the board's Backlog is an issue: see
 
 `packages/server/src/extensions/signals/`: `sorter.ts`, `sieve-run.ts`,
 `sieve-round.ts`, `sieve-mcp.ts` and `sieve-*.ts` (the tools), `sieve-folder.ts`,
-`tickets.ts` and `ticket-text.ts` (the board), `by-itself.ts`, `recurring.ts`,
+`tickets.ts` and `ticket-text.ts` (the board), `ready.ts`, `recurring.ts`,
 `arrange.ts`, `proposals.ts`;
 the records `packages/core/src/kobble/sorting.ts` and `sort-schemas.ts`
 (`signals/.sorting.json`); the page
@@ -141,7 +139,7 @@ the records `packages/core/src/kobble/sorting.ts` and `sort-schemas.ts`
 ## Checked and not checked
 
 Checked by tests: the run and the tools' refusals, tickets on a pretend board,
-another computer's tickets, arranging, proposals, the buttons, going by itself,
+another computer's tickets, arranging, proposals, the buttons, what is ready,
 taking back, recurring and the page's words. A round with the real AI over 40
 made-up signals and a long interview was not clearly worse than the earlier
 sorting. Not checked: how well Sieve judges a real team's signals.

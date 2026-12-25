@@ -19,7 +19,7 @@ import { dismissSignals, exploreSignals } from "./actions.ts";
 import { closeTicket } from "./issue-acts.ts";
 import { type Tickets, WAITING } from "./tickets.ts";
 import { handOffGroups } from "./hand-off.ts";
-import { answered } from "./proposals.ts";
+import { answered, closeJoined } from "./proposals.ts";
 import type { SignalsPlug } from "../../plugs/signals.ts";
 import type { SieveCard } from "./sieve-deps.ts";
 import { historyOf } from "./sieve-history.ts";
@@ -36,7 +36,7 @@ import {
   stillOpen,
 } from "./sorter-helpers.ts";
 import { arranged, doneView } from "./sorting-view.ts";
-import { type Waits, withWaits } from "./by-itself.ts";
+import { type Waits, withReadiness } from "./ready.ts";
 import { type Doing, heldSignals, WorkingThings } from "./working.ts";
 
 // How many done things Done keeps, the last ones.
@@ -49,8 +49,9 @@ export type SortingView = {
   sorting: boolean;
   // When it last went through them; none before the first time.
   at: string | null;
-  // Each with what a clear one waits for before it goes by itself.
-  groups: (SortGroup & { waits?: Waits })[];
+  // A clear bug is ready to hand off or says what it waits for; one whose
+  // hand-off did not work says why.
+  groups: (SortGroup & { ready?: true; waits?: Waits; failed?: string })[];
   // The things being handed off or dismissed now (working.ts).
   working: { id: string; did: Doing }[];
   // What became of each; a card's column on the board now, when known.
@@ -124,9 +125,10 @@ export class Sorter {
       sorting: this.running !== null,
       at: sorting?.at ?? null,
       groups: sorting
-        ? withWaits(
-            stillOpen(sorting, new Set([...freshOf(store), ...held])),
-            sorting.next,
+        ? this.working.withFailed(
+            withReadiness(
+              stillOpen(sorting, new Set([...freshOf(store), ...held])),
+            ),
           )
         : [],
       working,
@@ -223,7 +225,7 @@ export class Sorter {
     if (other) this.working.free(other);
     const before = this.records().sorting().groups;
     this.change((groups) => answered(groups, id, proposal, yes));
-    this.closeJoined(before, id);
+    closeJoined(this.records(), before, id);
     void this.options.tickets?.sync();
   }
 
@@ -234,25 +236,33 @@ export class Sorter {
     return done;
   }
 
-  // Hand off N bugs.
+  // Hand off several, one after the other: one that cannot go says why, the
+  // others still go, and then the first reason is thrown. One that is gone or
+  // being handed off already is left out, unless none is left.
   async handOffAll(
     ids: readonly string[],
     cards: () => Cards,
   ): Promise<Done[]> {
     // A thing still waiting for its issue is written first.
-    if (ids.some((id) => this.thing(id).ticket?.number === null))
-      await this.options.tickets?.sync();
-    const groups = ids.map((id) => this.thing(id));
-    if (groups.some((one) => one.ticket?.number === null && one.card === null))
-      throw new Refused(
-        "It is not on the board yet. Try again once the board answers.",
-      );
-    return this.working.during(ids, "handoff", () =>
-      handOffGroups(
-        groups,
-        { store: this.records(), project: this.options.project, cards },
-        (group, { did, to }) => this.finish(group, did, to),
-      ),
+    const unwritten = this.view().groups.some(
+      (one) => ids.includes(one.id) && one.ticket?.number === null,
+    );
+    if (unwritten) await this.options.tickets?.sync();
+    const groups = this.working
+      .toStart(ids, this.view().groups)
+      .map((id) => this.thing(id));
+    return this.working.during(
+      groups.map((one) => one.id),
+      "handoff",
+      () =>
+        handOffGroups(
+          groups,
+          { store: this.records(), project: this.options.project, cards },
+          {
+            done: (group, { did, to }) => this.finish(group, did, to),
+            failed: (group, why) => this.working.failed.set(group.id, why),
+          },
+        ),
     );
   }
 
@@ -307,24 +317,6 @@ export class Sorter {
     const told = { ...done };
     delete told.group;
     return told;
-  }
-
-  // The tickets a merge took away: their issues are closed as moved into
-  // the one that stayed.
-  private closeJoined(before: SortGroup[], into: string): void {
-    const store = this.records();
-    const sorting = store.sorting();
-    const there = new Set(sorting.groups.map((one) => one.id));
-    const closing = before.flatMap(({ id, ticket }) =>
-      !there.has(id) && ticket?.number && !ticket.borrowed
-        ? [{ number: ticket.number, into }]
-        : [],
-    );
-    if (closing.length)
-      store.saveSorting({
-        ...sorting,
-        closing: [...(sorting.closing ?? []), ...closing],
-      });
   }
 
   private change(next: (groups: SortGroup[]) => SortGroup[]): void {

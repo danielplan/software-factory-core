@@ -59,6 +59,11 @@
   the button calls the owner's Claude, so a run shows the real filing and
   words (about two minutes for seven signals); seed `.sorting.json` in the demo
   project's `kobble/signals/` to look at the other states.
+- **The demo's signals give no clear bug, and its shop cannot be tried.** To
+  see a ready one, promise in the demo project's `shop/BLUEPRINT.md` that the
+  first page opens with the products, and Add a message that it says "The data
+  could not be loaded"
+  ([run](../../../factory/runs/issue-1025-hand-off-by-a-person.md)).
 - **A test of Sieve's run plays its tools, not its answers.** The stand-in
   Claude calls the tools it is given (`test/pretend-sieve.ts`), so a refusal
   and what is saved are what a real run would meet.

@@ -80,3 +80,4 @@ one choice each, with the options considered and the reasons.
 - [0962: Merge does it on the spot](0962-merge-runs-on-the-spot.md)
 - [0992: A decision takes its card's number](0992-a-decision-takes-its-cards-number.md)
 - [1006: The usage log is on by default, while only test users use Kobble](1006-the-usage-log-is-on-by-default.md)
+- [1025: Nothing leaves Signals without a person](1025-nothing-leaves-signals-without-a-person.md)

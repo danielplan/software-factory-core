@@ -1,5 +1,6 @@
 // "Handed off and finished", folded at the end: each ticket with where it went
-// (a dismissed one can be put back), and the signals Sieve put away, each
+// (a dismissed one can be put back, and one
+// that went by itself in the past taken back), and the signals Sieve put away, each
 // with why and a way back.
 
 import { ChevronDown } from "lucide-react";
@@ -41,6 +42,41 @@ function DoneWhere({ one }: Readonly<{ one: SortDone }>) {
   );
 }
 
+function DoneRow({
+  one,
+  arrange,
+}: Readonly<{ one: SortDone; arrange: Arrange }>) {
+  const t = useTranslation().t;
+  return (
+    <li className="flex flex-wrap items-center gap-x-3 py-1.5">
+      <span className="min-w-0 flex-1 break-words">{one.title}</span>
+      <DoneWhere one={one} />
+      {one.auto && one.at && (
+        <button
+          type="button"
+          className={LINK}
+          onClick={() => {
+            void arrange.takeBack(one.at ?? "");
+          }}
+        >
+          {t("signals.sieve.takeBack")}
+        </button>
+      )}
+      {one.back && one.at && (
+        <button
+          type="button"
+          className={LINK}
+          onClick={() => {
+            void arrange.putBack(one.at ?? "");
+          }}
+        >
+          {t("signals.sieve.putBack")}
+        </button>
+      )}
+    </li>
+  );
+}
+
 export function Finished({
   sorting,
   arrange,
@@ -72,24 +108,11 @@ export function Finished({
       {open && (
         <ul className="m-0 list-none p-0 text-[13.5px]">
           {[...done].reverse().map((one, at) => (
-            <li
+            <DoneRow
               key={`${one.did}-${one.id ?? ""}-${String(at)}`}
-              className="flex flex-wrap items-center gap-x-3 py-1.5"
-            >
-              <span className="min-w-0 flex-1 break-words">{one.title}</span>
-              <DoneWhere one={one} />
-              {one.back && one.at && (
-                <button
-                  type="button"
-                  className={LINK}
-                  onClick={() => {
-                    void arrange.putBack(one.at ?? "");
-                  }}
-                >
-                  {t("signals.sieve.putBack")}
-                </button>
-              )}
-            </li>
+              one={one}
+              arrange={arrange}
+            />
           ))}
           {putAway.map((one) => (
             <li

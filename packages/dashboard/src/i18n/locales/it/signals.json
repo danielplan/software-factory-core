@@ -193,22 +193,20 @@
       "last": "L’ultima volta",
       "own": "tuo"
     },
-    "byItself": {
-      "title_one": "{{count}} bug chiaro è andato alla fabbrica",
-      "title_many": "{{count}} bug chiari sono andati alla fabbrica",
-      "title_other": "{{count}} bug chiari sono andati alla fabbrica",
-      "agreed": "Contraddice quanto concordato in {{place}}",
-      "takeBack": "Riprendi"
+    "ready": {
+      "title_one": "{{count}} bug visto, pronto da correggere",
+      "title_many": "{{count}} bug visti, pronti da correggere",
+      "title_other": "{{count}} bug visti, pronti da correggere",
+      "agreed": "Contraddice quanto concordato in {{place}}"
     },
+    "takeBack": "Riprendi",
     "waits": {
       "takenBack": "Ripreso: aspetta te",
-      "edited": "Qualcuno l’ha modificato, quindi aspetta te",
-      "next": "È pianificato tra i prossimi, quindi aspetta te",
       "about": "Ci si sta già lavorando",
       "notOnBoard": "Non è ancora sulla bacheca",
-      "untried": "Va alla fabbrica da solo se la prova lo vede",
+      "untried": "Pronto da passare se la prova lo vede",
       "notSeen": "Aspetta te: la prova non l’ha visto",
-      "notTried": "Non ancora provato: se la prova lo vede, va alla fabbrica da solo"
+      "notTried": "Non ancora provato: se la prova lo vede, è pronto da passare"
     },
     "recurring_one": "Ricorrente: già corretto una volta",
     "recurring_many": "Ricorrente: già corretto {{count}} volte",
