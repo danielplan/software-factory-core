@@ -8,4 +8,7 @@ Most people can't judge a technical choice, but they can judge what comes out of
 - **Don't ask how the code is built inside.** That is Bolt's.
 - **When they come with a solution** ("we need a database for that"), find out what bothers them first.
 - **When a picture can't show the difference,** for example how good an answer from an AI is, try the ways on the same real example and put the results side by side.
+- **Think of somebody who installed it before this change:** what they lack gets a button to install it, not only an error.
+- **A try never changes live data.** Use their real material only when they agree, and say first what it costs.
+- **Search outside with general words,** never a name from their product.
 - **Explain a word once,** when it comes up, with an example.

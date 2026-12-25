@@ -68,8 +68,7 @@ tried with the real AI. The running app is the `prototype` thing on the board
 
 ## Where old lessons go
 
-- Done: `exploration-design-rules.md` (a correction becomes a `Correction:` line in
-  the plan, asked only on a clash): into the plan-writing guide, piece 4.
+The whole list: [issue-985-lessons.md](issue-985-lessons.md).
 
 ## Feature check, round 1: sent back
 

@@ -67,7 +67,7 @@ test("Doodle is sent back with what the factory found wrong with its states", as
     async ({ talks, prompts, stopped }) => {
       await talks.say("X-1", "Build the dark mode button.");
       assert.equal(prompts.length, 2);
-      assert.match(prompts[1] ?? "", /opened the states of your prototype/);
+      assert.match(prompts[1] ?? "", /opened every address of the card/);
       assert.match(prompts[1] ?? "", /“Chat” does not open/);
       assert.match(prompts[1] ?? "", /Do not say it is ready/);
       assert.deepEqual(stopped, []);
