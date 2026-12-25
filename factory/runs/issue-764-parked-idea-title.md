@@ -66,31 +66,32 @@ the owner should close it.
 
 ## Feature check
 
-Checked again on 25 December in the app, with the real AI. In the demo project:
-three ideas parked through Doodle (S-0012 to S-0014) and four cards made
-(#913 to #916). The builder was never switched on. No code changed.
+Checked again on 25 December, after parking moved to `parking.ts`, in the app
+with the real AI. In the demo project: two ideas parked through Doodle (S-0012,
+S-0013) and three cards made (#913 to #915). The builder was never switched on.
+No code changed.
 
 ### Journeys
 
-1. **A parked idea goes to the builder.** Parked "Gift wrapping" in X-1, asked
-   Sprocket to send S-0012 to the builder. Card #914 in To do is named "Gift
-   wrapping" and holds the full text.
+1. **A parked idea goes to the builder.** Parked "Gift wrapping" and "Opening
+   hours" in X-1, asked Sprocket to send S-0012 to the builder. Card #913 in
+   To do is named "Gift wrapping" and holds the full text.
    ![To do](factory/runs/issue-764-check-todo.png)
-   ![card 914](factory/runs/issue-764-check-card-914.png)
-2. **Fix with an agreed plan.** Parked "Opening hours", pressed Fix, waited for
-   Bolt's plan, "Looks right". Card #915 has the plan's title, "Show when the
-   shop answers the phone".
+   ![card 913](factory/runs/issue-764-check-card-913.png)
+2. **Fix with an agreed plan.** Opened S-0013, pressed Fix, "Looks right". Card
+   #914 has the plan's title, "Show when the shop answers the phone".
    ![the plan](factory/runs/issue-764-check-fix-plan.png)
-3. **A signal without a title** (the demo's S-0010). Card #916 is named from its
-   words, as on main (`titleOf` is unchanged).
+3. **A signal without a title** (the demo's S-0010), sent through Sprocket. Card
+   #915 is named from its words, as on main.
    ![the board](factory/runs/issue-764-check-board-titles.png)
 
 No console errors.
 
 ### Seen beside the card (not changed)
 
+- A card Sprocket made was not on the Factory board until "Read it again" was
+  pressed, also after opening the page again.
 - A card named from words whose first line has no full stop takes the next
-  line into its name too (#916).
-- The page in development asks for Bolt's plan twice when Fix opens, so the
-  plan on screen can be swapped for the second one a few seconds later
-  (#913's title differs from the one first shown).
+  line into its name too (#915).
+- A card made from a signal shows its hidden marker line
+  (`<!-- factory:kobble signal=… -->`) in "What it asks for" on the local board.
