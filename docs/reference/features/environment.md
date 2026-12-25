@@ -42,6 +42,16 @@ switches it on). On the System page Orders starts with no Docker and no
 database: its `start` is `orders/pretend-orders.mjs`, which answers `/health`
 and the made-up world's tables, so the Shop behind it starts too.
 
+Its made-up cards have no code. `npm run demo:case -- <name>` adds a real one
+while it runs: ready to merge, main moved on, clashes, red tests or
+unfinished work (with no name it lists them). Each has its own files in the
+made-up product `till`, which `scripts/make-environment.ts` adds, and Merge
+and the builder treat it as any card. It works only in a project that script
+marked as a demo, with its code host inside it, and takes back all it made
+when a step fails (`scripts/demo-case/`,
+`packages/server/test/demo-case.test.ts`,
+[card 991](../../../factory/runs/issue-991-demo-cases.md)).
+
 ## How it is made and checked
 
 - `makeEnvironment(demo, into)` copies the demo and lays each product's kit

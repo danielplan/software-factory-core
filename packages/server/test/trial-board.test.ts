@@ -210,6 +210,10 @@ writeFileSync(process.argv[2] + "/factory/factory.json", "{}");
 writeFileSync(process.argv[2] + "/told", process.env.KOBBLE_TRIAL ?? "");
 `,
   );
+  file(
+    join(copy, "scripts", "demo-case", "demo.ts"),
+    "export function markDemo() {}\n",
+  );
   copyFileSync(
     join(import.meta.dirname, "../../../scripts/kobble-demo-server.mjs"),
     join(copy, "scripts", "kobble-demo-server.mjs"),
