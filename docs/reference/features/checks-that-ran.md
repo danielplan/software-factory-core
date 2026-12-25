@@ -7,9 +7,9 @@
 ## Which checks a change runs
 
 The builder runs the `verify` command of every product with a changed file in
-its folder (`checksFor` in `packages/server/src/extensions/factory/builder/checks.ts`).
+its folder, or in one it also checks (`checksFor` in `packages/server/src/extensions/factory/builder/checks.ts`).
 A product can also name other folders in `alsoChecks` in its `product.json`:
-folders from the project's top (`"."` is all of it) whose change its `verify`
+folders or single files from the project's top (`"."` is all of it) whose change its `verify`
 command checks too, such as the shared packages it builds on. Optional; a
 product without it is checked for its own folder alone, as before. The push
 hook (`software-factory verify --pushed`) reads the same field.

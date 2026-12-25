@@ -11,7 +11,10 @@ export function touches(
   changed: string[],
 ): boolean {
   const inside = relative(copy, folder).split(sep).join("/");
-  return changed.some((file) => inside === "" || file.startsWith(`${inside}/`));
+  return changed.some(
+    // `alsoChecks` may name a single file, such as the root package.json.
+    (file) => inside === "" || file === inside || file.startsWith(`${inside}/`),
+  );
 }
 
 // The folders a product also checks, as paths in the copy.
