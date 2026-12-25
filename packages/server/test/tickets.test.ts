@@ -13,7 +13,13 @@ import { TICKET_MARK } from "../src/extensions/signals/ticket-text.ts";
 import { Tickets, WAITING } from "../src/extensions/signals/tickets.ts";
 import { boardOf, card, cardsOf, store, syncOf } from "./backlog-board.ts";
 
-type Issue = { title: string; body: string; labels: string[] };
+type Issue = {
+  title: string;
+  body: string;
+  labels: string[];
+  stage?: string | null;
+  closed?: boolean;
+};
 
 function board() {
   const issues = new Map<number, Issue>();
@@ -210,15 +216,31 @@ test("somebody else's issue is only given its group; more signals make a ticket 
 });
 
 test("closed or moved on where it is kept is a person's decision", async () => {
-  const { records, view, decided, tickets } = setup();
+  const { records, pretend, view, decided, tickets } = setup();
   signalIn(records, "S-0001");
   thing(records, ["S-0001"]);
   await tickets.sync();
+  const now = pretend.issues.get(100);
+  Object.assign(now ?? {}, { closed: true, stage: null });
   view.push(card(100, { closed: true, stage: null }));
   await tickets.sync();
+  Object.assign(now ?? {}, { closed: false, stage: "todo" });
   view[0] = card(100, { stage: "todo" });
   await tickets.sync();
   assert.deepEqual(decided, ["G-1 dismissed", "G-1 card"]);
+});
+
+test("a reading of the board older than Take back decides nothing", async () => {
+  const { records, pretend, view, decided, tickets } = setup();
+  signalIn(records, "S-0001");
+  thing(records, ["S-0001"]);
+  await tickets.sync();
+  // Taken back: the card is in the Backlog again, the builder's last reading
+  // still has it in To do.
+  Object.assign(pretend.issues.get(100) ?? {}, { stage: "backlog" });
+  view.push(card(100, { stage: "todo" }));
+  await tickets.sync();
+  assert.deepEqual(decided, []);
 });
 
 test("Sieve's own ticket never comes back as a signal", async () => {

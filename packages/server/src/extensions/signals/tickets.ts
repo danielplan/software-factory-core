@@ -61,6 +61,15 @@ function changedSince(
   );
 }
 
+// What a card's place says was decided about it, if anything.
+function movedOn(card: {
+  stage?: string | null;
+  closed?: boolean;
+}): "card" | "dismissed" | null {
+  if (["todo", "doing", "done"].includes(card.stage ?? "")) return "card";
+  return card.closed ? "dismissed" : null;
+}
+
 export class Tickets {
   private running: Promise<void> = Promise.resolve();
   private timer: NodeJS.Timeout | null = null;
@@ -141,7 +150,7 @@ export class Tickets {
   }
 
   private async one(group: SortGroup, ticket: Ticket): Promise<boolean> {
-    if (this.takenUp(group, ticket)) return true;
+    if (await this.takenUp(group, ticket)) return true;
     if (ticket.theirs) return false;
     const signals = this.signalsOf(group);
     const [issue] = issuesOf(signals);
@@ -160,15 +169,18 @@ export class Tickets {
     return group.signals.flatMap((id) => store?.get("signals", id) ?? []);
   }
 
-  // Whether a person closed the issue or moved it on, on the board.
-  private takenUp(group: SortGroup, ticket: Ticket): boolean {
-    const card = this.options
+  // Whether a person closed the issue or moved it on, on the board. The
+  // builder's last reading may be older than what happened since (a Take
+  // back), so the card itself is asked before anything is decided.
+  private async takenUp(group: SortGroup, ticket: Ticket): Promise<boolean> {
+    const read = this.options
       .board()
       .find((one) => one.number === ticket.number);
-    if (!card) return false;
-    const on = ["todo", "doing", "done"].includes(card.stage ?? "");
-    if (!card.closed && !on) return false;
-    this.options.decided(group.id, on ? "card" : "dismissed", card.number);
+    if (!read || !movedOn(read)) return false;
+    const now = await this.options.cards().show(read.number);
+    const did = movedOn(now);
+    if (!did) return false;
+    this.options.decided(group.id, did, read.number);
     return true;
   }
 
