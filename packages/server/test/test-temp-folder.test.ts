@@ -230,16 +230,18 @@ test("the computer's normal temporary folder, whatever TMPDIR, TEMP and TMP name
     normalTemps("darwin", named, () => ""),
     [shared],
   );
+  const system = "C:\\Windows";
+  const windows = ["C:\\Users\\sam\\AppData\\Local\\Temp", `${system}\\Temp`];
   assert.deepEqual(
     normalTemps("win32", {
       ...named,
       LOCALAPPDATA: "C:\\Users\\sam\\AppData\\Local",
-      SystemRoot: "C:\\Windows",
+      SystemRoot: system,
     }),
-    ["C:\\Users\\sam\\AppData\\Local\\Temp", "C:\\Windows\\Temp"],
+    windows,
   );
   assert.deepEqual(
     normalTemps("win32", { ...named, USERPROFILE: "C:\\Users\\sam" }),
-    ["C:\\Users\\sam\\AppData\\Local\\Temp", "C:\\Windows\\Temp"],
+    windows,
   );
 });
