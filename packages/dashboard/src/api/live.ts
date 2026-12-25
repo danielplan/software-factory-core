@@ -33,6 +33,13 @@ function took(data: string): void {
   } else void queryClient.invalidateQueries({ queryKey: STATE_KEY });
 }
 
+// The state as last read, for a part of a page that only shows it: the page's
+// own useFactoryState keeps it up to date. Each useFactoryState opens a stream,
+// and a browser keeps only a few connections to one server open.
+export function useStateRead(): State | null {
+  return useQuery({ queryKey: STATE_KEY, queryFn: readState }).data ?? null;
+}
+
 // The factory's state: null until the first answer; `connected` false while
 // the server is away; `problem` when its answer could not be read;
 // `updating` from the factory's "updating" until a new one answers.

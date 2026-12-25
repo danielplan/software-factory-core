@@ -95,10 +95,10 @@
   `signalPath` and `cardPath` live in `lib/routes.ts`
   ([run](../../../factory/runs/issue-577-sprocket-action-cards.md),
   [action cards](../features/sprocket-cards.md)).
-- **`useFactoryState()` opens a stream of its own on every call.** A part that
-  only needs the state reads the cached answer (`useQuery` on `STATE_KEY`
-  with `skipToken`, `extensions/factory/use-flow.ts`), as `useActivity` does;
-  only the app's root and the builder pill hold the stream.
+- **`useFactoryState()` opens a stream of its own on every call**, and a
+  browser keeps only about six to one server. A part that only needs the state
+  uses `useStateRead` (`packages/dashboard/src/api/live.ts`); the page's own
+  stream keeps it up to date.
 - **The sign names a step by its name, not its id.** The page finds the step
   on the line by that name and takes the id for the words in the language
   shown (`step-names.ts`). A card that is not building has no step in its

@@ -3,8 +3,7 @@
 // while the checked branch holds the newest main, those steps have nothing
 // left to do and it merges at once. When main moved on, or its pull request
 // clashes, the card goes back to To do with the merge ask: the builder
-// brings in main, settles a clash, runs the checks and merges. Merge all
-// does it for every card in Review, one after the other.
+// brings in main, settles a clash, runs the checks and merges.
 
 import type { Route } from "../../http.ts";
 
@@ -30,28 +29,6 @@ export function mergeRoutes(
       const anyway = (body as { anyway?: unknown } | null)?.anyway === true;
       const merges = { cards: connected().cards, host: codeHost(), holdsMain };
       return await mergeOne(merges, number, anyway);
-    },
-    "POST /api/kobble/factory/merge-all": async () => {
-      const { cards } = connected();
-      const host = codeHost();
-      const review = (await cards.list()).filter(
-        (card) => card.stage === "review" && !card.closed,
-      );
-      const merged: number[] = [];
-      const resolving: number[] = [];
-      const refused: { number: number; why: string }[] = [];
-      for (const card of review) {
-        try {
-          const merges = { cards, host, holdsMain };
-          const done = await mergeOne(merges, card.number);
-          if ("merged" in done) merged.push(card.number);
-          else resolving.push(card.number);
-        } catch (error) {
-          if (!(error instanceof Refused)) throw error;
-          refused.push({ number: card.number, why: error.message });
-        }
-      }
-      return { merged, resolving, refused };
     },
   };
 }

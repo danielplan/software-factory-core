@@ -20,9 +20,9 @@ building has a blue edge and Bolt at work ([where a card is
 built](building-status.md#on-the-card)). A pull request shows as a link,
 **Merged** once merged. Where a card came from and the account that builds it
 are in its panel. Column heads have an icon, a name and a
-count; **How it builds** is at the head of Building and Auto-merge with Merge
-all are in a small settings menu at the head of Review (`board-card.tsx`,
-`card-chip.ts`, `review-settings.tsx`). Hover and press, signs popping in and
+count; **How it builds** is at the head of Building and the **Auto-merge** pill
+at the head of Review, under the name where the column is narrow
+([merging](merging.md); `board-card.tsx`, `card-chip.ts`, `auto-merge.tsx`). Hover and press, signs popping in and
 Bolt hammering show only with motion allowed.
 
 ## The panel
@@ -72,7 +72,7 @@ in amber and looks the same above the columns and in the panel
 `status-sign.tsx` (the card and its chip, worked out in `card-chip.ts`),
 `stage-row.tsx` (the stage line, worked out in `stage-line.ts`, with the
 words of the steps in `step-names.ts`),
-`board-column.tsx` and `review-settings.tsx` (the heads), `builder-pill.tsx`
+`board-column.tsx` and `auto-merge.tsx` (the heads), `builder-pill.tsx`
 with `held-switch.ts` (the builder), `card-panel.tsx`, `panel-tabs.tsx`,
 `panel-live.tsx`, `panel-card.tsx` and `card-menu.tsx` (the panel).
 

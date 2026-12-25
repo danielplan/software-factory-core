@@ -3,20 +3,22 @@
 // cards, the rest under Show all. To do shows the Planned cards above its own
 // (planned-cards.tsx); its own are built from the top, and are dragged into
 // another order (todo-cards.tsx). Building has "How it builds" at its head;
-// Review has its settings (Auto-merge, Merge all) in a small dropdown.
+// Review has the Auto-merge pill at its head and a line saying what waits
+// there (auto-merge.tsx).
 
 import { memo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { FactoryView } from "@/api/schemas/factory";
+import { cn } from "@/lib/utils";
 
+import { AutoMerge, MergeLine } from "./auto-merge";
 import { Card } from "./board-card";
 import type { MoveCard } from "./card-order";
 import { BOLT_NAME } from "./bolt";
 import { COLUMN_COLOURS, ColumnIcon } from "./column-icon";
 import { HowItBuildsButton } from "./flow-dialog";
 import { PlannedCards } from "./planned-cards";
-import { ReviewSettings } from "./review-settings";
 import { TodoCards } from "./todo-cards";
 import { orderProblem } from "@/i18n/server-texts";
 
@@ -54,7 +56,7 @@ export const Column = memo(function Column({
         borderColor: `color-mix(in srgb, ${colour} 16%, #e6e6ea)`,
       }}
     >
-      <ColumnHead column={column} count={own.length} />
+      <ColumnHead column={column.id} count={own.length} />
       {problem !== null && (
         <p role="alert" className="px-3.5 pb-2 text-xs text-destructive">
           {t("factory.order.failed", { why: orderProblem(problem, t) })}
@@ -95,21 +97,30 @@ export const Column = memo(function Column({
   );
 });
 
-// The column's icon, name and count, with its own controls; under To do's,
-// that the builder starts at the top.
+// The column's icon, name and count, what stands at its right, and the line
+// under them: To do's says the builder starts at the top, Review's what waits.
 function ColumnHead({
   column,
   count,
-}: Readonly<{ column: FactoryView["columns"][number]; count: number }>) {
+}: Readonly<{
+  column: FactoryView["columns"][number]["id"];
+  count: number;
+}>) {
   const t = useTranslation().t;
-  const colour = COLUMN_COLOURS[column.id];
+  const colour = COLUMN_COLOURS[column];
   return (
-    <header className="px-3.5 pt-3 pb-2.5">
-      <div className="flex items-center gap-2">
+    <>
+      {/* In a narrow column Review's pill goes under the name. */}
+      <header
+        className={cn(
+          "flex items-center justify-between gap-2 px-3.5 pt-3 pb-2.5",
+          column === "review" && "flex-wrap",
+        )}
+      >
         <h2 className="flex items-center gap-2 text-[13px] font-semibold">
-          <ColumnIcon column={column.id} />
+          <ColumnIcon column={column} />
           <span style={{ color: colour }}>
-            {t(`factory.columns.${column.id}`)}
+            {t(`factory.columns.${column}`)}
           </span>
           {/* The count pops when it changes. */}
           <span
@@ -123,18 +134,15 @@ function ColumnHead({
             {count}
           </span>
         </h2>
-        <span className="ml-auto flex items-center gap-1">
-          {column.id === "building" && <HowItBuildsButton />}
-          {column.id === "review" && (
-            <ReviewSettings cards={column.cards.length} />
-          )}
-        </span>
-      </div>
-      {column.id === "todo" && (
-        <p className="mt-1 text-xs text-muted-foreground">
+        {column === "building" && <HowItBuildsButton />}
+        {column === "review" && <AutoMerge />}
+      </header>
+      {column === "todo" && (
+        <p className="-mt-1.5 px-3.5 pb-2.5 text-xs text-muted-foreground">
           {t("factory.order.top", { name: BOLT_NAME })}
         </p>
       )}
-    </header>
+      {column === "review" && <MergeLine cards={count} />}
+    </>
   );
 }

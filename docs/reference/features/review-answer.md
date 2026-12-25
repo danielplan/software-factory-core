@@ -41,7 +41,7 @@ all proven Ready to merge, else Try this first with the list as it was
 (`notSeenIn` in `builder/not-seen.ts`). A check whose answer is Something is
 broken passes the check with `done` although a promise is not proven
 (`builder/not-proven.ts`): it is the owner's to send back.
-Nothing merges by itself because of an answer; Merge by itself keeps its rules.
+Nothing merges by itself because of an answer; Auto-merge keeps its rules.
 
 **The buttons** (`answer-routes.ts`):
 

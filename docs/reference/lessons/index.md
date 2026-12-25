@@ -99,10 +99,10 @@ feature's rule is no lesson: it belongs on its [feature page](../features/index.
   backticks, toasts for what ends a screen, address parameters, state that
   follows the address, a switch on the board's reading, lint's shape of a
   hook, mocking the board for hard states.
-- [The Signals list and its rows](signals-rows.md): a row stays while its
-  action runs, one acting hook per row, bulk actions on the server, a slow
-  card-making tried on the demo, new animations in `motion.css`, a design chat that was never saved,
-  counting what is ready.
+- [A setting saved as empty](empty-settings.md): empty is a choice, not
+  "nothing set".
+- [The Signals list and its rows](signals-rows.md): rows while their action
+  runs, bulk actions, new animations, counting what is ready.
 - [Trying Kobble in a factory copy](trying-kobble-in-a-copy.md): the
   server's port and built page (a running factory keeps the one it started
   with), starting it for a look, what the demo lacks.

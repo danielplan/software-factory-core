@@ -52,7 +52,7 @@ export type JobsOptions = {
   timeLimitMs?: number;
   // The builder's model, read for each job; none: the factory's own.
   model?: () => string | undefined;
-  // Whether the team chose Merge by itself, read for each card; none: it
+  // Whether the team chose Auto-merge, read for each card; none: it
   // waits for review.
   mergeOnGreen?: () => boolean;
   // Signals' report, when it is installed (the factory's own problems).

@@ -2,6 +2,7 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
 import type { GroupView } from "@/api/client";
+import { choiceShown } from "@/components/choice-shown";
 import { Field } from "@/components/field";
 import { Input } from "@/components/ui/input";
 import { Combobox } from "@/components/ui/combobox";
@@ -32,8 +33,7 @@ export function SettingInput({
       {field.kind === "choice" ? (
         <Combobox
           id={id}
-          // Nothing set yet: the setting's default, else its first choice.
-          value={shown || field.default || field.choices?.[0]?.value || ""}
+          value={choiceShown(shown, field)}
           options={field.choices ?? []}
           onChange={onType}
         />
