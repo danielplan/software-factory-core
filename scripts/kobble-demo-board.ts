@@ -326,6 +326,22 @@ const reviewed: {
     ],
   },
 ];
+// Bugs that went to the factory by themselves carry their labels, in Review
+// and in Done; the second came back after a fix.
+const FIX_LABELS = [["auto-fix"], ["auto-fix", "recurring"]];
+store.put("cards", {
+  id: "899",
+  number: 899,
+  title: "The basket total is off by one cent",
+  body: "A made-up bug that went to the factory by itself.",
+  stage: "done",
+  labels: ["type: bug", "auto-fix"],
+  closed: true,
+  onBoard: true,
+  waitsFor: [],
+  comments: [],
+  at: ago(9),
+});
 reviewed.forEach((card, index) => {
   // Numbers of their own, so the example's own cards stay.
   const number = 900 + index;
@@ -342,7 +358,7 @@ reviewed.forEach((card, index) => {
     title: card.title,
     body: "A made-up card for trying the review page.",
     stage: "review",
-    labels: [],
+    labels: FIX_LABELS[index] ?? [],
     closed: false,
     onBoard: true,
     waitsFor: [],

@@ -337,5 +337,15 @@
     "sayReady_other": "Tutti i {{count}} punti sono stati visti funzionare.",
     "sayTried": "L'hai provata e funziona.",
     "sayNotSeen": "Non visto funzionare: {{what}}."
+  },
+  "marks": {
+    "auto-fix": {
+      "name": "auto-fix",
+      "why": "È andato alla fabbrica da solo"
+    },
+    "recurring": {
+      "name": "ricorrente",
+      "why": "Già corretto, è tornato"
+    }
   }
 }

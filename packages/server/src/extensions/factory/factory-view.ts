@@ -3,6 +3,7 @@
 // exploration's handed-off prototype, or a fix of a signal. Read from what
 // the builder last read of the board.
 
+import { fixMarks } from "../../cards/cards.ts";
 import type { BuildSign, StartedOn } from "../../build-sign-view.ts";
 import type {
   Asking,
@@ -35,6 +36,8 @@ export type FactoryCard = {
   // A fix of a signal.
   fix: boolean;
   type: CardView["type"];
+  // auto-fix, recurring: it went to the factory by itself, or came back.
+  marks: ReturnType<typeof fixMarks>;
   // The pull request the builder opened for it, once it has.
   pullRequest: string | null;
   // That pull request's state, for the colour of its button.
@@ -165,6 +168,7 @@ export function factoryView(
           : null,
         fix: fixes.has(`#${String(card.number)}`),
         type: card.type ?? null,
+        marks: fixMarks(card.labels),
         pullRequest: card.pullRequest,
         pullRequestState: card.pullRequestState ?? null,
         ...marksOf(card, column),

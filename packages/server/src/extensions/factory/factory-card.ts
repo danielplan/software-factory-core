@@ -7,7 +7,7 @@ import { dirname } from "node:path";
 
 import type { Route } from "../../http.ts";
 import { field } from "../../asked.ts";
-import { branchOf } from "../../cards/cards.ts";
+import { fixMarks, branchOf } from "../../cards/cards.ts";
 import { withoutStatus } from "./builder/build-status.ts";
 import { waitingPause } from "./builder/decide.ts";
 import {
@@ -48,6 +48,7 @@ export type CardPanel = {
   // In the builder's column: it cannot be deleted meanwhile.
   building: boolean;
   type: CardType | null;
+  marks: ReturnType<typeof fixMarks>;
   // The team's line it is built on (its label chose it); none: the default.
   line: string | null;
   // What the card asks for, without the agreed plan; the plan apart.
@@ -209,6 +210,7 @@ function panelOf(
     column: card.column,
     building: card.stage === "doing",
     type: typeOf(card.labels),
+    marks: fixMarks(card.labels),
     line: shown.line,
     about,
     plan,

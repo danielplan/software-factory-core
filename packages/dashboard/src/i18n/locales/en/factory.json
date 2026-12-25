@@ -327,5 +327,15 @@
     "sayReady_other": "All {{count}} points were seen working.",
     "sayTried": "You tried it and it works.",
     "sayNotSeen": "Not seen working: {{what}}."
+  },
+  "marks": {
+    "auto-fix": {
+      "name": "auto-fix",
+      "why": "Went to the factory by itself"
+    },
+    "recurring": {
+      "name": "recurring",
+      "why": "Fixed before, and back"
+    }
   }
 }

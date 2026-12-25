@@ -27,6 +27,8 @@ const answerSchema = z.object({
   tried: z.boolean(),
 });
 
+const fixMarksSchema = z.array(z.enum(["auto-fix", "recurring"]));
+
 const cardTypeSchema = z.enum(["bug", "feature", "improvement"]);
 
 const factoryCardSchema = z.object({
@@ -43,6 +45,7 @@ const factoryCardSchema = z.object({
     .nullable(),
   fix: z.boolean(),
   type: cardTypeSchema.nullable(),
+  marks: fixMarksSchema,
   pullRequest: z.string().nullable(),
   pullRequestState: z.enum(["open", "draft", "merged", "closed"]).nullable(),
   conflict: z.boolean(),
@@ -171,6 +174,7 @@ export const cardPanelSchema = z.object({
   column: z.string(),
   building: z.boolean(),
   type: cardTypeSchema.nullable(),
+  marks: fixMarksSchema,
   line: z.string().nullable(),
   about: z.string(),
   plan: z.string().nullable(),

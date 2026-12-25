@@ -150,6 +150,11 @@ export type Cards = {
 // request, also after it is merged.
 export const AUTO_FIX_LABEL = "auto-fix";
 export const RECURRING_LABEL = "recurring";
+// Which of the two a card carries, for the board to show.
+export const fixMarks = (labels: string[] = []) =>
+  ([AUTO_FIX_LABEL, RECURRING_LABEL] as const).filter((one) =>
+    labels.includes(one),
+  );
 
 // What kind of work a card is, kept as a label ("type: bug").
 // The branch a card is built on: the same one a prototype of the card is
