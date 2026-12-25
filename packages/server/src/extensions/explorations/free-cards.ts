@@ -75,7 +75,7 @@ export function newCard(
   };
 }
 
-export function cardChanged(board: Board, act: Write, by: By): Board {
+function cardChanged(board: Board, act: Write, by: By): Board {
   const card = cardOf(board, act.id ?? "");
   if (by !== "person" && card.by === "person")
     throw new Refused(
@@ -88,7 +88,7 @@ export function cardChanged(board: Board, act: Write, by: By): Board {
   return withThing(board, next);
 }
 
-export function putAway(board: Board, ids: string[], instead?: string): Board {
+function putAway(board: Board, ids: string[], instead?: string): Board {
   if (instead) cardOf(board, instead);
   return ids.reduce((now, id) => {
     const card = cardOf(now, id);
@@ -101,7 +101,7 @@ export function putAway(board: Board, ids: string[], instead?: string): Board {
   }, board);
 }
 
-export function broughtBack(board: Board, ids: string[]): Board {
+function broughtBack(board: Board, ids: string[]): Board {
   return ids.reduce((now, id) => {
     const card = { ...cardOf(now, id) };
     delete card.away;
@@ -110,7 +110,7 @@ export function broughtBack(board: Board, ids: string[]): Board {
   }, board);
 }
 
-export function otherVersion(board: Board, id: string, shown: number): Board {
+function otherVersion(board: Board, id: string, shown: number): Board {
   const card = cardOf(board, id);
   if (!card.versions[shown])
     throw new Refused(`${id} has no version ${String(shown + 1)}.`);
@@ -118,3 +118,56 @@ export function otherVersion(board: Board, id: string, shown: number): Board {
   if (shown !== card.shown) delete next.sent;
   return withThing(board, next);
 }
+
+const CARD_ACTS = new Set(["card", "away", "back", "version"]);
+
+export const isCardAct = <A extends { act: string }>(
+  act: A,
+): act is A & CardAct => CARD_ACTS.has(act.act);
+
+// Every card act but making a new one, and what it did.
+export function cardDone(
+  board: Board,
+  act: CardAct,
+  by: By,
+): { board: Board; said: string } {
+  switch (act.act) {
+    case "card": {
+      return {
+        board: cardChanged(board, act, by),
+        said: `Changed ${act.id ?? ""}: a new version, the one before is kept.`,
+      };
+    }
+    case "away": {
+      return {
+        board: putAway(board, act.ids, act.instead),
+        said: `Put away ${act.ids.join(", ")}: one tap away.`,
+      };
+    }
+    case "back": {
+      return {
+        board: broughtBack(board, act.ids),
+        said: `Brought back ${act.ids.join(", ")}.`,
+      };
+    }
+    case "version": {
+      return {
+        board: otherVersion(board, act.id, act.shown),
+        said: `Showing version ${String(act.shown + 1)} of ${act.id}.`,
+      };
+    }
+  }
+}
+
+// The words on a card, without its tags and what styles and scripts hold.
+export const wordsOn = (content: string): string =>
+  content
+    .split(/<\/(?:style|script)>/i)
+    .map((part) => part.split(/<(?:style|script)\b/i)[0])
+    .join(" ")
+    // Each tag, from its "<" to its ">".
+    .split("<")
+    .map((part, at) => (at === 0 ? part : part.slice(part.indexOf(">") + 1)))
+    .join(" ")
+    .replaceAll(/\s+/g, " ")
+    .trim();

@@ -332,5 +332,10 @@
     "found": "Was gefunden wurde",
     "suggested": "Vorgeschlagene Antwort",
     "agree": "Einverstanden, weiter geht’s"
+  },
+  "agents": {
+    "doodle": "Findet mit dir heraus, was du willst, bevor es gebaut wird.",
+    "expert": "Sucht, was schiefgehen könnte, bevor es gebaut wird.",
+    "expertName": "Experte"
   }
 }

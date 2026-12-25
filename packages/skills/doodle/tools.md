@@ -1,17 +1,17 @@
 # Doodle's tools
 
-| Tool | What it does |
-| --- | --- |
-| **card** | Makes or changes a card on the board |
-| **arrange** | Draws arrows, puts cards away and brings them back |
-| **look** | Sees the board and the plan as they are now |
-| **ask** | One question in the talk, with answers to tap |
-| **write the plan** | Changes a passage in the plan |
-| **run the app** | Makes the change in a copy of the app and opens it on a card |
-| **search** | The product's code and docs, earlier explorations, and the web |
-| **call the Expert** | Asks for a second pair of eyes |
-| **park** | Makes another idea a signal, so it isn't lost |
-| **send or drop** | Sends the plan to be built or ends the exploration, only when a person said so |
+| Tool                | What it does                                                                   |
+| ------------------- | ------------------------------------------------------------------------------ |
+| **card**            | Makes or changes a card on the board                                           |
+| **arrange**         | Draws arrows, puts cards away and brings them back                             |
+| **look**            | Sees the board and the plan as they are now                                    |
+| **ask**             | One question in the talk, with answers to tap                                  |
+| **write the plan**  | Changes a passage in the plan                                                  |
+| **run the app**     | Makes the change in a copy of the app and opens it on a card                   |
+| **search**          | The product's code and docs, earlier explorations, and the web                 |
+| **call the Expert** | Asks for a second pair of eyes                                                 |
+| **park**            | Makes another idea a signal, so it isn't lost                                  |
+| **send or drop**    | Sends the plan to be built or ends the exploration, only when a person said so |
 
 Doodle uses them in any order and as often as it likes.
 

@@ -238,13 +238,6 @@ export {
   type SignalStep,
   type Thing,
 } from "./kobble/schemas.ts";
-export {
-  CARD_FORMATS,
-  type CardVersion,
-  newVersion,
-  shownVersion,
-  versionShown,
-} from "./kobble/board-card.ts";
 export type { PersonaTest, TestDay, TestStep } from "./kobble/persona-tests.ts";
 export type { SyncState } from "./kobble/read-position.ts";
 export {

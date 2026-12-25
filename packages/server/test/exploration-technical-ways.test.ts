@@ -5,7 +5,6 @@ import { test } from "node:test";
 
 import { guidesFolder } from "@software-factory/skills";
 
-
 // Card #621: when the how changes the result, Doodle opens up technical ways
 // beside the ways a person sees, can try each on the same input, and hands
 // the pick and its try over as proof. It is a rule in a guide of its own

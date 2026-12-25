@@ -12,6 +12,7 @@ import {
 } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
+import { wordsOn } from "./free-cards.ts";
 import { extrasLines } from "./choice-modes.ts";
 import { drawingLine } from "./drawing-words.ts";
 import { differenceOf, noPickWords } from "./option-words.ts";
@@ -319,11 +320,7 @@ function line(thing: Thing, of: Exploration, all: Thing[] = []): string {
 // A card with no type: its title and the words on it.
 function cardLine(head: string, thing: Extract<Thing, { kind: "card" }>) {
   const version = shownVersion(thing);
-  const words = version.content
-    .replaceAll(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/gi, " ")
-    .replaceAll(/<[^>]*>/g, " ")
-    .replaceAll(/\s+/g, " ")
-    .trim();
+  const words = wordsOn(version.content);
   const notes = [
     thing.versions.length > 1
       ? `version ${String(thing.shown + 1)} of ${String(thing.versions.length)}`

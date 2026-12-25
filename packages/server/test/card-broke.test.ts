@@ -28,7 +28,10 @@ void test("a card its frame stopped is told to Doodle once, and again after a re
   assert.equal(heard.length, 1);
   assert.match(heard[0] ?? "", /“Days” \(card-1\) stopped working/);
   const exploration = { id: "X-1", title: "T", status: "exploring", heard: [] };
-  assert.match(boardText(exploration as unknown as Exploration, board), /stopped working/);
+  assert.match(
+    boardText(exploration as unknown as Exploration, board),
+    /stopped working/,
+  );
 
   board = applyAct(
     board,

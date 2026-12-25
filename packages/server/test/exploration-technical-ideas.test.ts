@@ -5,7 +5,6 @@ import { test } from "node:test";
 
 import { guidesFolder } from "@software-factory/skills";
 
-
 // Card #642: a technical idea from the team is a clue to a problem, and
 // Doodle asks about the how only when a person would notice the answer. It
 // is a guide of its own (the main one is over its limit and may not grow).

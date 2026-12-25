@@ -94,5 +94,10 @@
     "intro": "Inquadra il codice con la fotocamera dell'iPad, o mandagli il link. Deve essere sulla stessa rete. Aprilo una volta e l'iPad resta abilitato.",
     "copy": "Copia",
     "copied": "Copiato"
+  },
+  "agentPanel": {
+    "files": "I suoi file",
+    "tools": "I suoi strumenti",
+    "own": "vostro"
   }
 }

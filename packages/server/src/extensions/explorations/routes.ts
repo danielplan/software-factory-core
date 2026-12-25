@@ -4,7 +4,10 @@
 // person does on the board, and what they say to the kobold). Each change is told to the page;
 // the kobold's tools are answered at /api/kobble/explorations/mcp/<id>.
 
+import { join } from "node:path";
+
 import type { Claude, KobbleStore } from "@software-factory/core";
+import { expertFolder } from "@software-factory/skills";
 
 import { asked, field } from "../../asked.ts";
 import type { Cards } from "../../cards/cards.ts";
@@ -39,6 +42,8 @@ import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
 import type { SignalsPlug } from "../../plugs/signals.ts";
 import { fileRefusals } from "./refusals.ts";
+import { agentFiles } from "../../kobble/agent-files.ts";
+import { doodleFiles } from "./doodle-files.ts";
 import type { PastBuild } from "../../plugs/work.ts";
 import { explorationPage, explorationsView } from "./views.ts";
 import { ExplorationWorlds } from "./worlds.ts";
@@ -146,6 +151,14 @@ export function servedExplorations(options: ExplorationsOptions) {
   };
 }
 
+// What the Doodle and Expert panels show: their files, as they are.
+const agentRoutes = (factory: string): Record<string, Route> => ({
+  "GET /api/kobble/explorations/agents": () => ({
+    doodle: doodleFiles(factory),
+    expert: agentFiles(expertFolder, join(factory, "expert")),
+  }),
+});
+
 function readRoutes(
   store: () => KobbleStore,
   on: {
@@ -173,6 +186,7 @@ function readRoutes(
         explorationOf(store(), asked(url, "id", "exploration")).id,
         asked(url, "name", "file"),
       ),
+    ...agentRoutes(options.root),
     "GET /api/kobble/explorations": async () => {
       await settle(
         store()

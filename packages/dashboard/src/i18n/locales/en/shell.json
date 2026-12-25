@@ -92,5 +92,10 @@
     "intro": "Scan this with the iPad's camera, or send it the link. It has to be on the same network. Open it once, and the iPad stays let in.",
     "copy": "Copy",
     "copied": "Copied"
+  },
+  "agentPanel": {
+    "files": "Its files",
+    "tools": "Its tools",
+    "own": "yours"
   }
 }

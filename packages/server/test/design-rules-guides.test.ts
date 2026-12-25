@@ -3,8 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { guidesFolder, skillsFolder } from "@software-factory/skills";
-
+import { skillsFolder } from "@software-factory/skills";
 
 // How a team's correction becomes a design rule (card 850): Doodle notes it,
 // the builder writes it, the feature check reads the same pages.

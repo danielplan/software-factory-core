@@ -108,6 +108,19 @@ function useDocument({
   return built;
 }
 
+// Stopped, with its last picture, and said once it happens.
+function useStopped(
+  picture: { current: string | undefined },
+  onStopped: (() => void) | undefined,
+) {
+  const [stopped, setStopped] = useState<{ picture?: string } | null>(null);
+  const stop = () => {
+    setStopped({ picture: picture.current });
+    onStopped?.();
+  };
+  return [stopped, stop] as const;
+}
+
 // Stops a sketch gone silent, and starts watching again with a new document.
 function useWatch(
   stopped: object | null,
@@ -153,12 +166,7 @@ function Sketch({
   const picture = useRef(sent?.html);
   const [answer, setAnswer] = useState<SketchAnswer | null>(null);
   const [height, setHeight] = useState(200);
-  // Stopped, with its last picture.
-  const [stopped, setStopped] = useState<{ picture?: string } | null>(null);
-  const stop = () => {
-    setStopped({ picture: picture.current });
-    onStopped?.();
-  };
+  const [stopped, stop] = useStopped(picture, onStopped);
   const built = useDocument({
     html,
     tokens,
@@ -188,16 +196,8 @@ function Sketch({
   });
   useWatch(stopped, built, heard, stop);
 
-  if (stopped)
-    return (
-      <Stopped
-        sketch={sketch}
-        html={stopped.picture ?? html}
-        tokens={tokens}
-        notesHidden={notesHidden}
-        onNeed={onNeed}
-      />
-    );
+  const drawing = { sketch, tokens, notesHidden, onNeed };
+  if (stopped) return <Stopped {...drawing} html={stopped.picture ?? html} />;
   return (
     <>
       <iframe

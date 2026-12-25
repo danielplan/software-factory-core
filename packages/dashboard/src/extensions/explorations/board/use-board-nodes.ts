@@ -22,6 +22,24 @@ import {
   type ThingNode,
 } from "./nodes";
 
+// What is laid out; in a group, its sticky notes come first, together.
+function boxesOf(nodes: ThingNode[]) {
+  const first = (n: ThingNode) =>
+    n.data.thing.kind === "note" && n.data.thing.group ? 0 : 1;
+  return nodes
+    .filter((n) => !ownedByPerson(n))
+    .toSorted((a, b) => first(a) - first(b))
+    .map((n) => ({
+      id: n.id,
+      width: n.measured?.width ?? 0,
+      height: n.measured?.height ?? 0,
+      group: n.data.thing.group,
+      ways: isOpenWay(n.data.thing),
+      stacked: n.data.idea !== undefined,
+      place: n.data.thing.place,
+    }));
+}
+
 export function useBoardNodes(
   page: ExplorationPage,
   marks: { pointed: string | null; attached: string[]; unfolded: string[] },
@@ -43,32 +61,20 @@ export function useBoardNodes(
   }, [page, marks, setNodes]);
 
   const laid = nodes.filter((n) => !ownedByPerson(n));
+  const measured =
+    laid.length > 0 && laid.every((n) => n.measured?.height !== undefined);
   const shape = [
     ...laid.map(shapeOf),
     ...edges.map((e) => `${e.source}>${e.target}`),
   ].join("|");
-  const measured =
-    laid.length > 0 && laid.every((n) => n.measured?.height !== undefined);
 
   useEffect(() => {
     if (!measured) return;
     let stale = false;
-    const rest = latest.current.nodes.filter((n) => !ownedByPerson(n));
-    // In a group, its sticky notes come first, together.
-    const first = (n: ThingNode) =>
-      n.data.thing.kind === "note" && n.data.thing.group ? 0 : 1;
-    const boxes = rest
-      .toSorted((a, b) => first(a) - first(b))
-      .map((n) => ({
-        id: n.id,
-        width: n.measured?.width ?? 0,
-        height: n.measured?.height ?? 0,
-        group: n.data.thing.group,
-        ways: isOpenWay(n.data.thing),
-        stacked: n.data.idea !== undefined,
-        place: n.data.thing.place,
-      }));
-    void arrangeGroups(boxes, latest.current.edges).then((laidOut) => {
+    void arrangeGroups(
+      boxesOf(latest.current.nodes),
+      latest.current.edges,
+    ).then((laidOut) => {
       if (stale) return;
       const { places } = laidOut;
       setFrames(laidOut.frames);

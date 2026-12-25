@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { useRead } from "@/api/query";
 import { explorationPageSchema } from "@/api/schemas/explorations";
 
+import { AgentButtons } from "./agent-buttons";
 import { Board } from "./board/canvas";
 import { BoardProblem } from "./board/board-problem";
 import { PrototypeStage } from "./board/prototype-stage";
@@ -260,6 +261,7 @@ function TopBar({
       {open ? (
         <>
           <PlanButton page={page} />
+          <AgentButtons />
           <Button
             variant="ring"
             size="pill-sm"

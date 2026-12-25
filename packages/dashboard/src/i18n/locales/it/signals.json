@@ -188,10 +188,7 @@
     },
     "panel": {
       "about": "Legge cosa è stato detto e ne fa gruppi di ticket. Cosa farne lo decidi tu.",
-      "files": "I suoi file",
-      "tools": "I suoi strumenti",
-      "last": "L’ultima volta",
-      "own": "tuo"
+      "last": "L’ultima volta"
     },
     "byItself": {
       "title_one": "{{count}} bug chiaro è andato alla fabbrica",

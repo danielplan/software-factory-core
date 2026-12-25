@@ -337,5 +337,10 @@
     "found": "Cosa è emerso",
     "suggested": "Risposta suggerita",
     "agree": "D’accordo, si va avanti"
+  },
+  "agents": {
+    "doodle": "Capisce con te cosa vuoi, prima che venga costruito.",
+    "expert": "Cerca cosa potrebbe andare storto, prima che venga costruito.",
+    "expertName": "Esperto"
   }
 }

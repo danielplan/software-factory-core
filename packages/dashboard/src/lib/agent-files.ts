@@ -1,5 +1,5 @@
-// Sieve's files as the tree the panel shows, and the tools read from the
-// table in its tools file, so the panel holds no copy of their words.
+// An agent's files as the tree its panel shows, and the tools and promises
+// read from its tools file, so a panel holds no copy of their words.
 
 type File = { name: string; text: string; own: boolean };
 export type FileNode =
@@ -35,4 +35,12 @@ export function toolsIn(text: string): { name: string; what: string }[] {
       ? [{ name: found[1], what: found[2].trim() }]
       : [];
   });
+}
+
+// The paragraph of a tools file that says what Kobble itself holds to, after
+// the table: the lines from the first one that starts in bold.
+export function promisesIn(text: string): string {
+  const lines = text.split("\n");
+  const from = lines.findIndex((line) => line.startsWith("**"));
+  return from < 0 ? "" : lines.slice(from).join("\n").trim();
 }

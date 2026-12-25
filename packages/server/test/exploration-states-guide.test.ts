@@ -5,7 +5,6 @@ import { test } from "node:test";
 
 import { guidesFolder } from "@software-factory/skills";
 
-
 // What Doodle's guides say about a prototype's states (cards #599, #624 and
 // #671): the whole page, the feature's moments, and data sets only when named.
 

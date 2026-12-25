@@ -28,14 +28,7 @@ import {
 } from "./choice-modes.ts";
 import { grouped, inGroup } from "./board-groups.ts";
 import { checkBoxes } from "./diagram-boxes.ts";
-import {
-  broughtBack,
-  type CardAct,
-  cardChanged,
-  newCard,
-  otherVersion,
-  putAway,
-} from "./free-cards.ts";
+import { type CardAct, cardDone, isCardAct, newCard } from "./free-cards.ts";
 import {
   refuseBadWays,
   refuseSecondOpen,
@@ -209,36 +202,10 @@ export function applyAct(board: Board, act: Act, by: By): Done {
   return applied(board, act, by);
 }
 
-const CARD_ACTS = ["card", "away", "back", "version"];
-const isCardAct = (act: Act): act is CardAct & From =>
-  CARD_ACTS.includes(act.act);
-
 function cardActed(board: Board, act: CardAct & From, by: By): Done {
-  switch (act.act) {
-    case "card": {
-      if (!act.id)
-        return added(board, { ...newCard(board, act, by), ...fresh(by) }, act);
-      return {
-        board: cardChanged(board, act, by),
-        said: `Changed ${act.id}: a new version, the one before is kept.`,
-      };
-    }
-    case "away":
-      return {
-        board: putAway(board, act.ids, act.instead),
-        said: `Put away ${act.ids.join(", ")}: one tap away.`,
-      };
-    case "back":
-      return {
-        board: broughtBack(board, act.ids),
-        said: `Brought back ${act.ids.join(", ")}.`,
-      };
-    case "version":
-      return {
-        board: otherVersion(board, act.id, act.shown),
-        said: `Showing version ${String(act.shown + 1)} of ${act.id}.`,
-      };
-  }
+  if (act.act === "card" && !act.id)
+    return added(board, { ...newCard(board, act, by), ...fresh(by) }, act);
+  return cardDone(board, act, by);
 }
 
 function applied(

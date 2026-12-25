@@ -92,5 +92,10 @@
     "intro": "Scanne den Code mit der Kamera des iPads oder schick ihm den Link. Es muss im selben Netzwerk sein. Einmal geöffnet, bleibt das iPad zugelassen.",
     "copy": "Kopieren",
     "copied": "Kopiert"
+  },
+  "agentPanel": {
+    "files": "Seine Dateien",
+    "tools": "Seine Werkzeuge",
+    "own": "eure"
   }
 }

@@ -5,8 +5,8 @@
 type Card = {
   id: string;
   kind: string;
-  away?: boolean | undefined;
-  awayFor?: string | undefined;
+  away?: boolean;
+  awayFor?: string;
 };
 
 // Which cards are listed under which.
