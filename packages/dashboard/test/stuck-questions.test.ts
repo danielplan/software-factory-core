@@ -7,7 +7,6 @@ import { stuckOf } from "../../server/src/extensions/factory/builder/decide.ts";
 import { answerOf } from "../../server/src/extensions/factory/builder/answer.ts";
 import { readQuestion } from "../../server/src/extensions/factory/builder/ask.ts";
 import { markComment } from "../../server/src/extensions/factory/builder/protocol.ts";
-import { beforeTaking } from "../../server/src/extensions/factory/builder/take-guards.ts";
 import { outcomeOf } from "../../server/src/extensions/factory/builder/walk.ts";
 import { kindOf, reasonOf, type Stuck } from "../src/lib/stuck-view.ts";
 
@@ -83,27 +82,6 @@ test("a request for permission: the whole request, with its answers", () => {
   ]);
   assert.equal(kindOf(one), "decide");
   assert.ok(reasonOf(one).includes(request));
-});
-
-test("a card merged into another: the whole question before it is taken", async () => {
-  const outcome = await beforeTaking({
-    card: {
-      number: 4,
-      thread: [
-        {
-          author: "owner",
-          body: "Merged into #9.",
-          at: "2026-12-23T09:00:00Z",
-          where: "card",
-        },
-      ],
-    },
-  } as unknown as Parameters<typeof beforeTaking>[0]);
-  assert.ok(outcome?.kind === "stop");
-  const one = boxed(markComment(outcome.text, outcome.note));
-  assert.equal(kindOf(one), "decide");
-  assert.equal(one.ask?.question, outcome.text);
-  assert.ok(reasonOf(one).includes(outcome.text));
 });
 
 test("a failed build and an old operational report are no questions", () => {

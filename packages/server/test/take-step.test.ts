@@ -10,7 +10,7 @@ import {
   markComment,
   readNote,
 } from "../src/extensions/factory/builder/protocol.ts";
-import { STUCK_LABEL, withPlan } from "../src/cards/cards.ts";
+import { withPlan } from "../src/cards/cards.ts";
 import {
   type Kept,
   now,
