@@ -1,5 +1,5 @@
 {
-  "open": "Come costruisce",
+  "open": "Come fa",
   "title": "Come il costruttore costruisce una scheda",
   "about": "Come il costruttore porta una scheda, passo dopo passo, da «Da fare» a dove finisce, «Da rivedere» o «Fatto». Il disegno è tutto ciò che il costruttore fa. Un passo che non può andare avanti ferma la scheda: aspetta nel Backlog, bloccata, con il motivo.",
   "from": "da {{extension}}",

@@ -33,6 +33,7 @@ export function AutoMerge() {
       <label className="inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap text-muted-foreground">
         {t("factory.autoMerge.name")}
         <Switch
+          size="sm"
           checked={merging.on}
           onCheckedChange={choose}
           className="data-[state=checked]:bg-success"

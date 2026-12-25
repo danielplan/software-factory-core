@@ -107,10 +107,13 @@ function ColumnHead({
   const colour = COLUMN_COLOURS[column];
   return (
     <>
-      {/* Every head is as high as the others. */}
-      <header className="flex h-[46px] flex-none items-center justify-between gap-2 px-3.5">
-        <h2 className="flex items-center gap-2 text-[13px] font-semibold">
-          <ColumnIcon column={column} />
+      {/* Every head is as high as the others, and on one line: a narrow
+          column leaves its icon out. */}
+      <header className="@container flex h-[46px] flex-none items-center justify-between gap-1.5 px-2.5 whitespace-nowrap">
+        <h2 className="flex items-center gap-1.5 text-[13px] font-semibold">
+          <span className="contents @max-[16rem]:hidden">
+            <ColumnIcon column={column} />
+          </span>
           <span style={{ color: colour }}>
             {t(`factory.columns.${column}`)}
           </span>

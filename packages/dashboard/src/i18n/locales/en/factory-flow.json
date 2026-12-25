@@ -12,7 +12,7 @@
   },
   "legend": {
     "agent": "Agent: Claude Code following a skill",
-    "runner": "Runner: the factory's own code",
+    "runner": "Runner: Kobble’s own code",
     "asks": "Can stop and ask you"
   },
   "agent": "Agent: Claude Code",

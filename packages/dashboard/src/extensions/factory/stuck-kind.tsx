@@ -28,7 +28,7 @@ export function KindChip({ kind }: Readonly<{ kind: StuckKind }>) {
   return (
     <span
       data-kind={kind}
-      className="inline-flex w-fit items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium"
+      className="inline-flex w-fit items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap"
       style={{
         color: ink,
         backgroundColor: `color-mix(in srgb, ${colour} 14%, transparent)`,

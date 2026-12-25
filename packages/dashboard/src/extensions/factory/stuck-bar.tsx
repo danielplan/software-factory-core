@@ -35,7 +35,7 @@ export function StuckBar({ stuck }: Readonly<{ stuck: Stuck[] }>) {
           {t("builder.stuck.waiting", { count: shown.length })}
         </p>
       </div>
-      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-2">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-2">
         {shown.map((one) => (
           <Tile
             key={one.number}
@@ -77,7 +77,7 @@ function Tile({
     >
       <span className="flex items-center gap-2">
         <KindChip kind={kindOf(one)} />
-        <span className="ml-auto text-xs text-muted-foreground">
+        <span className="ml-auto text-xs whitespace-nowrap text-muted-foreground">
           {stuckFor(one.since, now, t)}
         </span>
         <ChevronRight aria-hidden className="size-3.5 text-muted-foreground" />
