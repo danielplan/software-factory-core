@@ -13,7 +13,6 @@
 import type {
   ActivityView,
   Asking,
-  BuilderView,
   CardView,
   StuckView,
   WorkView,
@@ -22,7 +21,6 @@ import { type Card, type Cards } from "../../../cards/cards.ts";
 import {
   type BoardCard,
   decide,
-  type Decision,
   handedBack,
   type Job,
   type Lane,
@@ -31,9 +29,11 @@ import {
 } from "./decide.ts";
 import { Hold } from "./hold.ts";
 import type { Jobs } from "./jobs.ts";
+import { mergeQueueFor } from "./merge-wiring.ts";
+import type { MergeQueue } from "./merge-queue.ts";
 import { askingIfItWorked, cardViewsOf, estimatesOf } from "./card-views.ts";
 import { withCleanCopies } from "./card-controls.ts";
-import { markComment } from "./protocol.ts";
+import { applyDecision } from "./apply-decision.ts";
 import type { PullRequests } from "../../../code-host.ts";
 import { KeptDetails, snapshotOf } from "./snapshot.ts";
 import { TrackerLimit } from "./tracker-limit.ts";
@@ -42,7 +42,7 @@ import {
   hasPlace,
   inLane,
   type Running,
-  workingOf,
+  builderViewOf,
 } from "./running.ts";
 import { messageOf } from "./message-of.ts";
 import { reviewMarks, reviewMarksIn } from "./review-cards.ts";
@@ -120,25 +120,38 @@ export class BoardWork {
   // Why no new job starts for now (a new Kobble waits for the jobs under
   // way to end); none: jobs start.
   private readonly holding = new Hold();
+  // The merges and Resolves the owner asked for (merge-queue.ts).
+  readonly merges: MergeQueue;
 
   constructor(options: BoardWorkOptions) {
     this.options = options;
     this.on = { chat: false, build: options.building === true };
+    this.merges = mergeQueueFor({
+      jobs: options.jobs,
+      cards: options.cards,
+      snapshot: (listed) => this.snapshot(listed),
+      onChange: () => {
+        options.onChange();
+      },
+      onActivity: options.onActivity,
+      onPause: (pause) => {
+        this.wait.set(pause, () => void this.refresh());
+      },
+      refresh: () => void this.refresh(),
+    });
   }
 
   view(): WorkView {
-    const [building, ...alsoBuilding] = inLane(this.running, "build");
     const planning = inLane(this.running, "chat");
-    const builder: BuilderView = {
+    const builder = builderViewOf(this.running, {
       on: this.on.build,
-      working: building ? workingOf(building) : null,
-      also: alsoBuilding.map(workingOf),
-      activity: building?.steps.at(-1) ?? null,
-      steps: building?.steps ?? [],
       problem:
         this.laneProblem ?? this.holding.words ?? this.wait.words(this.now()),
-      hold: this.holding.view(this.running.keys()),
-    };
+      hold: this.holding.view([
+        ...this.running.keys(),
+        ...this.merges.numbers(),
+      ]),
+    });
     const waiting = this.waiting();
     const signsOn = this.signs.reader(this.options, this.now());
     return {
@@ -152,6 +165,7 @@ export class BoardWork {
         notSeen: this.inReview.get(card.number)?.notSeen ?? null,
         learned: this.inReview.get(card.number)?.learned,
         waitsForHold: this.holding.keeps(card.number),
+        merging: this.merges.of(card.number),
       })),
       problem: this.problem,
       read: this.read,
@@ -169,9 +183,7 @@ export class BoardWork {
     };
   }
 
-  private now(): Date {
-    return this.options.now?.() ?? new Date();
-  }
+  private readonly now = (): Date => this.options.now?.() ?? new Date();
 
   // The owner's answer to a card the factory waits on, from the Factory
   // page: a comment on the card, as if written on GitHub. A stuck card is
@@ -205,9 +217,9 @@ export class BoardWork {
     void this.refresh();
   }
 
-  // True while a job is under way on a card.
+  // True while a job is under way on a card, a merge too.
   busy(): boolean {
-    return this.running.size > 0;
+    return this.running.size > 0 || this.merges.working();
   }
 
   // Reads the board now, then every few minutes (or as often as asked).
@@ -215,6 +227,7 @@ export class BoardWork {
     this.stop();
     void this.refresh();
     this.every(this.options.everyMs ?? EVERY_MS);
+    this.merges.resume();
   }
 
   // How often the board is read from now on: less often while GitHub's
@@ -228,6 +241,7 @@ export class BoardWork {
   }
 
   stop(): void {
+    this.merges.stopWaiting();
     this.wait.forget();
     if (this.timer) clearInterval(this.timer);
     this.timer = null;
@@ -278,9 +292,14 @@ export class BoardWork {
     }
   }
 
-  // The cards a job is on, or was as this reading began.
+  // The cards a job is on, or was as this reading began, and those being
+  // merged.
   private taken(): Set<number> {
-    return new Set([...this.running.keys(), ...this.endedWhileReading]);
+    return new Set([
+      ...this.running.keys(),
+      ...this.endedWhileReading,
+      ...this.merges.numbers(),
+    ]);
   }
 
   private waiting(): ReadonlySet<number> {
@@ -313,7 +332,7 @@ export class BoardWork {
       board,
     );
     this.decided = new Set(decision.asks);
-    await this.apply(decision);
+    await applyDecision(this.options.cards, decision, this.on.build);
     const paused = this.wait.words(this.now()) !== null;
     const skipped = (job: Job) => !this.on[job.lane] || busy.has(job.number);
     if (this.holding.note(decision.jobs, skipped)) this.options.onChange();
@@ -323,21 +342,6 @@ export class BoardWork {
       if (card && !skipped(next) && hasPlace(this.running, next.lane, places))
         this.begin(next, card);
     }
-  }
-
-  // The rules' moves (to Done always; the rest while the builder is on),
-  // stuck marks and comments.
-  private async apply(decision: Decision): Promise<void> {
-    const { cards } = this.options;
-    if (this.on.build)
-      for (const number of decision.stuck)
-        await cards.markStuck?.(number, true);
-    for (const move of decision.moves)
-      if (move.stage === "done" || this.on.build)
-        await cards.move(move.number, move.stage);
-    if (this.on.build)
-      for (const c of decision.comments)
-        await cards.comment(c.number, markComment(c.body, c.note));
   }
 
   // The pull requests the cards have, shown on them from now on, and who
