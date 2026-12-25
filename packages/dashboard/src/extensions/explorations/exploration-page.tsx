@@ -23,7 +23,7 @@ import { ExpertLookingProvider } from "./expert/expert-looking";
 import { QuestionStrip } from "./goal-question";
 import { toastHandedOff } from "./hand-off-toast";
 import { PlanView } from "./plan-view";
-import { ShowPlan } from "./show-plan";
+import { PlanShown } from "./show-plan";
 import { ShowOnBoardProvider } from "./show-on-board";
 import { useOnOwnTurn } from "./newest-own-turn";
 import { TalkPanel } from "./side-panel";
@@ -66,11 +66,7 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
       <ShowOnBoardProvider>
         <TopBarPress value={{ press, pending }}>
           <ExpertLookingProvider thinking={data.expert.thinking}>
-            <ShowPlan
-              value={() => {
-                setPlan(true);
-              }}
-            >
+            <PlanShown value={setPlan}>
               <Workspace
                 page={data}
                 plan={plan}
@@ -80,7 +76,7 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
                   setPlan(false);
                 }}
               />
-            </ShowPlan>
+            </PlanShown>
           </ExpertLookingProvider>
         </TopBarPress>
       </ShowOnBoardProvider>
@@ -200,8 +196,8 @@ function usePress(id: string, say: (text: string | null) => void) {
   return { press, pending };
 }
 
-// Handed off or dropped while open (by the kobold too), it closes: back to
-// the explorations, and a hand-off says where its card is.
+// Dropped while open (by the kobold too), it closes: back to the
+// explorations. Sent to be built, it stays and says where its card is.
 function useClosed(exploration: Page["exploration"] | undefined): void {
   const t = useTranslation().t;
   const status = exploration?.status;
@@ -213,8 +209,9 @@ function useClosed(exploration: Page["exploration"] | undefined): void {
     const open = (one: string | undefined) =>
       one === "exploring" || one === "waiting" || one === "later";
     if (open(was.current) && status && !open(status)) {
+      // Sent, the page stays: the talk says so, with the card's link.
       if (status === "handed-off" && work) toastHandedOff(work, t);
-      void navigate("/explorations");
+      else void navigate("/explorations");
     }
     was.current = status;
   }, [status, work, navigate, t]);

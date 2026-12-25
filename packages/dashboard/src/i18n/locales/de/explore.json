@@ -320,6 +320,7 @@
     "cannotRead": "Ich konnte den Plan nicht durchlesen. Ihr könnt ihn trotzdem senden.",
     "settle": "Lasst uns das klären",
     "bolt": "Bolt soll entscheiden",
-    "anyway": "Trotzdem senden"
+    "anyway": "Trotzdem senden",
+    "showMe": "Zeig mal"
   }
 }

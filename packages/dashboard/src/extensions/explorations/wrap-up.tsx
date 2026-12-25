@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 
 import { handOffMissing, missingWords } from "./hand-off-needs";
 import { useShowOnBoard } from "./show-on-board";
-import { ShowPlan } from "./show-plan";
+import { PlanShown } from "./show-plan";
 import { pressHandOff, TopBarPress } from "./top-bar-press";
 
 type Wrap = NonNullable<ExplorationPage["talk"]["messages"][number]["wrap"]>;
@@ -25,7 +25,7 @@ export function WrapUp({
   wrap,
 }: Readonly<{ page: ExplorationPage; wrap: Wrap }>) {
   const t = useTranslation().t;
-  const showPlan = use(ShowPlan);
+  const showPlan = use(PlanShown);
   const show = useShowOnBoard();
   const top = use(TopBarPress);
   const { things } = page.board;
@@ -75,7 +75,9 @@ export function WrapUp({
           size="pill-sm"
           className="px-2 text-[11.5px]"
           variant="outline"
-          onClick={showPlan}
+          onClick={() => {
+            showPlan(true);
+          }}
         >
           <FileText aria-hidden className="size-3.5" />
           {t("explore.wrap.plan")}

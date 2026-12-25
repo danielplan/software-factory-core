@@ -325,6 +325,7 @@
     "cannotRead": "Non sono riuscito a leggere il piano. Potete inviarlo comunque.",
     "settle": "Chiariamolo",
     "bolt": "Decida Bolt",
-    "anyway": "Invia comunque"
+    "anyway": "Invia comunque",
+    "showMe": "Fammi vedere"
   }
 }

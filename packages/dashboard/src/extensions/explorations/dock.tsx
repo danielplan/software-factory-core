@@ -29,7 +29,7 @@ import { handOffMissing } from "./hand-off-needs";
 import { toastHandedOff } from "./hand-off-toast";
 import { ShowOnBoardProvider } from "./show-on-board";
 import { PlanView } from "./plan-view";
-import { ShowPlan } from "./show-plan";
+import { PlanShown } from "./show-plan";
 import { ChatTab } from "./talk-panel";
 import { TopBarPress } from "./top-bar-press";
 
@@ -68,9 +68,9 @@ export function ExplorationDock({
     <BoardProblem value={setProblem}>
       <ShowOnBoardProvider>
         <ExpertLookingProvider thinking={data.expert.thinking}>
-          <ShowPlan
-            value={() => {
-              onSize("wide");
+          <PlanShown
+            value={(shown) => {
+              onSize(shown ? "wide" : "window");
             }}
           >
             <Head
@@ -104,7 +104,7 @@ export function ExplorationDock({
               <Talk page={data} />
               {size === "wide" && <Plan page={data} onProblem={setProblem} />}
             </div>
-          </ShowPlan>
+          </PlanShown>
         </ExpertLookingProvider>
       </ShowOnBoardProvider>
     </BoardProblem>
