@@ -63,3 +63,26 @@ The map with everything in view: `issue-940-map-en.png`, `issue-940-map-de.png`,
 Type check, the tests near the line (91, board chips and map layout among them) and the map in the running page at computer width: green, no console errors. The Board gallery (X-6) holds exploration cards only, none with a build step, so the step names do not show there.
 
 A second look after bringing main in (the build line's new parts): no new responsibility to split, and the files are within their limits. Changed only comments that still named Implement or "main moved", and All tests asks GitHub for the base branch only when it runs the tests.
+
+## Second feature check
+
+Sent back: after the owner's Merge (or Resolve) on a card in Review, a clash
+with main or red tests that change the product are followed by all tests but
+not by Try it, against the plan's rule "unless the product was changed for
+this card since it was tried". It was listed under Later as old behaviour;
+the plan asks for it.
+
+Journeys:
+
+1. The map in English, German and Italian, at 1700 and 390 px.
+2. Demo #913 (server only, real Claude): Build, All tests, Try it (no browser,
+   tests named), pull request, Review.
+3. Demo #914 (a bug): Try it said the cause was corrected. Its Merge moved
+   main; Merge on #913 clashed, ran all tests again and merged without Try it.
+4. The same with a clash in product code (a temporary test): `tests 2`, then
+   Done, no Try it.
+5. A team line naming the retired steps loaded; the upgrade step took them out.
+6. A covered-up bug fix given to a fresh agent with the new check skill: sent
+   back, naming the cause.
+
+Not yet done: a check that reaches the 15 minutes.
