@@ -59,3 +59,31 @@ An upgrade of the example changes no record.
   only the list said.
 - Tests, type check, lint, borders, docs check of the branch's own command.
 - No screenshots: nothing on screen changes.
+
+## Feature check
+
+### Journeys
+
+No page changes. All in the demo project of the check's copy (made-up board,
+real Claude).
+
+1. **Two cards each record a decision, built side by side** (#913, #914;
+   neither card named a number). The builder named the records
+   `0913-…` and `0914-…`. #913 was merged while #914 was still building;
+   #914 showed "Clashes with main" in Review; Merge brought main in
+   ("Bring in the latest main", no agent) and merged. Main's list holds
+   0000, 0913 and 0914, with no conflict marker, and `check-docs` passes on
+   it. No console errors. The demo has no installed `software-factory`, so
+   its agents could not run `check-docs` and wrote the list line by hand.
+2. **A young project with a taken number and a list under headings** (a
+   throwaway script): refused with the name to use; the upgrade moved both
+   notes into the records. A list grouped under headings is gathered under
+   the first one; the other headings stay, empty.
+3. **This repository's two lists** compared with main line by line: nothing
+   missing; only 0075's note, 0106's title and the new 0992 differ.
+
+### Later
+
+- The upgrade could say so when a list was grouped under headings.
+- A branch cut before this change that wrote a note only in its list line
+  loses that note when its list is written again.
