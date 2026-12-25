@@ -91,7 +91,9 @@ async function card(
 
 async function end({ folder, mark }: { folder: string; mark: Mark }) {
   const said = [
-    endPretending(folder) ? "Ended the pretended failure." : null,
+    endPretending(folder)
+      ? "Ended the pretended failure: a card waiting for it carries on at the time it names, or sooner with Carry on now."
+      : null,
     await clearRealGitHub(folder, real),
   ];
   const numbers = await endInterrupted(folder).catch((error: unknown) => {

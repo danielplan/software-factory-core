@@ -2,13 +2,14 @@
 // The `claude` of a demo's Kobble (CLAUDE_PATH, pretend.ts): the computer's
 // own, except while a failure is pretended (`npm run demo:case`). Then it
 // ends the way a real run that failed like that ends, so Kobble does what it
-// would do, and nothing of it is Kobble's own pretend.
+// would do, and nothing of it is Kobble's own pretend. Only a run (-p) fails:
+// what else asks, such as whether `claude` is there, gets the real answer.
 
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 
 const file = process.env.KOBBLE_PRETEND;
-if (file && existsSync(file)) {
+if (file && existsSync(file) && process.argv.includes("-p")) {
   process.stderr.write(`${readFileSync(file, "utf8").trim()}\n`);
   process.exit(1);
 }

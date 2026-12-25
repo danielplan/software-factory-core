@@ -61,7 +61,7 @@ export const FAILURES: Failure[] = [
     name: "failing-step",
     about: "a step fails every time, so the third time asks a person",
     file: runFile,
-    holds: "The demo made this step fail.",
+    holds: "The demo made this step fail",
     then: `${BUILD} It is tried again after one and after five minutes, then asks.`,
   },
 ];

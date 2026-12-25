@@ -64,13 +64,13 @@ const failure = (name: string) => {
 
 // The demo's `claude` run with what the demo's Kobble is started with; the
 // computer's own is a stand-in that says it ran.
-function claude() {
+function claude(args = ["-p"]) {
   const env = { ...process.env, ...pretendEnv(project) };
   const real = join(parent, "real-claude.mjs");
   writeFileSync(real, "#!/usr/bin/env node\nconsole.log('real');\n", {
     mode: 0o755,
   });
-  const ran = spawnSync(env.CLAUDE_PATH ?? "", [], {
+  const ran = spawnSync(env.CLAUDE_PATH ?? "", args, {
     env: { ...env, KOBBLE_REAL_CLAUDE: real },
     encoding: "utf8",
   });
@@ -81,6 +81,7 @@ test("no internet and a failing step: Claude ends that way until ended", () => {
   assert.equal(claude().out, "real\n");
   pretend(project, failure("no-internet"));
   assert.equal(claude().ok, false);
+  assert.equal(claude(["--version"]).out, "real\n");
   assert.ok(unreachable(claude().err));
   pretend(project, failure("failing-step"));
   assert.match(claude().err, /made this step fail/);
