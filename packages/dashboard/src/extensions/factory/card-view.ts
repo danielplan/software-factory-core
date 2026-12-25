@@ -14,7 +14,7 @@ export type Said = CardPanel["said"][number];
 // The board's columns, which the page already knows a card by.
 export type Place = "todo" | "building" | "review" | "done";
 
-// The builder works a card in up to three sessions in a row.
+// The builder works a card in up to five sessions in a row.
 export const SESSIONS = 3;
 
 // Where a card is, for the icon beside the status line.

@@ -1,0 +1,36 @@
+# Bolt builds the whole plan in one go, with at most five sessions
+
+Card [#987](https://github.com/danielplan/software-factory-core/issues/987).
+The card's agreed plan (agreed by danielplan, 2026-12-25) is the plan.
+
+## First look
+
+The problem is there: `CONTINUE_SESSIONS` is 3 (`builder/sessions.ts`), every
+session gets the whole build prompt (`builder/implement-sessions.ts`), and
+`board.md` tells Bolt to end when its context gets heavy. No step is left to
+the owner.
+
+## Plan and checks
+
+1. Tests first: five sessions, the stop after the fifth, the short message
+   in the same conversation (`packages/server/test/builder.test.ts`).
+2. `sessions.ts`, `prompts.ts`, `implement-sessions.ts`, `endings.ts`.
+3. Words: `board.md`, `flow-steps.ts`, `card-view.ts`, the pages in English,
+   Italian and German, the feature pages, decision 0008.
+4. One run with the real AI on a made-up card with five small steps.
+
+## Reach
+
+- Readers of `CONTINUE_SESSIONS`: the stop's comment, the progress note
+  ("Session n of N done"), the page's step counter (`jobs.ts`, `onSession`).
+- Words saying three: `flow-steps.ts` (Factory page, step "Build"),
+  `builder.json` in en, it, de (paused card), `card-view.ts` (comment),
+  `stuck-cards.md`, `build-line.md`, `board.md`, decision 0008.
+- `.claude/skills` and `.agents/skills` here are written by the upgrade:
+  left alone.
+
+## Decisions while building
+
+- A Build that the feature check sends back starts again with the whole
+  prompt (it carries the change list); the short message is for the sessions
+  in a row after a `continue`.

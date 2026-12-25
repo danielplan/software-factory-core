@@ -73,7 +73,7 @@ missing way to check is no stop at all: [a limited check](limited-feature-check.
 is Could not finish with "It ended without saying why".
 
 - **Out of sessions** is not a failure: its button is **Continue**, which gives
-  three more sessions
+  five more sessions
   ([decision 0008](../../decisions/0008-out-of-sessions-is-not-a-failure.md)).
 - **Ask Sprocket** opens Sprocket's conversation about the card: Sprocket
   looks at the card and its branch, and sends the agreed answer on.
@@ -103,5 +103,5 @@ page: `packages/dashboard/src/extensions/factory/` (`stuck-cards.tsx`,
 Checked by tests: what each result must have (`finish.test.ts`), the kind and
 words of a card (`stuck-view.test.ts` in the page). Seen in the running
 factory with the real Claude: `needs_you` (then answered, built and in
-Review), `factory_problem` (and its signal), `continue` after three sessions,
+Review), `factory_problem` (and its signal), `continue` after five sessions,
 and a session that ended without a finish.
