@@ -19,7 +19,6 @@ import {
   type Conversation,
   type Decision,
   type Exploration,
-  type ExpertSettings,
   type HouseRules,
 } from "@software-factory/core";
 
@@ -199,16 +198,6 @@ export function houseRuleEvents(
       text: rule.text,
       from: rule.from,
     }));
-}
-
-// Whether the Expert jumps in by itself, when the team switched it.
-export function expertSettingEvents(
-  before: ExpertSettings,
-  after: ExpertSettings,
-): UsageEvent[] {
-  return before.speakUp === after.speakUp
-    ? []
-    : [{ event: "expert-jumps-in", on: after.speakUp }];
 }
 
 export function prototypesOf(board: Board): Prototype[] {

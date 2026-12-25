@@ -67,14 +67,10 @@ function seed(factory: Factory) {
 // The Expert raised its point on the card, and the team pressed Do it
 // while the Expert's turn made these calls.
 async function didIt(calls: Call[], reply = "Added the reminder.") {
-  const factory = await explorationsFactory(
-    [
-      { calls: [], reply: LOOK },
-      { calls, reply },
-    ],
-    undefined,
-    true,
-  );
+  const factory = await explorationsFactory([
+    { calls: [], reply: LOOK },
+    { calls, reply },
+  ]);
   seed(factory);
   await factory.press("/say", { id: "X-1", text: "@Expert the day" });
   const [raised] = experts(
@@ -257,16 +253,12 @@ test("when the Expert needs input first it asks under its point, which stays ope
 });
 
 test("a point with no change is a remark: no Do it; the Expert's tools are for a point being done only", async () => {
-  const factory = await explorationsFactory(
-    [
-      {
-        calls: [],
-        reply: lookAt({ ...POINT, change: undefined }),
-      },
-    ],
-    undefined,
-    true,
-  );
+  const factory = await explorationsFactory([
+    {
+      calls: [],
+      reply: lookAt({ ...POINT, change: undefined }),
+    },
+  ]);
   try {
     await factory.press("/say", { id: "X-1", text: "@Expert the day" });
     const [raised] = experts(

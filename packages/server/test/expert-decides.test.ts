@@ -54,39 +54,35 @@ He sees Monday: three red slots and two green ones, and cannot tell them apart.
 Nielsen's "visibility of system status" says what the screen knows, it shows in words.`;
 
 test("Do it has the Expert ask Doodle for the change; Why? answers as a reply; Leave it with why proposes a house rule the team confirms", async () => {
-  const factory = await explorationsFactory(
-    [
-      { calls: [], reply: POINT },
-      { calls: [], reply: ANSWER },
-      { calls: [], reply: EXPLAINED },
-      {
-        calls: [
-          ["change_prototype", { change: "Write Full on the full slots." }],
+  const factory = await explorationsFactory([
+    { calls: [], reply: POINT },
+    { calls: [], reply: ANSWER },
+    { calls: [], reply: EXPLAINED },
+    {
+      calls: [
+        ["change_prototype", { change: "Write Full on the full slots." }],
+      ],
+      reply: "Asked Doodle.",
+    },
+    {
+      calls: [
+        [
+          "prototype",
+          {
+            action: "start",
+            prototype: "A",
+            change: "Write Full on the full slots.",
+          },
         ],
-        reply: "Asked Doodle.",
-      },
-      {
-        calls: [
-          [
-            "prototype",
-            {
-              action: "start",
-              prototype: "A",
-              change: "Write Full on the full slots.",
-            },
-          ],
-        ],
-        reply: "Wrote full on the full slots.",
-      },
-      {
-        calls: [],
-        reply:
-          '```json\n{"proposals": [{"by": "screens", "text": "Shown in shops, in daylight", "from": ["D-2"]}]}\n```',
-      },
-    ],
-    undefined,
-    true,
-  );
+      ],
+      reply: "Wrote full on the full slots.",
+    },
+    {
+      calls: [],
+      reply:
+        '```json\n{"proposals": [{"by": "screens", "text": "Shown in shops, in daylight", "from": ["D-2"]}]}\n```',
+    },
+  ]);
   try {
     await factory.press("/say", { id: "X-1", text: "@Expert colours ok?" });
     await until(
@@ -181,20 +177,16 @@ test("Do it has the Expert ask Doodle for the change; Why? answers as a reply; L
 });
 
 test("when Doodle could not make the change, the step says so, nothing counts as changed, and Do it can be pressed again", async () => {
-  const factory = await explorationsFactory(
-    [
-      { calls: [], reply: POINT },
-      {
-        calls: [
-          ["change_prototype", { change: "Write Full on the full slots." }],
-        ],
-        reply: "Asked Doodle.",
-      },
-      // No turn for Doodle: its run fails.
-    ],
-    undefined,
-    true,
-  );
+  const factory = await explorationsFactory([
+    { calls: [], reply: POINT },
+    {
+      calls: [
+        ["change_prototype", { change: "Write Full on the full slots." }],
+      ],
+      reply: "Asked Doodle.",
+    },
+    // No turn for Doodle: its run fails.
+  ]);
   try {
     await factory.press("/say", { id: "X-1", text: "@Expert colours ok?" });
     const [raised] = experts(
@@ -241,11 +233,7 @@ test("when Doodle could not make the change, the step says so, nothing counts as
 });
 
 test("when its explanation cannot be made, Why? answers with the point's own line", async () => {
-  const factory = await explorationsFactory(
-    [{ calls: [], reply: POINT }],
-    undefined,
-    true,
-  );
+  const factory = await explorationsFactory([{ calls: [], reply: POINT }]);
   try {
     await factory.press("/say", { id: "X-1", text: "@Expert colours ok?" });
     const [point] = experts(

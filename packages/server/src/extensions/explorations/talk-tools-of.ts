@@ -20,6 +20,7 @@ import { beforeSending, type SendingOn } from "./last-read.ts";
 import type { Makers } from "./makers.ts";
 import { prototypeTool } from "./prototype-acts.ts";
 import { type CardSources, cardTools } from "./talk-card.ts";
+import { expertWhen } from "./expert-prompt.ts";
 import { drawnLikeTheProduct, onTheBoard } from "./talk-things.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
 
@@ -90,6 +91,7 @@ export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
       return on.look();
     },
     addIdea: (idea) => parkIdea(options, idea),
+    expertWhen: expertWhen(options.root ?? ""),
     askExpert: (asked) => {
       expert.ask(id, asked);
       return "The Expert is looking; its one point lands in the chat as its own message in a minute or two, and you hear it with the team's next words. Say so in a few words; do not answer for it.";

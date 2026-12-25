@@ -17,7 +17,7 @@ import {
   type PointActs,
   whyPoint,
 } from "./expert-acts.ts";
-import { houseRulesOf, saveExpertSettings } from "./expert-files.ts";
+import { houseRulesOf } from "./expert-files.ts";
 import { changeRule, RULE_ACTS } from "./house-rules.ts";
 
 export function expertRoutes(
@@ -59,11 +59,6 @@ export function expertRoutes(
     "POST /api/kobble/explorations/expert/why": button((body) => {
       whyPoint(acts(), field(body, "id"), point(body));
     }),
-    "POST /api/kobble/explorations/expert/jumps-in": button((body) => ({
-      settings: saveExpertSettings(store(), {
-        speakUp: (body as { on?: unknown } | null)?.on === true,
-      }),
-    })),
     "GET /api/kobble/explorations/house-rules": () => houseRulesOf(store()),
     "POST /api/kobble/explorations/house-rule": button((body) => ({
       rules: changeRule(store(), {

@@ -1,33 +1,21 @@
 // The Expert in the exploration's chat: one member who looks at product,
-// screens and tech together (guide expert.md). It jumps in by itself only at
-// the moments that matter, at most once per moment: a new prototype made, a
-// change that is a new screen, layout or step (Doodle's bigger path), a tech
-// choice drawn; never after a small fix. Then
-// it posts at most one point, the one the team would regret not hearing,
-// resting on a rule from its rulebooks (no rule, no point), with what it
-// would change on the board (the team presses Do it, and it makes the
-// change itself: expert-does.ts), or nothing when nothing clears
-// the bar. The team asks it any time with "@Expert …", and Doodle can ask
-// it on the team's word. It waits while Doodle answers and posts once the
-// chat is quiet; Doodle takes no turn for it, hearing of it with the team's
-// next words. With "jumps in" off it only answers when asked. Doodle's turn
-// after Doodle waits for its look (`afterLook`) and is not taken when it
-// raised a point: the team answers that first.
+// screens and tech together (its folder, and guide expert.md). The code never
+// makes it look: who asks it is said in its own text (its SKILL.md says
+// when), which Doodle reads and follows, and the team writes "@Expert …".
+// It posts at most one point, resting on a rule from its rulebooks (no
+// rule, no point), with what it would change on the board (the team presses
+// Do it, and it makes the change itself: expert-does.ts). It waits while
+// Doodle answers and posts once the chat is quiet; Doodle takes no turn for
+// it, hearing of it with the team's next words.
 
 import { randomUUID } from "node:crypto";
 
-import type {
-  Board,
-  Claude,
-  ExpertPoint,
-  KobbleStore,
-} from "@software-factory/core";
+import type { Claude, ExpertPoint, KobbleStore } from "@software-factory/core";
 
 import type { Talk } from "../../coach/talk.ts";
 import type { Act } from "./board-acts.ts";
 import { ChatNews } from "./chat-news.ts";
 import { ExpertAsks } from "./expert-asks.ts";
-import { expertSettingsOf } from "./expert-files.ts";
 import { withOptionNotes } from "./expert-options.ts";
 import {
   type ExpertAnswer,
@@ -63,11 +51,6 @@ export class ExpertInChat {
   private readonly looking = new Set<string>();
   // Its other work in each exploration (asking, explaining a point).
   private readonly busy = new Map<string, number>();
-  // The moments it looked at, so each is looked at once.
-  private readonly seen = new Set<string>();
-  // Prototypes whose next change is a bigger one (a new screen, layout or
-  // step), as Doodle said when it started on it.
-  private readonly bigger = new Set<string>();
   // What waits for the chat to be quiet, by exploration.
   private readonly waiting = new Map<string, (() => void)[]>();
   // What waits for its look to be over, by exploration: told whether it
@@ -110,42 +93,7 @@ export class ExpertInChat {
     }
   }
 
-  // The next change Doodle builds in the prototype is a bigger one.
-  biggerNext(id: string, key: string): void {
-    this.bigger.add(`${id}/${key}`);
-  }
-
-  // Doodle is done building a prototype: a new one is a moment, and so is a
-  // bigger change; a small change (a fix) is not.
-  builtDone(id: string, key: string, act: "make" | "change"): void {
-    if (act === "make") {
-      this.moment(id, { kind: "made", prototype: key }, `made:${key}`);
-      return;
-    }
-    if (!this.bigger.delete(`${id}/${key}`)) return;
-    const once = `bigger:${key}:${randomUUID()}`;
-    this.moment(id, { kind: "bigger", prototype: key }, once);
-  }
-
-  // A moment that matters: it looks by itself, once, unless the team
-  // switched "jumps in" off or it is looking already.
-  moment(id: string, moment: Moment, once: string): void {
-    const store = this.on.store();
-    if (!expertSettingsOf(store).speakUp) return;
-    if (!this.exploring(id)) return;
-    // While a question waits for the team, it does not jump in: one voice
-    // at a time. The team can still ask it (@Expert).
-    if (questionWaiting(this.on.talk(id))) return;
-    const key = `${id}/${once}`;
-    if (this.seen.has(key) || this.looking.has(id)) return;
-    this.seen.add(key);
-    this.whenQuiet(id, () => {
-      void this.look(id, moment);
-    });
-  }
-
-  // Asked, by the team (@Expert) or by Doodle on the team's word: it
-  // answers, jumping in or not.
+  // Asked, by the team (@Expert) or by Doodle: it answers.
   ask(id: string, asked: string): void {
     this.whenQuiet(id, () => {
       void this.look(id, { kind: "asked", asked: asked.trim() });
@@ -226,14 +174,14 @@ export class ExpertInChat {
     moment: Moment,
     answer: ExpertAnswer | null,
   ): boolean {
-    const asked = moment.kind === "asked" ? moment.asked : undefined;
+    const { asked } = moment;
     if (answer) this.noteOptions(id, answer.options);
     const found = answer?.point;
     if (!found) {
       if (asked)
         this.news.add(
           id,
-          `the team asked the Expert "${asked}"; it had nothing to add`,
+          `the Expert was asked "${asked}"; it had nothing to add`,
         );
       return false;
     }
@@ -248,7 +196,7 @@ export class ExpertInChat {
     }
     const board = this.on.store().board(id);
     const thing = board.things.find((one) => one.id === found.on);
-    const prototype = prototypeOf(thing, moment);
+    const prototype = thing?.kind === "prototype" ? thing.key : undefined;
     const point: ExpertPoint = {
       id: `E-${randomUUID().slice(0, 8)}`,
       area: found.area,
@@ -290,22 +238,5 @@ function given(
     Object.entries(parts).flatMap(([key, words]) =>
       words?.trim() ? [[key, words.trim()]] : [],
     ),
-  );
-}
-
-// The prototype a point is about: the thing it names, when that is one,
-// else the one the moment was about.
-function prototypeOf(
-  thing: Board["things"][number] | undefined,
-  moment: Moment,
-): string | undefined {
-  if (thing?.kind === "prototype") return thing.key;
-  return "prototype" in moment ? moment.prototype : undefined;
-}
-
-// A quick question in the chat that the team has not answered yet.
-function questionWaiting(talk: Talk): boolean {
-  return [...talk.messages, ...talk.after].some(
-    (one) => one.ask !== undefined && !one.ask.answered,
   );
 }

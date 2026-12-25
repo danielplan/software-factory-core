@@ -205,7 +205,7 @@ export const explorationPageSchema = z.object({
   card: planCardSchema.nullable(),
   plan: z.string(),
   spec: z.string().nullable(),
-  expert: z.object({ jumpsIn: z.boolean(), thinking: z.boolean() }),
+  expert: z.object({ thinking: z.boolean() }),
   rules: z.array(houseRuleSchema),
   canTest: z.boolean(),
   look: z.record(z.string(), z.string()).default({}),

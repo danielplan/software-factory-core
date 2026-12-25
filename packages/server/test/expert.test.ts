@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -7,6 +7,7 @@ import { test } from "node:test";
 import type { KobbleStore, Said } from "@software-factory/core";
 
 import {
+  expertWhen,
   lastJson,
   POINT_LIMITS,
   pointProblem,
@@ -18,10 +19,9 @@ import { inEnvironment } from "./environment.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 import { pretendClaude } from "./pretend-claude.ts";
 
-// The Expert in the exploration's chat: it jumps in only at the moments
-// that matter, with at most one point resting on a rule from its
-// rulebooks, never after a small fix; it answers @Expert any time, and
-// Doodle takes no turn for it.
+// The Expert in the exploration's chat: nothing in the code makes it look;
+// it answers when Doodle or "@Expert" asks, with at most one point resting
+// on a rule from its rulebooks, and Doodle takes no turn for it.
 
 const POINT = `I opened the pictures.
 
@@ -48,17 +48,17 @@ const said = async (factory: Factory) =>
   (await factory.settled("X-1")).talk.messages;
 const experts = (messages: Said[]) =>
   messages.filter((one) => one.from === "expert");
-// Doodle changes the prototype itself; `bigger` when it is a new screen,
-// layout or step. The turn is over once the factory has checked it.
-const changeTurn = (bigger: boolean) => ({
+// Doodle changes the prototype, then asks the Expert as its own words say.
+const changeTurn = {
   calls: [
     [
       "prototype",
-      { action: "start", prototype: "A", change: "Slots as a week", bigger },
-    ] as [string, Record<string, unknown>],
-  ],
+      { action: "start", prototype: "A", change: "Slots as a week" },
+    ],
+    ["call_expert", { asked: "The app runs" }],
+  ] as [string, Record<string, unknown>][],
   reply: "Made the week view.",
-});
+};
 
 const builtDone = async (factory: Factory) => {
   await factory.settled("X-1");
@@ -68,16 +68,12 @@ const builtDone = async (factory: Factory) => {
   );
 };
 
-test("@Expert gets an answer, with jumps in off too; Doodle takes no turn", async () => {
-  const factory = await explorationsFactory(
-    [changeTurn(true), { calls: [], reply: ANSWER }],
-    undefined,
-    true,
-  );
+test("@Expert gets an answer; a change built wakes nobody by itself", async () => {
+  const factory = await explorationsFactory([
+    { ...changeTurn, calls: changeTurn.calls.slice(0, 1) },
+    { calls: [], reply: ANSWER },
+  ]);
   try {
-    await factory.press("/expert/jumps-in", { on: false });
-    assert.equal((await factory.page("X-1")).expert.jumpsIn, false);
-    // Off: a bigger change is no moment.
     await factory.press("/say", { id: "X-1", text: "A week view" });
     await builtDone(factory);
     // No Expert look.
@@ -101,7 +97,7 @@ test("@Expert gets an answer, with jumps in off too; Doodle takes no turn", asyn
       answer?.point?.asked,
       "@Expert does the green work outside in the sun?",
     );
-    assert.match(factory.seen[1]?.prompt ?? "", /The team asks you/);
+    assert.match(factory.seen[1]?.prompt ?? "", /You are asked/);
     assert.deepEqual(
       messages.slice(-2).map((one) => one.from),
       ["you", "expert"],
@@ -157,11 +153,11 @@ test("a point is short enough to read at a glance; a longer one is asked for aga
   assert.match(pointProblem(LONG) ?? "", /`what` at most 110 letters/);
   assert.equal(pointProblem(POINT), null);
   assert.equal(pointProblem("no json"), null);
-  const factory = await explorationsFactory(
-    [changeTurn(true), { calls: [], reply: LONG }, { calls: [], reply: POINT }],
-    undefined,
-    true,
-  );
+  const factory = await explorationsFactory([
+    changeTurn,
+    { calls: [], reply: LONG },
+    { calls: [], reply: POINT },
+  ]);
   try {
     await factory.press("/say", { id: "X-1", text: "Show a week" });
     const messages = await until(
@@ -242,7 +238,7 @@ test("a look that waited for Doodle does not start once the exploration left exp
     onChange: () => undefined,
   });
   try {
-    expert.moment("X-1", { kind: "choice", choice: "choice-1" }, "choice-1");
+    expert.ask("X-1", "Is this worth it?");
     // Doodle is still answering: nothing looks yet.
     assert.equal(expert.thinking("X-1"), false);
     status = "handed-off";
@@ -256,29 +252,28 @@ test("a look that waited for Doodle does not start once the exploration left exp
 });
 
 test("a point that arrives after the exploration left exploring is dropped", async () => {
-  const factory = await explorationsFactory(
-    [
-      changeTurn(true),
-      {
-        // The look is under way when the team hands the plan off.
-        calls: () => {
-          const now = factory.store.get("explorations", "X-1");
-          if (now)
-            factory.store.put("explorations", { ...now, status: "handed-off" });
-          return [];
-        },
-        reply: POINT,
+  const factory = await explorationsFactory([
+    {
+      calls: [["call_expert", { asked: "The app runs" }]],
+      reply: "The Expert is looking.",
+    },
+    {
+      // The look is under way when the team hands the plan off.
+      calls: () => {
+        const now = factory.store.get("explorations", "X-1");
+        if (now)
+          factory.store.put("explorations", { ...now, status: "handed-off" });
+        return [];
       },
-    ],
-    undefined,
-    true,
-  );
+      reply: POINT,
+    },
+  ]);
   try {
     await factory.press("/say", { id: "X-1", text: "Show a week" });
     await until(
       async () =>
         factory.seen.some((run) =>
-          /Doodle just changed prototype/.test(run.prompt),
+          /You are asked, in the chat/.test(run.prompt),
         ),
       Boolean,
     );
@@ -289,5 +284,20 @@ test("a point that arrives after the exploration left exploring is dropped", asy
     assert.deepEqual(experts(page.talk.messages), []);
   } finally {
     await factory.close();
+  }
+});
+
+test("when it is asked unasked is its own words, and a project's own wins", () => {
+  const root = mkdtempSync(join(tmpdir(), "expert-when-"));
+  try {
+    assert.match(expertWhen(root), /before the first sketch, after a way/i);
+    mkdirSync(join(root, "expert"), { recursive: true });
+    writeFileSync(
+      join(root, "expert", "SKILL.md"),
+      "---\nname: expert\ndescription: Only before it is sent.\n---\n",
+    );
+    assert.equal(expertWhen(root), "Only before it is sent.");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

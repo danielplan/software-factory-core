@@ -34,13 +34,9 @@ import {
   ruleOf,
 } from "./expert-rules.ts";
 
-// When it looks: a new prototype made, a change that is a new screen,
-// layout or step (Doodle's bigger changes), a tech choice drawn; or asked,
-// any time, by the team (@Expert) or by Doodle on the team's word.
-export type Moment =
-  | { kind: "made" | "bigger"; prototype: string }
-  | { kind: "choice"; choice: string }
-  | { kind: "asked"; asked: string };
+// What it is asked: by the team (@Expert), or by Doodle, on the team's word
+// or at a moment its own SKILL.md names.
+export type Moment = { kind: "asked"; asked: string };
 
 // The chat lately: the last messages it reads.
 const LATELY = 14;
@@ -82,17 +78,8 @@ export function expertPrompt(
   ].join("\n");
 }
 
-function momentWords(moment: Moment): string {
-  switch (moment.kind) {
-    case "made":
-      return `Doodle just built prototype ${moment.prototype}, a new prototype. Look at it first.`;
-    case "bigger":
-      return `Doodle just changed prototype ${moment.prototype} with a new screen, layout or step. Look at what changed first.`;
-    case "choice":
-      return `Doodle just drew ${moment.choice} on the board, a choice whose options differ in how it works behind the screens (data, sign-in, payments or outside services). Look at it first.`;
-    case "asked":
-      return `The team asks you, in the chat: "${moment.asked}". Answer that, as one point, even when it is below your bar.`;
-  }
+function momentWords({ asked }: Moment): string {
+  return `You are asked, in the chat: "${asked}". Answer that, as one point, even when it is below your bar.`;
 }
 
 const WHO: Record<Said["from"], string> = {
@@ -158,6 +145,15 @@ export function expertGuide(root: string): string {
     .map((name) => readFileSync(join(guidesFolder, name), "utf8"))
     .join("\n\n");
   return inLanguage(`${files}\n\n${guides}`);
+}
+
+// When the Expert is asked without anybody asking: its own words, the
+// description at the head of its SKILL.md (a project's own wins).
+export function expertWhen(factory: string): string {
+  const skill = agentFiles(expertFolder, join(factory, "expert")).find(
+    (one) => one.name === "SKILL.md",
+  );
+  return /^description:(.*)$/m.exec(skill?.text ?? "")?.[1]?.trim() ?? "";
 }
 
 // It reads the product, the prototypes' branches (git show, git diff) and

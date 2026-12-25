@@ -29,7 +29,6 @@ import { explorationOf } from "./actions.ts";
 import { boardText } from "./board-things.ts";
 import { planReading } from "./card.ts";
 import type { ChatNews } from "./chat-news.ts";
-import { expertSettingsOf } from "./expert-files.ts";
 import { chatLine, lastJson } from "./expert-prompt.ts";
 import { namesALetter } from "./expert-rules.ts";
 import { expertRun } from "./expert-run.ts";
@@ -217,7 +216,6 @@ export class ExpertAsks {
     const exploration = store.get("explorations", id);
     if (exploration?.status !== "exploring" || !exploration.idea.trim())
       return false;
-    if (!expertSettingsOf(store).speakUp) return false;
     if (this.nothing.has(`${id}/${when}`)) return false;
     if (said(this.on.talk(id)).some((one) => one.question?.when === when))
       return false;

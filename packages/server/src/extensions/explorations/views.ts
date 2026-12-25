@@ -17,7 +17,7 @@ import {
   type Thing,
 } from "@software-factory/core";
 
-import { expertSettingsOf, houseRulesOf } from "./expert-files.ts";
+import { houseRulesOf } from "./expert-files.ts";
 
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
@@ -127,7 +127,7 @@ export type ExplorationPage = {
   // The Expert in the chat: whether it jumps in by itself, and whether it
   // is looking now; the team's house rules; and whether a persona can be
   // sent to try a prototype (Testing installed, and a persona to send).
-  expert: { jumpsIn: boolean; thinking: boolean };
+  expert: { thinking: boolean };
   rules: HouseRule[];
   canTest: boolean;
   // The theme tokens of the product the sketches are drawn in (product-
@@ -257,7 +257,6 @@ export function explorationPage(
       board,
     ),
     expert: {
-      jumpsIn: expertSettingsOf(store).speakUp,
       thinking: more.expertThinking,
     },
     rules: houseRulesOf(store).rules,

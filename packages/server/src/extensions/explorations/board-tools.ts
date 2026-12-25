@@ -34,8 +34,9 @@ export type BoardTools = {
   rename: (change: { title?: string; idea?: string }) => string;
   // Keeps another idea as a signal in Signals.
   addIdea: (idea: { title: string; idea: string }) => string;
-  // Asks the Expert, on the team's word.
+  // Asks the Expert, and the words that say when it is asked unasked.
   askExpert: (asked: string) => string;
+  expertWhen: string;
   // The prototype's copy to build in: start, variant, keep.
   prototype: PrototypeTool;
   handOff: HandOff;
@@ -96,7 +97,7 @@ function serverFor(on: BoardTools): McpServer {
   );
   addAskTool(server, on);
   addIdeaTool(server, on.addIdea);
-  addExpertTool(server, on.askExpert);
+  addExpertTool(server, on.askExpert, on.expertWhen);
   addPrototypeTool(server, on.prototype);
   addHandOffTool(server, on.handOff);
   addDropTool(server, on.drop);

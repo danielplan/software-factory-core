@@ -32,12 +32,21 @@ const POINT = [
   "```",
 ].join("\n");
 
-const changeTurn = (bigger: boolean) => ({
+// Doodle changes the prototype, then asks the Expert as its own words say.
+const changeTurn = (ask: boolean) => ({
   calls: [
     [
       "prototype",
-      { action: "start", prototype: "A", change: "Slots as a week", bigger },
+      { action: "start", prototype: "A", change: "Slots as a week" },
     ] as [string, Record<string, unknown>],
+    ...(ask
+      ? [
+          ["call_expert", { asked: "The app runs" }] as [
+            string,
+            Record<string, unknown>,
+          ],
+        ]
+      : []),
   ],
   reply: "Made the week view.",
 });
@@ -50,16 +59,12 @@ const builtDone = async (factory: Factory) => {
   );
 };
 
-test("a bigger change is a moment: the Expert posts one point, the rest folded, and Doodle takes no turn for it", async () => {
-  const factory = await explorationsFactory(
-    [
-      changeTurn(true),
-      { calls: [], reply: POINT },
-      { calls: [], reply: "Good point." },
-    ],
-    undefined,
-    true,
-  );
+test("asked after a change, the Expert posts one point, the rest folded, and Doodle takes no turn for it", async () => {
+  const factory = await explorationsFactory([
+    changeTurn(true),
+    { calls: [], reply: POINT },
+    { calls: [], reply: "Good point." },
+  ]);
   try {
     await factory.press("/say", { id: "X-1", text: "Show a week" });
     const messages = await until(
@@ -79,7 +84,7 @@ test("a bigger change is a moment: the Expert posts one point, the rest folded, 
     assert.equal(look?.readOnly, true);
     assert.ok(look.deny?.includes("Bash(git push:*)"));
     assert.match(look.instructions ?? "", /# The Expert/);
-    assert.match(look.prompt, /changed prototype A with a new screen/);
+    assert.match(look.prompt, /You are asked, in the chat: "The app runs"/);
     assert.match(look.prompt, /proto\/X-1-a/);
     // Doodle does not answer the Expert's point itself.
     assert.equal(messages.at(-1)?.from, "expert");
@@ -93,7 +98,7 @@ test("a bigger change is a moment: the Expert posts one point, the rest folded, 
     );
     assert.match(
       factory.seen[2]?.prompt ?? "",
-      /the Expert posted in the chat \(screens\): Free and full .*; it would change: I'd write Full on the full slots\..*Do it, Leave it or Why\?.*explain that idea in a drawing/,
+      /the Expert, asked "The app runs", posted in the chat \(screens\): Free and full .*; it would change: I'd write Full on the full slots\..*Do it, Leave it or Why\?.*explain that idea in a drawing/,
     );
     // Kept in conversation.md with its point.
     assert.equal(
@@ -105,12 +110,8 @@ test("a bigger change is a moment: the Expert posts one point, the rest folded, 
   }
 });
 
-test("a small fix does not wake the Expert", async () => {
-  const factory = await explorationsFactory(
-    [changeTurn(false)],
-    undefined,
-    true,
-  );
+test("a change built wakes no Expert by itself", async () => {
+  const factory = await explorationsFactory([changeTurn(false)]);
   try {
     await factory.press("/say", { id: "X-1", text: "Make it green" });
     await builtDone(factory);

@@ -25,6 +25,7 @@ import { projectFilesSaid } from "../project-files.ts";
 import { companyOf } from "./company-of.ts";
 import { decisionNumbers } from "./decision-numbers.ts";
 import { designPagesNamed } from "./design-pages.ts";
+import { expertSwitchSaid } from "./expert-switch.ts";
 import { kindsKitsNowKnow } from "./kinds-kits.ts";
 import { knowledgeShape } from "./knowledge-shape.ts";
 import { retiredStepsLeftOut } from "./lines-steps.ts";
@@ -218,6 +219,12 @@ export const MIGRATIONS: Migration[] = [
     about:
       "A decision takes its card's number, and the list of decisions is written from the records",
     run: ({ root }) => decisionNumbers(root),
+  },
+  {
+    version: "0.16.8",
+    about:
+      "The Expert's switch is gone: a team that had it off keeps that, in words",
+    run: ({ root }) => expertSwitchSaid(root),
   },
 ];
 

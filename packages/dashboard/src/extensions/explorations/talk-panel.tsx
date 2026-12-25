@@ -28,7 +28,6 @@ import {
   PicturesToSend,
   useChatPictures,
 } from "./chat-pictures";
-import { ExpertChip } from "./expert/expert-chip";
 import { ReplyToExpert } from "./expert/reply-to-expert";
 import { toTheExpert } from "./expert/to-the-expert";
 import { Messages } from "./talk-messages";
@@ -170,7 +169,6 @@ function TalkBox({
       onTalk={() => {
         call.start();
       }}
-      expert={page.expert.jumpsIn}
       pictures={pictures}
     />
   );
@@ -178,7 +176,7 @@ function TalkBox({
 
 // The box to type in (shadcn AI Elements' Prompt Input), roomy: two lines
 // to start, growing with the words, Enter sends and Shift+Enter starts a
-// new line; below it, quiet round buttons: a picture and the Expert at the
+// new line; below it, quiet round buttons: a picture at the
 // left, Talk and Send (an arrow) at the right. While the
 // kobold answers, what is sent joins its answer, and Stop ends it.
 function TypeBox({
@@ -190,7 +188,6 @@ function TypeBox({
   onSend,
   onStop,
   onTalk,
-  expert,
   pictures,
 }: Readonly<{
   box: RefObject<HTMLTextAreaElement | null>;
@@ -202,8 +199,6 @@ function TypeBox({
   onSend: () => void;
   onStop: () => Promise<unknown>;
   onTalk: () => void;
-  // Whether the Expert speaks up by itself (its chip next to the microphone).
-  expert: boolean;
   // Pictures sent with the words (pasted, dropped or chosen).
   pictures: ChatPictures;
 }>) {
@@ -236,7 +231,6 @@ function TypeBox({
       />
       <PromptInputFooter>
         <PictureButton pictures={pictures} />
-        <ExpertChip on={expert} />
         <TalkButton onTalk={onTalk} label={t("explore.talk.outLoud")} />
         <ChatSend busy={busy} typed={ready} onStop={onStop} />
       </PromptInputFooter>
