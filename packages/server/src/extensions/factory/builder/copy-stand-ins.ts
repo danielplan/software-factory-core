@@ -27,7 +27,7 @@ export function standInsSection(
       `- **${one.name}** (\`${one.id}\`): ${one.about}${signInLine(one.signIn)}`,
   );
   return `
-Stand-ins are switched on in these products for this step, in place of what needs a key or an outside account. Click the flows behind them through to the end against these answers, and say on the page that they stood in:
+Stand-ins are switched on in these products for this step, in place of what needs a key or an outside account. Say on the page that they stood in:
 
 ${lines.join("\n")}
 `;
@@ -40,10 +40,9 @@ function signInLine(signIn?: { user: string; password: string }): string {
   if (!signIn) return "";
   return [
     `\n  Stand-in sign-in: user \`${signIn.user}\`, password \`${signIn.password}\`.`,
-    `A feature behind sign-in is not limited: sign in with it on the product's own sign-in page,`,
-    `and say on the page that you used the stand-in sign-in.`,
+    `It is for features behind sign-in, on the product's own sign-in page.`,
+    `Say on the page that you used it.`,
     `Never make an account yourself.`,
-    `When the sign-in fails, look why and try again.`,
   ].join("\n  ");
 }
 
@@ -64,11 +63,7 @@ export function realAiSection(
       `- **${one.name}** (\`${one.id}\`): ${filled(one.about)}\n  Bring it into a situation: ${filled(one.how)}`,
   );
   return `
-The real AI is there in these products, with no stand-in.
-When the card touches the AI, make the situation the feature needs in your copy's own project,
-use the AI as a person would and judge what really happens.
-The page quotes what was said, and "needs live AI" is no reason to leave a line open.
-Use it only when the card touches the AI:
+The real AI is there in these products, with no stand-in, for a card that touches the AI:
 
 ${lines.join("\n")}
 `;

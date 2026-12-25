@@ -12,8 +12,7 @@ first, and the agent, then the owner, only see what is left
 
 1. **Take the card** (In progress, "started") and **sync with main**: the
    latest main is merged into its branch, `factory/issue-<number>`, before
-   any work; a clash goes to **Resolve conflicts** (a Build turn pointed to
-   `docs/red-tests.md`), which gets one more go at what still clashes, and what it cannot settle
+   any work; a clash goes to **Resolve conflicts** (a Build turn), which gets one more go at what still clashes, and what it cannot settle
    goes back to the team. Main may move again while a clash is settled: a second
    clash gets a second round before the card stops. A lessons page that
    clashes (a page of a `lessons/` folder or a `lessons.md`) keeps both
@@ -48,7 +47,7 @@ first, and the agent, then the owner, only see what is left
    each changed product's checks, the knowledge base's and a team
    extension's checks, then a commit and push through the repository's own
    git hooks ([the builder's checks](factory-checks.md)). Red goes to **Fix
-   the checks** (a Build turn pointed to `docs/red-tests.md`), up to three
+   the checks** (a Build turn), up to three
    rounds, then all tests again. Only work whose checks pass is pushed; there
    are no draft pull requests
    ([decision 0007](../../decisions/0007-push-only-passing-work.md)).

@@ -72,13 +72,12 @@ test("Build looks whether there is still something to do, and asks only what a p
   );
 });
 
-test("Try it is somebody else's, and a part that is there but empty was not seen", () => {
+test("Try it is somebody else's, and what it didn't see gets no tick", () => {
   assert.match(words("try-it", "SKILL.md"), /You didn't build this/);
   assert.match(
     words("try-it", "SKILL.md"),
     /A tick for something you didn't see is not/,
   );
-  assert.match(words("try-it", "docs", "screens.md"), /there but empty/);
 });
 
 test("the hand-off explains each named part of a screen in one line", () => {
@@ -202,4 +201,13 @@ test("no skill, guide or page of the core calls the old skill by its old name", 
       ),
       file,
     );
+});
+
+test("Build and Try it keep the lines that prevent real harm", () => {
+  const build = words("build", "SKILL.md");
+  assert.match(build, /Never loosen or skip a test/);
+  assert.match(build, /Never repair people's stored data yourself/);
+  const tried = words("try-it", "SKILL.md");
+  assert.match(tried, /is the cause corrected, or only covered up/);
+  assert.match(tried, /Never replace the thing that was changed/);
 });

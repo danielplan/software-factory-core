@@ -22,6 +22,10 @@ and an upgrade leaves it alone. One page, `our-way.md`, is the project's
 always: the agent adds a line there when somebody corrects the same thing
 twice, and anyone can read and change it.
 
+In Build and Try it, a line in these texts stays only when the agent can't
+know it by itself, or when breaking it does real harm. A new line has to pass
+that too ([decision 1023](../decisions/1023-a-line-stays-only-when-it-passes-the-test.md)).
+
 ## What Kobble promises
 
 Whatever the texts say, the tools refuse what would break a promise, and say

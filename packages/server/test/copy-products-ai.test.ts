@@ -83,9 +83,8 @@ test("the check is given the stand-in sign-in to use, and never to make an accou
   assert.match(running, /sign-in/i);
   assert.match(running, /check@example\.test/);
   assert.match(running, /made-up-pass-1/);
-  // When it fails the agent looks why and tries again; no account is made.
-  assert.match(running, /look why and try again/);
-  assert.doesNotMatch(running, /stop trying/);
+  // The page says it was used; no account is made.
+  assert.match(running, /say on the page that you used it/i);
   assert.match(running, /never make an account/i);
   // Only for a started product, and only when the product declares one.
   assert.doesNotMatch(productsSection(copy, available, []), /check@example/);

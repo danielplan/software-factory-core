@@ -88,17 +88,13 @@ test("the world page has Doodle offer only situations the page shows, from the w
   assert.match(world, /`drop_state`, never offered/);
 });
 
-test("the builder's pages take a prototype's states as the full list and expect the whole page", () => {
+test("the builder's pages count every state of a prototype", () => {
   const page = (step: string) =>
     readFileSync(
       join(guidesFolder, "..", "skills", step, "docs", "screens.md"),
       "utf8",
     ).replace(/\s+/g, " ");
-  assert.match(
-    page("build"),
-    /the whole page it changes, and every state it lists/,
-  );
-  assert.match(page("build"), /the full list, not a start/);
+  assert.match(page("build"), /what people agreed on, every state included/);
   assert.match(
     page("try-it"),
     /every state the prototype lists, by its address/,

@@ -17,7 +17,7 @@ import type { StepKind } from "./step-tools.ts";
 // A card built before, its pull request open: what was asked since.
 const changeAsked = (card: BoardCard) =>
   card.thread.some((m) => readNote(m.body) === "review-ready")
-    ? "The card was built before and its pull request is open: the owner asked for a change (their last words). Make that change on the same branch."
+    ? "The card was built before and its pull request is open: the owner asked for a change (their last words)."
     : "";
 
 export function stepMessage({
@@ -31,14 +31,11 @@ export function stepMessage({
   step: StepKind;
   card: BoardCard;
   copy: string;
-  task?: { says: string; page?: string };
+  task?: { says: string };
   report?: string | null;
   facts?: string[];
 }): string {
-  const bug =
-    typeOf(card.labels) === "bug"
-      ? "This card is a bug: `docs/bugs.md` beside your page says what that asks of you."
-      : "";
+  const bug = typeOf(card.labels) === "bug" ? "This card is a bug." : "";
   return firstMessage({
     step,
     card,

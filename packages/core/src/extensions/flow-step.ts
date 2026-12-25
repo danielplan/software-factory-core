@@ -69,7 +69,7 @@ export const flowStepSchema = z.object({
   // The skill an agent step follows.
   skill: id.optional(),
   // The page of the skill the step is pointed to, when not the whole of it
-  // ("docs/red-tests.md").
+  // ("docs/screens.md").
   page: z.string().min(1).optional(),
   // The code behind the step, one file each, for the reader of the line.
   code: z.array(z.string().min(1)).default([]),

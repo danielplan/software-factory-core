@@ -25,7 +25,7 @@ describe("the first message", () => {
     guide: guideFiles(join(copy, "factory"), "build"),
     cardText: "## The card: #7 A thing",
     facts: ["", "## Real AI\n\nIt is there."],
-    task: { says: "The tests are red.", page: "docs/red-tests.md" },
+    task: { says: "The tests are red." },
     report: "one test failed",
   });
 
@@ -34,14 +34,13 @@ describe("the first message", () => {
     assert.doesNotMatch(told, /^name: build$/m);
     assert.match(told, /The card: #7 A thing/);
     assert.match(told, /one test failed/);
-    assert.match(told, /red-tests\.md`\./);
     assert.match(told, /`ready`, `nothing to do`/);
     assert.match(told, /Real AI/);
   });
 
   it("writes the pages where the session reads them, the team's own on top", () => {
     const folder = guideFolderOf(copy, "build");
-    assert.ok(existsSync(join(folder, "docs", "bugs.md")));
+    assert.ok(existsSync(join(folder, "docs", "screens.md")));
     const ours = guideFiles(join(copy, "factory"), "build").find(
       (one) => one.name === "docs/our-way.md",
     );

@@ -161,7 +161,7 @@ test("the owner's Merge, main merges cleanly: tested again, not tried", async ()
 test("the owner's Merge with a clash in the product: tried again, then merged", async () => {
   const { card, order, prompts } = await ownersMerge(CLASH);
   assert.deepEqual(order, ["tests 2", "try"]);
-  assert.match(prompts.at(-1) ?? "", /Look again at what that change touches/);
+  assert.match(prompts.at(-1) ?? "", /You are asked again: the card was tried/);
   assert.equal(card.stage, "done");
 });
 
@@ -243,7 +243,7 @@ test("red tests after Try it: it looks again at what the fix touches", async () 
     red: (run) => run === 2,
   });
   assert.deepEqual(order, ["tests 1", "try", "tests 2", "tests 3", "try"]);
-  assert.match(prompts.at(-1) ?? "", /Look again at what that change touches/);
+  assert.match(prompts.at(-1) ?? "", /You are asked again: the card was tried/);
   assert.match(prompts.at(-1) ?? "", /The card's page holds this now/);
 });
 
