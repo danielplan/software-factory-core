@@ -39,6 +39,6 @@ The text under a line opens when they click it. Leave a line open only when you 
 
 - **Works.** It does what the card asks, as far as you could see.
 - **Broken.** Say what happens, how to see it, and what should happen. It goes back to Build.
-- **Needs you.** A person has to look or decide before it is merged. Only when a mistake would do real harm, or when you couldn't look at the main thing at all.
+- **Needs you.** A person has to look or decide before it is merged. Only when a mistake would do real harm, when you couldn't look at the main thing at all, or when it raises a choice nobody has made yet.
 
 `docs/our-way.md` is how this team wants it. It always wins. The other pages in `docs/` are advice for when you need it.
