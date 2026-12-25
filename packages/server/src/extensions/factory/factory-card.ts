@@ -42,7 +42,6 @@ import {
 } from "./merge-routes.ts";
 import type { TryIts } from "./try-it/run.ts";
 import { stoppingWhenDecided, tryItRoutes } from "./try-it/routes.ts";
-import { stepsOf, type TryStep } from "./try-it/steps.ts";
 
 export type CardPanel = {
   number: number;
@@ -74,12 +73,11 @@ export type CardPanel = {
     at: string;
   }[];
   // In Review: the card's page as its last review-ready note holds it, how
-  // much of it is proven (none when nothing is ticked), and its open lines as
-  // short steps to try. Merge asks first when something is open.
+  // much of it is proven (none when nothing is ticked). Merge asks first when
+  // something is open.
   page: Page | null;
   proven: Proven | null;
   broken: boolean;
-  steps: TryStep[];
   pullRequest: {
     url: string;
     state: string;
@@ -245,13 +243,12 @@ function panelOf(
 function reviewPart(
   card: CardDetail,
   comments: CardDetail["comments"],
-): Pick<CardPanel, "page" | "proven" | "broken" | "steps"> {
+): Pick<CardPanel, "page" | "proven" | "broken"> {
   const reviewed = card.stage === "review" ? reviewedIn(comments) : null;
   return {
     page: reviewed?.page ?? null,
     proven: provenOf(reviewed?.page ?? null),
     broken: reviewed?.word === "broken",
-    steps: stepsOf(reviewed?.page.lines ?? []),
   };
 }
 

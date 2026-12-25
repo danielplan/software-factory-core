@@ -1,0 +1,73 @@
+// A card in Review on the board: how much was proven, the open lines by name
+// and, where Kobble merges itself, a small Merge. A card that clashes with main
+// has its Merge on the clash line instead (conflict-box.tsx).
+
+import { GitMerge } from "lucide-react";
+import { createContext, use } from "react";
+import { useTranslation } from "react-i18next";
+
+import type { FactoryCard } from "@/api/schemas/factory";
+import { Button } from "@/components/ui/button";
+
+import { ProvenSign } from "./proven-sign";
+import { useMerge } from "./use-merge";
+
+// Whether Kobble merges a pull request itself here.
+export const MergesHere = createContext(false);
+
+export function ReviewOnCard({ card }: Readonly<{ card: FactoryCard }>) {
+  const merges = use(MergesHere);
+  const open = card.proven?.open ?? [];
+  const canMerge =
+    merges &&
+    card.pullRequestState === "open" &&
+    !card.conflict &&
+    !card.merging;
+  return (
+    <>
+      {card.proven && <ProvenSign proven={card.proven} />}
+      {open.length > 0 && (
+        <ul className="grid w-full gap-0.5 text-xs leading-[1.4] break-words text-muted-foreground">
+          {open.map((line, at) => (
+            <li key={`${String(at)}-${line}`}>{line}</li>
+          ))}
+        </ul>
+      )}
+      {canMerge && <SmallMerge number={card.number} open={open} />}
+    </>
+  );
+}
+
+function SmallMerge({
+  number,
+  open,
+}: Readonly<{ number: number; open: string[] }>) {
+  const t = useTranslation().t;
+  const merge = useMerge(number, open, () => undefined);
+  return (
+    <span
+      className="grid w-full gap-1.5"
+      onClick={(event) => {
+        event.stopPropagation();
+      }}
+      onKeyDown={(event) => {
+        event.stopPropagation();
+      }}
+    >
+      <Button
+        size="pill-sm"
+        variant="outline"
+        className="w-fit"
+        busy={merge.busy}
+        onClick={merge.press}
+      >
+        <GitMerge aria-hidden />
+        {t(merge.busy ? "factory.panel.merging" : "factory.panel.merge")}
+      </Button>
+      {merge.ask}
+      {merge.problem && (
+        <span className="text-xs text-destructive">{merge.problem}</span>
+      )}
+    </span>
+  );
+}

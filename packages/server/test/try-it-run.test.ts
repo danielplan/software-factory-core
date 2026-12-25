@@ -184,7 +184,7 @@ function board(stage = "review") {
   return { cards, said, moved, codeHost };
 }
 
-test("the routes: only a card in Review is tried; a step that does not work goes back with the step and the owner's words, and stops the copy", async () => {
+test("the routes: only a card in Review is tried, and its copy stops", async () => {
   const { tries, log } = pretended();
   const b = board();
   const routes = stoppingWhenDecided(
@@ -199,24 +199,7 @@ test("the routes: only a card in Review is tried; a step that does not work goes
   await call("try-it", { number: 9 });
   await settledState(tries, 9);
   assert.equal(tries.view(9).state, "running");
-  // Without words nothing is sent back.
-  await assert.rejects(
-    call("try-it/send-back", { number: 9, step: 0, words: " " }),
-    Refused,
-  );
-  await assert.rejects(
-    call("try-it/send-back", { number: 9, step: 4, words: "x" }),
-    Refused,
-  );
-  assert.deepEqual(b.moved, []);
-  await call("try-it/send-back", {
-    number: 9,
-    step: 0,
-    words: "It said nothing.",
-  });
-  assert.deepEqual(b.moved, ["todo"]);
-  assert.match(b.said[0] ?? "", /Doodle's first answer/);
-  assert.match(b.said[0] ?? "", /It said nothing\./);
+  await call("try-it/stop", { number: 9 });
   assert.equal(tries.view(9).state, "idle");
   assert.ok(log.includes("stopped"));
   // A card that is not in Review is not tried.

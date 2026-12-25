@@ -49,6 +49,7 @@ export type FactoryCard = {
   // could not show): a yellow mark that says how much and what, and Merge
   // asks first.
   proven: Proven | null;
+  answered: string | null;
   // A merge or Resolve on it: where it is, or which one it waits for.
   merging: CardView["merging"] | null;
   // It clashes, and the card is back in To do or Building: the builder is
@@ -80,6 +81,8 @@ export type FactoryView = {
   read: string | null;
   // To do's cards can be dragged into another order.
   orders: boolean;
+  // Kobble merges a pull request itself here (where the code lives).
+  merges: boolean;
   columns: { id: Column; title: string; cards: FactoryCard[] }[];
   // The cards where the factory waits for the owner, oldest first.
   waiting: Asking[];
@@ -150,6 +153,7 @@ export function factoryView(
   // (Explorations' plug), and the issues signals were fixed in ("#41",
   // Signals' plug); none of either while it is not installed.
   from: { ideas: IdeasPlug | null; signals: SignalsPlug | null },
+  merges = false,
 ): FactoryView {
   const { handedOff, fixes } = cameFrom(from);
   const cards = (work?.cards ?? []).map((card) => {
@@ -173,6 +177,7 @@ export function factoryView(
         pullRequestState: card.pullRequestState ?? null,
         ...marksOf(card, column),
         hint: card.hint ?? false,
+        answered: card.answered ?? null,
         unfinished: card.unfinished ?? false,
         planned: card.planned ?? false,
         estimate: card.estimate ?? null,
@@ -183,6 +188,7 @@ export function factoryView(
   });
   return {
     ...readingOf(work),
+    merges,
     waiting: [...(work?.asking ?? [])].sort((a, b) => a.number - b.number),
     stuck: work?.stuck ?? [],
     columns: FACTORY_COLUMNS.map((column) => ({

@@ -32,7 +32,6 @@ import {
   tryParts,
 } from "../src/extensions/factory/try-it/run.ts";
 import { tryingIn } from "../src/extensions/factory/try-it/trying.ts";
-import { stepFailed, stepsOf } from "../src/extensions/factory/try-it/steps.ts";
 import { available } from "./copy-with-shop.ts";
 
 // "Try it" on a card in Review (#686): the card's own branch, in a copy of
@@ -155,22 +154,6 @@ const PAGE = `- [x] The page opens.
   Send the idea, and it should ask back.
 - [ ] The long idea`;
 
-test("steps are the lines left open, with what is under them; a step that fails says both", () => {
-  const steps = stepsOf(readPage(PAGE).lines);
-  assert.deepEqual(steps, [
-    {
-      id: 0,
-      what: "Doodle's first answer",
-      doIt: "Send the idea, and it should ask back.",
-    },
-    { id: 1, what: "The long idea", doIt: "The long idea" },
-  ]);
-  const failed = stepFailed(steps[0]!, " It said nothing. ");
-  assert.match(failed, /Doodle's first answer/);
-  assert.match(failed, /Send the idea/);
-  assert.match(failed, /It said nothing\.$/);
-});
-
 const REPO = join(import.meta.dirname, "..", "..", "..");
 
 test("the copy's products are told whose version runs, run in a home folder of their own, with the stand-ins on", () => {
@@ -278,5 +261,5 @@ test("what is left open is kept on the note, so it reaches the card's steps", ()
     "review-ready",
   );
   const seen = reviewedIn([{ body: note }]);
-  assert.equal(stepsOf(seen?.page.lines ?? []).length, 2);
+  assert.equal(seen?.page.lines.filter((one) => !one.ok).length, 2);
 });

@@ -5,10 +5,13 @@ import {
   asksIfItWorked,
   type BoardCard,
   decide,
-  handedBack,
   stuckOf,
   waitsForOwner,
 } from "../src/extensions/factory/builder/decide.ts";
+import {
+  answerSent,
+  handedBack,
+} from "../src/extensions/factory/builder/answered.ts";
 import {
   isPlanned,
   PLANNED_LABEL,
@@ -315,6 +318,9 @@ test("stuck cards wait in Backlog for the owner, shown with what the builder sai
   );
   const todo = (thread: Message[]) => card({ stage: "todo", thread });
   assert.equal(handedBack(todo([blocked, owner("Inter")])), true);
+  assert.equal(answerSent(todo([blocked, owner("Inter\nand bold")])), "Inter");
+  assert.equal(answerSent(todo([blocked])), null);
+  assert.equal(answerSent(todo([owner("Hm")])), null);
   assert.equal(handedBack(todo([blocked])), false);
   assert.equal(handedBack(todo([owner("Hm")])), false);
   assert.equal(

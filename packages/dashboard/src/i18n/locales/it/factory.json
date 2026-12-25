@@ -53,11 +53,7 @@
     "builtHere": "Questo computer",
     "builtElsewhere": "Costruita sul computer di {{who}}",
     "builtHereWhy": "Costruita su questo computer, come {{who}}",
-    "learned": "Imparato: {{rule}}",
-    "notSeenWhy": "Non tutto ciò che questa scheda promette è stato visto funzionare: apri la scheda per vedere cosa e come provarlo, prima di unirla.",
-    "notSeenMore_one": "e un altro",
-    "notSeenMore_many": "e altri {{count}}",
-    "notSeenMore_other": "e altri {{count}}"
+    "answered": "La tua risposta è con {{name}}: {{answer}}"
   },
   "chip": {
     "building": "In costruzione",
@@ -65,13 +61,7 @@
     "clash": "Conflitto",
     "hint": "Suggerimento inviato",
     "waiting": "In attesa",
-    "unfinished": "Non finita",
-    "notSeen_one": "{{count}} su {{of}} non visto",
-    "notSeen_many": "{{count}} su {{of}} non visti",
-    "notSeen_other": "{{count}} su {{of}} non visti",
-    "notSeenAlone_one": "{{count}} non visto",
-    "notSeenAlone_many": "{{count}} non visti",
-    "notSeenAlone_other": "{{count}} non visti"
+    "unfinished": "Non finita"
   },
   "types": {
     "label": "Tipo",
@@ -187,7 +177,8 @@
     "title": "Chiedi una modifica",
     "about": "Di' cosa cambiare. La scheda torna in «Da fare», e il costruttore la modifica sullo stesso branch e aggiorna questa pull request.",
     "placeholder": "Cosa dovrebbe essere diverso?",
-    "send": "Rimandala indietro"
+    "send": "Rimandala indietro",
+    "what": "Cosa dovrebbe essere diverso?"
   },
   "setup": {
     "title": "Da configurare",
@@ -207,32 +198,12 @@
     "replaces": "Una nuova chiave sostituisce quella salvata, che non viene mai mostrata. Resta solo su questo computer; l'IA non la vede mai."
   },
   "autoMerge": {
-    "on": "Unione automatica attiva",
-    "off": "Unione automatica disattivata",
-    "needYou": "Le schede provate si uniscono da sole. Queste hanno bisogno di te.",
-    "proven": "Le schede provate si uniscono da sole.",
-    "everyCard": "Ogni scheda aspetta che la unisci tu."
+    "name": "Unisci da sé"
   },
   "proof": {
-    "title": "Cosa è stato provato",
-    "proven": "Provato",
-    "notProven": "Non provato",
-    "screenshot": "Schermata: {{name}}",
-    "screenshotPlain": "Schermata",
-    "all_one": "Funziona come previsto: la sua unica promessa è provata.",
-    "all_many": "Funziona come previsto: tutte le {{count}} promesse provate.",
-    "all_other": "Funziona come previsto: tutte le {{count}} promesse provate.",
-    "some_one": "Non provato: promessa {{which}}.",
-    "some_many": "Non provato: promesse {{which}}.",
-    "some_other": "Non provato: promesse {{which}}.",
     "ask": "Non tutto su questa scheda è stato visto funzionare. Unirla comunque?",
     "anyway": "Unisci comunque",
-    "cancel": "Annulla",
-    "notSeenTitle": "Non visto funzionare",
-    "notSeenIntro": "Provali tu prima di unire.",
-    "notCheckedTitle": "Non controllato",
-    "notCheckedIntro": "La verifica della funzione non ha guardato queste cose, quindi la scheda non viene unita da sola.",
-    "tryIt": "Provalo"
+    "cancel": "Annulla"
   },
   "pause": {
     "pause": "Metti in pausa",
@@ -313,31 +284,6 @@
       "merge": "Unisce quando tutti i test sono passati su questo esatto codice con l'ultimo main, e la scheda è Fatta."
     }
   },
-  "answer": {
-    "title": "Cosa fare adesso",
-    "ready": "Pronta da unire",
-    "safe": "Si può unire, guarda una cosa dopo",
-    "try-first": "Provala prima",
-    "check-again": "Controllala di nuovo",
-    "broken": "Qualcosa non funziona",
-    "chip": {
-      "ready": "Pronta da unire",
-      "safe": "Si può unire",
-      "try-first": "Provala prima",
-      "check-again": "Controlla di nuovo",
-      "broken": "Non funziona"
-    },
-    "tried": "L'ho provata, funziona",
-    "checkAgain": "Controlla di nuovo",
-    "sendBack": "Rimanda al costruttore",
-    "addLabel": "Aggiungi una frase per il costruttore",
-    "addPlaceholder": "Aggiungi una frase per il costruttore (facoltativo)",
-    "sayReady_one": "Il suo unico punto è stato visto funzionare.",
-    "sayReady_many": "Tutti i {{count}} punti sono stati visti funzionare.",
-    "sayReady_other": "Tutti i {{count}} punti sono stati visti funzionare.",
-    "sayTried": "L'hai provata e funziona.",
-    "sayNotSeen": "Non visto funzionare: {{what}}."
-  },
   "marks": {
     "auto-fix": {
       "name": "auto-fix",
@@ -362,5 +308,18 @@
     "waitingMerge": "In attesa di unire",
     "waitingResolve": "In attesa di risolvere",
     "stop": "Ferma"
+  },
+  "review": {
+    "title": "Cosa è stato provato",
+    "notProven_one": "{{count}} di {{of}} non provato",
+    "notProven_other": "{{count}} di {{of}} non provati",
+    "allProven_one": "{{count}} di {{count}} provato",
+    "allProven_other": "Tutti e {{count}} provati",
+    "yours": "Da guardare",
+    "broken": "La prova dice che non funziona",
+    "openTitle": "Non provato",
+    "provenTitle": "Provato",
+    "notProven_many": "{{count}} di {{of}} non provati",
+    "allProven_many": "Tutti e {{count}} provati"
   }
 }

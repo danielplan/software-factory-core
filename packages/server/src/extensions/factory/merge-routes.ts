@@ -166,11 +166,7 @@ export async function branchReady(
 }
 
 // The buttons that change a card in Review, refused while it is merged.
-const CHANGING = [
-  "/api/kobble/factory/change",
-  "/api/kobble/factory/delete",
-  "/api/kobble/factory/try-it/send-back",
-];
+const CHANGING = ["/api/kobble/factory/change", "/api/kobble/factory/delete"];
 
 export function notWhileMerging(
   routes: Record<string, Route>,

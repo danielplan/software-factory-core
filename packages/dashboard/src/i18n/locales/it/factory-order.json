@@ -1,5 +1,4 @@
 {
-  "top": "{{name}} comincia dall'alto.",
   "buildNext": "Costruisci per prima",
   "already": "È già la prima",
   "goesFirst_one": "Passa per prima quando {{cards}} è finita.",

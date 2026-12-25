@@ -14,6 +14,9 @@ export type Asking = {
     question: string;
     answers: { key: string; answer: string; means: string }[];
     suggested: string | null;
+    // Asked with `ask`: its kind, and what is behind Read more.
+    kind?: "decide" | "need" | "cant";
+    more?: string;
   } | null;
 };
 

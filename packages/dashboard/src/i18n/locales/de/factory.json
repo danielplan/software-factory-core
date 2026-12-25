@@ -50,10 +50,7 @@
     "builtHere": "Dieser Computer",
     "builtElsewhere": "Wird auf dem Computer von {{who}} gebaut",
     "builtHereWhy": "Wird auf diesem Computer gebaut, als {{who}}",
-    "learned": "Gelernt: {{rule}}",
-    "notSeenWhy": "Nicht alles, was diese Karte verspricht, wurde funktionierend gesehen: Öffne die Karte, um zu sehen, was und wie du es ausprobierst, bevor du sie zusammenführst.",
-    "notSeenMore_one": "und {{count}} weiteres",
-    "notSeenMore_other": "und {{count}} weitere"
+    "answered": "Deine Antwort ist bei {{name}}: {{answer}}"
   },
   "chip": {
     "building": "Im Bau",
@@ -61,11 +58,7 @@
     "clash": "Konflikt",
     "hint": "Hinweis gesendet",
     "waiting": "Wartet",
-    "unfinished": "Nicht fertig",
-    "notSeen_one": "{{count}} von {{of}} nicht gesehen",
-    "notSeen_other": "{{count}} von {{of}} nicht gesehen",
-    "notSeenAlone_one": "{{count}} nicht gesehen",
-    "notSeenAlone_other": "{{count}} nicht gesehen"
+    "unfinished": "Nicht fertig"
   },
   "types": {
     "label": "Art",
@@ -181,7 +174,8 @@
     "title": "Eine Änderung erbitten",
     "about": "Sag, was sich ändern soll. Die Karte geht zurück nach „Zu erledigen“, und der Builder ändert sie auf demselben Branch und aktualisiert diesen Pull Request.",
     "placeholder": "Was soll anders sein?",
-    "send": "Zurückschicken"
+    "send": "Zurückschicken",
+    "what": "Was soll anders sein?"
   },
   "setup": {
     "title": "Einrichtung nötig",
@@ -200,30 +194,12 @@
     "replaces": "Ein neuer Schlüssel ersetzt den gespeicherten, der nie angezeigt wird. Bleibt nur auf diesem Computer; die KI sieht ihn nie."
   },
   "autoMerge": {
-    "on": "Auto-Merge an",
-    "off": "Auto-Merge aus",
-    "needYou": "Belegte Karten werden von selbst zusammengeführt. Diese brauchen dich.",
-    "proven": "Belegte Karten werden von selbst zusammengeführt.",
-    "everyCard": "Jede Karte wartet, bis du zusammenführst."
+    "name": "Auto-Merge"
   },
   "proof": {
-    "title": "Was belegt wurde",
-    "proven": "Belegt",
-    "notProven": "Nicht belegt",
-    "screenshot": "Bildschirmfoto: {{name}}",
-    "screenshotPlain": "Bildschirmfoto",
-    "all_one": "Es funktioniert wie gedacht: sein einziges Versprechen ist belegt.",
-    "all_other": "Es funktioniert wie gedacht: alle {{count}} Versprechen belegt.",
-    "some_one": "Nicht belegt: Versprechen {{which}}.",
-    "some_other": "Nicht belegt: Versprechen {{which}}.",
     "ask": "Nicht alles auf dieser Karte wurde funktionierend gesehen. Trotzdem zusammenführen?",
     "anyway": "Trotzdem zusammenführen",
-    "cancel": "Abbrechen",
-    "notSeenTitle": "Nicht funktionierend gesehen",
-    "notSeenIntro": "Probiere sie selbst aus, bevor du zusammenführst.",
-    "notCheckedTitle": "Nicht geprüft",
-    "notCheckedIntro": "Das hat die Funktionsprüfung nicht angesehen, deshalb wird die Karte nicht von selbst zusammengeführt.",
-    "tryIt": "Ausprobieren"
+    "cancel": "Abbrechen"
   },
   "pause": {
     "pause": "Pausieren",
@@ -304,30 +280,6 @@
       "merge": "Führt zusammen, sobald alle Tests auf genau diesem Code mit dem neuesten main bestanden sind; die Karte ist erledigt."
     }
   },
-  "answer": {
-    "title": "Was jetzt zu tun ist",
-    "ready": "Bereit zum Zusammenführen",
-    "safe": "Kann zusammengeführt werden, danach eine Sache ansehen",
-    "try-first": "Probiere es zuerst aus",
-    "check-again": "Noch einmal prüfen",
-    "broken": "Etwas ist kaputt",
-    "chip": {
-      "ready": "Zusammenführbar",
-      "safe": "Unbedenklich",
-      "try-first": "Zuerst ausprobieren",
-      "check-again": "Nochmal prüfen",
-      "broken": "Kaputt"
-    },
-    "tried": "Ich habe es ausprobiert, es funktioniert",
-    "checkAgain": "Noch einmal prüfen",
-    "sendBack": "An den Builder zurückschicken",
-    "addLabel": "Einen Satz für den Builder hinzufügen",
-    "addPlaceholder": "Einen Satz für den Builder hinzufügen (optional)",
-    "sayReady_one": "Ihr einziger Punkt wurde funktionierend gesehen.",
-    "sayReady_other": "Alle {{count}} Punkte wurden funktionierend gesehen.",
-    "sayTried": "Du hast es ausprobiert und es funktioniert.",
-    "sayNotSeen": "Nicht funktionierend gesehen: {{what}}."
-  },
   "marks": {
     "auto-fix": {
       "name": "auto-fix",
@@ -351,5 +303,16 @@
     "waitingMerge": "Wartet aufs Zusammenführen",
     "waitingResolve": "Wartet aufs Lösen",
     "stop": "Anhalten"
+  },
+  "review": {
+    "title": "Was geprüft ist",
+    "notProven_one": "{{count}} von {{of}} nicht belegt",
+    "notProven_other": "{{count}} von {{of}} nicht belegt",
+    "allProven_one": "{{count}} von {{count}} belegt",
+    "allProven_other": "Alle {{count}} belegt",
+    "yours": "Bereit zum Ansehen",
+    "broken": "Das Ausprobieren sagt: kaputt",
+    "openTitle": "Nicht belegt",
+    "provenTitle": "Belegt"
   }
 }

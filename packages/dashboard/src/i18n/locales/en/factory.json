@@ -50,10 +50,7 @@
     "builtHere": "This computer",
     "builtElsewhere": "Built on {{who}}'s computer",
     "builtHereWhy": "Built on this computer, as {{who}}",
-    "learned": "Learned: {{rule}}",
-    "notSeenWhy": "Not everything this card promises was seen working: open the card to see what, and how to try it, before you merge it.",
-    "notSeenMore_one": "and {{count}} more",
-    "notSeenMore_other": "and {{count}} more"
+    "answered": "Your answer is with {{name}}: {{answer}}"
   },
   "chip": {
     "building": "Building",
@@ -61,11 +58,7 @@
     "clash": "Clash",
     "hint": "Hint sent",
     "waiting": "Waiting",
-    "unfinished": "Not finished",
-    "notSeen_one": "{{count}} of {{of}} not seen",
-    "notSeen_other": "{{count}} of {{of}} not seen",
-    "notSeenAlone_one": "{{count}} not seen",
-    "notSeenAlone_other": "{{count}} not seen"
+    "unfinished": "Not finished"
   },
   "types": {
     "label": "Type",
@@ -181,7 +174,8 @@
     "title": "Ask for a change",
     "about": "Say what to change. The card goes back to To do, and the builder changes it on the same branch and updates this pull request.",
     "placeholder": "What should be different?",
-    "send": "Send it back"
+    "send": "Send it back",
+    "what": "What should be different?"
   },
   "setup": {
     "title": "Needs setup",
@@ -200,30 +194,12 @@
     "replaces": "A new key replaces the one saved, which is never shown. Kept only on this computer; the AI never sees it."
   },
   "autoMerge": {
-    "on": "Auto-merge on",
-    "off": "Auto-merge off",
-    "needYou": "Proven cards merge by themselves. These need you.",
-    "proven": "Proven cards merge by themselves.",
-    "everyCard": "Every card waits for your Merge."
+    "name": "Auto-merge"
   },
   "proof": {
-    "title": "What was proven",
-    "proven": "Proven",
-    "notProven": "Not proven",
-    "screenshot": "Screenshot: {{name}}",
-    "screenshotPlain": "Screenshot",
-    "all_one": "It works as intended: its one promise is proven.",
-    "all_other": "It works as intended: all {{count}} promises proven.",
-    "some_one": "Not proven: promise {{which}}.",
-    "some_other": "Not proven: promises {{which}}.",
     "ask": "Not everything on this card was seen working. Merge it anyway?",
     "anyway": "Merge anyway",
-    "cancel": "Cancel",
-    "notSeenTitle": "Not seen working",
-    "notSeenIntro": "Try these yourself before you merge.",
-    "notCheckedTitle": "Not checked",
-    "notCheckedIntro": "The feature check did not look at these, so the card is not merged by itself.",
-    "tryIt": "Try it"
+    "cancel": "Cancel"
   },
   "pause": {
     "pause": "Pause",
@@ -304,30 +280,6 @@
       "merge": "Merges it once all tests passed on exactly this code with the newest main, and the card is Done."
     }
   },
-  "answer": {
-    "title": "What to do next",
-    "ready": "Ready to merge",
-    "safe": "Safe to merge, look at one thing after",
-    "try-first": "Try this first",
-    "check-again": "Check it again",
-    "broken": "Something is broken",
-    "chip": {
-      "ready": "Ready to merge",
-      "safe": "Safe to merge",
-      "try-first": "Try this first",
-      "check-again": "Check again",
-      "broken": "Broken"
-    },
-    "tried": "I tried it, it works",
-    "checkAgain": "Check again",
-    "sendBack": "Send back to the builder",
-    "addLabel": "Add a sentence for the builder",
-    "addPlaceholder": "Add a sentence for the builder (optional)",
-    "sayReady_one": "Its one point was seen working.",
-    "sayReady_other": "All {{count}} points were seen working.",
-    "sayTried": "You tried it and it works.",
-    "sayNotSeen": "Not seen working: {{what}}."
-  },
   "marks": {
     "auto-fix": {
       "name": "auto-fix",
@@ -351,5 +303,16 @@
     "waitingMerge": "Waiting to merge",
     "waitingResolve": "Waiting to resolve",
     "stop": "Stop"
+  },
+  "review": {
+    "title": "What was proven",
+    "notProven_one": "{{count}} of {{of}} not proven",
+    "notProven_other": "{{count}} of {{of}} not proven",
+    "allProven_one": "{{count}} of {{count}} proven",
+    "allProven_other": "All {{count}} proven",
+    "yours": "Ready for you to look",
+    "broken": "Try it says it is broken",
+    "openTitle": "Not proven",
+    "provenTitle": "Proven"
   }
 }

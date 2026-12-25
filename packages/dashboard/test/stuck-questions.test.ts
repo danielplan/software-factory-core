@@ -4,16 +4,12 @@ import { test } from "node:test";
 import type { Cards } from "../../server/src/cards/cards.ts";
 import { holdForOwner } from "../../server/src/cards/readiness.ts";
 import { stuckOf } from "../../server/src/extensions/factory/builder/decide.ts";
-import { finishAnswer } from "../../server/src/extensions/factory/builder/finish.ts";
+import { answerOf } from "../../server/src/extensions/factory/builder/answer.ts";
+import { readQuestion } from "../../server/src/extensions/factory/builder/ask.ts";
 import { markComment } from "../../server/src/extensions/factory/builder/protocol.ts";
 import { beforeTaking } from "../../server/src/extensions/factory/builder/take-guards.ts";
 import { outcomeOf } from "../../server/src/extensions/factory/builder/walk.ts";
-import {
-  kindOf,
-  reasonOf,
-  type Stuck,
-  tallyOf,
-} from "../src/lib/stuck-view.ts";
+import { kindOf, reasonOf, type Stuck } from "../src/lib/stuck-view.ts";
 
 // Every question the factory writes, from the comment it really writes to
 // what the Stuck box shows. Never a hand-made `ask` given to the page: each
@@ -47,26 +43,24 @@ test("the check before To do: the whole question, as Needs your answer", async (
     QUESTION,
   );
   const one = boxed(written);
-  assert.equal(kindOf(one), "needs-answer");
+  assert.equal(kindOf(one), "decide");
   assert.equal(one.ask?.question, QUESTION);
   assert.ok(reasonOf(one).includes(QUESTION));
-  assert.deepEqual(tallyOf([one]), { unfinished: 0, paused: 0, asking: 1 });
 });
 
-// The comment the builder's `needs_you` ends up as on the card.
+// The comment the agent's `ask` ends up as on the card.
 function needsYou(
   question: string,
   answers: { key: string; answer: string; means: string }[],
 ): Stuck {
-  const answer = finishAnswer({
-    result: "needs_you",
-    question,
-    why: "Only you can say.",
-    answers,
-    suggested: "A",
-    finished: "The first part.",
-  });
-  const outcome = outcomeOf(answer);
+  const list = answers
+    .map((one, at) => `${String(at + 1)}. ${one.answer}\n   ${one.means}`)
+    .join("\n");
+  const ask = readQuestion(
+    `${question}\n\nOnly you can say.\n\n${list}`,
+    "decide",
+  );
+  const outcome = outcomeOf(answerOf({ word: "ask", ask }, "/tmp", 812));
   assert.ok(outcome.kind === "stop");
   return boxed(markComment(outcome.text, outcome.note));
 }
@@ -76,7 +70,7 @@ test("the builder's needs_you: the whole question, with its answers", () => {
     { key: "A", answer: "Those three", means: "It is checked as planned." },
     { key: "B", answer: "Fewer", means: "One test is left out." },
   ]);
-  assert.equal(kindOf(one), "needs-you");
+  assert.equal(kindOf(one), "decide");
   assert.ok(reasonOf(one).includes(QUESTION));
   assert.equal(one.ask?.answers.length, 2);
 });
@@ -87,7 +81,7 @@ test("a request for permission: the whole request, with its answers", () => {
     { key: "A", answer: "Yes", means: "Sign in, and it attaches them." },
     { key: "B", answer: "No", means: "The pictures stay on a side branch." },
   ]);
-  assert.equal(kindOf(one), "needs-you");
+  assert.equal(kindOf(one), "decide");
   assert.ok(reasonOf(one).includes(request));
 });
 
@@ -107,14 +101,14 @@ test("a card merged into another: the whole question before it is taken", async 
   } as unknown as Parameters<typeof beforeTaking>[0]);
   assert.ok(outcome?.kind === "stop");
   const one = boxed(markComment(outcome.text, outcome.note));
-  assert.equal(kindOf(one), "needs-answer");
+  assert.equal(kindOf(one), "decide");
   assert.equal(one.ask?.question, outcome.text);
   assert.ok(reasonOf(one).includes(outcome.text));
 });
 
 test("a failed build and an old operational report are no questions", () => {
   const failed = boxed(markComment("The build stopped: x", "failed"));
-  assert.equal(kindOf(failed), "gave-up");
+  assert.equal(kindOf(failed), "cant");
   const report = boxed(
     markComment(
       `The install failed.\n\n<!-- software-factory:ask\n${JSON.stringify({
@@ -125,10 +119,5 @@ test("a failed build and an old operational report are no questions", () => {
     ),
   );
   assert.equal(report.ask, null);
-  assert.equal(kindOf(report), "gave-up");
-  assert.deepEqual(tallyOf([failed, report]), {
-    unfinished: 2,
-    paused: 0,
-    asking: 0,
-  });
+  assert.equal(kindOf(report), "cant");
 });

@@ -233,21 +233,6 @@ export const GAVE_UP: readonly Note[] = [
   "out-of-sessions",
 ];
 
-// A card handed back with the owner's hint: in To do, after the builder's
-// question or giving up, with a comment from the owner since.
-export function handedBack(
-  card: Pick<BoardCard, "stage" | "closed" | "thread">,
-): boolean {
-  if (card.closed || card.stage !== "todo") return false;
-  const last = lastNote(card.thread, OWNING_NOTES);
-  const stopped: readonly Note[] = ["blocked", "question", ...GAVE_UP];
-  return (
-    last !== null &&
-    stopped.includes(last) &&
-    ownerSpokeAfter(card.thread, OWNING_NOTES)
-  );
-}
-
 // The notes after which the builder waits for the owner.
 const STOPPED: readonly Note[] = ["blocked", "question", "by-hand", ...GAVE_UP];
 
