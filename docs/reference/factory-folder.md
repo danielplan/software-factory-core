@@ -118,8 +118,8 @@ when it was last used on this computer (which prototypes start again after
 a restart). A prototype's copy nobody used for a while (14 days unless set) is
 taken away when it has nothing unsaved, and remade from its branch when
 it is opened again (`packages/server/src/prototypes/upkeep.ts`). A copy that lost its link to git is moved to
-`kept/` beside the copies, never deleted. The usage log, when it is on, is
-in `<project>-usage/`.
+`kept/` beside the copies, never deleted. The usage log, on unless the team
+switched it off, is in `<project>-usage/`.
 
 Other copies of the project (worktrees an agent or a person made for a
 branch, anywhere) are taken away once they are finished with: while the

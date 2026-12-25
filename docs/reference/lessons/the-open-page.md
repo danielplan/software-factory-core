@@ -28,5 +28,9 @@ these are the traps met building it
   (`settleExplorations`), and a test asserts a done one never reads the board.
   A route test with local cards cannot show this (they answer at once): the
   unit test on the board read is the one that guards it.
+- **A line above every page pushes a full-window page off screen.** A board is
+  as tall as the window (`h-dvh`), so anything the frame (`app/router.tsx`)
+  adds above it cuts off the chat box. Keep: a new line in the frame is left
+  out of pages that fill the window, or floats over them; look at a board.
 - **A tab opened by hand cannot be checked in a session without background
   commands.** The notice was checked by its unit tests only, not on screen.

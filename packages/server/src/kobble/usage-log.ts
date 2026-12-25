@@ -5,20 +5,22 @@
 // prototype with its change, each concept explained, each point of the
 // Expert's and what the team did with it), and the Expert's settings and
 // house rules for the whole factory, on this computer only. Only added to, never
-// rewritten; the folder can be copied as it is. It must never stop anyone's
+// rewritten; the folder can be copied as it is. Each line says when, on which
+// computer and with which Kobble version. It must never stop anyone's
 // work, so nothing it does can fail a request.
 
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { hostname } from "node:os";
 import { join } from "node:path";
 
-import type {
-  Board,
-  Conversation,
-  Decision,
-  Exploration,
-  ExpertSettings,
-  HouseRules,
+import {
+  CORE_VERSION,
+  type Board,
+  type Conversation,
+  type Decision,
+  type Exploration,
+  type ExpertSettings,
+  type HouseRules,
 } from "@software-factory/core";
 
 export type UsageEvent = { event: string } & Record<string, unknown>;
@@ -38,7 +40,14 @@ export class UsageLog {
     if (events.length === 0) return;
     const at = this.now().toISOString();
     const lines = events.map((event) =>
-      JSON.stringify({ at, ...event, exploration, computer: this.computer }),
+      // "kobble", not "version": a prototype's versions have that name.
+      JSON.stringify({
+        at,
+        ...event,
+        exploration,
+        computer: this.computer,
+        kobble: CORE_VERSION,
+      }),
     );
     attempt(() => {
       mkdirSync(this.folder, { recursive: true });

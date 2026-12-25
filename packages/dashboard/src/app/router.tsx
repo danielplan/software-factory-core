@@ -37,6 +37,7 @@ import { screenOf } from "@/lib/screens";
 
 import { blocksOf, pagesOf } from "./extensions";
 import { SettingsPage } from "./settings-page";
+import { UsageNotice } from "./usage-notice";
 import { FactoryShell } from "./factory-shell";
 
 // The dashboard: before there is a company, only the setup page; once there
@@ -136,14 +137,17 @@ function Frame({
   // Without a page the sidebar keeps to Home, and the screen says so.
   const shown = place ?? { page: "home" as const, open: null };
   const extension = pages.find((one) => one.id === shown.page);
+  const fill = place ? (extension?.fills?.(shown.open) ?? false) : false;
   return (
     <FactoryShell
       state={state}
       pages={pages}
       current={shown.page === "connect" ? "settings" : shown.page}
       open={shown.open}
-      fill={place ? (extension?.fills?.(shown.open) ?? false) : false}
+      fill={fill}
     >
+      {/* A page that fills the window (a board) has no room for a line. */}
+      {!fill && <UsageNotice />}
       <Notices state={state} />
       {place ? (
         (children ?? <Outlet />)

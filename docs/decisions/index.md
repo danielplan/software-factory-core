@@ -78,3 +78,4 @@ one choice each, with the options considered and the reasons.
 - [0115: Build, all tests, try it, merge: the same code is never tested twice](0115-build-all-tests-try-it-merge.md)
 - [0962: Merge does it on the spot](0962-merge-runs-on-the-spot.md)
 - [0992: A decision takes its card's number](0992-a-decision-takes-its-cards-number.md)
+- [1006: The usage log is on by default, while only test users use Kobble](1006-the-usage-log-is-on-by-default.md)
