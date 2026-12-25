@@ -52,8 +52,8 @@ const experts = (messages: Said[]) =>
 const changeTurn = {
   calls: [
     [
-      "prototype",
-      { action: "start", prototype: "A", change: "Slots as a week" },
+      "run_app",
+      { action: "start", card: "prototype-a", change: "Slots as a week" },
     ],
     ["call_expert", { asked: "The app runs" }],
   ] as [string, Record<string, unknown>][],

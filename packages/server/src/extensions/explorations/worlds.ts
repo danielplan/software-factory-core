@@ -2,8 +2,8 @@
 // folder (world.json, through the store), so it survives a restart: started
 // from the first situation the first time it is asked for (or from a
 // persona's, when a persona's test or prototype starts it), changed by the
-// prototypes (world-route.ts) and by the kobold's world tools
-// (world-tools.ts), and started again on request. The prototypes ask for
+// running app (world-route.ts) and by Doodle (run_app, data), and started
+// again on request. The prototypes ask for
 // it again every few seconds, so every tab and device sees each change.
 //
 // Every exploration has a world. A product that names situations (its
@@ -155,51 +155,14 @@ export class ExplorationWorlds {
   // tables, and the general states it offers (`offer`: empty, first visit,
   // busy, very long values, a failing service, a slow load, an old record;
   // none by default: only the ones the change handles) made from them.
-  // Refused for a product with situations of its own: it adds states
-  // instead (`addState`).
+  // Refused for a product with situations of its own.
   makeWorld(id: string, base: WorldBase, offer: string[] = []): World {
     if (this.offered())
       throw new WorldRefused(
-        "This product has situations of its own: use add_state for more states.",
+        "This product has situations of its own: Doodle does not write its data.",
       );
     this.keep(id, generalStates(base, this.now(), offer));
     return this.switchTo(id, "everyday");
-  }
-
-  // One more state, found while thinking the idea through: its rows in the
-  // product's own tables, who is signed in, and whether the service fails or
-  // is slow. A state with the same key is replaced.
-  addState(
-    id: string,
-    key: string,
-    state: Omit<Situation, "clock">,
-    show: boolean,
-  ): World | null {
-    if (this.isProductKey(key))
-      throw new WorldRefused(
-        `${key} is a situation of the product: give the state another key.`,
-      );
-    this.keep(id, {
-      ...this.kept(id),
-      [key]: { ...state, clock: this.now().toISOString() },
-    });
-    return show ? this.switchTo(id, key) : null;
-  }
-
-  // Takes a state away again (it looked the same as another, or the page
-  // does not handle it). The everyday one and a product's own stay.
-  dropState(id: string, key: string): void {
-    const kept = this.kept(id);
-    if (this.isProductKey(key) || key === "everyday" || !(key in kept))
-      throw new WorldRefused(
-        `${key} is not a state that can be dropped: only the ones you added or made, never everyday.`,
-      );
-    this.keep(
-      id,
-      Object.fromEntries(Object.entries(kept).filter(([one]) => one !== key)),
-    );
-    if (this.options.store().world(id)?.situation === key)
-      this.switchTo(id, "everyday");
   }
 
   // Starts the world again from a situation. The version keeps counting up

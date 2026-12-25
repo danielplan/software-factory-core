@@ -1,49 +1,40 @@
-// The kobold's tools in an exploration's conversation, served over MCP (the
-// standard way to give Claude new actions): it looks at the board, makes
-// and arranges cards, takes a prototype off, writes
-// the plan, asks, calls the Expert, parks another idea, works the made-up
-// world, hands off, and has the prototype's copy to build in. Each answers
-// with what it did and, for the board's tools, the whole board. Only the
-// conversation's own Claude Code has the token.
+// Doodle's tools in an exploration's conversation, served over MCP (the
+// standard way to give Claude new actions), one for each in its tools.md:
+// card, arrange, look, ask, write_plan, run_app, call_expert, park, send and
+// drop (searching is Claude Code's own). Only the conversation's own Claude
+// Code has the token.
 
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { z } from "zod";
-
 import { COACH_HEADER } from "../../coach/setup-tools.ts";
 import { answerMcp, toolAnswer } from "../../mcp.ts";
 import type { Act } from "./board-acts.ts";
-import { addWorldTools } from "./world-tools.ts";
-import type { ExplorationWorlds } from "./worlds.ts";
 import { addPlanTool, type CardTools } from "./card-tools.ts";
 import { addDropTool, type Drop } from "./drop-tool.ts";
 import { addHandOffTool, type HandOff } from "./hand-off-tool.ts";
 import { addIdeaTool } from "./idea-tool.ts";
 import { addAskTool, type AskTool } from "./ask-tool.ts";
 import { addExpertTool } from "./expert-tool.ts";
-import { addArrangeTool, ARRANGE_TOOLS } from "./arrange-tools.ts";
+import { addArrangeTool } from "./arrange-tools.ts";
 import { addCardTool } from "./card-tool.ts";
-import { addPrototypeTool, type PrototypeTool } from "./prototype-tool.ts";
+import { addRunAppTool, type RunApp } from "./run-app-tool.ts";
 
 export type BoardTools = {
   token: string;
   act: (act: Act) => string | Promise<string>;
   look: () => string;
   point: (id: string) => string;
-  rename: (change: { title?: string; idea?: string }) => string;
   // Keeps another idea as a signal in Signals.
   addIdea: (idea: { title: string; idea: string }) => string;
   // Asks the Expert, and the words that say when it is asked unasked.
   askExpert: (asked: string) => string;
   expertWhen: string;
-  // The prototype's copy to build in: start, variant, keep.
-  prototype: PrototypeTool;
+  // The running app, on a card (run-app-tool.ts).
+  runApp: RunApp;
   handOff: HandOff;
   // Drops the exploration, on the team's own words.
   drop: Drop;
-  // The made-up world its prototypes share, and the exploration's id.
-  world: { worlds: ExplorationWorlds; id: string };
 } & CardTools &
   AskTool;
 
@@ -64,45 +55,26 @@ export function addThingTools(
   const has = (name: string) => !only || only.includes(name);
   if (has("card")) addCardTool(server, on);
   if (has("arrange")) addArrangeTool(server, on);
-  for (const tool of ARRANGE_TOOLS.filter((one) => has(one.name)))
-    server.registerTool(
-      tool.name,
-      { description: tool.description, inputSchema: tool.input },
-      (args) => toolAnswer(() => on.act(tool.act(args))),
-    );
 }
 
 function serverFor(on: BoardTools): McpServer {
   const server = new McpServer({ name: "board", version: "1.0.0" });
-  addThingTools(server, on, ["card", "arrange", "remove"]);
+  addThingTools(server, on, ["card", "arrange"]);
   server.registerTool(
-    "look_at_board",
+    "look",
     {
       description:
         "The whole board: its things with their ids, and the arrows.",
     },
     () => toolAnswer(() => on.look()),
   );
-  server.registerTool(
-    "name_exploration",
-    {
-      description:
-        "The exploration's title (a few words) or its idea card: the team's idea in their own words, one short line.",
-      inputSchema: {
-        title: z.string().optional(),
-        idea: z.string().optional(),
-      },
-    },
-    (args) => toolAnswer(() => on.rename(args)),
-  );
   addAskTool(server, on);
   addIdeaTool(server, on.addIdea);
   addExpertTool(server, on.askExpert, on.expertWhen);
-  addPrototypeTool(server, on.prototype);
+  addRunAppTool(server, on.runApp);
   addHandOffTool(server, on.handOff);
   addDropTool(server, on.drop);
   addPlanTool(server, on);
-  addWorldTools(server, on.world.worlds, on.world.id);
   return server;
 }
 

@@ -4,11 +4,13 @@
 // put it back), the label each thing carries on the board, and keeping or
 // undoing one. Pure: the board and the point in, the new ones out.
 
-import type {
-  Board,
-  ExpertPoint,
-  ExpertWork,
-  Thing,
+import {
+  type Board,
+  type ExpertPoint,
+  type ExpertWork,
+  type Thing,
+  runsApp,
+  runningName,
 } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
@@ -23,7 +25,7 @@ export function nameOf(thing: Thing): string {
 
 function wordsOf(thing: Thing): string {
   if (thing.kind === "note") return thing.text;
-  if (thing.kind === "prototype") return thing.name;
+  if (runsApp(thing)) return runningName(thing);
   return "title" in thing ? thing.title : thing.id;
 }
 
@@ -34,7 +36,7 @@ export function aboutThings(board: Board, point: ExpertPoint): string[] {
     one.act === "add" && one.thing ? [one.thing] : [],
   );
   const prototype = board.things.find(
-    (one) => one.kind === "prototype" && one.key === point.prototype,
+    (one) => runsApp(one) && one.key === point.prototype,
   );
   return [point.on, prototype?.id, ...own].flatMap((id) => (id ? [id] : []));
 }
@@ -113,7 +115,7 @@ export function labelled(
   const did = (point.change ?? point.todo).slice(0, 160);
   return withThing(board, {
     ...thing,
-    ...(thing.kind === "prototype" ? {} : { by: "expert" as const }),
+    ...(runsApp(thing) ? {} : { by: "expert" as const }),
     expert: { point: point.id, act: how, did },
   });
 }

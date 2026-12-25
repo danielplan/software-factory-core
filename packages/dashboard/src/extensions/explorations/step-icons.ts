@@ -21,6 +21,7 @@ import {
 const ICONS: Record<string, LucideIcon> = {
   read: BookOpen,
   look_at_board: Eye,
+  look: Eye,
   look_at_prototype: Eye,
   point_at: Eye,
   draw: PenLine,

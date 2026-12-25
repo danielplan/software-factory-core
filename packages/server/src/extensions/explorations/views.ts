@@ -15,6 +15,7 @@ import {
   type PersonaTest,
   type PlanCard,
   type Thing,
+  runsApp,
 } from "@software-factory/core";
 
 import { houseRulesOf } from "./expert-files.ts";
@@ -147,10 +148,8 @@ function tagsOf(personas: PersonasPlug | null, ids: string[]): PersonaTag[] {
 // The kobold's line: the agreed prototype can be handed off, or the last
 // question it asked.
 function lineOf(board: Board, talk: TalkView): string | null {
-  const agreed = board.things.find(
-    (one) => one.kind === "prototype" && one.agreed,
-  );
-  if (agreed?.kind === "prototype")
+  const agreed = board.things.find((one) => runsApp(one) && one.agreed);
+  if (agreed && runsApp(agreed))
     return `${agreed.key} is agreed. You can hand it off.`;
   const said = (
     talk.messages.findLast((m) => m.from === "kobold")?.text ?? ""
@@ -225,9 +224,7 @@ export function explorationPage(
   const board = completed(exploration, store.board(exploration.id));
   const tests =
     more.testing?.of(
-      board.things.flatMap((made) =>
-        made.kind === "prototype" ? made.tests : [],
-      ),
+      board.things.flatMap((made) => (runsApp(made) ? made.tests : [])),
     ) ?? [];
 
   return {
@@ -241,7 +238,7 @@ export function explorationPage(
     situations: more.situations,
     tests: Object.fromEntries(
       board.things.flatMap((made) => {
-        if (made.kind !== "prototype") return [];
+        if (!runsApp(made)) return [];
         const last = tests.find((test) => test.id === made.tests.at(-1));
         return [[made.key, last ? resultOf(last) : null]];
       }),

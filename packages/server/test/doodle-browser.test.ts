@@ -79,14 +79,19 @@ test("a quiet exploration's browser closes", async () => {
 test("Doodle's turn refuses to start a prototype that is not on the board; with no browser it reads as before", async () => {
   const factory = await explorationsFactory([
     {
-      calls: [["prototype", { action: "start", prototype: "Z", change: "x" }]],
+      calls: [
+        ["run_app", { action: "start", card: "prototype-z", change: "x" }],
+      ],
       reply: "I read it in the code.",
     },
   ]);
   try {
     await factory.press("/say", { id: "X-3", text: "What happens now?" });
     await factory.settled("X-3");
-    assert.match(factory.answers[0]?.[0] ?? "", /no prototype Z/);
+    assert.match(
+      factory.answers[0]?.[0] ?? "",
+      /prototype-z does not run the app/,
+    );
     assert.equal(factory.seen[0]?.alsoMcp, undefined);
   } finally {
     await factory.close();

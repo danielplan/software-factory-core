@@ -36,8 +36,8 @@ const POINT = [
 const changeTurn = (ask: boolean) => ({
   calls: [
     [
-      "prototype",
-      { action: "start", prototype: "A", change: "Slots as a week" },
+      "run_app",
+      { action: "start", card: "prototype-a", change: "Slots as a week" },
     ] as [string, Record<string, unknown>],
     ...(ask
       ? [

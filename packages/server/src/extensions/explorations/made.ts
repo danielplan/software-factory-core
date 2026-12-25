@@ -3,7 +3,7 @@
 // stopped, and told to who listens (the Expert's moments, the plan's steps).
 // Doodle built it in its own turn, so it knows what it made.
 
-import type { Workspace } from "@software-factory/core";
+import { type Workspace, runningName } from "@software-factory/core";
 
 import type { PrototypeMode } from "../../prototypes/mode.ts";
 import { commitWords, notShared, stopped } from "./making-words.ts";
@@ -114,7 +114,7 @@ function report(
   const { made, change } = on;
   return {
     act: change ? "change" : "make",
-    name: change ? `changed: ${change}` : made.name,
+    name: change ? `changed: ${change}` : runningName(made),
     thing: made.id,
     said: on.result.text.trim().slice(0, 3000),
     runs,

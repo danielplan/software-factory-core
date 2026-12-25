@@ -19,7 +19,7 @@ test("Doodle reads how it works first, its tools last, with example cards, and K
   assert.ok(names.includes("docs/showing.md"));
   assert.ok(names.includes("cards/two-answers.html"));
   const text = doodleInstructionFiles("/nowhere");
-  assert.match(text, /\*\*look\*\* is look_at_board/);
+  assert.match(text, /\*\*run the app\*\* is run_app/);
   assert.match(text, /<!-- SKILL\.md -->/);
 });
 

@@ -9,6 +9,7 @@ import {
   type Exploration,
   type KobbleStore,
   titleOf,
+  runsApp,
 } from "@software-factory/core";
 import { z } from "zod";
 
@@ -282,7 +283,7 @@ export function prototypeToHandOff(
   unmade: string[] = [],
 ): Made | undefined {
   const made = board.things.filter(
-    (one): one is Made => one.kind === "prototype" && !unmade.includes(one.key),
+    (one): one is Made => runsApp(one) && !unmade.includes(one.key),
   );
   // The one agreed, or the only one there is: no button marks it.
   const agreed =

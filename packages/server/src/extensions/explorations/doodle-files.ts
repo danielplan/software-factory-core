@@ -17,9 +17,8 @@ export const doodleFiles = (factory: string): AgentFile[] =>
   agentFiles(doodleFolder, join(factory, "doodle"));
 
 const TOOL_NAMES = [
-  "Your files follow, each under its name. In them, **card** and **arrange** are the tools of those names;",
-  "**look** is look_at_board; **ask** is ask; **call the Expert** is call_expert; **park** is add_exploration;",
-  "**run the app** is prototype (remove takes a prototype off, on their word); **write the plan** is plan; **send or drop** is hand_off and drop;",
+  "Your files follow, each under its name. In them, **card**, **arrange**, **look**, **ask** and **park** are the tools of those names;",
+  "**call the Expert** is call_expert; **run the app** is run_app; **write the plan** is write_plan; **send or drop** is send and drop;",
   "**search** is Read, Grep, Glob, WebSearch and WebFetch. A card's look is the product's: its theme's colours and font are in every card's frame.",
   'Every frame also has the ready styles of the example cards: ways or screens beside each other go in class="side" (the card widens for them), a phone screen in class="phone".',
 ].join("\n");

@@ -30,7 +30,7 @@ function serverFor(on: ExpertTools): McpServer {
   const server = new McpServer({ name: "board", version: "1.0.0" });
   addThingTools(server, { act: on.act }, THING_TOOLS);
   server.registerTool(
-    "look_at_board",
+    "look",
     {
       description:
         "The whole board: its things with their ids, and the arrows.",

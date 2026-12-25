@@ -1,4 +1,4 @@
-// Doodle's `plan` tool: the plan (plan-text.ts), written while the team
+// Doodle's `write_plan` tool: the plan (plan-text.ts), written while the team
 // talks, a passage at a time, with the estimate of the builder's time (and,
 // when the team asks to split, the parts). The answer is the whole plan.
 
@@ -11,8 +11,12 @@ import { type Change, PLAN_PART_KEYS } from "./plan-text.ts";
 
 type Estimated = { low: number; high: number; like: number[] };
 
+// The exploration's own name: a title's worth, and the idea in one line.
+export type Named = { title?: string; idea?: string };
+
 export type PlanInput = {
   change?: Change;
+  named?: Named;
   // The person said to change what they wrote.
   theyAsked?: boolean;
   // Undefined leaves the estimate as it is; null takes it off.
@@ -35,6 +39,11 @@ const estimate = z.object({
 });
 
 const PLAN_INPUT = {
+  title: z.string().optional().describe("The exploration's name, a few words."),
+  idea: z
+    .string()
+    .optional()
+    .describe("The idea in the person's own words, one short line."),
   text: z
     .string()
     .optional()
@@ -70,9 +79,14 @@ const PLAN_INPUT = {
     .optional(),
 } as const;
 
+function namedIn({ title, idea }: { title?: string; idea?: string }) {
+  if (!title && !idea) return {};
+  return { named: { ...(title ? { title } : {}), ...(idea ? { idea } : {}) } };
+}
+
 export function addPlanTool(server: McpServer, on: CardTools): void {
   server.registerTool(
-    "plan",
+    "write_plan",
     {
       description: [
         "The plan: one text in three parts, written while you talk, as soon as something is settled.",
@@ -85,6 +99,7 @@ export function addPlanTool(server: McpServer, on: CardTools): void {
     (args) =>
       toolAnswer(() =>
         on.plan({
+          ...namedIn(args),
           ...(args.text === undefined && args.find === undefined
             ? {}
             : {

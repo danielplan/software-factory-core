@@ -29,7 +29,6 @@ import {
 } from "./actions.ts";
 import { ExplorationPrototypes } from "./prototypes.ts";
 import { PrototypeKeeper } from "./keeper.ts";
-import { keepWorkedVariants } from "./worked-variants.ts";
 import { toldOfPrototypes } from "./told.ts";
 import { unmadeIn } from "./unmade.ts";
 import { beforeSending } from "./last-read.ts";
@@ -117,8 +116,6 @@ export function servedExplorations(options: ExplorationsOptions) {
   );
   const parts = { talks, prototypes, keeper, worlds, handOffs, handOffNow };
   talks.makeWith(makersFor(options, handOffNow, parts));
-  // The variant the team works on alone is kept after a while.
-  const worked = keepWorkedVariants(options, prototypes, talks);
   const button = buttonOf(options.onChange);
   const making = (id: string, key: string) =>
     prototypes.mode.runOf(id, key).making;
@@ -149,7 +146,7 @@ export function servedExplorations(options: ExplorationsOptions) {
     // (old-states.ts), once the factory runs.
     oldStates: () => moveOldStates(oldStatesOn(options, handOffNow)),
     close: () => {
-      for (const one of [talks, keeper, prototypes, worked]) one.close();
+      for (const one of [talks, keeper, prototypes]) one.close();
     },
     checkSetup: () => {
       checkSetup(options);
@@ -295,7 +292,7 @@ function buttonRoutes(
 export function branchParts(
   on: string,
 ): { exploration: string; key: string } | null {
-  const found = /^proto\/(X-\d+)-([a-z]+)$/.exec(on);
+  const found = /^proto\/(X-\d+)-([a-z]+\d*)(?:-\d+)?$/.exec(on);
   return found?.[1] && found[2]
     ? { exploration: found[1], key: found[2].toUpperCase() }
     : null;

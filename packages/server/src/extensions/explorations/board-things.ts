@@ -9,6 +9,7 @@ import {
   type Exploration,
   shownVersion,
   type Thing,
+  runsApp,
 } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
@@ -87,12 +88,12 @@ export function withoutThing(board: Board, id: string): Board {
   const thing = thingOf(board, id);
   if (thing.kind === "idea")
     throw new Refused(
-      "The idea card stays on the board: change its words (name_exploration).",
+      "The idea card stays on the board: change its words (write_plan, idea).",
     );
   // A prototype the team did not agree on can go (a broken first version
   // is in nobody's way then); the agreed one is what is built, so it
   // stays until the agreement is taken back. Its branch stays either way.
-  if (thing.kind === "prototype" && thing.agreed)
+  if (runsApp(thing) && thing.agreed)
     throw new Refused(
       `Prototype ${thing.key} is agreed: mark it a sketch first, once the team says it is not to be built.`,
     );
@@ -219,13 +220,13 @@ export function nextLetter(taken: string[]): string {
 // one makes the others sketches.
 export function agreed(board: Board, id: string, now: boolean): Board {
   const thing = thingOf(board, id);
-  if (now && thing.kind !== "prototype")
+  if (now && !runsApp(thing))
     throw new Refused("Only a prototype is agreed: the one the team builds.");
   return {
     ...board,
     things: board.things.map((one) => {
       if (one.id === id) return { ...one, agreed: now };
-      if (now && thing.kind === "prototype" && one.kind === "prototype")
+      if (now && runsApp(thing) && runsApp(one))
         return { ...one, agreed: false };
       return one;
     }),
@@ -256,8 +257,7 @@ function whoseWords(thing: Thing): string {
 }
 
 function headOf(thing: Thing): string {
-  const state =
-    thing.kind === "prototype" && thing.agreed ? ", agreed to build" : "";
+  const state = runsApp(thing) && thing.agreed ? ", agreed to build" : "";
   const whose = whoseWords(thing);
   const group = thing.group ? `, in “${thing.group}”` : "";
   return `- ${thing.id} (${thing.kind}${state}${whose}${group})`;

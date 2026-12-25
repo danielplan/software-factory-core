@@ -1,6 +1,6 @@
 // The board's tools as Doodle's turn in one exploration has them: what
-// changes the board or the plan, points at a thing, makes prototypes, hands
-// off, asks (board-tools.ts), each answered from what the conversation
+// changes the board or the plan, points at a thing, runs the app, sends,
+// asks (board-tools.ts), each answered from what the conversation
 // holds (talks.ts).
 
 import type { KobbleStore } from "@software-factory/core";
@@ -8,6 +8,7 @@ import type { KobbleStore } from "@software-factory/core";
 import type { Talk } from "../../coach/talk.ts";
 import { Refused } from "../../refused.ts";
 import { renameExploration } from "./actions.ts";
+import { appKey, runAppTool } from "./run-app-acts.ts";
 import { parkIdea } from "./parking.ts";
 import type { Act } from "./board-acts.ts";
 import type { BoardTools } from "./board-tools.ts";
@@ -18,7 +19,6 @@ import type { ExpertInChat } from "./expert.ts";
 import { handingOff } from "./hand-off-tool.ts";
 import { beforeSending, type SendingOn } from "./last-read.ts";
 import type { Makers } from "./makers.ts";
-import { prototypeTool } from "./prototype-acts.ts";
 import { type CardSources, cardTools } from "./talk-card.ts";
 import { expertWhen } from "./expert-prompt.ts";
 import { drawnLikeTheProduct, onTheBoard } from "./talk-things.ts";
@@ -51,10 +51,13 @@ export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
   const before = () => {
     asking.notAfterAsk(id);
   };
-  const prototypes = prototypeTool(id, { makers: on.makers, expert });
+  const runApp = runAppTool(id, {
+    makers: on.makers,
+    expert,
+    keyOf: (card) => appKey(options.store().board(id).things, card),
+  });
   return {
     token: on.talk.token,
-    world: { worlds: options.worlds, id },
     act: async (act) => {
       await expert.beforeDrawing(id, act);
       before();
@@ -67,7 +70,7 @@ export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
       on.point(thing);
       return `Pointing at ${thing}.`;
     },
-    prototype: prototypes,
+    runApp,
     handOff: handingOff(
       {
         store: () => options.store(),
@@ -85,11 +88,6 @@ export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
       { id, messages: () => [...on.talk.messages] },
       (exploration) => on.makers().drop(exploration),
     ),
-    rename: (words) => {
-      renameExploration(options.store(), id, words);
-      options.onChange();
-      return on.look();
-    },
     addIdea: (idea) => parkIdea(options, idea),
     expertWhen: expertWhen(options.root ?? ""),
     askExpert: (asked) => {
@@ -97,7 +95,22 @@ export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
       return "The Expert is looking; its one point lands in the chat as its own message in a minute or two, and you hear it with the team's next words. Say so in a few words; do not answer for it.";
     },
     ask: (asked) => asking.ask(id, asked),
-    ...cardTools({ ...options, id, beforeAsk: before }),
+    ...namedCards(on, id, before),
+  };
+}
+
+// The plan tool, which also names the exploration.
+function namedCards(on: ToolsOn, id: string, before: () => void) {
+  const { options } = on;
+  const tools = cardTools({ ...options, id, beforeAsk: before });
+  return {
+    plan: async ({ named, ...input }: Parameters<typeof tools.plan>[0]) => {
+      if (named) {
+        renameExploration(options.store(), id, named);
+        options.onChange();
+      }
+      return await tools.plan(input);
+    },
   };
 }
 

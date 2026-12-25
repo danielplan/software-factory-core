@@ -1,6 +1,6 @@
 // The kobolds' board tools that sort out what is there rather than add to it
 // (served with the others, board-tools.ts): arrange (an arrow,
-// putting cards away or back, a point) and remove (a prototype).
+// putting cards away or back, a point).
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
@@ -8,23 +8,6 @@ import { z } from "zod";
 import { toolAnswer } from "../../mcp.ts";
 import { Refused } from "../../refused.ts";
 import type { Act } from "./board-acts.ts";
-
-export type BoardTool = {
-  name: string;
-  description: string;
-  input: z.ZodRawShape;
-  act: (args: Record<string, unknown>) => Act;
-};
-
-export const ARRANGE_TOOLS: BoardTool[] = [
-  {
-    name: "remove",
-    description:
-      "Take a prototype off the board, once the team says it is not to be built: its app stops, its copy of the code is not deleted. Cards are never removed: put them away (arrange away). This does not drop the exploration (that is `drop`).",
-    input: { id: z.string() },
-    act: (a) => ({ act: "remove", id: String(a.id) }),
-  },
-];
 
 // What arrange may be given.
 type Arranged = {

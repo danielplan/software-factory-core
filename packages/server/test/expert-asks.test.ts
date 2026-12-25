@@ -244,7 +244,7 @@ test(
       {
         calls: [
           [
-            "prototype",
+            "run_app",
             {
               action: "start",
               way: { name: "One page", difference: "All on the home screen" },
@@ -254,9 +254,9 @@ test(
         reply: "Waiting.",
       },
       { calls: [], reply: ASKS },
-      { calls: [["hand_off", {}]], reply: "Handing off." },
+      { calls: [["send", {}]], reply: "Handing off." },
       { calls: [], reply: ASKS },
-      { calls: [["hand_off", {}]], reply: "Handing off now." },
+      { calls: [["send", {}]], reply: "Handing off now." },
     ]);
     try {
       await factory.press("/start", { id: "X-3" });

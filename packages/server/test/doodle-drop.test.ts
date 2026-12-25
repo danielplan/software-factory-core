@@ -136,22 +136,19 @@ test("when dropping fails the exploration stays open and Doodle is told what to 
 
 test("a prototype taken off the board stops at once; dropping then leaves nothing running or on the disk", async () => {
   const factory = await explorationsFactory(
-    [
-      {
-        calls: [["remove", { id: "prototype-a" }]],
-        reply: "It is off the board.",
-      },
-      { calls: [DROP], reply: "Dropped." },
-    ],
+    [{ calls: [DROP], reply: "Dropped." }],
     SERVER,
   );
   try {
     const { url, folder } = await opened(factory);
-    await say(factory, "Take the prototype off.");
+    await factory.press("/board", {
+      id: "X-1",
+      do: { act: "remove", id: "prototype-a" },
+    });
     assert.equal(await stopped(url), true);
     assert.equal(existsSync(folder), true);
     await say(factory, "Drop it");
-    assert.match(factory.answers[1]?.[0] ?? "", /X-1 is dropped/);
+    assert.match(factory.answers[0]?.[0] ?? "", /X-1 is dropped/);
     assert.equal(statusOf(factory, "X-1"), "dropped");
     assert.equal(existsSync(folder), false);
   } finally {
@@ -182,7 +179,7 @@ test("dropped in the turn that builds it: the turn's end does not bring the copy
   const factory = await explorationsFactory(
     [
       {
-        calls: [["prototype", { action: "start", prototype: "A" }], DROP],
+        calls: [["run_app", { action: "start", card: "prototype-a" }], DROP],
         reply: "Dropped.",
       },
     ],

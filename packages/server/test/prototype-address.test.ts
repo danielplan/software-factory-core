@@ -15,7 +15,7 @@ import { test } from "node:test";
 import { portsRunningIn } from "@software-factory/launcher";
 import { KobbleStore, readCompany, saveCompany } from "@software-factory/core";
 
-import { prototypeTool } from "../src/extensions/explorations/prototype-acts.ts";
+import { runAppTool } from "../src/extensions/explorations/run-app-acts.ts";
 import { versionCopy } from "../src/prototypes/copies.ts";
 import { PrototypeMode, type VersionRun } from "../src/prototypes/mode.ts";
 import { Refused } from "../src/refused.ts";
@@ -263,9 +263,10 @@ test("Doodle sets a prototype's address to a server that runs from its copy", as
   }
 });
 
-test("Doodle's prototype tool answers where the prototype now opens, or why not", () => {
+test("Doodle's run_app tool answers where the prototype now opens, or why not", () => {
   const asked: string[][] = [];
-  const tool = prototypeTool("X-1", {
+  const tool = runAppTool("X-1", {
+    keyOf: () => "A",
     makers: () =>
       ({
         address: (id: string, prototype: string, address: string) => {
@@ -278,9 +279,9 @@ test("Doodle's prototype tool answers where the prototype now opens, or why not"
     expert: {} as never,
   });
   assert.equal(
-    tool.address("A", "http://127.0.0.1:5173"),
-    "Prototype A now opens at http://127.0.0.1:5173#build.",
+    tool.found("card-a", "http://127.0.0.1:5173"),
+    "The card card-a now opens at http://127.0.0.1:5173#build.",
   );
   assert.deepEqual(asked, [["X-1", "A", "http://127.0.0.1:5173"]]);
-  assert.throws(() => tool.address("A", "https://elsewhere"), Refused);
+  assert.throws(() => tool.found("card-a", "https://elsewhere"), Refused);
 });

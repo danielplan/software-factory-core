@@ -2,7 +2,13 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { boardSchema } from "../src/kobble/schemas.ts";
-import { newVersion, shownVersion, versionShown } from "../src/index.ts";
+import {
+  newVersion,
+  runningName,
+  runsApp,
+  shownVersion,
+  versionShown,
+} from "../src/index.ts";
 
 const version = (title: string, content: string) => ({
   title,
@@ -52,4 +58,41 @@ void test("a change made on an older version keeps the later ones", () => {
 
 void test("a version that is not there is not shown", () => {
   assert.equal(versionShown(card, 4).shown, 0);
+});
+
+const app = {
+  ...card,
+  id: "prototype-a",
+  key: "A",
+  branch: "proto/X-1-a",
+  tests: [],
+  moments: [{ name: "Sold out", opens: "/?day=sold-out" }],
+};
+
+void test("a card can run the app, each state an address with a name", () => {
+  const board = boardSchema.parse({ things: [app, card], links: [] });
+  const [running, plain] = board.things;
+  assert.ok(running && plain);
+  assert.equal(runsApp(running), true);
+  assert.equal(runsApp(plain), false);
+  assert.equal(runsApp(running) && runningName(running), "One");
+});
+
+void test("a running app of before is read as one too", () => {
+  const before = {
+    id: "prototype-b",
+    kind: "prototype" as const,
+    agreed: false,
+    place: null,
+    by: "kobold" as const,
+    key: "B",
+    name: "List",
+    difference: "",
+    branch: "proto/X-1-b",
+    tests: [],
+  };
+  const board = boardSchema.parse({ things: [before], links: [] });
+  const [running] = board.things;
+  assert.ok(running && runsApp(running));
+  assert.equal(runningName(running), "List");
 });

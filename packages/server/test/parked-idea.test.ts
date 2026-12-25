@@ -17,7 +17,7 @@ test("another idea that comes up, the kobold parks it as a signal in Signals", a
     {
       calls: [
         [
-          "add_exploration",
+          "park",
           {
             title: "A shared marketplace",
             idea: "Teams cannot share their extensions with each other.",

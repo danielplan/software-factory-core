@@ -75,7 +75,7 @@ test("starting one, the kobold puts cards on the board with its tools and points
         ["card", { title: "Noah", content: "<b>Noah checks email first</b>" }],
         ["arrange", { arrow: { from: "idea", to: "card-1", label: "asks" } }],
         ["arrange", { point: "card-1" }],
-        ["name_exploration", { idea: "Guests are not sure the order worked." }],
+        ["write_plan", { idea: "Guests are not sure the order worked." }],
       ],
       reply: "I put two cards on the board. What matters most to Noah?",
     },
@@ -83,8 +83,6 @@ test("starting one, the kobold puts cards on the board with its tools and points
       calls: [
         ["card", { id: "card-1", content: "<b>A page or an SMS</b>" }],
         ["arrange", { arrow: { from: "idea", to: "card-1", off: true } }],
-        ["remove", { id: "card-2" }],
-        ["remove", { id: "idea" }],
       ],
       reply: "Changed it.",
     },
@@ -128,8 +126,6 @@ test("starting one, the kobold puts cards on the board with its tools and points
     assert.ok(second);
     assert.match(second.prompt, /They attached, from the board: card card-1\./);
     assert.equal(second.session?.resume, true);
-    assert.match(factory.answers[1]?.[2] ?? "", /never removed/);
-    assert.match(factory.answers[1]?.[3] ?? "", /stays/);
     const kept = readFileSync(
       join(factory.store.root, "explorations", "X-3", "conversation.md"),
       "utf8",
@@ -263,9 +259,7 @@ test("people agree, choose, add pictures and remove their own", async () => {
 
 const START_C: NonNullable<Parameters<typeof explorationsFactory>[0]>[number] =
   {
-    calls: [
-      ["prototype", { action: "start", choice: "choice-1", options: ["C"] }],
-    ],
+    calls: [["run_app", { action: "start", title: "Option C" }]],
     reply: "Building it.",
   };
 
@@ -275,10 +269,10 @@ async function builtByDoodle(
 ) {
   await factory.press("/say", { id: "X-1", text: "Show me option C" });
   await factory.settled("X-1");
-  let run = (await factory.page("X-1")).runs.find((r) => r.version === "C");
+  let run = (await factory.page("X-1")).runs.find((r) => r.version === "A2");
   while (run?.making) {
     await new Promise((resolve) => setTimeout(resolve, 20));
-    run = (await factory.page("X-1")).runs.find((r) => r.version === "C");
+    run = (await factory.page("X-1")).runs.find((r) => r.version === "A2");
   }
   return run;
 }
@@ -293,47 +287,41 @@ test("Doodle builds the option on its branch; Open and Test need the project's s
     const run = await builtByDoodle(factory);
     const made = factory.store
       .board("X-1")
-      .things.find((t) => t.id === "prototype-c");
-    assert.ok(made?.kind === "prototype");
-    assert.equal(made.branch, "proto/X-1-c");
-    assert.ok(
-      factory.store
-        .board("X-1")
-        .links.some(
-          (l) =>
-            l.from === "choice-1" && l.to === "prototype-c" && l.label === "C",
-        ),
-    );
+      .things.find((t) => t.id === "card-a2");
+    assert.ok(made?.kind === "card");
+    assert.equal(made.branch, "proto/X-1-a2");
     assert.equal(run?.state, "stopped");
     // Committed and pushed once Doodle's turn was over, so a teammate can
     // open it.
     assert.equal(run.problem, null);
     assert.match(
-      execFileSync(GIT, ["-C", origin, "branch", "--list", "proto/X-1-c"], {
+      execFileSync(GIT, ["-C", origin, "branch", "--list", "proto/X-1-a2"], {
         encoding: "utf8",
       }),
-      /proto\/X-1-c/,
+      /proto\/X-1-a2/,
     );
     // Doodle's turn came first, with the rights to build in the copy.
     const [turn] = factory.seen;
     assert.ok(turn);
     assert.ok(turn.editFolder?.endsWith("project-prototypes/X-1"));
     assert.ok(
-      existsSync(join(factory.project, "..", "project-prototypes", "X-1", "c")),
+      existsSync(
+        join(factory.project, "..", "project-prototypes", "X-1", "a2"),
+      ),
     );
-    const opened = await factory.press("/open", { id: "X-1", key: "C" });
+    const opened = await factory.press("/open", { id: "X-1", key: "A2" });
     assert.equal(opened.body.error, undefined);
     const tested = await factory.press("/test", {
       id: "X-1",
-      key: "C",
+      key: "A2",
       task: "Remind me tonight",
     });
     const id = (tested.body.test as { id: string }).id;
     let page = await factory.page("X-1");
-    while (page.tests.C?.status !== "failed") page = await factory.page("X-1");
+    while (page.tests.A2?.status !== "failed") page = await factory.page("X-1");
     const kept = factory.store.get("tests", id);
     assert.ok(kept);
-    assert.equal(kept.on, "proto/X-1-c");
+    assert.equal(kept.on, "proto/X-1-a2");
     assert.match(kept.problem ?? "", /cannot run yet/);
     assert.equal(
       (await factory.press("/test", { id: "X-3", key: "A", task: "x" })).body

@@ -1,20 +1,11 @@
 import assert from "node:assert/strict";
-import {
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
 import type { PersonaTest } from "@software-factory/core";
 
 import type { TestsPlug } from "../src/plugs/tests.ts";
-import { LoggedStore } from "../src/kobble/logged-store.ts";
-import { UsageLog } from "../src/kobble/usage-log.ts";
 import { explorationOf } from "../src/extensions/explorations/actions.ts";
 import { boardText } from "../src/extensions/explorations/board-things.ts";
 import { withThing } from "../src/extensions/explorations/board-things.ts";
@@ -31,13 +22,11 @@ import {
   builds,
   SERVER,
   until,
-  type Factory,
 } from "./prototype-helpers.ts";
 import { git, inGit } from "./git-project.ts";
 
-// A prototype's history: every version Doodle builds is kept; a variant
-// chosen leaves the others behind as a note; going back to a version is a
-// new version with that version's code, so nothing later is lost, and it
+// A running app's history: every version Doodle builds is kept; going back
+// to a version is a new version with that version's code, so nothing later is lost, and it
 // is refused while a persona tests the prototype.
 
 test("every version Doodle builds is kept; going back is a new version with the old code, the later ones kept", async () => {
@@ -50,14 +39,14 @@ test("every version Doodle builds is kept; going back is a new version with the 
     await builds(
       prototypes,
       x1,
-      { prototype: "A", change: "Say one" },
+      { card: "prototype-a", change: "Say one" },
       { "screen.txt": "one" },
     );
     assert.equal(versions().length, 1);
     await builds(
       prototypes,
       x1,
-      { prototype: "A", change: "Say two" },
+      { card: "prototype-a", change: "Say two" },
       { "screen.txt": "two", "extra.txt": "only in two" },
     );
     assert.equal(versions().length, 2);
@@ -107,109 +96,6 @@ test("every version Doodle builds is kept; going back is a new version with the 
     await prototypes.goBack(x1, "A", second.commit ?? "");
     assert.equal(versions().length, 4);
     assert.equal(readFileSync(join(copy, "extra.txt"), "utf8"), "only in two");
-  } finally {
-    prototypes.close();
-    await factory.close();
-  }
-});
-
-// Prototype A with two variants, A and B, the choice's options.
-function withVariants(factory: Factory): void {
-  const board = factory.store.board("X-1");
-  const a = made(factory, "A");
-  factory.store.saveBoard(
-    "X-1",
-    withThing(board, {
-      ...a,
-      variants: [
-        { key: "A", name: "Keep it on the phone", difference: "30 days" },
-        { key: "B", name: "By email", difference: "a link" },
-      ],
-      variant: "A",
-    }),
-  );
-}
-
-test("Choose this one: the other variants go, the choice is marked, and a note says what was chosen over what", async () => {
-  const factory = await explorationsFactory();
-  try {
-    withVariants(factory);
-    const chosen = await factory.press("/choose-variant", {
-      id: "X-1",
-      key: "A",
-      variant: "B",
-    });
-    assert.equal(chosen.status, 200);
-    const a = made(factory, "A");
-    // One variant left: the board shows no variant cards any more.
-    assert.deepEqual(
-      a.variants?.map((one) => one.key),
-      ["B"],
-    );
-    assert.equal(a.variant, "B");
-    const note = a.history?.find((one) => one.kind === "chose");
-    assert.equal(note?.kept?.key, "B");
-    assert.deepEqual(
-      note.over?.map((one) => one.key),
-      ["A"],
-    );
-    assert.equal(note.commit, undefined);
-    assert.match(note.what, /Chose B \(“By email”\) over A/);
-    const choice = factory.store
-      .board("X-1")
-      .things.find((one) => one.id === "choice-1");
-    assert.ok(choice?.kind === "choice");
-    assert.equal(choice.chosen, "B");
-    // An unknown variant is refused.
-    const wrong = await factory.press("/choose-variant", {
-      id: "X-1",
-      key: "A",
-      variant: "Z",
-    });
-    assert.equal(wrong.status, 409);
-  } finally {
-    await factory.close();
-  }
-});
-
-test("a variant chosen and a version gone back to are in the usage log", async () => {
-  const factory = await explorationsFactory();
-  const folder = mkdtempSync(join(tmpdir(), "usage-"));
-  const store = new LoggedStore(
-    factory.root,
-    factory.project,
-    new UsageLog(folder),
-  );
-  const { prototypes } = prototypesOf(factory, { store });
-  try {
-    inGit(factory.project);
-    withVariants(factory);
-    const x1 = explorationOf(store, "X-1");
-    prototypes.choose(x1, "A", "A", "person");
-    await builds(
-      prototypes,
-      x1,
-      { prototype: "A", change: "Say one" },
-      { "screen.txt": "one" },
-    );
-    const first = (made(factory, "A").history ?? []).at(-1);
-    await builds(
-      prototypes,
-      x1,
-      { prototype: "A", change: "Say two" },
-      { "screen.txt": "two" },
-    );
-    await prototypes.goBack(x1, "A", first?.commit ?? "");
-    const events = readFileSync(join(folder, "usage.jsonl"), "utf8")
-      .trim()
-      .split("\n")
-      .map((line) => JSON.parse(line) as Record<string, unknown>);
-    const chose = events.find((one) => one.event === "variant-chosen");
-    assert.equal((chose?.kept as { key: string }).key, "A");
-    assert.equal(chose?.by, "person");
-    const restored = events.find((one) => one.event === "version-restored");
-    assert.equal(restored?.version, 1);
-    assert.equal(restored.from, first?.commit);
   } finally {
     prototypes.close();
     await factory.close();

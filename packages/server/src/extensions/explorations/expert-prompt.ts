@@ -14,6 +14,8 @@ import {
   type Exploration,
   type KobbleStore,
   type Said,
+  runsApp,
+  runningName,
 } from "@software-factory/core";
 import { expertFolder, guidesFolder } from "@software-factory/skills";
 
@@ -110,14 +112,12 @@ function prototypeLines(
   exploration: Exploration,
   board: Board,
 ): string[] {
-  const made = board.things.flatMap((one) =>
-    one.kind === "prototype" ? [one] : [],
-  );
+  const made = board.things.flatMap((one) => (runsApp(one) ? [one] : []));
   if (made.length === 0) return ["## No prototype", "(none on the board)", ""];
   return made.flatMap((one) => {
     const pictures = picturesOf(root, exploration.id, one.key);
     return [
-      `## Prototype ${one.key}: ${one.name}`,
+      `## Prototype ${one.key}: ${runningName(one)}`,
       `Its code is on branch \`${one.branch}\`: read it with \`git show ${one.branch}:<path>\`, and what it changed with \`git diff HEAD...${one.branch} --stat\` (leave out node_modules).`,
       pictures.length > 0
         ? `Pictures of it running, one per variant (open each with Read before you judge how it looks): ${pictures.join(", ")}`

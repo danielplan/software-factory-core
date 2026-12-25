@@ -1,3 +1,4 @@
+import { asCard } from "./as-card.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -67,10 +68,10 @@ test("Do it has the Expert ask Doodle for the change; Why? answers as a reply; L
     {
       calls: [
         [
-          "prototype",
+          "run_app",
           {
             action: "start",
-            prototype: "A",
+            card: "prototype-a",
             change: "Write Full on the full slots.",
           },
         ],
@@ -84,6 +85,7 @@ test("Do it has the Expert ask Doodle for the change; Why? answers as a reply; L
     },
   ]);
   try {
+    asCard(factory.store, "X-1", "prototype-a");
     await factory.press("/say", { id: "X-1", text: "@Expert colours ok?" });
     await until(
       () => said(factory),
@@ -188,6 +190,7 @@ test("when Doodle could not make the change, the step says so, nothing counts as
     // No turn for Doodle: its run fails.
   ]);
   try {
+    asCard(factory.store, "X-1", "prototype-a");
     await factory.press("/say", { id: "X-1", text: "@Expert colours ok?" });
     const [raised] = experts(
       await until(
@@ -213,7 +216,7 @@ test("when Doodle could not make the change, the step says so, nothing counts as
     assert.equal(after.filter((one) => one.changed).length, 0);
     const prototype = factory.store
       .board("X-1")
-      .things.find((one) => one.kind === "prototype" && one.key === "A");
+      .things.find((one) => one.kind === "card" && one.key === "A");
     assert.equal(prototype?.expert, undefined);
     await factory.press("/say", { id: "X-1", text: "Hm" });
     await until(

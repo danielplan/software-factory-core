@@ -14,7 +14,13 @@ import {
   handOffPartSchema,
   optionKey,
 } from "./plan.ts";
-import { optionSchema, prototypeFields } from "./prototype-fields.ts";
+import {
+  appBranch,
+  appFields,
+  optionSchema,
+  prototypeFields,
+  prototypeKey,
+} from "./prototype-fields.ts";
 import { reproSchema } from "./repro.ts";
 import {
   EXPLORATION_STATUSES,
@@ -185,11 +191,6 @@ export const explorationSchema = z.strictObject({
     .optional(),
 });
 
-// A prototype's branch: proto/X-<n>-<key>, the key in small letters, with
-// -2, -3 … when an earlier exploration of the same number left that name
-// (own-branch.ts in the explorations extension picks the first free one).
-export const PROTOTYPE_BRANCH = /^proto\/X-\d+-[a-z]+\d*(?:-\d+)?$/;
-
 // The canvas of an exploration (board.json beside it): things joined by
 // arrows, laid out left to right along them. Kinds of things: the idea
 // (the team's own words, from the exploration itself) and what we heard (its signals), notes, a
@@ -201,11 +202,6 @@ export const PROTOTYPE_BRANCH = /^proto\/X-\d+-[a-z]+\d*(?:-\d+)?$/;
 // other). Only a prototype is agreed (the one to build); a place a person
 // dragged it to is kept, the others are laid out on the page, by group. What a person put there, the
 // kobold may move, never change or remove.
-// A prototype is named after its option; a second choice's option of the
-// same letter gets a number (A2).
-const prototypeKey = z
-  .string()
-  .regex(/^[A-Z]\d*$/, "a prototype is its option's letter, maybe a number");
 // A picture's file, in the exploration's pictures/ folder.
 const pictureFile = z.string().regex(/^[\w-]+\.(png|jpe?g|gif|webp)$/);
 // Any other file a person put on the board, in the exploration's files/
@@ -259,12 +255,7 @@ export const thingSchema = z.discriminatedUnion("kind", [
     key: prototypeKey,
     name: text,
     difference: z.string(),
-    branch: z
-      .string()
-      .regex(
-        PROTOTYPE_BRANCH,
-        "a prototype's branch is proto/X-<n>-<key>, or proto/X-<n>-<key>-<number> when that name was taken",
-      ),
+    branch: appBranch,
     // Its persona tests, the last one last.
     tests: z.array(fileId),
     // The kobold's last words when it made it: what it changed, and every
@@ -294,8 +285,14 @@ export const thingSchema = z.discriminatedUnion("kind", [
   // screen, before and after, the data kept, a play-through. Made-up names
   // and figures are marked. The team answers it with Yes, Change or No.
   z.strictObject({ ...common, title: text, ...drawingThingFields }),
-  // A card with no type (board-card.ts).
-  z.strictObject({ ...common, kind: z.literal("card"), ...cardThingFields }),
+  // A card with no type (board-card.ts); one that runs the app has the
+  // copy of the code it runs (below).
+  z.strictObject({
+    ...common,
+    kind: z.literal("card"),
+    ...cardThingFields,
+    ...appFields,
+  }),
   z.strictObject({
     ...common,
     kind: z.literal("picture"),
@@ -398,3 +395,6 @@ export type SignalStep = z.infer<typeof stepOfSchema>;
 export type Board = z.infer<typeof boardSchema>;
 export type Thing = z.infer<typeof thingSchema>;
 export type BoardLink = z.infer<typeof linkSchema>;
+
+// What runs the app on a board: a card with a copy of the code, or a
+// prototype of before (read only).

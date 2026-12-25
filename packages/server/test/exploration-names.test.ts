@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { commitWords } from "../src/extensions/explorations/making-words.ts";
-import { freeKey, madeFor } from "../src/extensions/explorations/versions.ts";
+import { freeKey } from "../src/extensions/explorations/versions.ts";
 import { plainWords } from "../src/extensions/explorations/views.ts";
 
 // What things on an exploration's board are called: a preview's short
@@ -31,8 +31,6 @@ test("a second choice's option A gets prototype A2, and each choice knows its ow
   } as never;
   assert.equal(freeKey(board, "A"), "A2");
   assert.equal(freeKey(board, "B"), "B");
-  assert.equal(madeFor(board, "choice-1", "A"), true);
-  assert.equal(madeFor(board, "choice-2", "A"), false);
 });
 
 test("the version commit says what changed", () => {

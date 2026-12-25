@@ -10,7 +10,12 @@
 
 import { randomUUID } from "node:crypto";
 
-import type { Claude, ExpertPoint, KobbleStore } from "@software-factory/core";
+import {
+  type Claude,
+  type ExpertPoint,
+  type KobbleStore,
+  runsApp,
+} from "@software-factory/core";
 
 import type { Talk } from "../../coach/talk.ts";
 import type { Act } from "./board-acts.ts";
@@ -196,7 +201,7 @@ export class ExpertInChat {
     }
     const board = this.on.store().board(id);
     const thing = board.things.find((one) => one.id === found.on);
-    const prototype = thing?.kind === "prototype" ? thing.key : undefined;
+    const prototype = thing && runsApp(thing) ? thing.key : undefined;
     const point: ExpertPoint = {
       id: `E-${randomUUID().slice(0, 8)}`,
       area: found.area,
