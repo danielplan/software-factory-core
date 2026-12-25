@@ -33,6 +33,11 @@ kit's libraries table.
 - The blueprint said there are no component tests; it now names the one that
   renders to markup, and that it moves to Testing Library.
 
+## Learned
+
+Learned: the sidebar is calm: who is at work shows, but nothing there moves all the time
+Learned: the one still dot is on a working kobold in the sidebar and on a live tab, never in place of words
+
 ## Later
 
 - Component tests with Testing Library, as the kit says: a step of its own.
