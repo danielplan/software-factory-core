@@ -58,3 +58,27 @@ persona test):
 
 With Bolt at work, the foot of the sidebar stayed the same pixel for pixel over
 3 seconds, and no animation ran in the sidebar.
+
+## Feature check
+
+Seen with real work in the demo project: Bolt building the made cards #913 and
+#914, and Doodle answering in X-1 at the same time. Nothing faked.
+
+### Journeys
+
+1. **Bolt at work, then Doodle too.** Switched the builder on, sent Doodle a
+   message. Faces and page rows of those at work had the still 7px dot, the
+   others were paler without one; "2 at work". No running animation in the
+   sidebar, screenshots 0.5s apart the same. Hover and focus named the job.
+   ![two at work](issue-980-check-two-working.png)
+2. **Live tab**, computer and phone width: dot before "Live"; a finished card
+   (#913) has no Live tab.
+   ![live](issue-980-check-live-tab.png)
+   ![live, phone](issue-980-check-phone-live.png)
+3. **Resting and phone menu:** all resting without dots; one at work on the phone.
+   ![resting](issue-980-check-resting.png)
+   ![phone menu](issue-980-check-phone-menu-working.png)
+4. **Not changed:** Bolt's hammer on the building card, the hammer in the status
+   chip and the "Your kobolds" panel look as before; dark mode reads well.
+
+No console errors. Not compared side by side with main.
