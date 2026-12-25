@@ -147,27 +147,45 @@ export class BacklogSync {
     const view = work?.view();
     if (!store || !work || !view || view.problem) return;
     const ideas = work.ideas();
-    let changed = this.leave(store, view.cards, ideas);
+    let changed = await this.leave(store, view.cards, ideas);
     if (await this.arrive(store, view.cards, ideas)) changed = true;
     if (changed) this.options.changed();
   }
 
-  private leave(
+  private async leave(
     store: KobbleStore,
     cards: CardView[],
     ideas: { number: number }[],
-  ): boolean {
+  ): Promise<boolean> {
     const gone = leaving(
       store.all("signals"),
       cards,
       new Set(ideas.map((one) => one.number)),
     );
+    let changed = false;
     for (const one of gone) {
+      if (one.status === "dismissed" && !(await this.closedNow(store, one.id)))
+        continue;
       const signal = store.get("signals", one.id);
-      if (signal)
-        store.put("signals", { ...signal, status: one.status, to: one.to });
+      if (signal?.status !== "new") continue;
+      store.put("signals", { ...signal, status: one.status, to: one.to });
+      changed = true;
     }
-    return gone.length > 0;
+    return changed;
+  }
+
+  // The board's reading can be a minute old, and an issue put back since is
+  // open again: the card itself says whether it is closed. One that cannot
+  // be asked now waits for the next run.
+  private async closedNow(store: KobbleStore, id: string): Promise<boolean> {
+    const number = store.get("signals", id)?.issue?.number;
+    if (!number) return false;
+    try {
+      const detail = await this.options.cards().show(number);
+      return detail.closed;
+    } catch {
+      return false;
+    }
   }
 
   // The issues that are not signals yet, as signals (at most AT_ONCE).

@@ -6,6 +6,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+import { putBack } from "../src/extensions/signals/arrange.ts";
 import { boardOf, card, cardsOf, store, syncOf } from "./backlog-board.ts";
 import { plugsOf } from "./plugs.ts";
 import { sieving, type Thing, written } from "./pretend-sieve.ts";
@@ -26,9 +27,10 @@ async function sorted(
   more: { card?: number; extra?: boolean } = {},
 ) {
   const records = store();
-  const { work } = boardOf(numbers.map((n) => card(n)));
+  const { board, work } = boardOf(numbers.map((n) => card(n)));
   const { cards, calls } = cardsOf();
-  await syncOf(records, work, cards).sync.run();
+  const { sync } = syncOf(records, work, cards);
+  await sync.run();
   const ids = records.all("signals").map((one) => one.id);
   if (more.extra)
     ids.push(
@@ -56,7 +58,7 @@ async function sorted(
     card: more.card ?? null,
   });
   await sorter.sort();
-  return { records, sorter, cards, calls };
+  return { records, sorter, cards, calls, board, sync };
 }
 
 test("Hand off moves the issue itself to To do, with no plan: no new card", async () => {
@@ -149,6 +151,23 @@ test("Dismiss closes the issue with one line; a board that cannot close marks it
   assert.deepEqual(plain.calls.comments, []);
   assert.deepEqual(plain.calls.closed, []);
   assert.equal(other.records.all("signals")[0]?.status, "dismissed");
+});
+
+test("Put back keeps the ticket on screen while the board's reading still says closed", async () => {
+  const { sorter, records, cards, board, sync } = await sorted("handoff", [7]);
+  await sorter.dismiss("G-1", () => cards);
+  board.cards = [card(7, { closed: true })];
+  const at = sorter.view().done[0]?.at ?? "";
+  await putBack(records, at, () => ({
+    ...cards,
+    reopen: () => Promise.resolve(),
+  }));
+  await sync.run();
+  assert.equal(records.all("signals")[0]?.status, "new");
+  assert.deepEqual(
+    sorter.view().groups.map((one) => one.id),
+    ["G-1"],
+  );
 });
 
 test("Explore starts the exploration from the oldest issue, which stays in Backlog and is linked from it", async () => {

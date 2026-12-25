@@ -65,3 +65,7 @@ Take back with an older board reading (`takenUp` asks the card first); `auto-fix
 7. Dismiss then **Put back** on #920: the ticket vanished (fault).
 
 Builder switch is off again.
+
+## Fix after check round 2
+
+Put back after Dismiss: `leave` in `signals/backlog.ts` marked a reopened signal dismissed again from the board's older reading. It now asks the card before dismissing (`closedNow`); a card that cannot be asked waits for the next run. Test in `backlog-buttons.test.ts` (red first). Seen on screen with #51: put back, still there after more than a minute of syncs (issue-921-put-back.png).
