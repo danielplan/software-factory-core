@@ -197,7 +197,8 @@
     "name": "Auto-Merge"
   },
   "proof": {
-    "ask": "Nicht alles auf dieser Karte wurde funktionierend gesehen. Trotzdem zusammenführen?",
+    "askNeedsYou": "Beim Ausprobieren heißt es: Das braucht dich. Trotzdem zusammenführen?",
+    "askBroken": "Beim Ausprobieren heißt es: kaputt. Trotzdem zusammenführen?",
     "anyway": "Trotzdem zusammenführen",
     "cancel": "Abbrechen"
   },
@@ -277,7 +278,7 @@
       "checks": "Lässt alle Tests und Prüfungen über alles laufen, was die Karte geändert hat, nie zweimal über denselben Code.",
       "fix-checks": "Behebt an der Ursache, was die Prüfungen rot gefunden haben.",
       "pull-request": "Öffnet den Pull Request, mit dem, was noch offen ist.",
-      "proven": "Richtet sich nach dem Wort, mit dem Ausprobieren endete, und den Häkchen auf der Seite der Karte.",
+      "proven": "Richtet sich nach dem Urteil beim Ausprobieren: Eine Karte, die funktioniert, wird zusammengeführt, auch mit offenen Zeilen.",
       "merge": "Führt zusammen, sobald alle Tests auf genau diesem Code mit dem neuesten main bestanden sind; die Karte ist erledigt."
     }
   },
@@ -306,14 +307,18 @@
     "stop": "Anhalten"
   },
   "review": {
-    "title": "Was geprüft ist",
-    "notProven_one": "{{count}} von {{of}} nicht belegt",
-    "notProven_other": "{{count}} von {{of}} nicht belegt",
-    "allProven_one": "{{count}} von {{count}} belegt",
-    "allProven_other": "Alle {{count}} belegt",
-    "yours": "Bereit zum Ansehen",
-    "broken": "Das Ausprobieren sagt: kaputt",
-    "openTitle": "Nicht belegt",
-    "provenTitle": "Belegt"
+    "title": "Das Urteil beim Ausprobieren",
+    "works": "Funktioniert",
+    "worksNotTried_one": "Funktioniert, {{count}} nicht ausprobiert",
+    "worksNotTried_other": "Funktioniert, {{count}} nicht ausprobiert",
+    "needsYou": "Braucht dich",
+    "brokenShort": "Kaputt",
+    "notTried_one": "{{count}} nicht ausprobiert",
+    "notTried_other": "{{count}} nicht ausprobiert",
+    "allTried_one": "{{count}} von {{count}} ausprobiert",
+    "allTried_other": "Alle {{count}} ausprobiert",
+    "yours": "Bereit, schau es dir an",
+    "openTitle": "Nicht ausprobiert",
+    "provenTitle": "Ausprobiert"
   }
 }

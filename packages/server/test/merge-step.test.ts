@@ -45,7 +45,7 @@ const stepsOf = (runs: string, card = 2) =>
     .flatMap((one) => one.steps)
     .map((one) => `${one.step}:${one.outcome}`);
 
-test("everything proven: merged, Done, and the next card is taken at once", async () => {
+test("it works, every line tried: merged, Done, and the next card is taken at once", async () => {
   const { copy, folder } = await project();
   const kept = aCard(2, 3);
   const { claude } = writesHello();
@@ -74,19 +74,19 @@ test("everything proven: merged, Done, and the next card is taken at once", asyn
 // Each way the card is not to be merged by itself, though Auto-merge is on.
 const REVIEW: [string, string, RegExp][] = [
   [
-    "a line left open",
+    "every line left open",
     found({ promises: [notProven("The greeting shows.", "it does not.")] }),
-    /1 of 1 not proven/,
+    /Works, 1 not tried\. Nothing on its page is ticked/,
   ],
   [
     "a page that ticks nothing",
     'Looked at it.\nFOUND: {"promises":[]}\nSTATUS: done',
-    /does not say what was proven/,
+    /does not say what was tried/,
   ],
   [
     "Try it needs a person",
     found({ promises: [proven("It greets.")] }, "needs-you"),
-    /A person has to look/,
+    /Needs you, all 1 tried\. A person has to look/,
   ],
 ];
 

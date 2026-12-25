@@ -17,6 +17,8 @@ export type Kept = {
   since?: string;
   // The word Try it ended with.
   word?: Verdict;
+  // Its sentence for the person, with "needs you".
+  sentence?: string;
   // The code all tests passed on (codeOf).
   tested?: string;
   // The commit Try it passed on; `stale` when the product was changed for

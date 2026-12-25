@@ -19,6 +19,8 @@ export type Answer = {
   status: string;
   text: string;
   word?: Word;
+  // With "needs you": what the person should decide or look at.
+  sentence?: string;
 };
 
 // One conversation for the whole job: the first turn starts it, every

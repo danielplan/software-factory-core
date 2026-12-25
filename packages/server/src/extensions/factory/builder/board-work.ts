@@ -50,7 +50,7 @@ import {
   builderViewOf,
 } from "./running.ts";
 import { messageOf } from "./message-of.ts";
-import { inReviewIn, reviewMarks, tellIfNew } from "./review-cards.ts";
+import { ReviewWords, tellIfNew } from "./review-cards.ts";
 import { Unplaced } from "./unplaced.ts";
 import { SharedWait } from "./usage-limit.ts";
 import { SeenPullRequests } from "./seen-pull-requests.ts";
@@ -105,7 +105,7 @@ export class BoardWork {
   // The cards in To do handed back with the owner's hint.
   private hinted = new Set<number>();
   private answered = new Map<number, string>();
-  private inReview: ReturnType<typeof reviewMarks> = new Map();
+  private readonly says = new ReviewWords();
   private unplaced = new Unplaced();
   private readonly signs = new BuildSigns();
   private problem: string | null = null;
@@ -166,7 +166,7 @@ export class BoardWork {
           (this.asked.has(n) || this.decided.has(n)) && waiting.has(n),
         hinted: this.hinted,
         answered: this.answered,
-        inReview: this.inReview,
+        inReview: this.says.marks(),
         holding: this.holding,
         merges: this.merges,
       }),
@@ -279,11 +279,12 @@ export class BoardWork {
       this.estimates = await estimatesOf(listed, this.options.cards);
       const worked = this.on.chat || this.on.build;
       if (!worked)
-        [this.inReview, this.asking] = await inReviewIn(
+        this.asking = await this.says.readReview(
           listed,
           this.snapshot,
           this.asking,
         );
+      await this.says.readDone(listed, this.kept, this.options);
       this.show(listed);
       // Out of reach now, it is tried again with the next reading.
       await this.options.settle?.(listed, this.taken()).catch(() => undefined);
@@ -333,7 +334,7 @@ export class BoardWork {
     tellIfNew(before, this.asking, this.options);
     this.stuck = await withCleanCopies(stuckCards(board));
     ({ hinted: this.hinted, answered: this.answered } = ownerWords(board));
-    this.inReview = reviewMarks(board);
+    this.says.note(board);
     const busy = new Set([...this.taken(), ...this.options.jobs.justLost()]);
     const decision = this.unplaced.settle(
       decide(board, busy, this.now(), this.options.builder),
