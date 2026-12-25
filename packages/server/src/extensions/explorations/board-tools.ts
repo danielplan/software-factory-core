@@ -23,6 +23,7 @@ import { addIdeaTool } from "./idea-tool.ts";
 import { addAskTool, type AskTool } from "./ask-tool.ts";
 import { addExpertTool } from "./expert-tool.ts";
 import { addArrangeTool, ARRANGE_TOOLS } from "./arrange-tools.ts";
+import { addCardTool } from "./card-tool.ts";
 import { addDrawTool } from "./draw-tool.ts";
 import type { PageAsked } from "./page-tool.ts";
 import { addPrototypeTool, type PrototypeTool } from "./prototype-tool.ts";
@@ -65,6 +66,7 @@ export function addThingTools(
   only?: readonly string[],
 ): void {
   const has = (name: string) => !only || only.includes(name);
+  if (has("card")) addCardTool(server, on);
   if (has("draw")) addDrawTool(server, on);
   if (has("arrange")) addArrangeTool(server, on);
   for (const tool of ARRANGE_TOOLS.filter((one) => has(one.name)))

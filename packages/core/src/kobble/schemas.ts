@@ -5,6 +5,7 @@
 import { z } from "zod";
 
 import { drawingThingFields } from "./drawing.ts";
+import { cardThingFields } from "./board-card.ts";
 import { expertLabelSchema } from "./expert-label.ts";
 import { PERSONA_COLORS, PERSONA_HATS } from "./face.ts";
 import {
@@ -293,6 +294,8 @@ export const thingSchema = z.discriminatedUnion("kind", [
   // screen, before and after, the data kept, a play-through. Made-up names
   // and figures are marked. The team answers it with Yes, Change or No.
   z.strictObject({ ...common, title: text, ...drawingThingFields }),
+  // A card with no type (board-card.ts).
+  z.strictObject({ ...common, kind: z.literal("card"), ...cardThingFields }),
   z.strictObject({
     ...common,
     kind: z.literal("picture"),

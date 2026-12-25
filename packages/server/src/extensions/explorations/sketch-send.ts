@@ -9,6 +9,7 @@ import {
   type KobbleStore,
   SENT_STATE_MAX,
   SENT_WORDS_MAX,
+  type Thing,
 } from "@software-factory/core";
 import { z } from "zod";
 
@@ -35,6 +36,22 @@ function kept(picture: string | undefined): string | undefined {
   }
 }
 
+// A tap on a card is said once, as the team's own words: the same answer
+// again is not heard twice.
+function cardSent(
+  store: KobbleStore,
+  talks: ExplorationTalks,
+  id: string,
+  card: Extract<Thing, { kind: "card" }>,
+  act: z.infer<typeof sendActSchema>,
+): void {
+  if (card.sent?.words === act.words && card.sent.state === act.state) return;
+  const sent = { words: act.words, state: act.state };
+  store.saveBoard(id, withThing(store.board(id), { ...card, sent }));
+  talks.asking.personSaid(id);
+  void talks.say(id, `On “${card.title}”: ${act.words}.`);
+}
+
 export function sketchSent(
   store: KobbleStore,
   talks: ExplorationTalks,
@@ -43,6 +60,10 @@ export function sketchSent(
 ): void {
   const board = store.board(id);
   const thing = thingOf(board, act.id);
+  if (thing.kind === "card") {
+    cardSent(store, talks, id, thing, act);
+    return;
+  }
   if (
     thing.kind !== "drawing" ||
     thing.drawing.form !== "html" ||

@@ -65,7 +65,8 @@
     "sketch": "Disegno",
     "mark": "Segno",
     "concept": "Concetto",
-    "drawing": "Schizzo"
+    "drawing": "Schizzo",
+    "card": "Scheda"
   },
   "talk": {
     "role": "Ci ragiona con te e disegna sulla lavagna",
@@ -284,7 +285,16 @@
     "copy": "Copia per GitHub",
     "copied": "Copiato",
     "decisions": "Decisioni",
-    "pictureProblem": "Questa immagine non si è potuta disegnare; ecco il suo testo."
+    "pictureProblem": "Questa immagine non si è potuta disegnare; ecco il suo testo.",
+    "bigger": "Più grande",
+    "biggerAbout": "Questa scheda, in grande.",
+    "versionBefore": "La versione precedente",
+    "versionAfter": "La versione più nuova",
+    "version": "{{at}} di {{of}}",
+    "bringBack": "Riprendi",
+    "hideOthers": "Metti via le altre",
+    "others_one": "1 altra, mostrala",
+    "others_other": "{{count}} altre, mostrale"
   },
   "phone": {
     "open": "Sul telefono",

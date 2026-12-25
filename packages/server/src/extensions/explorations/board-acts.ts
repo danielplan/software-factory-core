@@ -29,6 +29,14 @@ import {
 import { grouped, inGroup } from "./board-groups.ts";
 import { checkBoxes } from "./diagram-boxes.ts";
 import {
+  broughtBack,
+  type CardAct,
+  cardChanged,
+  newCard,
+  otherVersion,
+  putAway,
+} from "./free-cards.ts";
+import {
   refuseBadWays,
   refuseSecondOpen,
   waysChanged,
@@ -51,6 +59,7 @@ export type Act =
   | ({ act: "diagram"; title: string; diagram: string } & From)
   | (Extract<DrawingAct, { act: "drawing" }> & From)
   | Exclude<DrawingAct, { act: "drawing" }>
+  | (CardAct & From)
   | ({
       act: "choice";
       title: string;
@@ -183,6 +192,8 @@ const THEIRS = new Set(["note", "picture", "file", "link", "sketch", "mark"]);
 function theirs(board: Board, act: Act): void {
   if (act.act !== "change" && act.act !== "remove") return;
   const thing = thingOf(board, act.id);
+  if (act.act === "remove" && thing.kind === "card")
+    throw new Refused(`A card is never removed: put it away (arrange, away).`);
   if (thing.by === "person" && THEIRS.has(thing.kind))
     throw new Refused(
       `${act.id} is the team's own: you may move it, never change or remove it.`,
@@ -194,12 +205,45 @@ export function applyAct(board: Board, act: Act, by: By): Done {
   if (act.act === "drawing")
     return added(board, { ...newDrawing(board, act), ...fresh(by) }, act);
   if (isDrawingAct(act)) return drawingActed(board, act);
+  if (isCardAct(act)) return cardActed(board, act, by);
   return applied(board, act, by);
+}
+
+const CARD_ACTS = ["card", "away", "back", "version"];
+const isCardAct = (act: Act): act is CardAct & From =>
+  CARD_ACTS.includes(act.act);
+
+function cardActed(board: Board, act: CardAct & From, by: By): Done {
+  switch (act.act) {
+    case "card": {
+      if (!act.id)
+        return added(board, { ...newCard(board, act, by), ...fresh(by) }, act);
+      return {
+        board: cardChanged(board, act, by),
+        said: `Changed ${act.id}: a new version, the one before is kept.`,
+      };
+    }
+    case "away":
+      return {
+        board: putAway(board, act.ids, act.instead),
+        said: `Put away ${act.ids.join(", ")}: one tap away.`,
+      };
+    case "back":
+      return {
+        board: broughtBack(board, act.ids),
+        said: `Brought back ${act.ids.join(", ")}.`,
+      };
+    case "version":
+      return {
+        board: otherVersion(board, act.id, act.shown),
+        said: `Showing version ${String(act.shown + 1)} of ${act.id}.`,
+      };
+  }
 }
 
 function applied(
   board: Board,
-  act: Exclude<Act, { act: "drawing" | DrawingActed["act"] }>,
+  act: Exclude<Act, { act: "drawing" | DrawingActed["act"] | CardAct["act"] }>,
   by: By,
 ): Done {
   switch (act.act) {

@@ -3,11 +3,12 @@
 // agree to a prototype, choose an option, group, move), checked so that what does not fit is
 // said plainly, and the board in short lines as the kobold reads it.
 
-import type {
-  Board,
-  BoardLink,
-  Exploration,
-  Thing,
+import {
+  type Board,
+  type BoardLink,
+  type Exploration,
+  shownVersion,
+  type Thing,
 } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
@@ -307,10 +308,32 @@ function line(thing: Thing, of: Exploration, all: Thing[] = []): string {
       return `${head}: ${thing.title}: ${thing.what} Here: ${thing.here}`;
     case "drawing":
       return drawingLine(head, thing);
+    case "card":
+      return cardLine(head, thing);
     // The team's own: a picture, a file, a link, a sketch, a mark.
     default:
       return ownLine(head, thing, of, all);
   }
+}
+
+// A card with no type: its title and the words on it.
+function cardLine(head: string, thing: Extract<Thing, { kind: "card" }>) {
+  const version = shownVersion(thing);
+  const words = version.content
+    .replaceAll(/<(style|script)\b[^>]*>[\s\S]*?<\/\1>/gi, " ")
+    .replaceAll(/<[^>]*>/g, " ")
+    .replaceAll(/\s+/g, " ")
+    .trim();
+  const notes = [
+    thing.versions.length > 1
+      ? `version ${String(thing.shown + 1)} of ${String(thing.versions.length)}`
+      : "",
+    thing.away ? "put away" : "",
+    thing.sent ? `tapped: ${thing.sent.words}` : "",
+  ].filter(Boolean);
+  const said = notes.length > 0 ? ` [${notes.join("; ")}]` : "";
+  const short = words.length > 300 ? `${words.slice(0, 300)}…` : words;
+  return `${head}: ${thing.title}${said}: ${short}`;
 }
 
 // A sketch card's marks are told with the card, and the marks on any other

@@ -64,7 +64,8 @@
     "sketch": "Drawing",
     "mark": "Mark",
     "concept": "Concept",
-    "drawing": "Sketch"
+    "drawing": "Sketch",
+    "card": "Card"
   },
   "talk": {
     "role": "Thinks it through with you and draws on the board",
@@ -280,7 +281,16 @@
     "copy": "Copy for GitHub",
     "copied": "Copied",
     "decisions": "Decisions",
-    "pictureProblem": "This picture could not be drawn; here is its text."
+    "pictureProblem": "This picture could not be drawn; here is its text.",
+    "bigger": "Bigger",
+    "biggerAbout": "This card, large.",
+    "versionBefore": "The version before",
+    "versionAfter": "The newer version",
+    "version": "{{at}} of {{of}}",
+    "bringBack": "Bring back",
+    "hideOthers": "Put the others away",
+    "others_one": "1 other, show it",
+    "others_other": "{{count}} others, show them"
   },
   "phone": {
     "open": "On your phone",

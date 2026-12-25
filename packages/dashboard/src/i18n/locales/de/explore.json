@@ -64,7 +64,8 @@
     "sketch": "Zeichnung",
     "mark": "Markierung",
     "concept": "Begriff",
-    "drawing": "Skizze"
+    "drawing": "Skizze",
+    "card": "Karte"
   },
   "talk": {
     "role": "Denkt es mit dir durch und zeichnet aufs Board",
@@ -280,7 +281,16 @@
     "copy": "Für GitHub kopieren",
     "copied": "Kopiert",
     "decisions": "Entscheidungen",
-    "pictureProblem": "Dieses Bild ließ sich nicht zeichnen; hier ist sein Text."
+    "pictureProblem": "Dieses Bild ließ sich nicht zeichnen; hier ist sein Text.",
+    "bigger": "Größer",
+    "biggerAbout": "Diese Karte in groß.",
+    "versionBefore": "Die Version davor",
+    "versionAfter": "Die neuere Version",
+    "version": "{{at}} von {{of}}",
+    "bringBack": "Zurückholen",
+    "hideOthers": "Die anderen wieder weglegen",
+    "others_one": "1 weitere zeigen",
+    "others_other": "{{count}} weitere zeigen"
   },
   "phone": {
     "open": "Auf dem Handy",

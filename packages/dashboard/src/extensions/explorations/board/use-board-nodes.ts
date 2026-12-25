@@ -24,10 +24,13 @@ import {
 
 export function useBoardNodes(
   page: ExplorationPage,
-  marks: { pointed: string | null; attached: string[] },
+  marks: { pointed: string | null; attached: string[]; unfolded: string[] },
 ) {
   const [nodes, setNodes, onNodesChange] = useNodesState<ThingNode>([]);
-  const edges = useMemo<Edge[]>(() => edgesOf(page), [page]);
+  const edges = useMemo<Edge[]>(
+    () => edgesOf(page, marks.unfolded),
+    [page, marks.unfolded],
+  );
   const latest = useRef({ nodes, edges });
   useLayoutEffect(() => {
     latest.current = { nodes, edges };

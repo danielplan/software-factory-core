@@ -64,6 +64,8 @@ export const ARRANGE_TOOLS: BoardTool[] = [
 
 // The act an arrow or a group is.
 type Arranged = {
+  away?: { ids: string[]; instead?: string };
+  back?: string[];
   arrow?: { from: string; to: string; label?: string; off?: boolean };
   group?: { title: string; ids: string[] };
   point?: string;
@@ -71,9 +73,11 @@ type Arranged = {
 
 export function arrangeAct(args: Arranged): Act {
   const arrow = args.arrow;
+  if (args.away) return { act: "away", ...args.away };
+  if (args.back) return { act: "back", ids: args.back };
   if (args.group)
     return { act: "group", title: args.group.title, ids: args.group.ids };
-  if (!arrow) throw new Refused("Give one of arrow, group or point.");
+  if (!arrow) throw new Refused(ONE_OF);
   if (arrow.off) return { act: "unlink", from: arrow.from, to: arrow.to };
   return {
     act: "link",
@@ -83,13 +87,18 @@ export function arrangeAct(args: Arranged): Act {
   };
 }
 
-// Exactly one of an arrow, a group or a point.
+const ONE_OF = "Give one of arrow, away, back, group or point.";
+
+// Exactly one of them.
 function refuseUnlessOne(args: Arranged): void {
-  const given = [args.arrow, args.group, args.point].filter(
-    (one) => one !== undefined,
-  );
-  if (given.length !== 1)
-    throw new Refused("Give one of arrow, group or point.");
+  const given = [
+    args.arrow,
+    args.away,
+    args.back,
+    args.group,
+    args.point,
+  ].filter((one) => one !== undefined);
+  if (given.length !== 1) throw new Refused(ONE_OF);
 }
 
 export function addArrangeTool(
@@ -102,8 +111,13 @@ export function addArrangeTool(
   server.registerTool(
     "arrange",
     {
-      description:
-        "One of: arrow (from, to, a label of a word or two; off true takes it away), group (things under one topic title of a few words; an empty title ungroups; renaming is grouping again), point (the team's view moves to a thing you talk about).",
+      description: [
+        "One of: arrow (from, to, a label of a word or two; off true takes it away),",
+        "away (puts cards away, never deleted; instead: the card taken, they are listed under it),",
+        "back (brings cards put away back),",
+        "group (things under one topic title of a few words; an empty title ungroups; renaming is grouping again),",
+        "point (the team's view moves to a thing you talk about).",
+      ].join(" "),
       inputSchema: {
         arrow: z
           .object({
@@ -113,6 +127,13 @@ export function addArrangeTool(
             off: z.boolean().optional(),
           })
           .optional(),
+        away: z
+          .object({
+            ids: z.array(z.string()).min(1),
+            instead: z.string().optional(),
+          })
+          .optional(),
+        back: z.array(z.string()).min(1).optional(),
         group: z
           .object({
             title: z.string().max(40),

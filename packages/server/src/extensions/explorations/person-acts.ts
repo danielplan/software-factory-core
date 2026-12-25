@@ -62,6 +62,13 @@ const actSchema = z.discriminatedUnion("act", [
     option: z.string().nullable(),
   }),
   z.object({ act: z.literal("remove"), id: z.string() }),
+  // Another version of a card shown, or a card put away brought back.
+  z.object({
+    act: z.literal("version"),
+    id: z.string(),
+    shown: z.number().int().nonnegative(),
+  }),
+  z.object({ act: z.literal("back"), ids: z.array(z.string()).min(1) }),
   // Looks right, or a comment on a drawing (an older No still counts).
   z.object({
     act: z.literal("react"),

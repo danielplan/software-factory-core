@@ -22,7 +22,7 @@ import {
   ReactFlow,
   ReactFlowProvider,
 } from "@xyflow/react";
-import { useMemo, useRef } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ExplorationPage } from "@/api/client";
@@ -37,6 +37,8 @@ import { EmptyBoard } from "./empty-board";
 import { boardIsEmpty } from "./reading";
 import { ChoiceNode } from "./choice-node";
 import { DiagramNode } from "./diagram-node";
+import { CardNode } from "./card-node";
+import { UnfoldedContext } from "./card-unfolded";
 import { DrawingNode } from "./drawing-node";
 import {
   ConceptNode,
@@ -69,6 +71,7 @@ const NODE_TYPES: NodeTypes = {
   diagram: DiagramNode,
   concept: ConceptNode,
   drawing: DrawingNode,
+  card: CardNode,
   picture: PictureNode,
   file: FileNode,
   link: LinkNode,
@@ -147,9 +150,16 @@ export function Board(props: BoardProps) {
 function Canvas({ page, attached, onPick }: BoardProps) {
   const t = useTranslation().t;
   const pointed = usePointed(page);
+  const [unfolded, setUnfolded] = useState<string[]>([]);
+  const toggle = useCallback((card: string) => {
+    setUnfolded((now) =>
+      now.includes(card) ? now.filter((one) => one !== card) : [...now, card],
+    );
+  }, []);
+  const unfolding = useMemo(() => ({ unfolded, toggle }), [unfolded, toggle]);
   const marks = useMemo(
-    () => ({ pointed: pointed?.thing ?? null, attached }),
-    [pointed, attached],
+    () => ({ pointed: pointed?.thing ?? null, attached, unfolded }),
+    [pointed, attached, unfolded],
   );
   const { nodes, edges, onNodesChange, arranged, frames } = useBoardNodes(
     page,
@@ -176,45 +186,47 @@ function Canvas({ page, attached, onPick }: BoardProps) {
     onLink: adding.addLink,
   });
   return (
-    <div
-      ref={area}
-      className={cn(
-        "relative min-h-0 flex-1",
-        pictures.dropping &&
-          "outline-2 -outline-offset-4 outline-blue outline-dashed",
-      )}
-    >
-      {pictures.refused && <Refused words={pictures.refused} />}
-      {boardIsEmpty(page) && <EmptyBoard />}
-      <ReactFlow<ThingNode | TopicNode>
-        nodes={drawn}
-        edges={edges}
-        nodeTypes={NODE_TYPES}
-        edgeTypes={EDGE_TYPES}
-        {...thingHandlers(onNodesChange, act, onPick)}
-        onMoveStart={onMoveStart}
-        onPaneClick={adding.deselect}
-        onDoubleClick={adding.onDoubleClick}
-        zoomOnDoubleClick={false}
-        // Only the person's own things come off, by what the toolbar's
-        // layer or the remove buttons do: never Doodle's.
-        deleteKeyCode={null}
-        nodesConnectable={false}
-        edgesFocusable={false}
-        minZoom={0.15}
-        maxZoom={2}
-        aria-label={t("explore.board.label")}
-        style={COLOURS}
-      >
-        <Background gap={16} />
-        {!boardIsEmpty(page) && (
-          <Panel position="top-right">
-            <AskExpert id={page.exploration.id} thing="board" />
-          </Panel>
+    <UnfoldedContext value={unfolding}>
+      <div
+        ref={area}
+        className={cn(
+          "relative min-h-0 flex-1",
+          pictures.dropping &&
+            "outline-2 -outline-offset-4 outline-blue outline-dashed",
         )}
-        <Tools nodes={nodes} adding={adding} pictures={pictures} />
-      </ReactFlow>
-    </div>
+      >
+        {pictures.refused && <Refused words={pictures.refused} />}
+        {boardIsEmpty(page) && <EmptyBoard />}
+        <ReactFlow<ThingNode | TopicNode>
+          nodes={drawn}
+          edges={edges}
+          nodeTypes={NODE_TYPES}
+          edgeTypes={EDGE_TYPES}
+          {...thingHandlers(onNodesChange, act, onPick)}
+          onMoveStart={onMoveStart}
+          onPaneClick={adding.deselect}
+          onDoubleClick={adding.onDoubleClick}
+          zoomOnDoubleClick={false}
+          // Only the person's own things come off, by what the toolbar's
+          // layer or the remove buttons do: never Doodle's.
+          deleteKeyCode={null}
+          nodesConnectable={false}
+          edgesFocusable={false}
+          minZoom={0.15}
+          maxZoom={2}
+          aria-label={t("explore.board.label")}
+          style={COLOURS}
+        >
+          <Background gap={16} />
+          {!boardIsEmpty(page) && (
+            <Panel position="top-right">
+              <AskExpert id={page.exploration.id} thing="board" />
+            </Panel>
+          )}
+          <Tools nodes={nodes} adding={adding} pictures={pictures} />
+        </ReactFlow>
+      </div>
+    </UnfoldedContext>
   );
 }
 

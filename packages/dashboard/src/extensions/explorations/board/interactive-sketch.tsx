@@ -33,6 +33,9 @@ type Props = Readonly<{
   onNeed: (need: number) => void;
   say: ((words: string) => void) | null;
   send: (answer: SentAnswer) => void;
+  // A card: what is tapped is said at once, with no Send under it.
+  atOnce?: boolean;
+  styles?: string;
 }>;
 
 type Heard = {
@@ -75,16 +78,19 @@ function useDocument({
   notesHidden,
   says,
   state,
+  styles,
 }: Readonly<{
   html: string;
   tokens: Record<string, string> | undefined;
   notesHidden: boolean;
   says: boolean;
   state: string | null;
+  styles: string | undefined;
 }>) {
   const t = useTranslation().t;
   const build = () =>
     interactiveDocument(html, tokens ?? {}, {
+      ...(styles ? { styles } : {}),
       state,
       says,
       width: HTML_FRAME_WIDTH,
@@ -135,6 +141,8 @@ function Sketch({
   onNeed,
   say,
   send,
+  atOnce,
+  styles,
 }: Props) {
   const t = useTranslation().t;
   const frame = useRef<HTMLIFrameElement>(null);
@@ -153,6 +161,7 @@ function Sketch({
     notesHidden,
     says: say !== null,
     state: answer?.state ?? sent?.state ?? null,
+    styles,
   });
 
   useSketch(frame, {
@@ -170,6 +179,7 @@ function Sketch({
     say: (message) => say?.(message.words),
     answer: ({ words, state }) => {
       setAnswer({ words, state });
+      if (atOnce) send(withPicture({ words, state }, picture.current));
     },
   });
   useWatch(stopped, built, heard, stop);
@@ -194,15 +204,17 @@ function Sketch({
         className="nodrag nowheel block w-full rounded-[10px] border-0"
         style={{ height }}
       />
-      <SketchSend
-        answer={answer}
-        sent={sent}
-        starts={starts}
-        open={open}
-        send={(now) => {
-          send(withPicture(now, picture.current));
-        }}
-      />
+      {!atOnce && (
+        <SketchSend
+          answer={answer}
+          sent={sent}
+          starts={starts}
+          open={open}
+          send={(now) => {
+            send(withPicture(now, picture.current));
+          }}
+        />
+      )}
     </>
   );
 }

@@ -80,6 +80,7 @@ export function Frame({
   width,
   kindAs,
   waiting,
+  bar,
   children,
 }: Readonly<{
   data: ThingData;
@@ -98,6 +99,8 @@ export function Frame({
   kindAs?: string;
   // It shows a question: waiting for the team, or answered.
   waiting?: Waiting;
+  // A bar of its own in place of the kind's (a card has no kind).
+  bar?: ReactNode;
   children: ReactNode;
 }>) {
   const t = useTranslation().t;
@@ -119,14 +122,16 @@ export function Frame({
     >
       {looked && <ExpertReading />}
       <Handle type="target" position={Position.Left} className="opacity-0" />
-      <FrameBar
-        data={data}
-        tag={tag}
-        kindAs={kindAs}
-        yours={yours}
-        action={action}
-        waiting={waiting}
-      />
+      {bar ?? (
+        <FrameBar
+          data={data}
+          tag={tag}
+          kindAs={kindAs}
+          yours={yours}
+          action={action}
+          waiting={waiting}
+        />
+      )}
       {title && (
         <div className="text-[13.5px] font-semibold leading-snug">{title}</div>
       )}
