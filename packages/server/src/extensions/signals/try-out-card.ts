@@ -15,7 +15,7 @@ import {
   tryOutShotFile,
 } from "@software-factory/core";
 
-import type { SortGroup } from "./sort.ts";
+import type { SortGroup } from "./sorter-helpers.ts";
 
 export const numbered = (steps: string[]): string[] =>
   steps.map((step, at) => `${String(at + 1)}. ${step}`);

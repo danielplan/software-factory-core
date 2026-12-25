@@ -3,64 +3,16 @@ import { cpSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { KobbleStore } from "@software-factory/core";
-
 import type { Cards } from "../src/cards/cards.ts";
-import { groupsOf } from "../src/extensions/signals/sort.ts";
-import { Sorter } from "../src/extensions/signals/sorter.ts";
 import { plugsOf } from "./plugs.ts";
-import { ACME, acme, inputOf, SAID, wordsSaid } from "./sort-fixture.ts";
-import { standIn } from "./pretend-claude.ts";
+import { sieving, writes, written } from "./pretend-sieve.ts";
+import { ACME, acme, SAID } from "./sort-fixture.ts";
+import { sorterOn } from "./sorter-fixture.ts";
 import { stage } from "./stage.ts";
 
 // Sieve goes through the new signals when the team asks: things to hand
 // off (to a new card, or an open one) or to explore first. A person decides,
 // thing by thing.
-
-test("Sieve's answer is checked: each signal once, only the signals, cards and explorations it was given", () => {
-  const { store } = acme();
-  const groups = groupsOf(`Here. ${SAID}`, inputOf(store));
-  assert.deepEqual(
-    groups.map((one) => [
-      one.id,
-      one.kind,
-      one.signals,
-      one.card,
-      one.exploration,
-    ]),
-    [
-      ["G-1", "handoff", ["S-0002"], null, "X-1"],
-      ["G-2", "explore", ["S-0003"], null, null],
-    ],
-  );
-  assert.deepEqual(
-    groups.map((one) => [one.type, one.topic, one.about, one.detail]),
-    [
-      ["bug", "Basket", "", ""],
-      ["wish", "Delivery", "", ""],
-    ],
-  );
-  const toCard = groupsOf(
-    JSON.stringify({
-      things: [
-        {
-          title: "Basket",
-          why: "The same as #41.",
-          signals: ["S-0002"],
-          type: "bug",
-          card: 41,
-          exploration: null,
-        },
-      ],
-    }),
-    inputOf(store),
-  );
-  assert.equal(toCard[0]?.card, 41);
-  assert.throws(
-    () => groupsOf("no", inputOf(store)),
-    /Sieve's answer could not be read/,
-  );
-});
 
 // What was done, without the moment it was done.
 function withoutTime(done: object): object {
@@ -69,64 +21,72 @@ function withoutTime(done: object): object {
   );
 }
 
-function sorterOf(
-  store: KobbleStore,
-  factory: string,
-  answers: (string | null)[],
-) {
-  const { claude, seen } = standIn(answers);
+test("Go through them: one round, saved beside the signals, with no plan made; a round that fails keeps what there was", async () => {
+  const { store, factory } = acme();
+  const { claude, seen } = sieving([writes(SAID), null]);
   let changes = 0;
-  const sorter = new Sorter({
-    claude,
-    project: factory,
-    store: () => store,
-    explorations: () => store.all("explorations"),
-    cards: () => [{ number: 41, title: "Basket" }],
-    test: () => null,
+  const sorter = sorterOn(store, factory, claude, {
     changed: () => {
       changes += 1;
     },
   });
-  return { sorter, seen, changes: () => changes };
-}
-
-test("Go through them: one run, kept beside the signals, with no plan made", async () => {
-  const { store, factory } = acme();
-  const { sorter, seen, changes } = sorterOf(store, factory, [SAID, null]);
   assert.equal(sorter.view().unsorted.length, 2);
   const run = sorter.sort();
   assert.equal(sorter.view().sorting, true);
   assert.equal(sorter.sort(), run);
   await run;
-  // Filing, then the words of each of the two things (they fail here, and
-  // keep what they had).
-  assert.equal(seen.length, 3);
+  assert.equal(seen.length, 1);
   const [asked] = seen;
   assert.ok(asked);
   assert.equal(asked.readOnly, true);
-  assert.match(asked.prompt, /The open cards on the board:\n#41: Basket/);
-  assert.match(asked.prompt, /X-1: The basket is empty/);
-  assert.match(asked.prompt, /fixed \(#41\): The order confirmation/);
-  assert.match(asked.instructions ?? "", /You are Sieve, the sorter/);
+  assert.match(asked.instructions ?? "", /You are Sieve/);
   const view = sorter.view();
   assert.equal(view.sorting, false);
   assert.deepEqual(view.unsorted, []);
-  assert.ok(changes() >= 2);
+  assert.deepEqual(
+    view.last.map((one) => [one.signal, one.how, one.ticket]),
+    [
+      ["S-0002", "new", "G-1"],
+      ["S-0003", "new", "G-2"],
+    ],
+  );
+  assert.ok(changes >= 2);
   assert.ok(existsSync(join(factory, "kobble", "signals", ".sorting.json")));
   assert.match(
     readFileSync(join(factory, ".gitignore"), "utf8"),
     /kobble\/signals\//,
   );
-  // A run that fails keeps what there was and says why.
   const [old] = store.all("signals").filter((one) => one.id === "S-0003");
   assert.ok(old);
-  store.put("signals", { ...old, id: "S-0500" });
+  store.put("signals", { ...old, id: "S-0500", status: "new" });
   await sorter.sort();
   assert.match(
     sorter.view().problem ?? "",
     /Sieve could not go through them: spawn/,
   );
   assert.equal(sorter.view().groups.length, 2);
+  assert.deepEqual(sorter.view().unsorted, ["S-0500"]);
+});
+
+test("a round counts what is done, and Stop keeps what is placed", async () => {
+  const { store, factory } = acme();
+  const seen: (string | null | number)[] = [];
+  let sorter: ReturnType<typeof sorterOn> | null = null;
+  const { claude, answers } = sieving([writes(SAID)]);
+  sorter = sorterOn(store, factory, claude, {
+    changed: () => {
+      const view = sorter?.view();
+      if (!view?.progress) return;
+      seen.push(`${String(view.progress.done)}/${String(view.progress.of)}`);
+      // Stop once the first ticket is written.
+      if (view.progress.done === 1) sorter?.stop();
+    },
+  });
+  await sorter.sort();
+  assert.match(answers[0]?.[1] ?? "", /Stop was pressed/);
+  assert.ok(seen.includes("1/2"));
+  assert.equal(sorter.view().groups.length, 1);
+  assert.deepEqual(sorter.view().unsorted, ["S-0003"]);
 });
 
 test("a file in an earlier shape reads as never gone through; a thing kept with a plan still reads, without it", async () => {
@@ -134,7 +94,7 @@ test("a file in an earlier shape reads as never gone through; a thing kept with 
   const file = join(factory, "kobble", "signals", ".sorting.json");
   writeFileSync(file, JSON.stringify({ at: null, sorted: [], groups: [] }));
   assert.equal(store.sorting().groups.length, 0);
-  const { sorter } = sorterOf(store, factory, [SAID]);
+  const sorter = sorterOn(store, factory, sieving([writes(SAID)]).claude);
   await sorter.sort();
   const kept = JSON.parse(readFileSync(file, "utf8")) as { groups: object[] };
   writeFileSync(
@@ -170,7 +130,7 @@ test("Hand off makes one card labelled a bug, with no plan, Add to #N comments o
       },
     ],
   });
-  const { sorter } = sorterOf(store, factory, [toCard]);
+  const sorter = sorterOn(store, factory, sieving([writes(toCard)]).claude);
   await sorter.sort();
   const made: { title: string; body: string }[] = [];
   const comments: { number: number; text: string }[] = [];
@@ -216,7 +176,13 @@ test("Hand off makes one card labelled a bug, with no plan, Add to #N comments o
   assert.equal(sorter.view().groups.length, 0);
 
   const other = acme();
-  const second = sorterOf(other.store, other.factory, [SAID]);
+  const second = {
+    sorter: sorterOn(
+      other.store,
+      other.factory,
+      sieving([writes(SAID)]).claude,
+    ),
+  };
   await second.sorter.sort();
   const ideas = plugsOf(other.store).ideas;
   const explored = second.sorter.explore("G-2", ideas);
@@ -231,11 +197,7 @@ test("Hand off makes one card labelled a bug, with no plan, Add to #N comments o
 });
 
 test("Go through them and a thing's buttons, through the page's routes", async () => {
-  const { claude } = standIn([
-    SAID,
-    wordsSaid("The basket forgets", "bug"),
-    wordsSaid("Guests plan around the delivery", "wish"),
-  ]);
+  const { claude } = sieving([writes(SAID)]);
   const none = () => Promise.reject(new Error("No app here."));
   const staged = await stage(
     claude,
@@ -279,82 +241,39 @@ test("Go through them and a thing's buttons, through the page's routes", async (
   }
 });
 
-test("new signals after that: Sieve reads only those, adds them to a thing there or makes a new one among them; Done and moves stay", async () => {
+test("new signals after that: Sieve reads only those, adds them to a ticket there or makes a new one", async () => {
   const { store, factory } = acme();
-  const second = JSON.stringify({
-    things: [
-      {
-        title: "The basket forgets",
-        why: "Clear.",
-        signals: ["S-0500"],
-        type: "bug",
-        card: null,
-        exploration: null,
-        joins: "G-1",
-      },
-      {
+  const { claude, answers } = sieving([
+    writes(SAID),
+    [
+      ["list_signals", {}],
+      written({ title: "", signals: ["S-0500"], joins: "G-1" }),
+      written({
         title: "The order total is wrong",
-        why: "Clear what to do.",
         signals: ["S-0501"],
         type: "bug",
-        card: null,
-        exploration: null,
-        before: "G-2",
-      },
+      }),
     ],
-  });
-  const { sorter, seen } = sorterOf(store, factory, [
-    SAID,
-    wordsSaid("The basket forgets", "bug"),
-    wordsSaid("Delivery hour", "wish"),
-    second,
-    wordsSaid("The basket forgets, again", "bug"),
-    wordsSaid("The order total is wrong", "bug"),
   ]);
+  const sorter = sorterOn(store, factory, claude);
   await sorter.sort();
-  assert.deepEqual(
-    sorter.view().groups.map((one) => [one.title, one.about, one.type]),
-    [
-      ["The basket forgets", "Short: The basket forgets", "bug"],
-      ["Delivery hour", "Short: Delivery hour", "wish"],
-    ],
-  );
   const [old] = store.all("signals").filter((one) => one.id === "S-0003");
   assert.ok(old);
   for (const id of ["S-0500", "S-0501"])
     store.put("signals", { ...old, id, status: "new" });
   assert.deepEqual(sorter.view().unsorted, ["S-0500", "S-0501"]);
-  assert.equal(sorter.view().groups.length, 2);
   await sorter.sort();
-  const asked = seen[3];
-  assert.ok(asked);
-  assert.doesNotMatch(asked.prompt, /S-0002 \(/);
-  assert.match(asked.prompt, /S-0500 \(/);
-  assert.match(
-    asked.prompt,
-    /The things already on the page, the first first:\nG-1 \(bug, in Basket\): The basket forgets\nG-2 \(wish, in Delivery\)/,
-  );
+  const listed = answers[1]?.[0] ?? "";
+  assert.doesNotMatch(listed, /S-0002 \(/);
+  assert.match(listed, /S-0500 \(/);
   const view = sorter.view();
   assert.deepEqual(view.unsorted, []);
   assert.deepEqual(
-    view.groups.map((one) => [one.id, one.kind, one.signals, one.fresh]),
+    view.groups.map((one) => [one.id, one.signals, one.fresh]),
     [
-      ["G-1", "handoff", ["S-0002", "S-0500"], ["S-0500"]],
-      ["G-3", "handoff", ["S-0501"], ["S-0501"]],
-      ["G-2", "explore", ["S-0003"], []],
-    ],
-  );
-  // Only the touched things are written again, each from all its evidence:
-  // G-1 (a new quote) and the new G-3, not G-2.
-  assert.equal(seen.length, 6);
-  assert.match(seen[4]?.prompt ?? "", /S-0002 \(.*S-0500 \(/s);
-  assert.doesNotMatch(seen[4]?.prompt ?? "", /S-0003 \(/);
-  assert.deepEqual(
-    view.groups.map((one) => [one.id, one.title, one.topic]),
-    [
-      ["G-1", "The basket forgets, again", "Basket"],
-      ["G-3", "The order total is wrong", null],
-      ["G-2", "Delivery hour", "Delivery"],
+      ["G-1", ["S-0002", "S-0500"], ["S-0500"]],
+      ["G-2", ["S-0003"], []],
+      ["G-3", ["S-0501"], []],
     ],
   );
 });

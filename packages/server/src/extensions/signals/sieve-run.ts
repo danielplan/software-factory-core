@@ -3,8 +3,6 @@
 // (sieve-mcp.ts). It reads the product and changes nothing in it. Everything
 // it places is saved as it goes, so a run that stops loses nothing.
 
-import { randomUUID } from "node:crypto";
-
 import type { Claude } from "@software-factory/core";
 
 import { localMcp } from "../../local-mcp.ts";
@@ -16,7 +14,11 @@ import { sieveServer } from "./sieve-mcp.ts";
 const TIME_LIMIT_MS = 20 * 60_000;
 const ASK = "Go through what waits: the new signals and the new texts.";
 
-export async function runSieve(claude: Claude, deps: SieveDeps): Promise<void> {
+export async function runSieve(
+  claude: Claude,
+  deps: SieveDeps,
+  session: string,
+): Promise<void> {
   const tools = await localMcp("sieve", () => sieveServer(deps));
   try {
     const result = await claude.run({
@@ -28,7 +30,7 @@ export async function runSieve(claude: Claude, deps: SieveDeps): Promise<void> {
       deny: ["Read(**/.env*)"],
       instructions: instructionsOf(sieveFiles(deps.factory)),
       mcp: tools.mcp,
-      session: { id: randomUUID(), resume: false },
+      session: { id: session, resume: false },
       once: true,
       timeLimitMs: TIME_LIMIT_MS,
       onActivity: () => {},

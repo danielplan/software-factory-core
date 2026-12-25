@@ -1,18 +1,13 @@
-// Sieve on the Signals page: goes through the new signals only when the
-// team presses Go through them (sort.ts), one run at a time: it files them
-// into signals and topics and writes the words of each signal it touched
-// (describe.ts). Then what the team does with each signal: hand it off (a
-// bug only: a new card with what is wanted, or the quotes added to the open
-// card it is the same as), explore it or dismiss it. What was done is listed
-// under Done. New signals after that: Sieve goes through only those when
-// asked, adding each quote to a signal already there or making a new one
-// among them; what is there and Done stay. A run that fails keeps what there
-// was and says why.
+// Sieve on the Signals page: goes through what waits only when the team
+// presses Go through them, one round at a time (sieve-round.ts): an agent
+// with its own files and tools, which files the signals onto tickets
+// (sieve-write.ts). Then what the team does with each ticket: hand it off (a
+// card in To do, or the quotes added to the open card it is the same as),
+// explore it or dismiss it. What was done is listed under Done.
 
 import type {
   Claude,
   Exploration,
-  KobbleSignal,
   KobbleStore,
   PersonaTest,
 } from "@software-factory/core";
@@ -25,18 +20,22 @@ import { closeTicket } from "./issue-acts.ts";
 import { type Tickets, WAITING } from "./tickets.ts";
 import { handOffGroups } from "./hand-off.ts";
 import { answered } from "./proposals.ts";
-import { describeTouched } from "./describe.ts";
-import { dismissedOf, freshOf, keptOf, stillOpen } from "./sorter-helpers.ts";
-import { type Doing, heldSignals, WorkingThings } from "./working.ts";
+import type { SignalsPlug } from "../../plugs/signals.ts";
+import type { SieveCard } from "./sieve-deps.ts";
+import { historyOf } from "./sieve-history.ts";
 import {
-  askSieve,
-  handledOf,
-  mergedOf,
-  type OpenCard,
+  type Progress,
+  Round,
+  textsWaiting,
+  unsortedOf,
+} from "./sieve-round.ts";
+import {
+  freshOf,
   type SortGroup,
-  type SortInput,
   type Sorting,
-} from "./sort.ts";
+  stillOpen,
+} from "./sorter-helpers.ts";
+import { type Doing, heldSignals, WorkingThings } from "./working.ts";
 
 // How many done things Done keeps, the last ones.
 const DONE_KEPT = 30;
@@ -56,16 +55,27 @@ export type SortingView = {
   // The new signals Sieve has not gone through yet.
   unsorted: string[];
   problem: string | null;
+  // While it goes through them: what it does now, and how far it is.
+  doing: string | null;
+  progress: Progress | null;
+  // The texts it still has to take signals out of.
+  texts: number;
+  // Where each signal of the last round went.
+  last: NonNullable<Sorting["last"]>;
 };
 
 type SorterOptions = {
   claude: Claude;
   project: string;
+  // The project's factory/ folder, for its own Sieve files.
+  factory: string;
+  // Signals' plug: what is taken out of a text is kept there.
+  report: SignalsPlug["report"];
   // The records, or null before the factory is made.
   store: () => KobbleStore | null;
-  // What Sieve is given beside the signals (other extensions' plugs).
+  // What Sieve may look at beside the signals (other extensions' plugs).
   explorations: () => Exploration[];
-  cards: () => OpenCard[];
+  cards: () => SieveCard[];
   test: (id: string) => PersonaTest | null;
   // New things that came out of a run as bugs: Sieve tries them out.
   tryOut?: (ids: string[]) => void;
@@ -79,6 +89,7 @@ type SorterOptions = {
 
 export class Sorter {
   private running: Promise<void> | null = null;
+  private round: Round | null = null;
   private problem: string | null = null;
   private readonly options: SorterOptions;
   private readonly working: WorkingThings;
@@ -95,31 +106,50 @@ export class Sorter {
   }
 
   view(): SortingView {
-    const sorting = this.options.store()?.sorting() ?? null;
-    const fresh = freshOf(this.options.store());
-    const sorted = new Set(sorting?.sorted ?? []);
+    const store = this.options.store();
+    const sorting = store?.sorting() ?? null;
     const working = this.working.list();
     const held = heldSignals(sorting?.groups ?? [], working);
     return {
       sorting: this.running !== null,
       at: sorting?.at ?? null,
-      groups: sorting ? stillOpen(sorting, new Set([...fresh, ...held])) : [],
+      groups: sorting
+        ? stillOpen(sorting, new Set([...freshOf(store), ...held]))
+        : [],
       working,
       done: (sorting?.done ?? []).map((one) => ({ ...one, column: null })),
-      unsorted: [...fresh].filter((id) => !sorted.has(id)),
+      unsorted: unsortedOf(store),
       problem: this.problem,
+      ...this.roundView(store),
+      last: sorting?.last ?? [],
     };
   }
 
-  // Go through them: all the new signals, once; pressed again during a
-  // run, the same run.
+  // The round that is going, if one is.
+  private roundView(store: KobbleStore | null) {
+    return {
+      doing: this.round?.doing ?? null,
+      progress: this.round?.progress() ?? null,
+      texts: textsWaiting(store).length,
+    };
+  }
+
+  // Go through them: all that waits, once; pressed again during a round,
+  // the same round.
   sort(): Promise<void> {
     this.running ??= this.once().finally(() => {
       this.running = null;
+      this.round = null;
       this.options.changed();
     });
     this.options.changed();
     return this.running;
+  }
+
+  // Stop: what is placed stays, the rest still waits.
+  stop(): void {
+    this.round?.halt(this.options.claude);
+    this.options.changed();
   }
 
   // A thing, as it stands now; refused when it is gone.
@@ -167,7 +197,9 @@ export class Sorter {
     this.working.free(id);
     const other = proposals.find((one) => one.id === proposal)?.with;
     if (other) this.working.free(other);
+    const before = this.records().sorting().groups;
     this.change((groups) => answered(groups, id, proposal, yes));
+    this.closeJoined(before, id);
     void this.options.tickets?.sync();
   }
 
@@ -249,6 +281,24 @@ export class Sorter {
     return done;
   }
 
+  // The tickets a merge took away: their issues are closed as moved into
+  // the one that stayed.
+  private closeJoined(before: SortGroup[], into: string): void {
+    const store = this.records();
+    const sorting = store.sorting();
+    const there = new Set(sorting.groups.map((one) => one.id));
+    const closing = before.flatMap(({ id, ticket }) =>
+      !there.has(id) && ticket?.number && !ticket.borrowed
+        ? [{ number: ticket.number, into }]
+        : [],
+    );
+    if (closing.length)
+      store.saveSorting({
+        ...sorting,
+        closing: [...(sorting.closing ?? []), ...closing],
+      });
+  }
+
   private change(next: (groups: SortGroup[]) => SortGroup[]): void {
     const store = this.records();
     const sorting = store.sorting();
@@ -256,88 +306,42 @@ export class Sorter {
     this.options.changed();
   }
 
-  // What Sieve is given: the signals it has not seen, the open
-  // explorations and cards, the signals handled before and the things
-  // already on the page.
-  private inputOf(
-    unseen: KobbleSignal[],
-    all: KobbleSignal[],
-    things: SortGroup[],
-  ): SortInput {
-    return {
-      signals: unseen.map((signal) => ({
-        signal,
-        test: signal.step ? this.options.test(signal.step.test) : null,
-      })),
-      explorations: this.options
-        .explorations()
-        .filter((one) => one.status === "exploring"),
-      cards: this.options.cards(),
-      handled: handledOf(all),
-      dismissed: dismissedOf(this.records().sorting()),
-      things: things.map(({ id, title, type, topic }) => ({
-        id,
-        title,
-        type,
-        topic,
-      })),
-    };
-  }
-
   private async once(): Promise<void> {
     await this.options.prepare?.();
     const store = this.options.store();
     if (!store) return;
-    const all = store.all("signals");
-    const before = store.sorting();
-    const fresh = freshOf(store);
-    const seen = new Set(before.sorted);
-    const unseen = all.filter((one) => fresh.has(one.id) && !seen.has(one.id));
-    const things = stillOpen(before, fresh);
+    const round = new Round(store);
+    this.problem = null;
+    if (round.empty) return;
+    this.round = round;
+    this.options.changed();
+    const before = new Set(store.sorting().groups.map((one) => one.id));
     try {
-      const sorted =
-        unseen.length === 0
-          ? { groups: [], joins: new Map(), before: new Map() }
-          : await askSieve(
-              { claude: this.options.claude, project: this.options.project },
-              this.inputOf(unseen, all, things),
-            );
-      const planned = mergedOf(things, sorted);
-      await describeTouched(
-        { claude: this.options.claude, project: this.options.project },
-        planned,
-        sorted,
-        (signal) => ({
-          signal,
-          test: signal.step ? this.options.test(signal.step.test) : null,
-        }),
-        all,
-      );
-      const now = store.sorting();
-      const added = new Set(sorted.groups.map((one) => one.id));
-      // The new things go to the board.
-      const written = this.options.tickets
-        ? planned.map((one) =>
-            added.has(one.id) ? { ...one, ticket: WAITING } : one,
-          )
-        : planned;
-      store.saveSorting({
-        at: new Date().toISOString(),
-        sorted: [
-          ...new Set([...before.sorted, ...unseen.map((one) => one.id)]),
-        ],
-        groups: keptOf(written, sorted.groups, now.groups),
-        done: now.done,
+      await round.run(this.options.claude, {
+        store,
+        project: this.options.project,
+        factory: this.options.factory,
+        cards: this.options.cards,
+        explorations: this.options.explorations,
+        report: this.options.report,
+        test: this.options.test,
+        history: (words) => historyOf(this.options.project, words),
+        board: this.options.tickets !== undefined,
+        saved: this.options.changed,
       });
-      this.problem = null;
-      await this.options.tickets?.sync();
-      // The things this run made, as they came out: the bugs are tried out.
-      this.options.tryOut?.(sorted.groups.map((one) => one.id));
     } catch (error) {
       this.problem =
         error instanceof Refused
           ? error.message
           : `Sieve stopped: ${String(error)}`;
     }
+    // Written once, when the round is over, however it ended.
+    await this.options.tickets?.sync();
+    this.options.tryOut?.(
+      store
+        .sorting()
+        .groups.map((one) => one.id)
+        .filter((id) => !before.has(id)),
+    );
   }
 }

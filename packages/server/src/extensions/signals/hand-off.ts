@@ -10,7 +10,7 @@ import type { KobbleStore } from "@software-factory/core";
 import type { Cards } from "../../cards/cards.ts";
 import { addToCard, fixSignals, handOffToIssue } from "./actions.ts";
 import { closeTicket, issuesOf, movedInto } from "./issue-acts.ts";
-import type { SortGroup } from "./sort.ts";
+import type { SortGroup } from "./sorter-helpers.ts";
 import { tryOutCardText } from "./try-out-card.ts";
 
 // What was done: how it is told in Done, and where it went.

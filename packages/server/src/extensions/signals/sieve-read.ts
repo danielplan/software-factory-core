@@ -5,6 +5,7 @@ import type { KobbleSignal } from "@software-factory/core";
 import { Refused } from "../../refused.ts";
 import { momentOf } from "./card-words.ts";
 import { groupOf, type SieveDeps, signalOf, touched } from "./sieve-deps.ts";
+import { dismissedOf } from "./sorter-helpers.ts";
 
 const lines = (all: string[]): string => (all.length ? all.join("\n") : "none");
 
@@ -30,8 +31,13 @@ export function listSignals(deps: SieveDeps, all: boolean): string {
     .filter((one) => all || (one.status === "new" && !placed.has(one.id)));
   const texts = deps.store
     .all("interviews")
-    .filter((one) => one.signals.length === 0 && one.text)
-    .map((one) => `${one.id}: ${one.title} (nothing taken out yet)`);
+    .filter((one) => one.state === "reading" && one.text)
+    .map((one) => {
+      const taken = one.signals.length
+        ? `${String(one.signals.length)} taken out so far`
+        : "nothing taken out yet";
+      return `${one.id}: ${one.title} (${taken})`;
+    });
   return `${lines(signals.map(signalLine))}\n\nTexts to take signals out of:\n${lines(texts)}`;
 }
 
@@ -46,10 +52,16 @@ export function listTickets(deps: SieveDeps): string {
     ].join("; ");
     return `${one.id} [${marks}] ${one.title} (signals ${one.signals.join(", ")})`;
   });
-  const done = sorting.done.map((one) => {
-    const when = one.at ? " on " + one.at.slice(0, 10) : "";
-    return `${one.did}${when}: ${one.title}`;
-  });
+  const done = sorting.done
+    .filter((one) => one.did !== "dismissed")
+    .map((one) => `${one.did}: ${one.title}`)
+    .concat(
+      // Numbered for `again`, the last first.
+      dismissedOf(sorting).map(
+        (one, at) =>
+          `D-${String(at + 1)} dismissed on ${one.at.slice(0, 10)}: ${one.title}`,
+      ),
+    );
   return `${lines(open)}\n\nFinished and dismissed:\n${lines(done)}`;
 }
 
@@ -68,7 +80,8 @@ export function read(deps: SieveDeps, id: string): string {
   }
   if (id.startsWith("S-")) {
     const signal = signalOf(deps.store, id);
-    return [signalLine(signal), momentOf(signal, null)]
+    const test = signal.step ? deps.test?.(signal.step.test) : null;
+    return [signalLine(signal), momentOf(signal, test ?? null)]
       .filter(Boolean)
       .join("\n");
   }

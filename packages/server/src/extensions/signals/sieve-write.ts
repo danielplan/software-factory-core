@@ -1,26 +1,25 @@
-// Sieve's tools that change something: write ticket, put away, take out a
-// signal and remember. Kobble's promises are kept here, whatever Sieve's
+// Sieve's tools that change tickets: write ticket and put away. Kobble's promises are kept here, whatever Sieve's
 // files say: what people said is never changed, a quote must really be in the
 // text, what is put away has a reason, a ticket a person worked on is only
 // added to, and nothing people said goes to the board. A refusal says why, so
 // Sieve can try again. There is no tool to hand off, explore or dismiss.
 
-import { appendFileSync, copyFileSync, existsSync, mkdirSync } from "node:fs";
-import { dirname, join, resolve, sep } from "node:path";
+import { existsSync } from "node:fs";
+import { resolve, sep } from "node:path";
 
 import type { KobbleSignal } from "@software-factory/core";
-import { sieveFolder } from "@software-factory/skills";
 
 import { Refused } from "../../refused.ts";
+import { joining, kept } from "./sieve-join.ts";
 import {
   groupOf,
   save,
   type SieveDeps,
   signalOf,
-  touched,
   without,
 } from "./sieve-deps.ts";
-import type { SortGroup } from "./sort.ts";
+import { dismissedOf } from "./sorter-helpers.ts";
+import type { SortGroup } from "./sorter-helpers.ts";
 import { repeats } from "./ticket-text.ts";
 import { WAITING } from "./tickets.ts";
 
@@ -38,6 +37,13 @@ export type Asked = {
   question?: string;
   // The signals to put on it.
   signals?: string[];
+  // Other tickets one change answers too: their signals move onto this one.
+  joins?: string[];
+  // The open card (#N) or exploration (X-n) about the same thing.
+  card?: number;
+  exploration?: string;
+  // The dismissed one (D-1 …) this is heard again.
+  again?: string;
 };
 
 const WHY = {
@@ -110,7 +116,9 @@ function wordsOf(before: SortGroup, asked: Asked) {
 function wayOf(before: SortGroup, asked: Asked) {
   const type = asked.type ?? before.type;
   const way = asked.way ?? before.way;
-  const kind: SortGroup["kind"] = type === "bug" ? "handoff" : "explore";
+  // An open one is explored first; a clear or easy one can be handed off.
+  const open = way ? way === "open" : type !== "bug";
+  const kind: SortGroup["kind"] = open ? "explore" : "handoff";
   const standard = way ? WHY[way] : "";
   return {
     type,
@@ -119,6 +127,42 @@ function wayOf(before: SortGroup, asked: Asked) {
     ...(asked.agreed ? { agreed: asked.agreed.trim() } : {}),
     why: asked.question?.trim() || standard || before.why,
   };
+}
+
+// The card or exploration about the same thing: only one that is there.
+function aboutOf(deps: SieveDeps, asked: Asked) {
+  const { card, exploration } = asked;
+  if (
+    card !== undefined &&
+    !deps.cards().some((one) => one.number === card && !one.closed)
+  )
+    throw new Refused(`There is no open card #${String(card)}.`);
+  if (
+    exploration !== undefined &&
+    !deps.explorations().some((one) => one.id === exploration)
+  )
+    throw new Refused(`There is no exploration ${exploration}.`);
+  return {
+    ...(card === undefined ? {} : { card }),
+    ...(exploration === undefined ? {} : { exploration }),
+  };
+}
+
+// Heard again: the dismissed one Sieve named, when it was dismissed, and how
+// many people said it since (each interview, customer or persona once).
+function againOf(deps: SieveDeps, named: string, signals: string[]) {
+  const found = /^D-(\d+)$/.exec(named);
+  const before = found
+    ? dismissedOf(deps.store.sorting())[Number(found[1]) - 1]
+    : undefined;
+  if (!before) throw new Refused(`There is no dismissed ${named}.`);
+  const voices = new Set(
+    signals.map((id) => {
+      const one = signalOf(deps.store, id);
+      return one.interview ?? one.customer ?? one.persona ?? one.id;
+    }),
+  );
+  return { dismissed: before.at, people: Math.max(1, voices.size) };
 }
 
 // The ticket with what was asked, before any check.
@@ -159,19 +203,6 @@ function fresh(deps: SieveDeps, asked: Asked): SortGroup {
   };
 }
 
-// A person's ticket keeps its words: only signals are added.
-function checkKept(before: SortGroup, next: SortGroup): void {
-  if (!touched(before)) return;
-  const same =
-    next.title === before.title &&
-    next.detail === before.detail &&
-    next.topic === before.topic;
-  if (!same)
-    throw new Refused(
-      `A person has worked on ${before.id}: give only the signals to add to it.`,
-    );
-}
-
 export function writeTicket(deps: SieveDeps, asked: Asked): string {
   const before = asked.ticket
     ? groupOf(deps.store, asked.ticket)
@@ -179,25 +210,46 @@ export function writeTicket(deps: SieveDeps, asked: Asked): string {
   const added = waiting(deps, asked.signals ?? [])
     .map((one) => one.id)
     .filter((id) => !before.signals.includes(id));
-  const next = {
+  const signals = [...before.signals, ...added];
+  const draft = kept(before, {
     ...changed(before, asked),
-    signals: [...before.signals, ...added],
+    ...aboutOf(deps, asked),
+    ...(asked.again ? { again: againOf(deps, asked.again, signals) } : {}),
+    signals,
     fresh: asked.ticket ? added : [],
-  };
-  checkKept(before, next);
+  });
+  const join = joining(deps, draft, asked.joins ?? []);
+  const next = join.ticket;
   checkWords(deps, next);
   checkWay(deps, next);
   deps.doing(`Writing “${next.title}”`);
   // Each signal is on one ticket: it leaves the one it was on.
-  const groups = deps.store.sorting().groups;
+  const groups = deps.store
+    .sorting()
+    .groups.filter((one) => !join.ids.has(one.id));
   const others = without(
     groups.filter((one) => one.id !== before.id),
     new Set(added),
   );
   const at = groups.findIndex((one) => one.id === before.id);
   others.splice(at === -1 ? others.length : at, 0, next);
-  save(deps, others, added);
-  return `${next.id} is written, with ${String(next.signals.length)} signal(s).`;
+  const how = asked.ticket ? "added" : "new";
+  save(
+    deps,
+    others,
+    added.map((signal) => ({
+      signal,
+      how,
+      title: next.title,
+      ticket: next.id,
+    })),
+    join.closing,
+  );
+  const suggested =
+    next.proposals.length > before.proposals.length
+      ? " Your change to it is only suggested: the team says Yes or No."
+      : "";
+  return `${next.id} is written, with ${String(next.signals.length)} signal(s).${suggested}`;
 }
 
 export function putAway(
@@ -216,69 +268,15 @@ export function putAway(
       status: "dismissed",
       putAway: reason.trim(),
     });
-  save(deps, groups, ids);
+  save(
+    deps,
+    groups,
+    ids.map((signal) => ({
+      signal,
+      how: "away",
+      title: reason.trim(),
+      ticket: null,
+    })),
+  );
   return `Put away: ${ids.join(", ")}.`;
-}
-
-// Spaces and line breaks aside.
-const flat = (text: string): string => text.replace(/\s+/g, " ").trim();
-
-export type Taken = {
-  interview: string;
-  quote: string;
-  meant: string;
-  type: "bug" | "wish" | "feedback";
-};
-
-export function takeOut(deps: SieveDeps, asked: Taken): string {
-  const interview = deps.store.get("interviews", asked.interview);
-  if (!interview) throw new Refused(`There is no text ${asked.interview}.`);
-  const quote = flat(asked.quote);
-  if (!quote || !flat(interview.text).includes(quote))
-    throw new Refused(
-      "Those words are not in the text. Copy them exactly, from one place.",
-    );
-  const had = deps.store
-    .all("signals")
-    .find((one) => one.interview === interview.id && flat(one.text) === quote);
-  if (had) return `That was taken out before: ${had.id}.`;
-  deps.doing("Reading an interview");
-  const [made] = deps.report([
-    {
-      type: asked.type === "wish" ? "request" : asked.type,
-      source: "interview",
-      sourceId: interview.id,
-      customer: null,
-      persona: null,
-      at: interview.at,
-      text: asked.quote.trim(),
-      status: "new",
-      to: null,
-      interview: interview.id,
-      summary: asked.meant.trim().slice(0, 200),
-    },
-  ]);
-  if (!made) throw new Refused("It could not be kept.");
-  deps.store.put("interviews", {
-    ...interview,
-    signals: [...interview.signals, made.id],
-  });
-  deps.saved();
-  return `Taken out: ${made.id}.`;
-}
-
-const OUR_WAY = join("docs", "our-way.md");
-
-// Adds a line to the project's "Our way", made from Kobble's the first time.
-export function remember(deps: SieveDeps, line: string): string {
-  const said = flat(line);
-  if (!said) throw new Refused("There is nothing to remember.");
-  const file = join(deps.factory, "sieve", OUR_WAY);
-  if (!existsSync(file)) {
-    mkdirSync(dirname(file), { recursive: true });
-    copyFileSync(join(sieveFolder, OUR_WAY), file);
-  }
-  appendFileSync(file, `\n- ${said}\n`);
-  deps.doing("Remembering how you want it");
-  return "Remembered.";
 }

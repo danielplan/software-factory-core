@@ -7,7 +7,7 @@
 import type { KobbleSignal } from "@software-factory/core";
 
 import { cardSource } from "./card-words.ts";
-import type { SortGroup } from "./sort.ts";
+import type { SortGroup } from "./sorter-helpers.ts";
 
 // Marks an issue as Sieve's own ticket, so it is never read as a signal.
 export const TICKET_MARK = "<!-- factory:sieve-ticket -->";

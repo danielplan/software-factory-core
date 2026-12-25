@@ -129,5 +129,22 @@ export const sortingSchema = z.strictObject({
   sorted: z.array(text),
   groups: z.array(sortGroupSchema),
   done: z.array(sortDoneSchema),
+  // Where each signal of the last round went, for "What went where": onto a
+  // new ticket, onto one that was there, or put away (no ticket).
+  last: z
+    .array(
+      z.strictObject({
+        signal: text,
+        how: z.enum(["new", "added", "away"]),
+        title: z.string(),
+        ticket: text.nullable(),
+      }),
+    )
+    .optional(),
+  // Tickets joined into another: their issues wait to be closed on the board
+  // with "Moved into #N".
+  closing: z
+    .array(z.strictObject({ number: z.number().int().positive(), into: text }))
+    .optional(),
 });
 export type Sorting = z.infer<typeof sortingSchema>;

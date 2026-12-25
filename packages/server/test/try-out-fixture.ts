@@ -4,7 +4,7 @@ import { join } from "node:path";
 import type { Claude, KobbleSignal, RunOptions } from "@software-factory/core";
 
 import type { TryCopy, WorkPlug } from "../src/plugs/work.ts";
-import type { SortGroup } from "../src/extensions/signals/sort.ts";
+import type { SortGroup } from "../src/extensions/signals/sorter-helpers.ts";
 import { TryOuts } from "../src/extensions/signals/try-out.ts";
 import { acme } from "./sort-fixture.ts";
 

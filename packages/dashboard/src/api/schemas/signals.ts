@@ -68,6 +68,25 @@ const sortingViewSchema = z.object({
   ),
   unsorted: z.array(z.string()),
   problem: z.string().nullable(),
+  // While Sieve goes through them.
+  doing: z.string().nullable().default(null),
+  progress: z
+    .object({ done: z.number(), of: z.number() })
+    .nullable()
+    .default(null),
+  // The texts it still has to take signals out of.
+  texts: z.number().default(0),
+  // Where each signal of the last round went.
+  last: z
+    .array(
+      z.object({
+        signal: z.string(),
+        how: z.enum(["new", "added", "away"]),
+        title: z.string(),
+        ticket: z.string().nullable(),
+      }),
+    )
+    .default([]),
 }) satisfies z.ZodType<ServedSorting>;
 
 // An interview being brought in or read, without what was said (it stays

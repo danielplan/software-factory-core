@@ -10,8 +10,8 @@ import type { KobbleSignal, KobbleStore } from "@software-factory/core";
 
 import type { CardView } from "../../api.ts";
 import type { Cards } from "../../cards/cards.ts";
-import { issuesOf } from "./issue-acts.ts";
-import type { SortGroup } from "./sort.ts";
+import { closeTicket, issuesOf } from "./issue-acts.ts";
+import type { SortGroup } from "./sorter-helpers.ts";
 import { isGroupLabel, ticketOf, type Written } from "./ticket-text.ts";
 
 export type Ticket = NonNullable<SortGroup["ticket"]>;
@@ -94,6 +94,30 @@ export class Tickets {
     return this.options.store()?.sorting().groups ?? [];
   }
 
+  // Tickets joined into another: closed, once that one has its issue.
+  private async closeJoined(): Promise<void> {
+    const store = this.options.store();
+    for (const { number, into } of store?.sorting().closing ?? []) {
+      const to = this.groups().find((one) => one.id === into)?.ticket?.number;
+      if (!to) continue;
+      try {
+        await closeTicket(
+          this.options.cards(),
+          number,
+          `Moved into #${String(to)}`,
+        );
+      } catch {
+        continue;
+      }
+      const sorting = store?.sorting();
+      if (sorting)
+        store?.saveSorting({
+          ...sorting,
+          closing: sorting.closing?.filter((one) => one.number !== number),
+        });
+    }
+  }
+
   private async once(): Promise<void> {
     let changed = false;
     for (const { id } of this.groups()) {
@@ -107,6 +131,7 @@ export class Tickets {
         // No board, or it did not answer: it waits and is sent later.
       }
     }
+    await this.closeJoined();
     if (changed) this.options.changed();
   }
 

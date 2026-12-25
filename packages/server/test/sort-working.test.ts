@@ -4,9 +4,10 @@ import { test } from "node:test";
 import type { KobbleStore } from "@software-factory/core";
 
 import type { Cards } from "../src/cards/cards.ts";
-import { Sorter } from "../src/extensions/signals/sorter.ts";
+import type { Sorter } from "../src/extensions/signals/sorter.ts";
 import { signalsView } from "../src/extensions/signals/views.ts";
-import { standIn } from "./pretend-claude.ts";
+import { sieving, writes } from "./pretend-sieve.ts";
+import { sorterOn } from "./sorter-fixture.ts";
 import { acme } from "./sort-fixture.ts";
 
 // While a thing is handed off or dismissed, the server keeps it on the page
@@ -31,13 +32,8 @@ const TWO_BUGS = JSON.stringify({
 async function sorted() {
   const { store, factory } = acme();
   let changes = 0;
-  const sorter = new Sorter({
-    claude: standIn([TWO_BUGS, null]).claude,
-    project: factory,
-    store: () => store,
-    explorations: () => [],
+  const sorter = sorterOn(store, factory, sieving([writes(TWO_BUGS)]).claude, {
     cards: () => [],
-    test: () => null,
     changed: () => {
       changes += 1;
     },

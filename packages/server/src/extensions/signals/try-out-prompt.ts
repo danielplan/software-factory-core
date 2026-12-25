@@ -10,7 +10,7 @@ import { guidesFolder, skillsFolder } from "@software-factory/skills";
 
 import type { TryCopy } from "../../plugs/work.ts";
 import { cardSource, cardWords, momentOf } from "./card-words.ts";
-import type { SortGroup } from "./sort.ts";
+import type { SortGroup } from "./sorter-helpers.ts";
 
 // The guide, then the skill it follows, without its frontmatter.
 export function tryOutInstructions(): string {

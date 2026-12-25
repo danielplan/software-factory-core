@@ -27,7 +27,7 @@ import {
 import type { NewSignal } from "../../plugs/signals.ts";
 import { CopyProblem, type TryCopy, type WorkPlug } from "../../plugs/work.ts";
 import { Refused } from "../../refused.ts";
-import type { SortGroup } from "./sort.ts";
+import type { SortGroup } from "./sorter-helpers.ts";
 import {
   couldNot,
   keepPictures,

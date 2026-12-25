@@ -2,27 +2,22 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import type { KobbleStore } from "@software-factory/core";
+import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { join } from "node:path";
 
-import { Sorter } from "../src/extensions/signals/sorter.ts";
 import { boardOf, card, cardsOf, store, syncOf } from "./backlog-board.ts";
 import { plugsOf } from "./plugs.ts";
-import { standIn } from "./pretend-claude.ts";
+import { sieving, type Thing, written } from "./pretend-sieve.ts";
+import { sorterOn } from "./sorter-fixture.ts";
 
 // Sieve's buttons on a thing with issues in it.
 
 // Sieve's one thing: all of these signals.
-function sorterOf(records: KobbleStore, answer: object) {
-  const { claude } = standIn([JSON.stringify(answer)]);
-  return new Sorter({
-    claude,
-    project: tmpdir(),
-    store: () => records,
-    explorations: () => [],
-    cards: () => [{ number: 41, title: "Basket" }],
-    test: () => null,
-    changed: () => {},
-  });
+function sorterOf(records: KobbleStore, thing: Thing) {
+  const factory = mkdtempSync(join(tmpdir(), "buttons-"));
+  const { claude } = sieving([[written(thing)]]);
+  return sorterOn(records, factory, claude);
 }
 
 async function sorted(
@@ -54,16 +49,11 @@ async function sorted(
         .map((one) => one.id),
     );
   const sorter = sorterOf(records, {
-    things: [
-      {
-        title: "Gloves",
-        why: "Clear.",
-        signals: ids,
-        type: kind === "handoff" ? "bug" : "wish",
-        card: more.card ?? null,
-        exploration: null,
-      },
-    ],
+    title: "Gloves",
+    why: "Clear.",
+    signals: ids,
+    type: kind === "handoff" ? "bug" : "wish",
+    card: more.card ?? null,
   });
   await sorter.sort();
   return { records, sorter, cards, calls };

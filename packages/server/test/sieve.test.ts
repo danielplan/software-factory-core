@@ -2,65 +2,23 @@
 // agent tries, and what it places is saved at once.
 
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import type { Claude, KobbleStore } from "@software-factory/core";
+import { join } from "node:path";
+
+import type { KobbleStore } from "@software-factory/core";
 import { describe, it } from "node:test";
 
-import type { SieveDeps } from "../src/extensions/signals/sieve-deps.ts";
-import {
-  instructionsOf,
-  sieveFiles,
-} from "../src/extensions/signals/sieve-folder.ts";
 import {
   listSignals,
   listTickets,
   read,
   search,
 } from "../src/extensions/signals/sieve-read.ts";
-import { runSieve } from "../src/extensions/signals/sieve-run.ts";
-import {
-  putAway,
-  remember,
-  takeOut,
-  writeTicket,
-} from "../src/extensions/signals/sieve-write.ts";
-import { historyOf } from "../src/extensions/signals/sieve-history.ts";
-import { git } from "./git-project.ts";
-import { acme } from "./sort-fixture.ts";
 
-function setup(over: Partial<SieveDeps> = {}) {
-  const { store, factory } = acme();
-  const deps: SieveDeps = {
-    store,
-    project: factory,
-    factory,
-    cards: () => [
-      { number: 41, title: "The basket", stage: "done", closed: false },
-    ],
-    explorations: () => [
-      { id: "X-1", title: "A basket that stays", status: "exploring" },
-    ],
-    report: (signals) =>
-      signals.map((one) =>
-        store.put("signals", {
-          ...one,
-          id: store.nextId("signals"),
-          already: null,
-        }),
-      ),
-    history: () => Promise.resolve(""),
-    board: true,
-    saved: () => {},
-    doing: () => {},
-    stopped: () => false,
-    ...over,
-  };
-  return { deps, store, factory };
-}
+import { takeOut } from "../src/extensions/signals/sieve-take.ts";
+import { putAway, writeTicket } from "../src/extensions/signals/sieve-write.ts";
+
+import { setup } from "./sieve-fixture.ts";
 
 const TICKET = {
   title: "The basket is empty later",
@@ -73,55 +31,6 @@ const TICKET = {
 
 const statusOf = (store: KobbleStore, id: string) =>
   store.get("signals", id)?.status;
-
-describe("Sieve's folder", () => {
-  it("lets a project replace a file and add one", () => {
-    const { factory } = setup();
-    const write = (name: string, text: string) => {
-      const file = join(factory, "sieve", name);
-      mkdirSync(dirname(file), { recursive: true });
-      writeFileSync(file, text);
-    };
-    write("docs/tickets.md", "Ours.");
-    write("docs/more.md", "Also ours.");
-    const files = sieveFiles(factory);
-    assert.deepEqual(
-      files.map((one) => one.name),
-      [
-        "SKILL.md",
-        "docs/already-known.md",
-        "docs/interviews.md",
-        "docs/more.md",
-        "docs/our-way.md",
-        "docs/tickets.md",
-        "tools.md",
-      ],
-    );
-    assert.deepEqual(
-      files.find((one) => one.name === "docs/tickets.md"),
-      {
-        name: "docs/tickets.md",
-        own: true,
-        text: "Ours.",
-      },
-    );
-    assert.ok(instructionsOf(files).includes("You are Sieve."));
-  });
-
-  it("remembers in the project's own page, made from Kobble's", () => {
-    const { deps, factory } = setup();
-    remember(deps, "Three sentences\nare enough.");
-    remember(deps, "Write in Italian.");
-    const page = readFileSync(join(factory, "sieve/docs/our-way.md"), "utf8");
-    assert.ok(page.includes("# Our way"));
-    assert.ok(page.includes("- Three sentences are enough.\n"));
-    assert.ok(page.includes("- Write in Italian.\n"));
-    assert.throws(
-      () => remember(deps, "  "),
-      new RegExp("nothing to remember"),
-    );
-  });
-});
 
 describe("write ticket", () => {
   it("saves the ticket and marks its signals at once", () => {
@@ -162,9 +71,19 @@ describe("write ticket", () => {
       groups: sorting.groups.map((one) => ({ ...one, moved: true })),
     });
     assert.throws(
-      () => writeTicket(deps, { ticket: "G-1", title: "Other" }),
+      () => writeTicket(deps, { ticket: "G-1", text: "Other words." }),
       new RegExp("only the signals to add"),
     );
+    // A better title is only a suggestion.
+    assert.ok(
+      writeTicket(deps, { ticket: "G-1", title: "Other" }).includes(
+        "only suggested",
+      ),
+    );
+    assert.equal(store.sorting().groups[0]?.title, TICKET.title);
+    assert.partialDeepStrictEqual(store.sorting().groups[0]?.proposals, [
+      { act: "rename", title: "Other" },
+    ]);
     assert.throws(
       () => putAway(deps, ["S-0002"], "no"),
       new RegExp("its signals stay"),
@@ -174,6 +93,69 @@ describe("write ticket", () => {
       title: TICKET.title,
       signals: ["S-0002", "S-0003"],
       fresh: ["S-0003"],
+    });
+  });
+
+  it("joins a ticket into another, and leaves the board's issue to be closed", () => {
+    const { deps, store } = setup();
+    writeTicket(deps, TICKET);
+    writeTicket(deps, { ...TICKET, title: "Delivery", signals: ["S-0003"] });
+    const sorting = store.sorting();
+    const ticket = {
+      number: 12,
+      url: "https://example.com/12",
+      borrowed: false,
+      wrote: null,
+      theirs: false,
+    };
+    store.saveSorting({
+      ...sorting,
+      groups: sorting.groups.map((one) =>
+        one.id === "G-2" ? { ...one, ticket } : one,
+      ),
+    });
+    writeTicket(deps, { ticket: "G-1", joins: ["G-2"] });
+    assert.deepEqual(
+      store.sorting().groups.map((one) => [one.id, one.signals]),
+      [["G-1", ["S-0002", "S-0003"]]],
+    );
+    assert.deepEqual(store.sorting().closing, [{ number: 12, into: "G-1" }]);
+    assert.throws(
+      () => writeTicket(deps, { ticket: "G-1", joins: ["G-1"] }),
+      new RegExp("join itself"),
+    );
+  });
+
+  it("names a dismissed one heard again, and only cards and explorations that are there", () => {
+    const { deps, store } = setup();
+    store.saveSorting({
+      ...store.sorting(),
+      done: [
+        {
+          did: "dismissed",
+          id: null,
+          title: "Dark mode",
+          at: "2026-12-03T10:00:00.000Z",
+        },
+      ],
+    });
+    assert.ok(listTickets(deps).includes("D-1 dismissed on 2026-12-03"));
+    assert.throws(
+      () => writeTicket(deps, { ...TICKET, again: "D-7" }),
+      new RegExp("no dismissed D-7"),
+    );
+    assert.throws(
+      () => writeTicket(deps, { ...TICKET, card: 9 }),
+      new RegExp("no open card #9"),
+    );
+    assert.throws(
+      () => writeTicket(deps, { ...TICKET, exploration: "X-9" }),
+      new RegExp("no exploration X-9"),
+    );
+    writeTicket(deps, { ...TICKET, again: "D-1", card: 41 });
+    assert.partialDeepStrictEqual(store.sorting().groups[0], {
+      again: { dismissed: "2026-12-03T10:00:00.000Z", people: 1 },
+      card: 41,
     });
   });
 
@@ -259,7 +241,7 @@ describe("put away and take out", () => {
       at: "2026-01-02T10:00:00.000Z",
       medium: "text",
       file: null,
-      state: "read",
+      state: "reading",
       text: "Well.\nI cannot find   where the prices are kept. That is it.",
       problem: null,
       signals: [],
@@ -301,85 +283,5 @@ describe("what Sieve can look at", () => {
     assert.ok(found.includes("X-1 (exploring)"));
     assert.ok(found.includes("abc fixed"));
     await assert.rejects(search(deps, "a"), new RegExp("Give a word"));
-  });
-});
-
-describe("the product's history", () => {
-  it("says which release holds a change, and nothing without one", async () => {
-    const { factory } = setup();
-    assert.equal(await historyOf(factory, "basket"), "");
-    git(factory, "init", "-q");
-    git(factory, "config", "user.email", "test@example.com");
-    git(factory, "config", "user.name", "Pia");
-    git(factory, "commit", "-q", "--allow-empty", "-m", "Keep the basket");
-    git(factory, "tag", "v1.0.0");
-    git(
-      factory,
-      "commit",
-      "-q",
-      "--allow-empty",
-      "-m",
-      "Basket on two devices",
-    );
-    const found = await historyOf(factory, "basket");
-    assert.match(found, /Keep the basket \(released in v1.0.0\)/);
-    assert.match(found, /two devices \(not released yet\)/);
-    assert.equal(await historyOf(factory, "a"), "");
-  });
-});
-
-describe("Sieve's run", () => {
-  it("gives the agent its files and tools, and Stop ends them", async () => {
-    let stopped = false;
-    const { deps, store } = setup({ stopped: () => stopped });
-    const said: string[] = [];
-    const claude = {
-      run: async (options: Parameters<Claude["run"]>[0]) => {
-        const { mcp, instructions } = options;
-        if (!mcp) throw new Error("no tools");
-        assert.ok(instructions?.includes("# Sieve's tools"));
-        const client = new Client({ name: "agent", version: "1.0.0" });
-        await client.connect(
-          new StreamableHTTPClientTransport(new URL(mcp.url), {
-            requestInit: { headers: mcp.headers },
-          }),
-        );
-        const call = async (
-          name: string,
-          input: Record<string, unknown> = {},
-        ) => {
-          const result = await client.callTool({ name, arguments: input });
-          said.push(JSON.stringify(result.content));
-        };
-        await call("list_signals");
-        await call("list_tickets");
-        await call("write_ticket", TICKET);
-        await call("read", { id: "G-1" });
-        await call("search", { words: "basket" });
-        await call("remember", { line: "Short texts." });
-        await call("take_out_a_signal", {
-          interview: "I-0009",
-          quote: "x",
-          meant: "x",
-          type: "bug",
-        });
-        stopped = true;
-        await call("put_away", { signals: ["S-0003"], reason: "no" });
-        await client.close();
-        return { ok: true, text: "" };
-      },
-    } as unknown as Claude;
-    await runSieve(claude, deps);
-    assert.ok(said.at(-1)?.includes("Stop was pressed"));
-    assert.equal(store.sorting().groups.length, 1);
-    assert.equal(statusOf(store, "S-0003"), "new");
-  });
-
-  it("says why when the agent could not run", async () => {
-    const { deps } = setup();
-    const claude = {
-      run: () => Promise.resolve({ ok: false, error: "no access" }),
-    } as unknown as Claude;
-    await assert.rejects(runSieve(claude, deps), new RegExp("no access"));
   });
 });

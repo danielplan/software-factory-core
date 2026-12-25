@@ -4,11 +4,12 @@ import type {
   Exploration,
   KobbleSignal,
   KobbleStore,
+  PersonaTest,
 } from "@software-factory/core";
 
 import type { SignalsPlug } from "../../plugs/signals.ts";
 import { Refused } from "../../refused.ts";
-import type { SortGroup } from "./sort.ts";
+import type { SortGroup, Sorting } from "./sorter-helpers.ts";
 
 export type SieveCard = {
   number: number;
@@ -25,6 +26,8 @@ export type SieveDeps = {
   cards: () => SieveCard[];
   explorations: () => Pick<Exploration, "id" | "title" | "status">[];
   report: SignalsPlug["report"];
+  // The test a signal came from, to show the moment it happened.
+  test?: (id: string) => PersonaTest | null;
   // The changes that say "clearly" what was released: the product's history.
   history: (words: string) => Promise<string>;
   // Whether a new ticket is to be written to the board.
@@ -53,18 +56,31 @@ export function groupOf(store: KobbleStore, id: string): SortGroup {
 export const touched = (group: SortGroup): boolean =>
   group.moved || group.ticket?.theirs === true;
 
-// Saves the tickets, and marks the signals as gone through.
+// Where signals just placed went.
+export type Placed = NonNullable<Sorting["last"]>[number];
+
+// Saves the tickets, marks the signals as gone through and keeps where they
+// went; `closing` adds tickets joined into another.
 export function save(
   deps: SieveDeps,
   groups: SortGroup[],
-  placed: string[],
+  placed: Placed[],
+  closing: NonNullable<Sorting["closing"]> = [],
 ): void {
   const sorting = deps.store.sorting();
+  const ids = placed.map((one) => one.signal);
   deps.store.saveSorting({
     ...sorting,
     at: new Date().toISOString(),
-    sorted: [...new Set([...sorting.sorted, ...placed])],
+    sorted: [...new Set([...sorting.sorted, ...ids])],
     groups,
+    last: [
+      ...(sorting.last ?? []).filter((one) => !ids.includes(one.signal)),
+      ...placed,
+    ],
+    ...(closing.length
+      ? { closing: [...(sorting.closing ?? []), ...closing] }
+      : {}),
   });
   deps.saved();
 }

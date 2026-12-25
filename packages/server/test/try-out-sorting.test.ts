@@ -6,11 +6,10 @@ import { test } from "node:test";
 import type { KobbleStore, TryOut } from "@software-factory/core";
 
 import type { Cards } from "../src/cards/cards.ts";
-import { keptOf } from "../src/extensions/signals/sorter-helpers.ts";
-import { Sorter } from "../src/extensions/signals/sorter.ts";
 import { tryOutShots } from "@software-factory/core";
-import { acme, SAID, wordsSaid } from "./sort-fixture.ts";
-import { standIn } from "./pretend-claude.ts";
+import { sieving, writes } from "./pretend-sieve.ts";
+import { acme, SAID } from "./sort-fixture.ts";
+import { sorterOn } from "./sorter-fixture.ts";
 
 // What Sieve's run and the hand-off do with a try-out: a bug the run made is
 // tried out, a result stays when a run saves, the card uses it.
@@ -28,29 +27,19 @@ const SEEN: TryOut = {
   others: [],
 };
 
-function sorterOf(store: KobbleStore, factory: string, answers: string[]) {
-  const { claude } = standIn(answers);
+function sorterOf(store: KobbleStore, factory: string) {
   const tried: string[][] = [];
-  const sorter = new Sorter({
-    claude,
-    project: factory,
-    store: () => store,
-    explorations: () => [],
+  const { claude } = sieving([writes(SAID)]);
+  const sorter = sorterOn(store, factory, claude, {
     cards: () => [],
-    test: () => null,
     tryOut: (ids) => tried.push(ids),
-    changed: () => undefined,
   });
   return { sorter, tried };
 }
 
 test("a run tells which things it made, so its bugs are tried out; a wish is among them too, for the try-out to refuse", async () => {
   const { store, factory } = acme();
-  const { sorter, tried } = sorterOf(store, factory, [
-    SAID,
-    wordsSaid("The basket forgets", "bug"),
-    wordsSaid("Delivery hour", "wish"),
-  ]);
+  const { sorter, tried } = sorterOf(store, factory);
   await sorter.sort();
   assert.deepEqual(tried, [["G-1", "G-2"]]);
   assert.deepEqual(
@@ -62,42 +51,9 @@ test("a run tells which things it made, so its bugs are tried out; a wish is amo
   );
 });
 
-test("a try-out that ended while Sieve read stays with its thing", () => {
-  const group = {
-    id: "G-1",
-    title: "T",
-    why: "W",
-    signals: ["S-0002"],
-    kind: "handoff" as const,
-    topic: null,
-    about: "",
-    detail: "",
-    type: "bug" as const,
-    area: null,
-    proposals: [],
-    again: null,
-    card: null,
-    exploration: null,
-    moved: false,
-    fresh: [],
-    tryOut: null,
-  };
-  const kept = keptOf(
-    [group, { ...group, id: "G-2" }],
-    [{ ...group, id: "G-2" }],
-    [{ ...group, tryOut: SEEN }],
-  );
-  assert.equal(kept[0]?.tryOut?.state, "seen");
-  assert.equal(kept[1]?.tryOut, null);
-});
-
 test("Hand off on a seen bug: the card has the steps, what happened and the picture, and no cause", async () => {
   const { store, factory } = acme();
-  const { sorter } = sorterOf(store, factory, [
-    SAID,
-    wordsSaid("The basket forgets", "bug"),
-    wordsSaid("Delivery hour", "wish"),
-  ]);
+  const { sorter } = sorterOf(store, factory);
   await sorter.sort();
   const sorting = store.sorting();
   store.saveSorting({

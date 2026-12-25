@@ -208,6 +208,10 @@ function groupRoutes(host: Host, sorter: Sorter): Record<string, Route> {
       void sorter.sort();
       return { sorting: sorter.view() };
     },
+    "POST /api/kobble/signals/stop": () => {
+      sorter.stop();
+      return { sorting: sorter.view() };
+    },
     // The things from before tickets, put on the board too.
     "POST /api/kobble/signals/tickets": changing(async () => {
       host.cards();

@@ -8,7 +8,8 @@ import { toolAnswer } from "../../mcp.ts";
 import { Refused } from "../../refused.ts";
 import type { SieveDeps } from "./sieve-deps.ts";
 import { listSignals, listTickets, read, search } from "./sieve-read.ts";
-import { putAway, remember, takeOut, writeTicket } from "./sieve-write.ts";
+import { remember, takeOut } from "./sieve-take.ts";
+import { putAway, writeTicket } from "./sieve-write.ts";
 
 const kind = z.enum(["bug", "wish", "feedback"]);
 
@@ -25,6 +26,13 @@ const TICKET = {
     .describe("clear: the file of the product, or the card (#41)."),
   question: z.string().optional().describe("open: the question to decide."),
   signals: z.array(z.string()).optional().describe("Signals to put on it."),
+  joins: z
+    .array(z.string())
+    .optional()
+    .describe("Other tickets one change answers too: joined into this one."),
+  card: z.number().int().optional().describe("The open card about the same."),
+  exploration: z.string().optional().describe("X-1: the one about the same."),
+  again: z.string().optional().describe("D-1: the dismissed one, heard again."),
 };
 
 export function sieveServer(deps: SieveDeps): McpServer {

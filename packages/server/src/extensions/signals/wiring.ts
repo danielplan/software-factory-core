@@ -4,7 +4,6 @@
 import type { BacklogSync } from "./backlog.ts";
 import type { Host } from "../../plugs/extension.ts";
 import { Interviews } from "./interviews.ts";
-import { readInterview } from "./read-interview.ts";
 import { signalsOffer } from "./offer.ts";
 import { Sorter } from "./sorter.ts";
 import { Tickets } from "./tickets.ts";
@@ -55,19 +54,23 @@ function sorterOf(
     tickets,
     claude: host.claude,
     project: host.project,
+    factory: host.factory,
+    report: signalsOffer(host.store, () => host.plug("ideas")).report,
     store: host.records,
     explorations: () => host.plug("ideas")?.all() ?? [],
-    // The open cards on the board, as the builder last read it: not the
-    // Backlog's ideas, which are signals themselves.
+    // The board's cards as the builder last read them: not the Backlog's
+    // ideas, which are signals themselves.
     cards: () => {
       const work = host.plug("work");
       const ideas = new Set((work?.ideas() ?? []).map((one) => one.number));
       return (work?.view()?.cards ?? [])
-        .filter(
-          (card) =>
-            !card.closed && card.stage !== "done" && !ideas.has(card.number),
-        )
-        .map(({ number, title }) => ({ number, title }));
+        .filter((card) => !ideas.has(card.number))
+        .map(({ number, title, stage, closed }) => ({
+          number,
+          title,
+          stage,
+          closed,
+        }));
     },
     prepare: () => backlog.run(),
     test: (id) => host.plug("tests")?.of([id])[0] ?? null,
@@ -83,15 +86,13 @@ function sorterOf(
 // Interviews put in: read here, transcribed here, made into signals, and
 // Sieve goes through them (interviews.ts).
 export function interviewsOf(host: Host, sorter: Sorter): Interviews {
-  const ideas = () => host.plug("ideas");
-  const { report } = signalsOffer(host.store, ideas);
   return new Interviews({
     store: host.store,
     transcribe: whisperTranscriber(),
-    read: (interview) =>
-      readInterview({ claude: host.claude, project: host.project }, interview),
-    report,
-    sort: () => sorter.sort(),
+    sort: async () => {
+      await sorter.sort();
+      return sorter.view().problem;
+    },
     changed: () => {
       host.changed("signals");
     },

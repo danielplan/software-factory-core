@@ -41,11 +41,11 @@ test("a ticket holds Sieve's words, the count and the sources, and its mark", ()
     signal({ id: "S-0002", source: "errors", text: "Timeout" }),
   ]);
   assert.equal(written?.title, thing.title);
-  assert.match(written?.body ?? "", /The checks should be quick/);
-  assert.match(written?.body ?? "", /Heard 2 times: an interview, errors\./);
-  assert.ok(written?.body.includes(TICKET_MARK));
-  assert.doesNotMatch(written?.body ?? "", /coffee/);
-  assert.equal(written?.group, "group: Checking");
+  assert.match(written.body, /The checks should be quick/);
+  assert.match(written.body, /Heard 2 times: an interview, errors\./);
+  assert.ok(written.body.includes(TICKET_MARK));
+  assert.doesNotMatch(written.body, /coffee/);
+  assert.equal(written.group, "group: Checking");
 });
 
 test("a text that repeats what somebody said is left out; a title that does keeps the ticket here", () => {
