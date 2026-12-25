@@ -118,6 +118,16 @@ export async function beforeSending(
   }
   const answer = await on.thinking(id, () => read(on, id, plan));
   if (answer && answer.found === null) return null;
+  return warn(on, id, hash, answer);
+}
+
+// What was found (or that it could not read), said in the chat.
+function warn(
+  on: SendingOn,
+  id: string,
+  plan: string,
+  answer: z.infer<typeof answerSchema> | null,
+): Stopped {
   const failed = answer === null;
   const text = answer?.found ?? "";
   const left = answer?.left ?? [];
@@ -125,7 +135,7 @@ export async function beforeSending(
     from: "expert",
     text,
     sending: {
-      plan: hash,
+      plan,
       ...(failed ? { failed: true } : {}),
       ...(left.length > 0 ? { left } : {}),
     },
