@@ -4,7 +4,7 @@
 // the factory's skills work in a coding agent too, not only in the
 // factory's own pages. The factory owns these skills: each upgrade replaces
 // them as a whole, so nobody edits them in a project. A company's own
-// conventions and lessons go in its knowledge base, which the skills read.
+// conventions go in its knowledge base, which the skills read.
 // A project's own skill with the same name is moved aside into the factory
 // folder (replaced-skills/), so its lessons can be carried into the
 // knowledge base, and the factory's takes its place. A skill the factory
@@ -34,7 +34,7 @@ const MARK = ".from-software-factory";
 
 export const REPLACED_FOLDER = "replaced-skills";
 const MARK_TEXT = `Put here by the software factory and replaced as a whole at every upgrade: do not edit it here.
-Your own conventions and lessons go in the knowledge base (docs/reference/conventions/ and docs/reference/lessons/), which the skills read.
+Your own conventions go in the knowledge base (docs/reference/conventions/), which the skills read.
 `;
 
 // The factory's skills that it no longer ships (a skill renamed or

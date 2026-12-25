@@ -5,6 +5,8 @@
 import { withoutFinish } from "./finish-mark.ts";
 import { withoutReviewMarks } from "./review-note.ts";
 
+// A new kind of report on a card is a new kind here and in REPORTS, with its
+// words in the card's history: written as `progress`, it reads as a session.
 export const NOTES = [
   "question",
   "plan-agreed",

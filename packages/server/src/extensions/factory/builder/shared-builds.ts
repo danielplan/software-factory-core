@@ -6,7 +6,9 @@
 // copy made again), fails them for nothing and a round of fixing finds
 // nothing to fix. It runs once for each version of the product's code: what
 // it was last run for is kept beside the copy's packages, so a copy made
-// again, whose packages are installed afresh, runs it again.
+// again, whose packages are installed afresh, runs it again. Only the
+// product's own code counts: a command that reads another product's code is
+// not run again when only that changes.
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";

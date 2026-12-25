@@ -44,7 +44,11 @@ test("only the extension that owns a collection of records names it in a store c
       return [`${relative(SRC, file)} names "${kind ?? ""}"`];
     }),
   );
-  assert.deepEqual(strays, []);
+  assert.deepEqual(
+    strays,
+    [],
+    "Ask the owning extension through a helper of its own instead of naming its records.",
+  );
 });
 
 test("the check finds a collection named outside its extension", () => {

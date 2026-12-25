@@ -55,6 +55,9 @@ export function useFactoryState(): {
   const [update, setUpdate] = useState<Update>("none");
   useEffect(() => {
     // EventSource tries again by itself when the connection drops.
+    // A state faked in a browser test is undone by the stream: answer
+    // /api/events with a handler that never ends (an aborted one reads as
+    // "the factory's window seems closed").
     const events = new EventSource(inProject("/api/events", project));
     events.onmessage = (event: MessageEvent<string>) => {
       took(event.data);

@@ -32,6 +32,8 @@ export function pretendClaude(
         throw new Error("A warm conversation needs a session id.");
       seen.push(options);
       const turn = turns[seen.length - 1];
+      // A run past the last turn fails, as with no claude: how a test makes a
+      // kobold's run fail.
       if (!turn) return { ok: false, text: "", error: "spawn claude ENOENT" };
       const mcp = options.mcp;
       const calls =

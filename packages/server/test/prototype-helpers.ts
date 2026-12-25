@@ -83,6 +83,8 @@ export function prototypesOf(
 
 // Long enough for a computer busy with other copies' checks (a turn that takes
 // two seconds alone once passed a minute), and under the suite's own limit.
+// Waiting for a file a shell writes, wait for what is in it: `>` makes the
+// file before anything is written.
 export async function until(done: () => boolean): Promise<void> {
   const stop = Date.now() + 100_000;
   while (!done()) {
