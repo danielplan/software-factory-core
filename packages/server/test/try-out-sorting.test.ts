@@ -8,13 +8,12 @@ import type { KobbleStore, TryOut } from "@software-factory/core";
 import type { Cards } from "../src/cards/cards.ts";
 import { keptOf } from "../src/extensions/signals/sorter-helpers.ts";
 import { Sorter } from "../src/extensions/signals/sorter.ts";
-import { seenText } from "../src/extensions/signals/try-out-card.ts";
 import { tryOutShots } from "@software-factory/core";
-import { acme, PLAN, SAID, wordsSaid } from "./sort-fixture.ts";
+import { acme, SAID, wordsSaid } from "./sort-fixture.ts";
 import { standIn } from "./pretend-claude.ts";
 
 // What Sieve's run and the hand-off do with a try-out: a bug the run made is
-// tried out, a result stays when a run saves, the plan and the card use it.
+// tried out, a result stays when a run saves, the card uses it.
 
 const SEEN: TryOut = {
   state: "seen",
@@ -22,8 +21,6 @@ const SEEN: TryOut = {
   steps: ["Add gloves", "Reload the page"],
   happened: "The basket is empty again.",
   expected: "The gloves are still there.",
-  cause: "Likely: the basket lives only in the page.",
-  file: "src/basket.ts",
   tried: [],
   needs: "",
   why: "",
@@ -34,7 +31,6 @@ const SEEN: TryOut = {
 function sorterOf(store: KobbleStore, factory: string, answers: string[]) {
   const { claude } = standIn(answers);
   const tried: string[][] = [];
-  const planned: (TryOut | null | undefined)[] = [];
   const sorter = new Sorter({
     claude,
     project: factory,
@@ -42,14 +38,10 @@ function sorterOf(store: KobbleStore, factory: string, answers: string[]) {
     explorations: () => [],
     cards: () => [],
     test: () => null,
-    plan: (_heard, tryOut) => {
-      planned.push(tryOut);
-      return Promise.resolve(PLAN);
-    },
     tryOut: (ids) => tried.push(ids),
     changed: () => undefined,
   });
-  return { sorter, tried, planned };
+  return { sorter, tried };
 }
 
 test("a run tells which things it made, so its bugs are tried out; a wish is among them too, for the try-out to refuse", async () => {
@@ -86,7 +78,6 @@ test("a try-out that ended while Sieve read stays with its thing", () => {
     again: null,
     card: null,
     exploration: null,
-    plan: null,
     moved: false,
     fresh: [],
     tryOut: null,
@@ -100,17 +91,7 @@ test("a try-out that ended while Sieve read stays with its thing", () => {
   assert.equal(kept[1]?.tryOut, null);
 });
 
-test("the plan starts from what was seen: its steps and cause, and the steps again as the check", () => {
-  const said = seenText(SEEN);
-  assert.match(said, /SAW it/);
-  assert.match(said, /1\. Add gloves\n2\. Reload the page/);
-  assert.match(said, /Likely cause \(in src\/basket\.ts\)/);
-  assert.match(said, /same steps done again/);
-  assert.equal(seenText({ ...SEEN, state: "not-seen" }), "");
-  assert.equal(seenText(null), "");
-});
-
-test("Hand off on a seen bug: the card has the steps, what happened, the cause and the picture", async () => {
+test("Hand off on a seen bug: the card has the steps, what happened and the picture, and no cause", async () => {
   const { store, factory } = acme();
   const { sorter } = sorterOf(store, factory, [
     SAID,
@@ -140,7 +121,7 @@ test("Hand off on a seen bug: the card has the steps, what happened, the cause a
   assert.match(card.body, /What Sieve saw when it tried it out/);
   assert.match(card.body, /1\. Add gloves\n2\. Reload the page/);
   assert.match(card.body, /What happened: The basket is empty again\./);
-  assert.match(card.body, /Likely cause \(in `src\/basket\.ts`\)/);
+  assert.doesNotMatch(card.body, /Likely cause/);
   const link = /!\[after\.png\]\(([^)]+)\)/.exec(card.body);
   assert.ok(link);
   // The picture is kept where the team's git keeps it, for the card's page.

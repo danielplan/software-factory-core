@@ -1,14 +1,12 @@
 // What the tests of Sieve's sorting start from: the example company's Kobble
-// files (only the two signals its persona test filed), what Sieve says of
-// them and Bolt's plan.
+// files (only the two signals its persona test filed) and what Sieve says of
+// them.
 
 import { cpSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { KobbleStore } from "@software-factory/core";
-
-import type { FixPlan } from "../src/extensions/signals/fix-plan.ts";
 
 export const ACME = join(
   import.meta.dirname,
@@ -62,14 +60,6 @@ export const wordsSaid = (title: string, type = "feedback") =>
     detail: `Longer: ${title}, from what was said.`,
     type,
   });
-
-export const PLAN: FixPlan = {
-  title: "The basket keeps its gloves",
-  happens: "The basket is empty when Mia comes back.",
-  cause: "The basket lives only in the page.",
-  change: ["Keep the basket with the customer"],
-  check: "Mia comes back and the gloves are there.",
-};
 
 export function inputOf(store: KobbleStore) {
   return {

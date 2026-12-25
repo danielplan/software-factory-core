@@ -60,7 +60,6 @@ export function Things({
                 key={group.id}
                 group={group}
                 signals={group.signals.flatMap((id) => byId.get(id) ?? [])}
-                planning={sorting.planning.includes(group.id)}
                 working={doing(group.id)}
                 onSaid={onSaid}
               />

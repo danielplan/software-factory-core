@@ -55,7 +55,6 @@
     "handingOff": "Wird übergeben…",
     "addTo": "Zu #{{number}} hinzufügen",
     "explore": "Erkunden",
-    "planning": "Bolt plant es…",
     "test": "Test von {{name}}",
     "done": "Erledigt",
     "dismissed": "Verworfen",
@@ -120,8 +119,6 @@
       "happened": "Was passiert ist",
       "expected": "Was passieren sollte",
       "pictureAlt": "Bild {{number}} von {{total}}, das Sieve beim Ausprobieren gemacht hat",
-      "cause": "Wahrscheinliche Ursache",
-      "file": "In der Datei",
       "notSeenTitle": "Sieve hat es nicht gesehen",
       "tried": "Was Sieve versucht hat",
       "needs": "Was es noch wissen müsste",
@@ -134,23 +131,6 @@
       "add": "Als Signal hinzufügen",
       "added": "Hinzugefügt"
     }
-  },
-  "fixPlan": {
-    "title": "Das beheben",
-    "looking": "Bolt schaut sich den Code an…",
-    "lookingLine": "Ein kurzer Blick, ohne etwas zu ändern, bevor etwas aufs Board kommt.",
-    "happens": "Was passiert",
-    "cause": "Wahrscheinliche Ursache",
-    "change": "Was ich ändern würde",
-    "check": "Woran wir es merken",
-    "make": "Passt, Karte anlegen",
-    "making": "Lege die Karte an…",
-    "correct": "Ändern",
-    "correctLabel": "Was soll Bolt am Plan ändern?",
-    "redo": "Plan ändern",
-    "cancel": "Abbrechen",
-    "tryAgain": "Nochmal versuchen",
-    "cardTitle": "Die Karte: {{title}}"
   },
   "repro": {
     "title": "So tritt es auf ({{n}} Momente aufgezeichnet)",

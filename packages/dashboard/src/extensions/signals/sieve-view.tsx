@@ -19,7 +19,6 @@ import { ProblemBox } from "@/components/layout/problem-box";
 
 import { AddButton } from "./add-button";
 import { HandOffAll } from "./hand-off-all";
-import { bugsOf } from "./hand-off-ready";
 import { InterviewRows } from "./interview-rows";
 import { NewStack } from "./new-stack";
 import { SourceChips } from "./source-chips";
@@ -72,7 +71,10 @@ export function SieveView({
   // The stack: every new signal before the first time, after it only the
   // ones that came in since.
   const byId = new Map(data.signals.map((one) => [one.id, one]));
-  const bugs = bugsOf(onlyFrom(sorting.groups, byId, source), sorting.planning);
+  // Only a bug is handed off; everything else is explored first.
+  const bugs = onlyFrom(sorting.groups, byId, source).filter(
+    (group) => group.type === "bug",
+  );
   // The ones already being worked on are not sent again.
   const taken = new Set(sorting.working.map((one) => one.id));
   const free = bugs.filter((group) => !taken.has(group.id));

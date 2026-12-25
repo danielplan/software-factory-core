@@ -227,7 +227,6 @@ export class TryOuts {
     const result = await this.tryIt(id, this.at.session);
     if (this.stopped.has(id)) return;
     this.set(id, result);
-    if (result.state === "seen") this.options.seen?.(id);
   }
 
   // Never slows a build: it waits while the builder is at work.

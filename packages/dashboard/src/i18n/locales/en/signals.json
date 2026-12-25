@@ -55,7 +55,6 @@
     "handingOff": "Handing off…",
     "addTo": "Add to #{{number}}",
     "explore": "Explore",
-    "planning": "Bolt is planning it…",
     "test": "{{name}}'s test",
     "done": "Done",
     "dismissed": "Dismissed",
@@ -120,8 +119,6 @@
       "happened": "What happened",
       "expected": "What should happen",
       "pictureAlt": "Picture {{number}} of {{total}} that Sieve took while trying it out",
-      "cause": "Likely cause",
-      "file": "In the file",
       "notSeenTitle": "Sieve did not see it",
       "tried": "What Sieve tried",
       "needs": "What it would need to know",
@@ -134,23 +131,6 @@
       "add": "Add as a signal",
       "added": "Added"
     }
-  },
-  "fixPlan": {
-    "title": "Fix this",
-    "looking": "Bolt is looking at the code…",
-    "lookingLine": "A quick, read-only look before anything goes to the board.",
-    "happens": "What happens",
-    "cause": "Likely cause",
-    "change": "What I'd change",
-    "check": "How we'll know",
-    "make": "Looks right, make the card",
-    "making": "Making the card…",
-    "correct": "Change",
-    "correctLabel": "What should Bolt change in the plan?",
-    "redo": "Change the plan",
-    "cancel": "Cancel",
-    "tryAgain": "Try again",
-    "cardTitle": "The card: {{title}}"
   },
   "repro": {
     "title": "How to reproduce ({{n}} moments recorded)",

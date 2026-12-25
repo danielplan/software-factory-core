@@ -55,7 +55,6 @@
     "handingOff": "Passaggio in corso…",
     "addTo": "Aggiungi a #{{number}}",
     "explore": "Esplora",
-    "planning": "Bolt lo sta pianificando…",
     "test": "Il test di {{name}}",
     "done": "Fatto",
     "dismissed": "Scartato",
@@ -124,8 +123,6 @@
       "happened": "Cosa è successo",
       "expected": "Cosa dovrebbe succedere",
       "pictureAlt": "Immagine {{number}} di {{total}} che Sieve ha preso mentre provava",
-      "cause": "Causa probabile",
-      "file": "Nel file",
       "notSeenTitle": "Sieve non l'ha visto",
       "tried": "Cosa ha provato Sieve",
       "needs": "Cosa gli servirebbe sapere",
@@ -138,23 +135,6 @@
       "add": "Aggiungi come segnale",
       "added": "Aggiunto"
     }
-  },
-  "fixPlan": {
-    "title": "Sistema questo",
-    "looking": "Bolt sta guardando il codice…",
-    "lookingLine": "Uno sguardo veloce, senza toccare nulla, prima che vada sulla bacheca.",
-    "happens": "Cosa succede",
-    "cause": "Causa probabile",
-    "change": "Cosa cambierei",
-    "check": "Come sapremo che va",
-    "make": "Va bene, crea la scheda",
-    "making": "Creo la scheda…",
-    "correct": "Cambia",
-    "correctLabel": "Cosa deve cambiare Bolt nel piano?",
-    "redo": "Cambia il piano",
-    "cancel": "Annulla",
-    "tryAgain": "Riprova",
-    "cardTitle": "La scheda: {{title}}"
   },
   "repro": {
     "title": "Come riprodurlo ({{n}} momenti registrati)",

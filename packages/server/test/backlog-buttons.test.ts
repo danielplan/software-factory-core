@@ -4,21 +4,12 @@ import { test } from "node:test";
 import type { KobbleStore } from "@software-factory/core";
 import { tmpdir } from "node:os";
 
-import type { FixPlan } from "../src/extensions/signals/fix-plan.ts";
 import { Sorter } from "../src/extensions/signals/sorter.ts";
 import { boardOf, card, cardsOf, store, syncOf } from "./backlog-board.ts";
 import { plugsOf } from "./plugs.ts";
 import { standIn } from "./pretend-claude.ts";
 
 // Sieve's buttons on a thing with issues in it.
-
-const PLAN: FixPlan = {
-  title: "Bolt's title",
-  happens: "It happens.",
-  cause: "Because.",
-  change: ["Change it"],
-  check: "We will know.",
-};
 
 // Sieve's one thing: all of these signals.
 function sorterOf(records: KobbleStore, answer: object) {
@@ -30,7 +21,6 @@ function sorterOf(records: KobbleStore, answer: object) {
     explorations: () => [],
     cards: () => [{ number: 41, title: "Basket" }],
     test: () => null,
-    plan: () => Promise.resolve(PLAN),
     changed: () => {},
   });
 }
@@ -79,7 +69,7 @@ async function sorted(
   return { records, sorter, cards, calls };
 }
 
-test("Hand off moves the issue itself to To do with Bolt's plan: no new card", async () => {
+test("Hand off moves the issue itself to To do, with no plan: no new card", async () => {
   const { sorter, records, cards, calls } = await sorted("handoff", [7]);
   const made: string[] = [];
   const done = await sorter.handOff("G-1", () => ({
@@ -91,10 +81,7 @@ test("Hand off moves the issue itself to To do with Bolt's plan: no new card", a
   }));
   assert.deepEqual(done, { did: "card", id: "#7", title: "Gloves" });
   assert.deepEqual(made, []);
-  const [plan] = calls.plans;
-  assert.ok(plan);
-  assert.equal(plan[0], 7);
-  assert.match(plan[1], /### Likely cause/);
+  assert.deepEqual(calls.plans, []);
   assert.deepEqual(calls.moved, [[7, "todo"]]);
   assert.deepEqual(calls.closed, []);
   const [signal] = records.all("signals");

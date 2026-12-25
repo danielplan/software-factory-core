@@ -15,7 +15,7 @@ import { z } from "zod";
 
 import { Refused } from "../../refused.ts";
 import { type Sorted, type SortGroup, signalText } from "./sort.ts";
-import { inBatches, withWords } from "./sorter-helpers.ts";
+import { withWords } from "./sorter-helpers.ts";
 
 const TIME_LIMIT_MS = 4 * 60_000;
 // How many things Sieve writes the words of at once.
@@ -27,6 +27,16 @@ const describedSchema = z.object({
   detail: z.string().trim().min(1),
   type: z.enum(["bug", "wish", "request", "feedback"]).catch("feedback"),
 });
+
+// Each of the items, at most `size` at once.
+async function inBatches<T>(
+  items: T[],
+  size: number,
+  each: (item: T) => Promise<void>,
+): Promise<void> {
+  for (let at = 0; at < items.length; at += size)
+    await Promise.all(items.slice(at, at + size).map(each));
+}
 
 // What the words of a thing are made of: its evidence and the words it has.
 export type Described = {

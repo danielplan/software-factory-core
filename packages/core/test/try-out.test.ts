@@ -16,7 +16,9 @@ const AT = "2026-12-16T10:00:00.000Z";
 test("a result with only its state and time reads, the rest empty", () => {
   const read = tryOutSchema.parse({ state: "seen", at: AT });
   assert.deepEqual(read.steps, []);
-  assert.equal(read.file, null);
+  // An earlier version also gave a cause and a file, which are left out.
+  const earlier = { state: "seen", at: AT, cause: "Likely", file: "a.ts" };
+  assert.ok(!("cause" in tryOutSchema.parse(earlier)));
   assert.deepEqual(read.pictures, []);
   assert.deepEqual(read.others, []);
 });

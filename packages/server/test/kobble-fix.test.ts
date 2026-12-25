@@ -133,7 +133,6 @@ test("Fix makes an issue in To do and the signal goes to it; the Factory board s
           sorting: false,
           at: null,
           groups: [],
-          planning: [],
           working: [],
           done: [
             { did: "card", id: "#41", title: "Basket", column: null },

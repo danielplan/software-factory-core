@@ -6,17 +6,16 @@ import { test } from "node:test";
 import { KobbleStore } from "@software-factory/core";
 
 import type { Cards } from "../src/cards/cards.ts";
-import type { FixPlan } from "../src/extensions/signals/fix-plan.ts";
 import { groupsOf } from "../src/extensions/signals/sort.ts";
 import { Sorter } from "../src/extensions/signals/sorter.ts";
 import { plugsOf } from "./plugs.ts";
-import { ACME, acme, inputOf, PLAN, SAID, wordsSaid } from "./sort-fixture.ts";
+import { ACME, acme, inputOf, SAID, wordsSaid } from "./sort-fixture.ts";
 import { standIn } from "./pretend-claude.ts";
 import { stage } from "./stage.ts";
 
 // Sieve goes through the new signals when the team asks: things to hand
-// off (with Bolt's plan made first, or to an open card) or to explore first.
-// A person decides, thing by thing.
+// off (to a new card, or an open one) or to explore first. A person decides,
+// thing by thing.
 
 test("Sieve's answer is checked: each signal once, only the signals, cards and explorations it was given", () => {
   const { store } = acme();
@@ -74,11 +73,9 @@ function sorterOf(
   store: KobbleStore,
   factory: string,
   answers: (string | null)[],
-  plan: () => Promise<FixPlan> = () => Promise.resolve(PLAN),
 ) {
   const { claude, seen } = standIn(answers);
   let changes = 0;
-  const planned: string[][] = [];
   const sorter = new Sorter({
     claude,
     project: factory,
@@ -86,23 +83,16 @@ function sorterOf(
     explorations: () => store.all("explorations"),
     cards: () => [{ number: 41, title: "Basket" }],
     test: () => null,
-    plan: (heard) => {
-      planned.push(heard.map(({ signal }) => signal.id));
-      return plan();
-    },
     changed: () => {
       changes += 1;
     },
   });
-  return { sorter, seen, planned, changes: () => changes };
+  return { sorter, seen, changes: () => changes };
 }
 
-test("Go through them: one run, Bolt plans each hand-off before it is shown, kept beside the signals", async () => {
+test("Go through them: one run, kept beside the signals, with no plan made", async () => {
   const { store, factory } = acme();
-  const { sorter, seen, planned, changes } = sorterOf(store, factory, [
-    SAID,
-    null,
-  ]);
+  const { sorter, seen, changes } = sorterOf(store, factory, [SAID, null]);
   assert.equal(sorter.view().unsorted.length, 2);
   const run = sorter.sort();
   assert.equal(sorter.view().sorting, true);
@@ -118,12 +108,9 @@ test("Go through them: one run, Bolt plans each hand-off before it is shown, kep
   assert.match(asked.prompt, /X-1: The basket is empty/);
   assert.match(asked.prompt, /fixed \(#41\): The order confirmation/);
   assert.match(asked.instructions ?? "", /You are Sieve, the sorter/);
-  assert.deepEqual(planned, [["S-0002"]]);
   const view = sorter.view();
   assert.equal(view.sorting, false);
   assert.deepEqual(view.unsorted, []);
-  assert.deepEqual(view.groups[0]?.plan, PLAN);
-  assert.equal(view.groups[1]?.plan, null);
   assert.ok(changes() >= 2);
   assert.ok(existsSync(join(factory, "kobble", "signals", ".sorting.json")));
   assert.match(
@@ -142,21 +129,26 @@ test("Go through them: one run, Bolt plans each hand-off before it is shown, kep
   assert.equal(sorter.view().groups.length, 2);
 });
 
-test("a plan Bolt could not make leaves the hand-off without one; a file in an earlier shape reads as never gone through", async () => {
+test("a file in an earlier shape reads as never gone through; a thing kept with a plan still reads, without it", async () => {
   const { store, factory } = acme();
-  writeFileSync(
-    join(factory, "kobble", "signals", ".sorting.json"),
-    JSON.stringify({ at: null, sorted: [], groups: [] }),
-  );
+  const file = join(factory, "kobble", "signals", ".sorting.json");
+  writeFileSync(file, JSON.stringify({ at: null, sorted: [], groups: [] }));
   assert.equal(store.sorting().groups.length, 0);
-  const { sorter } = sorterOf(store, factory, [SAID], () =>
-    Promise.reject(new Error("no")),
-  );
+  const { sorter } = sorterOf(store, factory, [SAID]);
   await sorter.sort();
-  assert.equal(sorter.view().groups[0]?.plan, null);
+  const kept = JSON.parse(readFileSync(file, "utf8")) as { groups: object[] };
+  writeFileSync(
+    file,
+    JSON.stringify({
+      ...kept,
+      groups: kept.groups.map((one) => ({ ...one, plan: null })),
+    }),
+  );
+  assert.equal(store.sorting().groups.length, 2);
+  assert.ok(!("plan" in (store.sorting().groups[0] ?? {})));
 });
 
-test("Hand off makes one card with Bolt's plan, Add to #N comments on the open card; Explore and Dismiss; Done says what became of each", async () => {
+test("Hand off makes one card labelled a bug, with no plan, Add to #N comments on the open card; Explore and Dismiss; Done says what became of each", async () => {
   const { store, factory } = acme();
   const toCard = JSON.stringify({
     things: [
@@ -178,12 +170,16 @@ test("Hand off makes one card with Bolt's plan, Add to #N comments on the open c
       },
     ],
   });
-  const { sorter, planned } = sorterOf(store, factory, [toCard]);
+  const { sorter } = sorterOf(store, factory, [toCard]);
   await sorter.sort();
-  assert.deepEqual(planned, [["S-0002"]]);
   const made: { title: string; body: string }[] = [];
   const comments: { number: number; text: string }[] = [];
+  const types: [number, string][] = [];
   const cards = {
+    setType: (number: number, type: string) => {
+      types.push([number, type]);
+      return Promise.resolve();
+    },
     create: (title: string, body: string) => {
       made.push({ title, body });
       return Promise.resolve({ number: 90, url: "https://example.com/90" });
@@ -200,8 +196,9 @@ test("Hand off makes one card with Bolt's plan, Add to #N comments on the open c
   });
   const card = made[0];
   assert.ok(card);
-  assert.equal(card.title, "The basket keeps its gloves");
-  assert.match(card.body, /### Likely cause/);
+  assert.equal(card.title, "The basket forgets");
+  assert.doesNotMatch(card.body, /Likely cause/);
+  assert.deepEqual(types, [[90, "bug"]]);
   assert.deepEqual(withoutTime(await sorter.handOff("G-2", () => cards)), {
     did: "added",
     id: "#41",
@@ -238,7 +235,6 @@ test("Go through them and a thing's buttons, through the page's routes", async (
     SAID,
     wordsSaid("The basket forgets", "bug"),
     wordsSaid("Guests plan around the delivery", "wish"),
-    JSON.stringify(PLAN),
   ]);
   const none = () => Promise.reject(new Error("No app here."));
   const staged = await stage(
@@ -254,7 +250,7 @@ test("Go through them and a thing's buttons, through the page's routes", async (
     recursive: true,
   });
   type View = {
-    sorting: { sorting: boolean; groups: { id: string; plan: unknown }[] };
+    sorting: { sorting: boolean; groups: { id: string }[] };
   };
   const read = async () =>
     (await (await fetch(`${staged.base}/api/kobble/signals`)).json()) as View;
@@ -267,7 +263,6 @@ test("Go through them and a thing's buttons, through the page's routes", async (
       groups.map((one) => one.id),
       ["G-1", "G-2"],
     );
-    assert.deepEqual(groups[0]?.plan, PLAN);
     const dismissed = (await (
       await staged.post("/api/kobble/signals/group/dismiss", { group: "G-1" })
     ).json()) as { done: { did: string } };
@@ -308,7 +303,7 @@ test("new signals after that: Sieve reads only those, adds them to a thing there
       },
     ],
   });
-  const { sorter, seen, planned } = sorterOf(store, factory, [
+  const { sorter, seen } = sorterOf(store, factory, [
     SAID,
     wordsSaid("The basket forgets", "bug"),
     wordsSaid("Delivery hour", "wish"),
@@ -362,7 +357,4 @@ test("new signals after that: Sieve reads only those, adds them to a thing there
       ["G-2", "Delivery hour", "Delivery"],
     ],
   );
-  // G-1 got a new signal: Bolt planned it again, with it.
-  assert.deepEqual(planned.at(-1), ["S-0501"]);
-  assert.ok(planned.some((one) => one.join() === "S-0002,S-0500"));
 });

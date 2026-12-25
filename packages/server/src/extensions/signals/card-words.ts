@@ -44,6 +44,3 @@ export function cardSource(signal: KobbleSignal): string {
   if (signal.source === "interview") return "an interview";
   return signal.source === "app" ? "the app" : signal.source;
 }
-
-// A signal, and the test it came from when a test found it.
-export type Heard = { signal: KobbleSignal; test: PersonaTest | null };

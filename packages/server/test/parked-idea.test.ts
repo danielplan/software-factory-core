@@ -54,7 +54,7 @@ test("another idea that comes up, the kobold parks it as a signal in Signals", a
   }
 });
 
-test("a parked idea's card is named after its title, unless an agreed plan names it", async () => {
+test("a parked idea's card is named after its title", async () => {
   const factory = await explorationsFactory([]);
   try {
     const park = (title: string) =>
@@ -78,13 +78,10 @@ test("a parked idea's card is named after its title, unless an agreed plan names
         },
       }) as unknown as Cards;
     await fixSignal(factory.store, park("A shared marketplace"), cards);
-    await fixSignal(factory.store, park("Sharing"), cards, {
-      title: "Let teams share extensions",
-      text: "### What happens\nThey cannot.",
-    });
+    await fixSignal(factory.store, park("Sharing"), cards);
     assert.deepEqual(
       made.map(([title]) => title),
-      ["A shared marketplace", "Let teams share extensions"],
+      ["A shared marketplace", "Sharing"],
     );
     assert.match(made[0]?.[1] ?? "", /Teams cannot share their extensions/);
   } finally {

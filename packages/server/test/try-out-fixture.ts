@@ -16,8 +16,6 @@ export const SEEN = JSON.stringify({
   steps: ["Open the basket", "Add gloves", "Reload the page"],
   happened: "The basket is empty again.",
   expected: "The gloves are still there.",
-  cause: "Likely: the basket lives only in the page.",
-  file: "src/basket.ts",
   pictures: ["before.png", "after.png", "never-saved.png"],
   others: [
     {
@@ -45,7 +43,6 @@ export function group(patch: Partial<SortGroup> = {}): SortGroup {
     again: null,
     card: null,
     exploration: null,
-    plan: null,
     moved: false,
     fresh: [],
     tryOut: null,
@@ -80,7 +77,6 @@ export function setup(
   const runs: RunOptions[] = [];
   const reported: KobbleSignal[][] = [];
   const closed: number[] = [];
-  const seen: string[] = [];
   const claude: Claude = {
     run: async (run) => {
       runs.push(run);
@@ -121,14 +117,13 @@ export function setup(
       return made;
     },
     changed: () => undefined,
-    seen: (id) => seen.push(id),
     sleep: () => new Promise((done) => setTimeout(done, 1)),
     waitMs: 1,
     ...(options.limitMs ? { limitMs: options.limitMs } : {}),
   });
   const thing = (id = "G-1") =>
     store.sorting().groups.find((one) => one.id === id);
-  return { tries, store, factory, copy, runs, reported, closed, seen, thing };
+  return { tries, store, factory, copy, runs, reported, closed, thing };
 }
 
 export const saveShots = (copy: TryCopy) => {
@@ -143,8 +138,6 @@ export function tryOutOf(state: "not-seen") {
     steps: [],
     happened: "",
     expected: "",
-    cause: "",
-    file: null,
     tried: ["Tried"],
     needs: "",
     why: "",

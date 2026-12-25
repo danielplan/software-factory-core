@@ -10,7 +10,6 @@ import { interviewSchema } from "../../../../core/src/kobble/interview.ts";
 import { kobbleSignalSchema } from "../../../../core/src/kobble/schemas.ts";
 import { sortGroupSchema } from "../../../../core/src/kobble/sort-schemas.ts";
 import type { TestNow as ServedNow } from "../../../../server/src/plugs/tests.ts";
-import type { FixPlan as ServedPlan } from "../../../../server/src/extensions/signals/fix-plan.ts";
 import type { SortingView as ServedSorting } from "../../../../server/src/extensions/signals/sorter.ts";
 import type { SyncView as ServedSync } from "../../../../server/src/extensions/signals/sync.ts";
 import type {
@@ -49,13 +48,11 @@ export const testNowSchema = z.object({
 }) satisfies z.ZodType<ServedNow>;
 
 // What Sieve made of the new signals: its things, whether it is going
-// through them now, the things Bolt is planning, what was done with the
-// others, and how many new signals it has not gone through yet.
+// through them now, what was done with the others, and how many new signals it has not gone through yet.
 const sortingViewSchema = z.object({
   sorting: z.boolean(),
   at: z.string().nullable(),
   groups: z.array(sortGroupSchema),
-  planning: z.array(z.string()),
   // Missing from a factory that is not restarted yet.
   working: z
     .array(z.object({ id: z.string(), did: z.enum(["handoff", "dismiss"]) }))
@@ -102,16 +99,3 @@ export type SyncView = z.infer<typeof syncViewSchema>;
 export type SortingView = z.infer<typeof sortingViewSchema>;
 export type SortGroup = SortingView["groups"][number];
 export type SortDone = SortingView["done"][number];
-
-// What the builder would do before Fix makes the card (POST
-// /api/kobble/signals/fix-plan).
-const fixPlanSchema = z.object({
-  title: z.string(),
-  happens: z.string(),
-  cause: z.string(),
-  change: z.array(z.string()),
-  check: z.string(),
-}) satisfies z.ZodType<ServedPlan>;
-
-export const fixPlanAnswerSchema = z.object({ plan: fixPlanSchema });
-export type FixPlan = z.infer<typeof fixPlanSchema>;

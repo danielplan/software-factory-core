@@ -1,8 +1,7 @@
 // A signal as a small card of its own: the round icon of its type, its
 // title and its short description. Tapping the card opens it in place
 // (thing-open.tsx); Explore, Hand off (a bug only) and Dismiss are always
-// there (thing-quick.tsx). Bolt still planning a bug says so under the
-// title. One the team dismissed before says when, and how many said it since.
+// there (thing-quick.tsx). One the team dismissed before says when, and how many said it since.
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -11,17 +10,13 @@ import type { SignalRow } from "@/api/client";
 import type { SortGroup } from "@/api/schemas/signals";
 import { cn } from "@/lib/utils";
 
-import { canHandOff } from "./hand-off-ready";
 import { ThingOpen } from "./thing-open";
 import { QuickActions } from "./thing-quick";
 import { TypeIcon } from "./thing-type";
 import { TryOutHintPill } from "./try-out-hint";
 import { type Doing, useThingAct } from "./use-thing-act";
 
-function ThingWords({
-  group,
-  planning,
-}: Readonly<{ group: SortGroup; planning: boolean }>) {
+function ThingWords({ group }: Readonly<{ group: SortGroup }>) {
   const { t, i18n } = useTranslation();
   return (
     <span className="min-w-0 flex-1">
@@ -37,9 +32,7 @@ function ThingWords({
         {group.type === "bug" && <TryOutHintPill tryOut={group.tryOut} />}
       </span>
       <span className="block text-[13px] break-words text-muted-foreground">
-        {planning && group.type === "bug"
-          ? t("signals.sieve.planning")
-          : group.about || group.why}
+        {group.about || group.why}
       </span>
       {group.again && (
         <span className="block text-[12.5px] font-medium text-[#9a6b00]">
@@ -59,13 +52,11 @@ function ThingWords({
 export function ThingRow({
   group,
   signals,
-  planning,
   working,
   onSaid,
 }: Readonly<{
   group: SortGroup;
   signals: SignalRow[];
-  planning: boolean;
   // What is being done with it now (handed off along with all the bugs, too).
   working: Doing | null;
   onSaid: (said: string) => void;
@@ -93,11 +84,11 @@ export function ThingRow({
           <span className="mt-0.5 flex-none">
             <TypeIcon type={group.type} />
           </span>
-          <ThingWords group={group} planning={planning} />
+          <ThingWords group={group} />
         </button>
         <QuickActions
           group={group}
-          handOff={canHandOff(group, planning)}
+          handOff={group.type === "bug"}
           disabled={busy || leaving}
           doing={doing}
           act={act}

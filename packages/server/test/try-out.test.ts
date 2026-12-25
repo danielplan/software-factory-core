@@ -6,8 +6,8 @@ import { test } from "node:test";
 import { CopyProblem } from "../src/plugs/work.ts";
 import { group, saveShots, SEEN, setup } from "./try-out-fixture.ts";
 
-test("a bug that is seen: the steps, the cause with its file, the pictures that exist, other bugs, and the copy's way of starting the product", async () => {
-  const { tries, store, runs, closed, seen, thing } = setup({
+test("a bug that is seen: the steps, what happened, the pictures that exist, other bugs, and the copy's way of starting the product", async () => {
+  const { tries, store, runs, closed, thing } = setup({
     run: (_run, copy) => {
       saveShots(copy);
       return Promise.resolve(SEEN);
@@ -25,8 +25,6 @@ test("a bug that is seen: the steps, the cause with its file, the pictures that 
     "Add gloves",
     "Reload the page",
   ]);
-  assert.equal(result.file, "src/basket.ts");
-  assert.match(result.cause, /Likely/);
   // The picture it named but never saved is not kept.
   assert.deepEqual(result.pictures, ["before.png", "after.png"]);
   const folder = join(store.root, "signals", "tryouts", "G-1");
@@ -35,7 +33,6 @@ test("a bug that is seen: the steps, the cause with its file, the pictures that 
     result.others.map((one) => [one.id, one.title, one.added]),
     [["O-1", "The total ignores the discount", false]],
   );
-  assert.deepEqual(seen, ["G-1"]);
   assert.equal(closed.length, 1);
   // Read-only, the browser the only other tool, in the copy, 15 minutes.
   const [run] = runs;

@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { groupsOf } from "../src/extensions/signals/sort.ts";
 import { Sorter } from "../src/extensions/signals/sorter.ts";
 import { standIn } from "./pretend-claude.ts";
-import { acme, inputOf, PLAN } from "./sort-fixture.ts";
+import { acme, inputOf } from "./sort-fixture.ts";
 
 // Sieve says what kind of request each thing is and which part of the
 // product it is about, proposes merges, splits and new names, and knows a
@@ -83,7 +83,6 @@ test("Yes to a proposal changes the things; No only takes it away", async () => 
     explorations: () => [],
     cards: () => [],
     test: () => null,
-    plan: () => Promise.resolve(PLAN),
     changed: () => undefined,
   });
   await sorter.sort();

@@ -7,7 +7,7 @@ import type { Cards } from "../src/cards/cards.ts";
 import { Sorter } from "../src/extensions/signals/sorter.ts";
 import { signalsView } from "../src/extensions/signals/views.ts";
 import { standIn } from "./pretend-claude.ts";
-import { acme, PLAN } from "./sort-fixture.ts";
+import { acme } from "./sort-fixture.ts";
 
 // While a thing is handed off or dismissed, the server keeps it on the page
 // and says so, so the page shows it working (also after leaving and coming
@@ -38,7 +38,6 @@ async function sorted() {
     explorations: () => [],
     cards: () => [],
     test: () => null,
-    plan: () => Promise.resolve(PLAN),
     changed: () => {
       changes += 1;
     },

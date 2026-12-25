@@ -5,7 +5,7 @@ import { test } from "node:test";
 
 import { groupsOf } from "../src/extensions/signals/sort.ts";
 import { withWords } from "../src/extensions/signals/sorter-helpers.ts";
-import { acme, inputOf, PLAN, SAID } from "./sort-fixture.ts";
+import { acme, inputOf, SAID } from "./sort-fixture.ts";
 
 // Signals sit in topics; a file from before topics still reads.
 
@@ -25,20 +25,20 @@ test("a file from before topics reads with every thing in Not sorted yet; new wo
   const [read] = store.sorting().groups;
   assert.deepEqual([read?.topic, read?.about, read?.detail], [null, "", ""]);
   assert.equal(read?.title, group.title);
-  // Written again as a wish: no longer handed off, so no plan and no card.
-  const planned = { ...group, plan: PLAN, card: 41 };
-  const wish = withWords(planned, {
+  // Written again as a wish: no longer handed off, so no card to join.
+  const carded = { ...group, card: 41 };
+  const wish = withWords(carded, {
     title: "A wish",
     about: "a",
     detail: "b",
     type: "wish",
   });
-  assert.deepEqual([wish.kind, wish.plan, wish.card], ["explore", null, null]);
-  const same = withWords(planned, {
+  assert.deepEqual([wish.kind, wish.card], ["explore", null]);
+  const same = withWords(carded, {
     title: "Still a bug",
     about: "a",
     detail: "b",
     type: "bug",
   });
-  assert.deepEqual([same.kind, same.plan, same.card], ["handoff", PLAN, 41]);
+  assert.deepEqual([same.kind, same.card], ["handoff", 41]);
 });
