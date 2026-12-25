@@ -181,13 +181,15 @@ test("a card handed off with points left to Bolt goes to To do: they are not ask
       comment: () => Promise.resolve(),
       removeLabels: () => Promise.resolve(),
     } as unknown as Cards;
-    // A judgement that asks the owner whenever it reads an open point.
+    // A judgement that would ask the owner: here about a point the plan's own
+    // words still call open, outside the block.
+    let asked = 0;
     const check = ownerCheck(
       {
-        run: async ({ prompt }: { prompt: string }) => ({
-          ok: true,
-          text: / is open\./.test(prompt) ? "OWNER: What is open?" : "READY",
-        }),
+        run: async () => {
+          asked += 1;
+          return { ok: true, text: "OWNER: Who may open the staff page?" };
+        },
       },
       "/tmp",
     );
@@ -198,6 +200,7 @@ test("a card handed off with points left to Bolt goes to To do: they are not ask
       [],
     );
     assert.deepEqual(moved, ["todo"]);
+    assert.equal(asked, 0);
   } finally {
     close();
   }

@@ -58,6 +58,9 @@ export function AskHelps({
         <div className="flex flex-wrap items-center gap-2 text-[13px]">
           <p className="m-0 min-w-0 flex-1">
             {t("chat.ask.iWouldTake", { label: pick.label })}
+            {pick.line && (
+              <span className="block text-muted-foreground">{pick.line}</span>
+            )}
           </p>
           <Button
             size="pill-sm"

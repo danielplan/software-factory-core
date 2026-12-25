@@ -158,3 +158,23 @@ All three done, test-first, and seen with the real AI (X-7 in the demo, #916).
   running-app card (`drawing-pictures.ts`). ![ticket](issue-985-r3-ticket.png)
 - **Sent, the app card** shows that picture and "The app is not running any
   more." (`board/card-app.tsx`). ![sent](issue-985-r3-sent-board.png)
+
+## Feature check, round 3 (2026-12-26)
+
+The app's picture in the plan, on the ticket and on the sent card works. "Let
+Bolt decide" still left a new ticket (#916) waiting when the plan's own words
+called a point open; fixed here: a plan with points left to Bolt is not checked
+for an owner decision (`cards/readiness.ts`). Also fixed: Bigger gives the focus
+back when closed; "What would you do?" says why (the pick's line).
+
+Made in the demo project: X-7 (running app, sent in Italian as #916, waiting),
+X-1 sent as #917 (To do), X-3 linked to #49 and sent (To do), four test cards
+on X-2.
+
+1. **A new idea, made to work in a copy**, with its two days.
+2. **What would you do?** ![pick](issue-985-check3-would.png)
+3. **The plan with pictures.** ![plan](issue-985-check3-plan.png)
+4. **Sending, in Italian.** ![sent](issue-985-check3-it-sent.png) ![ticket](issue-985-check3-ticket.png)
+5. **After sending.** ![board](issue-985-check3-sent-board.png)
+6. **Misbehaving cards.** ![broken](issue-985-check3-broken.png)
+7. **Phone, German.** ![phone](issue-985-check3-de-phone.png)

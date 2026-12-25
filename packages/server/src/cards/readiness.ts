@@ -24,11 +24,10 @@ export type OwnerCheck = (plan: string) => Promise<string | null>;
 export type Waiting = { number: number; question: string }[];
 
 // The points a team left to the builder as they sent a plan stand in it under
-// these words (explorations/last-read.ts). They read as open, but the team has
-// decided who settles them: the check is not given them.
+// these words (explorations/last-read.ts). With them the team chose "Let Bolt
+// decide": whatever the plan still calls open is settled by that, also where
+// its own parts say so, and the plan is not checked for an owner decision.
 export const LEFT_TO_BOLT = "**Left to Bolt to decide:**";
-const LEFT_BLOCK =
-  /\*\*Left to Bolt to decide:\*\*\s*\n(?:(?:- .*(?:\n|$))+|.+(?:\n|$))/g;
 
 const TIME_LIMIT_MS = 2 * 60_000;
 const OWNER = "OWNER:";
@@ -37,7 +36,6 @@ const RULE = [
   "You read the plan of a card before the factory's builder takes it. The builder works alone, for a long time, and cannot ask anyone.",
   "Decide whether the plan still leaves something to the owner: a step that says the owner decides or chooses, open points or questions that block the build, a question put to the owner, a choice between options that the plan does not settle.",
   "A detail the builder can decide itself and that is cheap to change later is not an owner decision. A choice the plan already made is not one either.",
-  "What the owner left to Bolt, the builder, to decide is settled: never ask it again.",
   "Judge by what the plan means, not by which words it uses. You may write a short reason first.",
   `Your last line is exactly READY when nothing is left to the owner, or ${OWNER} followed by the one question the owner has to answer, in plain everyday words. Keep READY and ${OWNER} as written, in English.`,
 ].join("\n");
@@ -45,11 +43,12 @@ const RULE = [
 // The check, asked of Claude with no tools.
 export function ownerCheck(claude: Claude, cwd: string): OwnerCheck {
   return async (plan) => {
+    if (plan.includes(LEFT_TO_BOLT)) return null;
     const result = await claude
       .run({
         agent: "support",
         cwd,
-        prompt: `The plan:\n\n${plan.replaceAll(LEFT_BLOCK, "")}`,
+        prompt: `The plan:\n\n${plan}`,
         readOnly: true,
         tools: [],
         instructions: inLanguage(RULE),
