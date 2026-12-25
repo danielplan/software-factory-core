@@ -1,7 +1,7 @@
 // A card opened beside the board. Its head: #number, the type chip, a status
 // chip (the same short sign as on the board), a more menu (Delete card, two
 // clicks) and close; the title below, then three tabs: Live (only while an
-// agent works on the card, with the hammer sign; the panel opens on it), Card
+// agent works on the card, with a still green dot; the panel opens on it), Card
 // (where it is, what needs the owner, the pull request, what it asks for)
 // and Activity (its history; in Review with an open pull request the "ask for
 // a change" box is fixed at its foot). GitHub is a link away. Esc or the

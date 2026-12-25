@@ -19,13 +19,14 @@ The open page is marked with `--sidebar-active`, its icon in the text colour,
 and a count waiting beside a page is a soft wash. The icons of the work stages
 have their colours (`--understand`, `--explore`, `--build`).
 
-A working kobold breathes and shows the small hammer sign, on its face in the
-row and on its page's row; a resting one is calm and a little faded, asleep.
-The breathing, the hammer and the fades stop when the computer asks for calm.
+A working kobold is in full colour with a small still green dot at the top right
+of its face, in the row and on its page's row; a resting one is a little faded,
+without a dot. Neither the face nor the dot moves; only a short fade shows a
+kobold starting or stopping.
 While setting up, the steps are the sidebar's rows ([setup](setup.md)).
 
 ## Where it lives
 
 `packages/dashboard/src/components/layout/` (`sidebar.tsx`, `factory-nav.tsx`,
-`page-kobold.tsx`) and `components/meet/kobold-group.tsx`; the sign is
-`components/hammer-sign.tsx`.
+`page-kobold.tsx`) and `components/meet/kobold-group.tsx`; the dot is
+`components/work-dot.tsx`.

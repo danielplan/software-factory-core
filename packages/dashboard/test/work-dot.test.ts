@@ -60,10 +60,11 @@ test("in the row of faces only the working kobold shows the dot", async () => {
   const faces = html.split("<button").slice(1);
   const bolt = faces.find((face) => face.includes("Bolt: Building #9001"));
   assert.ok(bolt, "Bolt's words for a screen reader");
-  assert.match(bolt, /opacity-100[^"]*"><span[^>]*data-work-dot/);
+  // Every face keeps its dot, so it can fade in and out; only one is seen.
+  assert.match(bolt, /data-work-dot[^>]*opacity-100/);
   for (const face of faces.filter((one) => one !== bolt)) {
     assert.match(face, /Resting/);
-    assert.match(face, /opacity-0[^"]*"><span[^>]*data-work-dot/);
+    assert.match(face, /data-work-dot[^>]*opacity-0/);
   }
   assert.doesNotMatch(html, /animate-(breathe|bob)/);
 });
@@ -71,7 +72,7 @@ test("in the row of faces only the working kobold shows the dot", async () => {
 test("on its page's row a kobold has the dot only while it works", async () => {
   const path = "/src/components/layout/page-kobold.tsx";
   const working = await render(path, "PageKobold", {
-    page: "factory",
+    page: "build",
     doing: { builder: "Building #9001" },
   });
   assert.equal(working.match(DOT)?.length, 1);
@@ -79,7 +80,7 @@ test("on its page's row a kobold has the dot only while it works", async () => {
   assert.doesNotMatch(working, /animate-(breathe|bob)/);
 
   const resting = await render(path, "PageKobold", {
-    page: "factory",
+    page: "build",
     doing: {},
   });
   assert.doesNotMatch(resting, DOT);
