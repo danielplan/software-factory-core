@@ -57,3 +57,7 @@ The map with everything in view: `issue-940-map-en.png`, `issue-940-map-de.png`,
 - A clash settled through the card's Resolve button walks only the runner's steps, so Try it does not look again (as before this card).
 - The full map is wider than the dialog at 1700 px: Merge and Done need a drag.
 - Bringing main in: `docs/decisions/index.md` clashed (every card adds to it; this card's decision is now 0115), and `docs/reference/features/factory.md`, a page already over the long-page hint, is a candidate to split.
+
+## After bringing main in
+
+Type check, the tests near the line (91, board chips and map layout among them) and the map in the running page at computer width: green, no console errors. The Board gallery (X-6) holds exploration cards only, none with a build step, so the step names do not show there.
