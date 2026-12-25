@@ -63,6 +63,11 @@
     "text": "Kobble è stato aggiornato.",
     "reload": "Ricarica"
   },
+  "usageNotice": {
+    "text": "Kobble annota come viene usato, per uno studio. Resta su questo computer; non viene inviato niente.",
+    "setting": "Apri l’impostazione",
+    "close": "Chiudi"
+  },
   "misfit": "Qualcosa nei file della fabbrica non torna",
   "unknownSettings": {
     "title_one": "Questo Kobble non conosce {{count}} impostazione in factory.json",

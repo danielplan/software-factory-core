@@ -37,6 +37,7 @@ import { screenOf } from "@/lib/screens";
 
 import { blocksOf, pagesOf } from "./extensions";
 import { SettingsPage } from "./settings-page";
+import { UsageNotice } from "./usage-notice";
 import { FactoryShell } from "./factory-shell";
 
 // The dashboard: before there is a company, only the setup page; once there
@@ -154,12 +155,14 @@ function Frame({
   );
 }
 
-// What the factory's files say is wrong (red) or ignored (amber).
+// What the factory's files say is wrong (red) or ignored (amber), and that the
+// usage log is on by default.
 function Notices({ state }: Readonly<{ state: FactoryState }>) {
   const t = useTranslation().t;
   const count = state.unknownSettings.length;
   return (
     <>
+      <UsageNotice />
       {state.problems.length > 0 && (
         <ProblemBox
           title={t("shell.misfit")}
