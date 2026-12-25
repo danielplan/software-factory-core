@@ -111,9 +111,9 @@
   },
   "conflict": {
     "clashes": "Konflikt mit main",
-    "asked": "Zurück in Zu erledigen: der Baumeister holt main, prüft und führt zusammen",
     "resolving": "Der Baumeister löst den Konflikt mit main",
-    "merge": "Zusammenführen"
+    "merge": "Zusammenführen",
+    "resolve": "Lösen"
   },
   "remove": {
     "ask": "#{{number}} löschen? Sie wird als nicht geplant geschlossen und verlässt das Board.",
@@ -327,5 +327,19 @@
     "sayReady_other": "Alle {{count}} Punkte wurden funktionierend gesehen.",
     "sayTried": "Du hast es ausprobiert und es funktioniert.",
     "sayNotSeen": "Nicht funktionierend gesehen: {{what}}."
+  },
+  "merging": {
+    "main": "main wird übernommen",
+    "settling": "Der Konflikt wird gelöst",
+    "settlingFiles_one": "{{count}} Datei wird geklärt",
+    "settlingFiles_other": "{{count}} Dateien werden geklärt",
+    "tests": "Alle Tests laufen",
+    "fixing": "Die Tests werden repariert",
+    "merging": "Wird zusammengeführt",
+    "mergesAfter": "Wird nach #{{card}} zusammengeführt",
+    "resolvesAfter": "Konflikt wird nach #{{card}} gelöst",
+    "waitingMerge": "Wartet aufs Zusammenführen",
+    "waitingResolve": "Wartet aufs Lösen",
+    "stop": "Anhalten"
   }
 }

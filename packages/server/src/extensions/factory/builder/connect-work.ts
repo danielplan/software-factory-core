@@ -18,6 +18,8 @@ import { readBoard } from "../../../connect/board-file.ts";
 import { Refused } from "../../../refused.ts";
 import { type BoardWork, EVERY_MS } from "./board-work.ts";
 import type { CardControls } from "./card-controls.ts";
+import type { Merges } from "../merge-routes.ts";
+import { TakenOver } from "./owned.ts";
 import { workFor, type Working, type WorkSettings } from "./work-for.ts";
 
 // Reading the board while the code host's events come as they happen: a
@@ -171,6 +173,23 @@ export class ConnectedWork {
     this.working = null;
     this.problem = null;
     this.board = "";
+  }
+
+  // The merge queue, and how the owner's Merge takes a card for this
+  // computer.
+  merging(): Pick<Merges, "queue" | "take"> {
+    const { work, jobs } = this.all();
+    return {
+      queue: work.merges,
+      take: async (number) => {
+        try {
+          await jobs.owned.take(number, false);
+        } catch (error) {
+          if (!(error instanceof TakenOver)) throw error;
+          throw new Refused(error.message);
+        }
+      },
+    };
   }
 
   // The builder on the connected board; none without one.

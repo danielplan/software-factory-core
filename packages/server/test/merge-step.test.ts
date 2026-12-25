@@ -187,7 +187,7 @@ test("a code host that cannot merge, or refuses, leaves the card in Review with 
   assert.match(lastOf(second.get(2)), /did not merge it \(not allowed\)/);
 });
 
-test("main moved: the card is checked again with it, then merged; red there is fixed in In progress and main is untouched", async () => {
+test("main moved: a merge job brings it in, fixes what is red and merges; nothing is built or tried again", async () => {
   const { copy, folder } = await project();
   const kept = aCard();
   const { claude, prompts } = writesHello();
@@ -212,14 +212,12 @@ test("main moved: the card is checked again with it, then merged; red there is f
   assert.equal(kept.get(2)?.stage, "done");
   assert.deepEqual(stages, ["doing", "doing", "doing"]);
   assert.ok(prompts.some((one) => one.includes("1 test failed")));
-  assert.deepEqual(stepsOf(runs).slice(-8), [
-    "merge:failed",
+  assert.deepEqual(stepsOf(runs).slice(-6), [
+    "merge:passed",
+    "sync:passed",
     "checks:failed",
     "fix-checks:passed",
     "checks:passed",
-    "check-feature:passed",
-    "pull-request:passed",
-    "proven:passed",
     "merge:passed",
   ]);
   assert.ok(await onMain(folder, "MOVED.md"));
@@ -267,10 +265,11 @@ test("two cards check at the same time, neither waits, and the second brings the
   assert.ok(together);
   assert.equal(kept.get(2)?.stage, "done");
   assert.equal(kept.get(3)?.stage, "done");
-  const moved = [...stepsOf(runs, 2), ...stepsOf(runs, 3)].filter(
-    (one) => one === "merge:failed",
+  // The second finds main moved and merges in a job of its own.
+  const synced = [...stepsOf(runs, 2), ...stepsOf(runs, 3)].filter(
+    (one) => one === "sync:passed",
   );
-  assert.equal(moved.length, 1);
+  assert.equal(synced.length, 3);
   assert.ok(await onMain(folder, "app/HELLO-2.md"));
   assert.ok(await onMain(folder, "app/HELLO-3.md"));
 });

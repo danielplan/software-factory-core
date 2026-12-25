@@ -129,7 +129,7 @@ export function serve(host: Host): Served {
         host.slots.tasks,
         () => work.hostOrRefuse(),
         (labels) => lineNameOf(host.factory, host.available, labels),
-        tries,
+        { tries, merges: () => work.merging() },
       ),
       ...cardPictureRoute(host.project),
       ...workRoutes(work),

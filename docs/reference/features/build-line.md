@@ -84,23 +84,14 @@ in the product is tested again; what it wrote in the run file is only pushed.
 **Try it** is not made again when the card only goes back for the tests,
 unless the product was changed for the card since it was tried (Fix the
 checks, a clash with main): then it looks again at what that change touches
-(`builder/try-step.ts`), also after the owner's **Merge** or **Resolve**
-([merging](merging.md)).
+(`builder/try-step.ts`). The owner's **Merge** and **Resolve** never try it
+again, nor does a card merging by itself whose main moved: they run on the
+spot, outside this line ([merging](merging.md)).
 
 The run also keeps that Build finished, so it is not run again after the
 factory closed (`builder/only-pull-request.ts`).
 Cut off while changing the product, it is tried again; a card from before
 0.16.6 stopped at the feature check is tested first.
-
-## An unreliable test
-
-A product that names `testFile` under `commands` in its `product.json` (a
-command for one test file, `{file}` for its full path) has a test that fails
-in a file the card did not change run again alone
-(`builder/unreliable.ts`). Passing, the card goes on, and the test gets one
-card in the Backlog; failing again, the check is red. Only a test runner's own
-marks count as a failing test, five files at most. A product's `verify` should
-run its tests last, since a check after a failed test never ran.
 
 ## The team's own lines
 

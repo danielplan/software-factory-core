@@ -30,23 +30,37 @@ refuses, leaves it in Review too. When another computer merged in between and
 the merged code differs from what was checked, the builder makes a stuck card
 "Check main: …". One factory merges one card at a time.
 
-**Merge** (in the card panel and on a clashing card, `merge-routes.ts`) counts
-as the yes. It merges at once when the branch
-holds the newest main; when main moved, or the pull request clashes or the code host will not merge it as it is, the card goes back to
-the builder with the merge ask, to bring main in, settle the clash and merge
-once every check passes. It walks only the runner's steps (take,
-sync, the checks, the pull request, Everything proven?, Merge) with their fixers, not the whole line
-again ([decision 0058](../../decisions/0058-resolve-only-brings-main-in.md)).
+**Merge** (in the card panel, on a clashing card, `software-factory card merge
+<number>`, or Sprocket's `merge_card`) counts as the yes: **Merge means
+merged** ([decision 0962](../../decisions/0962-merge-runs-on-the-spot.md)).
+A branch that holds the newest main, with all tests passed on its code, is
+merged at once. Otherwise a merge job starts (`builder/merge-run.ts`): bring
+main in, let the agent settle the files that clash, run all tests (the agent
+fixes red ones, one round), merge. Nothing else runs: no check of main, no
+Build, no Try it. The card stays in Review and says where it is ("Bringing in
+main", "Settling 2 files", "Running all tests", "Merging"), and what the agent
+changed is said in the note.
 
-**Try it** looks again on that walk only when the product was changed to get
-there (a clash, red tests). The earlier **Merge** still merges when everything
-is proven (with Auto-merge on), or when nothing is open beyond what the card
-showed in Review. Otherwise the card comes back to Review and says why; changes
-Try it asks for are listed there, with the button that sends them back to be
-built. A card's pull request button has the
-colour of its state: green when it is ready for review, grey as a draft or
-closed (closed is struck through), purple once merged, red when it clashes with
-main, with **Resolve** under it (`board-card.tsx`).
+- It needs no place of "Cards at once", runs while Bolt is off or waits to
+  restart, and Kobble restarts only after it. It is kept on disk, so a restart
+  carries it on; another computer leaves the card alone.
+- One merge at a time (`builder/merge-queue.ts`); the next says "Merges after
+  #942". A card merging by itself whose main moved joins the same line.
+- **Stop** works until the merge itself; what was committed is kept. A test
+  run already going finishes first. A card merging by itself goes to Review,
+  as it does when its merge fails, so the builder never takes it up again.
+- It stops only with one question on the card in Review: a clash it cannot
+  settle, or tests still red. Main moving on starts it again, three times.
+
+**Resolve** is the same job without the merge. An agent merges only on the
+owner's word. A card an older Kobble sent back to To do with a merge or
+resolve ask still walks the runner's steps
+([decision 0058](../../decisions/0058-resolve-only-brings-main-in.md)).
+
+A card's pull request button has the colour of its state: green when it is
+ready for review, grey as a draft or closed (closed is struck through), purple
+once merged, red when it clashes with main, with **Resolve** and **Merge**
+under it (`conflict-box.tsx`).
 
 ## When something is not proven
 
@@ -77,6 +91,5 @@ A list of what the check did not check (a browser, a language) is not such a
 mark: every promise can be proven beside it. The card's panel shows it under
 **Not checked**, the card does not merge by itself, and **Merge** merges it
 without asking. Sprocket's
-`merge_card` gets the same refusal, tells the team what is not proven, and
-presses again with `anyway` only after their yes. A merge the owner asks for
-on a clash goes through as before: it is their own word.
+`merge_card` and `card merge` get the same refusal, tell the team what is not
+proven, and press again with `anyway` (`--anyway`) only after their yes.

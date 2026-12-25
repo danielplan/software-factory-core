@@ -17,6 +17,7 @@ import {
   stageWord,
 } from "./cards.ts";
 import { orderCard } from "./order.ts";
+import { pressMerge } from "./merge.ts";
 import { cardPictures, pictureFolder, picturesSection } from "./pictures.ts";
 import { ownerCheck, readyOrHold } from "./readiness.ts";
 
@@ -32,6 +33,7 @@ export type Options = {
   by?: string;
   first?: boolean;
   after?: string;
+  anyway?: boolean;
 };
 export type Context = {
   cards: Cards;
@@ -176,6 +178,21 @@ export const VERBS: Record<string, Verb | undefined> = {
       await cards.replace(number, by);
       out(
         `#${String(number)} is closed: #${String(by)} does it now. Both say so.`,
+      );
+    },
+  },
+  merge: {
+    usage: `software-factory card merge <number> [--anyway]
+                                             the owner's Merge: the running factory brings
+                                             main in, settles a clash, runs all tests and
+                                             merges (--anyway: with something not proven)`,
+    options: { anyway: { type: "boolean" } },
+    run: async (rest, options, { project, out }) => {
+      await pressMerge(
+        numberOf(rest[0]),
+        options.anyway === true,
+        project,
+        out,
       );
     },
   },

@@ -26,6 +26,7 @@ import type { Waiting } from "./answer-text";
 import { BuiltBy } from "./built-by";
 import { CardControls } from "./card-controls";
 import { Heading, ICON, STEP } from "./card-history";
+import { MergingLine } from "./merging-line";
 import { openAsk, type Place, statusOf, type Where } from "./card-view";
 import { NotCheckedList, NotSeenList } from "./not-seen";
 import { ProofList } from "./proof-list";
@@ -100,12 +101,20 @@ export function CardTab({
           )}
         </section>
       )}
-      <ReviewAnswer panel={panel} onSent={onSent} tryIt={tryIt} />
+      {card?.merging ? (
+        <MergingLine number={panel.number} merging={card.merging} />
+      ) : (
+        <ReviewAnswer panel={panel} onSent={onSent} tryIt={tryIt} />
+      )}
       <TryItSection panel={panel} tryIt={tryIt} onSent={onSent} />
       <NotSeenList panel={panel} />
       <NotCheckedList panel={panel} />
       <ProofList panel={panel} />
-      <PullRequest panel={panel} onMerged={onSent} />
+      <PullRequest
+        panel={panel}
+        merging={card?.merging != null}
+        onMerged={onSent}
+      />
       {panel.about && (
         <section className="grid grid-cols-1 gap-2">
           <Heading icon={FileText}>{t("factory.panel.asksFor")}</Heading>

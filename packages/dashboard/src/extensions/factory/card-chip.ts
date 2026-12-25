@@ -149,6 +149,8 @@ export function chipOf(
   now: number = Date.now(),
   stepName: (name: string) => string = (name) => name,
 ): Chip | null {
+  // Its merge line says where it is (merging-line.tsx).
+  if (card.merging) return null;
   const sign = card.sign;
   if (sign) {
     const words = signWords(sign, t);
@@ -180,6 +182,11 @@ export function chipOf(
       t("factory.chip.clash"),
       t("factory.prStates.conflict"),
     );
+  return markChip(card, t);
+}
+
+// The card's own marks that are left: a hint sent, waiting, unfinished.
+function markChip(card: FactoryCard, t: TFunction): Chip | null {
   if (card.hint)
     return chip(
       "hint",

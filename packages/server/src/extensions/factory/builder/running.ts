@@ -1,6 +1,10 @@
 // A job under way on a card, and how the Factory page shows it.
 
-import type { ActivityView } from "../../../api.ts";
+import type {
+  ActivityView,
+  BuilderView,
+  CoachInCardsView,
+} from "../../../api.ts";
 import type { Job, Lane } from "./decide.ts";
 
 // A job on a card.
@@ -56,4 +60,33 @@ export function hasPlace(
   places: number,
 ): boolean {
   return inLane(running, lane).length < Math.max(1, places);
+}
+
+// What the Factory page says of the builder.
+export function builderViewOf(
+  running: ReadonlyMap<number, Running>,
+  now: Pick<BuilderView, "on" | "problem" | "hold">,
+): BuilderView {
+  const [building, ...also] = inLane(running, "build");
+  return {
+    ...now,
+    working: building ? workingOf(building) : null,
+    also: also.map(workingOf),
+    activity: building?.steps.at(-1) ?? null,
+    steps: building?.steps ?? [],
+  };
+}
+
+// What the board says of the coach answering in the cards.
+export function coachViewOf(
+  running: ReadonlyMap<number, Running>,
+  on: boolean,
+): CoachInCardsView {
+  const [first, ...also] = inLane(running, "chat");
+  return {
+    on,
+    working: first?.job.number ?? null,
+    also: also.map((one) => one.job.number),
+    steps: first?.steps ?? [],
+  };
 }

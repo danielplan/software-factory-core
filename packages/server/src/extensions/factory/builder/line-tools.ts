@@ -63,6 +63,15 @@ export type LineTools = {
   mergeOnGreen?: () => boolean;
   // Runs one merge at a time in this factory (merge-step.ts).
   inMergeTurn: <T>(work: () => Promise<T>) => Promise<T>;
+  // Right before the merge itself; a Stop throws (merge-run.ts).
+  beforeMerge?: () => void;
+  // Hands a card whose build found main moved, or a merge under way, to the
+  // merge queue (merge-queue.ts): true when it did.
+  handOff?: (holdsNewestMain: boolean) => boolean;
+  // What the agent changed in a merge job, in a line or two.
+  changed?: () => string;
+  // The files that clash, as they are settled.
+  onFiles?: (files: number) => void;
   now?: () => Date;
   // The steps the card's last job passed before the factory closed on it
   // (build-runs.ts): a check in a conversation of its own that passed then

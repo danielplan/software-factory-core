@@ -48,6 +48,8 @@ export type FactoryCard = {
   notSeen: NotSeenSummary | null;
   // In Review: the design rules its run learned, in short words.
   learned: string[];
+  // A merge or Resolve on it: where it is, or which one it waits for.
+  merging: CardView["merging"] | null;
   // It clashes, and the card is back in To do or Building: the builder is
   // settling it, nothing to press.
   resolving: boolean;
@@ -214,8 +216,10 @@ function ordered(column: Column, cards: FactoryCard[]): FactoryCard[] {
 // the builder settling it, and something not proven (Merge asks first).
 function marksOf(card: CardView, column: Column | null) {
   const clashes = card.conflict ?? false;
+  const merging = card.merging ?? null;
   return {
-    conflict: clashes && column === "review",
+    merging,
+    conflict: clashes && column === "review" && !merging,
     resolving: clashes && (column === "todo" || column === "building"),
     notSeen: column === "review" ? (card.notSeen ?? null) : null,
     learned: column === "review" ? (card.learned ?? []) : [],

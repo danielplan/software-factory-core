@@ -119,7 +119,7 @@ A card in Review changes only through **Ask for a change** in its panel:
 the owner says what to change, the card goes back to To do, and the builder
 walks the line again on the same branch (Build starts from the ask) and
 updates the same pull request. Comments written on the pull request start
-nothing (`POST /api/kobble/factory/change`, like Resolve).
+nothing (`POST /api/kobble/factory/change`).
 When Claude's usage limit stops a job, the card says so and waits where it
 is, no other card starts until the limit resets (the pause holds from the
 moment the job stops, before its note is written), and the factory carries

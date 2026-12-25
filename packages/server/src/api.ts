@@ -2,6 +2,7 @@
 // page shows, and the requests its buttons send. The web interface imports
 // these types only.
 
+import type { Merging } from "./api-merging.ts";
 import type { BuildSign, StartedOn } from "./build-sign-view.ts";
 import type { NotSeenSummary } from "./not-seen-view.ts";
 import type { Asking, StuckView } from "./asking-view.ts";
@@ -71,6 +72,8 @@ export type CardView = {
   pullRequestState?: "open" | "draft" | "merged" | "closed" | null;
   // Its open pull request clashes with main.
   conflict?: boolean;
+  // A merge or Resolve is under way or in line (merge-queue.ts).
+  merging?: Merging | null;
   // In Review, and its last note says something was not seen (a promise the
   // feature check did not prove, or the builder's own list when no check
   // ran): how many, of how many, and the first one's words. Merge asks first.
