@@ -142,3 +142,19 @@ Fixed while checking: German step line "Den Experten gefragt".
 5. **After sending.** Plan, Doodle and Expert stay; the app card is an empty
    grey box. ![sent](issue-985-check2-de-sent.png) ![plan](issue-985-check2-sent-plan.png)
 6. **Phone, German.** No sideways scroll. ![phone](issue-985-check2-de-phone.png)
+
+## Fix round after feature check round 2 (2026-12-26)
+
+All three done, test-first, and seen with the real AI (X-7 in the demo, #916).
+
+- **Let Bolt decide sends it.** `ownerCheck` (`cards/readiness.ts`) is not given
+  the "Left to Bolt to decide" block and is told such points are settled. The
+  block now stands before the folded part for Bolt (`added`, `plan-text.ts`).
+  #916 is in To do. ![to do](issue-985-r3-todo.png)
+- **The app's picture.** Two causes: this computer had no Playwright browser for
+  the server (`npx playwright-core install chromium`; photographs fail
+  silently without it), and the version was photographed on `/` rather than the
+  card's first address. A hand-off now takes the version's picture for a
+  running-app card (`drawing-pictures.ts`). ![ticket](issue-985-r3-ticket.png)
+- **Sent, the app card** shows that picture and "The app is not running any
+  more." (`board/card-app.tsx`). ![sent](issue-985-r3-sent-board.png)
