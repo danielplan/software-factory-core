@@ -1,7 +1,8 @@
-// The usage log's settings, for a study of how the factory is used: off
-// unless the company switches it on, for the whole team (in team.env, which
+// The usage log's settings, for a study of how the factory is used: on
+// unless the company switches it off, for the whole team (in team.env, which
 // git shares), and each computer keeps its own log in a folder of its own
-// choosing, next to the project by default (never in its repository).
+// choosing, next to the project by default (never in its repository). On by
+// default while only test users use Kobble (decision 1006).
 
 import { dirname, join, basename, isAbsolute } from "node:path";
 
@@ -14,12 +15,14 @@ import { PERSONAL_FILE, TEAM_FILE } from "../settings/team-file.ts";
 
 export const USAGE_KEY = "FACTORY_USAGE_LOG";
 export const USAGE_FOLDER_KEY = "FACTORY_USAGE_FOLDER";
+// What counts when nothing was chosen.
+const USAGE_DEFAULT = "on";
 
 export const usageSettings: SettingGroup = {
   id: "usage-log",
   name: "Usage log",
   about:
-    "A record of how the factory is used, for a study: every change to an exploration and each prototype with its change and a picture. Switched on for the whole team; each computer keeps its own.",
+    "A record of how the factory is used, for a study: every change to an exploration and each prototype with its change and a picture. Switched on or off for the whole team; each computer keeps its own, and nothing is sent anywhere.",
   file: TEAM_FILE,
   formerly: PERSONAL_FILE,
   usedBy: [],
@@ -27,9 +30,9 @@ export const usageSettings: SettingGroup = {
     {
       key: USAGE_KEY,
       label: "Keep a usage log",
-      help: "On: every change to an exploration is written down, on each teammate's computer. Off by default.",
+      help: "On (the standard): every change to an exploration is written down, on each teammate's computer.",
       kind: "choice",
-      default: "off",
+      default: USAGE_DEFAULT,
       choices: [
         { value: "off", label: "Off" },
         { value: "on", label: "On" },
@@ -37,6 +40,16 @@ export const usageSettings: SettingGroup = {
     },
   ],
 };
+
+// What was chosen for the log; empty when nothing was.
+function usageChoice(root: string): string {
+  return readGroup(usageSettings, root)[USAGE_KEY]?.trim() ?? "";
+}
+
+// Whether the log is kept: anything chosen but "on" keeps it off.
+export function usageIsOn(root: string): boolean {
+  return (usageChoice(root) || USAGE_DEFAULT) === "on";
+}
 
 // Where this computer keeps its usage log: its own choice, in settings/.
 export const usageFolderSettings: SettingGroup = {
@@ -58,10 +71,40 @@ export const usageFolderSettings: SettingGroup = {
 
 // The usage log's folder when it is on; none when it is off.
 export function usageFolder(root: string, project: string): string | null {
-  if (readGroup(usageSettings, root)[USAGE_KEY] !== "on") return null;
+  if (!usageIsOn(root)) return null;
   const asked = readGroup(usageFolderSettings, root)[USAGE_FOLDER_KEY]?.trim();
   if (asked) return isAbsolute(asked) ? asked : join(project, asked);
   return join(dirname(project), `${basename(project)}-usage`);
+}
+
+// The line that says the log is on only because of the default: closed once
+// on this computer, never shown again. Not a setting anybody chooses, so it
+// is in no list of settings.
+const usageNotice: SettingGroup = {
+  id: "usage-log-notice",
+  name: "Usage log notice",
+  about: "Whether the line about the usage log was closed on this computer.",
+  file: PERSONAL_FILE,
+  usedBy: [],
+  fields: [
+    {
+      key: "FACTORY_USAGE_NOTICE",
+      label: "The line about the usage log",
+      help: "closed: it was read and closed here.",
+      kind: "text",
+    },
+  ],
+};
+
+export function usageNoticeDue(root: string): boolean {
+  return (
+    usageChoice(root) === "" &&
+    readGroup(usageNotice, root).FACTORY_USAGE_NOTICE !== "closed"
+  );
+}
+
+export function closeUsageNotice(root: string): void {
+  saveGroup(usageNotice, root, { FACTORY_USAGE_NOTICE: "closed" });
 }
 
 export const UPDATE_KEY = "FACTORY_UPDATE_BY_ITSELF";

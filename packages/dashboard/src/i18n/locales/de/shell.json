@@ -63,6 +63,11 @@
     "text": "Kobble wurde aktualisiert.",
     "reload": "Neu laden"
   },
+  "usageNotice": {
+    "text": "Kobble schreibt für eine Studie mit, wie es benutzt wird. Das bleibt auf diesem Computer; nichts wird verschickt.",
+    "setting": "Zur Einstellung",
+    "close": "Schließen"
+  },
   "misfit": "Etwas in den Dateien der Fabrik passt nicht",
   "unknownSettings": {
     "title_one": "Dieses Kobble kennt {{count}} Einstellung in factory.json nicht",

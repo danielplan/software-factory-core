@@ -13,13 +13,21 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { generalRoot, KobbleStore, usageFolder } from "@software-factory/core";
+import {
+  closeUsageNotice,
+  CORE_VERSION,
+  generalRoot,
+  KobbleStore,
+  usageFolder,
+  usageIsOn,
+  usageNoticeDue,
+} from "@software-factory/core";
 
 import { LoggedStore } from "../src/kobble/logged-store.ts";
 import { UsageLog } from "../src/kobble/usage-log.ts";
 import { pictureOfPrototype } from "../src/kobble/usage-pictures.ts";
 
-// The usage log: off unless switched on, every change to an exploration as
+// The usage log: on unless switched off, every change to an exploration as
 // one line, prototype pictures when one is opened; it never stops anyone.
 
 const ACME = join(import.meta.dirname, "..", "..", "..", "examples", "acme");
@@ -40,15 +48,58 @@ function lines(folder: string) {
     .map((line) => JSON.parse(line) as Record<string, unknown>);
 }
 
-test("the usage log is off by default, on with the team's setting, next to the project", () => {
+test("the usage log is on when nothing was chosen; who chose off keeps off", () => {
   const { project, root } = factory();
+  assert.equal(usageIsOn(root), true);
+  assert.equal(usageFolder(root, project), `${project}-usage`);
+  writeFileSync(join(root, "team.env"), "FACTORY_USAGE_LOG=off\n");
+  assert.equal(usageIsOn(root), false);
   assert.equal(usageFolder(root, project), null);
+  // Chosen where it was saved before team.env, too.
+  rmSync(join(root, "team.env"));
   mkdirSync(join(root, "settings"));
   writeFileSync(
     join(root, "settings", "factory.env"),
-    "FACTORY_USAGE_LOG=on\n",
+    "FACTORY_USAGE_LOG=off\n",
   );
-  assert.equal(usageFolder(root, project), `${project}-usage`);
+  assert.equal(usageFolder(root, project), null);
+});
+
+test("the notice is due only while the default switched the log on, and never after closing", () => {
+  const { root } = factory();
+  assert.equal(usageNoticeDue(root), true);
+  for (const chosen of ["on", "off"]) {
+    writeFileSync(join(root, "team.env"), `FACTORY_USAGE_LOG=${chosen}\n`);
+    assert.equal(usageNoticeDue(root), false);
+  }
+  rmSync(join(root, "team.env"));
+  closeUsageNotice(root);
+  assert.equal(usageNoticeDue(root), false);
+});
+
+test("each line says which Kobble version wrote it, also next to a prototype's own version", () => {
+  const folder = mkdtempSync(join(tmpdir(), "usage-"));
+  new UsageLog(folder).write("X-1", [
+    { event: "version-restored", version: 3 },
+  ]);
+  const [line] = lines(folder);
+  assert.equal(line?.kobble, CORE_VERSION);
+  assert.equal(line.version, 3);
+});
+
+test("a folder that cannot be written to stops nothing", () => {
+  const folder = join(mkdtempSync(join(tmpdir(), "usage-")), "taken");
+  writeFileSync(folder, "a file, not a folder");
+  const usage = new UsageLog(folder);
+  assert.doesNotThrow(() => {
+    usage.write("X-1", [{ event: "created" }]);
+    usage.keep("X-1", "a.patch", "diff");
+  });
+});
+
+test("the team's folder setting, next to the project by default", () => {
+  const { project, root } = factory();
+  mkdirSync(join(root, "settings"));
   // The folder is general: this computer's, in Kobble's home, for every project.
   process.env.SOFTWARE_FACTORY_HOME = join(project, "..", "home");
   mkdirSync(join(generalRoot(), "settings"), { recursive: true });
@@ -59,9 +110,10 @@ test("the usage log is off by default, on with the team's setting, next to the p
     "FACTORY_USAGE_LOG=on\n",
   );
   assert.equal(usageFolder(root, project), join(project, "study"));
-  // Switched on for the team in team.env; the folder stays this computer's.
+  // Switched for the team in team.env; the folder stays this computer's.
   rmSync(join(root, "settings", "factory.env"));
   writeFileSync(general, "FACTORY_USAGE_FOLDER=mine\n");
+  writeFileSync(join(root, "team.env"), "FACTORY_USAGE_LOG=off\n");
   assert.equal(usageFolder(root, project), null);
   writeFileSync(join(root, "team.env"), "FACTORY_USAGE_LOG=on\n");
   assert.equal(usageFolder(root, project), join(project, "mine"));
