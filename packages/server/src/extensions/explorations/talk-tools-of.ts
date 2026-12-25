@@ -6,7 +6,8 @@
 import type { KobbleStore } from "@software-factory/core";
 
 import type { Talk } from "../../coach/talk.ts";
-import { parkIdea, renameExploration } from "./actions.ts";
+import { renameExploration } from "./actions.ts";
+import { parkIdea } from "./parking.ts";
 import type { Act } from "./board-acts.ts";
 import type { BoardTools } from "./board-tools.ts";
 import type { Asking } from "./asks.ts";

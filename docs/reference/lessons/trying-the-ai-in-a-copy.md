@@ -56,3 +56,11 @@ kobble say X-1 …`, `wait X-1`, run from the demo project's folder) got a real
   run to record, not what is being tested, and read the hook's log and the
   commit
   ([card 726](../../../factory/runs/issue-726-lesson-page-size.md#proof)).
+- **A copy's Sprocket can post publicly.** A made-up wish about Kobble, typed
+  to Sprocket, went to the real public board. Keep: test with ideas about the
+  demo shop, parked through Doodle
+  ([card 764](../../../factory/runs/issue-764-parked-idea-title.md)).
+- **Fix can swap the plan you are reading.** On the page in development it
+  asks Bolt for a plan twice, so the second can replace the first a few
+  seconds later. Keep: wait for it before comparing a plan with its card
+  (same card).

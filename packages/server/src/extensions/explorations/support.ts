@@ -8,7 +8,8 @@ import { z } from "zod";
 import type { PersonasPlug } from "../../plugs/personas.ts";
 import type { SignalsPlug } from "../../plugs/signals.ts";
 import { Refused } from "../../refused.ts";
-import { keepIdea, newExploration, startExploration } from "./actions.ts";
+import { newExploration, startExploration } from "./actions.ts";
+import { keepIdea } from "./parking.ts";
 import { handOff, type SupportPlug } from "../../kobble/support-plug.ts";
 import { detailOf } from "../../kobble/support-shown.ts";
 
