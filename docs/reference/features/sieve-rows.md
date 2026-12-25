@@ -54,3 +54,10 @@ motion.
 (`sort-working.test.ts`), which tickets slide away
 (`signals-leaving.test.ts`). Looked at in the browser, not by a test: the rows,
 folding, a phone's width. Not checked: a real GitHub board.
+
+## Editing
+
+An edit to a ticket's title or text also reaches its issue when the issue is
+not Sieve's to write: somebody else's, or one that is a person's now
+(`issue-words.ts`). Only what was changed is written, when the board answers,
+at the latest at **Hand off**.

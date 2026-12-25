@@ -62,9 +62,9 @@ Code decides it (`by-itself.ts`), when the try-out ends: the ticket is a clear
 bug that names where it was agreed, the try-out has **seen** it, it is on the
 board, no card or exploration is about it, nobody has edited it or put it in
 Next, and it was never taken back. Then it moves to To do with the label
-`auto-fix`, on its pull request too. With the builder off it waits there.
+`auto-fix`, on card and pull request. With the builder off it waits there.
 
-A clear one that does not go says why on its row. The ones that went are one
+A clear one that waits says why on its row. The ones that went are one
 row, "3 clear bugs went to the factory": what each breaks, where that was
 agreed, and **Take back**, while nobody has started on the card. Taken back, it
 does not go again.

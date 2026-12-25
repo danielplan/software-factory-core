@@ -17,11 +17,11 @@ and, on the page, `packages/dashboard/src/extensions/signals/try-out-*.tsx`.
 
 ## When it runs
 
-- **By itself** for a signal Sieve **made new in a run** and typed as a bug,
-  from people's own words. Not for a wish or feedback, not for a bug already
-  on the page before this shipped (or one that only got another quote), not
-  for a signal that comes only from an interview, and not for a bug Sieve
-  itself found on the way.
+- **By itself**, after a run: every **clear** bug not tried yet, whoever said
+  it and however long it has been on the page, as it goes to the factory once
+  seen ([Sieve](sieve.md)). Also another bug Sieve **made new in the run** from
+  people's own words: not one only from an interview, and not one Sieve itself
+  found on the way. Never a wish or feedback.
 - **On request**: any bug has **Try it out**, or **Try again** once it has a
   result. A wish or feedback is refused.
 - **One at a time, in the background.** The rest wait their turn, and all
