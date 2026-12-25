@@ -40,7 +40,7 @@ header does not open it.
 | `POST cards`                 | `title`, `body` (optional), `stage` (`backlog`, the default, or `todo`), `labels` (optional) | `{ number, title, url, stage, labels }`                           |
 | `GET signals`                |                                                                                              | `{ signals }`, in the order of their ids                          |
 | `GET signals/<id>`           |                                                                                              | one signal                                                        |
-| `POST signals`               | `type`, `text`, `source` (optional), `sourceId` (optional), `customer` (optional)            | the signal as kept, with its id                                   |
+| `POST signals`               | `type`, `text`, `source` (optional), `sourceId`, `customer`, `version` (optional)            | the signal as kept, with its id                                   |
 | `GET events`                 |                                                                                              | the stream (below)                                                |
 
 Each path starts with `/api/app/`. A card is the board's card as the Factory

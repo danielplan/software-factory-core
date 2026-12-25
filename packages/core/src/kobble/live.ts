@@ -24,6 +24,8 @@ export const liveEventSchema = z.object({
   // The anonymous customer id, when there is one.
   customer: z.string().min(1).nullable(),
   text: z.string().trim().min(1),
+  // The app's version it happened on, when the app says it.
+  version: z.string().trim().min(1).max(40).optional(),
 });
 
 export const liveExportSchema = z.object({
@@ -67,6 +69,7 @@ export function signalFromEvent(
     persona: persona?.id ?? null,
     at: event.at,
     text: event.text,
+    ...(event.version ? { version: event.version } : {}),
     status: "new",
     to: null,
     already: null,

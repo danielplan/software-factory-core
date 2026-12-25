@@ -311,6 +311,12 @@ const APP_SOURCES = SIGNAL_SOURCES.filter((one) =>
   ["app", "usage", "errors"].includes(one),
 );
 
+// The version the program says it was seen on, when it says one.
+function versionOf(body: unknown): { version?: string } {
+  const version = wordOf(body, "version", false);
+  return version ? { version: version.slice(0, 40) } : {};
+}
+
 function newSignalOf(body: unknown): Omit<KobbleSignal, "id" | "already"> {
   const type = oneOf(wordOf(body, "type", true), "type", SIGNAL_TYPES);
   return {
@@ -318,6 +324,7 @@ function newSignalOf(body: unknown): Omit<KobbleSignal, "id" | "already"> {
     source:
       oneOf(wordOf(body, "source", false), "source", APP_SOURCES) ?? "usage",
     sourceId: wordOf(body, "sourceId", false),
+    ...versionOf(body),
     customer: wordOf(body, "customer", false),
     persona: null,
     at: new Date().toISOString(),

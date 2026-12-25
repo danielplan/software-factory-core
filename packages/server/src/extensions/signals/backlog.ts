@@ -38,6 +38,15 @@ export function issueWords(title: string, body: string): string {
   return text ? `${title}\n\n${text}` : title;
 }
 
+// The version a retrospective's issue says it was seen on (public-text.ts);
+// null: the text does not say.
+export function versionIn(body: string): string | null {
+  return (
+    /on Kobble (\d+\.\d+\.\d+)\. Found by a retrospective\./.exec(body)?.[1] ??
+    null
+  );
+}
+
 // A bug stays a bug; a feature or improvement is a request; the rest is an
 // idea.
 function typeOf(card: CardView): KobbleSignal["type"] {
@@ -200,6 +209,7 @@ export class BacklogSync {
     const text = issueWords(card.title, body);
     const signals = store.all("signals");
     const own = sourceIdOf(card.number);
+    const version = versionIn(body);
     store.put("signals", {
       id: store.nextId("signals"),
       type: typeOf(card),
@@ -209,6 +219,7 @@ export class BacklogSync {
       persona: null,
       at,
       text,
+      ...(version ? { version } : {}),
       status: "new",
       to: null,
       // Never its own card: a fix that is this very issue now is not "work

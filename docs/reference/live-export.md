@@ -44,7 +44,8 @@ The first time there is no `since`. The app answers with JSON:
       "at": "2026-11-16T20:12:00.000Z",
       "kind": "bug-report",
       "customer": "c-2841",
-      "text": "The basket was empty again when I came back in the evening to pay."
+      "text": "The basket was empty again when I came back in the evening to pay.",
+      "version": "2.3.0"
     }
   ]
 }
@@ -59,6 +60,8 @@ The first time there is no `since`. The app answers with JSON:
 - `at`: when it happened, an ISO time with its offset.
 - `customer`: the anonymous customer id, or `null`.
 - `text`: what the event says, in words.
+- `version` (optional): the version of the app it happened on. Kept with the
+  signal, so what was fixed since can be told; leave it out when not known.
 
 The schema is `liveExportSchema` in `packages/core/src/kobble/live.ts`.
 
