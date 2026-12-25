@@ -113,3 +113,7 @@ Not compared with main.
 Done; next: nothing. Trap: never set `TMPDIR` inside the copy for the server
 tests: `prototypes.test.ts` then finds this copy's factory and starts a real
 prototype (done once by mistake, removed again).
+
+## Later
+
+- Candidate to split: `upgrade/migrations.ts` grows with every release and reached the size limit while main was merged in (its small file edits moved to `file-edits.ts`); the list of migrations itself could go per release.
