@@ -137,4 +137,6 @@ test("the demo's Kobble has a home of its own and is told nothing of the running
   ) as Record<string, string>;
   assert.equal(told["SOFTWARE_FACTORY_HOME"], `${copy}-home`);
   assert.equal(told["SOFTWARE_FACTORY_RESUME_PROJECTS"], undefined);
+  // It sends nothing to the real feedback board.
+  assert.equal(told["KOBBLE_TRIAL"], "1");
 });

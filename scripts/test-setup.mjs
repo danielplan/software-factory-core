@@ -98,6 +98,10 @@ process.env.KOBBLE_MAIN_CHECKS = mkdtempSync(
   join(tmpdir(), "kobble-main-checks-test-"),
 );
 
+// A test run from a trial (a copy, the demo) still tests a normal factory;
+// a test of the trial sets it itself.
+delete process.env.KOBBLE_TRIAL;
+
 // Kobble's home folder (its list of projects, what is set once for every
 // project) is a folder of this run's own too: a test never reads or changes
 // the computer's.

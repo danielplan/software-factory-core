@@ -100,4 +100,6 @@ product's reseed.
 
 Prototype commands, checks and sessions in a copy are told a
 `SOFTWARE_FACTORY_HOME` beside the copy, so a Kobble started there never sees
-the owner's list of projects, cards or working copies.
+the owner's list of projects, cards or working copies. They are told
+`KOBBLE_TRIAL=1` too, so it sends feedback to
+[a made-up board](feedback-board.md#in-a-trial).

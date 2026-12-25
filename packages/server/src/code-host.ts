@@ -19,6 +19,8 @@ import {
   slotsOf,
 } from "@software-factory/core";
 
+import { isTrial, trialHost } from "./feedback/trial-board.ts";
+
 export type PullRequest = {
   number: number;
   url: string;
@@ -233,7 +235,9 @@ export function codeHostFor(
 // Kobble's own home: the repository its releases come from, on the code
 // host its release source names ("<host>:<repository>"), whatever host the
 // factory's own code is on. Its issues are the public feedback board, its
-// address is where updates are read. None when no such host is there.
+// address is where updates are read. None when no such host is there. A
+// Kobble that runs only to be tried gets a made-up board there
+// (feedback/trial-board.ts).
 export function kobbleHome(
   hosts: CodeHosts,
   factory: string,
@@ -242,5 +246,7 @@ export function kobbleHome(
   const at = source.indexOf(":");
   const repository = source.slice(at + 1);
   const host = at > 0 ? hosts[source.slice(0, at)] : undefined;
-  return host ? { repository, host: host(repository, factory) } : null;
+  if (!host) return null;
+  const real = host(repository, factory);
+  return { repository, host: isTrial() ? trialHost(real, factory) : real };
 }

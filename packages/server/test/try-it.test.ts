@@ -186,6 +186,7 @@ test("the copy's products are told whose version runs, run in a home folder of t
   assert.equal(server.env.FACTORY_TRY_COMMIT, "0123456");
   assert.equal(server.env.SOFTWARE_FACTORY_HOME, `${REPO}-home`);
   assert.equal(server.env.KOBBLE_STAND_IN_BOARD, "1");
+  assert.equal(server.env.KOBBLE_TRIAL, "1");
   const page = parts.find((part) => part.id === "dashboard");
   assert.equal(page?.env?.FACTORY_TRY_CARD, "686");
 });

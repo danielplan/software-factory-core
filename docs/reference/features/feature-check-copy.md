@@ -56,7 +56,8 @@ refactor in about a minute).
 - **A product says so** as `realAi` in its `product.json`: `about` (which AI,
   what stays in the copy) and `how` (how to bring it into a situation that shows
   a feature; `{copy}` is filled in). No settings to switch on: the real `claude`
-  is the default.
+  is the default. What that AI sends as feedback from Kobble's demo goes to
+  [a made-up board](feedback-board.md#in-a-trial).
 - **The prompt names it** for the products the factory started, a server that
   came up behind a page too (`Started.screen` is false for it;
   `realAiSection` in `builder/copy-stand-ins.ts`, `realAiOf` in
