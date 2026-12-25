@@ -37,3 +37,23 @@ test process, so `test-file.mjs` too). No product code, no page.
   `node-compile-cache`.
 - `test.mjs --test-shard=1/400` with the same `TMPDIR`: passes.
 - macOS and Windows: only the test of the choice; not run there.
+
+## Journeys (feature check, Linux, nothing on screen)
+
+- `test-temp-folder.test.ts`: 9 pass.
+- `prototypes.test.ts` with the temporary folder in `factory/scratch/tmp`
+  (relative, absolute, through a link, a folder not there yet, `TEMP`/`TMP`
+  only) and at the copy's top: 10 pass each, about 0.7 s, as without it. No
+  new sibling folder, worktree or `kobtest-*` folder; only npm's
+  `node-compile-cache` where `TMPDIR` pointed.
+- Full-run script, filtered to the card's test, with `TMPDIR` inside: the line
+  once, the test passes.
+- The cause is corrected: the tests' folder moves, so nothing finds a factory
+  above it.
+- macOS and Windows: not run; the test of the choice passes, as the plan asks.
+
+## Later
+
+- `packages/dashboard/test/work-dot.test.ts` fails when
+  `--test-name-pattern` leaves out all its tests (its `after` closes a server
+  never started), with any temporary folder.
