@@ -17,6 +17,10 @@ export type Kept = {
   // The commit Try it passed on; `stale` when the product was changed for
   // this card since (red tests fixed, a clash with main).
   tried?: { at: string; stale: boolean };
+  // Try it looked again in a job that builds nothing (the owner's Merge or
+  // Resolve), and the card was not handed to Review since: the changes it
+  // asks for, when it does.
+  again?: { changes?: string };
 };
 
 export class Keeping {

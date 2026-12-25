@@ -51,6 +51,19 @@ export class OwnSteps {
     }
     if (checking && (await nothingToCheck(this.tools))) return passed();
     this.passedBefore.clear();
+    const answered = await this.turn(step, input, checking);
+    if (!checking) return outcomeOf(answered.answer, "proof-tooling");
+    const { answer, stopped } = answered;
+    const outcome = await checkOutcome(this.tools, answer, stopped);
+    return this.buildsNothing()
+      ? await this.triedAgain(outcome)
+      : await this.tried(outcome);
+  }
+
+  // The agent's turn in the step's own conversation. `stopped`: the products
+  // did not start, so the agent did not run, and the card says why (the
+  // launcher's words and the products' last output).
+  private async turn(step: PlacedStep, input: StepInput, checking: boolean) {
     const told = checking ? await this.lookAgain(input) : input;
     if (checking)
       forgetCheck((await this.tools.at.build()).path, this.tools.card.number);
@@ -65,15 +78,28 @@ export class OwnSteps {
       conversation,
       checking ? "check" : "step",
     );
-    // The products did not start: the agent did not run, and the card says
-    // why (the launcher's words and the products' last output).
     const stopped = "stopped" in turn ? turn.stopped : undefined;
     const answer =
       "stopped" in turn ? { status: "setup", text: turn.stopped } : turn.answer;
     if (!("stopped" in turn))
       this.own.set(step.id, { ...conversation, resume: true });
-    if (!checking) return outcomeOf(answer, "proof-tooling");
-    return await this.tried(await checkOutcome(this.tools, answer, stopped));
+    return { answer, stopped };
+  }
+
+  // Whether the job only takes in main or hands the card over.
+  private buildsNothing(): boolean {
+    return Boolean(this.tools.catchUp || this.tools.handingOnly);
+  }
+
+  // Nothing is built in such a job, so changes it asks for go to the owner:
+  // the card is handed over, and "Everything proven?" leaves it in Review.
+  private async triedAgain(outcome: Outcome): Promise<Outcome> {
+    if (outcome.kind !== "pass" && outcome.kind !== "fail") return outcome;
+    this.keeping.set({
+      tried: { at: await this.head(), stale: false },
+      again: outcome.kind === "fail" ? { changes: outcome.report } : {},
+    });
+    return passed();
   }
 
   // Passed: not tried again while the product stays as it is. Sent back:
@@ -89,6 +115,10 @@ export class OwnSteps {
   // Why a step with a conversation of its own is not run again; null: it is.
   private async doneBefore(step: PlacedStep): Promise<string | null> {
     const { kept } = this.keeping;
+    // A job that builds nothing only looks again at a product changed since.
+    const unchanged = this.buildsNothing() && !kept.tried?.stale;
+    if (step.id === "check-feature" && unchanged)
+      return "the product was not changed since it was tried";
     if (step.id === "check-feature" && kept.tried) {
       const copy = (await this.tools.at.build()).path;
       const holds =

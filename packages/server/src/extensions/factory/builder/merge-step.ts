@@ -32,7 +32,7 @@ export async function mergeCard(
 ): Promise<Outcome> {
   const { card, codeHost, at } = tools;
   const leave = async (why: string): Promise<Outcome> => {
-    await toReview(tools, doubts, calls, why);
+    await toReview(tools, doubts, calls, { why });
     return { kind: "end", to: "review" };
   };
   const merge = codeHost.merge;

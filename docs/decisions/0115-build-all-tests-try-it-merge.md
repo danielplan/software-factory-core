@@ -33,6 +33,10 @@ Chosen: four steps, **Build → All tests → Try it → Merge**.
   [decision 0113](0113-the-drawn-line-is-the-whole-logic.md), whose limit on
   the rounds stays.
 - Try it is not made again unless the product changed for the card since.
+  That holds for Resolve and the owner's Merge too, which walk the runner's
+  steps and then look again
+  ([decision 0058](0058-resolve-only-brings-main-in.md) walked none). Changes
+  it asks for there, or something newly open, bring the card back to Review.
 - A test that fails in an untouched file and passes alone does not stop a
   card; it gets a card of its own.
 

@@ -148,7 +148,15 @@ test("Resolve on a card in Review: main brought in, the checks, the same pull re
     .at(-1);
   assert.deepEqual(
     last?.steps.map((one) => one.step),
-    ["take", "sync", "checks", "pull-request", "proven"],
+    [
+      "take",
+      "sync",
+      "checks",
+      // Walked, and passed by: the product was not changed.
+      "check-feature",
+      "pull-request",
+      "proven",
+    ],
   );
   // No agent turn: main went in by itself, nothing was built again.
   assert.equal(prompts.length, turns);

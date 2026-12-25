@@ -27,12 +27,13 @@ first, and the agent, then the owner, only see what is left
    merged into another card ("merged into #12", "duplicate of #12") is not
    taken, and waits in Backlog, stuck, with a question. A card that is built
    already and only needs the newest main (since it was handed over the owner
-   said only Resolve's or Merge's words) walks just the runner's steps and
-   their fixers (`catchUpFlow`, `onlyCatchesUp`). The copy's packages follow
+   said only Resolve's or Merge's words) walks just the runner's steps, their
+   fixers and Try it (`catchUpFlow`, `onlyCatchesUp`,
+   `builder/only-pull-request.ts`). The copy's packages follow
    main's lock file, cloned or installed
    ([the builder's working copies](build-copies.md)). An install that stops on
    links leading round in a circle (`ELOOP`) removes the copy's
-   `node_modules` folders and installs once more. An upgrade card from an
+   `node_modules` folders and installs once. An upgrade card from an
    earlier Kobble ("Upgrade Kobble to 0.15.0") whose release main already
    pins, or a newer one, is said done ("nothing-to-change") and goes to Done
    without a conversation (`builder/upgrade-card.ts`). Then
@@ -67,8 +68,7 @@ first, and the agent, then the owner, only see what is left
    (`back`), up to two rounds.
 5. **Merge**: **Open the pull request**, **Everything proven?**, **Merge**
    ([merging](merging.md)). A branch with no change from main has no pull
-   request: the card goes to Done with what the builder found. Nothing runs
-   after a merge.
+   request: the card goes to Done.
 
 ## The same code is never tested twice
 
@@ -82,10 +82,11 @@ in the product is tested again; what it wrote in the run file is only pushed.
 **Try it** is not made again when the card only goes back for the tests,
 unless the product was changed for the card since it was tried (Fix the
 checks, a clash with main): then it looks again at what that change touches
-(`builder/try-step.ts`).
+(`builder/try-step.ts`), also after the owner's **Merge** or **Resolve**
+([merging](merging.md)).
 
-The run also keeps what Build said, so a job that goes on after the factory
-closed does not run a finished Build again (`builder/only-pull-request.ts`).
+The run also keeps that Build finished, so it is not run again after the
+factory closed (`builder/only-pull-request.ts`).
 Cut off while changing the product, it is tried again; a card from before
 0.16.6 stopped at the feature check is tested first.
 
@@ -128,8 +129,8 @@ problems. A team's line may also leave out Try it itself (nothing goes back
 to it): its cards then reach Review without that check, so the example above
 keeps it. A line that still names Refactor or Record learnings, steps no
 more, loads all the same, and the upgrade to 0.16.6 takes the names out.
-"How it builds" then offers **Every card** and each line above the chart,
-and draws the one chosen; an opened card says which line it is built on.
+"How it builds" offers **Every card** and each line, and an opened card names
+its own.
 
 ## Checked
 

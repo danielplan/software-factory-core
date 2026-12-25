@@ -23,7 +23,7 @@ import { cardCopyName } from "./card-folders.ts";
 import { withJobClaim } from "./job-claims.ts";
 import { FACTORY_LINE } from "./factory-line.ts";
 import { BuildRun, recordedOf, recordRunResponse } from "./build-runs.ts";
-import { earlierRun, openingOnly } from "./only-pull-request.ts";
+import { earlierRun, openingOnly, withTryIt } from "./only-pull-request.ts";
 import { type Walked, walkLine } from "./walk.ts";
 import { type BoardCard, onlyCatchesUp } from "./decide.ts";
 import { askedToCheckAgain, MERGE_ASK, RESOLVE_ASK } from "./pull-requests.ts";
@@ -228,6 +228,7 @@ export class Jobs {
       ...passedOn(this.options),
       ...descriptionOf(earlier.opening),
       catchUp: catchesUp(card),
+      handingOnly: earlier.opening !== null,
       onlyPullRequestLeft: (found) => record?.leavePullRequest(found),
     });
     try {
@@ -319,10 +320,10 @@ export class Jobs {
   }
 
   // The card's line; a card built already that only needs the newest main
-  // walks the runner's part of it (catchUpFlow).
+  // walks the runner's part of it (catchUpFlow), and Try it.
   private flow(card: BoardCard): FlowLine {
     const flow = this.options.flow?.(card.labels) ?? FACTORY_LINE;
-    return catchesUp(card) ? catchUpFlow(flow) : flow;
+    return catchesUp(card) ? withTryIt(catchUpFlow(flow), flow) : flow;
   }
 
   // The builder's turn on the card's branch (turn.ts).

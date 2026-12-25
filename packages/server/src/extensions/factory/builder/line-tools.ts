@@ -82,8 +82,10 @@ export type LineTools = {
   kept?: Kept;
   onKeep?: (kept: Kept) => void;
   // The card only takes in the newest main (catchUpFlow): the job builds
-  // and checks nothing.
+  // nothing, and tries only a product changed since it was tried.
   catchUp?: boolean;
+  // The job only hands the card over (only-pull-request.ts): the same.
+  handingOnly?: boolean;
   // Hears what the builder did not prove, kept with the card's run.
   onDoubts?: (doubts: string[]) => void;
   // Hears that GitHub did not answer while the pull request was opened:

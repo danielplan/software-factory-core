@@ -51,10 +51,14 @@ The map with everything in view: `issue-940-map-en.png`, `issue-940-map-de.png`,
 3. **A team line naming Refactor and Record learnings** in the demo's `factory/lines.json`: it loaded and showed under How it builds; the upgrade step took the names out and said so in one line.
 4. **An unreliable test**, a temporary one that fails only the first time, with this product's real `testFile` command and the factory's own code: passed, one Backlog card after two failures; red when it fails both times.
 
+## Sent back: Try it after the owner's Merge or Resolve
+
+Those jobs walked only the runner's steps. Now their line has Try it after All tests, run only when the product was changed since it was tried. Nothing is built there, so changes it asks for, or something newly open, bring the card back to Review (`try-step.ts`, `proven-step.ts`); what it found is kept (`kept.again`) over a restart. A card in Review from before 0.16.6 counts as tried. Behaviour tests in `four-steps.test.ts`.
+
 ## Later
 
 - A clash found just before All tests hands the fixer a prompt with no open merge and no file names (`newest-main.ts` with `build-agent.ts`'s `prepared: true`); main does the same.
-- A clash settled through the card's Resolve button walks only the runner's steps, so Try it does not look again (as before this card).
+- A card tried on another computer keeps no record of it here, so a Merge or Resolve pressed here does not try it again after a clash.
 - The full map is wider than the dialog at 1700 px: Merge and Done need a drag.
 - Bringing main in: `docs/decisions/index.md` clashed (every card adds to it; this card's decision is now 0115), and `docs/reference/features/factory.md`, a page already over the long-page hint, is a candidate to split.
 

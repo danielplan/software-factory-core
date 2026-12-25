@@ -48,4 +48,6 @@ Chosen: the runner's steps only (`catchUpFlow`, core `lines.ts`).
 - Good, because a merge that breaks something is still caught by the
   checks before it is pushed.
 - Bad, because a clash that changes what the feature does is not checked
-  in the running product again; the owner sees it in review.
+  in the running product again; the owner sees it in review. Since
+  [decision 0115](0115-build-all-tests-try-it-merge.md) Try it looks again
+  when the product changed.

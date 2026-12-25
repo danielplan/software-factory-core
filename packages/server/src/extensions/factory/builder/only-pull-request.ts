@@ -24,9 +24,17 @@ import { readNote } from "./protocol.ts";
 
 // The line of that job: taking the card (it is in progress already), then
 // handing it over, with the checks before it for a merge that finds main
-// moved (the first round passes without running them: checks-step.ts). A line
+// moved (the first round passes without running them: checks-step.ts), and
+// Try it for a product changed since it was tried (try-step.ts). A line
 // without a pull-request step stays as it is.
-const HANDING = ["take", "checks", "pull-request", "proven", "merge"];
+const HANDING = [
+  "take",
+  "checks",
+  "check-feature",
+  "pull-request",
+  "proven",
+  "merge",
+];
 export function openingOnly(flow: FlowLine): FlowLine {
   const line = flow.line.filter((step) => HANDING.includes(step.id));
   return line.some((step) => step.id === "pull-request")
@@ -35,6 +43,16 @@ export function openingOnly(flow: FlowLine): FlowLine {
         fixers: flow.fixers.filter((one) => one.fixes?.step === "checks"),
       }
     : flow;
+}
+
+// The line of a card that only takes in the newest main, with Try it after
+// the tests when the card's line has it: it runs only for a changed product.
+export function withTryIt(line: FlowLine, whole: FlowLine): FlowLine {
+  const tryIt = whole.line.find((step) => step.id === "check-feature");
+  const at = line.line.findIndex((step) => step.id === "checks") + 1;
+  return tryIt && at > 0
+    ? { ...line, line: line.line.toSpliced(at, 0, tryIt) }
+    : line;
 }
 
 // Nobody but the factory wrote on the card since its last note: the owner
@@ -79,6 +97,23 @@ const RETIRED = new Map([
 ]);
 const AFTER_CHECK = new Set(["record-learnings", "checks"]);
 
+// Whether a run of the line before 0.16.6 (it kept nothing) tried the card:
+// it stopped after its feature check, or ended (in Review).
+function triedBefore0166(
+  last: CardRun | undefined,
+  stopped: string | null,
+): boolean {
+  if (!last || last.kept) return false;
+  const after =
+    stopped === null ? Boolean(last.ended) : AFTER_CHECK.has(stopped);
+  return (
+    after &&
+    last.steps.some(
+      (one) => one.step === "check-feature" && one.outcome === "passed",
+    )
+  );
+}
+
 // What the card's last run kept; a run from before it was kept says what it
 // can: the tests passed on the commit only the pull request was left for, and
 // a run of the line before 0.16.6 stopped after its feature check tried it.
@@ -91,13 +126,7 @@ async function keptBy(
   const kept: Kept = { ...last?.kept };
   if (opening && !kept.tested)
     kept.tested = await codeOf((await at.build()).path, opening.head);
-  const checked =
-    !last?.kept &&
-    AFTER_CHECK.has(stopped ?? "") &&
-    last?.steps.some(
-      (one) => one.step === "check-feature" && one.outcome === "passed",
-    );
-  if (checked)
+  if (triedBefore0166(last, stopped))
     kept.tried = {
       at: await headOf((await at.build()).path),
       stale: false,

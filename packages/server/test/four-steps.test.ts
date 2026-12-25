@@ -6,10 +6,21 @@ import { test } from "node:test";
 import { run } from "@software-factory/core";
 
 import {
+  answerOfNote,
+  proofOfNote,
+} from "../src/extensions/factory/builder/protocol.ts";
+import { MERGE_ASK } from "../src/extensions/factory/builder/pull-requests.ts";
+import {
   BuildRun,
   readRuns,
 } from "../src/extensions/factory/builder/build-runs.ts";
-import { pretendClaude, project, settled, setUp } from "./builder-stage.ts";
+import {
+  now,
+  pretendClaude,
+  project,
+  settled,
+  setUp,
+} from "./builder-stage.ts";
 import { proven } from "./check-stage.ts";
 import { aCard, checksThat, mainMoves, merging } from "./merge-stage.ts";
 import { found } from "./pretend-finish.ts";
@@ -29,6 +40,8 @@ type Walk = {
   // Whether main moves with a clash against what was built.
   clashes?: boolean;
   merges?: boolean;
+  // What Try it answers from its second turn on; none: as its first.
+  again?: string;
 };
 
 async function walk({
@@ -37,6 +50,7 @@ async function walk({
   red,
   clashes = false,
   merges = true,
+  again,
 }: Walk) {
   const { copy, folder } = await project();
   const kept = aCard();
@@ -48,14 +62,17 @@ async function walk({
     if (options.prompt.includes("make the checks pass"))
       writeFileSync(join(options.cwd, "app", "FIX.md"), "fixed");
     if (options.prompt.includes(TRY))
-      return found({ promises: [proven("It greets.")] });
+      return again !== undefined &&
+        order.filter((one) => one === "try").length > 1
+        ? again
+        : found({ promises: [proven("It greets.")] });
     return "Done.\nSTATUS: done";
   });
   const tries: Parameters<typeof setUp>[1] = {
     run: async (options) => {
       prompts.push(options.prompt);
       // Settles the clash as the skill says: merge, keep both, commit.
-      if (options.prompt.includes("the two clash")) {
+      if (/the two clash|resolve conflicts, card/.test(options.prompt)) {
         const git = (...args: string[]) =>
           run("git", ["-C", options.cwd, ...args]);
         // The merge stops at the clash.
@@ -87,8 +104,92 @@ async function walk({
   });
   work.switch("build", true);
   await settled(work);
-  return { card: kept.get(2), order, prompts, runs, work, kept };
+  return { card: kept.get(2), order, prompts, runs, work, kept, folder };
 }
+
+// The card waits in Review, main moves, and the owner presses Merge: the
+// order of tests and Try it from then on.
+async function ownersMerge(
+  moved: [file: string, text: string],
+  how: Walk = {},
+  // What the card's runs keep is left out, as the line before 0.16.6 wrote.
+  { before0166 = false } = {},
+) {
+  const world = await walk({ ...how, merges: false });
+  const card = world.kept.get(2);
+  assert.equal(card?.stage, "review");
+  if (before0166) {
+    const file = JSON.parse(readFileSync(world.runs, "utf8")) as {
+      runs: { kept?: unknown }[];
+    };
+    for (const one of file.runs) delete one.kept;
+    writeFileSync(world.runs, JSON.stringify(file));
+  }
+  await mainMoves(world.folder, ...moved);
+  card.comments.push({
+    author: "owner",
+    body: MERGE_ASK,
+    at: now(),
+    where: "card",
+  });
+  card.stage = "todo";
+  const before = world.order.length;
+  await world.work.refresh();
+  await settled(world.work);
+  return { card, order: world.order.slice(before), prompts: world.prompts };
+}
+
+const CLASH: [string, string] = ["app/HELLO.md", "Another hello"];
+const CLEAN: [string, string] = ["MOVED.md", "Another card"];
+
+test("the owner's Merge, main merges cleanly: tested again, not tried", async () => {
+  const { card, order } = await ownersMerge(CLEAN);
+  assert.equal(card.stage, "done");
+  assert.deepEqual(order, ["tests 2"]);
+});
+
+test("the owner's Merge with a clash in the product: tried again, then merged", async () => {
+  const { card, order, prompts } = await ownersMerge(CLASH);
+  assert.deepEqual(order, ["tests 2", "try"]);
+  assert.match(prompts.at(-1) ?? "", /Look again at what that change touches/);
+  assert.equal(card.stage, "done");
+});
+
+test("the owner's Merge with red tests: tried after the fix, then merged", async () => {
+  const { card, order } = await ownersMerge(CLEAN, { red: (run) => run === 2 });
+  assert.deepEqual(order, ["tests 2", "tests 3", "try"]);
+  assert.equal(card.stage, "done");
+});
+
+test("a card in Review from before 0.16.6, merged with a clash: tried again", async () => {
+  const { order } = await ownersMerge(CLASH, {}, { before0166: true });
+  assert.deepEqual(order.slice(-1), ["try"]);
+});
+
+test("after the owner's Merge, Try it asks for changes: Review, with them", async () => {
+  const { card, order } = await ownersMerge(CLASH, {
+    again: "Say goodbye too.\nSTATUS: back",
+  });
+  assert.deepEqual(order, ["tests 2", "try"]);
+  assert.equal(card.stage, "review");
+  assert.match(card.comments.at(-1)?.body ?? "", /Say goodbye too\./);
+  // The result from before the change no longer says it is ready.
+  const note = card.comments.at(-1)?.body ?? "";
+  assert.equal(proofOfNote(note), null);
+  assert.equal(answerOfNote(note)?.kind, "broken");
+  assert.match(answerOfNote(note)?.say ?? "", /Say goodbye too/);
+});
+
+test("after the owner's Merge, Try it finds something newly open: Review", async () => {
+  const { card } = await ownersMerge(CLASH, {
+    again: found({
+      promises: [proven("It greets.")],
+      not_checked: ["The page on a phone."],
+    }),
+  });
+  assert.equal(card.stage, "review");
+  assert.match(card.comments.at(-1)?.body ?? "", /The page on a phone/);
+});
 
 test("a card straight through: all tests run once, Try it once", async () => {
   const { card, order } = await walk({});

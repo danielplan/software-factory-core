@@ -16,7 +16,7 @@ import { keepBuilt, readBuilt } from "./built-file.ts";
 import { branchOf } from "../../../cards/cards.ts";
 import { ChecksStep } from "./checks-step.ts";
 import { implementSessions } from "./implement-sessions.ts";
-import { codeOf, Keeping } from "./kept.ts";
+import { codeOf, type Kept, Keeping } from "./kept.ts";
 import { keepKnowledge } from "./knowledge-kept.ts";
 import { lookAtMain } from "./main-check.ts";
 import { fixChecksPrompt, resolvePrompt, stepPrompt } from "./prompts.ts";
@@ -41,7 +41,10 @@ export type { Answer, Conversation, LineTools };
 const passed = (): Outcome => ({ kind: "pass" });
 
 // The end of the line (hand-over.ts, proven-step.ts, merge-step.ts).
-type EndTools = LineTools & { tested: () => string | undefined };
+type EndTools = LineTools & {
+  tested: () => string | undefined;
+  triedAgain: () => Kept["again"];
+};
 type EndStep = (
   tools: EndTools,
   said: Said,
@@ -72,6 +75,8 @@ export class BuildLine {
   private description: string;
   // What it said it did not prove: the feature check settles each.
   private notProven: string[];
+  // What this job's own steps said, before what an earlier one kept.
+  private own: string;
   // The pictures Build gave; none yet: it has not run in this job.
   private pictures: Picture[] | undefined;
   // The commit this round's Build started from.
@@ -94,9 +99,11 @@ export class BuildLine {
       ...tools,
       doubts: () => this.notProven,
       tested: () => this.keeping.kept.tested,
+      triedAgain: () => this.keeping.kept.again,
     };
     this.ownSteps = new OwnSteps(this.tools, this.keeping);
     this.description = tools.description ?? "";
+    this.own = this.description;
     this.notProven = tools.notProven ?? [];
     this.checksStep = new ChecksStep(tools, this.keeping, (prompt) =>
       this.turn(prompt),
@@ -207,7 +214,7 @@ export class BuildLine {
       files,
     );
     // The pull request's words when nothing is built after it.
-    if (answer.status === "done") this.description = answer.text;
+    if (answer.status === "done") this.description = this.own = answer.text;
     return outcomeOf(answer);
   }
 
@@ -215,7 +222,7 @@ export class BuildLine {
   // products running (implement-products.ts); what it says when it
   // is becomes the pull request's description.
   private async implement(input: StepInput): Promise<Outcome> {
-    this.keeping.set({ built: undefined });
+    this.keeping.set({ built: undefined, again: undefined });
     const [{ answer, gaveUp }, changed] = await this.watched(() =>
       implementSessions(this.tools, input.report, (prompt, needs) =>
         this.turn(prompt, undefined, needs, "build"),
@@ -229,7 +236,7 @@ export class BuildLine {
       answer.status = "done";
     }
     if (answer.status === "done") {
-      this.description = answer.text;
+      this.description = this.own = answer.text;
       // Every doubt said on the card stays open until the check answers it.
       this.notProven = [
         ...new Set([...this.notProven, ...(answer.notProven ?? [])]),
@@ -306,7 +313,7 @@ export class BuildLine {
   // The card in Review, when it could not be merged after all (walk.ts:
   // never tested as it is).
   async leaveInReview(why: string): Promise<void> {
-    await toReview(this.tools, this.notProven, this.calls(), why);
+    await toReview(this.tools, this.notProven, this.calls(), { why });
   }
 
   private calls() {
@@ -322,11 +329,9 @@ export class BuildLine {
     ) => Promise<Outcome>,
   ): Promise<Outcome> {
     try {
-      // What this job's own steps said, before what an earlier one kept.
-      const own = this.description;
       await this.restore();
       const said = saidOf({
-        own,
+        own: this.own,
         description: this.description,
         doubts: this.notProven,
         pictures: this.pictures ?? [],
@@ -335,6 +340,9 @@ export class BuildLine {
         caughtUp: this.tools.catchUp ?? false,
       });
       const outcome = await step(said, this.calls());
+      // In Review the owner sees what the second look found.
+      if (outcome.kind === "end" && outcome.to === "review")
+        this.keeping.set({ again: undefined });
       // A step sent back (code changed since its tests) handed nothing over.
       if (outcome.kind !== "fail") this.handedOver = true;
       return outcome;
