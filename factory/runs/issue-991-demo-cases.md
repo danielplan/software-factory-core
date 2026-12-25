@@ -89,7 +89,20 @@ agreed plan is on the card.
 Made in the demo project: cards #913 to #918 (and #57 in the acme demo, since
 removed); #48 and #49 moved to Backlog. The builder is off again.
 
+### After main brought Merge on the spot
+
+- Ready to merge, main moved on and red tests: Merge ran the tests (fixing the
+  red one) and merged each; the cards are in Done.
+- Clashes: Merge settled what it could and asked on the card which delivery
+  time wins (2 or 6 days).
+- Unfinished work: Held, on this computer, one commit not pushed and two files
+  not committed. Resume was not pressed again.
+- Made in the demo project: cards #913 to #917. The builder stayed off.
+
 ### Later
+
+- An open card panel still shows the Merge box and "Open" after the card is
+  merged, until the page is reloaded (card 962's screen, not this card's).
 
 - A clash the builder asks about shows the general "could not settle it" text
   and "Factory problem", not its own question (`builder/turn.ts`, not changed
