@@ -73,3 +73,6 @@ one choice each, with the options considered and the reasons.
 - [0113: The drawn line is the whole logic: merge only when everything is proven](0113-the-drawn-line-is-the-whole-logic.md)
 - [0114: Folders go when their card or exploration is done, never with work still needed](0114-folders-go-when-their-card-is-done.md)
 - [0115: Build, all tests, try it, merge: the same code is never tested twice](0115-build-all-tests-try-it-merge.md)
+- [0116: An agent is a stable core with a folder of texts and a few tools](0116-an-agent-is-a-core-with-texts-and-tools.md)
+- [0117: Tickets are issues on the board; signals stay on the computer](0117-tickets-are-issues-signals-stay-on-the-computer.md)
+- [0118: Sieve gives goals and Bolt plans while building](0118-sieve-gives-goals-bolt-plans.md)

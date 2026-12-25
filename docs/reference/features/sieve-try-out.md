@@ -6,7 +6,7 @@
 
 ## What it does
 
-When Sieve sorts a new signal as a **bug**, it opens the product in a copy,
+When Sieve writes a new ticket for a **bug**, it opens the product in a copy,
 does what the person did and writes down what it found, so the team reads a
 bug that has been seen, not a guess from the words and the code. It follows
 the [`try-out` skill](../skills.md) up to its step 8 (the report); the team
@@ -57,7 +57,7 @@ are in `kobble/signals/tryouts/<G-n>/`, on this computer like the quotes.
 
 | Result            | Shows                                                                                  |
 | ----------------- | -------------------------------------------------------------------------------------- |
-| **Seen**          | the steps, what happened, what should, a picture, the likely cause with its file       |
+| **Seen**          | the steps, what happened, what should, a picture                                       |
 | **Not seen**      | what it tried and what it would need to know; the signal stays a bug, the team decides |
 | **Could not try** | why (the product did not start, no account to sign in with); never shown as "Not seen" |
 
@@ -70,14 +70,15 @@ Sieve. One becomes a signal only when the team presses **Add as a signal**
 (a team note of type bug, marked `foundBy: "sieve"`, so Sieve never tries it
 out by itself); until then it is not a signal.
 
-## Hand off and the plan
+## Hand off
 
-A bug that was seen has its plan made again from the result (Bolt's guide
-`fix-plan.md`): the plan uses the steps and the cause, and "How we'll know" is
-the same steps done again. **Hand off** puts the steps, what happened, the
-cause and the pictures on the card (`try-out-card.ts`); the pictures are
-copied to `factory/kobble/tryouts/<G-n>-<day>/`, which git keeps, and linked
-as the board's card pages link pictures (they show once on the default branch).
+The try-out gives no cause and no file: only what was seen and what should
+have happened. **Hand off** puts the steps, what happened and the pictures on
+the card (`try-out-card.ts`); the pictures are copied to
+`factory/kobble/tryouts/<G-n>-<day>/`, which git keeps, and linked as the
+board's card pages link pictures (they show once on the default branch). Bolt
+finds the cause when building
+([decision 0118](../../decisions/0118-sieve-gives-goals-bolt-plans.md)).
 
 ## Checked and not checked
 

@@ -2,133 +2,123 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md)
 
-**Type:** Reference · Answers: how does Sieve go through the new signals, and what does the team do with each thing it makes of them?
+**Type:** Reference · Answers: how does Sieve go through what waits, what does it make of it, and what can the team do with a ticket?
 
 ## What it does
 
-Sieve is the kobold that sorts the new [signals](signals.md) when the team
-asks, and the page it makes of them: signals in topics, each to hand off (a
-bug) or explore first, with Done under them. It also reads [interviews](interviews.md).
+Signals is a **backlog of tickets**. A ticket is a title and free text in
+markdown, with what people said below it, in a group. Sieve, the sorter
+kobold, turns what waits into tickets when somebody presses **Go through
+them**, never on its own, except that an interview just read is gone through
+at once ([decision 0052](../../decisions/0052-sieve-goes-through-them-when-asked.md)).
+It says what should be true and why, never how to build it.
 
-**Sieve**, the sorter, goes through them when the team asks
-([decisions 0051](../../decisions/0051-sieve-suggests-how-to-sort-the-signals.md)
-and [0052](../../decisions/0052-sieve-goes-through-them-when-asked.md);
-`packages/server/src/extensions/signals/sort.ts` and `sorter.ts`, guide
-`packages/skills/guides/sorter.md`). It never goes through them on its own,
-except that an interview just read is gone through at once. A new bug it
-sorts is [tried out](sieve-try-out.md) in a copy.
+Sieve is an open agent: a goal and tools, no fixed steps
+([why](../../explanation/agents-as-a-core-and-texts.md),
+[decision 0116](../../decisions/0116-an-agent-is-a-core-with-texts-and-tools.md)).
+
+## Its files and tools
+
+Its files ship in `packages/skills/sieve/`: `SKILL.md` (the goal),
+`docs/` (`tickets.md`, `interviews.md`, `already-known.md`, `our-way.md`)
+and `tools.md`. A project's `factory/sieve/` replaces a file of the same name
+and adds new ones; an upgrade never touches it. `docs/our-way.md` is the
+project's: when somebody corrects the same thing twice, Sieve adds a line
+there. The **Sieve** button on the page shows these files, the tools and what
+happened last time. It is for reading only: a team changes how Sieve works by
+changing the files.
+
+The tools (`sieve-mcp.ts`) are served to the run the way Doodle's board tools
+are: list signals, list tickets, read, take out a signal, search, write
+ticket, put away, remember. Sieve reads the product and changes nothing in it.
+There is no tool to hand off, explore or dismiss.
+
+## Promises the tools keep, whatever the files say
+
+- What people said is never changed. A quote taken out of a text must really
+  be in it (spaces and line breaks aside).
+- No signal is lost: it is on one ticket, put away with a reason, or still
+  waiting.
+- A ticket only Sieve wrote may be rewritten, renamed, joined, split or
+  moved. Once a person has edited it or put it in Next, Sieve only adds
+  signals and offers other changes as a **Yes / No** suggestion.
+- Nothing is put away without a reason, and it can be brought back.
+- A clear way out names where it was agreed, or is refused.
+- What people said never goes to the board.
+
+Each signal is saved as it is placed. After **Stop**, a crash or a restart,
+what is sorted stays and the rest waits. One round at a time; a run has 20
+minutes.
+
+## The way out
+
+Each ticket says how it leaves: **clear** (it breaks something agreed: handed
+off), **easy** (one obvious answer: **Yes, do it**) or **open** (two good
+answers: **Explore**). A clear bug does not yet go by itself.
 
 ## The page
 
-Signals is one page ([decision 0086](../../decisions/0086-one-page-per-stage.md)),
-calm: no counts above the filters, no pulsing dots. At the right end of the
-title line is **Add interviews or notes**, the page's one blue button, with a
-grey **Hand off N bugs** left of it when there are two or more bugs. Under
-the title are a chip for each kind of source (tapping one shows only the
-signals from it). The new signals are **one stack**, never a list: a card
-with two more peeking out behind it, and in it Sieve's face, "7 new signals"
-(the real count), the sources as small round icons and a blue **Go through
-them**. While Sieve reads, the pile shuffles, a soft light sweeps over the
-front card and the count gives way to "Sieve is reading…" (see
-[movement](../ui/foundations/movement.md)). Sieve's face is only in the stack. An
-interview being brought in is a row at the top ("Being transcribed on this
-computer…", "Sieve is reading it…", or why it failed).
+- Head: the title, **Sieve** and **Add**; below it the source chips.
+- What waits is one stack ("7 new signals and 1 interview") with **Go
+  through them**. While Sieve works it is one slim row: what it does now,
+  "3 of 8", **Stop**, a thin line. Afterwards one line says what came of it,
+  with **What went where**, where each line can be moved to another ticket
+  or back to waiting.
+- **Next** is the team's own plan, at the top, with **Hand off N clear ones**
+  when it holds more than one. Then the groups, each with a name, an icon in
+  its own colour and a count.
+- A ticket is one row: its kind, title, one line, one button and dismiss. It
+  opens in place: the text, **What people said** with source and version,
+  and the buttons with **Do this next** or **Not now**. It can be edited
+  (title, text, group) and dragged into Next, between groups and into
+  another order; without a mouse, **Alt** with the arrow keys reorders.
+- **Handed off and finished** is folded at the end, with **Put back** where
+  that is still possible.
 
-Sieve reads all the new signals, with where a test found each, the **open
-cards** on the board (as the builder last read them), the open
-explorations, the signals handled before and the things the team dismissed
-before, read-only. It **files** them: each quote goes into a signal already
-there or opens a new one (what one change answers together; the same cause,
-screen or flow), and a new signal into a **topic** already there or a new one.
-A topic is only a name, a folding group; every source feeds the same topics. Then, one Claude
-call for each signal the round touched (a new one, or one that got quotes),
-Sieve writes its **title, short description, longer description (free text, no
-template) and type** from all its quotes (`describe.ts`, guide
-`describe-signal.md`); an untouched signal is not written again, and a failed call keeps the words. The quotes stay as they came, word for
-word, and are the truth: the words are written again from them.
+## Tickets on the board
 
-The **type** (bug, wish or feedback) decides the way on: only a **bug** is
-handed off (Bolt makes its quick plan, three at a time, kept with it); a wish or feedback is explored
-first. There is no Later: what cannot be decided now is a question to explore,
-and what is not wanted is dismissed.
+A ticket is an issue on the team's board ([decision
+0117](../../decisions/0117-tickets-are-issues-signals-stay-on-the-computer.md)),
+written once when it is new and once when Sieve's words change. Its group is a
+label `group: …`, Next is a label. Sieve's own tickets carry a hidden mark and
+are not read back as signals. Somebody else's issue keeps its text: alone it
+is the ticket and only gets a group; joined by more signals, Sieve writes a
+ticket of its own and the old issues are closed "Moved into #N" on hand-off.
+When the board cannot be reached the page says "not on the board yet" and it
+is sent once later. Things from before this change stay on the computer until
+the team presses **Put these on the board**.
 
-Each signal is a small card of its own, in a folding group for its topic;
-signals from before topics are in **Not sorted yet**, last
-([the card](sieve-rows.md)). A card shows the round icon of its type, its
-title and short description. Opened, it shows the longer description, then
-**What we heard**: each quote with the icon of its source, whose words it is
-(User words, Team note, Test finding, App event), where and when. Then Sieve's
-proposals. The buttons are on the card:
+## Buttons
 
-- **Hand off** (bugs only) makes the card in To do with Bolt's plan as its
-  agreed plan, at once, with every quote's mark. **Add to #N** (the open card
-  it is the same as) adds the quotes and their marks to that card as a
-  comment instead. A card made of an interview's signals carries only Sieve's
-  one-line summary, never the person's words, name or the interview's title.
-- **Explore** (on every signal) puts them all into one exploration (the open
-  one Sieve named, else a new one named after the signal) and opens it, so
-  Doodle starts from the signals.
-- **Dismiss**, a small X.
+- **Hand off** / **Yes, do it** move the ticket to To do with its text; no
+  plan is made. Bolt plans when building starts
+  ([decision 0118](../../decisions/0118-sieve-gives-goals-bolt-plans.md)).
+  **Add to #N** adds the signals to an open card as a comment.
+- **Explore** starts an exploration from it.
+- **Dismiss** closes the ticket with the reason. Heard again later, it comes
+  back saying when it was dismissed.
 
-### Proposals
-
-Sieve may propose to **merge** a thing with another, **split** some of its
-signals off, or **rename** it. A proposal shows on the opened thing with
-**Yes** and **No**; nothing changes until the team says Yes
-(`proposals.ts`, `POST /api/kobble/signals/group/proposal`). No removes the
-proposal and changes nothing; the same proposal is not made again while the
-page is as it was.
-
-### Heard again
-
-A thing the team dismissed before, when it is said again, comes back as a
-row that says when it was dismissed and how many people said it since (each
-interview, customer or persona counts once). Dismissed things are kept with
-the day they were dismissed so Sieve can recognise them.
-
-A signal done (handed off, explored or dismissed) leaves, and **Done**, under the topics, has a row for each
-(the last first): its title and where it went (Card #N with its column
-on the board now, Added to #N, Moved into #N for issues, Exploration X-n,
-or Dismissed), with links; it keeps the last 30.
-A signal handled elsewhere leaves its thing.
-
-Signals that come in after that are the same stack above the things ("2 new
-signals", **Go through them**). Sieve reads only those, given the things on
-the page: it adds a quote to a signal there, which shows **+1 new** and marks
-the quote new, or makes a new signal in its place in the order. New evidence
-about something already done is a new signal; the done one stays in Done. The things, what was moved and Done stay. A run that
-fails keeps what there was and says why.
-
-What Sieve made of them is kept on this computer beside the signals
-(`signals/.sorting.json`); a file in an earlier shape reads as never gone
-through. Sieve is shown at work only while it goes through them. It also
-matches the feedback board's posts to personas.
+A new bug is [tried out](sieve-try-out.md) in a copy.
 
 ## Issues from the Backlog
 
-A signal from the board's Backlog is an issue
-([decision 0078](../../decisions/0078-backlog-issues-are-signals.md)); a thing
-with issues in it acts on the issues themselves: see
+A signal from the board's Backlog is an issue: see
 [Sieve and the Backlog](sieve-backlog.md).
 
 ## Where it lives
 
-`packages/server/src/extensions/signals/`: `sort.ts` and `sorter.ts` (filing,
-the signals and what is done with them), `describe.ts` (their words),
-`issue-acts.ts`, `backlog.ts`, `proposals.ts` (Yes and No); the page
-`packages/dashboard/src/extensions/signals/` (`sieve-*.tsx`, `new-stack.tsx`,
-`thing-group.tsx` (a folding group), `thing-groups.ts` (topics, voices),
-`thing-row.tsx`, `thing-open.tsx`, `hand-off-all.tsx`); the guides
-`packages/skills/guides/sorter.md`, `describe-signal.md` and
-`read-interview.md`.
+`packages/server/src/extensions/signals/`: `sorter.ts`, `sieve-run.ts`,
+`sieve-round.ts`, `sieve-mcp.ts` and `sieve-*.ts` (the tools), `sieve-folder.ts`,
+`tickets.ts` and `ticket-text.ts` (the board), `arrange.ts`, `proposals.ts`;
+the records `packages/core/src/kobble/sorting.ts` and `sort-schemas.ts`
+(`signals/.sorting.json`); the page
+`packages/dashboard/src/extensions/signals/`.
 
 ## Checked and not checked
 
-Checked by tests: topics, voices, places and the source filter
-(`thing-groups.test.ts` in the dashboard); Sieve filing, describing only the
-touched signals, Bolt's plans and the buttons (`sort.test.ts`), a file from
-before topics reading as Not sorted yet (`sort-topics.test.ts`), proposals
-(`sort-proposals.test.ts`) and the buttons on issues
-(`backlog-buttons.test.ts`). Looked at in the browser, with a real run on the demo's signals (a backlog
-idea and a usage event joined in one signal), and the page's states. Not checked: how well Sieve files and
-judges real signals; that rests on its guides.
+Checked by tests: the run and the tools' refusals (`sieve*.test.ts`), tickets
+on a pretend board (`tickets*.test.ts`), arranging (`arrange.test.ts`), proposals and the
+buttons (`sort*.test.ts`, `backlog-buttons.test.ts`), the page's words. A round
+with the real AI over 40 made-up signals and a long interview was not clearly
+worse than the earlier sorting. Not checked: how well Sieve judges a real
+team's signals.

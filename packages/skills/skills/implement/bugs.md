@@ -28,4 +28,6 @@ in Review. Never change real data yourself.
 
 **When the goal itself is the question** (the "bug" was meant that way, or
 the right fix changes something else people get), build nothing on a guess:
-ask (`needs_you`), with what you found and the answer you suggest.
+ask (`needs_you`) with `about_goal`, what you found in `why`, and the answer
+you suggest. The card waits in Explore until the team agrees, then comes
+back to you with the goal.

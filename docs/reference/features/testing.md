@@ -90,7 +90,7 @@ checked once the fix is in. The format, version 1
 
 `reproText` turns it into a card's **How to reproduce** section: the bug's
 day moment by moment with its code, failed requests and errors, the days
-before folded away. Fix puts it on the card and gives it to Bolt's plan
+before folded away. Fix puts it on the card
 ([signals](signals.md)); a hand-off card carries one for each bug the
 exploration heard ([explorations](explorations.md)). The signal's page
 shows the bug's moment and copies the whole reproduction as JSON.
