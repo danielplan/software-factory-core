@@ -34,3 +34,17 @@ the owner.
 - A Build that the feature check sends back starts again with the whole
   prompt (it carries the change list); the short message is for the sessions
   in a row after a `continue`.
+
+## Built and checked
+
+- Five sessions in a row (`CONTINUE_SESSIONS`), the later ones a short message
+  (`goOnPrompt`) in the same conversation; guide, step text, words in three
+  languages, feature pages, decision 0008.
+- Tests: `packages/server/test/builder-sessions.test.ts` (four `continue` then
+  `done`; five then stop, and Continue starts with the whole prompt; two
+  without a commit). Type check and lint pass.
+- Real AI, made-up card #913 with five small steps in the copy's demo project:
+  **one session**, all five steps built, one commit each, Build took 37 s.
+  Too small a card to show how a long one goes: that is only seen on real cards.
+- On screen: the Build step says "Up to 5 sessions"; the paused card (#56)
+  says five in English, Italian and German.
