@@ -47,24 +47,26 @@ export function MergingLine({
         event.stopPropagation();
       }}
     >
-      <span className="flex items-center gap-1.5 font-medium">
-        <Icon
-          aria-hidden
-          strokeWidth={2}
-          className={cn(
-            "size-3 flex-none",
-            !waiting && "motion-safe:animate-spin",
-          )}
-        />
-        <span role="status" className="min-w-0 break-words">
-          {mergingWords(merging, t)}
+      <span className="flex flex-wrap items-center justify-end gap-1.5 font-medium">
+        <span className="mr-auto flex max-w-full items-center gap-1.5">
+          <Icon
+            aria-hidden
+            strokeWidth={2}
+            className={cn(
+              "size-3 flex-none",
+              !waiting && "motion-safe:animate-spin",
+            )}
+          />
+          <span role="status" className="min-w-0 break-words">
+            {mergingWords(merging, t)}
+          </span>
         </span>
         {merging.phase !== "merging" && (
           <button
             type="button"
             disabled={stopping}
             onClick={stop}
-            className="ml-auto inline-flex h-[22px] flex-none items-center gap-1 rounded-md border border-blue/30 bg-card px-2 font-medium text-blue hover:bg-blue/10 disabled:opacity-60"
+            className="inline-flex h-[22px] flex-none items-center gap-1 rounded-md border border-blue/30 bg-card px-2 font-medium text-blue hover:bg-blue/10 disabled:opacity-60"
           >
             <Square aria-hidden strokeWidth={2} className="size-3" />
             {t("factory.merging.stop")}

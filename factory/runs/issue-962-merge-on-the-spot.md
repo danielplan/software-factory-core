@@ -116,3 +116,44 @@ Tools?" on the board; answered there, **Merge** again merged in 17 seconds.
 Pictures: `issue-962-r3-settling.png`, `issue-962-r3-question.png`.
 
 `npm run verify:all` passes: 2589 tests, none failing.
+
+## Feature check, round 3 (25 December)
+
+Both changes of round 2 are in. Demo cards #913, #914, #915 (README heading),
+built by the demo's builder; real AI.
+
+### Journeys
+
+1. **Sprocket:** "Merge card #903" (not seen): not pressed. "Merge card #913
+   into main now": merged. `card merge 903`: refused with the lines.
+2. **Resolve #914, then Merge #915 behind it:** "Settling 1 file", "Merges
+   after #914", "Running all tests", then #915 "Bringing in main", "Settling 1
+   file". #914 stayed in Review with "I settled the README heading …"; #915
+   asked "Acme Tools or Acme garden shop?" with two answers.
+   ![queue](factory/runs/issue-962-r4-queue.png)
+   ![question](factory/runs/issue-962-r4-question.png)
+3. **Answered on the board:** #915 stayed in Review. #914 **Merge** from its
+   panel: merged in under a second.
+4. **#915 Merge, Stop while settling:** gone after 1.4 s, "Stopped, as you
+   asked". **Merge** again, server restarted while settling: it carried on
+   and merged, about 23 s after the restart.
+5. **German, Italian, English** at 1280 and 390, merge states put into the
+   board's answer: the lines and Stop fit.
+   ![german](factory/runs/issue-962-r4-de-1280.png)
+
+Network and console: nothing that pointed at this card.
+
+### Fixed while checking
+
+- In a narrow column (German at 1280) the merge line wrapped into three lines
+  and split a word: Stop now goes to its own line when there is no room
+  (`merging-line.tsx`).
+
+### Later (not this card)
+
+- German at 390 pixels: the Factory page scrolls sideways (406 wide), with or
+  without a merge line.
+- After a merge by Sprocket or `card merge`, the board marks the next clash
+  only at its next reading; with Bolt off it does not mark it (as on main).
+- The question box does not say to press **Merge** again; the card's comment
+  does.
