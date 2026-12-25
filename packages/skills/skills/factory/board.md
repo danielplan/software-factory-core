@@ -63,25 +63,23 @@ own working copy; it has its own settings files, made from the examples.
 - Words people see, every state a screen can be in, and screenshots:
   [building-screens.md](building-screens.md).
 - Stop only for a real problem that only the owner can solve, and decide the rest yourself: [stopping.md](stopping.md) says which is which.
-- When the plan lists steps, they are the order to build in, not places to
-  stop. Build in small pieces that each keep the product working, and commit
-  each piece once its checks pass.
-- Keep building through the steps in one session: each new session costs
-  one of the card's few and has to learn the code again. End early only
-  when the session has run long or your context is getting heavy.
-- When you do end before the whole scope is built and nothing is wrong,
-  update the run file and finish `continue`: the factory starts the
-  next session on the same branch, as a fresh conversation that knows only
-  the guide, the card and the run file. Write the run file's handoff for that
-  session so it can start building without exploring again: what is done,
-  the next concrete action, where the work lives (the files and functions
-  that matter), and any trap you hit or decision you made. Do not
-  open a pull request for part of the scope, and do not ask the owner whether
-  to go on. Each session must add at least one commit, or the factory stops.
-  The factory gives a card at most 3 sessions in a row: when the third still
-  ends with `continue`, it stops and asks the owner how to go on; the work
-  stays on the branch in the factory's copy, not pushed. So build the most
-  important parts first. What you give with each `continue` becomes a short note
+- **Build the whole plan in one go.** When the plan lists steps, they are
+  the order to build in, not places to stop. Build in small pieces that each
+  keep the product working, commit each one once its checks pass, and go
+  straight on to the next. How long it takes or how full your context is does
+  not matter: it is summarized by itself, and the run file says where you are.
+- Keep the run file up to date after each step: what is done, the next
+  concrete action, where the work lives (the files and functions that
+  matter), and any trap you hit or decision you made. After a summary, read
+  it again before going on. It is also what a build continued later, or on
+  another computer, starts from.
+- Finish only when every step is built, or when something really blocks you.
+  Do not open a pull request for part of the scope, and do not ask the owner
+  whether to go on. `continue` is only for when you cannot go on in this turn
+  although nothing blocks you: the factory then sends you straight on, in the
+  same conversation. It stops the card after five sessions in a row, or two
+  in a row that add no commit; the work stays on the branch in the factory's
+  copy, not pushed. What you give with each `continue` becomes a short note
   on the card: say what is done and what is next, in a sentence or two, and
   nothing about these instructions (no "this is a progress note").
 - When the agreed scope is built and checked, finish `done`. Its

@@ -47,24 +47,24 @@ const line = (
     en,
   );
 
-test("a card being built says which session of three it is in", () => {
+test("a card being built says which session of five it is in", () => {
   assert.deepEqual(line([factory("started")], "building", { building: true }), {
-    words: "Building, session 1 of 3",
+    words: "Building, session 1 of 5",
     where: "building",
   });
   const second = [factory("started"), factory("progress")];
-  assert.equal(line(second, "building").words, "Building, session 2 of 3");
+  assert.equal(line(second, "building").words, "Building, session 2 of 5");
   const third = [...second, factory("progress")];
-  assert.equal(line(third, "building").words, "Building, session 3 of 3");
+  assert.equal(line(third, "building").words, "Building, session 3 of 5");
   // A start again (after a question) counts from session 1.
   const again = [...third, factory("blocked"), person(), factory("started")];
-  assert.equal(line(again, "building").words, "Building, session 1 of 3");
+  assert.equal(line(again, "building").words, "Building, session 1 of 5");
   // Never past the last session.
   const long = [
     factory("started"),
-    ...Array.from({ length: 5 }, () => factory("progress")),
+    ...Array.from({ length: 7 }, () => factory("progress")),
   ];
-  assert.equal(line(long, "building").words, "Building, session 3 of 3");
+  assert.equal(line(long, "building").words, "Building, session 5 of 5");
 });
 
 test("a card the builder asks about says it waits for the owner", () => {
@@ -92,7 +92,7 @@ test("an open question comes before the column the card is in", () => {
   // Answered: the builder takes it again.
   assert.equal(
     line([...asked, person()], "building").words,
-    "Building, session 1 of 3",
+    "Building, session 1 of 5",
   );
 });
 
@@ -137,7 +137,7 @@ test("the other places a card can be have their own words", () => {
   );
   assert.equal(
     line([factory("paused")], "building", {}).words,
-    "Building, session 1 of 3",
+    "Building, session 1 of 5",
   );
   assert.equal(
     line([factory("paused")], "todo").words,
@@ -151,7 +151,7 @@ test("the other places a card can be have their own words", () => {
   );
   assert.equal(
     line([...held, person("Resume")], "building", { building: true }).words,
-    "Building, session 1 of 3",
+    "Building, session 1 of 5",
   );
   assert.equal(
     line([factory("by-hand")], "todo").words,
@@ -179,8 +179,8 @@ test("each builder note is one short line that never repeats its text", () => {
     said.map((_, at) => noteLine(said, at, en)),
     [
       "Started building",
-      "Session 1 of 3 done",
-      "Session 2 of 3 done",
+      "Session 1 of 5 done",
+      "Session 2 of 5 done",
       "Asked you a question",
       "",
       "Ready for review",

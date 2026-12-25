@@ -43,9 +43,10 @@ first, and the agent, then the owner, only see what is left
    ([decision 0004](../../decisions/0004-hand-off-card-is-the-plan.md)); a
    card with a prototype starts from the prototype's code and look
    ([decision 0003](../../decisions/0003-build-from-the-agreed-prototype.md)).
-   It is up to three sessions in a row: a session that ends unfinished is
-   followed by the next, with a short note on the card; two sessions in a
-   row that add no commit end it. It ends by tidying up what it built
+   The builder builds the whole plan in one go. A session that ends
+   unfinished with nothing wrong is followed by the next, in the same
+   conversation with a short message to go on, and a short note on the card;
+   up to five in a row, and two in a row that add no commit end it. It ends by tidying up what it built
    (`refactor`) and writing down what it learned (`record-learnings`), with one
    more round when the branch still owes the knowledge base
    (`builder/knowledge-kept.ts`). What it says when it is done becomes the
