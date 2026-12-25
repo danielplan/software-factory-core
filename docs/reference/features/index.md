@@ -24,6 +24,7 @@ Feature behavior, implementation, and checks. Server test names refer to `packag
 | [A copy's own settings](copy-settings.md)                        | A copy's settings, and what the builder is told without an example                           | Factory        | `/factory`           |
 | [Explorations](explorations.md)                                  | Doodle, the whiteboard, the hand-off card                                                    | Explorations   | `/explorations`      |
 | [Quick questions in an exploration](exploration-questions.md)    | Doodle's quick questions, one at a time                                                      | Explorations   | `/explorations/<id>` |
+| [Bolt's question about a goal](goal-questions.md)                | A question about what should be true goes to Explore, and back to the card                   | Explorations   | `/explorations/<id>` |
 | [What you'll get](what-you-will-get.md)                          | Before a hand-off, the expected result and the few choices that change it                    | Explorations   | `/explorations/<id>` |
 | [The Expert does its point](expert-does.md)                      | Do it, the Expert's own changes on the board, their label, Keep and Undo                     | Explorations   | `/explorations/<id>` |
 | [The Expert asks before the drawing](expert-asks.md)             | One question about the team's business before Doodle draws; Why? explains                    | Explorations   | `/explorations/<id>` |

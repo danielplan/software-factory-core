@@ -29,7 +29,8 @@ plan. A bug fix that covers up goes back once, then to Review. When the goal
 itself is the question, the card goes to Explore and the same card goes on
 once agreed.
 
-A clear bug going to To do by itself is agreed but not built yet.
+A clear bug the try-out has seen goes to To do by itself, unless a person has
+had a hand in it; the rule is code, not Sieve's files.
 
 ### Consequences
 
@@ -38,4 +39,4 @@ A clear bug going to To do by itself is agreed but not built yet.
 
 ### Confirmation
 
-`bug-check.test.ts`, `goal-question.test.ts`.
+`bug-check.test.ts`, `goal-question.test.ts`, `by-itself.test.ts`.

@@ -54,7 +54,26 @@ minutes.
 
 Each ticket says how it leaves: **clear** (it breaks something agreed: handed
 off), **easy** (one obvious answer: **Yes, do it**) or **open** (two good
-answers: **Explore**). A clear bug does not yet go by itself.
+answers: **Explore**).
+
+## A clear bug goes by itself
+
+Code decides it (`by-itself.ts`), when the try-out ends: the ticket is a clear
+bug that names where it was agreed, the try-out has **seen** it, it is on the
+board, no card or exploration is about it, nobody has edited it or put it in
+Next, and it was never taken back. Then it moves to To do with the label
+`auto-fix`, on its pull request too. With the builder off it waits there.
+
+A clear one that does not go says why on its row. The ones that went are one
+row, "3 clear bugs went to the factory": what each breaks, where that was
+agreed, and **Take back**, while nobody has started on the card. Taken back, it
+does not go again.
+
+A bug is **recurring** when a finished card fixed it and it is seen again in a
+released version that holds the fix (`recurring.ts` checks the versions; a
+report from an older one does not count). Ticket and card say so with the
+earlier cards, the card asks Bolt to say first why the last fix did not hold,
+and it gets the label `recurring`.
 
 ## The page
 
@@ -109,7 +128,8 @@ A signal from the board's Backlog is an issue: see
 
 `packages/server/src/extensions/signals/`: `sorter.ts`, `sieve-run.ts`,
 `sieve-round.ts`, `sieve-mcp.ts` and `sieve-*.ts` (the tools), `sieve-folder.ts`,
-`tickets.ts` and `ticket-text.ts` (the board), `arrange.ts`, `proposals.ts`;
+`tickets.ts` and `ticket-text.ts` (the board), `by-itself.ts`, `recurring.ts`,
+`arrange.ts`, `proposals.ts`;
 the records `packages/core/src/kobble/sorting.ts` and `sort-schemas.ts`
 (`signals/.sorting.json`); the page
 `packages/dashboard/src/extensions/signals/`.
@@ -117,7 +137,8 @@ the records `packages/core/src/kobble/sorting.ts` and `sort-schemas.ts`
 ## Checked and not checked
 
 Checked by tests: the run and the tools' refusals (`sieve*.test.ts`), tickets
-on a pretend board (`tickets*.test.ts`), arranging (`arrange.test.ts`), proposals and the
+on a pretend board (`tickets*.test.ts`), going by itself and taking back
+(`by-itself.test.ts`), recurring (`recurring.test.ts`), arranging (`arrange.test.ts`), proposals and the
 buttons (`sort*.test.ts`, `backlog-buttons.test.ts`), the page's words. A round
 with the real AI over 40 made-up signals and a long interview was not clearly
 worse than the earlier sorting. Not checked: how well Sieve judges a real
