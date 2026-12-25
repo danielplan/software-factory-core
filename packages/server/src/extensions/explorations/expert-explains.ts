@@ -22,6 +22,7 @@ const EXPLAIN_RIGHTS = { readOnly: true, tools: [] as string[] };
 type ExplainOn = {
   claude: Claude;
   project: string;
+  root: string;
   store: () => KobbleStore;
 };
 
@@ -75,7 +76,7 @@ export async function explain(
 ): Promise<string | null> {
   const run = expertRun(on, {
     rights: EXPLAIN_RIGHTS,
-    instructions: expertGuide(),
+    instructions: expertGuide(on.root),
     timeLimitMs: TIME_LIMIT_MS,
   });
   let result = await run(explainPrompt(on, id, said, point), false);

@@ -25,15 +25,22 @@ with the next words (`broke` act). Checked in the browser: Bigger, the version
 before and newer, "1 other, show it", Bring back, phone width without sideways
 scroll. Not checked: German and Italian on screen, keyboard, a broken card live.
 
+Also done (second session): the Doodle and Expert buttons open the panel
+Sieve has (`components/agent-panel.tsx`, `GET /api/kobble/explorations/agents`);
+the Expert reads its folder before its old guides; "What do you mean?" and
+"What would you do?" (with "Do that") under Doodle's question (`ask-helps.tsx`),
+tried with the real AI. The running app is the `prototype` thing on the board
+(its states are the named addresses): kept as it is rather than moved into
+`card`, to say in the pull request.
+
 ## Next
 
-Start with piece 3 in `prototype-tool.ts`, `start-plan.ts` and the `prototype`
-board thing (`core/src/kobble/schemas.ts`): a `card` gets an optional running
-copy with named addresses, and the app example card goes in
-`skills/doodle/cards/`.
-
-- Pieces 3 to 7 (running app card, plan text, sending, page, old boards,
-  docs and decision).
+- Piece 4, the plan as one text: replaces `card.ts` / `card-tools.ts` /
+  `plan.ts` lines, `spec-view.tsx`; hand-off reads the text (`hand-off-now.ts`).
+- Piece 5: the Expert's one read at sending replaces `ideasHeldBack`.
+- Piece 6 rest: Plan/Board switch, "Send it to be built", "Show me", Add.
+- Piece 7: remove Doodle's old tools and guides (and their tests), old boards,
+  docs and `docs/decisions/0985-…`.
 
 ## Open traps
 

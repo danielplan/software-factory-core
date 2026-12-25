@@ -115,6 +115,7 @@ export class ExplorationTalks {
   pointActs(): PointActs {
     return {
       ...this.options,
+      root: this.options.root ?? "",
       talk: (id) => this.talk(id),
       news: this.expert.news,
       thinking: (id, work) => this.expert.whileThinking(id, work),

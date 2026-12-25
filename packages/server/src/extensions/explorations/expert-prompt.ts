@@ -15,7 +15,9 @@ import {
   type KobbleStore,
   type Said,
 } from "@software-factory/core";
-import { guidesFolder } from "@software-factory/skills";
+import { expertFolder, guidesFolder } from "@software-factory/skills";
+
+import { agentFiles, instructionsOf } from "../../kobble/agent-files.ts";
 import { z } from "zod";
 
 import { inLanguage } from "../../language.ts";
@@ -146,15 +148,16 @@ function picturesOf(root: string, exploration: string, key: string): string[] {
     .map((name) => join(folder, name));
 }
 
-// Its guide: how it thinks and answers, and its rulebooks for product,
-// screens and tech (rules from published sources, named by id), in the
-// team's language.
-export function expertGuide(): string {
-  return inLanguage(
-    ["expert.md", "expert-answer.md", ...Object.values(RULEBOOKS)]
-      .map((name) => readFileSync(join(guidesFolder, name), "utf8"))
-      .join("\n\n"),
-  );
+// What it works from: its files (the expert/ folder of the skills, and a
+// project's own in factory/expert/, which wins), then its guides on how it
+// answers and its rulebooks for product, screens and tech (rules from
+// published sources, named by id), in the team's language.
+export function expertGuide(root: string): string {
+  const files = instructionsOf(agentFiles(expertFolder, join(root, "expert")));
+  const guides = ["expert.md", "expert-answer.md", ...Object.values(RULEBOOKS)]
+    .map((name) => readFileSync(join(guidesFolder, name), "utf8"))
+    .join("\n\n");
+  return inLanguage(`${files}\n\n${guides}`);
 }
 
 // It reads the product, the prototypes' branches (git show, git diff) and

@@ -197,7 +197,7 @@ export class ExpertInChat {
     this.on.onChange();
     const run = expertRun(this.on, {
       rights: LOOK_RIGHTS,
-      instructions: expertGuide(),
+      instructions: expertGuide(this.on.root),
       timeLimitMs: TIME_LIMIT_MS,
     });
     let result = await run(expertPrompt(this.on, id, moment), false);

@@ -29,6 +29,7 @@ import { proposeRules } from "./house-rules.ts";
 export type PointActs = {
   claude: Claude;
   project: string;
+  root: string;
   store: () => KobbleStore;
   talk: (id: string) => Talk;
   onChange: () => void;
