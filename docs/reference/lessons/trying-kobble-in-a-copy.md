@@ -106,3 +106,5 @@
   A card made with `card new` is not on the page until "Read it again" (it
   has no event); the builder's own moves are. The browser keeps the window
   size an earlier command set, so resize it before a screenshot.
+- A throwaway copy gets its own `npm ci`, never links into another copy's
+  `node_modules`: an install in the throwaway one empties packages in the other.
