@@ -48,6 +48,8 @@ test("persistent setup failures do not produce an owner question", async () => {
       kind: "stop",
       note: "setup-failed",
       text: "Can you set up the tool?",
+      // Something went wrong, not a question: tried again first.
+      again: true,
     },
   );
 });
