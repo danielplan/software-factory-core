@@ -23,6 +23,7 @@ export type MergeWiring = {
   onPause: (pause: Pause) => void;
   // The board is read again.
   refresh: () => void;
+  now: () => Date;
 };
 
 export function mergeQueueFor(wiring: MergeWiring): MergeQueue {
@@ -34,6 +35,7 @@ export function mergeQueueFor(wiring: MergeWiring): MergeQueue {
       jobs.holds.ask(number);
     },
     onChange: wiring.onChange,
+    now: wiring.now,
     run: async (job, on) => {
       const listed = await cards.list();
       const found = listed.find((card) => card.number === job.number);

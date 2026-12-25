@@ -41,6 +41,7 @@ export class MergeQueue {
   private jobs: MergeJob[] = [];
   private current: Current | null = null;
   private timer: NodeJS.Timeout | null = null;
+  private retryAt: Date | null = null;
 
   constructor(options: MergeQueueOptions) {
     this.options = options;
@@ -49,6 +50,13 @@ export class MergeQueue {
 
   // Carries on with what was asked before a restart.
   resume(): void {
+    this.pump();
+  }
+
+  // The board was read: a wait that is over ends now, as a build's does.
+  wake(): void {
+    if (!this.timer || !this.retryAt || this.now() < this.retryAt) return;
+    this.stopWaiting();
     this.pump();
   }
 
@@ -155,13 +163,13 @@ export class MergeQueue {
     this.current = null;
     if (retryAt && !current.stopped) {
       current.phase = "waiting";
-      const now = this.options.now?.() ?? new Date();
+      this.retryAt = retryAt;
       this.timer = setTimeout(
         () => {
           this.timer = null;
           this.pump();
         },
-        Math.max(1000, retryAt.getTime() - now.getTime()),
+        Math.max(1000, retryAt.getTime() - this.now().getTime()),
       );
       this.timer.unref();
     } else {
@@ -170,6 +178,10 @@ export class MergeQueue {
     }
     this.options.onChange();
     this.pump();
+  }
+
+  private now(): Date {
+    return this.options.now?.() ?? new Date();
   }
 
   private keep(): void {

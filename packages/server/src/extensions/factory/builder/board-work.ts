@@ -130,14 +130,13 @@ export class BoardWork {
       jobs: options.jobs,
       cards: options.cards,
       snapshot: (listed) => this.snapshot(listed),
-      onChange: () => {
-        options.onChange();
-      },
+      onChange: options.onChange,
       onActivity: options.onActivity,
       onPause: (pause) => {
         this.wait.set(pause, () => void this.refresh());
       },
       refresh: () => void this.refresh(),
+      now: this.now,
     });
   }
 
@@ -258,6 +257,7 @@ export class BoardWork {
   // after the next: that one may have listed the board before the change.
   async refresh(): Promise<void> {
     if (this.limit.resting(this.now())) return;
+    this.merges.wake();
     if (this.reading) {
       this.next ??= this.reading.then(() => {
         this.next = null;

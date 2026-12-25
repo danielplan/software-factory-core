@@ -83,7 +83,8 @@ in the product is tested again; what it wrote in the run file is only pushed.
 unless the product was changed for the card since it was tried (Fix the
 checks, a clash with main): then it looks again at what that change touches
 (`builder/try-step.ts`). The owner's **Merge** and **Resolve** never try it
-again: they run on the spot, outside this line ([merging](merging.md)).
+again, nor does a card merging by itself whose main moved: they run on the
+spot, outside this line ([merging](merging.md)).
 
 The run also keeps that Build finished, so it is not run again after the
 factory closed (`builder/only-pull-request.ts`).
