@@ -62,6 +62,7 @@ const sortingViewSchema = z.object({
           "next",
           "about",
           "notOnBoard",
+          "notTried",
           "untried",
           "notSeen",
         ])

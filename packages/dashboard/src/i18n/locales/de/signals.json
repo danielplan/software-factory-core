@@ -196,7 +196,8 @@
       "about": "Daran wird schon etwas getan",
       "notOnBoard": "Noch nicht auf dem Board",
       "untried": "Geht von selbst an die Fabrik, wenn das Ausprobieren den Fehler sieht",
-      "notSeen": "Wartet auf dich: Beim Ausprobieren nicht gesehen"
+      "notSeen": "Wartet auf dich: Beim Ausprobieren nicht gesehen",
+      "notTried": "Noch nicht ausprobiert: Sieht das Ausprobieren den Fehler, geht es von selbst an die Fabrik"
     },
     "recurring_one": "Wiederkehrend: schon einmal behoben",
     "recurring_other": "Wiederkehrend: schon {{count}}-mal behoben"

@@ -196,7 +196,8 @@
       "about": "Something is already being done about it",
       "notOnBoard": "It is not on the board yet",
       "untried": "Goes to the factory by itself if the try-out sees it",
-      "notSeen": "Waits for you: the try-out did not see it"
+      "notSeen": "Waits for you: the try-out did not see it",
+      "notTried": "Not tried out yet: if Try it out sees it, it goes by itself"
     },
     "recurring_one": "Recurring: fixed once before",
     "recurring_other": "Recurring: fixed {{count}} times before"

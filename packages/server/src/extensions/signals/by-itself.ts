@@ -20,6 +20,7 @@ export type Waits =
   | "next"
   | "about"
   | "notOnBoard"
+  | "notTried"
   | "untried"
   | "notSeen";
 
@@ -37,11 +38,10 @@ export function waitsFor(
     ["next", next.includes(group.id)],
     ["about", group.card !== null || group.exploration !== null],
     ["notOnBoard", !group.ticket?.number],
+    ["notTried", group.tryOut === null],
     [
       "untried",
-      group.tryOut === null ||
-        group.tryOut.state === "waiting" ||
-        group.tryOut.state === "running",
+      group.tryOut?.state === "waiting" || group.tryOut?.state === "running",
     ],
     ["notSeen", group.tryOut?.state !== "seen"],
   ];

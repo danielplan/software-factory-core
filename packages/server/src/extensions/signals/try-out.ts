@@ -128,25 +128,31 @@ export class TryOuts {
     return waiting;
   }
 
-  // A new bug Sieve just sorted, tried out by itself: each that was made new
-  // in that run, still there as a bug, from the people's own words (not a
-  // whole interview's, not a bug Sieve itself found on the way). A thing
-  // that cannot start is left, never an error to the run.
-  auto(ids: string[]): void {
-    for (const id of ids) {
+  // Tried out by itself after a run: each clear bug not tried yet, whoever
+  // said it, as it goes to the factory once seen; and each other new bug from
+  // people's own words (not a whole interview's, not one Sieve itself found
+  // on the way). A thing that cannot start is left, never an error to the run.
+  auto(fresh: string[]): void {
+    const clear = this.records()
+      .sorting()
+      .groups.filter((one) => one.way === "clear")
+      .map((one) => one.id);
+    for (const id of new Set([...fresh, ...clear])) {
       const group = this.group(id);
       if (!group || group.type !== "bug" || group.tryOut) continue;
-      const signals = group.signals.flatMap(
-        (one) => this.records().get("signals", one) ?? [],
-      );
-      if (signals.every((one) => one.source === "interview" || one.foundBy))
-        continue;
+      if (group.way !== "clear" && !this.inOwnWords(group.signals)) continue;
       try {
         this.start(id);
       } catch {
         // Not tried by itself; the team can still press Try it out.
       }
     }
+  }
+
+  private inOwnWords(ids: string[]): boolean {
+    return ids
+      .flatMap((one) => this.records().get("signals", one) ?? [])
+      .some((one) => one.source !== "interview" && !one.foundBy);
   }
 
   // Stop: takes it out of the line, or ends the try-out at work; the thing

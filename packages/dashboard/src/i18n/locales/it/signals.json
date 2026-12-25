@@ -207,7 +207,8 @@
       "about": "Ci si sta già lavorando",
       "notOnBoard": "Non è ancora sulla bacheca",
       "untried": "Va alla fabbrica da solo se la prova lo vede",
-      "notSeen": "Aspetta te: la prova non l’ha visto"
+      "notSeen": "Aspetta te: la prova non l’ha visto",
+      "notTried": "Non ancora provato: se la prova lo vede, va alla fabbrica da solo"
     },
     "recurring_one": "Ricorrente: già corretto una volta",
     "recurring_many": "Ricorrente: già corretto {{count}} volte",

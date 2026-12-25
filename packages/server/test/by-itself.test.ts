@@ -42,7 +42,7 @@ const clear = (over: Record<string, unknown> = {}) =>
 test("each condition missing keeps it waiting, and says which", () => {
   assert.equal(waitsFor(clear(), []), null);
   for (const [over, why] of [
-    [{ tryOut: null }, "untried"],
+    [{ tryOut: null }, "notTried"],
     [{ tryOut: { state: "running", at: AT } }, "untried"],
     [{ tryOut: { state: "not-seen", at: AT } }, "notSeen"],
     [{ tryOut: { state: "could-not", at: AT } }, "notSeen"],
