@@ -5,7 +5,7 @@
 **Type:** Explanation · Answers: how is an agent of the studio made, so that a team can see and change it without breaking it?
 
 Sieve is made this way, and other agents can be later
-([decision 0116](../decisions/0116-an-agent-is-a-core-with-texts-and-tools.md)).
+([decision 0921](../decisions/0921-sieve-is-an-open-agent.md)).
 
 ## What is stable
 

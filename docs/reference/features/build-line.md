@@ -18,7 +18,8 @@ first, and the agent, then the owner, only see what is left
    a question). Main may move again while a clash is settled: a second
    clash gets a second round before the card stops. A lessons page that
    clashes (a page of a `lessons/` folder or a `lessons.md`) keeps both
-   sides: only the other files go to Resolve conflicts
+   sides, and a clashing [list of decisions](knowledge-base.md#decisions) is
+   written again: only the other files go to Resolve conflicts
    (`packages/core/src/copies/main-merge.ts`). A merge left open, or
    conflict markers the branch committed, clash too. Before taking a card from
    To do (`builder/take-guards.ts`): one whose pull request is merged

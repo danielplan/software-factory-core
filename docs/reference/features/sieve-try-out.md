@@ -78,7 +78,7 @@ the card (`try-out-card.ts`); the pictures are copied to
 `factory/kobble/tryouts/<G-n>-<day>/`, which git keeps, and linked as the
 board's card pages link pictures (they show once on the default branch). Bolt
 finds the cause when building
-([decision 0118](../../decisions/0118-sieve-gives-goals-bolt-plans.md)).
+([decision 0921](../../decisions/0921-sieve-is-an-open-agent.md)).
 
 ## Checked and not checked
 

@@ -4,6 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { writeDecisionList } from "@software-factory/knowledge-base";
+
 import { mergeMain } from "../src/copies/main-merge.ts";
 import { run } from "../src/processes.ts";
 
@@ -123,4 +125,108 @@ test("a merge left open clashes, even with work not committed beside it", async 
   // Staged as it is, markers and all: no longer unmerged, still a clash.
   await git(root, "add", "docs/guide.md");
   assert.deepEqual(await mergeMain(root, "main", "main"), ["docs/guide.md"]);
+});
+
+const record = (title: string, status = "accepted") =>
+  `---\nstatus: ${status}\ndate: 2026-03-01\ndecision-makers: the owner\n---\n\n# ${title}\n`;
+
+const INDEX = "# Decisions\n\n**Type:** Index · Answers: which?\n";
+
+// A knowledge base with one decision, and a branch for a card.
+async function cardWithDecisions() {
+  const root = mkdtempSync(join(tmpdir(), "decisions-"));
+  await git(root, "init", "-q", "-b", "main");
+  await git(root, "config", "user.email", "test@example.com");
+  await git(root, "config", "user.name", "Test");
+  write(root, "docs/decisions/0001-one.md", record("One"));
+  write(root, "docs/decisions/index.md", INDEX);
+  writeDecisionList(join(root, "docs/decisions"));
+  await git(root, "add", ".");
+  await git(root, "commit", "-qm", "start");
+  await git(root, "checkout", "-qb", "card");
+  return root;
+}
+
+async function decides(root: string, number: string, title: string) {
+  write(root, `docs/decisions/${number}-${title}.md`, record(title));
+  writeDecisionList(join(root, "docs/decisions"));
+  await git(root, "add", ".");
+  await git(root, "commit", "-qm", title);
+}
+
+const list = (root: string) =>
+  readFileSync(join(root, "docs/decisions/index.md"), "utf8");
+
+test("two cards' decisions meet on the list only: it is written again, no clash", async () => {
+  const root = await cardWithDecisions();
+  await decides(root, "0962", "spot");
+  await git(root, "checkout", "-q", "main");
+  await decides(root, "0921", "backlog");
+  await git(root, "checkout", "-q", "card");
+
+  assert.deepEqual(await mergeMain(root, "main", "main"), []);
+  assert.match(list(root), /0921: backlog\][^\n]*\n- \[0962: spot\]/);
+  assert.doesNotMatch(list(root), /<<<<<<<|>>>>>>>/);
+  assert.equal((await git(root, "status", "--porcelain")).trim(), "");
+});
+
+test("the list is written again beside another clash, which stays for the agent", async () => {
+  const root = await cardWithDecisions();
+  write(root, "src/a.ts", "export const a = 2;\n");
+  await decides(root, "0962", "spot");
+  await git(root, "checkout", "-q", "main");
+  write(root, "src/a.ts", "export const a = 3;\n");
+  await decides(root, "0921", "backlog");
+  await git(root, "checkout", "-q", "card");
+
+  assert.deepEqual(await mergeMain(root, "main", "main"), ["src/a.ts"]);
+  assert.match(list(root), /0962: spot/);
+  assert.doesNotMatch(list(root), /<<<<<<<|>>>>>>>/);
+});
+
+test("words around the list that both sides changed stay a clash", async () => {
+  const root = await cardWithDecisions();
+  const about = async (words: string) => {
+    write(root, "docs/decisions/index.md", list(root).replace("which?", words));
+    await git(root, "commit", "-qam", words);
+  };
+  await about("which ones?");
+  await git(root, "checkout", "-q", "main");
+  await about("what was chosen?");
+  await git(root, "checkout", "-q", "card");
+
+  assert.deepEqual(await mergeMain(root, "main", "main"), [
+    "docs/decisions/index.md",
+  ]);
+});
+
+test("a list split off below the folder that clashes is written again too", async () => {
+  const root = await cardWithDecisions();
+  const sub = "docs/decisions/first/index.md";
+  const supersede = async (number: string, by: string) => {
+    write(root, `docs/decisions/${number}-x.md`, record(number, by));
+    writeDecisionList(join(root, "docs/decisions"));
+    await git(root, "commit", "-qam", by);
+  };
+  await git(root, "checkout", "-q", "main");
+  write(root, "docs/decisions/0002-x.md", record("0002"));
+  write(root, "docs/decisions/0003-x.md", record("0003"));
+  write(
+    root,
+    sub,
+    `${INDEX}\n- [0002](../0002-x.md)\n- [0003](../0003-x.md)\n`,
+  );
+  writeDecisionList(join(root, "docs/decisions"));
+  await git(root, "add", ".");
+  await git(root, "commit", "-qm", "split");
+  await git(root, "checkout", "-q", "card");
+  await git(root, "merge", "-q", "main");
+  await supersede("0002", "superseded by 0009");
+  await git(root, "checkout", "-q", "main");
+  await supersede("0003", "superseded by 0008");
+  await git(root, "checkout", "-q", "card");
+
+  assert.deepEqual(await mergeMain(root, "main", "main"), []);
+  const merged = readFileSync(join(root, sub), "utf8");
+  assert.match(merged, /superseded by 0009\)\n- [^\n]*superseded by 0008\)/);
 });

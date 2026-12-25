@@ -69,3 +69,9 @@ Builder switch is off again.
 ## Fix after check round 2
 
 Put back after Dismiss: `leave` in `signals/backlog.ts` marked a reopened signal dismissed again from the board's older reading. It now asks the card before dismissing (`closedNow`); a card that cannot be asked waits for the next run. Test in `backlog-buttons.test.ts` (red first). Seen on screen with #51: put back, still there after more than a minute of syncs (issue-921-put-back.png).
+
+## Main brought in (2026-12-25)
+
+Only `docs/decisions/index.md` clashed. Main now gives a decision its card's number, so the card's 0116 to 0118 became one record, `docs/decisions/0921-sieve-is-an-open-agent.md`: the installed 0.16.6 check (commit hook, `npm run check:docs`) refuses `0921b`, so three records were not possible yet. The list is written from the records.
+
+Later: once the repository installs a release with the new numbering, a second decision of one card can be `NNNNb`.

@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: hand-off parts superseded by 0074
 date: 2026-12-06
 decision-makers: the maintainer
 ---

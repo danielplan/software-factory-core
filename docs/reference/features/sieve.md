@@ -15,7 +15,7 @@ It says what should be true and why, never how to build it.
 
 Sieve is an open agent: a goal and tools, no fixed steps
 ([why](../../explanation/agents-as-a-core-and-texts.md),
-[decision 0116](../../decisions/0116-an-agent-is-a-core-with-texts-and-tools.md)).
+[decision 0921](../../decisions/0921-sieve-is-an-open-agent.md)).
 
 ## Its files and tools
 
@@ -97,7 +97,7 @@ and it gets the label `recurring`.
 ## Tickets on the board
 
 A ticket is an issue on the team's board ([decision
-0117](../../decisions/0117-tickets-are-issues-signals-stay-on-the-computer.md)),
+0921](../../decisions/0921-sieve-is-an-open-agent.md)),
 written once when it is new and once when Sieve's words change. Its group is a
 label `group: …`, Next is a label. Sieve's own tickets carry a hidden mark and
 are not read back as signals. Somebody else's issue keeps its text: alone it
@@ -115,7 +115,7 @@ stay over there; Sieve here adds its own and never writes over it.
 
 - **Hand off** / **Yes, do it** move the ticket to To do with its text; no
   plan is made. Bolt plans when building starts
-  ([decision 0118](../../decisions/0118-sieve-gives-goals-bolt-plans.md)).
+  ([decision 0921](../../decisions/0921-sieve-is-an-open-agent.md)).
   **Add to #N** adds the signals to an open card as a comment.
 - **Explore** starts an exploration from it.
 - **Dismiss** closes the ticket with the reason. Heard again later, it comes
