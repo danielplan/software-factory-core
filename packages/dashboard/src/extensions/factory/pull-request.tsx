@@ -12,8 +12,9 @@ import { useMerge } from "./use-merge";
 // in the answer on top (review-answer.tsx), so only the link is here.
 export function PullRequest({
   panel,
+  merging,
   onMerged,
-}: Readonly<{ panel: Panel; onMerged: () => unknown }>) {
+}: Readonly<{ panel: Panel; merging: boolean; onMerged: () => unknown }>) {
   const t = useTranslation().t;
   const merge = useMerge(
     panel.number,
@@ -42,7 +43,7 @@ export function PullRequest({
             {state}
           </span>
         </a>
-        {pr.canMerge && panel.answer === null && (
+        {pr.canMerge && panel.answer === null && !merging && (
           <Button size="pill" busy={merge.busy} onClick={merge.press}>
             <GitMerge aria-hidden />
             {t(merge.busy ? "factory.panel.merging" : "factory.panel.merge")}

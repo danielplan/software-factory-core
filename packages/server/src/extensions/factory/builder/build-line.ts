@@ -209,6 +209,7 @@ export class BuildLine {
     this.keeping.changedSinceTried();
     const copy = await this.tools.at.build();
     const files = await copy.clashing();
+    this.tools.onFiles?.(files.length);
     const answer = await this.turn(
       resolvePrompt(this.tools.card, files),
       files,

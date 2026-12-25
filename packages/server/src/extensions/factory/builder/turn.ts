@@ -22,7 +22,7 @@ import { finishAnswer, NO_FINISH } from "./finish.ts";
 import type { FinishTool } from "./finish-tool.ts";
 import type { Answer } from "./line-tools.ts";
 import { clashPrompt, FINISH_AGAIN, goAhead } from "./prompts.ts";
-import { linkRepositoryFiles } from "./protocol.ts";
+import { linkRepositoryFiles, ownerAsk } from "./protocol.ts";
 import { interpretersHere, shellNote } from "./shell-note.ts";
 import { retryingUnreachable } from "./retry-unreachable.ts";
 import { pauseOn } from "./usage-limit.ts";
@@ -116,16 +116,17 @@ export async function builderTurn(options: TurnOptions): Promise<Answer> {
   let result = await ran(options.finish, turn, await turn(prompt, resume));
   result = await oneMoreGo(copy, clashes, result, turn);
   await stopLeftoversIn(copy.path, options.onActivity);
-  const unsettled = await leftClashing(copy, clashes, result.ok);
+  const left = await leftClashing(copy, clashes, result.ok);
   await commitTurn(copy.path, card, options.onActivity);
   if (!result.ok) pauseOn(result.error, options.now);
-  if (unsettled) return { status: "blocked", text: unsettled };
+  const ended = () => finishAnswer(options.finish.taken() ?? NO_FINISH);
+  if (left) return unsettled(left, ended());
   if (!result.ok)
     return {
       status: "failed",
       text: `The build stopped: ${result.error ?? "Claude Code stopped"}.`,
     };
-  const answer = finishAnswer(options.finish.taken() ?? NO_FINISH);
+  const answer = ended();
   return {
     ...answer,
     text: await linkedIn(options.host, copy.path, answer.text),
@@ -218,22 +219,34 @@ function stillClashing(files: string[]): string {
   return `These files still clash with main: ${named}. Settle each one keeping what both sides meant (both sides' additions in lists, lessons and docs), \`git add\` them and commit the merge. Ask only when the two sides truly contradict each other. Then call the finish tool again.`;
 }
 
-// A clash the builder did not settle: the merge is given up, and the owner
-// is asked how the two sides go together. A run that failed (tried: false)
-// never worked on the clash: the merge is given up without a question, and
-// the run's failure says what happened.
+// A clash the builder did not settle: the merge is given up, and the files
+// still clashing are returned. A run that failed (tried: false) never worked
+// on the clash: the merge is given up without a question, and the run's
+// failure says what happened.
 async function leftClashing(
   copy: BuildCopy,
   clashes: string[],
   tried: boolean,
-): Promise<string | null> {
+): Promise<string[] | null> {
   if (clashes.length === 0) return null;
   const left = await copy.clashing();
   if (left.length === 0) return null;
   await copy.abortMerge();
-  if (!tried) return null;
-  const files = left.map((file) => "`" + file + "`").join(", ");
-  return `Bringing the latest main into this branch clashed in ${files}, and the builder could not settle it. Say how the two sides should go together, or settle it on the branch.`;
+  return tried ? left : null;
+}
+
+// The owner is asked how the two sides go together: with the agent's own
+// question when it asked one, else in general words.
+function unsettled(files: string[], answer: Answer): Answer {
+  const named = files.map((file) => "`" + file + "`").join(", ");
+  const clashed = `Bringing the latest main into this branch clashed in ${named}`;
+  return {
+    status: "blocked",
+    text: ownerAsk(answer.text)
+      ? // The merge is given up now, so what it says is finished is not.
+        `${clashed}.\n\n${answer.text.replace(/\n\nFinished so far: .*?(?=\n\n<!--)/s, "")}`
+      : `${clashed}, and the builder could not settle it. Say how the two sides should go together, or settle it on the branch.`,
+  };
 }
 
 // The session's MCP servers: its browser and its finish tool.

@@ -32,6 +32,14 @@ export const boardSchema = z.record(
   z.looseObject({ label: z.string(), stages: stageMapSchema }),
 ) satisfies z.ZodType<ServedBoard>;
 
+// A merge or Resolve on a card: where it is, or which one it waits for.
+export const mergingSchema = z.object({
+  phase: z.enum(["waiting", "main", "settling", "tests", "fixing", "merging"]),
+  files: z.number().optional(),
+  after: z.number().optional(),
+  resolve: z.boolean(),
+});
+
 export const cardViewSchema = z.object({
   number: z.number(),
   title: z.string(),
@@ -57,6 +65,7 @@ export const cardViewSchema = z.object({
   held: z.string().nullable().optional(),
   hint: z.boolean().optional(),
   waitsForHold: z.boolean().optional(),
+  merging: mergingSchema.nullable().optional(),
 }) satisfies z.ZodType<ServedCard>;
 
 // A card the builder is on, and its steps so far.

@@ -41,7 +41,13 @@ export class ChecksStep {
       this.keeping.changedSinceTried();
       return this.turn(prompt);
     };
-    const clashed = await onNewestMain(copy, settle, card, onActivity);
+    const clashed = await onNewestMain(
+      copy,
+      settle,
+      card,
+      onActivity,
+      this.tools.onFiles,
+    );
     if (clashed)
       return { kind: "stop", text: clashed.blocked, note: "blocked" };
     const publish = async () => {

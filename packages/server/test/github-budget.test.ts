@@ -205,7 +205,7 @@ function boardOf(list: () => Promise<Card[]>, left: number | null) {
   const work = new BoardWork({
     cards,
     pullRequests: {} as PullRequests,
-    jobs: {} as unknown as Jobs,
+    jobs: { options: {} } as unknown as Jobs,
     onChange: () => undefined,
     now: () => now,
   });

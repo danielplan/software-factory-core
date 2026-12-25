@@ -138,15 +138,16 @@ test("to Done: built, proven and merged, after a red check and a change sent bac
   assert.equal(kept.get(2)?.stage, "done");
 });
 
-test("main moved: back to the checks, then merged", async () => {
+test("main moved twice: handed to the merge job, back to the checks, merged", async () => {
   const { copy, folder, kept, claude } = await stage();
-  let moved = false;
+  // Once under the build, which hands over to the merge job, and once under
+  // that job, which goes back to the tests itself.
+  let moved = 0;
   await walk(kept, claude, copy, {
     ...on,
     codeHost: merging(folder).codeHost,
     shell: checksThat(async () => {
-      if (moved) return;
-      moved = true;
+      if (++moved > 2) return;
       await mainMoves(folder);
     }),
   });

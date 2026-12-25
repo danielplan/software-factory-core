@@ -51,3 +51,5 @@ Chosen: the runner's steps only (`catchUpFlow`, core `lines.ts`).
   in the running product again; the owner sees it in review. Since
   [decision 0115](0115-build-all-tests-try-it-merge.md) Try it looks again
   when the product changed.
+  Since [decision 0962](0962-merge-runs-on-the-spot.md) Resolve and Merge run
+  at once, without going back to To do and without Try it.

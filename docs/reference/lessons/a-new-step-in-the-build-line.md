@@ -61,11 +61,14 @@
   cause: search the tests for the name first
   ([card 940](../../../factory/runs/issue-940-four-steps.md)).
 - **A job may walk only part of the line.** A Resolve or the owner's Merge
-  walks `catchUpFlow`, and a job that only hands over walks `openingOnly`. A
+  walks `mergeLine` (`catchUpFlow` without the card's hand-over,
+  `builder/merge-line.ts`; no Try it), an older Kobble's ask `catchUpFlow`, and a job that only hands over walks `openingOnly`. A
   rule about a step ("tried again when the product changed") that was built
   and tested on the whole line held on neither, and the card merged untried.
   Keep: for a new step or rule, say what each of the three walks does, and
-  test the owner's Merge with a clash and with red tests. Nothing is built on
+  test the owner's Merge with a clash and with red tests. A merge job is kept
+  apart from the card's build (`CardRun.merge`), or a later build would
+  resume at a merge step ([card 962](../../../factory/runs/issue-962-merge-on-the-spot.md)). Nothing is built on
   those walks, so what would go back to Build goes to Review, and what the job
   found is kept with the run for a restart
   ([card 940](../../../factory/runs/issue-940-four-steps.md)).

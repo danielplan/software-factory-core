@@ -14,10 +14,12 @@ export async function onNewestMain(
   settle: (prompt: string) => Promise<{ status: string; text: string }>,
   card: BoardCard,
   onActivity: (line: string) => void,
+  onFiles: (files: number) => void = () => undefined,
 ): Promise<{ passed: false; report: ""; blocked: string } | null> {
   const clashes = await copy.bringInMain();
   if (clashes.length === 0) return null;
   await copy.abortMerge();
+  onFiles(clashes.length);
   onActivity(`Bringing the newest main in: ${clashes.join(", ")} clash`);
   const settled = await settle(newestMainPrompt(card));
   return settled.status === "done"

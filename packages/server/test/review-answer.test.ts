@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { pretendQueue } from "./merge-stage.ts";
+
 import type { Cards } from "../src/cards/cards.ts";
 import type { PullRequests } from "../src/code-host.ts";
 import { answerRoutes } from "../src/extensions/factory/answer-routes.ts";
@@ -194,7 +196,12 @@ test("Merge: Merge's own answers merge at once, the others ask first", async () 
   const first = board([safe]);
   assert.deepEqual(
     await mergeOne(
-      { cards: first.cards, host: first.codeHost(), holdsMain },
+      {
+        cards: first.cards,
+        host: first.codeHost(),
+        ready: holdsMain,
+        ...pretendQueue(),
+      },
       4,
     ),
     {
@@ -203,12 +210,25 @@ test("Merge: Merge's own answers merge at once, the others ask first", async () 
   );
   const careful = board([note(SOME, null)]);
   await assert.rejects(
-    mergeOne({ cards: careful.cards, host: careful.codeHost(), holdsMain }, 4),
+    mergeOne(
+      {
+        cards: careful.cards,
+        host: careful.codeHost(),
+        ready: holdsMain,
+        ...pretendQueue(),
+      },
+      4,
+    ),
     (error) => error instanceof Refused && /not seen/.test(error.message),
   );
   assert.deepEqual(
     await mergeOne(
-      { cards: careful.cards, host: careful.codeHost(), holdsMain },
+      {
+        cards: careful.cards,
+        host: careful.codeHost(),
+        ready: holdsMain,
+        ...pretendQueue(),
+      },
       4,
       true,
     ),
