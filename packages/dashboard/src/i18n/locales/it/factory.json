@@ -347,8 +347,8 @@
     "tests": "Eseguo tutti i test",
     "fixing": "Correggo i test",
     "merging": "Unisco",
-    "mergesAfter": "Unita dopo #{{card}}",
-    "resolvesAfter": "Risolta dopo #{{card}}",
+    "mergesAfter": "Si unisce dopo #{{card}}",
+    "resolvesAfter": "Si risolve dopo #{{card}}",
     "waitingMerge": "In attesa di unire",
     "waitingResolve": "In attesa di risolvere",
     "stop": "Ferma"

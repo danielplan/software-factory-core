@@ -20,5 +20,25 @@ Merge (button, `card merge`, Sprocket) brings main in, settles a clash, runs all
 
 - Board card in Review and In progress: the line saying where the merge is (new).
 - Card panel: the same line; Merge buttons answer at once.
-- Board gallery: a merging card and a waiting one.
+- Board gallery: not touched. It holds the cards of an exploration's board, not of the Factory board.
 - "Waits for the new Kobble": merges count as jobs under way.
+
+## Result
+
+Built as planned; decision 0116.
+
+- A merge with a small clash (one line in one file, a real agent, a throwaway
+  project whose tests take no time): 17 seconds, 16 of them the agent. In a
+  real project the tests come on top.
+- Tests: `merge-job.test.ts`, `merge-job-stop.test.ts` (stop and restart at
+  each step, a second computer), `card-merge-command.test.ts`, and the changed
+  merge tests.
+- Seen on the demo board at 1440 and 390 pixels in English, Italian and
+  German, with the merge state put into the board's answer in the browser:
+  the demo's cards have no pull request to merge.
+- Not tried: a real merge through GitHub.
+- Kept from a stopped merge: what was committed; a half-settled clash is not.
+- Another computer is refused the merge, but its board shows no merging line.
+
+Pictures: `issue-962-board-en.png`, `-phone-it.png`, `-phone-de.png`,
+`-panel-phone.png`.
