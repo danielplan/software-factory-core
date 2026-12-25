@@ -107,6 +107,10 @@ When the board cannot be reached the page says "not on the board yet" and it
 is sent once later. Things from before this change stay on the computer until
 the team presses **Put these on the board**.
 
+A ticket another computer wrote is on the page too (`others.ts`), with its
+group and the group's icon, which the label's description keeps. Its signals
+stay over there; Sieve here adds its own and never writes over it.
+
 ## Buttons
 
 - **Hand off** / **Yes, do it** move the ticket to To do with its text; no
@@ -136,10 +140,8 @@ the records `packages/core/src/kobble/sorting.ts` and `sort-schemas.ts`
 
 ## Checked and not checked
 
-Checked by tests: the run and the tools' refusals (`sieve*.test.ts`), tickets
-on a pretend board (`tickets*.test.ts`), going by itself and taking back
-(`by-itself.test.ts`), recurring (`recurring.test.ts`), arranging (`arrange.test.ts`), proposals and the
-buttons (`sort*.test.ts`, `backlog-buttons.test.ts`), the page's words. A round
-with the real AI over 40 made-up signals and a long interview was not clearly
-worse than the earlier sorting. Not checked: how well Sieve judges a real
-team's signals.
+Checked by tests: the run and the tools' refusals, tickets on a pretend board,
+another computer's tickets, arranging, proposals, the buttons, going by itself,
+taking back, recurring and the page's words. A round with the real AI over 40
+made-up signals and a long interview was not clearly worse than the earlier
+sorting. Not checked: how well Sieve judges a real team's signals.

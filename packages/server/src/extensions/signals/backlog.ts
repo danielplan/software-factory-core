@@ -17,6 +17,7 @@ import type { CardView } from "../../api.ts";
 import type { Card, Cards } from "../../cards/cards.ts";
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import type { WorkPlug } from "../../plugs/work.ts";
+import { takeOver } from "./others.ts";
 import { TICKET_MARK } from "./ticket-text.ts";
 
 // How many new issues are read at once (one read of the issue's text each);
@@ -218,6 +219,14 @@ export class BacklogSync {
     }
     if (body.includes(TICKET_MARK)) {
       this.tickets.add(card.number);
+      await takeOver(store, this.options.cards(), {
+        number: card.number,
+        title: card.title,
+        url: card.url,
+        body,
+        labels: card.labels ?? [],
+        bug: card.type === "bug",
+      });
       return;
     }
     const text = issueWords(card.title, body);

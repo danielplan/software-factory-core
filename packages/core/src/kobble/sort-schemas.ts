@@ -78,7 +78,8 @@ export const sortGroupSchema = z.object({
   // One plain line: why it is clear (hand off), the open question to decide
   // (explore first).
   why: text,
-  signals: z.array(text).min(1),
+  // None: a ticket another computer wrote, whose signals are over there.
+  signals: z.array(text),
   // A thing kept for later by an earlier version is a question to explore.
   kind: z
     .enum([...SORT_KINDS, "later"])

@@ -133,6 +133,9 @@ export type Cards = {
   addLabels?: (number: number, labels: string[]) => Promise<void>;
   // Takes these labels off the card (nothing when it does not carry one).
   removeLabels?: (number: number, labels: string[]) => Promise<void>;
+  // What a label says of itself, where the tracker keeps that.
+  describeLabel?: (label: string, about: string) => Promise<void>;
+  labelAbout?: (label: string) => Promise<string | null>;
   // Not wanted any more: taken off the board and closed as not planned
   // where it is tracked, so it stays findable there.
   remove?: (number: number) => Promise<void>;

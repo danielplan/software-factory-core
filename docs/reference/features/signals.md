@@ -61,7 +61,8 @@ first signals come from.
 when the team presses **Go through them**, never on its own
 ([decision 0052](../../decisions/0052-sieve-goes-through-them-when-asked.md)).
 A signal also carries the **version** it was seen on, where its source knows
-it; without one it is empty. A rule in code also says where a signal already
+it; without one it is empty (a persona test records the newest release in the
+code it ran on). A rule in code also says where a signal already
 is (`packages/core/src/kobble/already.ts`): an open exploration that covers at
 least half of its content words, or a fixed signal that says nearly the same.
 

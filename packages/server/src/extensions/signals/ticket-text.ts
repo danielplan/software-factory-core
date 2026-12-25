@@ -19,6 +19,7 @@ const LABEL_MOST = 50;
 export const groupLabel = (topic: string): string =>
   `${GROUP}${topic.replaceAll(",", " ")}`.slice(0, LABEL_MOST).trim();
 export const isGroupLabel = (label: string): boolean => label.startsWith(GROUP);
+export const topicOf = (label: string): string => label.slice(GROUP.length);
 
 // This many words in a row are somebody's words, not a chance: fewer is how
 // any two people describe the same button.

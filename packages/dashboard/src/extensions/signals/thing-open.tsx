@@ -100,6 +100,13 @@ function Said({
   signals,
 }: Readonly<{ group: SortGroup; signals: SignalRow[] }>) {
   const t = useTranslation().t;
+  // A ticket from another computer: its signals are over there.
+  if (group.signals.length === 0)
+    return (
+      <p className="m-0 text-[13px] text-muted-foreground">
+        {t("signals.sieve.wordsElsewhere")}
+      </p>
+    );
   return (
     <details>
       <summary className="cursor-pointer py-1 text-[13.5px] font-medium">

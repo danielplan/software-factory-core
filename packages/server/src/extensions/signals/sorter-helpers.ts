@@ -17,14 +17,13 @@ export function freshOf(store: KobbleStore | null): Set<string> {
 }
 
 // The things as they stand now: only the signals still new, and only the
-// things with one left.
+// things with one left, or whose signals are on another computer.
 export function stillOpen(sorting: Sorting, fresh: Set<string>): SortGroup[] {
-  return sorting.groups
-    .map((group) => ({
-      ...group,
-      signals: group.signals.filter((id) => fresh.has(id)),
-    }))
-    .filter((group) => group.signals.length > 0);
+  return sorting.groups.flatMap((group) => {
+    const signals = group.signals.filter((id) => fresh.has(id));
+    const elsewhere = group.signals.length === 0 && group.ticket?.number;
+    return signals.length > 0 || elsewhere ? [{ ...group, signals }] : [];
+  });
 }
 
 // What the team dismissed before, the last first, with when.

@@ -12,7 +12,12 @@ import type { CardView } from "../../api.ts";
 import type { Cards } from "../../cards/cards.ts";
 import { closeTicket, issuesOf } from "./issue-acts.ts";
 import type { SortGroup } from "./sorter-helpers.ts";
-import { isGroupLabel, ticketOf, type Written } from "./ticket-text.ts";
+import {
+  groupLabel,
+  isGroupLabel,
+  ticketOf,
+  type Written,
+} from "./ticket-text.ts";
 
 export type Ticket = NonNullable<SortGroup["ticket"]>;
 
@@ -256,7 +261,14 @@ export class Tickets {
     if (had === want) return;
     const cards = this.options.cards();
     if (had) await cards.removeLabels?.(number, [had]);
-    if (want) await cards.addLabels?.(number, [want]);
+    if (!want) return;
+    await cards.addLabels?.(number, [want]);
+    // The group's icon rides on its label, for the other computers.
+    const icons = this.options.store()?.sorting().icons ?? {};
+    const icon = Object.entries(icons).find(
+      ([topic]) => groupLabel(topic) === want,
+    )?.[1];
+    if (icon) await cards.describeLabel?.(want, icon);
   }
 
   private keep(id: string, ticket: Ticket): void {
