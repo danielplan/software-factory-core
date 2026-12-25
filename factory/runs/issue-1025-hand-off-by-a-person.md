@@ -34,3 +34,35 @@ old entry for Take back. The demo's `shop/BLUEPRINT.md` got a promise line.
 - Take back moved into "Handed off and finished", since the ready row replaces
   the old row.
 - Server reasons for a failed hand-off are English, as the toast already is.
+
+## Feature check
+
+Made in the copy's demo project: a promise in `shop/BLUEPRINT.md`, one added
+message, a real Sieve run and try-out. Several ready ones, the failing one,
+the recurring one and the old by-itself entry were made by editing the demo's
+`.sorting.json`. Nothing to fix.
+
+### Journeys
+
+1. **A clear bug is sorted and tried out.** Added a message; Sieve sorted and
+   tried it by itself. "1 bug seen, ready to fix"; To do unchanged.
+   ![ready](issue-1025-check-ready.png)
+2. **Keyboard and a tap on the bug.** Enter opened the row and then the ticket,
+   which also unfolded a folded Next.
+   ![ticket](issue-1025-check-ticket.png)
+3. **Three ready, three languages, computer and 390 px.** No overflow, no
+   console errors. ![Italian](issue-1025-check-it-phone-open.png)
+4. **Hand off** (double presses): from Next, for all with one failing and one
+   that became ready after the page was drawn, then one by one until the row
+   was gone. One card each in To do, `recurring` on #915. The only console
+   error seen at that point was the refused request.
+   ![failed](issue-1025-check-one-failed.png)
+   ![To do](issue-1025-check-todo.png)
+5. **Take back** of an old one: the ticket is back with its own Hand off and
+   the try-out's pictures, not in the row.
+   ![take back](issue-1025-check-take-back.png)
+
+### Later
+
+- The card's window on the demo's local board shows the try-out's steps under
+  Activity but draws no pictures (the comment links them; unchanged here).
