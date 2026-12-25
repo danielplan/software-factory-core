@@ -7,7 +7,7 @@
 import { existsSync } from "node:fs";
 import { resolve, sep } from "node:path";
 
-import type { KobbleSignal } from "@software-factory/core";
+import { GROUP_ICONS, type KobbleSignal } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
 import { joining, kept } from "./sieve-join.ts";
@@ -44,6 +44,10 @@ export type Asked = {
   exploration?: string;
   // The dismissed one (D-1 …) this is heard again.
   again?: string;
+  // The group's icon, when the group is new.
+  icon?: (typeof GROUP_ICONS)[number];
+  // Suggest it for Next, with why.
+  next?: string;
 };
 
 const WHY = {
@@ -203,6 +207,23 @@ function fresh(deps: SieveDeps, asked: Asked): SortGroup {
   };
 }
 
+// The icon of a new group, and its place in Next when Sieve suggests it
+// (the team's own order stays; its suggestion goes at the end).
+function arrange(deps: SieveDeps, next: SortGroup, asked: Asked): void {
+  const sorting = deps.store.sorting();
+  const icons = { ...sorting.icons };
+  if (next.topic && asked.icon) icons[next.topic] ??= asked.icon;
+  const planned = sorting.next ?? [];
+  deps.store.saveSorting({
+    ...sorting,
+    icons,
+    next:
+      asked.next && !planned.includes(next.id)
+        ? [...planned, next.id]
+        : planned,
+  });
+}
+
 export function writeTicket(deps: SieveDeps, asked: Asked): string {
   const before = asked.ticket
     ? groupOf(deps.store, asked.ticket)
@@ -233,6 +254,8 @@ export function writeTicket(deps: SieveDeps, asked: Asked): string {
   );
   const at = groups.findIndex((one) => one.id === before.id);
   others.splice(at === -1 ? others.length : at, 0, next);
+  const why = asked.next?.trim();
+  if (why) next.nextWhy = why;
   const how = asked.ticket ? "added" : "new";
   save(
     deps,
@@ -245,6 +268,7 @@ export function writeTicket(deps: SieveDeps, asked: Asked): string {
     })),
     join.closing,
   );
+  arrange(deps, next, asked);
   const suggested =
     next.proposals.length > before.proposals.length
       ? " Your change to it is only suggested: the team says Yes or No."

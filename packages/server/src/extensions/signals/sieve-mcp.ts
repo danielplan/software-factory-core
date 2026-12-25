@@ -1,6 +1,7 @@
 // Sieve's tools, served over MCP (the standard way to give an agent new
 // actions) for its one run, as tools.md lists them.
 
+import { GROUP_ICONS } from "@software-factory/core";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 
@@ -33,6 +34,8 @@ const TICKET = {
   card: z.number().int().optional().describe("The open card about the same."),
   exploration: z.string().optional().describe("X-1: the one about the same."),
   again: z.string().optional().describe("D-1: the dismissed one, heard again."),
+  icon: z.enum(GROUP_ICONS).optional().describe("For a new group."),
+  next: z.string().optional().describe("Suggest it for Next: why, in a line."),
 };
 
 export function sieveServer(deps: SieveDeps): McpServer {

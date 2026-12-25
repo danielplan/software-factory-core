@@ -35,6 +35,7 @@ import {
   type Sorting,
   stillOpen,
 } from "./sorter-helpers.ts";
+import { arranged, doneView } from "./sorting-view.ts";
 import { type Doing, heldSignals, WorkingThings } from "./working.ts";
 
 // How many done things Done keeps, the last ones.
@@ -51,7 +52,7 @@ export type SortingView = {
   // The things being handed off or dismissed now (working.ts).
   working: { id: string; did: Doing }[];
   // What became of each; a card's column on the board now, when known.
-  done: (Done & { column: string | null })[];
+  done: (Omit<Done, "group"> & { column: string | null; back: boolean })[];
   // The new signals Sieve has not gone through yet.
   unsorted: string[];
   problem: string | null;
@@ -62,6 +63,11 @@ export type SortingView = {
   texts: number;
   // Where each signal of the last round went.
   last: NonNullable<Sorting["last"]>;
+  // The tickets planned next, and each group's icon.
+  next: string[];
+  icons: Record<string, string>;
+  // The signals put away, with why.
+  putAway: { id: string; text: string; why: string }[];
 };
 
 type SorterOptions = {
@@ -117,10 +123,11 @@ export class Sorter {
         ? stillOpen(sorting, new Set([...freshOf(store), ...held]))
         : [],
       working,
-      done: (sorting?.done ?? []).map((one) => ({ ...one, column: null })),
+      done: doneView(sorting),
       unsorted: unsortedOf(store),
       problem: this.problem,
       ...this.roundView(store),
+      ...arranged(store, sorting),
       last: sorting?.last ?? [],
     };
   }
@@ -162,6 +169,11 @@ export class Sorter {
   // The things being handed off or dismissed now.
   busy(): Set<string> {
     return new Set(this.working.list().map((one) => one.id));
+  }
+
+  // Brings the board in line after a person changed the tickets.
+  writeBoard(): Promise<void> {
+    return this.options.tickets?.sync() ?? Promise.resolve();
   }
 
   // Puts the things that stayed on this computer on the board too.
@@ -269,16 +281,20 @@ export class Sorter {
       did,
       id: to,
       title: group.title,
-      ...(did === "dismissed" ? { at: new Date().toISOString() } : {}),
+      ...(did === "dismissed" ? { at: new Date().toISOString(), group } : {}),
     };
     const store = this.records();
     const sorting = store.sorting();
     store.saveSorting({
       ...sorting,
       groups: sorting.groups.filter((one) => one.id !== group.id),
+      next: sorting.next?.filter((one) => one !== group.id),
       done: [...sorting.done, done].slice(-DONE_KEPT),
     });
-    return done;
+    // The ticket as it was is only kept, not told.
+    const told = { ...done };
+    delete told.group;
+    return told;
   }
 
   // The tickets a merge took away: their issues are closed as moved into

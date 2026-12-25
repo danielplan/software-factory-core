@@ -15,6 +15,22 @@ const time = z.iso.datetime({ offset: true });
 // dismissed.)
 const SORT_KINDS = ["handoff", "explore"] as const;
 
+// The icons Sieve picks a group's from.
+export const GROUP_ICONS = [
+  "hammer",
+  "shield",
+  "layout",
+  "cart",
+  "truck",
+  "card",
+  "people",
+  "gear",
+  "chat",
+  "box",
+  "search",
+  "phone",
+] as const;
+
 // What kind of request a thing is: something broken, something wished for,
 // or feedback.
 const SORT_TYPES = ["bug", "wish", "feedback"] as const;
@@ -103,6 +119,8 @@ export const sortGroupSchema = z.object({
   // at `agreed`), easy (one obvious answer) or open (two or more).
   way: z.enum(["clear", "easy", "open"]).optional(),
   agreed: text.optional(),
+  // Why Sieve suggests it for Next, while it is there.
+  nextWhy: text.optional(),
   // Its title and text before Sieve last rewrote them.
   before: z.strictObject({ title: text, detail: z.string() }).optional(),
   // Its ticket on the board; none: it stays on this computer (a thing from
@@ -119,6 +137,8 @@ const sortDoneSchema = z.strictObject({
   title: text,
   // When it was done; none in an entry from before it was kept.
   at: time.optional(),
+  // A dismissed one, as it was, so it can be put back.
+  group: sortGroupSchema.optional(),
 });
 
 export const sortingSchema = z.strictObject({
@@ -129,6 +149,10 @@ export const sortingSchema = z.strictObject({
   sorted: z.array(text),
   groups: z.array(sortGroupSchema),
   done: z.array(sortDoneSchema),
+  // The tickets the team plans next, in order (ids).
+  next: z.array(text).optional(),
+  // The icon of each group, by its name, from a fixed set (GROUP_ICONS).
+  icons: z.record(z.string(), text).optional(),
   // Where each signal of the last round went, for "What went where": onto a
   // new ticket, onto one that was there, or put away (no ticket).
   last: z

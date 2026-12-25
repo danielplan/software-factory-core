@@ -2,6 +2,7 @@
 // deleted. Either way the issue stays on GitHub, closed, so it is found.
 
 import type { Card } from "../../cards/cards.ts";
+import { answer, type Cli } from "../../github-cli.ts";
 import { Refused } from "../../refused.ts";
 
 export type Closing = {
@@ -10,6 +11,20 @@ export type Closing = {
   close: (number: number) => Promise<void>;
   gh: (args: string[]) => Promise<string>;
 };
+
+// A closed card opened again, in the Backlog.
+export const reopening = (
+  cli: Cli,
+  repository: string,
+  cards: { move: (number: number, stage: "backlog") => Promise<void> },
+): { reopen: (number: number) => Promise<void> } => ({
+  reopen: async (number) => {
+    answer(
+      await cli.run(["issue", "reopen", String(number), "--repo", repository]),
+    );
+    await cards.move(number, "backlog");
+  },
+});
 
 // Closed as not planned, with a note on both cards pointing to the other.
 export async function replaceCard(

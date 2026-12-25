@@ -3,7 +3,6 @@
 
 import assert from "node:assert/strict";
 
-
 import type { KobbleStore } from "@software-factory/core";
 import { describe, it } from "node:test";
 

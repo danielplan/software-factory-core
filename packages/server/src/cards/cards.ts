@@ -139,6 +139,8 @@ export type Cards = {
   // Closed where it is tracked: done already (completed), or not needed
   // (not planned); it stays on the board, in Done.
   close?: (number: number, why: "done" | "not-needed") => Promise<void>;
+  // Open again what was closed: in the Backlog.
+  reopen?: (number: number) => Promise<void>;
 };
 
 // What kind of work a card is, kept as a label ("type: bug").
