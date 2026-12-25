@@ -120,6 +120,8 @@ export const kobbleSignalSchema = z.strictObject({
   // The version of the product it was seen on, where its source says it;
   // never guessed.
   version: text.max(40).optional(),
+  // Why Sieve put it away with no ticket (then dismissed): can come back.
+  putAway: text.optional(),
   // Found by Sieve while it tried another bug out, and added by the team:
   // Sieve does not try this one out by itself.
   foundBy: z.literal("sieve").optional(),

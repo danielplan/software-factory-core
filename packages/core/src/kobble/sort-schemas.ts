@@ -99,6 +99,12 @@ export const sortGroupSchema = z.object({
   fresh: z.array(text).default([]),
   // What Sieve found when it tried the bug out (try-out.ts); none before.
   tryOut: tryOutSchema.nullable().default(null),
+  // The way out Sieve gave it: clear (it breaks something agreed, written
+  // at `agreed`), easy (one obvious answer) or open (two or more).
+  way: z.enum(["clear", "easy", "open"]).optional(),
+  agreed: text.optional(),
+  // Its title and text before Sieve last rewrote them.
+  before: z.strictObject({ title: text, detail: z.string() }).optional(),
   // Its ticket on the board; none: it stays on this computer (a thing from
   // before tickets, until the team puts it there).
   ticket: ticketSchema.optional(),
