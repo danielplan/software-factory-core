@@ -20,6 +20,7 @@ import {
   project,
   settled,
   setUp,
+  TRIED_AT_ONCE,
 } from "./builder-stage.ts";
 
 // The builder's lanes: several cards at once, the latest main brought into
@@ -137,7 +138,7 @@ test("main is brought into a card's branch; a clash goes to the builder, who set
 test("an unresolved clash stops the card with its diagnostic", async () => {
   const { copy, kept } = await clashingBranch();
   const { claude } = pretendClaude(() => "Done.\nSTATUS: done");
-  const { work } = setUp(kept, claude, copy, []);
+  const { work } = setUp(kept, claude, copy, [], 1, TRIED_AT_ONCE);
   work.switch("build", true);
   await settled(work);
   const last = kept.get(6)?.comments.at(-1)?.body ?? "";

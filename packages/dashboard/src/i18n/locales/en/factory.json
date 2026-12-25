@@ -218,6 +218,7 @@
       "claude-unreachable": "Claude could not be reached",
       "disk-full": "There is not enough room on the disk",
       "folder-busy": "A program still runs in the card's old folder",
+      "try-again": "Something went wrong: Kobble tries again",
       "tool-missing": "git or the AI's app (Claude Code or Codex) cannot be run. Check that both start in a terminal; on a Mac, Apple's licence may need accepting"
     }
   },

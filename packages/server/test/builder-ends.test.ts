@@ -15,6 +15,7 @@ import {
   project,
   settled,
   setUp,
+  TRIED_AT_ONCE,
 } from "./builder-stage.ts";
 import { isBuild } from "./step-prompts.ts";
 
@@ -87,6 +88,7 @@ test("a step that throws ends the run as failed and stops the card in Backlog, s
   // The code host refuses the pull request.
   const { pullRequests } = pretendPullRequests();
   const { work, runs } = setUp(kept, claude, copy, [], 1, {
+    ...TRIED_AT_ONCE,
     codeHost: {
       ...pullRequests,
       open: () => Promise.reject(new Error("the code host said no")),
@@ -103,9 +105,10 @@ test("a step that throws ends the run as failed and stops the card in Backlog, s
   assert.equal(readNote(last), "failed");
   assert.match(last, /the code host said no/);
   const made = steps(runs, 7);
-  assert.equal(made.length, 1);
-  assert.notEqual(made[0]?.ended, null);
-  assert.equal(made[0]?.steps.at(-1), "pull-request:failed");
+  // Tried, tried twice more, and only then stuck.
+  assert.equal(made.length, 3);
+  assert.notEqual(made.at(-1)?.ended, null);
+  assert.equal(made.at(-1)?.steps.at(-1), "pull-request:failed");
 });
 
 test("a built card's run ends the moment its pull request is open, with the card in Review", async () => {

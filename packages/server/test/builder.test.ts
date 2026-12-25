@@ -20,6 +20,7 @@ import {
   project,
   settled,
   setUp,
+  TRIED_AT_ONCE,
 } from "./builder-stage.ts";
 import { ownerQuestion } from "./factory-question.ts";
 import { isBuild, isTry, isRedTests } from "./step-prompts.ts";
@@ -182,12 +183,14 @@ test("when the builder gives up or asks, the card waits in Backlog marked stuck;
     writeFileSync(join(options.cwd, "app", "RED.md"), now());
     return answer;
   });
-  const { work, prs, checks } = setUp(kept, claude, copy, [
-    false,
-    false,
-    false,
-    false,
-  ]);
+  const { work, prs, checks } = setUp(
+    kept,
+    claude,
+    copy,
+    Array<boolean>(4).fill(false),
+    1,
+    TRIED_AT_ONCE,
+  );
   const card = kept.get(5);
   assert.ok(card);
   const last = () => card.comments.at(-1)?.body ?? "";
@@ -199,9 +202,8 @@ test("when the builder gives up or asks, the card waits in Backlog marked stuck;
   const stuck = () => card.labels?.includes(STUCK_LABEL) ?? false;
   work.switch("build", true);
   await settled(work);
-  // Checked, then three rounds of fixing, each checked again: still red, so
-  // nothing is pushed and no pull request opens; the card says what fails
-  // and waits in Backlog, stuck.
+  // Still red after three rounds of fixing: nothing is pushed, no pull request
+  // opens; the card says what fails and waits in Backlog, stuck.
   assert.equal(checks.filter((c) => c === "npm test").length, 4);
   assert.ok(prompts.some((p) => p.includes("(round 3 of 3)")));
   assert.equal(prs.made.length, 0);
@@ -215,7 +217,6 @@ test("when the builder gives up or asks, the card waits in Backlog marked stuck;
     /is saved, and the next build carries on from it.* `factory\/issue-5` is not pushed/,
   );
   assert.match(last(), /\*\*Backlog\*\*, marked stuck/);
-  // Shown in the Stuck list, not asked as a question too.
   await work.refresh();
   await settled(work);
   assert.equal(checks.filter((c) => c === "npm test").length, 4);
@@ -237,7 +238,6 @@ test("when the builder gives up or asks, the card waits in Backlog marked stuck;
   const notes = card.comments.map((c) => readNote(c.body));
   assert.equal(notes.filter((n) => n === "started").length, 2);
   assert.match(work.view().stuck?.[0]?.text ?? "", /^Which colour\?\n/);
-  // Not handed back yet: it waits.
   await work.refresh();
   await settled(work);
   assert.equal(card.stage, "backlog");

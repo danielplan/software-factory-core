@@ -17,7 +17,14 @@ import { type Note, ownerAsk } from "./protocol.ts";
 export type Outcome =
   | { kind: "pass" }
   | { kind: "fail"; report: string }
-  | { kind: "stop"; text: string; note: Note; reason?: RunReason }
+  | {
+      kind: "stop";
+      text: string;
+      note: Note;
+      reason?: RunReason;
+      // No question, something went wrong: tried again first (retries.ts).
+      again?: boolean;
+    }
   // The step ended the card: it is in Review or Done now.
   | { kind: "end"; to: FlowEnd }
   // Nothing more for the builder: a person works on it by hand.
@@ -38,7 +45,12 @@ export function outcomeOf(
   const note = stopNote(answer);
   return note === "setup-failed"
     ? setupStop(answer.text, setupReason)
-    : { kind: "stop", text: answer.text, note };
+    : {
+        kind: "stop",
+        text: answer.text,
+        note,
+        ...(note === "failed" ? { again: true } : {}),
+      };
 }
 
 export function setupStop(text: string, reason?: RunReason): Outcome {
@@ -46,6 +58,7 @@ export function setupStop(text: string, reason?: RunReason): Outcome {
     kind: "stop",
     text,
     note: "setup-failed",
+    again: true,
     ...(reason ? { reason } : {}),
   };
 }
@@ -63,7 +76,14 @@ export type StepInput = { report: string | null; round: number };
 
 export type Walked =
   | { kind: "done" }
-  | { kind: "stop"; text: string; note: Note; reason?: RunReason }
+  | {
+      kind: "stop";
+      text: string;
+      note: Note;
+      reason?: RunReason;
+      // No question, something went wrong: tried again first (retries.ts).
+      again?: boolean;
+    }
   | { kind: "left" }
   | { kind: "end"; to: FlowEnd }
   // Rounds used up, or a failure with nowhere to go: the step, its report.

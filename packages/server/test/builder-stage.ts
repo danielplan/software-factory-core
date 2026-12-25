@@ -388,3 +388,7 @@ export function origin(folder: string) {
 export function onlySaid(text: string): { page: string; built: boolean } {
   return { page: text, built: true };
 }
+
+// Jobs whose clock is behind the board's: the waits before trying again
+// (retries.ts) are over at the next reading.
+export const TRIED_AT_ONCE = { now: () => new Date(-3_600_000) };

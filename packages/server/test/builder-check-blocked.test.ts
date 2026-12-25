@@ -11,6 +11,7 @@ import {
   project,
   settled,
   setUp,
+  TRIED_AT_ONCE,
 } from "./builder-stage.ts";
 import { ownerQuestion } from "./factory-question.ts";
 import { isBuild, isTry, isRedTests } from "./step-prompts.ts";
@@ -158,7 +159,7 @@ async function silentCheck(answers: string[]) {
       writeFileSync(join(options.cwd, "app", "SILENT.md"), "x");
     return "Done.\nSTATUS: done";
   });
-  const { work } = setUp(kept, claude, copy, [true]);
+  const { work } = setUp(kept, claude, copy, [true], 1, TRIED_AT_ONCE);
   work.switch("build", true);
   await settled(work);
   return { card: kept.get(13), sessions };
@@ -176,8 +177,9 @@ test("a check that ends without its finish carries on in the same conversation",
 
 test("a check that never says how it ended stops the card, and says so", async () => {
   const { card, sessions } = await silentCheck([]);
+  // Asked twice to go on in each of three tries.
+  assert.equal(sessions.length, 9);
   assert.equal(card?.stage, "backlog");
-  assert.equal(sessions.length, 3);
   const said = card.comments.at(-1)?.body ?? "";
   assert.equal(readNote(said), "setup-failed");
   assert.match(said, /ended without a word/);

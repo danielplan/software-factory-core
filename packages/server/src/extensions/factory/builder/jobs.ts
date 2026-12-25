@@ -185,7 +185,7 @@ export class Jobs {
     } catch (caught) {
       const error = pauseOf(caught, this.now());
       if (error instanceof Paused || error instanceof TakenOver) throw error;
-      await this.stopping.onError(card.number, error);
+      await this.stopping.onError(card, error);
       return false;
     }
   }
@@ -334,7 +334,7 @@ export class Jobs {
       // like after a restart.
       if (!(error instanceof Held)) record?.finish();
       if (paused) throw error;
-      await this.stopping.onError(card.number, error);
+      await this.stopping.onError(card, error);
       return null;
     }
   }
