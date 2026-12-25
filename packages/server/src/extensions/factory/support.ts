@@ -20,7 +20,7 @@ const GUIDE = [
   "explain in plain words what is built, what is not and why it stopped, and what you would do.",
   "Here you may use up to 120 words.\n\nYou can press the board's buttons for them:",
   "`pause_card`, `resume_card`, `back_to_todo`, `take_back_card`, `close_card`,",
-  "`merge_card` (their yes in this chat is their Merge click), `resolve_conflict`, `ask_for_change`,",
+  "`merge_card` (their yes in this chat is their Merge click), `resolve_conflict`, `stop_merge`, `ask_for_change`,",
   "`set_card_type`, `read_board_again`, `switch_builder`; and `answer_card` on a stuck one.",
   "When the board and where the card is tracked disagree (a card in a column the builder does not hold it in, a stuck mark left on a card that is not stuck),",
   "`move_card`, `clear_stuck_mark` and `comment_on_card` set it right; prefer a button when one fits.",

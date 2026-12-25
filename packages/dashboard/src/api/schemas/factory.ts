@@ -59,6 +59,22 @@ const factoryCardSchema = z.object({
     .nullable(),
   // In Review: the design rules its run learned.
   learned: z.array(z.string()),
+  // A merge or Resolve on it: where it is, or which one it waits for.
+  merging: z
+    .object({
+      phase: z.enum([
+        "waiting",
+        "main",
+        "settling",
+        "tests",
+        "fixing",
+        "merging",
+      ]),
+      files: z.number().optional(),
+      after: z.number().optional(),
+      resolve: z.boolean(),
+    })
+    .nullable(),
   resolving: z.boolean(),
   hint: z.boolean(),
   unfinished: z.boolean(),

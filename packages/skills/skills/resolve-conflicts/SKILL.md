@@ -17,10 +17,10 @@ A file named may also carry conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`) c
 
 ## Inside the factory's line, or by hand
 
-Inside the line (your prompt names the files) the factory runs every check after you, so the tests near the files are enough.
+Inside the line or a merge (your prompt names the files) the factory runs every check right after you: run only the tests near the files, never the full checks (`verify`).
 
 Settling a merge by hand, in a session the factory did not start (a person's own, in the project folder, often on a card whose pull request clashes with main), no checks step follows, and a merge nobody tested can reach the pull request. So:
 
-- Suggest sending the card back with **Resolve** on the card: the factory then settles the clash, runs every check of the product and updates the pull request.
+- Suggest **Resolve** on the card (or **Merge**): the factory settles the clash on the spot, runs every check of the product and updates the pull request.
 - When the person settles it here anyway, run the product's full checks before the merge is pushed: its `verify` command (`product.json`) with its browser and end-to-end tests, not only the type check and the docs check. Fix what fails first.
 - Say which checks ran, and which did not, and why.
