@@ -28,6 +28,12 @@ Read the diff, every place that writes or reports a signal, and the callers of
 read in one (`fixSignals`), and `text` stays what every other reader shows. No
 new library. Tests not rerun, as no code changed.
 
+Again after parking moved to `parking.ts`: read the diff against main, its two
+callers (`support.ts`, `talk-tools-of.ts`), the writers of signals and the
+title helper. No change: `parking.ts` holds one job, and running the signal's
+title through `titleOf` would cut a short title at its first full stop. Static
+checks and related tests had just passed on this code.
+
 After main came in, `explorations/actions.ts` had grown to 397 lines, so
 parking (`parkIdea`, `keepIdea`) moved unchanged to `explorations/parking.ts`.
 Type check, lint and the related tests passed; the server restarted with it.
