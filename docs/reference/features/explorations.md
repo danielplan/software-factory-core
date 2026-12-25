@@ -50,10 +50,9 @@ phone **Show me** goes to the card Doodle means.
 
 What the team adds floats at the foot of the board: a **pen** (a sketch or a
 mark on a card) and **Add** (a file, a picture or a link; paste or drop
-anything). It carries a "Yours" tag, is kept in `board.json` and is never
-changed or removed by an agent. Old boards' drawings, choices, notes and
-concepts open as they are; a person can still tap an open choice, and agents
-only read them.
+anything). It is kept in `board.json` and is never changed or removed by an
+agent. Drawings, choices, notes, topic frames and concepts of old boards open as
+they are, only for reading; none holds the hand-off back.
 
 ## The plan
 
@@ -107,8 +106,7 @@ Doodle's tools: `card`, `arrange` (arrows, put away, bring back),
 earlier explorations and, when a decision depends on a fact, the web, with
 general words that never name the product, a customer or its data.
 
-**Kobble holds only the promises**, in the tools, which refuse in a sentence
-saying why: what a person wrote, drew or added is never changed or removed by
+**Kobble holds only the promises**, in tools that refuse saying why: what a person wrote, drew or added is never changed or removed by
 an agent; no version is lost; a card cannot reach the page, the sign-in or the
 network; a running app is ready only when every address on its card opened and
 works; only a person sends or drops.

@@ -15,7 +15,7 @@ export const WAYS = { min: 2, max: 3 };
 
 // The choice nobody answered yet, on the board or in their own words, if
 // there is one.
-export function openChoice(board: Board): Choice | undefined {
+function openChoice(board: Board): Choice | undefined {
   return board.things.find(
     (one): one is Choice =>
       one.kind === "choice" && !one.ownWords && answerWords(one) === null,

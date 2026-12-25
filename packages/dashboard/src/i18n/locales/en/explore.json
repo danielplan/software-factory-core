@@ -33,8 +33,7 @@
   "handOffBoard": "Send it to be built",
   "handOffMissing": {
     "prototype": "Several prototypes are on the board: tell Doodle which one to build.",
-    "variant": "The prototype is agreed, but not which variant to build: choose one.",
-    "choice": "A choice is still open on the board: decide it first."
+    "variant": "The prototype is agreed, but not which variant to build: choose one."
   },
   "handingOff": "Handing off…",
   "handOffNotOnBoard": "Issue #{{number}} was made, but it is not on the board after waiting for GitHub to add it. Add it to the board by hand, or hand off again: it carries on with that issue.",
@@ -158,9 +157,6 @@
       "pageLive": "The page on {{site}}, live",
       "pageRefusesFrame": "{{site}} doesn't let other sites show it live, so this is a photo of the page. Open it to use it.",
       "yours": "Yours",
-      "yoursHint": "You put this here: you can move it and take it off. Doodle can move it, never rewrite or delete it.",
-      "takenIn": "Taken in",
-      "takenInHint": "Doodle has taken this in. It can move it, but never rewrites or deletes it: only you can.",
       "remove": "Take it off the board (only you can)",
       "add": "Add",
       "addHint": "Add a file, a picture or a link"

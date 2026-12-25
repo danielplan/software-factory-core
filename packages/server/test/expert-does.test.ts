@@ -162,76 +162,6 @@ test("Do it: the Expert changes only what its point is about, labels each thing,
   }
 });
 
-test("Undo puts a changed thing back and takes an added one off; Keep drops the label", async () => {
-  const { factory, point } = await didIt(DOES);
-  try {
-    await until(
-      () => pointOf(factory, point),
-      (now) => now?.state === "done",
-    );
-    const keep = await factory.press("/expert/keep-change", {
-      id: "X-1",
-      point,
-      thing: "card-3",
-    });
-    assert.deepEqual(keep.body, {});
-    assert.equal(keep.status, 200);
-    assert.equal(thing(factory, "card-3")?.expert?.kept, true);
-    const undo = await factory.press("/expert/undo", {
-      id: "X-1",
-      point,
-      thing: "card-1",
-    });
-    assert.equal(undo.status, 200);
-    const back = thing(factory, "card-1");
-    assert.ok(back?.kind === "card");
-    // Back to what it showed; the Expert's version is kept.
-    assert.equal(back.shown, 0);
-    assert.equal(back.versions.length, 2);
-    assert.equal(back.by, "kobold");
-    assert.equal(back.expert, undefined);
-    // Decided once only; the point is not undone while a change is kept.
-    const again = await factory.press("/expert/undo", {
-      id: "X-1",
-      point,
-      thing: "card-1",
-    });
-    assert.equal(again.status, 409);
-    assert.equal((await pointOf(factory, point))?.state, "done");
-  } finally {
-    await factory.close();
-  }
-});
-
-test("undoing everything the Expert did shows the point as undone, and Doodle hears it", async () => {
-  const { factory, point } = await didIt(DOES.slice(0, 2));
-  try {
-    await until(
-      () => pointOf(factory, point),
-      (now) => now?.state === "done",
-    );
-    for (const id of ["card-1", "card-3"])
-      assert.equal(
-        (await factory.press("/expert/undo", { id: "X-1", point, thing: id }))
-          .status,
-        200,
-      );
-    assert.equal(thing(factory, "card-3"), undefined);
-    assert.equal((await pointOf(factory, point))?.state, "undone");
-    await factory.press("/say", { id: "X-1", text: "Hm" });
-    await until(
-      async () => factory.seen.length,
-      (seen) => seen === 3,
-    );
-    assert.match(
-      factory.seen[2]?.prompt ?? "",
-      /undid the Expert's change to card card-3/,
-    );
-  } finally {
-    await factory.close();
-  }
-});
-
 test("when the Expert needs input first it asks under its point, which stays open", async () => {
   const { factory, point } = await didIt(
     [],
@@ -278,28 +208,6 @@ test("a point with no change is a remark: no Do it; the Expert's tools are for a
       { method: "POST", body: "{}" },
     );
     assert.equal(nobody.status, 404);
-  } finally {
-    await factory.close();
-  }
-});
-
-test("once the exploration moved on, what the Expert changed counts as kept", async () => {
-  const { factory, point } = await didIt(DOES.slice(0, 1));
-  try {
-    await until(
-      () => pointOf(factory, point),
-      (now) => now?.state === "done",
-    );
-    const exploration = factory.store.get("explorations", "X-1");
-    assert.ok(exploration);
-    factory.store.put("explorations", { ...exploration, status: "later" });
-    const undo = await factory.press("/expert/undo", {
-      id: "X-1",
-      point,
-      thing: "card-1",
-    });
-    assert.equal(undo.status, 409);
-    assert.match(String(undo.body.error), /counts as kept/);
   } finally {
     await factory.close();
   }

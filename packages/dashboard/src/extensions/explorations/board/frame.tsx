@@ -19,7 +19,6 @@ import { useExpertLooksAt } from "../expert/expert-looking";
 import { KINDS } from "../kinds";
 import { BoardProblem } from "./board-problem";
 import { ExpertLabel } from "./expert-label";
-import { TakenIn, YoursTag } from "./mine/tags";
 import { droppedCard, type ThingData } from "./nodes";
 import { type Waiting, waitingWords } from "./question";
 
@@ -127,7 +126,6 @@ export function Frame({
           data={data}
           tag={tag}
           kindAs={kindAs}
-          yours={yours}
           action={action}
           waiting={waiting}
         />
@@ -191,14 +189,12 @@ function FrameBar({
   data,
   tag,
   kindAs,
-  yours,
   action,
   waiting,
 }: Readonly<{
   data: ThingData;
   tag?: string;
   kindAs?: string;
-  yours: boolean;
   action?: ReactNode;
   waiting?: Waiting;
 }>) {
@@ -211,9 +207,7 @@ function FrameBar({
         className="-ml-1 size-3.5 flex-none text-faint opacity-0 transition-opacity group-hover/thing:opacity-100"
       />
       <KindBadge kind={thing.kind} tag={tag} name={kindAs} />
-      {yours && <YoursTag />}
       <span className="ml-auto flex items-center gap-1">
-        {yours && thing.taken === true && <TakenIn />}
         {waiting && (
           <b
             className={cn(

@@ -194,14 +194,11 @@ test("the hand-off reads the plan as written", async () => {
   }
 });
 
-test("the plan never holds the hand-off back: only a choice still open on the board does", () => {
+test("neither the plan nor an open choice of before holds the hand-off back", () => {
   const open = {
     things: [{ ...choice, chosen: null }],
     links: [],
   } as unknown as Board;
-  assert.throws(
-    () => prototypeToHandOff(open),
-    /choice-1 is still open: the team decides it on the board first/,
-  );
+  assert.equal(prototypeToHandOff(open), undefined);
   assert.equal(prototypeToHandOff(board), undefined);
 });

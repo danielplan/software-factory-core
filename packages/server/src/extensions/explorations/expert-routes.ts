@@ -10,13 +10,7 @@ import type { KobbleStore } from "@software-factory/core";
 import { field, optionalText } from "../../asked.ts";
 import type { Route } from "../../http.ts";
 import { Refused } from "../../refused.ts";
-import {
-  decideChange,
-  doPoint,
-  keepPoint,
-  type PointActs,
-  whyPoint,
-} from "./expert-acts.ts";
+import { doPoint, keepPoint, type PointActs, whyPoint } from "./expert-acts.ts";
 import { houseRulesOf } from "./expert-files.ts";
 import { changeRule, RULE_ACTS } from "./house-rules.ts";
 
@@ -29,24 +23,6 @@ export function expertRoutes(
   return {
     "POST /api/kobble/explorations/expert/do": button((body) => {
       doPoint(acts(), field(body, "id"), point(body));
-    }),
-    "POST /api/kobble/explorations/expert/keep-change": button((body) => {
-      decideChange(
-        acts(),
-        field(body, "id"),
-        point(body),
-        field(body, "thing"),
-        "kept",
-      );
-    }),
-    "POST /api/kobble/explorations/expert/undo": button((body) => {
-      decideChange(
-        acts(),
-        field(body, "id"),
-        point(body),
-        field(body, "thing"),
-        "undone",
-      );
     }),
     "POST /api/kobble/explorations/expert/keep": button((body) => {
       keepPoint(

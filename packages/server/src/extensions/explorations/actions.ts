@@ -16,7 +16,6 @@ import type { Cards } from "../../cards/cards.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
 import type { PastBuild } from "../../plugs/work.ts";
-import { openChoice } from "./choice-rules.ts";
 import { chosenVariant, handoffText, type Made } from "./handoff-text.ts";
 import {
   cardText,
@@ -276,18 +275,12 @@ async function specOf(
 
 // The prototype handed off: the agreed one, with its variant when it has
 // several; none for a board without a prototype (or only ones never made).
-// The plan goes as the kobold wrote it. Refused only while a choice is open
-// on the board (the team decides it first), or with several prototypes and
-// none agreed, saying what is missing.
+// The plan goes as the kobold wrote it. Refused only with several prototypes
+// and none agreed, saying what is missing.
 export function prototypeToHandOff(
   board: Board,
   unmade: string[] = [],
 ): Made | undefined {
-  const open = openChoice(board);
-  if (open)
-    throw new Refused(
-      `${open.id} is still open: the team decides it on the board first.`,
-    );
   const made = board.things.filter(
     (one): one is Made => one.kind === "prototype" && !unmade.includes(one.key),
   );

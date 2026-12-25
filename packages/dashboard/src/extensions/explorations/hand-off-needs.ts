@@ -3,13 +3,13 @@
 // nobody is left guessing why it is off. Plain rules, so they are checked.
 // A prototype never made (its copy could not be made) is left out, as the
 // server leaves it out: nothing in it to build from. The plan never holds it
-// back: only a choice still open on the board does.
+// back, and neither does anything a board of before holds.
 
 import type { TFunction } from "i18next";
 
 import type { Thing } from "./board/nodes";
 
-export type Missing = "prototype" | "variant" | "choice";
+export type Missing = "prototype" | "variant";
 
 type Made = Extract<Thing, { kind: "prototype" }>;
 type Choice = Extract<Thing, { kind: "choice" }>;
@@ -46,8 +46,6 @@ export function handOffMissing(
   things: readonly Thing[],
   unmade: readonly string[] = [],
 ): Missing | null {
-  if (things.some((one) => one.kind === "choice" && choiceOpen(one)))
-    return "choice";
   const made = things.filter(
     (one): one is Made => one.kind === "prototype" && !unmade.includes(one.key),
   );

@@ -82,7 +82,6 @@ test("starting one, the kobold puts cards on the board with its tools and points
     {
       calls: [
         ["card", { id: "card-1", content: "<b>A page or an SMS</b>" }],
-        ["arrange", { group: { title: " What guests see ", ids: ["card-2"] } }],
         ["arrange", { arrow: { from: "idea", to: "card-1", off: true } }],
         ["remove", { id: "card-2" }],
         ["remove", { id: "idea" }],
@@ -124,14 +123,13 @@ test("starting one, the kobold puts cards on the board with its tools and points
     assert.equal(changed.versions.length, 2);
     assert.deepEqual(said.board.links, []);
     const moved = said.board.things.find((t) => t.id === "card-2");
-    assert.equal(moved?.group, "What guests see");
-    assert.deepEqual(moved.place, { x: 10, y: 20 });
+    assert.deepEqual(moved?.place, { x: 10, y: 20 });
     const [, second] = factory.seen;
     assert.ok(second);
     assert.match(second.prompt, /They attached, from the board: card card-1\./);
     assert.equal(second.session?.resume, true);
-    assert.match(factory.answers[1]?.[3] ?? "", /never removed/);
-    assert.match(factory.answers[1]?.[4] ?? "", /stays/);
+    assert.match(factory.answers[1]?.[2] ?? "", /never removed/);
+    assert.match(factory.answers[1]?.[3] ?? "", /stays/);
     const kept = readFileSync(
       join(factory.store.root, "explorations", "X-3", "conversation.md"),
       "utf8",

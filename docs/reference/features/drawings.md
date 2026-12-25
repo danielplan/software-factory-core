@@ -69,7 +69,7 @@ a price, a limit or a count matters it says in the chat where it comes from.
 
 ## Answering a drawing
 
-The board is only clicked: Looks right, open spots, tapped answers and spots that say something ([answering a drawing](drawing-answers.md)).
+Today they are only read: nothing in them is tapped or sent.
 
 **Ways, stacked.** Doodle proposes prototypes, not only sketches: the ways of
 an exploration are variants of a prototype (`prototype` `start`, then

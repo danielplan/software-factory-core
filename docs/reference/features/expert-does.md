@@ -2,7 +2,7 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md)
 
-**Type:** Reference · Answers: what happens when the team presses Do it on an Expert's point, and how is what the Expert changed marked, kept or undone?
+**Type:** Reference · Answers: what happens when the team presses Do it on an Expert's point, and how is what the Expert changed marked?
 
 ## What it does
 
@@ -56,26 +56,14 @@ cards (`card`, `arrange`), and asks Doodle to change the prototype.
    done, with its quiet line, when all its steps were over
    (`expert-recover.ts`).
 
-## The label, Keep and Undo
+## The label
 
 Each thing the Expert added or changed is `by: expert` with an `expert`
 label (the point, **added** or **changed**, and what it did in the point's
 own words). The board draws it as "Expert · added/changed ⌄"
-(`board/expert-label.tsx`); opened it says what it did, links back to the
-point, and offers:
-
-- **Keep** (`expert/keep-change`): the label goes.
-- **Undo** (`expert/undo`): the thing is put back as it was, from the
-  version kept on the point (`before`): what the Expert added is taken off
-  with its arrows, what it changed or took off returns; where the team moved
-  it since, it stays. When every change of a point is undone, the point shows
-  **Undone**. A prototype's change has Keep only; going back is the
-  prototype's own history. Arrows the Expert drew are steps, not labelled
-  things.
-- Once the exploration is no longer exploring, what nobody decided counts as
-  kept: the labels are not shown and both are refused.
-
-Doodle is told what the team kept or undid.
+(`board/expert-label.tsx`); opened it says what it did and links back to the
+point. To take a change back, show the card's version before
+([decision 0985](../../decisions/0985-explore-is-one-open-talk.md)).
 
 ## Where it lives
 
@@ -89,7 +77,7 @@ states `doing`, `done`, `undone`; `fix` still reads in older chats) and
 ## What is checked
 
 `expert-recover.test.ts` (a point left on doing), `expert-does.test.ts` (the turn's tools, scope refusal, labels, steps, the
-quiet line, what Doodle hears, Keep, Undo, undone, asking first, remarks,
+quiet line, what Doodle hears, asking first, remarks,
 moved on), `expert-decides.test.ts` (Do it through Doodle, Doodle failing,
 Why?, Leave it),
 `expert-in-flow.test.ts` and `expert.test.ts` (the point's change and

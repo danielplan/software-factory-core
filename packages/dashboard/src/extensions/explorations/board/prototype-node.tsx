@@ -7,7 +7,7 @@
 // (lane-boxes.tsx). Under the lane, a slim footer: the made-up data shown,
 // how it runs (Starting…, Ready, Doesn't start and why,
 // prototype-run-state.tsx) and its last persona test. On its bar, Get Expert
-// opinion. Handed off, the only prototype is the one built (or the one
+// Handed off, the only prototype is the one built (or the one
 // Doodle agreed); with ideas compared, one is kept first. With one idea it
 // is just its live card, lightly framed.
 
@@ -19,7 +19,6 @@ import { useTranslation } from "react-i18next";
 import type { TestResult, VersionRun } from "@/api/client";
 import { cn } from "@/lib/utils";
 
-import { AskExpert } from "../expert/ask-expert";
 import { Frame, useBoardDo } from "./frame";
 import { LeftOut } from "./prototype-state-row";
 import { useStateRow } from "./use-state-row";
@@ -107,13 +106,6 @@ function PrototypeBox({
       tag={card.tag}
       width={laneWidth(lane, thing.screen)}
       glow={run?.making === true}
-      action={
-        <AskExpert
-          id={data.page.exploration.id}
-          thing={thing.id}
-          about={card.title}
-        />
-      }
     >
       <ScreenContext value={thing.screen}>
         <SwitchContext value={page.situations.switches + again}>

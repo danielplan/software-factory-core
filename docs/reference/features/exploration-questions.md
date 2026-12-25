@@ -38,8 +38,7 @@ is answered only in an interactive sketch.
 - **No technical quiz**: Doodle asks about the how only when the answer changes
   something the person would notice, and describes that difference, not the
   code.
-- **One question at a time**: while one is open, in the chat or on the board
-  (an unsent [interactive sketch](interactive-sketches.md) is one),
+- **One question at a time**: while one is open in the chat,
   `ask` is refused and so is the hand-off. It is tapped in either place, both
   show the pick and Doodle hears it once; their own words answer it too. A refused `ask`
   is not shown, so Doodle asks in words. A real question to the team drawn in

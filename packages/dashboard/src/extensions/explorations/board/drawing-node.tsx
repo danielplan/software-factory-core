@@ -2,9 +2,8 @@
 // sandboxed frame (drawing-html.tsx); older boards also have the fixed
 // forms (a storyboard, a timeline, rules, a message, a screen or a few,
 // before and after, the data kept, a play-through), still drawn here. The
-// spots still open are marked quietly in place, an open spot's answers can
-// be tapped. The board is only clicked: "Looks right" in its bar (or Pick
-// this way, for one of a few ways), said to Doodle at once.
+// spots still open are marked quietly in place. They are drawings of before:
+// only read.
 
 import type { NodeProps } from "@xyflow/react";
 import type { TFunction } from "i18next";
@@ -16,15 +15,13 @@ import { cn } from "@/lib/utils";
 
 import { BeforeAfter, Kept, Play, MessageSketch, Rules } from "./drawing-forms";
 import { DoodleNote, NotesToggle } from "./drawing-notes";
-import { PartPick, type PartPicked, Say } from "./drawing-part";
-import { WayPick } from "./drawing-way";
 import { HtmlDrawing, SpotAnswers } from "./drawing-html";
-import { InteractiveSketch, type SentAnswer } from "./interactive-sketch";
-import { isInteractive, isOpen, waitingOf } from "./question";
+import { InteractiveSketch } from "./interactive-sketch";
+import { isInteractive, waitingOf } from "./question";
 import { ScreenSketch, ScreensFlow, SketchLook } from "./drawing-screen";
 import { PointIcon, Scene } from "./drawing-scene";
 import { OpenSpot } from "./drawing-spots";
-import { Frame, useBoardDo } from "./frame";
+import { Frame } from "./frame";
 import { isOpenWay, type Thing, type ThingNode } from "./nodes";
 import { SketchWidthsContext } from "./sketch-widths";
 import { hasNotes } from "../../../../../core/src/kobble/drawing-notes.ts";
@@ -34,7 +31,6 @@ type Drawing = DrawingThing["drawing"];
 
 export function DrawingNode({ data }: NodeProps<ThingNode>) {
   const t = useTranslation().t;
-  const act = useBoardDo(data.page.exploration.id);
   const { thing } = data;
   const { widthOf, say } = use(SketchWidthsContext);
   // A way still waiting for its pick is part of the choice, not a place to
@@ -55,22 +51,6 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
     [say, thing.id],
   );
   if (thing.kind !== "drawing") return null;
-  const agree = () => {
-    void act("board", { do: { act: "react", id: thing.id, reaction: "yes" } });
-  };
-  // An open part's answer picked in a screen sketch, said to Doodle
-  // (drawing-part.tsx).
-  const picked = (part: PartPicked) => {
-    void act("board", { do: { act: "part", id: thing.id, ...part } });
-  };
-  // A spot of an HTML sketch that says something, clicked (drawing-html.tsx).
-  const said = (words: string) => {
-    void act("board", { do: { act: "say", id: thing.id, words } });
-  };
-  const pickWay = () => {
-    void act("board", { do: { act: "pick-way", id: thing.id } });
-  };
-  const interactive = isInteractive(thing);
   const tag = tagOf(t, thing);
   return (
     <Frame
@@ -90,50 +70,23 @@ export function DrawingNode({ data }: NodeProps<ThingNode>) {
                 }}
               />
             )}
-          <Answering
-            thing={thing}
-            interactive={interactive}
-            agree={agree}
-            pickWay={pickWay}
-          />
+          {thing.reaction === "yes" && <Agreed />}
         </>
       }
     >
-      <SketchLook value={data.page.look}>
-        <PartPick value={waiting ? null : picked}>
-          <Say value={waiting ? null : said}>
-            <Body
-              thing={thing}
-              notesHidden={notesHidden}
-              onNeed={onNeed}
-              say={waiting ? null : said}
-              act={act}
-              open={isOpen(data.page, thing.id)}
-            />
-          </Say>
-        </PartPick>
-      </SketchLook>
+      {/* A drawing of before is only read: nothing in it is tapped. */}
+      <div inert className="contents">
+        <SketchLook value={data.page.look}>
+          <Body
+            thing={thing}
+            notesHidden={notesHidden}
+            onNeed={onNeed}
+            open={false}
+          />
+        </SketchLook>
+      </div>
     </Frame>
   );
-}
-
-// In the card's bar: a way's pick, or Looks right; an interactive sketch is
-// answered by Send under it.
-function Answering({
-  thing,
-  interactive,
-  agree,
-  pickWay,
-}: Readonly<{
-  thing: DrawingThing;
-  interactive: boolean;
-  agree: () => void;
-  pickWay: () => void;
-}>) {
-  if (thing.way)
-    return <WayPick picked={thing.reaction === "yes"} pick={pickWay} />;
-  if (interactive) return null;
-  return <LooksRight agreed={thing.reaction === "yes"} agree={agree} />;
 }
 
 // After its kind: the way it is, or its older form; a sketch with its own
@@ -152,15 +105,11 @@ function Body({
   thing,
   notesHidden,
   onNeed,
-  say,
-  act,
   open,
 }: Readonly<{
   thing: DrawingThing;
   notesHidden: boolean;
   onNeed: (need: number) => void;
-  say: ((words: string) => void) | null;
-  act: ReturnType<typeof useBoardDo>;
   open: boolean;
 }>) {
   const { drawing } = thing;
@@ -174,12 +123,6 @@ function Body({
         onNeed={onNeed}
       />
     );
-  // Send under it.
-  const send = ({ words, state, html }: SentAnswer) => {
-    void act("board", {
-      do: { act: "send", id: thing.id, words, state, picture: html },
-    });
-  };
   return (
     <>
       <InteractiveSketch
@@ -191,8 +134,8 @@ function Body({
         open={open}
         notesHidden={notesHidden}
         onNeed={onNeed}
-        say={say}
-        send={send}
+        say={null}
+        send={() => undefined}
       />
       {drawing.note && !notesHidden && <DoodleNote note={drawing.note} />}
     </>
@@ -294,28 +237,13 @@ const PANEL_COLUMNS: Record<number, string> = {
   4: "grid-cols-2",
 };
 
-// In the card's bar: "Looks right" to agree with it as drawn; once agreed,
-// a quiet green "Agreed" (a tap takes nothing back: words in the chat do).
-function LooksRight({
-  agreed,
-  agree,
-}: Readonly<{ agreed: boolean; agree: () => void }>) {
+// A drawing the team agreed with, before there were cards.
+function Agreed() {
   const t = useTranslation().t;
-  if (agreed)
-    return (
-      <span className="flex h-6 items-center gap-1 rounded-full bg-solved px-2 text-[11.5px] font-medium text-solved-foreground">
-        <Check aria-hidden className="size-3.5" />
-        {t("sketch.agreed")}
-      </span>
-    );
   return (
-    <button
-      type="button"
-      className="nodrag flex h-6 items-center gap-1 rounded-full px-2 text-[11.5px] font-medium text-label hover:bg-hover hover:text-foreground"
-      onClick={agree}
-    >
+    <span className="flex h-6 items-center gap-1 rounded-full bg-solved px-2 text-[11.5px] font-medium text-solved-foreground">
       <Check aria-hidden className="size-3.5" />
-      {t("sketch.looksRight")}
-    </button>
+      {t("sketch.agreed")}
+    </span>
   );
 }

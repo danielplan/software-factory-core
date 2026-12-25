@@ -5,16 +5,9 @@
 // Why? has the Expert explain it in the chat, a reply quoting the point
 // (expert-explains.ts). A
 // point with no change is a remark: it has no Do it, and Why? explains
-// the worry the same way. From the label on
-// each thing it changed, Keep marks the change kept, and Undo puts the
-// thing back. Each decision is logged (decisions.json).
+// the worry the same way. Each decision is logged (decisions.json).
 
-import type {
-  Claude,
-  ExpertPoint,
-  ExpertWork,
-  KobbleStore,
-} from "@software-factory/core";
+import type { Claude, ExpertPoint, KobbleStore } from "@software-factory/core";
 
 import type { CoachMessage } from "../../api.ts";
 import type { Talk } from "../../coach/talk.ts";
@@ -22,8 +15,7 @@ import { Refused } from "../../refused.ts";
 import type { ChatNews } from "./chat-news.ts";
 import { explain } from "./expert-explains.ts";
 import { decisionsOf, logDecision } from "./expert-files.ts";
-import { decidedNote, keptNote } from "./expert-words.ts";
-import { keptOn, undoable, undoneOn, stateAfter } from "./expert-work.ts";
+import { keptNote } from "./expert-words.ts";
 import { proposeRules } from "./house-rules.ts";
 
 export type PointActs = {
@@ -87,47 +79,6 @@ export function whyPoint(on: PointActs, id: string, point: string): void {
         reply: { point: found.id, quote: text },
       });
     });
-}
-
-// The label's Keep or Undo on one thing the Expert changed for a point.
-export function decideChange(
-  on: PointActs,
-  id: string,
-  point: string,
-  thing: string,
-  how: "kept" | "undone",
-): void {
-  const store = on.store();
-  if (store.get("explorations", id)?.status !== "exploring")
-    throw new Refused(
-      "The exploration moved on: what the Expert changed counts as kept.",
-    );
-  const { text, point: found } = pointIn(on.talk(id), point);
-  const work = found.work ?? [];
-  const at = work.findIndex((one) => one.thing === thing && !one.decided);
-  const entry = work[at];
-  if (!entry) throw new Refused(`There is nothing to decide on ${thing}.`);
-  if (how === "undone") {
-    if (!undoable(entry))
-      throw new Refused(
-        "A change to a prototype is gone back through its versions.",
-      );
-    store.saveBoard(id, undoneOn(store.board(id), entry));
-  } else store.saveBoard(id, keptOn(store.board(id), thing));
-  const next: ExpertWork[] = work.with(at, { ...entry, decided: how });
-  on.talk(id).rewrite(
-    (message) => message.point?.id === point,
-    (message) => ({
-      ...message,
-      point: {
-        ...found,
-        work: next,
-        state: how === "undone" ? stateAfter(next) : found.state,
-      },
-    }),
-  );
-  on.news.add(id, decidedNote(how, entry, text));
-  on.onChange();
 }
 
 // The point marked, and the decision logged; refused when it is decided

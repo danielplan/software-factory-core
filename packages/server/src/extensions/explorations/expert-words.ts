@@ -57,12 +57,3 @@ export function doneNote(what: string, work: readonly ExpertWork[]): string {
   });
   return `the team pressed Do it on the Expert's point "${what}", and the Expert made the change itself: ${did.join("; ")}. It labelled ${String(touched(made).length)} things on the board, which the team keeps or undoes from the label. Do not redo it or pass it on; build on it`;
 }
-
-// The team undid one of the Expert's changes, or kept it.
-export function decidedNote(
-  how: "kept" | "undone",
-  work: ExpertWork,
-  what: string,
-): string {
-  return `the team ${how === "kept" ? "kept" : "undid"} the Expert's change to ${work.kind ?? "thing"} ${work.thing ?? work.name} (its point "${what}")${how === "undone" ? ": it is as it was; do not make that change again" : ""}`;
-}

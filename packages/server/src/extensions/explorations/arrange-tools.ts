@@ -1,5 +1,5 @@
 // The kobolds' board tools that sort out what is there rather than add to it
-// (served with the others, board-tools.ts): arrange (an arrow, a group,
+// (served with the others, board-tools.ts): arrange (an arrow,
 // putting cards away or back, a point) and remove (a prototype).
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -26,12 +26,11 @@ export const ARRANGE_TOOLS: BoardTool[] = [
   },
 ];
 
-// The act an arrow or a group is.
+// What arrange may be given.
 type Arranged = {
   away?: { ids: string[]; instead?: string };
   back?: string[];
   arrow?: { from: string; to: string; label?: string; off?: boolean };
-  group?: { title: string; ids: string[] };
   point?: string;
 };
 
@@ -39,8 +38,6 @@ export function arrangeAct(args: Arranged): Act {
   const arrow = args.arrow;
   if (args.away) return { act: "away", ...args.away };
   if (args.back) return { act: "back", ids: args.back };
-  if (args.group)
-    return { act: "group", title: args.group.title, ids: args.group.ids };
   if (!arrow) throw new Refused(ONE_OF);
   if (arrow.off) return { act: "unlink", from: arrow.from, to: arrow.to };
   return {
@@ -51,17 +48,13 @@ export function arrangeAct(args: Arranged): Act {
   };
 }
 
-const ONE_OF = "Give one of arrow, away, back, group or point.";
+const ONE_OF = "Give one of arrow, away, back or point.";
 
 // Exactly one of them.
 function refuseUnlessOne(args: Arranged): void {
-  const given = [
-    args.arrow,
-    args.away,
-    args.back,
-    args.group,
-    args.point,
-  ].filter((one) => one !== undefined);
+  const given = [args.arrow, args.away, args.back, args.point].filter(
+    (one) => one !== undefined,
+  );
   if (given.length !== 1) throw new Refused(ONE_OF);
 }
 
@@ -79,7 +72,6 @@ export function addArrangeTool(
         "One of: arrow (from, to, a label of a word or two; off true takes it away),",
         "away (puts cards away, never deleted; instead: the card taken, they are listed under it),",
         "back (brings cards put away back),",
-        "group (things under one topic title of a few words; an empty title ungroups; renaming is grouping again),",
         "point (the team's view moves to a thing you talk about).",
       ].join(" "),
       inputSchema: {
@@ -98,12 +90,6 @@ export function addArrangeTool(
           })
           .optional(),
         back: z.array(z.string()).min(1).optional(),
-        group: z
-          .object({
-            title: z.string().max(40),
-            ids: z.array(z.string()).min(1),
-          })
-          .optional(),
         point: z.string().optional(),
       },
     },

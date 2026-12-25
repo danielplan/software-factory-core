@@ -25,7 +25,7 @@ Feature behavior, implementation, and checks. Server test names refer to `packag
 | [Explorations](explorations.md)                                  | Doodle and the Expert, the board of cards, the plan, the hand-off                            | Explorations   | `/explorations`      |
 | [Quick questions in an exploration](exploration-questions.md)    | Doodle's quick questions, one at a time                                                      | Explorations   | `/explorations/<id>` |
 | [Bolt's question about a goal](goal-questions.md)                | A question about what should be true goes to Explore, and back to the card                   | Explorations   | `/explorations/<id>` |
-| [The Expert does its point](expert-does.md)                      | Do it, the Expert's own changes on the board, their label, Keep and Undo                     | Explorations   | `/explorations/<id>` |
+| [The Expert does its point](expert-does.md)                      | Do it, the Expert's own changes on the board and their label                                 | Explorations   | `/explorations/<id>` |
 | [The Expert asks before the drawing](expert-asks.md)             | One question about the team's business before Doodle draws; Why? explains                    | Explorations   | `/explorations/<id>` |
 | [What was agreed reaches the builder](agreed-reaches-builder.md) | Drawings as pictures; the builder asks on a gap                                              | Explorations   | hand-off             |
 | [Drawings](drawings.md)                                          | the drawings on boards made before cards                                                     | Explorations   | `/explorations/<id>` |
