@@ -15,7 +15,9 @@ export const SKIPPED_FOLDERS = ["node_modules", ".git", "coverage"];
 
 export function filesUnder(root: string, skipped = SKIPPED_FOLDERS): string[] {
   const listed = listedByGit(root);
-  if (listed)
+  // Nothing listed: the root is itself a folder git ignores (a project tried
+  // in a scratch folder), so its files are walked.
+  if (listed?.length)
     return listed
       .filter((file) => !file.split("/").some((part) => skipped.includes(part)))
       .filter((file) => isFileAt(join(root, file)))

@@ -18,8 +18,9 @@ export function pretendClaude(
   const paths: Record<string, string> = {};
   const filled = (args: Record<string, unknown>) =>
     JSON.parse(
-      JSON.stringify(args).replace(/<(\w+)>/g, (_, name: string) =>
-        JSON.stringify(paths[name] ?? "").slice(1, -1),
+      JSON.stringify(args).replace(/<(\w+)>/g, (tag, name: string) =>
+        // Any other <word> is left as written: a sketch's HTML has tags.
+        name in paths ? JSON.stringify(paths[name]).slice(1, -1) : tag,
       ),
     ) as Record<string, unknown>;
   const seen: RunOptions[] = [];

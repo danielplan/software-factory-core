@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import {
+  chmodSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -80,6 +81,23 @@ test("where the disk cannot clone, nothing half-made is left", async () => {
   });
   assert.equal(existsSync(join(copy, "node_modules")), false);
   assert.equal(existsSync(join(copy, "node_modules.cloning")), false);
+});
+
+test("a half clone that cannot be removed never fails the copy's start", async (t) => {
+  if (process.getuid?.() === 0) return t.skip("root removes anything");
+  const { project, copy } = madeProject();
+  const locked: string[] = [];
+  t.after(() => {
+    for (const folder of locked) chmodSync(folder, 0o700);
+  });
+  await bringPackages(project, copy, (_from, to) => {
+    mkdirSync(to, { recursive: true });
+    writeFileSync(join(to, "half.js"), "");
+    chmodSync(to, 0o500);
+    locked.push(to);
+    return Promise.reject(new Error("The disk is full."));
+  });
+  assert.equal(existsSync(join(copy, "node_modules")), false);
 });
 
 test("two at once make one clone", async () => {

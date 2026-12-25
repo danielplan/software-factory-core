@@ -19,7 +19,9 @@
   "include": [
     "packages/*/src/**/*.ts",
     "packages/*/test/**/*.ts",
-    "packages/*/bin/**/*.ts"
+    "packages/*/bin/**/*.ts",
+    "scripts/**/*.ts",
+    "scripts/**/*.d.mts"
   ],
   "exclude": ["packages/dashboard"]
 }

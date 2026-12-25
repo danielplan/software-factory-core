@@ -101,6 +101,8 @@ process.env.KOBBLE_MAIN_CHECKS = mkdtempSync(
 // A test run from a trial (a copy, the demo) still tests a normal factory;
 // a test of the trial sets it itself.
 delete process.env.KOBBLE_TRIAL;
+// The same for a copy's stand-in board, switched on where a card is built.
+delete process.env.KOBBLE_STAND_IN_BOARD;
 
 // Kobble's home folder (its list of projects, what is set once for every
 // project) is a folder of this run's own too: a test never reads or changes
