@@ -95,3 +95,7 @@ Builder switch is off.
 ## Main brought in again (2026-12-25, #962 merge on the spot)
 
 Clashed: the decisions index (both rows kept), `board-card.tsx` (both imports kept) and the dashboard's `factory.json` in three languages (`marks` and `merging` both kept). Type check, lint, format, docs check and 246 tests near both sides pass; the factory runs the full check next.
+
+## Feature check, round 4 (after main was brought in)
+
+The card's own changes came through both merges of main (#962, #1006) line for line. Type check and the tests near both sides pass (by itself, goal question, tickets, Signals buttons, Sieve, merge button, job and queue). On screen: the Factory board still shows `auto-fix` / `recurring` chips; Signals opens with the stack of new signals under main's new usage notice, no console errors. Earlier verdicts stand.
