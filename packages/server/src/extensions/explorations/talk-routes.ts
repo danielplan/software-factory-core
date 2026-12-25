@@ -14,15 +14,6 @@ import type { ExplorationTalks } from "./talks.ts";
 
 // The team's words when the page sends none, and what Doodle is told beside
 // them (as "since you last spoke, they …").
-const HAND_OFF_PRESSED = "Hand it off.";
-const HAND_OFF_NEWS = [
-  "pressed Hand off: run your readiness check on the plan first",
-  "(every journey step covered in UI/UX and Tech, every Tech line names a real tool, no Expert point open),",
-  "ask any gap in the chat,",
-  "and show what they'll get (the ask tool, ready: a few short lines and nothing else, each checked against the latest decisions) only when the plan passes;",
-  "hand it off only on their yes to that",
-].join(" ");
-
 export function talkRoutes(
   store: () => KobbleStore,
   talks: ExplorationTalks,
@@ -54,19 +45,6 @@ export function talkRoutes(
       const change = (body as { change?: unknown } | null)?.change === true;
       talks.asking.tapped(id(body), field(body, "ask"), picked, change);
       void talks.say(id(body), words);
-    }),
-    // Hand off pressed (the top bar, the wrap-up, Sprocket's window): a turn
-    // for Doodle, never the hand-off itself. It runs the readiness check,
-    // asks what is missing, and only a plan that passes gets "what you'll
-    // get"; the team's yes to that hands it off (the hand_off tool).
-    "POST /api/kobble/explorations/hand-off-check": button((body) => {
-      const exploration = explorationOf(store(), field(body, "id"));
-      if (exploration.status !== "exploring")
-        throw new Refused(`${exploration.id} is not open any more.`);
-      const words = text(body, "text").trim() || HAND_OFF_PRESSED;
-      talks.asking.handOffAsked(exploration.id);
-      talks.personDid(exploration.id, HAND_OFF_NEWS);
-      void talks.say(exploration.id, words);
     }),
     "POST /api/kobble/explorations/again": button((body) => {
       void again(talks, id(body));

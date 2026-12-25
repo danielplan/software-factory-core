@@ -51,7 +51,7 @@ export function WrapUp({
             disabled={missing !== null || top.pending !== null}
             title={missing ? missingWords(t, missing) : undefined}
             onClick={() => {
-              pressHandOff(top.press, t);
+              pressHandOff(top.press);
             }}
           >
             <Send aria-hidden className="size-3.5" />

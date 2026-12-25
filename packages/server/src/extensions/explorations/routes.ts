@@ -31,6 +31,8 @@ import { PrototypeKeeper } from "./keeper.ts";
 import { keepWorkedVariants } from "./worked-variants.ts";
 import { toldOfPrototypes } from "./told.ts";
 import { unmadeIn } from "./unmade.ts";
+import { builtAct } from "./hand-off-tool.ts";
+import { beforeSending } from "./last-read.ts";
 import { ExplorationTalks } from "./talks.ts";
 import { talkRoutes } from "./talk-routes.ts";
 import type { HandOffNow } from "./route-makers.ts";
@@ -268,12 +270,17 @@ function buttonRoutes(
     ...runRoutes(button, prototypes, on.keeper, { id, key }),
     // Handed off, the exploration is done: its prototypes stop. Split it
     // (split: true) hands it off as smaller cards.
-    "POST /api/kobble/explorations/hand-off": button(
-      async (body) =>
-        await on.handOffNow(id(body), {
-          split: (body as { split?: unknown } | null)?.split === true,
-        }),
-    ),
+    // The Expert reads the plan first; stopped once, the next press sends.
+    "POST /api/kobble/explorations/hand-off": button(async (body) => {
+      const exploration = id(body);
+      const stopped = await beforeSending(talks.sendingOn(), exploration);
+      if (stopped) return stopped;
+      const act = builtAct(store().board(exploration));
+      if (act) talks.act(exploration, act, "person");
+      return await on.handOffNow(exploration, {
+        split: (body as { split?: unknown } | null)?.split === true,
+      });
+    }),
   };
 }
 

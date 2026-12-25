@@ -19,7 +19,7 @@ software-factory kobble show <X-n> [--all]   its talk with Doodle (the last mess
 software-factory kobble say <X-n> <text>     the owner's words to Doodle
 software-factory kobble wait <X-n> [--seconds <n>]
                                              wait until Doodle has answered, then show it
-software-factory kobble hand-off <X-n>       hand it off to the builder
+software-factory kobble hand-off <X-n>       send it to be built (the Expert reads first)
 software-factory kobble board [--all]        the cards not done (all with --all), stuck questions
 software-factory kobble answer <card> <text> the owner's answer on a card the builder is stuck on
 software-factory kobble history [--card <n>] [--step <name>] [--reason <code>] [--since <date>] [--until <date>] [--limit <n>] [--offset <n>]
@@ -121,9 +121,17 @@ const VERBS: Record<string, Verb | undefined> = {
     return explorationLines(read, kobble.address, false);
   },
   "hand-off": async (kobble, [id]) => {
-    await kobble.press(`${EXPLORATION}/hand-off`, {
-      id: needed(id, "the exploration"),
-    });
+    const sent = await kobble.press<{ found?: string; failed?: boolean }>(
+      `${EXPLORATION}/hand-off`,
+      { id: needed(id, "the exploration") },
+    );
+    if (sent.found !== undefined)
+      return [
+        sent.failed
+          ? "The Expert could not read the plan through."
+          : `The Expert read the plan and found:\n${sent.found}`,
+        `Settle it with Doodle (kobble say), or hand off ${id ?? ""} again to send it and leave these to Bolt.`,
+      ];
     return [
       `${id ?? ""} is being handed off: kobble show ${id ?? ""} says when its card is made.`,
     ];

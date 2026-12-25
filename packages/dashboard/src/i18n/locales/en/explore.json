@@ -315,5 +315,11 @@
     "doodle": "Works out with you what you want, before it gets built.",
     "expert": "Looks for what could go wrong, before it gets built.",
     "expertName": "Expert"
+  },
+  "sending": {
+    "cannotRead": "I couldn't read the plan through. You can still send it.",
+    "settle": "Let's settle it",
+    "bolt": "Let Bolt decide",
+    "anyway": "Send it anyway"
   }
 }

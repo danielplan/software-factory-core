@@ -37,7 +37,7 @@ function HandOffButton({
   // button shows no tooltip, so the words are on the page. Prototypes never
   // made are left out, as the server leaves them out.
   const missing = handOffMissing(board.things, page.unmade);
-  const busy = pending === "hand-off-check" || page.handingOff;
+  const busy = pending === "hand-off" || page.handingOff;
   const words = useHandOffWords(page.exploration, key);
   return (
     <>
@@ -55,7 +55,7 @@ function HandOffButton({
         disabled={missing !== null || pending !== null || page.handingOff}
         aria-describedby={missing ? "hand-off-missing" : undefined}
         onClick={() => {
-          pressHandOff(press, t);
+          pressHandOff(press);
         }}
       >
         <Send aria-hidden />

@@ -146,23 +146,11 @@ test("own words settle the question: the table waits for nothing more", async ()
   }
 });
 
-test("Hand off pressed leaves the question the board shows open, and nothing more is asked meanwhile", async () => {
-  const { factory, ask } = await open();
-  try {
-    await factory.press("/hand-off-check", { id: "X-3", text: "" });
-    const done = await factory.settled("X-3");
-    const kept = done.talk.messages.find((one) => one.ask?.id === ask.id);
-    assert.equal(kept?.ask?.answered, undefined);
-  } finally {
-    await factory.close();
-  }
-});
-
 test("one question at a time: ready, another question and hand-off are refused while it waits", async () => {
   const factory = await explorationsFactory([
-    { calls: asked, reply: "Two ways." },
     {
       calls: [
+        ...asked,
         [
           "ask",
           {
@@ -179,9 +167,7 @@ test("one question at a time: ready, another question and hand-off are refused w
   try {
     await factory.press("/say", { id: "X-3", text: "The drawings are lost" });
     await factory.settled("X-3");
-    await factory.press("/hand-off-check", { id: "X-3", text: "" });
-    await factory.settled("X-3");
-    const [second, handOff] = factory.answers[1] ?? [];
+    const [second, handOff] = (factory.answers[0] ?? []).slice(-2);
     assert.match(second ?? "", /How should an agent.*still waiting/);
     assert.match(handOff ?? "", /still (waiting|open)/);
   } finally {

@@ -4,6 +4,7 @@
 // was said is kept in the exploration's conversation.md once each turn is
 // over, with Claude Code's conversation id to go on with it.
 
+import type { SendingOn } from "./last-read.ts";
 import { randomUUID } from "node:crypto";
 
 import type { Claude, KobbleStore, Refusal } from "@software-factory/core";
@@ -111,6 +112,17 @@ export class ExplorationTalks {
     });
   }
 
+  // What the read before a send needs (last-read.ts).
+  sendingOn(): SendingOn {
+    return {
+      ...this.options,
+      root: this.options.root ?? "",
+      talk: (id) => this.talk(id),
+      news: this.expert.news,
+      thinking: (id, work) => this.expert.whileThinking(id, work),
+    };
+  }
+
   // What the Expert's buttons need (expert-acts.ts).
   pointActs(): PointActs {
     return {
@@ -214,6 +226,7 @@ export class ExplorationTalks {
         talk: this.talk(id),
         asking: this.asking,
         expert: this.expert,
+        sending: this.sendingOn(),
         makers: () => this.makers(),
         act: (act) => this.act(id, act, "kobold"),
         look: () => this.look(id),

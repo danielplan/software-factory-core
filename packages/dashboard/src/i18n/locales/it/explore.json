@@ -320,5 +320,11 @@
     "doodle": "Capisce con te cosa vuoi, prima che venga costruito.",
     "expert": "Cerca cosa potrebbe andare storto, prima che venga costruito.",
     "expertName": "Esperto"
+  },
+  "sending": {
+    "cannotRead": "Non sono riuscito a leggere il piano. Potete inviarlo comunque.",
+    "settle": "Chiariamolo",
+    "bolt": "Decida Bolt",
+    "anyway": "Invia comunque"
   }
 }

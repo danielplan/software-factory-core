@@ -317,12 +317,6 @@ export class Asking {
     this.on.store().saveBoard(id, { ...board, things });
   }
 
-  // Hand off pressed: a question only the chat has folds; one the board
-  // shows stays open, and the hand-off waits for it.
-  handOffAsked(id: string): void {
-    answeredInOwnWords(this.at(id), (ask) => !isQuestion(ask) || !ask.shows);
-  }
-
   // A tap: checked, folded to what was picked, shown on the board, and any
   // other open question folds as answered in their own words.
   tapped(id: string, ask: string, picked: string[], change = false): void {

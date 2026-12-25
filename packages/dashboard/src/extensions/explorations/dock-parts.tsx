@@ -47,7 +47,7 @@ export function HandOffRow({
   const t = useTranslation().t;
   const { card, board } = page;
   const missing = handOffMissing(board.things, page.unmade);
-  const busy = pending === "hand-off-check" || page.handingOff;
+  const busy = pending === "hand-off" || page.handingOff;
   const words = useHandOffWords(page.exploration, "");
   return (
     <div className="grid flex-none gap-2 border-t border-line-soft bg-card px-4 py-3">
@@ -67,7 +67,7 @@ export function HandOffRow({
           busy={busy}
           disabled={missing !== null || pending !== null || busy}
           onClick={() => {
-            pressHandOff(press, t);
+            pressHandOff(press);
           }}
         >
           <Send aria-hidden />

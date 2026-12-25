@@ -187,6 +187,14 @@ export const chatPicturesSchema = z
   .min(1)
   .max(MOST_CHAT_PICTURES);
 
+// What the Expert found when it read the plan as something was sent (or
+// that it could not read it): the hash of the plan it read, so a second
+// send of the same plan goes, leaving the points to Bolt.
+export const sendingSchema = z.object({
+  plan: z.string(),
+  failed: z.boolean().optional(),
+});
+
 // Who said it: the team ("you"), whose message may carry pictures, Doodle
 // ("kobold"), whose message may carry a quick question, Doodle's build
 // message ("tinker"), which carries its job, or the Expert, whose message carries its point
@@ -202,6 +210,7 @@ export type Said = {
   changed?: z.infer<typeof expertChangedSchema>;
   ask?: Ask;
   wrap?: z.infer<typeof wrapSchema>;
+  sending?: z.infer<typeof sendingSchema>;
 };
 
 // The talk about an exploration: Claude Code's conversation id, to go on
@@ -210,7 +219,7 @@ export type Conversation = { session: string | null; messages: Said[] };
 
 const SESSION = /^<!-- conversation: ([\w-]+) -->$/m;
 const META =
-  /^<!-- (job|point|reply|question|changed|ask|wrap|pictures): (\{.*\}|\[.*\]) -->\n?/;
+  /^<!-- (job|point|reply|question|changed|ask|wrap|pictures|sending): (\{.*\}|\[.*\]) -->\n?/;
 const WHO = {
   kobold: "**Kobold:**",
   you: "**You:**",
@@ -230,6 +239,7 @@ const METAS = {
   ask: askSchema,
   wrap: wrapSchema,
   pictures: chatPicturesSchema,
+  sending: sendingSchema,
 } as const;
 type Meta = keyof typeof METAS;
 const META_NAMES = Object.keys(METAS) as Meta[];

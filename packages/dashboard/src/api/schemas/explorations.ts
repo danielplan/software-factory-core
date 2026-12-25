@@ -15,6 +15,7 @@ import {
   expertPointSchema,
   expertQuestionSchema,
   expertReplySchema,
+  sendingSchema,
   wrapSchema,
   tinkerJobSchema,
 } from "../../../../core/src/kobble/conversation.ts";
@@ -153,6 +154,7 @@ const saidSchema = z.object({
   point: expertPointSchema.optional(),
   reply: expertReplySchema.optional(),
   question: expertQuestionSchema.optional(),
+  sending: sendingSchema.optional(),
   changed: expertChangedSchema.optional(),
   ask: askSchema.optional(),
   wrap: wrapSchema.optional(),

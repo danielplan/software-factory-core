@@ -6,6 +6,7 @@
 import type { KobbleStore } from "@software-factory/core";
 
 import type { Talk } from "../../coach/talk.ts";
+import { Refused } from "../../refused.ts";
 import { renameExploration } from "./actions.ts";
 import { parkIdea } from "./parking.ts";
 import type { Act } from "./board-acts.ts";
@@ -15,6 +16,7 @@ import { lookTokens } from "./design-words.ts";
 import { dropping } from "./drop-tool.ts";
 import type { ExpertInChat } from "./expert.ts";
 import { handingOff } from "./hand-off-tool.ts";
+import { beforeSending, type SendingOn } from "./last-read.ts";
 import type { Makers } from "./makers.ts";
 import { addPage } from "./page-tool.ts";
 import { prototypeTool } from "./prototype-acts.ts";
@@ -37,6 +39,8 @@ export type ToolsOn = {
   asking: Asking;
   expert: ExpertInChat;
   makers: () => Makers;
+  // The Expert's read before anything is sent (last-read.ts).
+  sending: SendingOn;
   // A change to the board by the kobold: what it did and the board now.
   act: (act: Act) => { said: string };
   look: () => string;
@@ -70,9 +74,10 @@ export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
       {
         store: () => options.store(),
         id,
-        before: () => {
+        before: async () => {
           asking.refuseOpenQuestion(id);
-          return expert.asks.gate(id, "hand-off");
+          await expert.asks.gate(id, "hand-off");
+          await readBeforeSending(on.sending, id);
         },
       },
       on.act,
@@ -99,4 +104,15 @@ export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
     ask: (asked) => asking.ask(id, asked),
     ...cardTools({ ...options, id, beforeAsk: before }),
   };
+}
+
+// Refused with what the Expert found, for the kobold to settle with the team.
+async function readBeforeSending(on: SendingOn, id: string): Promise<void> {
+  const stopped = await beforeSending(on, id);
+  if (!stopped) return;
+  throw new Refused(
+    stopped.failed
+      ? "The Expert could not read the plan through. Say so in a line; the team may send it anyway (call again when they say so)."
+      : `The Expert read the plan and found (it is in the chat): ${stopped.found}\nSettle it with them; when they say to let Bolt decide, call again.`,
+  );
 }
