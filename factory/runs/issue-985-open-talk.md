@@ -101,8 +101,15 @@ Not compared with main.
 ## Fix round after the feature check (2026-12-25)
 
 - [x] 1 Running app is a `card` with `key`/`branch`/`moments` (named addresses): core `running.ts`, server `app-card.ts`, `addresses.ts`, `run-app-*.ts`, dashboard `board/card-app.tsx`. Tools renamed to the plan's; world tools, lanes and variants gone; old prototypes read only. Seen live with the real AI (demo X-7).
-- [ ] 2 lessons list  [ ] 3 plan pictures  [ ] 4 click a paragraph  [ ] 5 sent keeps Plan/Doodle/Expert
-- [ ] 6 broken card  [ ] 7 estimate line  [ ] 8 "Why?"  [ ] 9 Let Bolt decide  [ ] 10 panels  [ ] 11 phone plan
-- [ ] docs (prototypes.md, explorations.md, decision 0985), Board gallery hard case for a running-app card
+- [x] 2 lessons list: [issue-985-lessons.md](issue-985-lessons.md)
+- [x] 3 plan pictures: `plan-picture.tsx`, `plan-pieces.ts` (`planPicture`)
+- [x] 4 click a paragraph: `plan-about.ts`, `plan-paragraph.tsx`
+- [x] 5 sent keeps Plan/Doodle/Expert, read only: `changeable` (actions.ts), `board/closed.ts`
+- [x] 6 broken card  [x] 7 estimate line  [x] 8 "Why?"  [x] 9 Let Bolt decide
+- [x] 10 panels: `agent-buttons.tsx` (`AgentPanels`), `agent-name.tsx`, `agent-panel.tsx`
+- [x] 11 phone plan full screen
+- [x] docs, Board gallery `card-6` (a running-app card)
 
-Next: 6. Trap: the server suite needs `run_app` in fake Claude calls; `test/as-card.ts` makes an old prototype a card.
+Done; next: nothing. Trap: never set `TMPDIR` inside the copy for the server
+tests: `prototypes.test.ts` then finds this copy's factory and starts a real
+prototype (done once by mistake, removed again).
