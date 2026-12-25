@@ -25,7 +25,7 @@ import { Refused } from "../../refused.ts";
 import { explorationOf } from "./actions.ts";
 import type { Act } from "./board-acts.ts";
 import { boardText } from "./board-things.ts";
-import { cardText } from "./card.ts";
+import { planReading } from "./card.ts";
 import type { ChatNews } from "./chat-news.ts";
 import type { ExpertTools } from "./expert-tools.ts";
 import { changedNote, doneNote } from "./expert-words.ts";
@@ -296,7 +296,7 @@ export class ExpertDoes {
       boardText(exploration, board),
       "",
       "## The plan card (to read; Doodle keeps it)",
-      cardText(store.card(id)),
+      planReading(store, id),
     ].join("\n");
   }
 

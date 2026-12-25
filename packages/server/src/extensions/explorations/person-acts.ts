@@ -18,7 +18,6 @@ import { Refused } from "../../refused.ts";
 import type { Act } from "./board-acts.ts";
 import { savePictureData } from "./board-pictures.ts";
 import { newId, thingOf, withThing } from "./board-things.ts";
-import type { LineAct } from "./card.ts";
 import { answerWords } from "./choice-modes.ts";
 import { pickedPartWords, reactionWords, saidWords } from "./drawings.ts";
 import { personWords } from "./person-words.ts";
@@ -108,22 +107,13 @@ const actSchema = z.discriminatedUnion("act", [
 // "Tell Doodle": the answer given on a choice, said in the conversation.
 const tellSchema = z.object({ act: z.literal("tell"), id: z.string() });
 
-const lineActSchema = z.discriminatedUnion("act", [
-  z.object({ act: z.literal("agree"), lines: z.array(z.string()).min(1) }),
-  z.object({ act: z.literal("question"), line: z.string() }),
-  z.object({
-    act: z.literal("change"),
-    line: z.string(),
-    words: z.string().trim().min(1),
-  }),
-]);
+const planSchema = z.object({ text: z.string().max(100_000) });
 
-// What a person does to the plan card's lines.
-export function lineActOf(body: unknown): LineAct {
-  const parsed = lineActSchema.safeParse((body as { do?: unknown } | null)?.do);
-  if (!parsed.success)
-    throw new Refused("That is not something the card does.");
-  return parsed.data;
+// The plan as a person saved it.
+export function planSavedOf(body: unknown): string {
+  const parsed = planSchema.safeParse(body);
+  if (!parsed.success) throw new Refused("That is not a plan.");
+  return parsed.data.text.trim();
 }
 
 export function personActs(

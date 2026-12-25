@@ -2,6 +2,7 @@
 // exploration's prototypes, as the routes give it (makers.ts): made, kept,
 // their states set and looked at, and the hand-off.
 
+import { PLAN_PARTS, planNow } from "./plan-text.ts";
 import { askOverMinutes, type KobbleStore } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
@@ -92,7 +93,7 @@ function statesMakers(
 ): Pick<Makers, "moments" | "check" | "situation" | "sentBack" | "stopped"> {
   return {
     moments: (id, prototype, asked) => {
-      const planned = (store().card(id)?.uiux.length ?? 0) > 0;
+      const planned = planNow(store(), id).includes(`## ${PLAN_PARTS.see}`);
       // A moment keeps the data the prototype shows as it is set.
       const now = prototypes.states.dataNow(id, prototype);
       const made = withMoments(

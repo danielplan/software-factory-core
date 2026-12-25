@@ -277,7 +277,6 @@ export class ExplorationTalks {
     const store = this.options.store();
     const news = this.news.take(id);
     const expert = this.expert.news.take(id);
-    const cardBefore = JSON.stringify(store.card(id));
     const prompt = turnPrompt(
       store,
       id,
@@ -308,7 +307,7 @@ export class ExplorationTalks {
         does: this.does,
         asking: this.asking,
       },
-      { id, talk, answered, cardBefore },
+      { id, talk, answered },
     );
     if (answered) {
       if (takenIn(store, id, news.things)) this.options.onChange();

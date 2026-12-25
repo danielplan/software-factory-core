@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import { type Board, KobbleStore } from "@software-factory/core";
 
-import { cardSpec, EMPTY_CARD } from "../src/extensions/explorations/card.ts";
+import { planSpec } from "../src/extensions/explorations/card.ts";
 import {
   agreedDrawings,
   pictureDrawings,
@@ -171,7 +171,7 @@ test("the spec shows the agreed drawing as an image with its title and its label
     board,
     photograph,
   });
-  const spec = cardSpec(EMPTY_CARD, board, pictured);
+  const spec = planSpec("The stages.", null, board, pictured);
   assert.match(
     spec,
     /\*\*The stage line when the builder works differently\*\*\n\n!\[The stage line when the builder works differently\]\(factory\/kobble\/explorations\/X-32\/pictures\/drawing-1-[0-9a-f]{8}\.png\)\n\nLabels in the drawing: Done \| Building \| 3 \| 4/,
@@ -191,7 +191,7 @@ test("a drawing that could not be drawn stays as its labels, and the card says t
     photograph: () => Promise.reject(new Error("no browser")),
   });
   assert.equal(made.size, 0);
-  const spec = cardSpec(EMPTY_CARD, board, made);
+  const spec = planSpec("The stages.", null, board, made);
   assert.match(
     spec,
     /\*\*The stage line when the builder works differently\*\*: Done \| Building \| 3 \| 4 \(no picture could be made: look at it in the exploration's board\)/,

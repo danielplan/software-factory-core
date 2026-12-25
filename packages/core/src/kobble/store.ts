@@ -5,7 +5,8 @@
 //   signals/S-0001.json
 //   explorations/X-1/exploration.json
 //   explorations/X-1/board.json         its canvas
-//   explorations/X-1/card.json          its plan card, written while talking
+//   explorations/X-1/plan.md            its plan, written while talking
+//   explorations/X-1/card.json          the plan's versions and estimate
 //   explorations/X-1/conversation.md    the talk with the kobold
 //   explorations/X-1/handoff.md         written when it is handed off
 //   explorations/X-1/world.json         the made-up world its prototypes share
@@ -32,9 +33,8 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
-  writeFileSync,
 } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 
 import { z } from "zod";
 
@@ -53,15 +53,19 @@ import {
   ignoreSignals,
 } from "./ignored.ts";
 import {
+  findOwnFile,
+  type OwnFolder,
   readExplorationFile,
+  readPlanFile,
   saveExplorationFile,
+  saveOwnFile,
+  savePlanFile,
 } from "./exploration-files.ts";
 import * as local from "./local-work.ts";
 import { type PlanCard, planCardSchema } from "./plan.ts";
 import { readPosition, savePosition, type SyncState } from "./read-position.ts";
 import { readSorting, saveSorting } from "./sorting.ts";
 import {
-  BOARD_FILE_NAME,
   type Board,
   boardSchema,
   type Exploration,
@@ -122,12 +126,6 @@ const FOLDERS: Partial<Record<KobbleKind, string>> = {
 };
 const BOARD_FILE = "board.json";
 const CARD_FILE = "card.json";
-// The folders of what a person put on a board, and the names kept there.
-type OwnFolder = "pictures" | "files";
-const OWN_NAMES: Record<OwnFolder, RegExp> = {
-  pictures: /^[\w-]+\.(png|jpe?g|gif|webp)$/,
-  files: BOARD_FILE_NAME,
-};
 const TALK_FILE = "conversation.md";
 const WORLD_FILE = "world.json";
 const EMPTY_BOARD: Board = { things: [], links: [] };
@@ -254,6 +252,16 @@ export class KobbleStore {
     return saveExplorationFile(this.root, id, CARD_FILE, planCardSchema, card);
   }
 
+  // An exploration's plan as written; none before anybody wrote in it.
+  plan(id: string): string | null {
+    return readPlanFile(this.root, id);
+  }
+
+  savePlan(id: string, text: string): void {
+    this.explorationOrRefuse(id);
+    savePlanFile(this.root, id, text);
+  }
+
   // The made-up world an exploration's prototypes share; none before it
   // started.
   world(id: string): World | null {
@@ -281,16 +289,11 @@ export class KobbleStore {
   // (files/), kept in the exploration's folder of that name; its file's name.
   saveOwn(id: string, folder: OwnFolder, name: string, bytes: Uint8Array) {
     this.explorationOrRefuse(id);
-    const file = join(this.root, "explorations", id, folder, name);
-    mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(file, bytes);
-    return name;
+    return saveOwnFile(this.root, id, folder, name, bytes);
   }
 
   ownFile(id: string, folder: OwnFolder, name: string): string | null {
-    if (!OWN_NAMES[folder].test(name)) return null;
-    const file = join(this.root, "explorations", id, folder, name);
-    return existsSync(file) ? file : null;
+    return findOwnFile(this.root, id, folder, name);
   }
 
   // The folder for the pictures of a test's screens. They stay on this

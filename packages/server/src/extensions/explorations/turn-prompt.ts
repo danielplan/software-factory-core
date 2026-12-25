@@ -19,7 +19,7 @@ import { homeOf } from "../../prototypes/copies.ts";
 import { explorationOf } from "./actions.ts";
 import { boardText } from "./board-things.ts";
 import { doodleInstructionFiles } from "./doodle-files.ts";
-import { cardText } from "./card.ts";
+import { planReading } from "./card.ts";
 import { IN_WINDOW, ON_CANVAS } from "./in-window.ts";
 import { makingNow, notStartingNow } from "./making-words.ts";
 import { doodleSeesProduct } from "./product-picture.ts";
@@ -56,7 +56,7 @@ export function turnPrompt(
     boardText(exploration, store.board(id)),
     ...(heard.length > 0 ? ["What we heard:", ...heard] : []),
     ")",
-    `(${cardText(store.card(id))})`,
+    `(${planReading(store, id)})`,
     "",
     "(Think it through as your guide says, update the board and the plan, then answer in a line or two, always in words and after the work; a question goes in the question box, last.)",
     ...(spokenIn ? ["", VOICE_RULES] : []),

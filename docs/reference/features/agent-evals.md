@@ -28,7 +28,6 @@ Select cases for the part of the factory you changed:
 | Checker's second round                   | `checker-recheck`                                        |
 | Builder's first look and questions       | `builder-unresolved`                                     |
 | Exploration conversation or plan tool    | `exploration-correction`                                 |
-| Hand-off plan refresh                    | `handoff-named-parts`                                    |
 | Sieve's try-out                          | `try-out-reproduce-reset`                                |
 | Owner's coding assistant and exploration | `use-factory-open-decision`                              |
 

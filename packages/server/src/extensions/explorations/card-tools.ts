@@ -1,22 +1,20 @@
-// Doodle's `plan` tool: its notes for the builder and the Expert (card.ts),
-// written while the team talks, a part of the plan at a time, with the
-// estimate of the builder's time (and, when the team asks to split, the
-// parts). The answer is the whole plan.
+// Doodle's `plan` tool: the plan (plan-text.ts), written while the team
+// talks, a passage at a time, with the estimate of the builder's time (and,
+// when the team asks to split, the parts). The answer is the whole plan.
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { PLAN_AREAS, type PlanArea } from "@software-factory/core";
 import { z } from "zod";
 
 import { toolAnswer } from "../../mcp.ts";
-import type { LineIn } from "./card.ts";
 import type { HandOffPart } from "./parts.ts";
+import { type Change, PLAN_PART_KEYS } from "./plan-text.ts";
 
 type Estimated = { low: number; high: number; like: number[] };
 
 export type PlanInput = {
-  area?: PlanArea;
-  lines: LineIn[];
-  remove: string[];
+  change?: Change;
+  // The person said to change what they wrote.
+  theyAsked?: boolean;
   // Undefined leaves the estimate as it is; null takes it off.
   estimate?: Estimated | null;
   parts?: HandOffPart[];
@@ -37,32 +35,28 @@ const estimate = z.object({
 });
 
 const PLAN_INPUT = {
-  area: z.enum(PLAN_AREAS).optional(),
-  lines: z
-    .array(
-      z.object({
-        id: z.string().optional().describe("A line to change (l-3)."),
-        text: z.string().optional().describe("One short line."),
-        decided: z
-          .boolean()
-          .optional()
-          .describe("true when the team decided this line."),
-        youDecide: z
-          .boolean()
-          .optional()
-          .describe(
-            'true only when the team said "you decide" about this line (their words as why). Never for a line you thought of.',
-          ),
-        why: z
-          .string()
-          .optional()
-          .describe(
-            "When the team left it to you: their words, as the reason.",
-          ),
-      }),
-    )
-    .optional(),
-  remove: z.array(z.string()).optional(),
+  text: z
+    .string()
+    .optional()
+    .describe(
+      "The words, in Markdown. A picture of a card: ![caption](card:card-3).",
+    ),
+  part: z
+    .enum(PLAN_PART_KEYS)
+    .optional()
+    .describe(
+      "Where new words go: does (What it does), see (What people see) or behind (What happens behind the scenes).",
+    ),
+  find: z
+    .string()
+    .optional()
+    .describe(
+      "A passage of the plan that `text` replaces (empty takes it out).",
+    ),
+  theyAsked: z
+    .boolean()
+    .optional()
+    .describe("true only when a person said to change what they wrote."),
   estimate: estimate.nullable().optional(),
   parts: z
     .array(
@@ -80,20 +74,27 @@ export function addPlanTool(server: McpServer, on: CardTools): void {
   server.registerTool(
     "plan",
     {
-      description:
-        'Your notes for the builder and the Expert, a part at a time (area): add lines (no id), change them (id) or remove them, in the same turn something is decided. decided is true when the team decided it. A line is yours only when the team said "you decide" about it (youDecide true, their words as why). Any other line you thought of is DOODLE\'S IDEA: it holds back the hand-off until the team has answered it (Yes, Change, or "you decide"). Never fill a hole yourself: ask it first. estimate: the builder\'s minutes, from the past builds like it, which this answer carries with the team\'s limit; null takes it off. parts only when the team asked to split. The answer is the whole plan.',
+      description: [
+        "The plan: one text in three parts, written while you talk, as soon as something is settled.",
+        "Whole sentences; the last part ends with the same once more, exact, for Bolt, under <details><summary>The same, exact, for Bolt</summary>.",
+        "estimate: the builder's minutes, from the past builds like it, which this answer carries; null takes it off.",
+        "parts only when the team asked to split. The answer is the whole plan.",
+      ].join(" "),
       inputSchema: PLAN_INPUT,
     },
     (args) =>
       toolAnswer(() =>
         on.plan({
-          ...(args.area ? { area: args.area } : {}),
-          lines: (args.lines ?? []).map(({ decided, youDecide, ...line }) => ({
-            ...line,
-            ...(decided === undefined ? {} : { agreed: decided }),
-            ...(youDecide === undefined ? {} : { handedOver: youDecide }),
-          })),
-          remove: args.remove ?? [],
+          ...(args.text === undefined && args.find === undefined
+            ? {}
+            : {
+                change: {
+                  text: args.text ?? "",
+                  ...(args.part ? { part: args.part } : {}),
+                  ...(args.find ? { find: args.find } : {}),
+                },
+              }),
+          ...(args.theyAsked ? { theyAsked: true } : {}),
           ...(args.estimate === undefined
             ? {}
             : {

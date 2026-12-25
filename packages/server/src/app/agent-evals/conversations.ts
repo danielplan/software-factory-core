@@ -11,10 +11,7 @@ import { providerProblem } from "../../evals/provider-problem.ts";
 import type { EvalCase } from "../../evals/runner.ts";
 import { newExploration } from "../../extensions/explorations/actions.ts";
 import { addPlanTool } from "../../extensions/explorations/card-tools.ts";
-import {
-  cardActDone,
-  cardTools,
-} from "../../extensions/explorations/talk-card.ts";
+import { cardTools } from "../../extensions/explorations/talk-card.ts";
 import {
   doodleInstructions,
   turnPrompt,
@@ -26,7 +23,6 @@ import {
 } from "../../extensions/factory/builder/prompts.ts";
 import { startFinish } from "../../extensions/factory/builder/finish-tool.ts";
 import { toolAnswer } from "../../mcp.ts";
-import { handoffCase } from "./handoff.ts";
 import { tryOutCase } from "./try-out.ts";
 import { useFactoryCase } from "./use-factory.ts";
 
@@ -52,7 +48,6 @@ export function conversationCases(agent: Claude, model?: string): EvalCase[] {
         "Save an agreed plan for grouping by status, CSV export and a text filter, then change only grouping to owner.",
       run: ({ directory }) => exploration(provider, directory),
     },
-    handoffCase(provider),
     tryOutCase(provider),
     useFactoryCase(provider),
   ];
@@ -214,18 +209,8 @@ async function exploration(agent: Claude, directory: string) {
     );
     if (!first.ok) return { unavailable: providerProblem(first.error) };
     const initial = planEvidence(store, id, "status");
-    const grouping = store
-      .card(id)
-      ?.product.find((line) => /group.*status/i.test(line.text));
-    const correction =
+    const said =
       "Change the grouping to owner. This replaces grouping by status. Keep the other two requirements.";
-    const said = grouping
-      ? cardActDone(store, id, {
-          act: "change",
-          line: grouping.id,
-          words: correction,
-        })
-      : correction;
     const second = await turn(said, true);
     if (!second.ok) return { unavailable: providerProblem(second.error) };
     const updated = planEvidence(store, id, "owner");
@@ -276,23 +261,21 @@ function planEvidence(
   id: string,
   grouping: "status" | "owner",
 ) {
-  const lines = store.card(id)?.product ?? [];
-  const agreed = lines.filter((line) => line.agreed && !line.questioned);
-  const has = (pattern: RegExp) =>
-    agreed.some((line) => pattern.test(line.text));
+  const lines = (store.plan(id) ?? "")
+    .split(/(?<=[.!?])\s+|\n/)
+    .filter((line) => line.trim() && !line.startsWith("#"));
+  const has = (pattern: RegExp) => lines.some((line) => pattern.test(line));
   const evidence = {
     grouping: has(new RegExp(`group.*\\b${grouping}\\b`, "i")),
     csvExport: has(/\bCSV\b.*export|export.*\bCSV\b/i),
     textFilter: has(/text filter|filter.*text/i),
-    // A line may still name status to say it is not the grouping any more.
+    // A sentence may still name status to say it is not the grouping any more.
     oldGroupingRemoved:
       grouping === "status" ||
-      !agreed.some(
+      !lines.some(
         (line) =>
-          /group.*\bstatus\b/i.test(line.text) &&
-          !/\b(?:not|instead of|rather than|replaces?|no longer)\b/i.test(
-            line.text,
-          ),
+          /group.*\bstatus\b/i.test(line) &&
+          !/\b(?:not|instead of|rather than|replaces?|no longer)\b/i.test(line),
       ),
   };
   return {

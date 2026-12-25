@@ -23,7 +23,7 @@ import { z } from "zod";
 import { inLanguage } from "../../language.ts";
 import { explorationOf } from "./actions.ts";
 import { boardText } from "./board-things.ts";
-import { cardText } from "./card.ts";
+import { planReading } from "./card.ts";
 import { houseRulesOf } from "./expert-files.ts";
 import { productPicture } from "./product-picture.ts";
 import {
@@ -65,7 +65,7 @@ export function expertPrompt(
     boardText(exploration, board),
     "",
     "## The plan card",
-    cardText(store.card(id)),
+    planReading(store, id),
     "",
     ...prototypeLines(on.root, exploration, board),
     "## The chat lately",

@@ -66,7 +66,7 @@ test("builder evidence requires reading the exploration, asking about both optio
   );
 });
 
-test("exploration evidence checks persisted plan lines across the two user turns", async () => {
+test("exploration evidence checks the persisted plan across the two user turns", async () => {
   let trial = 0;
   let session: string | undefined;
   const cases = conversationCases({
@@ -77,25 +77,20 @@ test("exploration evidence checks persisted plan lines across the two user turns
       } else {
         assert.equal(options.session.id, session);
         assert.match(options.prompt, /Group by status/);
-        assert.match(options.prompt, /QUESTIONED/);
       }
       await withTools(options, async (client) => {
-        const lines = options.session?.resume
-          ? [{ id: "l-1", text: "Group by owner", decided: true }]
-          : [
-              { text: "Group by status", decided: true },
-              { text: "Keep CSV export", decided: true },
-              { text: "Keep the text filter", decided: true },
-            ];
-        if (options.session?.resume && trial === 2)
-          lines.splice(0, 1, {
-            id: "l-1",
-            text: "Group by status",
-            decided: true,
-          });
+        const args = options.session?.resume
+          ? {
+              find: "Group by status.",
+              text: trial === 2 ? "Group by status." : "Group by owner.",
+            }
+          : {
+              part: "does",
+              text: "Group by status. Keep CSV export. Keep the text filter.",
+            };
         const result = await client.callTool({
           name: "plan",
-          arguments: { area: "product", lines },
+          arguments: args,
         });
         assert.equal(result.isError, undefined);
       });
@@ -106,41 +101,6 @@ test("exploration evidence checks persisted plan lines across the two user turns
   assert.deepEqual(
     results.map((one) => one.status),
     ["pass", "fail"],
-  );
-});
-
-test("hand-off plan refresh requires separate descriptions and distinguishes unusable answers from provider failures", async () => {
-  let trial = 0;
-  const cases = conversationCases({
-    async run(options) {
-      trial += 1;
-      assert.match(options.instructions ?? "", /Bringing the card up to date/);
-      assert.match(options.prompt, /Confirmed: the progress strip/);
-      if (trial === 2) return { ok: true, text: "Updated." };
-      if (trial === 3)
-        return { ok: false, text: "", error: "sign-in required" };
-      return {
-        ok: true,
-        text: JSON.stringify({
-          areas: {
-            uiux: {
-              lines: [
-                {
-                  id: "l-1",
-                  text: "Progress strip: shows steps in order and highlights the current step.",
-                },
-                { id: "l-2", text: "Message panel: shows the latest update." },
-              ],
-            },
-          },
-        }),
-      };
-    },
-  }).filter((one) => one.id === "handoff-named-parts");
-  const results = await runAgentEvals({ cases, provider: "claude", trials: 3 });
-  assert.deepEqual(
-    results.map((one) => one.status),
-    ["pass", "fail", "unavailable"],
   );
 });
 

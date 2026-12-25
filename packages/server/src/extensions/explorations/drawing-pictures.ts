@@ -15,6 +15,7 @@ import { pathToFileURL } from "node:url";
 
 import {
   type Board,
+  CARD_STYLES,
   FACTORY_FOLDER,
   frameDocument,
   HTML_FRAME_WIDTH,
@@ -23,13 +24,16 @@ import {
   notesScript,
   PICTURE_FIT,
   pictureDocument,
+  shownVersion,
   sketchPictureDocument,
   type Thing,
 } from "@software-factory/core";
 
 import type { Photograph } from "../../kobble/usage-pictures.ts";
+import { cardRefs } from "./card.ts";
 
 type DrawingThing = Extract<Thing, { kind: "drawing" }>;
+type CardThing = Extract<Thing, { kind: "card" }>;
 type HtmlDrawing = Extract<DrawingThing["drawing"], { form: "html" }>;
 
 // A drawing's picture: its file in the exploration's pictures/ folder and
@@ -86,8 +90,12 @@ type DrawingWork = {
 // An interactive sketch is pictured in the state that was sent: from the
 // picture taken then, or, with none kept, by running it as far apart as the
 // board does.
-function sketchRun(thing: DrawingThing, drawing: HtmlDrawing): string | null {
-  if (!drawing.interactive || thing.sent?.html) return null;
+function sketchRun(
+  thing: DrawingThing | CardThing,
+  drawing: HtmlDrawing,
+): string | null {
+  if (thing.kind !== "drawing" || !drawing.interactive || thing.sent?.html)
+    return null;
   return sketchPictureDocument(drawing.html, drawing.tokens ?? {}, {
     state: thing.sent?.state ?? null,
     notes: NOTES,
@@ -98,7 +106,7 @@ function sketchRun(thing: DrawingThing, drawing: HtmlDrawing): string | null {
 // earlier hand-off when the drawing is the same).
 async function drawn(
   on: DrawingWork,
-  thing: DrawingThing,
+  thing: DrawingThing | CardThing,
   drawing: HtmlDrawing,
 ): Promise<string> {
   // The board's own document for the drawing, not clickable, and its hash
@@ -106,7 +114,8 @@ async function drawn(
   // Doodle's notes are drawn (a picture kept before either changed is drawn
   // again).
   const run = sketchRun(thing, drawing);
-  const html = thing.sent?.html ?? drawing.html;
+  const html =
+    (thing.kind === "drawing" ? thing.sent?.html : undefined) ?? drawing.html;
   const hash = createHash("sha1")
     .update(run ?? frameDocument(html, drawing.tokens, false))
     .update(`${SIZE}${PICTURE_FIT}${notesScript()}`)
@@ -145,16 +154,44 @@ async function drawn(
   }
 }
 
-// Each agreed drawing in HTML drawn and kept; one the browser cannot draw is
+// The cards the plan points at (card.ts: cardRefs), each pictured as the
+// version shown.
+function shownCards(board: Board | undefined, plan = ""): CardThing[] {
+  const wanted = new Set(cardRefs(plan));
+  return (board?.things ?? []).filter(
+    (one): one is CardThing => one.kind === "card" && wanted.has(one.id),
+  );
+}
+
+// What is drawn for a thing: an HTML drawing, or a card's page.
+function asDrawing(thing: DrawingThing | CardThing): HtmlDrawing | null {
+  if (thing.kind === "drawing")
+    return thing.drawing.form === "html" ? thing.drawing : null;
+  const version = shownVersion(thing);
+  const html =
+    version.format === "html"
+      ? `<style>${CARD_STYLES}</style>${version.content}`
+      : `<pre style="white-space:pre-wrap;font:inherit">${escaped(version.content)}</pre>`;
+  return { form: "html", html };
+}
+
+const escaped = (text: string) =>
+  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+
+// Each agreed drawing in HTML, and each card the plan shows, drawn and kept; one the browser cannot draw is
 // left out (its labels carry it).
 export async function pictureDrawings(
-  on: DrawingWork & { board: Board | undefined },
+  on: DrawingWork & { board: Board | undefined; plan?: string },
 ): Promise<Pictured> {
   const made: Pictured = new Map();
-  for (const thing of agreedDrawings(on.board)) {
-    if (thing.drawing.form !== "html") continue;
+  for (const thing of [
+    ...agreedDrawings(on.board),
+    ...shownCards(on.board, on.plan),
+  ]) {
+    const drawing = asDrawing(thing);
+    if (!drawing) continue;
     try {
-      const file = await drawn(on, thing, thing.drawing);
+      const file = await drawn(on, thing, drawing);
       const path = pictureWhere(on.exploration, file);
       made.set(thing.id, { file, link: path });
     } catch {

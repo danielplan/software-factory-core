@@ -8,7 +8,6 @@ import { z } from "zod";
 import { toolAnswer } from "../../mcp.ts";
 import { Refused } from "../../refused.ts";
 import type { Act } from "./board-acts.ts";
-import { ideasHeldBack } from "./card.ts";
 
 export type HandOff = (asked: {
   split: boolean;
@@ -35,8 +34,7 @@ export function builtAct(board: Board, variant?: string): Act | null {
 }
 
 // The hand-off with the prototype on the board agreed first, the variant
-// named when one is. Refused while the plan holds lines that are Doodle's
-// idea, not yet answered by the team (card.ts).
+// named when one is.
 export function handingOff(
   on: {
     store: () => KobbleStore;
@@ -49,8 +47,6 @@ export function handingOff(
 ): HandOff {
   return async ({ split, variant }) => {
     await on.before?.();
-    const held = ideasHeldBack(on.store().card(on.id));
-    if (held) throw new Refused(held);
     const act = builtAct(on.store().board(on.id), variant);
     if (act) agree(act);
     return hand({ split });
@@ -62,7 +58,7 @@ export function addHandOffTool(server: McpServer, handOff: HandOff) {
     "hand_off",
     {
       description:
-        "Hand the exploration off on the team's yes: the plan, and the prototype agreed, becomes a card in To do and the exploration closes. Refused while a choice is open, or while the plan holds a line that is your idea and the team has not answered. Over the team's limit no card is made: ask whether to build it now (call again) or make it smaller. Cards exist only once this answers with their numbers.",
+        "Hand the exploration off on the team's yes: the plan, and the prototype agreed, becomes a card in To do and the exploration closes. Refused while a choice is open. Over the team's limit no card is made: ask whether to build it now (call again) or make it smaller. Cards exist only once this answers with their numbers.",
       inputSchema: {
         variant: z
           .string()

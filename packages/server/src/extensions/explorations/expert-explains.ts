@@ -7,7 +7,7 @@
 import type { Claude, ExpertPoint, KobbleStore } from "@software-factory/core";
 
 import { explorationOf } from "./actions.ts";
-import { cardText } from "./card.ts";
+import { planReading } from "./card.ts";
 import { chatLine, expertGuide } from "./expert-prompt.ts";
 import { expertRun } from "./expert-run.ts";
 
@@ -60,7 +60,7 @@ function explainPrompt(
     `- The line they have read: ${point.why}`,
     "",
     "## The plan card",
-    cardText(store.card(id)),
+    planReading(store, id),
     "",
     "## The chat lately",
     ...store.conversation(id).messages.slice(-LATELY).map(chatLine),

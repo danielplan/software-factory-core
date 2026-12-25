@@ -27,7 +27,7 @@ import { logged } from "../../kobble/logged-store.ts";
 import { Refused } from "../../refused.ts";
 import { explorationOf } from "./actions.ts";
 import { boardText } from "./board-things.ts";
-import { cardText } from "./card.ts";
+import { planReading } from "./card.ts";
 import type { ChatNews } from "./chat-news.ts";
 import { expertSettingsOf } from "./expert-files.ts";
 import { chatLine, lastJson } from "./expert-prompt.ts";
@@ -150,7 +150,7 @@ function askPrompt(
     boardText(exploration, store.board(id)),
     "",
     "## The plan card",
-    cardText(store.card(id)),
+    planReading(store, id),
     "",
     "## The chat",
     ...said.slice(-LATELY).map(chatLine),

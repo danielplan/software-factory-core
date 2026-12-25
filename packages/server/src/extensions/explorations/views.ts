@@ -26,11 +26,12 @@ import type { VersionRun } from "../../prototypes/mode.ts";
 import { STEP_MARK } from "../../coach/kept-steps.ts";
 import { completed } from "./board-things.ts";
 import { type CardPicture, cardPicture } from "./card-picture.ts";
-import { type AreaState, areasOf, cardSpec, hasCard } from "./card.ts";
-
-const specOf = (card: PlanCard | null, board: Board) =>
-  hasCard(card) ? cardSpec(card, board) : null;
+import { planSpec } from "./card.ts";
+import { planNow } from "./plan-text.ts";
 import type { TalkView } from "./talk-view.ts";
+
+const specOf = (card: PlanCard | null, plan: string, board: Board) =>
+  plan ? planSpec(plan, card, board) : null;
 
 type PersonaTag = { id: string; name: string; face: Face };
 
@@ -59,8 +60,8 @@ export type ExplorationRow = Pick<
     doing: DoingKind | null;
     since: string | null;
   } | null;
-  // How far each part of the plan card is (card.ts).
-  areas: Record<"product" | "uiux" | "tech", AreaState>;
+  // Whether anything is written in its plan.
+  planned: boolean;
 };
 
 export type ExplorationsView = {
@@ -118,6 +119,8 @@ export type ExplorationPage = {
   unmade: string[];
   // The plan card the kobold writes while the team talks; none yet.
   card: PlanCard | null;
+  // The plan as written (plan-text.ts).
+  plan: string;
   // The card as the issue the builder gets (Markdown with Mermaid); none
   // while nothing is written.
   spec: string | null;
@@ -191,7 +194,7 @@ export function explorationsView(
           : null,
       busy: busyWith(talk(exploration.id), runs(exploration.id)),
       making: makingOf(runs(exploration.id)),
-      areas: areasOf(store.card(exploration.id)),
+      planned: planNow(store, exploration.id) !== "",
     };
   });
   return {
@@ -247,7 +250,12 @@ export function explorationPage(
     handingOff: more.handingOff,
     unmade: more.unmade,
     card: store.card(exploration.id),
-    spec: specOf(store.card(exploration.id), board),
+    plan: planNow(store, exploration.id),
+    spec: specOf(
+      store.card(exploration.id),
+      planNow(store, exploration.id),
+      board,
+    ),
     expert: {
       jumpsIn: expertSettingsOf(store).speakUp,
       thinking: more.expertThinking,

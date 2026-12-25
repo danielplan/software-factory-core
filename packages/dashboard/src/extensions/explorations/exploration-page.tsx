@@ -4,8 +4,7 @@
 // small Plan button in the top bar. Opening a new one starts it, and its
 // prototype runs on the board by itself. Handed off or dropped, it closes.
 
-import { Link, useNavigate } from "react-router";
-import { Archive, ChevronLeft, Send } from "lucide-react";
+import { useNavigate } from "react-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -13,25 +12,23 @@ import { handOffProblem } from "@/i18n/server-texts";
 import { type ExplorationPage as Page, messageOf, post } from "@/api/client";
 import { NoPage } from "@/components/layout/no-page";
 import { ProblemBox } from "@/components/layout/problem-box";
-import { Button } from "@/components/ui/button";
 import { useRead } from "@/api/query";
 import { explorationPageSchema } from "@/api/schemas/explorations";
 
-import { AgentButtons } from "./agent-buttons";
 import { Board } from "./board/canvas";
 import { BoardProblem } from "./board/board-problem";
 import { PrototypeStage } from "./board/prototype-stage";
 import { useLivePrototype } from "./board/live-prototype";
 import { ExpertLookingProvider } from "./expert/expert-looking";
 import { QuestionStrip } from "./goal-question";
-import { handOffMissing, missingWords } from "./hand-off-needs";
 import { toastHandedOff } from "./hand-off-toast";
-import { UnfinishedHandOff, useHandOffWords } from "./unfinished-hand-off";
-import { PlanButton } from "./plan-dialog";
+import { PlanView } from "./plan-view";
+import { ShowPlan } from "./show-plan";
 import { ShowOnBoardProvider } from "./show-on-board";
 import { useOnOwnTurn } from "./newest-own-turn";
 import { TalkPanel } from "./side-panel";
-import { pressHandOff, TopBarPress } from "./top-bar-press";
+import { TopBarPress } from "./top-bar-press";
+import { TopBar } from "./top-bar";
 
 export function ExplorationPage({ id }: Readonly<{ id: string }>) {
   const t = useTranslation().t;
@@ -40,11 +37,9 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
     explorationPageSchema,
   );
   const [said, say] = useState<string | null>(null);
-  // The things a person attached to what they type next.
-  const [attached, setAttached] = useState<string[]>([]);
-  useOnOwnTurn(data?.talk.messages ?? [], setAttached);
   const { press, pending } = usePress(id, say);
   useFirstLook(id, data, say);
+  const [plan, setPlan] = useState(false);
   useLivePrototype(data);
   useClosed(data?.exploration);
   // On the canvas, Doodle draws again: it is no longer in Sprocket's window.
@@ -58,52 +53,102 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
     ) : null;
   return (
     <div className="flex h-dvh flex-col">
-      <TopBar page={data} press={press} pending={pending} />
+      <TopBar
+        page={data}
+        press={press}
+        pending={pending}
+        plan={plan}
+        onPlan={() => {
+          setPlan((now) => !now);
+        }}
+      />
       <QuestionStrip page={data} press={press} pending={pending} />
       <ShowOnBoardProvider>
         <TopBarPress value={{ press, pending }}>
           <ExpertLookingProvider thinking={data.expert.thinking}>
-            <div className="relative flex min-h-0 flex-1 max-lg:flex-col">
-              <BoardProblem value={say}>
-                {/* What did not work shows over the canvas only, not the talk. */}
-                <PrototypeStage className="relative flex min-h-0 min-w-0 flex-1">
-                  {said && (
-                    <div className="absolute inset-x-4 top-4 z-10 rounded-xl bg-card shadow-card">
-                      <ProblemBox
-                        title={t("explore.didNotWork")}
-                        text={handOffProblem(said, t)}
-                      />
-                    </div>
-                  )}
-                  <Board
-                    page={data}
-                    attached={attached}
-                    onPick={(thing) => {
-                      setAttached((now) =>
-                        now.includes(thing)
-                          ? now.filter((one) => one !== thing)
-                          : [...now, thing],
-                      );
-                    }}
-                  />
-                </PrototypeStage>
-              </BoardProblem>
-              <BoardProblem value={say}>
-                <TalkPanel
-                  page={data}
-                  attached={attached}
-                  onSent={() => {
-                    setAttached([]);
-                  }}
-                  onDetach={(thing) => {
-                    setAttached((now) => now.filter((one) => one !== thing));
-                  }}
-                />
-              </BoardProblem>
-            </div>
+            <ShowPlan
+              value={() => {
+                setPlan(true);
+              }}
+            >
+              <Workspace
+                page={data}
+                plan={plan}
+                said={said}
+                say={say}
+                onClosePlan={() => {
+                  setPlan(false);
+                }}
+              />
+            </ShowPlan>
           </ExpertLookingProvider>
         </TopBarPress>
       </ShowOnBoardProvider>
+    </div>
+  );
+}
+
+// The board (or, in its place, the plan) and the talk beside it.
+function Workspace({
+  page,
+  plan,
+  said,
+  say,
+  onClosePlan,
+}: Readonly<{
+  page: Page;
+  plan: boolean;
+  said: string | null;
+  say: (text: string | null) => void;
+  onClosePlan: () => void;
+}>) {
+  const t = useTranslation().t;
+  // The things a person attached to what they type next.
+  const [attached, setAttached] = useState<string[]>([]);
+  useOnOwnTurn(page.talk.messages, setAttached);
+  return (
+    <div className="relative flex min-h-0 flex-1 max-lg:flex-col">
+      <BoardProblem value={say}>
+        {/* What did not work shows over the canvas only, not the talk. */}
+        <PrototypeStage className="relative flex min-h-0 min-w-0 flex-1">
+          {plan && (
+            <div className="absolute inset-0 z-20 flex">
+              <PlanView page={page} onShowCard={onClosePlan} />
+            </div>
+          )}
+          {said && (
+            <div className="absolute inset-x-4 top-4 z-10 rounded-xl bg-card shadow-card">
+              <ProblemBox
+                title={t("explore.didNotWork")}
+                text={handOffProblem(said, t)}
+              />
+            </div>
+          )}
+          <Board
+            page={page}
+            attached={attached}
+            onPick={(thing) => {
+              setAttached((now) =>
+                now.includes(thing)
+                  ? now.filter((one) => one !== thing)
+                  : [...now, thing],
+              );
+            }}
+          />
+        </PrototypeStage>
+      </BoardProblem>
+      <BoardProblem value={say}>
+        <TalkPanel
+          page={page}
+          attached={attached}
+          onSent={() => {
+            setAttached([]);
+          }}
+          onDetach={(thing) => {
+            setAttached((now) => now.filter((one) => one !== thing));
+          }}
+        />
+      </BoardProblem>
     </div>
   );
 }
@@ -173,118 +218,4 @@ function useClosed(exploration: Page["exploration"] | undefined): void {
     }
     was.current = status;
   }, [status, work, navigate, t]);
-}
-
-// Hand off the agreed prototype, or, without one (an idea that changes no
-// screen), the board's agreed choices and notes; off, with the reason in
-// words beside it, until the board has them; busy while it is handed off,
-// also after the page was opened again.
-function HandOffButton({
-  page,
-  press,
-  pending,
-}: Readonly<{
-  page: Page;
-  press: (path: string, body: object) => void;
-  pending: string | null;
-}>) {
-  const t = useTranslation().t;
-  const { board } = page;
-  const agreed = board.things.find(
-    (one) => one.kind === "prototype" && one.agreed,
-  );
-  const key = agreed?.kind === "prototype" ? agreed.key : "";
-  // What the board still lacks, said next to the button: a switched-off
-  // button shows no tooltip, so the words are on the page. Prototypes never
-  // made are left out, as the server leaves them out.
-  const missing = handOffMissing(board.things, page.unmade);
-  const busy = pending === "hand-off-check" || page.handingOff;
-  const words = useHandOffWords(page.exploration, key);
-  return (
-    <>
-      {missing && !busy && (
-        <span
-          id="hand-off-missing"
-          className="max-w-[320px] text-xs leading-snug text-muted-foreground"
-        >
-          {missingWords(t, missing)}
-        </span>
-      )}
-      <Button
-        size="pill-sm"
-        busy={busy}
-        disabled={missing !== null || pending !== null || page.handingOff}
-        aria-describedby={missing ? "hand-off-missing" : undefined}
-        onClick={() => {
-          pressHandOff(press, t);
-        }}
-      >
-        <Send aria-hidden />
-        {busy ? t("explore.handingOff") : words}
-      </Button>
-    </>
-  );
-}
-
-function TopBar({
-  page,
-  press,
-  pending,
-}: Readonly<{
-  page: Page;
-  press: (path: string, body: object) => void;
-  // The button whose work runs now.
-  pending: string | null;
-}>) {
-  const t = useTranslation().t;
-  const { exploration } = page;
-  const open = exploration.status === "exploring";
-  return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-border bg-card px-6 py-4 max-sm:px-4 max-sm:py-3">
-      <Link
-        to="/explorations"
-        className="inline-flex items-center gap-1 text-[13px] font-semibold text-blue"
-      >
-        <ChevronLeft aria-hidden className="size-[15px]" strokeWidth={2.2} />
-        {t("shell.pages.explore")}
-      </Link>
-      <span className="text-[12.5px] text-muted-foreground">/</span>
-      {/* The title keeps a reading width: on a narrow screen the buttons
-          go to the next line rather than squeeze it a word per line. */}
-      <span
-        title={exploration.title}
-        className="min-w-40 flex-1 truncate text-[15px] font-semibold"
-      >
-        {exploration.title}
-      </span>
-      <UnfinishedHandOff exploration={exploration} />
-      {open ? (
-        <>
-          <PlanButton page={page} />
-          <AgentButtons />
-          <Button
-            variant="ring"
-            size="pill-sm"
-            busy={pending === "drop"}
-            disabled={pending !== null}
-            onClick={() => {
-              press("drop", {});
-            }}
-          >
-            <Archive aria-hidden />
-            {pending === "drop" ? t("explore.dropping") : t("explore.drop")}
-          </Button>
-          {!exploration.question && (
-            <HandOffButton page={page} press={press} pending={pending} />
-          )}
-        </>
-      ) : (
-        <span className="inline-flex h-[22px] items-center rounded-md bg-wash px-2.5 text-xs font-medium text-wash-foreground">
-          {exploration.work
-            ? t("explore.handedOffAs", { number: exploration.work })
-            : t("explore.dropped")}
-        </span>
-      )}
-    </div>
-  );
 }

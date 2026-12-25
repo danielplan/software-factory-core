@@ -9,9 +9,9 @@ import { field } from "../../asked.ts";
 import type { Route } from "../../http.ts";
 import { addFile } from "./board-files.ts";
 import { ownThings } from "./own-things.ts";
-import { addPicture, lineActOf, personActs } from "./person-acts.ts";
+import { addPicture, personActs, planSavedOf } from "./person-acts.ts";
 import { explorationOf } from "./actions.ts";
-import { cardActDone } from "./talk-card.ts";
+import { personWrotePlan } from "./talk-card.ts";
 import type { ExplorationTalks } from "./talks.ts";
 import type { PageReading } from "./web-pages.ts";
 
@@ -28,15 +28,10 @@ export function boardRoutes(
     "POST /api/kobble/explorations/board": button((body) => {
       personActs(store(), talks, id(body), body);
     }),
-    // A person agrees to lines of the plan card or questions one (the
-    // kobold hears it with their next words), or says how one should
-    // change (said in the conversation at once).
-    "POST /api/kobble/explorations/card": button((body) => {
+    // A person wrote in the plan: the kobold hears it with their next words.
+    "POST /api/kobble/explorations/plan": button((body) => {
       const on = id(body);
-      const act = lineActOf(body);
-      const words = cardActDone(store(), on, act);
-      if (act.act === "change") void talks.say(on, words);
-      else talks.personDid(on, words);
+      talks.personDid(on, personWrotePlan(store(), on, planSavedOf(body)));
     }),
     "POST /api/kobble/explorations/picture": button((body) => ({
       thing: addPicture(store(), talks, id(body), body),

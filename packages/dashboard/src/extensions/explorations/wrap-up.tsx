@@ -7,7 +7,7 @@
 // forward).
 
 import { FileText, Send, Smartphone } from "lucide-react";
-import { use, useState } from "react";
+import { use } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ExplorationPage } from "@/api/client";
@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 
 import { handOffMissing, missingWords } from "./hand-off-needs";
 import { useShowOnBoard } from "./show-on-board";
-import { SpecView } from "./spec-view";
+import { ShowPlan } from "./show-plan";
 import { pressHandOff, TopBarPress } from "./top-bar-press";
 
 type Wrap = NonNullable<ExplorationPage["talk"]["messages"][number]["wrap"]>;
@@ -25,7 +25,7 @@ export function WrapUp({
   wrap,
 }: Readonly<{ page: ExplorationPage; wrap: Wrap }>) {
   const t = useTranslation().t;
-  const [plan, setPlan] = useState(false);
+  const showPlan = use(ShowPlan);
   const show = useShowOnBoard();
   const top = use(TopBarPress);
   const { things } = page.board;
@@ -75,22 +75,12 @@ export function WrapUp({
           size="pill-sm"
           className="px-2 text-[11.5px]"
           variant="outline"
-          onClick={() => {
-            setPlan(true);
-          }}
+          onClick={showPlan}
         >
           <FileText aria-hidden className="size-3.5" />
           {t("explore.wrap.plan")}
         </Button>
       </div>
-      {plan && (
-        <SpecView
-          page={page}
-          onClose={() => {
-            setPlan(false);
-          }}
-        />
-      )}
     </div>
   );
 }
