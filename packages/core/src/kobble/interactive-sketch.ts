@@ -110,7 +110,7 @@ function wrapped(
   const sketch = documentWith(html, tokens, {
     clickable: settings.says,
     policy: SKETCH_POLICY,
-    head: `<style data-kobble>${settings.styles ?? ""}</style><script data-kobble>${before(settings)}</script>`,
+    head: `<style>${settings.styles ?? ""}</style><script data-kobble>${before(settings)}</script>`,
     tail: `<script data-kobble>${after(settings)}</script>`,
   });
   const relay = `(()=>{const f=document.querySelector("iframe");

@@ -202,3 +202,27 @@ test("the gallery has a table still waiting and interactive sketches, one sent",
   for (const one of tried)
     assert.equal(checkHtml(htmlOf(one), true), htmlOf(one));
 });
+
+test("the gallery holds the hard states of cards with no type", () => {
+  const cards = things().flatMap((one) => (one.kind === "card" ? [one] : []));
+  assert.ok(
+    cards.some((card) => card.title.length > 80),
+    "a long title",
+  );
+  assert.ok(
+    cards.some((card) => card.versions.length > 1),
+    "versions",
+  );
+  assert.ok(
+    cards.some((card) => card.away),
+    "one put away",
+  );
+  assert.ok(
+    cards.some((card) => card.sent),
+    "one with something tapped",
+  );
+  assert.ok(
+    cards.some((card) => card.versions[0]?.format === "md"),
+    "Markdown",
+  );
+});

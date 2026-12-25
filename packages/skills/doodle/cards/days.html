@@ -1,0 +1,26 @@
+<div class="stack">
+  <div class="phone">
+    <header>Corner Bakery</header>
+    <main id="screen"></main>
+  </div>
+  <div class="days" role="group" aria-label="Show">
+    <button type="button" data-day="most">Most days</button>
+    <button type="button" data-day="out">Sold out</button>
+    <button type="button" data-day="first">First visit</button>
+  </div>
+</div>
+<script>
+  const DAYS = {
+    most: '<b>Your usual</b><div class="box"><div class="line"><span>6 rolls</span><span>€3.60</span></div><div class="line"><span>1 sourdough</span><span>€5.80</span></div></div><button class="main" type="button">Order, €9.40</button>',
+    out: '<b>Your usual</b><div class="box"><div class="line"><span>6 rolls</span><span>€3.60</span></div><div class="line muted"><s>1 sourdough</s><span>sold out</span></div></div><p class="note">No sourdough today, we left it out.</p><button class="main" type="button">Order, €3.60</button>',
+    first: '<b>Welcome</b><div class="box">Baguette<br>Pretzel<br>Rye loaf<br>Sourdough</div>',
+  };
+  const show = (day) => {
+    document.getElementById("screen").innerHTML = DAYS[day];
+    for (const one of document.querySelectorAll("[data-day]"))
+      one.setAttribute("aria-pressed", one.dataset.day === day);
+  };
+  for (const one of document.querySelectorAll("[data-day]"))
+    one.onclick = () => show(one.dataset.day);
+  show("most");
+</script>
