@@ -11,11 +11,15 @@ import { ChatTab } from "./talk-panel";
 export function TalkPanel({
   page,
   attached,
+  about,
+  onDropAbout,
   onSent,
   onDetach,
 }: Readonly<{
   page: ExplorationPage;
   attached: string[];
+  about?: string | null;
+  onDropAbout?: () => void;
   onSent: () => void;
   onDetach: (thing: string) => void;
 }>) {
@@ -31,6 +35,8 @@ export function TalkPanel({
         refused={refused}
         open={open}
         attached={attached}
+        about={about}
+        onDropAbout={onDropAbout}
         onSent={onSent}
         onDetach={onDetach}
         onRefused={setRefused}

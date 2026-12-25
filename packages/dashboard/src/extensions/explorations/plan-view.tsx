@@ -4,7 +4,7 @@
 // GitHub sit on top; the part for Bolt is folded.
 
 import { Check, Copy, Pencil } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ExplorationPage } from "@/api/client";
@@ -14,13 +14,20 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { useBoardDo } from "./board/frame";
 import { PlanPicture } from "./plan-picture";
+import { planBlocks } from "./plan-about.ts";
+import { PlanParagraph } from "./plan-paragraph";
 import { piecesOf } from "./plan-pieces.ts";
 import { useShowOnBoard } from "./show-on-board";
 
 export function PlanView({
   page,
   onShowCard,
-}: Readonly<{ page: ExplorationPage; onShowCard?: () => void }>) {
+  onAbout,
+}: Readonly<{
+  page: ExplorationPage;
+  onShowCard?: () => void;
+  onAbout?: (about: string) => void;
+}>) {
   const t = useTranslation().t;
   const { exploration, plan } = page;
   const [draft, setDraft] = useState<string | null>(null);
@@ -55,7 +62,7 @@ export function PlanView({
             {exploration.title}
           </h2>
           {draft === null ? (
-            <PlanText page={page} onShowCard={onShowCard} />
+            <PlanText page={page} onShowCard={onShowCard} onAbout={onAbout} />
           ) : (
             <Textarea
               value={draft}
@@ -75,7 +82,12 @@ export function PlanView({
 function PlanText({
   page,
   onShowCard,
-}: Readonly<{ page: ExplorationPage; onShowCard?: () => void }>) {
+  onAbout,
+}: Readonly<{
+  page: ExplorationPage;
+  onShowCard?: () => void;
+  onAbout?: (about: string) => void;
+}>) {
   const t = useTranslation().t;
   const show = useShowOnBoard();
   if (!page.plan.trim())
@@ -90,7 +102,21 @@ function PlanText({
     <div className="grid gap-3 text-[14px]">
       {piecesOf(page.plan).map((piece, at) => {
         if (piece.kind === "text")
-          return <Markdown key={at} text={piece.text} pictures />;
+          return (
+            <Fragment key={at}>
+              {planBlocks(piece.text).map((block, one) => (
+                <PlanParagraph
+                  key={one}
+                  block={block}
+                  onAbout={
+                    page.exploration.status === "exploring"
+                      ? onAbout
+                      : undefined
+                  }
+                />
+              ))}
+            </Fragment>
+          );
         if (piece.kind === "card")
           return (
             <PlanPicture

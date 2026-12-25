@@ -75,6 +75,7 @@
     "yourExplorer": "il tuo esploratore",
     "talking": "Sta parlando con te",
     "outLoud": "Parla a voce",
+    "about": "Su: {{text}}",
     "takeOff": "Toglilo",
     "tryAgain": "Riprova",
     "picture": "Immagine {{n}}"

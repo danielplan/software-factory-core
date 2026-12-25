@@ -74,6 +74,7 @@
     "yourExplorer": "your explorer",
     "talking": "Talking with you",
     "outLoud": "Talk out loud",
+    "about": "About: {{text}}",
     "takeOff": "Take it off",
     "tryAgain": "Try again",
     "picture": "Picture {{n}}"

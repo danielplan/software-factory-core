@@ -102,6 +102,8 @@ function Workspace({
   // The things a person attached to what they type next.
   const [attached, setAttached] = useState<string[]>([]);
   useOnOwnTurn(page.talk.messages, setAttached);
+  // The paragraph of the plan it is about.
+  const [about, setAbout] = useState<string | null>(null);
   return (
     <div className="relative flex min-h-0 flex-1 max-lg:flex-col">
       <BoardProblem value={say}>
@@ -109,7 +111,11 @@ function Workspace({
         <PrototypeStage className="relative flex min-h-0 min-w-0 flex-1">
           {plan && (
             <div className="absolute inset-0 z-20 flex">
-              <PlanView page={page} onShowCard={onClosePlan} />
+              <PlanView
+                page={page}
+                onShowCard={onClosePlan}
+                onAbout={setAbout}
+              />
             </div>
           )}
           {said && (
@@ -137,8 +143,13 @@ function Workspace({
         <TalkPanel
           page={page}
           attached={attached}
+          about={about}
+          onDropAbout={() => {
+            setAbout(null);
+          }}
           onSent={() => {
             setAttached([]);
+            setAbout(null);
           }}
           onDetach={(thing) => {
             setAttached((now) => now.filter((one) => one !== thing));
