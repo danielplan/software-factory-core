@@ -42,3 +42,16 @@ Built as planned; decision 0116.
 
 Pictures: `issue-962-board-en.png`, `-phone-it.png`, `-phone-de.png`,
 `-panel-phone.png`.
+
+## Feature check, round 1 (25 December): sent back
+
+### Journeys
+
+1. **Merge pressed while a Resolve runs** (throwaway server test, fake agent
+   and code host): the card stayed in Review, nothing merged, nothing said.
+2. **A card that merges by itself, main moved** (same kind of test): merged.
+   Stop right as it was handed over: the card was built on again and merged.
+   Stop during its tests, and a clash that cannot be settled: Review.
+3. **The board at phone width**, merge states put into the board's answer in
+   the browser: the lines, Stop, Resolve and Merge fit.
+   ![phone](factory/runs/issue-962-check-phone-en.png)
