@@ -110,7 +110,9 @@
   set to a folder of your own in the copy's `factory/scratch/`, removed
   afterwards; `CLAUDE_CODE_TMPDIR` moves the shell's own folder
   ([card 759](../../../factory/runs/issue-759-search-tool-refuses-copy.md),
-  [card 883](../../../factory/runs/issue-883-merge-only-when-proven.md)).
+  [card 883](../../../factory/runs/issue-883-merge-only-when-proven.md)). One test
+  reads wrong there: `knowledge-shape.test.ts` passes only with the usual
+  `/tmp`.
 - **A test's fixed port can be taken by chance.** A port made from the process
   id between 40000 and 60000 lies where Linux hands ports out itself, and one
   full run met `EADDRINUSE`. Keep: a test that must name its port first asks

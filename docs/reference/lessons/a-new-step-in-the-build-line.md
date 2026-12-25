@@ -60,3 +60,17 @@
   so an old name is answered with a plain done and the test fails far from the
   cause: search the tests for the name first
   ([card 940](../../../factory/runs/issue-940-four-steps.md)).
+- **A job may walk only part of the line.** A Resolve or the owner's Merge
+  walks `catchUpFlow`, and a job that only hands over walks `openingOnly`. A
+  rule about a step ("tried again when the product changed") that was built
+  and tested on the whole line held on neither, and the card merged untried.
+  Keep: for a new step or rule, say what each of the three walks does, and
+  test the owner's Merge with a clash and with red tests. Nothing is built on
+  those walks, so what would go back to Build goes to Review, and what the job
+  found is kept with the run for a restart
+  ([card 940](../../../factory/runs/issue-940-four-steps.md)).
+- **An agent's `back` leaves no check result.** The card's note then fell back
+  to the last one kept, from before the product changed: it said "Ready to
+  merge" beside the changes asked for. Keep: read what the card shows after
+  every ending of a step, not only after `done`
+  ([card 940](../../../factory/runs/issue-940-four-steps.md)).
