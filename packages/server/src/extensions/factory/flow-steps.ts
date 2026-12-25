@@ -9,6 +9,8 @@
 
 import type { FlowStepFile } from "@software-factory/core";
 
+import { CONTINUE_SESSIONS } from "./builder/sessions.ts";
+
 // How often a card goes back to the checks because its code, or main, changed
 // after they passed, before it is left in Review.
 export const MERGE_ROUNDS = 3;
@@ -74,13 +76,16 @@ export const FACTORY_FLOW: FlowStepFile[] = [
   {
     id: "implement",
     name: "Build",
-    about:
-      "Builds the card test-first from its plan and run file, starting from the agreed prototype's code when the card names one, running only the tests near its change. Then tidies up what it built and writes down what it learned. A long card carries on in the next session.",
+    about: [
+      "Builds the whole plan test-first in one go, from the card and its run file, starting from the agreed prototype's code when the card names one, running only the tests near its change.",
+      "Then tidies up what it built and writes down what it learned.",
+      "When it stops early with nothing wrong, it is sent straight on.",
+    ].join(" "),
     phase: "build",
     who: "agent",
     icon: "code",
     skill: "implement",
-    limit: "Up to 3 sessions",
+    limit: `Up to ${String(CONTINUE_SESSIONS)} sessions`,
     fail: { when: "blocked", ask: true },
     ends: [{ when: "already done", to: "done" }],
   },

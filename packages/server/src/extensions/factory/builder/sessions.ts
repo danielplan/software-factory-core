@@ -8,7 +8,7 @@
 import type { Answer } from "./line-tools.ts";
 
 // Sessions in a row on one card before the builder stops and asks.
-export const CONTINUE_SESSIONS = 3;
+export const CONTINUE_SESSIONS = 5;
 // Sessions in a row that may add no commit.
 const STALLED_SESSIONS = 2;
 

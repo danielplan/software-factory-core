@@ -1,12 +1,13 @@
 // Implement's work (build-line.ts): a few sessions in a row while the card is
 // not finished (sessions.ts), each with the copy's products running
-// (implement-products.ts) and told what an earlier one left.
+// (implement-products.ts). The first is told the card and what an earlier
+// job left, the later ones only to go on.
 
 import { beforeAnswer } from "../../../extension-guides.ts";
 import { headOf } from "../../../push.ts";
 import { withImplementProducts } from "./implement-products.ts";
 import type { Answer, LineTools } from "./line-tools.ts";
-import { buildPrompt } from "./prompts.ts";
+import { buildPrompt, goOnPrompt } from "./prompts.ts";
 import { readNote } from "./protocol.ts";
 import { earlierWork } from "./run-file.ts";
 import { runFileSection } from "./run-folder.ts";
@@ -30,8 +31,14 @@ export async function implementSessions(
       sessions += 1;
       if (sessions > 1) tools.onSession?.(sessions, CONTINUE_SESSIONS);
       const copy = (await tools.at.build()).path;
-      const work = earlier ? earlierWork(copy, card.number) : null;
-      const task = buildPrompt(card, work, tools.at.name, report);
+      // A later session goes on in the same conversation, which holds the
+      // card and the guide already: only the first gets the whole prompt.
+      const work =
+        sessions === 1 && earlier ? earlierWork(copy, card.number) : null;
+      const task =
+        sessions > 1
+          ? goOnPrompt(card)
+          : buildPrompt(card, work, tools.at.name, report);
       return withImplementProducts(
         tools,
         beforeAnswer(task, runFileSection(copy, card.number)),

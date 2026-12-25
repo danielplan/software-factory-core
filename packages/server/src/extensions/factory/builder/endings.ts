@@ -41,7 +41,7 @@ const DONE: Record<Ending, string> = {
 
 const OTHERS: Record<Exclude<StepResult, "done">, string> = {
   continue:
-    "the scope is not finished and nothing is wrong (the session ran long): `done` and `next`",
+    "the scope is not finished, nothing blocks you and still you cannot go on in this turn (a long build or a full context is no reason: go on): `done` and `next`",
   back: [
     "the work does not do what the card asks and has to be changed first:",
     "`changes`, most important first, each with what to change, where, and the evidence (the steps, what happened, a screenshot)",
