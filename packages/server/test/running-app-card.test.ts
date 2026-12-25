@@ -5,6 +5,7 @@ import { type Board, runsApp } from "@software-factory/core";
 
 import { appCard } from "../src/extensions/explorations/app-card.ts";
 import { withAddresses } from "../src/extensions/explorations/addresses.ts";
+import { StatesHeld } from "../src/extensions/explorations/states-held.ts";
 import { Refused } from "../src/refused.ts";
 
 const EMPTY: Board = { things: [], links: [] };
@@ -59,4 +60,16 @@ test("an address that cannot open, or a name twice, is refused with why", () => 
       ]),
     /named/,
   );
+});
+
+test("a card with no address is not ready: every address it lists is opened", async () => {
+  const { board } = appCard(EMPTY, "X-3", ASKED);
+  const held = new StatesHeld({
+    root: "/nowhere",
+    store: () => ({ board: () => board }) as never,
+    mode: { runOf: () => ({ url: "http://127.0.0.1:1/" }) } as never,
+    data: {} as never,
+  });
+  const checked = await held.opened("X-3", "A");
+  assert.match(checked?.problems.join(" ") ?? "", /lists no address/);
 });

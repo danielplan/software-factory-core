@@ -142,7 +142,10 @@ test("`check` shows Doodle every state, and is refused for a prototype with none
       { card: "prototype-a", change: "Dark mode" },
       { "screen.txt": "one" },
     );
-    await assert.rejects(prototypes.states.look("X-1", "A"), /no states yet/);
+    await assert.rejects(
+      prototypes.states.look("X-1", "A"),
+      /lists no address/,
+    );
     const board = factory.store.board("X-1");
     factory.store.saveBoard("X-1", {
       ...board,
