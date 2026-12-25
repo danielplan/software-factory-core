@@ -1,0 +1,54 @@
+# Card 991: the demo sets up a case to try with one command
+
+[Card](https://github.com/danielplan/software-factory-core/issues/991) · the
+agreed plan is on the card.
+
+## Plan and checks
+
+| Check                                                      | How                              |
+| ---------------------------------------------------------- | -------------------------------- |
+| Each case is made and is what it says                      | `demo-case.test.ts`              |
+| Refuses outside a demo project, changes nothing            | `demo-case.test.ts`              |
+| A failure halfway leaves nothing behind                    | `demo-case.test.ts`              |
+| With no name or an unknown one, lists the cases            | `demo-case.test.ts`              |
+| Agents run exactly this command; push and `gh` still refused | `agent-allowed.test.ts`        |
+| Make, merge, clash and unfinished work in the running demo | by hand in the browser, below    |
+
+## Reach
+
+- Every demo made by `scripts/make-environment.ts` (the demo server,
+  `npm run acme`) now has a third made-up product, `till`, and the kit
+  `other-code`: it shows wherever Acme's products do. `examples/acme` is
+  unchanged.
+- Every agent that writes, in every project, may run `npm run demo:case`
+  unjudged (`claude.ts`), as the plan says.
+- A card made by a case is on the board, the card panel, Home and Merge like
+  any card.
+
+## Built
+
+- `scripts/demo-case.ts` and `scripts/demo-case/`: the command, the cases, the
+  mark of a demo project.
+- Each card's code is in its own files in `till`, so cards don't collide.
+  Commits are made in a temporary clone of the demo's code host and pushed
+  in one atomic push; the card shows only when all of it is there.
+- The mark is a file in the demo's `.git`, so a working copy or a real
+  project never has it. The demo's starters add the address the demo answers
+  at, so the command can have the board read at once.
+
+## Seen in the running demo
+
+- `ready-to-merge`, `clashes`, `unfinished-work` made, no command refused.
+- Merge on a ready card: merged, the card in Done, main has the merge.
+- Merge on the clashing card: back to To do with the ask to bring in main.
+- The unfinished card: Held, built on this computer; its copy has one commit,
+  one changed and one new file.
+- Found there and fixed: the Factory page warned that no kit fits `till`.
+
+## Found while trying
+
+- A case that adds work to main leaves every card made before it behind: a
+  ready card made before `clashes` went back to To do on Merge. Real branches
+  do the same, so the command now says it.
+- `/factory?card=N`, the address a card on this computer gets, does not open
+  the card's panel. Not changed here.

@@ -37,7 +37,16 @@ const ALLOWED = [
 // line expects of it. The judge refused committing a new test as
 // "undermining oversight" (#273); the owner reviews every commit in the
 // pull request, and the factory's checks run before anything is pushed.
-const ALLOWED_WRITING = ["Bash(git add *)", "Bash(git commit *)"];
+// And setting up a case to try in a demo (`demo:case`): the command changes
+// a demo project only and does its own pushes to the demo's made-up code
+// host, so no agent needs to push for it. What follows `--` reaches the
+// command alone, and a command chained to it is judged by itself.
+const ALLOWED_WRITING = [
+  "Bash(git add *)",
+  "Bash(git commit *)",
+  "Bash(npm run demo:case)",
+  "Bash(npm run demo:case -- *)",
+];
 
 export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 

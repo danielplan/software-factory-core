@@ -4,6 +4,11 @@
 
 **Type:** Reference · Answers: how do I put a made-up card in a state (building on a step, paused, stuck) on the demo server and see the page follow it, and which traps does that have?
 
+- **A card with real code comes from one command.** `npm run demo:case` lists
+  the cases (ready to merge, main moved on, clashes, red tests, unfinished
+  work) and `npm run demo:case -- <name>` makes one in the copy's demo, the
+  server running; a new case is an entry in `scripts/demo-case/cases.ts`. Main moved on and clashes add work to main, so merge
+  a ready card before making one of them.
 - **The demo server starts from a fresh environment every time.**
   `scripts/kobble-demo-server.mjs` makes the project again before it starts
   the server, so a card written to the store after that is not there next
@@ -80,10 +85,8 @@
   it again**. A drag is tried with Playwright's `dragTo`, its `targetPosition`
   choosing above or below the card
   ([card 942](../../../factory/runs/issue-942-order-to-do.md)).
-- **No demo card offers Merge**, as none has a pull request. Keep: add a
-  made-up one to the card panel's answer with `page.route`; the button and its
-  ask work, the server says there is no pull request, so say the merge into
-  main was not seen
+- **No made-up card offers Merge**, as none has a pull request. Keep: make
+  one with `npm run demo:case -- ready-to-merge`; Merge then merges it
   ([card 900](../../../factory/runs/issue-900-auto-merge-pill.md)).
 - **A language is tried in a context of its own.** The page takes its language
   from the browser: a second browser context with `locale: "de-DE"` shows the

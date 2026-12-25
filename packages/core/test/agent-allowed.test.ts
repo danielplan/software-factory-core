@@ -32,6 +32,20 @@ test("every agent reads cards without its commands being judged; one that writes
   assert.ok(disallowed.includes("Bash(git push *)"));
 });
 
+test("one that writes sets up a demo case unjudged, and still may not push or use gh", () => {
+  const args = claudeArgs({ ...base, readOnly: false });
+  const allowed = valuesOf(args, "--allowedTools");
+  assert.ok(allowed.includes("Bash(npm run demo:case)"));
+  assert.ok(allowed.includes("Bash(npm run demo:case -- *)"));
+  // Only after `--`, so nothing is told to npm itself.
+  assert.ok(!allowed.includes("Bash(npm run demo:case *)"));
+  const refused = valuesOf(args, "--disallowedTools");
+  for (const rule of ["Bash(git push *)", "Bash(gh *)", "Bash(git push)"])
+    assert.ok(refused.includes(rule));
+  const reader = claudeArgs({ ...base, readOnly: true });
+  assert.ok(!reader.some((arg) => arg.includes("demo:case")));
+});
+
 test("its MCP servers' tools come first among what it may use", () => {
   const args = claudeArgs({
     ...base,

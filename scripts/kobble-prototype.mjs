@@ -15,6 +15,7 @@ import {
 } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const copy = process.env.FACTORY_COPY ?? process.cwd();
 
@@ -155,6 +156,13 @@ function ownEnv() {
 packages();
 const folder = demo();
 const port = await ports();
+// Where this demo answers, so `npm run demo:case` can have a new card shown
+// at once; a copy made before there were cases has no mark to write.
+const marking = join(copy, "scripts", "demo-case", "demo.ts");
+if (existsSync(marking)) {
+  const { markDemo } = await import(pathToFileURL(marking).href);
+  markDemo(folder, { url: `http://127.0.0.1:${port}/` });
+}
 const children = [
   // One process at one address: the server, with the page served from its
   // sources inside it (KOBBLE_DEV_PAGE, packages/server/src/app/dev-page.ts).
