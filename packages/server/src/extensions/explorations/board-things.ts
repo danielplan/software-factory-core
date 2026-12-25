@@ -330,6 +330,7 @@ function cardLine(head: string, thing: Extract<Thing, { kind: "card" }>) {
       : "",
     thing.away ? "put away" : "",
     thing.sent ? `tapped: ${thing.sent.words}` : "",
+    thing.broke === thing.shown ? "stopped working: repair it" : "",
   ].filter(Boolean);
   const said = notes.length > 0 ? ` [${notes.join("; ")}]` : "";
   const short = words.length > 300 ? `${words.slice(0, 300)}…` : words;

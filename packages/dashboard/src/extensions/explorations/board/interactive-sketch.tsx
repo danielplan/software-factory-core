@@ -36,6 +36,8 @@ type Props = Readonly<{
   // A card: what is tapped is said at once, with no Send under it.
   atOnce?: boolean;
   styles?: string;
+  // Stopped by its frame (a script error, or gone silent).
+  onStopped?: () => void;
 }>;
 
 type Heard = {
@@ -143,6 +145,7 @@ function Sketch({
   send,
   atOnce,
   styles,
+  onStopped,
 }: Props) {
   const t = useTranslation().t;
   const frame = useRef<HTMLIFrameElement>(null);
@@ -154,6 +157,7 @@ function Sketch({
   const [stopped, setStopped] = useState<{ picture?: string } | null>(null);
   const stop = () => {
     setStopped({ picture: picture.current });
+    onStopped?.();
   };
   const built = useDocument({
     html,

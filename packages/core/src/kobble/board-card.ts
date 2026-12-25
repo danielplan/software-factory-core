@@ -28,6 +28,8 @@ export const cardThingFields = {
   away: z.boolean().optional(),
   awayFor: z.string().optional(),
   // What was tapped or set on it, as last said (kobble.answer).
+  // The version its frame stopped (a script error, or gone silent).
+  broke: z.number().int().min(0).optional(),
   sent: z
     .strictObject({ words: z.string().max(500), state: z.string().max(5000) })
     .optional(),

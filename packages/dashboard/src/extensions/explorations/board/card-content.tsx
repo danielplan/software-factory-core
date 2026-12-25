@@ -34,6 +34,9 @@ export function CardContent({
       notesHidden
       atOnce
       onNeed={onNeed}
+      onStopped={() => {
+        void act("board", { do: { act: "broke", id: card.id } });
+      }}
       say={null}
       send={({ words, state, html }) => {
         void act("board", {

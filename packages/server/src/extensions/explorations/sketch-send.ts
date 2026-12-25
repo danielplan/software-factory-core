@@ -26,6 +26,29 @@ export const sendActSchema = z.object({
   picture: z.string().max(HTML_DRAWING_MAX).optional(),
 });
 
+// A card stopped by its frame (a script error, or gone silent): Doodle hears
+// it once for that version, with the next words, and can repair it.
+export const brokeActSchema = z.object({
+  act: z.literal("broke"),
+  id: z.string(),
+});
+
+export function cardBroke(
+  store: KobbleStore,
+  talks: ExplorationTalks,
+  id: string,
+  card: string,
+): void {
+  const board = store.board(id);
+  const thing = thingOf(board, card);
+  if (thing.kind !== "card" || thing.broke === thing.shown) return;
+  store.saveBoard(id, withThing(board, { ...thing, broke: thing.shown }));
+  talks.personDid(
+    id,
+    `the card “${thing.title}” (${card}) stopped working, so repair it`,
+  );
+}
+
 // The picture as it may be kept: no script, nothing from outside; else none.
 function kept(picture: string | undefined): string | undefined {
   if (!picture) return undefined;

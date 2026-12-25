@@ -22,7 +22,12 @@ import type { LineAct } from "./card.ts";
 import { answerWords } from "./choice-modes.ts";
 import { pickedPartWords, reactionWords, saidWords } from "./drawings.ts";
 import { personWords } from "./person-words.ts";
-import { sendActSchema, sketchSent } from "./sketch-send.ts";
+import {
+  brokeActSchema,
+  cardBroke,
+  sendActSchema,
+  sketchSent,
+} from "./sketch-send.ts";
 import type { ExplorationTalks } from "./talks.ts";
 
 // One of an open part's answers, picked in a screen sketch: said to the
@@ -44,6 +49,7 @@ const sayActSchema = z.object({
 });
 
 const actSchema = z.discriminatedUnion("act", [
+  brokeActSchema,
   z.object({
     act: z.literal("move"),
     id: z.string(),
@@ -137,6 +143,10 @@ export function personActs(
     throw new Refused("That is not something the board does.");
   if (isSaid(parsed.data)) {
     saidOnDrawing(store, talks, id, parsed.data);
+    return;
+  }
+  if (parsed.data.act === "broke") {
+    cardBroke(store, talks, id, parsed.data.id);
     return;
   }
   const act: Act = parsed.data;
