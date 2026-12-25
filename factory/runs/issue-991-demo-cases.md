@@ -52,3 +52,36 @@ agreed plan is on the card.
   do the same, so the command now says it.
 - `/factory?card=N`, the address a card on this computer gets, does not open
   the card's panel. Not changed here.
+
+## Feature check
+
+### Journeys
+
+1. **Ready to merge.** `npm run demo:case -- ready-to-merge` with the Factory
+   page open: the card showed without a reload, Merge moved it to Done, and the
+   demo's main has the merge. No console errors.
+2. **Clashes.** Merge sent the card to To do with the ask to bring in main. The
+   real builder found the two delivery times contradict and asked; the card
+   then shows "Factory problem" in Stuck.
+3. **Main moved on.** Merge sent it to To do; the builder checked and merged it.
+4. **Unfinished work.** Held, on this computer, a commit not pushed and two
+   files not committed. Resume: the real builder carried it to Review.
+5. **Red tests.** A card in Review like a ready one; its test fails on its
+   branch.
+6. **The new allow rule**, with the real Claude Code, this branch's arguments
+   and no judge, in a throwaway folder whose `demo:case` only prints: both forms
+   ran, a chained `touch` (`&&`, `;`) was refused; without the rule the command
+   was refused too.
+7. **`npm run acme`**: the card was in the board's data at once; its page was
+   not looked at.
+
+Made in the demo project: cards #913 to #918 (and #57 in the acme demo, since
+removed); #48 and #49 moved to Backlog. The builder is off again.
+
+### Later
+
+- A clash the builder asks about shows the general "could not settle it" text
+  and "Factory problem", not its own question (`builder/turn.ts`, not changed
+  by this card).
+- The allow rule trusts the name `demo:case` in every project: whatever a
+  project's `package.json` puts there runs unjudged.
