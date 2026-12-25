@@ -25,6 +25,8 @@ export type StuckKind = "decide" | "need" | "cant" | "sessions";
 
 export function kindOf(stuck: Stuck): StuckKind {
   if (stuck.note === "out-of-sessions") return "sessions";
+  // A branch open by hand is only a person's to free.
+  if (stuck.note === "by-hand") return "need";
   if (stuck.ask?.kind) return stuck.ask.kind;
   return stuck.ask && stuck.finish?.result !== "factory_problem"
     ? "decide"
