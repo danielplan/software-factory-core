@@ -1,6 +1,93 @@
 {
   "releases": [
     {
+      "version": "0.16.7",
+      "date": "2026-12-25",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "The usage log is on by default.",
+            "text": "If you never chose, Kobble now writes down how it is used, for a study, only on this computer. A line at the top of the page tells you so, and you can turn it off in Settings › Advanced; if you had already chosen Off, it stays off."
+          },
+          {
+            "kind": "Changed",
+            "title": "Merge does it on the spot.",
+            "text": "When you choose Merge, the card no longer goes back to To do: Kobble brings in the newest main, settles any clashes, runs the tests and merges. The card shows where it is, and merges wait in line one after the other."
+          },
+          {
+            "kind": "Changed",
+            "title": "Bolt builds the whole plan in one go.",
+            "text": "Bolt no longer stops between the steps of a plan and can use up to five sessions in a row instead of three. If that is not enough, the card waits with Continue, which gives it five more."
+          },
+          {
+            "kind": "Changed",
+            "title": "Decisions take their card's number.",
+            "text": "A new decision is numbered after its card, so cards built side by side no longer clash over it. The docs check now refuses a list of decisions that is out of date or a number used twice; `software-factory check-docs --write` writes the list for you."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Trying a feature no longer files real issues.",
+            "text": "Feedback sent from the demo or from a Kobble started only to try something now stays on your computer. Before, it was filed as a real issue on GitHub."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "Il registro d'uso è attivo per impostazione predefinita.",
+            "text": "Se non hai mai scelto, ora Kobble annota come viene usato, per uno studio, solo su questo computer. Una riga in cima alla pagina te lo dice e puoi disattivarlo nelle impostazioni avanzate; se lo avevi già disattivato, resta disattivato."
+          },
+          {
+            "kind": "Changed",
+            "title": "L'unione avviene subito.",
+            "text": "Quando scegli di unire una scheda, questa non torna più tra le cose da fare: Kobble prende la versione più recente di main, risolve gli eventuali conflitti, esegue i test e la unisce. La scheda mostra a che punto è, e le unioni aspettano in fila una dopo l'altra."
+          },
+          {
+            "kind": "Changed",
+            "title": "Bolt realizza l'intero piano in una volta.",
+            "text": "Bolt non si ferma più tra un passo e l'altro del piano e può usare fino a cinque sessioni di fila invece di tre. Se non bastano, la scheda resta in attesa con un pulsante per continuare, che ne concede altre cinque."
+          },
+          {
+            "kind": "Changed",
+            "title": "Le decisioni prendono il numero della loro scheda.",
+            "text": "Una nuova decisione prende il numero della sua scheda, così le schede realizzate in parallelo non entrano più in conflitto. Il controllo dei documenti ora rifiuta un elenco delle decisioni non aggiornato o un numero usato due volte; `software-factory check-docs --write` scrive l'elenco per te."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Provare una funzione non crea più segnalazioni reali.",
+            "text": "I commenti inviati dalla demo o da un Kobble avviato solo per provare qualcosa ora restano sul tuo computer. Prima diventavano vere segnalazioni su GitHub."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Das Nutzungsprotokoll ist standardmäßig an.",
+            "text": "Wenn du nie etwas gewählt hast, schreibt Kobble jetzt für eine Studie auf, wie es genutzt wird, nur auf diesem Computer. Eine Zeile oben auf der Seite weist darauf hin, und du kannst es in den erweiterten Einstellungen ausschalten; hattest du es schon ausgeschaltet, bleibt es aus."
+          },
+          {
+            "kind": "Changed",
+            "title": "Zusammenführen geschieht sofort.",
+            "text": "Wenn du eine Karte zusammenführst, wandert sie nicht mehr zurück zu den offenen Aufgaben: Kobble holt den neuesten Stand von main, löst Konflikte, führt die Tests aus und führt sie zusammen. Die Karte zeigt, wie weit sie ist, und mehrere Karten kommen nacheinander an die Reihe."
+          },
+          {
+            "kind": "Changed",
+            "title": "Bolt baut den ganzen Plan in einem Zug.",
+            "text": "Bolt hält nicht mehr zwischen den Schritten eines Plans an und kann bis zu fünf statt drei Sitzungen hintereinander nutzen. Reicht das nicht, wartet die Karte mit einer Schaltfläche zum Fortsetzen, die fünf weitere erlaubt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Entscheidungen bekommen die Nummer ihrer Karte.",
+            "text": "Eine neue Entscheidung trägt die Nummer ihrer Karte, sodass sich gleichzeitig gebaute Karten dabei nicht mehr in die Quere kommen. Die Prüfung der Dokumentation lehnt jetzt eine veraltete Liste der Entscheidungen oder eine doppelte Nummer ab; `software-factory check-docs --write` schreibt die Liste für dich."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ausprobieren erzeugt keine echten Meldungen mehr.",
+            "text": "Feedback aus der Demo oder aus einem Kobble, das nur zum Ausprobieren läuft, bleibt jetzt auf deinem Computer. Vorher wurde daraus eine echte Meldung auf GitHub."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.16.6",
       "date": "2026-12-25",
       "notes": {
@@ -4277,7 +4364,7 @@
           {
             "kind": "Changed",
             "title": "New prototypes open in under a minute.",
-            "text": "A new prototype's copy gets the project's installed packages at once instead of installing them all, and the start command's guide says to start without code checks. In Coval a new prototype went from almost four minutes to under one."
+            "text": "A new prototype's copy gets the project's installed packages at once instead of installing them all, and the start command's guide says to start without code checks. In one project a new prototype went from almost four minutes to under one."
           },
           {
             "kind": "Changed",
@@ -4314,7 +4401,7 @@
           {
             "kind": "Changed",
             "title": "I nuovi prototipi si aprono in meno di un minuto.",
-            "text": "La copia di un nuovo prototipo riceve subito i pacchetti già installati del progetto invece di installarli tutti, e la guida del comando di avvio dice di partire senza controlli del codice. In Coval un nuovo prototipo è passato da quasi quattro minuti a meno di uno."
+            "text": "La copia di un nuovo prototipo riceve subito i pacchetti già installati del progetto invece di installarli tutti, e la guida del comando di avvio dice di partire senza controlli del codice. In un progetto un nuovo prototipo è passato da quasi quattro minuti a meno di uno."
           },
           {
             "kind": "Changed",
@@ -4351,7 +4438,7 @@
           {
             "kind": "Changed",
             "title": "Neue Prototypen öffnen in unter einer Minute.",
-            "text": "Die Kopie eines neuen Prototyps bekommt sofort die installierten Pakete des Projekts, statt alle zu installieren, und die Anleitung für den Startbefehl sagt, ohne Code-Prüfungen zu starten. In Coval ging ein neuer Prototyp von fast vier Minuten auf unter eine."
+            "text": "Die Kopie eines neuen Prototyps bekommt sofort die installierten Pakete des Projekts, statt alle zu installieren, und die Anleitung für den Startbefehl sagt, ohne Code-Prüfungen zu starten. In einem Projekt ging ein neuer Prototyp von fast vier Minuten auf unter eine."
           },
           {
             "kind": "Changed",
