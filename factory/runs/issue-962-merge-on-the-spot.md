@@ -96,3 +96,23 @@ mode, so the demo's builder made them instead.
 
 Later: with Bolt off the board does not mark a new clash (as on main), so
 the clash box with Resolve does not appear.
+
+## Fixes after the feature check, round 2
+
+Each test failed before its fix.
+
+1. **The screen follows the merge**: the page's board address now holds each
+   card's merge step and which cards ask (`board-address.ts`). The board tells
+   the page once more when its questions change, and reads the Review cards'
+   questions with Bolt off too. Test: `packages/dashboard/test/board-address.test.ts`.
+2. **The agent's question stays on the card**, with its answers, also in the
+   build line; the fixed sentence is the fallback. `merge-job.test.ts`.
+
+Seen in the running demo with the real AI (cards #913 to #916, made through
+Sprocket): the screen showed "Bringing in main", "Settling 1 file", "Running
+all tests" within a second of the server, then Done. A clash the agent settled
+merged in 17 seconds. Two contradicting headings asked "Acme Garden or Acme
+Tools?" on the board; answered there, **Merge** again merged in 17 seconds.
+Pictures: `issue-962-r3-settling.png`, `issue-962-r3-question.png`.
+
+`npm run verify:all` passes: 2589 tests, none failing.
