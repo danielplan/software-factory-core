@@ -66,6 +66,13 @@ function promptOf(on: SendingOn, id: string, plan: string): string {
   ].join("\n");
 }
 
+// The Expert's newest finding, also one posted while Doodle still answers
+// (kept after that answer).
+function lastSent(on: SendingOn, id: string) {
+  const talk = on.talk(id);
+  return [...talk.messages, ...talk.after].findLast((one) => one.sending);
+}
+
 // The finding (found: null when there is nothing), or null altogether when
 // the Expert cannot run.
 async function read(
@@ -98,9 +105,7 @@ export async function beforeSending(
     throw new Refused(`${id} is not open any more.`);
   const plan = planNow(store, id);
   const hash = planHash(plan);
-  const open = store
-    .conversation(id)
-    .messages.findLast((one) => one.sending)?.sending;
+  const open = lastSent(on, id)?.sending;
   if (open?.plan === hash) {
     if (!open.failed) leaveToBolt(on, id, plan);
     return null;
@@ -126,9 +131,7 @@ export async function beforeSending(
 // (never word for word what somebody said).
 function leaveToBolt(on: SendingOn, id: string, plan: string): void {
   const store = on.store();
-  const found = store
-    .conversation(id)
-    .messages.findLast((one) => one.sending)?.text;
+  const found = lastSent(on, id)?.text;
   if (!found) return;
   const heard = store.get("explorations", id)?.heard.map((one) => one.text);
   const points = quoted(found, heard ?? [])

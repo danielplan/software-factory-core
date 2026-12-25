@@ -24,7 +24,9 @@ export function SendingSaid({
   const failed = said.sending?.failed === true;
   const open =
     page.exploration.status === "exploring" &&
-    page.talk.messages.findLast((one) => one.sending) === said;
+    [...page.talk.messages, ...page.talk.after].findLast(
+      (one) => one.sending,
+    ) === said;
   return (
     <Member>
       <div className="grid gap-2.5">

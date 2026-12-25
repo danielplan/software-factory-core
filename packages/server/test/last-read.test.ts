@@ -36,6 +36,10 @@ function world(answer: () => string | null) {
   } as unknown as Claude;
   const posted: Said[] = [];
   const talk = {
+    get messages() {
+      return store.conversation("X-1").messages;
+    },
+    after: [],
     post: (message: Said) => {
       posted.push(message);
       const kept = store.conversation("X-1");
