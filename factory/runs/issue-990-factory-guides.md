@@ -21,12 +21,9 @@ Checks: tests for the promises the factory keeps, for reading ticks and a questi
 
 ## Status
 
-in progress
+done
 
-- Stage 1: done. `skill-folder.ts`, `builder/{page,ask,page-file,step-tools,wait-for,first-message}.ts`, folders `packages/skills/{build,try-it}`.
-- Stage 2: done (see Result).
-- Stage 3 and 4, server side: next. Switch `build-line.ts`, `build-agent.ts`, `try-step.ts`, `proven-step.ts`, `hand-over.ts` to the step tools and the page.
-- `wait_for` takes no command (a tool run by the factory would be outside what the session allows; the shell waits for commands).
+All six stages are built and committed on the branch.
 
 ## Result
 
@@ -38,4 +35,14 @@ Try-out, 25 December, three runs of an agent with only the new try-it pages, the
 - All three ended `broken` with a page of 700 to 830 words. Good enough, pages unchanged.
 - `build` on made-up cards: small in 25 s, middle in 63 s, first messages of 420 and 460 words (the old guides for Build and Try it are about 16,000). Not run side by side with the old way.
 
+In the running demo, 25 December, real AI, Auto-merge on:
+
+- A tiny card whose page was fully ticked merged by itself; one with an open line waited in Review and a person merged it ("Merge anyway").
+- A made-up card with nothing to build stopped with a decision and ready answers; an answer by tap and one in one's own words both sent their cards on.
+- Bar, popup, Review card, opened card and How it builds looked at at 1440, column heads and the bar at 1280 in Italian and German, bar and popup on a phone in German.
+
+Not seen with the real AI: Try it saying `broken` or `needs you`, a program ending, a full disk, a session without a word (tests cover these).
+
 ## Later
+
+- The Stuck bar is only filled while Bolt is switched on (as the Stuck box was before).
