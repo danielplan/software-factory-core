@@ -13,7 +13,6 @@ import {
   instructionsOf,
   sieveFiles,
 } from "../src/extensions/signals/sieve-folder.ts";
-import { read, search } from "../src/extensions/signals/sieve-read.ts";
 import { runSieve } from "../src/extensions/signals/sieve-run.ts";
 import { remember } from "../src/extensions/signals/sieve-take.ts";
 
