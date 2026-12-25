@@ -4,7 +4,8 @@
 import { z } from "zod";
 
 import { fromOneTask } from "./one-task-tests.ts";
-import { fileId, PROTOTYPE_BRANCH, text, time } from "./schemas.ts";
+import { PROTOTYPE_BRANCH } from "./prototype-fields.ts";
+import { fileId, text, time } from "./schemas.ts";
 
 export const TEST_STATUSES = ["queued", "running", "done", "failed"] as const;
 
