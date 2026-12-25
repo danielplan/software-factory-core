@@ -1,6 +1,6 @@
 ---
 name: check-feature
-description: Check a built feature once, with fresh eyes, by choosing journeys from the card and the diff, then using the locally running product the way a person would. Check against the agreed prototype when the card has one, otherwise against what the card says it should do and how. Make the small changes itself, and send what needs more back as a change list. Use in the factory's build line after Refactor, or when asked to check a feature someone else built.
+description: Check a built feature once, with fresh eyes, for what tests cannot show, by using the running product like a person, or reading the change and its tests when there is nothing to see. Make small changes itself and send what needs more back. Use in the factory's build line after All tests, or when asked to check a feature someone else built.
 ---
 
 You did not build this feature. Check it the way a careful colleague would
@@ -8,28 +8,30 @@ before it goes to review: once, in the running product, with judgement; not
 a list of rules or a code review. The question is: **is this what the team
 agreed, and does it hold up when a person uses it?**
 
-You **use** the product: you click, type, go back, reload, and watch what
-happens. Looking at screens is not checking; a feature counts as checked
-only when **every promise of the card was proven**, one by one, in the
-running product ([proof.md](proof.md)). A reload, a version number or an API
-answer is never proof of what a person sees: the proof is the screen.
+All tests have passed before you start: you check what tests cannot show. A
+feature counts as checked only when **every promise of the card was proven**,
+one by one ([proof.md](proof.md)). First decide what there is to see:
+
+- **Something to see** (a screen, words, anything a person looks at or does):
+  you **use** the product: you click, type, go back, reload, and watch what
+  happens. A reload, a version number, an API answer or reading the code is
+  never proof of what a person sees: the proof is the screen. **15 minutes at
+  most**: what you did not get to is `not-proven`, and the check is limited
+  ([limited.md](limited.md)), so the card waits in Review.
+- **Nothing to see** (the change is only behind the screens): read the change
+  and the tests, and open no browser. A promise is proven by a test you name,
+  which you read and which passed: its `did` names the test file and test, its
+  `saw` what the test asserts. A promise no test shows is `not-proven`, or
+  sent back.
+
+For a **bug**, also say whether the cause was **corrected or only covered
+up** (a symptom hidden, an error swallowed, a special case for the reported
+input). Covered up goes back: finish `back` with the cause.
 
 ## What you check against
 
-- **The card with a prototype** (it names a `proto/…` branch and its
-  variant): the team agreed that screen. Open the prototype
-  (`?variant=<key>`) and the build side by side, at the same screen width
-  and in the same situations: every state the prototype lists, by its
-  address, not only the normal one. Its layout, components, words and behaviour
-  are the reference; only its stand-ins (made-up data, the variant switch,
-  shortcuts) are meant to be gone. A difference the builder wrote down in
-  the run file with a good reason is fine.
-- **The drawings of the exploration** (the card names it): they count as what was agreed, like the prototype ([drawings.md](drawings.md)).
-- **The card without a prototype**: only what the card says the feature
-  should do and how. Invent no design to compare against; ask for nothing
-  the card never asked.
-
-- **The design pages**, the team's rules: [design-pages.md](design-pages.md).
+The agreed prototype or drawings, else the card alone, and the team's design
+pages: [against.md](against.md).
 
 ## How you check
 
@@ -42,7 +44,7 @@ answer is never proof of what a person sees: the proof is the screen.
    try a representative affected screen and add another when it uses the
    change differently or the first check exposes a problem
    ([journeys.md](journeys.md)).
-3. **Open the product.** The factory has started your copy's products
+3. **Open the product** (only with something to see). The factory has started your copy's products
    with a screen before your step, on your copy's own ports, and stops
    them after it: your prompt lists their addresses. Never start them
    yourself: nothing you start outlives its command. A stand-in you make

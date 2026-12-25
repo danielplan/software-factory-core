@@ -3,13 +3,13 @@ name: factory
 description: Set the scene and route software requests through planning, building, reviewing, showing and remembering. Use when the person invokes $factory or asks to build or change something here.
 ---
 
-Factory sets the scene and routes the next move through the skills. It is the entry point for a request, and it coordinates the work of the other skills. It reads the request, the relevant context and the state of the products, and opens a conversation with the person to clarify the goal, scope and next move.
+Factory is the entry point for a request: it reads the request, the context and the products' state, clarifies goal and scope with the person, and routes to the skills.
 
 ## Approach
 
 Read the company's instructions (`AGENTS.md`), the relevant knowledge (start at `docs/index.md`) and the current state of the products involved. Each product describes itself in its own folder (`factory/factory.json` lists them): its `product.json` (name, kind, who uses it, its commands) and its `BLUEPRINT.md` (kind, structure, promises, checks). If the request could change more than one product, ask which one before planning.
 
-Every run belongs to a card, and only the factory writes runs. Open the run as `runs/issue-<card number>-short-name.md`, named after its card (card 12: `issue-12-list`), so two cards built at the same time never share a name. When the card already has a run, continue in it instead of opening a new one. Older runs numbered `001-…` stay as they are. No card, no run: a request without a card becomes a card first (`npx software-factory card new …`, see "Work from the board"), or it is not done in the factory. Without a board, ask for one to be connected before opening a run. The run has the following sections:
+Every run belongs to a card, and only the factory writes runs. Open the run as `factory/runs/issue-<card number>-short-name.md`, named after its card (card 12: `issue-12-list`), so two cards built at the same time never share a name. When the card already has a run, continue in it instead of opening a new one. Older runs numbered `001-…` stay as they are. No card, no run: a request without a card becomes a card first (`npx software-factory card new …`, see "Work from the board"), or it is not done in the factory. Without a board, ask for one to be connected before opening a run. The run has the following sections:
 
 - **Request**: the request and any relevant context, including the current state of the products.
 - **Plan and checks**: the agreed scope, the plan to implement it, and the checks to verify it, as they stand now: short enough to read in one go. Include the relevant trade-offs and decisions. What was tried and dropped on the way goes under a heading **Tried** at the end of this section, each with why, so the agreed plan stays readable.
@@ -59,6 +59,7 @@ When the factory is connected to a board, work lives there: anyone adds cards to
 - **Pick the work:** `npx software-factory card list` (or `list backlog`) shows the cards; `card show <number>` one card, with its comments, also a closed one (a card merged into another keeps its spec there). When the person brings a new request that belongs on the board, make it a card first: `card new "<title>" --body-file <file>`.
 - **Plan it here:** move the card to planning (`card move <number> planning`), open the run for it (its Request links the card), and plan it with the person with [`plan`](../plan/SKILL.md), prototypes included ([`prototype`](../prototype/SKILL.md) says how to make and run one).
 - **Relations between cards:** `card depends <number> --on <number>` when a card can only be built after another; `card replace <number> --by <number>` when another card does it now (it is closed with a note on both, so it stays findable; delete a card only when the person asks). `card show` lists a card's relations, `card list` marks the cards that wait, and the builder doesn't start a card before the cards it depends on are done.
+- **Order:** the builder takes ready from the top. When the owner asks, `card order <number> --first` (or `--after <number>`); never to put your own card first.
 - **Hand it on:** once the person agrees to the plan, `plan` writes it into the card and moves the card to ready. Then stop: the builder builds it, on the computer where the factory runs with its builder on. If the person wants it built here instead, say so, move the card to in progress and carry on with `implement`.
 
 When an extension of the factory started you (its prompt says so), also follow the guide that extension names: it says how to answer there and what that setting changes. A card for an extension of the team's own is written as [extensions.md](extensions.md) says.
