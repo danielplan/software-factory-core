@@ -664,35 +664,47 @@
       "moments": [
         {
           "name": "Most days",
-          "opens": "/order"
+          "opens": "/order",
+          "icon": "day",
+          "about": "3 orders, nothing special"
         },
         {
           "name": "Sold out",
-          "opens": "/order?day=sold-out"
+          "opens": "/order?day=sold-out",
+          "icon": "empty"
         },
         {
           "name": "First visit, nothing ordered before",
-          "opens": "/order?day=first"
+          "opens": "/order?day=first",
+          "icon": "first",
+          "about": "Somebody who has never ordered: no history, no favourites, no saved address yet"
         },
         {
           "name": "The oven broke and everything is late",
-          "opens": "/order?day=late"
+          "opens": "/order?day=late",
+          "icon": "late",
+          "about": "9 orders at once, all late"
         },
         {
           "name": "Very many things in the basket",
-          "opens": "/order?day=many"
+          "opens": "/order?day=many",
+          "icon": "many"
         },
         {
           "name": "Closed for the holidays",
-          "opens": "/order?day=closed"
+          "opens": "/order?day=closed",
+          "icon": "empty"
         },
         {
           "name": "Paying did not work",
-          "opens": "/order?day=payment"
+          "opens": "/order?day=payment",
+          "icon": "problem",
+          "about": "The card was refused"
         },
         {
           "name": "Somebody else changed the order",
-          "opens": "/order?day=two"
+          "opens": "/order?day=two",
+          "icon": "person"
         }
       ],
       "versions": [
