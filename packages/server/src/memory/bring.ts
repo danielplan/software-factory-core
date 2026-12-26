@@ -17,6 +17,8 @@ import { Git } from "./git.ts";
 import { merge } from "./merge.ts";
 import { SHARED_REF } from "./sync.ts";
 
+const MESSAGE = "Bring in the shared memory";
+
 export async function bringMemory(copy: string): Promise<void> {
   const git = new Git(copy);
   const shared = await git.commit(SHARED_REF);
@@ -24,7 +26,10 @@ export async function bringMemory(copy: string): Promise<void> {
   if ((await git.run(["status", "--porcelain"])).trim() !== "") return;
   const base = await baseBranchOf(copy);
   const main = (await git.commit(`refs/remotes/origin/${base}`)) ?? base;
-  const since = (await git.run(["merge-base", "HEAD", main])).trim();
+  // What the branch had last: the memory it last took, else main's.
+  const since =
+    (await takenBefore(git, main)) ??
+    (await git.run(["merge-base", "HEAD", main])).trim();
   const scope = [MEMORY_PATH, ...designPagesOf(copy)];
   const theirs = await git.filesAt(shared, scope);
   const had = await git.filesAt(since, scope);
@@ -34,9 +39,22 @@ export async function bringMemory(copy: string): Promise<void> {
   await git.run(["add", "--all", "--", ...changed]);
   await run(
     "git",
-    ["-C", copy, "commit", "--quiet", "-m", "Bring in the shared memory"],
+    ["-C", copy, "commit", "--quiet", "-m", MESSAGE, "-m", `From ${shared}`],
     { env: { LEFTHOOK: "0" } },
   );
+}
+
+// The memory's commit the branch took last, named in its commit.
+async function takenBefore(git: Git, main: string): Promise<string | null> {
+  const message = await git.run([
+    "log",
+    "-1",
+    "--format=%b",
+    `--grep=^${MESSAGE}$`,
+    `${main}..HEAD`,
+  ]);
+  const from = /^From ([0-9a-f]{40,64})$/m.exec(message)?.[1];
+  return from ? await git.commit(from) : null;
 }
 
 async function apply(

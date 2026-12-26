@@ -208,7 +208,8 @@ export class MemorySync {
       const now = await this.git.filesAt(had, [MEMORY_PATH, ...paths]);
       if (sameFiles(now, files)) return had;
     }
-    const commit = await this.git.commitOf(files, parent ?? had, MESSAGE);
+    // Each on the one before, so what was taken from it stays readable.
+    const commit = await this.git.commitOf(files, had ?? parent, MESSAGE);
     await this.git.run(["update-ref", ref, commit]);
     return commit;
   }
@@ -258,7 +259,6 @@ export class MemorySync {
       return;
     }
     await this.git.run(["update-ref", REMOTE_REF, commit]);
-    await this.git.run(["update-ref", SHARED_REF, commit]);
     saveState(this.on.project, { ...stateOf(this.on.project), remote: commit });
   }
 }
