@@ -9,7 +9,6 @@ import type { KobbleStore, Said } from "@software-factory/core";
 import {
   expertWhen,
   lastJson,
-  POINT_LIMITS,
   pointProblem,
   readAnswer,
 } from "../src/extensions/explorations/expert-prompt.ts";
@@ -21,16 +20,16 @@ import { pretendClaude } from "./pretend-claude.ts";
 
 // The Expert in the exploration's chat: nothing in the code makes it look;
 // it answers when Doodle or "@Expert" asks, with at most one point resting
-// on a rule from its rulebooks, and Doodle takes no turn for it.
+// on an established principle, and Doodle takes no turn for it.
 
 const POINT = `I opened the pictures.
 
 \`\`\`json
-{"point": {"area": "screens", "what": "Free and full slots differ only by colour.", "todo": "Write full on the full ones.", "change": "I'd write Full on the full slots.", "why": "About one in twelve men cannot tell red from green (WCAG 1.4.1).", "steps": ["Tom opens the week view.", "Monday has free and full slots side by side.", "Only their colour differs, red or green."], "rule": "WCAG 1.4.1", "on": "prototype-a", "source": "WCAG 1.4.1 Use of colour"}}
+{"point": {"area": "screens", "what": "Free and full slots differ only by colour.", "todo": "Write full on the full ones.", "change": "I'd write Full on the full slots.", "why": "About one in twelve men cannot tell red from green (WCAG 1.4.1).", "steps": ["Tom opens the week view.", "Monday has free and full slots side by side.", "Only their colour differs, red or green."], "rule": {"name": "WCAG 1.4.1", "says": "Colour and contrast are easy to see.", "link": "https://www.w3.org/TR/WCAG21/"}, "on": "prototype-a", "source": "WCAG 1.4.1 Use of colour"}}
 \`\`\``;
 
 const ANSWER = `\`\`\`json
-{"point": {"area": "screens", "what": "In the sun the grey full slots almost disappear.", "todo": "A darker grey, or the word in bold.", "why": "Outdoor light washes out low contrast; WCAG asks 3:1.", "steps": ["Tom checks the week outside.", "The full slots are light grey and fade in the sun."], "rule": "WCAG 1.4.11"}}
+{"point": {"area": "screens", "what": "In the sun the grey full slots almost disappear.", "todo": "A darker grey, or the word in bold.", "why": "Outdoor light washes out low contrast; WCAG asks 3:1.", "steps": ["Tom checks the week outside.", "The full slots are light grey and fade in the sun."], "rule": {"name": "WCAG 1.4.11", "says": "Colour and contrast are easy to see.", "link": "https://www.w3.org/TR/WCAG21/"}}}
 \`\`\``;
 
 type Factory = Awaited<ReturnType<typeof explorationsFactory>>;
@@ -137,25 +136,23 @@ test("its answer is read from its last JSON block, fenced or not", () => {
   assert.equal(lastJson("no json here"), null);
 });
 
-const LONG = `\`\`\`json
-{"point": {"area": "product", "what": "Readings arrive hours apart today, not every minute, so after 10 minutes nearly every unit on the owner's Home would show the red line all day long, every day.", "todo": "Find out how often a real unit sends a reading.", "why": "Short.", "steps": ["The owner opens the app.", "Every unit shows the red line."], "rule": "Try it with figures"}, "smaller": []}
+const UNFOUNDED = `\`\`\`json
+{"point": {"area": "product", "what": "Readings arrive hours apart, so every unit shows the red line all day.", "todo": "Find out how often a real unit sends a reading.", "why": "Short.", "rule": "Try it with figures"}}
 \`\`\``;
 
-test("a point is short enough to read at a glance; a longer one is asked for again, fixed, once", async () => {
-  assert.deepEqual(POINT_LIMITS, {
-    what: 110,
-    step: 90,
-    todo: 120,
-    change: 140,
-    why: 160,
-  });
-  assert.equal(readAnswer(LONG), null);
-  assert.match(pointProblem(LONG) ?? "", /`what` at most 110 letters/);
+test("a long point is taken whole; one without a principle is asked for again, fixed, once", async () => {
+  const long = POINT.replace(
+    "Write full on the full ones.",
+    "Write full on the full ones. ".repeat(20).trim(),
+  );
+  assert.ok(readAnswer(long)?.point);
+  assert.equal(pointProblem(long), null);
+  assert.match(pointProblem(UNFOUNDED) ?? "", /`rule` must name/);
   assert.equal(pointProblem(POINT), null);
   assert.equal(pointProblem("no json"), null);
   const factory = await explorationsFactory([
     changeTurn,
-    { calls: [], reply: LONG },
+    { calls: [], reply: UNFOUNDED },
     { calls: [], reply: POINT },
   ]);
   try {

@@ -28,13 +28,7 @@ import { boardText } from "./board-things.ts";
 import { planReading } from "./card.ts";
 import { houseRulesOf } from "./expert-files.ts";
 import { productPicture } from "./product-picture.ts";
-import {
-  allRules,
-  namesALetter,
-  type NamedRule,
-  RULEBOOKS,
-  ruleOf,
-} from "./expert-rules.ts";
+import { namesALetter, type NamedRule, ruleOf } from "./expert-rules.ts";
 
 // What it is asked: by the team (@Expert), or by Doodle, on the team's word
 // or at a moment its own SKILL.md names.
@@ -72,7 +66,7 @@ export function expertPrompt(
     "## Your points before, and what the team did (never raise them again)",
     ...beforeLines(said),
     "",
-    "## The team's house rules (they decided these; they win over your rulebook)",
+    "## The team's house rules (they decided these; they win over your own judgement)",
     ...(rules.length > 0 ? rules : ["(none yet)"]),
     "",
     "## The products",
@@ -81,7 +75,7 @@ export function expertPrompt(
 }
 
 function momentWords({ asked }: Moment): string {
-  return `You are asked, in the chat: "${asked}". Answer that, as one point, even when it is below your bar.`;
+  return `You are asked, in the chat: "${asked}". Answer that, as one point, even when nothing would really hurt.`;
 }
 
 const WHO: Record<Said["from"], string> = {
@@ -136,12 +130,11 @@ function picturesOf(root: string, exploration: string, key: string): string[] {
 }
 
 // What it works from: its files (the expert/ folder of the skills, and a
-// project's own in factory/expert/, which wins), then its guides on how it
-// answers and its rulebooks for product, screens and tech (rules from
-// published sources, named by id), in the team's language.
+// project's own in factory/expert/, which wins), then its guides on the talk
+// and on how it answers, in the team's language.
 export function expertGuide(root: string): string {
   const files = instructionsOf(guideFiles(root, "expert"));
-  const guides = ["expert.md", "expert-answer.md", ...Object.values(RULEBOOKS)]
+  const guides = ["expert.md", "expert-answer.md"]
     .map((name) => readFileSync(join(guidesFolder, name), "utf8"))
     .join("\n\n");
   return inLanguage(`${files}\n\n${guides}`);
@@ -179,61 +172,43 @@ export const LOOK_RIGHTS = {
 const area = z.enum(EXPERT_AREAS).catch("product");
 const words = z.string().trim().min(1);
 
-// How long a point's parts may be, so the card reads at a glance: what
-// goes wrong in one sentence, the example in two to four short steps, the
-// suggestion, and why.
-export const POINT_LIMITS = {
-  what: 110,
-  step: 90,
-  todo: 120,
-  change: 140,
-  why: 160,
-} as const;
-export const STEPS = { min: 2, max: 4 } as const;
-
-// The JSON block it ends with: its one point, or none; `limit` refuses a
-// point longer than POINT_LIMITS.
-function answerSchemaOf(limit: boolean) {
-  const most = (key: keyof typeof POINT_LIMITS) =>
-    limit ? words.max(POINT_LIMITS[key]) : words;
-  return z.object({
-    point: z
-      .object({
-        area,
-        what: most("what"),
-        todo: most("todo"),
-        change: most("change").nullish(),
-        preview: z.object({ title: words.max(60), diagram: words }).nullish(),
-        why: most("why"),
-        rule: z
-          .union([
-            z.string(),
-            z.object({
-              name: z.string().nullish(),
-              says: z.string().nullish(),
-              link: z.string().nullish(),
-            }),
-          ])
-          .nullish(),
-        steps: z.array(z.string()).nullish(),
-        on: z.string().nullish(),
-        source: z.string().nullish(),
-      })
-      .nullable(),
-    options: z
-      .array(
-        z.object({
-          choice: z.string(),
-          option: z.string(),
-          note: z.string().trim().min(1).max(220),
-        }),
-      )
-      .max(6)
-      .optional()
-      .default([]),
-  });
-}
-const answerSchema = answerSchemaOf(true);
+// The JSON block it ends with: its one point, or none. How long a part is
+// is the card's to show, not a limit here.
+const answerSchema = z.object({
+  point: z
+    .object({
+      area,
+      what: words,
+      todo: words,
+      change: words.nullish(),
+      preview: z.object({ title: words, diagram: words }).nullish(),
+      why: words,
+      rule: z
+        .union([
+          z.string(),
+          z.object({
+            name: z.string().nullish(),
+            says: z.string().nullish(),
+            link: z.string().nullish(),
+          }),
+        ])
+        .nullish(),
+      steps: z.array(z.string()).nullish(),
+      on: z.string().nullish(),
+      source: z.string().nullish(),
+    })
+    .nullable(),
+  options: z
+    .array(
+      z.object({
+        choice: z.string(),
+        option: z.string(),
+        note: z.string().trim().min(1),
+      }),
+    )
+    .optional()
+    .default([]),
+});
 export type ExpertAnswer = z.infer<typeof answerSchema>;
 
 // Its answer read; null when there is no JSON block that fits.
@@ -242,14 +217,13 @@ export function readAnswer(text: string): ExpertAnswer | null {
   return parsed.success ? parsed.data : null;
 }
 
-// What to tell it when its point fits but breaks how a point is said: a
-// part too long, no rule from the rulebooks (or one that is not there), a
-// prototype named by its letter; null when it is fine.
+// What to tell it when its point fits but breaks how a point is said: no
+// principle with a page to read it up, or a prototype named by its letter;
+// null when it is fine.
 export function pointProblem(text: string): string | null {
-  const parsed = answerSchemaOf(false).safeParse(lastJson(text));
-  const point = parsed.success ? parsed.data.point : null;
+  const point = readAnswer(text)?.point;
   if (!point) return null;
-  const problems = [...tooLongParts(point), ...unfounded(point)];
+  const problems = unfounded(point);
   return problems.length > 0
     ? `Say the same point again, ending with the same JSON block, fixed: ${problems.join("; ")}.`
     : null;
@@ -264,40 +238,18 @@ type PointWords = {
   rule?: NamedRule | null;
 };
 
-const LONGEST: (keyof Omit<typeof POINT_LIMITS, "step">)[] = [
-  "what",
-  "todo",
-  "change",
-  "why",
-];
-
-function tooLongParts(point: PointWords): string[] {
-  const long = LONGEST.filter(
-    (key) => (point[key]?.length ?? 0) > POINT_LIMITS[key],
-  ).map((key) => `\`${key}\` at most ${String(POINT_LIMITS[key])} letters`);
-  const steps = point.steps ?? [];
-  if (steps.some((step) => step.length > POINT_LIMITS.step))
-    long.push(`each step at most ${String(POINT_LIMITS.step)} letters`);
-  return long;
-}
-
 function unfounded(point: PointWords): string[] {
   const problems: string[] = [];
-  if (!ruleOf(allRules(), point.rule))
+  if (!ruleOf(point.rule))
     problems.push(
-      "`rule` must name the established principle it rests on: an example rule's id, or an object with its `name`, its `says` in plain words and a `link` (look it up online) where the team can read it up; without one, post no point",
-    );
-  const steps = (point.steps ?? []).filter((step) => step.trim());
-  if (steps.length < STEPS.min || steps.length > STEPS.max)
-    problems.push(
-      `\`steps\` must tell what happens as a concrete example, ${String(STEPS.min)} to ${String(STEPS.max)} short steps from the person's side`,
+      "`rule` must name the established principle it rests on, with its `name`, what it `says` in plain words and a `link` (look it up online) where the team can read it up; without one, post no point",
     );
   const words = [
     point.what,
     point.todo,
     point.change ?? "",
     point.why,
-    ...steps,
+    ...(point.steps ?? []),
   ];
   if (words.some(namesALetter))
     problems.push(

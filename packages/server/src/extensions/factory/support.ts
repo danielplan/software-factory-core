@@ -16,12 +16,7 @@ import { boardButtons } from "./support-board-buttons.ts";
 const GUIDE = [
   "**Factory** (`/factory`): the board (Backlog, To do, In progress, Review, Done).",
   "The builder builds the cards in To do and opens a pull request once its checks pass; a card it gets stuck on waits at the top, under Stuck.",
-  "When something seems stuck, find out first: `factory_health`, then `look_at_card`;",
-  "explain in plain words what is built, what is not and why it stopped, and what you would do.",
-  "Here you may use up to 120 words.\n\nYou can press the board's buttons for them:",
-  "`pause_card`, `resume_card`, `back_to_todo`, `take_back_card`, `close_card`,",
-  "`merge_card` (their yes in this chat is their Merge click), `resolve_conflict`, `stop_merge`, `ask_for_change`,",
-  "`set_card_type`, `read_board_again`, `switch_builder`; and `answer_card` on a stuck one.",
+  "`look_at_card` says where a card stands, and the page's buttons for the board are yours to press.",
   "When the board and where the card is tracked disagree (a card in a column the builder does not hold it in, a stuck mark left on a card that is not stuck),",
   "`move_card`, `clear_stuck_mark` and `comment_on_card` set it right; prefer a button when one fits.",
 ].join(" ");

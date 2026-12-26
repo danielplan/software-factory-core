@@ -17,7 +17,7 @@ test("Doodle reads how it works first, its tools last, with example cards, and K
   const names = doodleFiles("/nowhere").map((file) => file.name);
   assert.equal(names[0], "SKILL.md");
   assert.equal(names.at(-1), "tools.md");
-  assert.ok(names.includes("docs/showing.md"));
+  assert.ok(names.includes("docs/in-kobble.md"));
   assert.ok(names.includes("cards/two-answers.html"));
   const text = doodleInstructionFiles("/nowhere");
   assert.match(text, /\*\*run the app\*\* is run_app/);

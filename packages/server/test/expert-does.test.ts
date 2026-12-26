@@ -19,7 +19,11 @@ const POINT = {
   change: "I'd add the reminder to Mia's day, with a note.",
   why: "She forgets the basket by night.",
   steps: ["Mia fills the basket.", "Nothing reminds her."],
-  rule: "WCAG 1.4.1",
+  rule: {
+    name: "WCAG 1.4.1",
+    says: "Colour and contrast are easy to see.",
+    link: "https://www.w3.org/TR/WCAG21/",
+  },
   on: "card-1",
 };
 const lookAt = (point: object) =>

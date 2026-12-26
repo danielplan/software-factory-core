@@ -100,7 +100,7 @@ test("the hand-off explains each named part of a screen in one line", () => {
 });
 
 // Card #675: a bug is tried out in the running product before a card is
-// written, by a person's own coding agent and by Sieve, with one method.
+// written, by a person's own coding agent (Sieve has its own short guide).
 
 test("try-out names its steps, its copy, its cleanup and where Sieve stops", () => {
   const skill = readFileSync(join(skillsFolder, "try-out", "SKILL.md"), "utf8");
@@ -125,7 +125,6 @@ test("try-out names its steps, its copy, its cleanup and where Sieve stops", () 
     /Never press buttons in someone's open work or the live app/,
   );
   assert.match(text, /Stay with this feature/);
-  assert.match(text, /When Sieve runs this, it stops after step 8/);
   assert.match(text, /does not replace `try-it`/);
 });
 

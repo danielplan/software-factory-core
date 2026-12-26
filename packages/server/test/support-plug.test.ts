@@ -9,7 +9,7 @@ import { KobbleStore } from "@software-factory/core";
 import { KOBBLE_EXTENSIONS, KOBBLE_MODULES } from "../src/app/modules.ts";
 import { servePlugged } from "../src/app/plug-board.ts";
 import type { Host } from "../src/plugs/extension.ts";
-import { placeIn } from "../src/kobble/support-tools.ts";
+import { placeIn } from "../src/kobble/support-places.ts";
 import { plugsGuide } from "../src/kobble/support-plug.ts";
 import { Refused } from "../src/refused.ts";
 
@@ -118,4 +118,8 @@ test("a signal goes only to a kobold whose extension is installed; places are on
   assert.equal(placeIn(" /settings ", []), "/settings");
   assert.throws(() => placeIn("/explore/X-1", []), /not a place in Kobble now/);
   assert.throws(() => placeIn("explore", ["explore"]), /not a place/);
+  // The addresses people see count too, while the page's extension is on.
+  assert.equal(placeIn("/explorations/X-1", ["explore"]), "/explorations/X-1");
+  assert.equal(placeIn("/marketplace", []), "/marketplace");
+  assert.throws(() => placeIn("/factory", []), /not a place/);
 });

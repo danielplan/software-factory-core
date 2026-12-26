@@ -34,20 +34,20 @@ test("a bug that is seen: the steps, what happened, the pictures that exist, oth
     [["O-1", "The total ignores the discount", false]],
   );
   assert.equal(closed.length, 1);
-  // Read-only, the browser the only other tool, in the copy, 15 minutes.
+  // Read-only, the browser the only other tool, in the copy, stopped only when it hangs.
   const [run] = runs;
   assert.ok(run);
   assert.equal(run.readOnly, true);
   assert.deepEqual(run.tools, ["Read", "Grep", "Glob"]);
   assert.equal(run.mcp?.name, "browser");
-  assert.equal(run.timeLimitMs, 15 * 60_000);
+  assert.equal(run.timeLimitMs, 60 * 60_000);
   assert.match(run.cwd, /copy$/);
   assert.match(run.prompt, /The basket is empty after a reload/);
   assert.match(run.prompt, /running at http:\/\/localhost:20099/);
   assert.match(run.prompt, /scratch.*<what>\.png/);
   assert.match(run.instructions ?? "", /You are Sieve/);
-  assert.match(run.instructions ?? "", /# The try-out skill/);
-  assert.match(run.instructions ?? "", /Use a copy/);
+  assert.match(run.instructions ?? "", /# Trying a bug out/);
+  assert.match(run.instructions ?? "", /in a copy of its own/);
 });
 
 test("what works is Not seen, with what was tried and what it would need, and no bug made up", async () => {
