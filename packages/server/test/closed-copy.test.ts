@@ -143,3 +143,29 @@ test("the guard is added once, after what was asked of Node already", () => {
     first.NODE_OPTIONS ?? "",
   );
 });
+
+// A name server on this computer that answers every question with one
+// reserved number, as a mail library that looks addresses up itself asks.
+const LOOKED_UP = `
+import dgram from "node:dgram";
+import dns from "node:dns";
+import net from "node:net";
+const server = dgram.createSocket("udp4");
+server.on("message", (asked, from) => {
+  const answer = Buffer.from([0xc0, 0x0c, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 192, 0, 2, 7]);
+  const question = asked.subarray(12, asked.indexOf(0, 12) + 5);
+  const head = Buffer.from([asked[0], asked[1], 0x81, 0x80, 0, 1, 0, 1, 0, 0, 0, 0]);
+  server.send(Buffer.concat([head, question, answer]), from.port, from.address);
+});
+await new Promise((done) => server.bind(0, "127.0.0.1", done));
+const resolver = new dns.Resolver();
+resolver.setServers(["127.0.0.1:" + server.address().port]);
+const [address] = await new Promise((done) => resolver.resolve4("smtp.example.invalid", (_, found) => done(found)));
+server.close();
+await new Promise((done) => net.connect(587, address).on("error", (e) => done(console.log(e.message))));
+`;
+
+test("a service looked up by the program is still named in the refusal", () => {
+  const said = runIn(closedEnv(copyFolder(), {}), LOOKED_UP);
+  assert.match(said, /not smtp\.example\.invalid:587;/);
+});

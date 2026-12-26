@@ -9,6 +9,7 @@
 // Not covered: programs that are not Node (curl, a Python script), UDP, and
 // what a page loads by itself in the browser.
 
+import dns from "node:dns";
 import { existsSync, realpathSync } from "node:fs";
 import net from "node:net";
 import { hostname, networkInterfaces } from "node:os";
@@ -102,7 +103,23 @@ function target(args) {
   };
 }
 
-function sentence({ host, port }) {
+// Which name a number was looked up for: a library that looks the address up
+// itself (Nodemailer) connects by number, and the refusal names the service.
+const names = new Map();
+
+function rememberNames(method) {
+  const real = dns.Resolver.prototype[method];
+  dns.Resolver.prototype[method] = function (name, ...rest) {
+    const done = rest.pop();
+    return real.call(this, name, ...rest, (error, found) => {
+      for (const address of found ?? []) names.set(address, name);
+      done(error, found);
+    });
+  };
+}
+
+function sentence({ host: called, port }) {
+  const host = names.get(called) ?? called;
   const twin = existsSync(join(process.cwd(), "src", "outside", "email.ts"))
     ? "src/outside/email.ts"
     : "src/outside/email.ts of the NestJS kit's starter";
@@ -119,6 +136,8 @@ function guard() {
     delete env[name.toLowerCase()];
   }
   delete env.NODE_USE_ENV_PROXY;
+  rememberNames("resolve4");
+  rememberNames("resolve6");
   const said = new Set();
   const connect = net.Socket.prototype.connect;
   net.Socket.prototype.connect = function (...args) {
