@@ -36,7 +36,7 @@ export const explorations: PageModule = {
       sidebar: {
         group: "work",
         icon: <FlaskConical aria-hidden />,
-        color: "var(--explore)",
+        color: "var(--stage-planning)",
         Count,
       },
       // An exploration fills the whole window: its canvas needs the room,

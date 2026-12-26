@@ -42,6 +42,15 @@ const pastSchema = z.object({
   }),
 });
 
+const runSchema = z.object({
+  id: z.number(),
+  name: z.string(),
+  state: z.enum(["running", "done", "failed"]),
+  url: z.string(),
+  said: z.string().nullable(),
+  again: z.boolean(),
+});
+
 export const releasesViewSchema = z.discriminatedUnion("connected", [
   z.object({ connected: z.literal(false), problem: z.string() }),
   z.object({
@@ -51,11 +60,18 @@ export const releasesViewSchema = z.discriminatedUnion("connected", [
     coming: z.object({
       merged: z.array(mergedSchema),
       next: z.string().nullable(),
+      suggested: z.string().nullable(),
+      chosen: z.boolean(),
       why: z.string().nullable(),
       declared: z.string().nullable(),
+      raises: z.boolean(),
       notes: notesSchema.nullable(),
+      written: z.boolean(),
+      packing: z.boolean(),
+      seen: z.string(),
     }),
     past: z.array(pastSchema),
+    runs: z.array(runSchema),
     raising: z.string().nullable(),
     hook: z.boolean(),
     after: z

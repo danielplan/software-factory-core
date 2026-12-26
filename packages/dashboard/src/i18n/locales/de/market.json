@@ -70,7 +70,7 @@
   },
   "stages": {
     "build": "Fabrik",
-    "explore": "Erkundungen",
+    "explore": "Planung",
     "signals": "Signale",
     "done": "Fertig",
     "release": "Release"
@@ -99,7 +99,7 @@
       "about": "Das Board, auf dem Arbeit gebaut wird, von offen bis fertig."
     },
     "explorations": {
-      "name": "Erkundungen",
+      "name": "Planung",
       "about": "Erkunde eine Idee mit dem Kobold, bevor etwas gebaut wird."
     },
     "signals": {
@@ -115,7 +115,7 @@
       "about": "Personas leben ein paar Tage in der App und sagen dir, was nicht geht."
     },
     "releases": {
-      "name": "Releases",
+      "name": "Auslieferung",
       "about": "Zahlen und Notizen zu jedem Release deines Produkts."
     },
     "github": {
@@ -129,10 +129,6 @@
     "local": {
       "name": "Dieser Computer",
       "about": "Karten und Code nur auf diesem Computer, ganz ohne Konto."
-    },
-    "retrospectives": {
-      "name": "Retrospektiven",
-      "about": "Schaut zurück, wie jede Karte gebaut wurde, und meldet, was seltsam lief."
     }
   },
   "staysIn": {

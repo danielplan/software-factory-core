@@ -6,27 +6,23 @@ import type { ReleaseNotes } from "@software-factory/core";
 import { Refused } from "../src/refused.ts";
 import { empty, request, routesOf, type World } from "./releases-world.ts";
 
-// The Releases page's routes with a stand-in GitHub CLI and a stand-in
-// kobold (releases-world.ts): the coming release (no kobold asked until the
-// team prepares it), the past ones, preparing a release and making one.
+// The Shipping page's routes with a stand-in GitHub CLI and a stand-in
+// kobold (releases-world.ts): what would ship (packed by Parcel, else from
+// the cards), the past releases, and shipping.
 
-test("reading the page asks no kobold; Prepare does, and the page then shows its number", async () => {
+test("before Parcel packed, the page shows the number and the notes from the cards; once packed, its own", async () => {
   const world = { ...empty(), requests: [request(2), request(1)] };
-  const { get, prepare, seen, told } = routesOf(world, {
+  const { get, pack, seen, told } = routesOf(world, {
     act: true,
     why: "Because.",
   });
   const before = await get();
   assert.ok(before.connected);
-  assert.equal(before.coming.next, null);
+  assert.equal(before.coming.next, "0.1.0");
   assert.equal(before.coming.why, null);
-  assert.equal(seen.length, 0, "no kobold before Prepare");
-  assert.deepEqual(await prepare(), {
-    next: "0.1.0",
-    why: "Because.",
-    declared: null,
-    notes: null,
-  });
+  assert.equal(before.coming.written, false);
+  assert.equal(before.coming.notes?.en.length, 2);
+  await pack();
   assert.deepEqual(told, ["releases"]);
   const view = await get();
   assert.ok(view.connected);
@@ -35,10 +31,10 @@ test("reading the page asks no kobold; Prepare does, and the page then shows its
     view.coming.merged.map((one) => one.number),
     [1, 2],
   );
-  assert.equal(view.coming.next, "0.1.0");
   assert.equal(view.coming.why, "Because.");
+  assert.equal(view.coming.packing, false);
   assert.deepEqual(view.past, []);
-  assert.equal(seen.length, 1);
+  assert.equal(seen.length, 1, "packed once, and reading asks nothing again");
 });
 
 test("only pull requests merged after the last tag are listed, typed by their card's label", async () => {
@@ -71,11 +67,11 @@ test("only pull requests merged after the last tag are listed, typed by their ca
     after: ["sha2", "sha3"],
     issues: [{ number: 102, labels: [{ name: "type: feature" }] }],
   };
-  const { get, prepare, seen, asked } = routesOf(world, {
+  const { get, pack, seen, asked } = routesOf(world, {
     act: false,
     why: "Only fixes and improvements since 1.4.2",
   });
-  await prepare();
+  await pack();
   const view = await get();
   assert.ok(view.connected);
   assert.equal(view.last, "1.4.2");
@@ -101,8 +97,7 @@ test("only pull requests merged after the last tag are listed, typed by their ca
       args.some((one) => one.endsWith("compare/v1.4.2...main")),
     ),
   );
-  assert.equal(seen.length, 1);
-  await prepare();
+  await pack();
   await get();
   assert.equal(seen.length, 1, "the same work is judged once");
 });
@@ -114,14 +109,12 @@ test("something to act on raises the middle number", async () => {
     requests: [request(5)],
     after: ["sha5"],
   };
-  const { get, prepare } = routesOf(world, {
+  const { coming, pack } = routesOf(world, {
     act: true,
     why: "Something changes for people: x",
   });
-  await prepare();
-  const view = await get();
-  assert.ok(view.connected);
-  assert.equal(view.coming.next, "1.5.0");
+  await pack();
+  assert.equal((await coming()).next, "1.5.0");
 });
 
 test("nothing new since the last release: an empty list, no kobold asked, nothing to release", async () => {
@@ -131,30 +124,38 @@ test("nothing new since the last release: an empty list, no kobold asked, nothin
     requests: [request(1)],
     after: [],
   };
-  const { get, post, prepare, seen } = routesOf(world, "fails");
+  const { get, pack, call, seen } = routesOf(world, "fails");
+  await pack();
   const view = await get();
   assert.ok(view.connected);
   assert.deepEqual(view.coming.merged, []);
-  assert.equal(view.coming.why, null);
-  await assert.rejects(prepare(), /Nothing was merged since 1.4.3/);
+  assert.equal(view.coming.next, null);
   assert.equal(seen.length, 0);
-  await assert.rejects(post("1.4.4"), /Nothing was merged since 1.4.3/);
+  await assert.rejects(
+    call("POST /api/releases", { number: "1.4.4", seen: "x" }),
+    /Nothing was merged since 1.4.3/,
+  );
+  await assert.rejects(
+    call("POST /api/releases/change", { line: "Shorter" }),
+    /Nothing was merged since 1.4.3/,
+  );
 });
 
-test("when the kobold cannot judge, Prepare suggests the next patch without a reason", async () => {
+test("when Parcel cannot judge, the next patch and the cards' notes can still ship", async () => {
   const world = {
     ...empty(),
     tags: ["v1.4.3"],
     requests: [request(5)],
     after: ["sha5"],
   };
-  const { prepare } = routesOf(world, "fails");
-  assert.deepEqual(await prepare(), {
-    next: "1.4.4",
-    why: null,
-    declared: null,
-    notes: null,
-  });
+  const { coming, pack, post, seen } = routesOf(world, "fails");
+  await pack();
+  const shown = await coming();
+  assert.equal(shown.next, "1.4.4");
+  assert.equal(shown.why, null);
+  assert.equal(shown.written, false);
+  assert.deepEqual(await post("1.4.4"), { number: "1.4.4" });
+  assert.equal(seen.length, 1, "not asked again for the same work right away");
 });
 
 test("Release now makes the tag on the main branch and the release with its notes, and tells the page", async () => {
@@ -169,13 +170,13 @@ test("Release now makes the tag on the main branch and the release with its note
     ],
     after: ["sha5"],
   };
-  const { post, prepare, asked, told, seen } = routesOf(world, {
+  const { post, pack, asked, told, seen } = routesOf(world, {
     act: false,
     why: "Only fixes",
   });
-  await prepare();
+  await pack();
   assert.deepEqual(await post(" 1.4.4 "), { number: "1.4.4" });
-  assert.equal(seen.length, 1, "Release now asks no kobold again");
+  assert.equal(seen.length, 1, "Ship asks no kobold again");
   const create = asked.find((args) => args[0] === "release");
   assert.ok(create);
   assert.deepEqual(create.slice(0, 8), [
@@ -185,7 +186,7 @@ test("Release now makes the tag on the main branch and the release with its note
     "--repo",
     "acme/shop",
     "--target",
-    "main",
+    "main-sha",
     "--title",
   ]);
   assert.equal(create[8], "1.4.4");
@@ -224,7 +225,9 @@ test("a refusal from GitHub comes back as a plain refusal", async () => {
     requests: [request(5)],
     refuse: "HTTP 403: Resource not accessible",
   };
-  const { post, told } = routesOf(world, { act: false, why: "x" });
+  const { post, told, pack } = routesOf(world, { act: false, why: "x" });
+  await pack();
+  told.length = 0;
   await assert.rejects(post("0.1.0"), (error) => {
     assert.ok(error instanceof Refused);
     assert.match(error.message, /Resource not accessible/);
@@ -244,7 +247,7 @@ test("without a connected repository the Settings message comes back", async () 
   await assert.rejects(post("1.0.0"), /Connect one in \[Settings\]/);
 });
 
-test("Prepare drafts the notes in English, Italian and German; Release now folds them into one text", async () => {
+test("Parcel drafts the notes in English, Italian and German; Ship folds them into one text", async () => {
   const world = {
     ...empty(),
     tags: ["v1.4.3"],
@@ -256,15 +259,13 @@ test("Prepare drafts the notes in English, Italian and German; Release now folds
     it: [{ kind: "New", title: "Esporta.", text: "Salva la lista." }],
     de: [{ kind: "New", title: "Export.", text: "Liste speichern." }],
   };
-  const { get, post, prepare, asked, seen } = routesOf(world, {
+  const { coming, post, pack, asked, seen } = routesOf(world, {
     act: false,
     why: "Only new things",
     notes,
   });
-  assert.deepEqual((await prepare()).notes, notes);
-  const view = await get();
-  assert.ok(view.connected);
-  assert.deepEqual(view.coming.notes, notes);
+  await pack();
+  assert.deepEqual((await coming()).notes, notes);
   await post("1.4.4");
   assert.equal(seen.length, 1);
   const body = String(asked.find((args) => args[0] === "release")?.[10]);
@@ -277,26 +278,6 @@ test("Prepare drafts the notes in English, Italian and German; Release now folds
     /<details lang="it">\n<summary>Italiano<\/summary>\n\n- New: \*\*Esporta\.\*\* Salva la lista\./,
   );
   assert.match(body, /<details lang="de">/);
-});
-
-test("Release now after a restart asks the kobold for the notes then", async () => {
-  const world = {
-    ...empty(),
-    tags: ["v1.4.3"],
-    requests: [request(5)],
-    after: ["sha5"],
-  };
-  const { post, seen, asked } = routesOf(world, {
-    act: false,
-    why: "Only fixes",
-    notes: { en: [{ kind: "Changed", title: "Faster.", text: "" }] },
-  });
-  await post("1.4.4");
-  assert.equal(seen.length, 1);
-  assert.match(
-    String(asked.find((args) => args[0] === "release")?.[10]),
-    /- Changed: \*\*Faster\.\*\*\n/,
-  );
 });
 
 test("past releases give their notes by language", async () => {
@@ -340,11 +321,12 @@ test("the code's version, when ahead of the last release, is the number, and the
       "packages/core/src/version.ts": 'export const CORE_VERSION = "0.15.6";\n',
     },
   };
-  const { get, post, prepare, asked, seen } = routesOf(world, {
+  const { get, post, pack, coming, asked, seen } = routesOf(world, {
     act: true,
     why: "Something changes for people: x",
   });
-  const answer = await prepare();
+  await pack();
+  const answer = await coming();
   assert.equal(answer.next, "0.15.6", "not 0.16.0: the code says 0.15.6");
   assert.equal(answer.why, null, "a reason for a minor is not shown");
   assert.match(
@@ -374,7 +356,7 @@ test("a version in the code that is not ahead of the last release leaves the num
     after: ["sha5"],
     files: { "package.json": JSON.stringify({ version: "1.4.3" }) },
   };
-  const { get, prepare, asked } = routesOf(world, {
+  const { get, asked, post } = routesOf(world, {
     act: false,
     why: "Only fixes",
   });
@@ -382,13 +364,8 @@ test("a version in the code that is not ahead of the last release leaves the num
   await get();
   await get();
   assert.equal(reads().length, 2, "the two files, read once");
-  assert.deepEqual(await prepare(), {
-    next: "1.4.4",
-    why: "Only fixes",
-    declared: null,
-    notes: null,
-  });
-  assert.equal(reads().length, 4, "Prepare reads the code again");
+  await post("1.4.4");
+  assert.equal(reads().length, 4, "shipping reads the code again");
 });
 
 test("a number the team types that goes up another way gets no kobold's reason on the release", async () => {
@@ -398,11 +375,11 @@ test("a number the team types that goes up another way gets no kobold's reason o
     requests: [request(5)],
     after: ["sha5"],
   };
-  const { post, prepare, asked } = routesOf(world, {
+  const { post, pack, asked } = routesOf(world, {
     act: false,
     why: "Only fixes",
   });
-  await prepare();
+  await pack();
   await post("1.5.0");
   const body = String(asked.find((args) => args[0] === "release")?.[10]);
   assert.doesNotMatch(body, /software-factory:why/);
@@ -415,11 +392,11 @@ test("after Release the page shows the new last release and no number of the one
     requests: [request(5)],
     after: ["sha5"],
   };
-  const { get, post, prepare } = routesOf(world, {
+  const { get, post, pack } = routesOf(world, {
     act: false,
     why: "Only fixes",
   });
-  await prepare();
+  await pack();
   await post("1.4.4");
   // Nothing was merged since the new tag.
   world.after = [];

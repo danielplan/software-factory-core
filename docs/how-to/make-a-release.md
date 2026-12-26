@@ -8,7 +8,7 @@ A project installs the core straight from this repository, at the tag of a
 release, and `software-factory upgrade` brings its factory to that version.
 What a release brings for the team lives in the notes of its GitHub release
 ([decision 0016](../decisions/0016-release-notes-on-github-releases.md)),
-made on Kobble's own Releases page: this repository is a product its own
+made on Kobble's own Shipping page: this repository is a product its own
 factory releases like any other.
 
 1. **Migrations.** Every change a company would have to make by hand has its
@@ -24,12 +24,12 @@ factory releases like any other.
    You may raise it in a pull request of your own before; then that is the
    number Release takes.
 4. **The release and its notes.** In Kobble, on this repository's factory,
-   open the Releases page and press **Prepare the release**: the kobold
-   reads the pull requests merged since the last release and drafts the
-   notes, in English, with the same notes in Italian and German. The number
+   open the Shipping page: Parcel has packed the next version from the pull
+   requests merged since the last release, with the notes in English,
+   Italian and German. The number
    is `CORE_VERSION` as it is on main while that is higher than the last
-   release; else the kobold's suggestion, which you may change. Press
-   **Release**. When `CORE_VERSION` on main is not ahead of the last release,
+   release; else Parcel's suggestion, which you may change. Press
+   **Ship**. When `CORE_VERSION` on main is not ahead of the last release,
    the page first raises it itself ("Raising the version in the code to
    x.y.z"): it opens the one-line pull request `Version x.y.z` (branch
    `version-x.y.z`), merges it and waits until main says the number. Only then
@@ -37,13 +37,13 @@ factory releases like any other.
    release with the notes. If the pull request cannot be made or merged, the
    release is refused in plain words ("The code still says 0.15.37. Raise
    CORE_VERSION to 0.15.38 first.") and nothing is tagged; raise it by hand
-   and press Release again. To change a word afterwards, edit the release on
+   and press Ship again. To change a word afterwards, edit the release on
    GitHub, keeping its shape (below).
 5. **Publish.** Kobble's own factory does this by itself, as its
    `release.after` hook (`factory/factory.json`,
    [decision 0061](../decisions/0061-a-project-hooks-into-its-releases.md)):
    in a clean copy at the tag, `npm ci` then `npm run release -- --push`.
-   The Releases page shows it running, done, or failed with **Run again**.
+   The Shipping page shows it running, done, or failed with **Run again**.
    The script checks that the tag's `CORE_VERSION` is the number of the
    GitHub release (the hook passes it as `FACTORY_VERSION`; if not, it says
    which step to fix) and that the release `v<version>` has its notes in

@@ -54,7 +54,8 @@ export type Effort = "low" | "medium" | "high" | "xhigh" | "max";
 
 // The visible factory agents. Runs that do not name one use Sprocket's
 // settings, which keeps existing integrations working while they migrate.
-export type AgentId = "support" | "explorer" | "builder" | "tester" | "sorter";
+export type AgentId =
+  "support" | "explorer" | "builder" | "tester" | "releaser" | "sorter";
 
 export type Mcp = {
   name: string;

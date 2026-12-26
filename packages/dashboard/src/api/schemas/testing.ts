@@ -1,8 +1,7 @@
 // What the Testing pages read: the tests and the personas there are (GET
-// /api/kobble/testing), Mimic's story for a new test (GET
-// /api/kobble/testing/draft?persona=), one test (GET
-// /api/kobble/testing/test?id=) and a test once it is started (POST
-// /api/kobble/testing).
+// /api/kobble/testing), Mimic's plan of a new run (POST
+// /api/kobble/testing/plan), one test (GET /api/kobble/testing/test?id=) and
+// a test once it is started (POST /api/kobble/testing).
 
 import { z } from "zod";
 
@@ -12,7 +11,7 @@ import {
   testStepSchema,
 } from "../../../../core/src/kobble/persona-tests.ts";
 import { kobblePersonaSchema } from "../../../../core/src/kobble/schemas.ts";
-import type { TestDraft as ServedDraft } from "../../../../server/src/extensions/testing/new-test.ts";
+import type { TestPlan as ServedPlan } from "../../../../server/src/extensions/testing/plan.ts";
 import type {
   TestPage as ServedPage,
   TestPersona as ServedPersona,
@@ -34,6 +33,9 @@ const testRowSchema = z.object({
   id: z.string(),
   title: z.string(),
   persona: testPersonaSchema.nullable(),
+  people: z.array(testPersonaSchema),
+  question: z.string().nullable(),
+  answer: z.string().nullable(),
   status: z.enum(TEST_STATUSES),
   on: z.string(),
   started: z.string().nullable(),
@@ -54,9 +56,21 @@ export const testsSchema = z.object({
 export const testPageSchema = z.object({
   test: z.object({
     ...testRowSchema.shape,
-    story: z.string(),
-    dayTitles: z.array(z.string()),
-    errors: z.array(z.object({ day: z.number(), text: z.string() })),
+    stories: z.array(
+      z.object({
+        persona: z.string(),
+        story: z.string(),
+        dayTitles: z.array(z.string()),
+        stuck: z.number().nullable(),
+      }),
+    ),
+    errors: z.array(
+      z.object({
+        day: z.number(),
+        text: z.string(),
+        persona: z.string().optional(),
+      }),
+    ),
   }),
   moments: z.array(
     z.object({
@@ -68,17 +82,27 @@ export const testPageSchema = z.object({
   other: z.array(signalRowSchema),
 }) satisfies z.ZodType<ServedPage>;
 
-const draftSchema = z.object({
-  title: z.string(),
+const planPersonSchema = z.object({
+  id: z.string().nullable(),
+  name: z.string(),
+  place: z.string(),
+  about: z.string(),
+  face: faceSchema,
   story: z.string(),
   days: z.array(testDaySchema),
-  product: z.string().nullable(),
-  app: z.string().nullable(),
   locale: z.string().nullable(),
   timeZone: z.string().nullable(),
-}) satisfies z.ZodType<ServedDraft>;
+});
 
-export const draftAnswerSchema = z.object({ draft: draftSchema });
+const planSchema = z.object({
+  title: z.string(),
+  question: z.string(),
+  product: z.string().nullable(),
+  app: z.string().nullable(),
+  people: z.array(planPersonSchema),
+}) satisfies z.ZodType<ServedPlan>;
+
+export const planAnswerSchema = z.object({ plan: planSchema });
 
 export const startedSchema = z.object({
   test: z.object({ id: z.string() }),
@@ -88,4 +112,4 @@ export type TestRow = z.infer<typeof testRowSchema>;
 export type TestPersona = z.infer<typeof testPersonaSchema>;
 export type TestPage = z.infer<typeof testPageSchema>;
 export type TestMoment = TestPage["moments"][number];
-export type TestDraft = z.infer<typeof draftSchema>;
+export type TestPlan = z.infer<typeof planSchema>;

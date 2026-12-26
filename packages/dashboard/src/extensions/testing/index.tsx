@@ -1,5 +1,5 @@
-// Testing on the page: its page (/testing, /testing/new, /testing/<test>),
-// in the sidebar's Work group after the Factory. The app mounts it only
+// Testing on the page: its page (/testing, /testing/<test>, /testing/persona/<id>),
+// in the sidebar's Work group after the Factory,. The app mounts it only
 // while Testing is installed.
 
 import { UserCheck } from "lucide-react";
@@ -13,8 +13,8 @@ import type { PageModule, PageProps } from "@/lib/page-module";
 
 import { TestingPage } from "./testing-page";
 
-function Page({ open }: PageProps) {
-  return <TestingPage open={open} />;
+function Page({ open, sections }: PageProps) {
+  return <TestingPage open={open} sections={sections} />;
 }
 
 // Mimic: at work while a test waits or runs.
@@ -39,7 +39,7 @@ export const testing: PageModule = {
       sidebar: {
         group: "work",
         icon: <UserCheck aria-hidden />,
-        color: "var(--merged)",
+        color: "var(--stage-testing)",
       },
       Watch,
     },

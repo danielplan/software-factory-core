@@ -22,13 +22,14 @@ const target = (asked: string[][]) =>
 
 test("a code that still says the last release: Release raises the version through a pull request first and tags its merge", async () => {
   const world = kept();
-  const { get, post, prepare, asked, told } = routesOf(world, said);
+  const { get, post, pack, coming, asked, told } = routesOf(world, said);
   const during: unknown[] = [];
   world.during = async () => {
     const view = await get();
     during.push(view.connected && view.raising);
   };
-  const answer = await prepare();
+  await pack();
+  const answer = await coming();
   assert.equal(
     answer.next,
     "0.15.38",
@@ -59,8 +60,7 @@ test("a code that still says the last release: Release raises the version throug
 
 test("when the version pull request cannot be merged, Release is refused in plain words and nothing is tagged", async () => {
   const world = { ...kept(), refuseMerge: "merge blocked by a rule" };
-  const { post, prepare, asked } = routesOf(world, said);
-  await prepare();
+  const { post, asked } = routesOf(world, said);
   await assert.rejects(
     post("0.15.38"),
     /The code still says 0\.15\.37\. Raise CORE_VERSION to 0\.15\.38 first\. .*merge blocked by a rule/,
@@ -71,8 +71,7 @@ test("when the version pull request cannot be merged, Release is refused in plai
 
 test("when main does not say the new version after the merge, nothing is tagged either", async () => {
   const world = { ...kept(), stale: true };
-  const { post, prepare, asked, get } = routesOf(world, said);
-  await prepare();
+  const { post, asked, get } = routesOf(world, said);
   await assert.rejects(
     post("0.15.38"),
     /The code still says 0\.15\.37\. Raise CORE_VERSION to 0\.15\.38 first\./,
@@ -89,8 +88,7 @@ test("a version pull request left by an earlier try is used again", async () => 
     branches: { "version-0.15.38": {} },
     pulls: [{ number: 600, branch: "version-0.15.38", state: "OPEN" }],
   };
-  const { post, prepare, asked } = routesOf(world, said);
-  await prepare();
+  const { post, asked } = routesOf(world, said);
   await post("0.15.38");
   assert.deepEqual(world.pulls, [
     { number: 600, branch: "version-0.15.38", state: "MERGED" },
@@ -108,18 +106,16 @@ test("a code already ahead of the last release makes no version pull request, as
     ...kept(),
     files: { [CORE_FILE]: 'export const CORE_VERSION = "0.15.38";\n' },
   };
-  const { post, prepare, asked } = routesOf(world, said);
-  await prepare();
+  const { post, asked } = routesOf(world, said);
   await post("0.15.38");
   assert.ok(!asked.some((args) => args[0] === "pr" && args[1] === "create"));
-  assert.equal(target(asked), "main");
+  assert.equal(target(asked), "main-sha");
 });
 
 test("a product without CORE_VERSION is tagged on main as before", async () => {
   const world: World = { ...kept(), files: {} };
-  const { post, prepare, asked } = routesOf(world, said);
-  await prepare();
+  const { post, asked } = routesOf(world, said);
   await post("0.15.38");
   assert.ok(!asked.some((args) => args[0] === "pr" && args[1] === "create"));
-  assert.equal(target(asked), "main");
+  assert.equal(target(asked), "main-sha");
 });

@@ -87,11 +87,36 @@ export type MergedRequest = {
   labels: string[];
 };
 
+// One run of the project's own CI that a release started, which rolls it
+// out.
+export type ReleaseRun = {
+  id: number;
+  // The workflow's own name.
+  name: string;
+  state: "running" | "done" | "failed";
+  // Where it is shown.
+  url: string;
+  // The lines that say why it failed; none otherwise, or when they cannot
+  // be read.
+  said: string | null;
+  // Whether this sign-in may run it again.
+  again: boolean;
+};
+
 export type CodeReleases = {
   // The repository's tags that start with these letters ("v").
   tags: (start: string) => Promise<string[]>;
   // Its releases, newest first, drafts too.
   list: () => Promise<HostRelease[]>;
+  // The main branch's latest commit. A host without it cannot say whether
+  // main moved since the next release was packed, so only what was merged
+  // tells.
+  head?: () => Promise<string>;
+  // What a release with this tag started on the host. A host without runs
+  // of its own has none.
+  runs?: (tag: string) => Promise<ReleaseRun[]>;
+  // A failed run, run again.
+  runAgain?: (id: number) => Promise<void>;
   // The pull requests merged into the main branch after this tag, oldest
   // first; all of them without a tag.
   mergedSince: (tag: string | null) => Promise<MergedRequest[]>;

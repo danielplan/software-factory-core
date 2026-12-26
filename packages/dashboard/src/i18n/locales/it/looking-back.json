@@ -1,0 +1,11 @@
+{
+  "title": "Uno sguardo indietro",
+  "about": "Dopo ogni card, Kobble guarda come è stata costruita e cosa è andato storto. I problemi del tuo prodotto finiscono in Segnali.",
+  "send": "Invia i problemi di Kobble a chi lo sviluppa",
+  "sendAbout": "In parole generiche, sulla bacheca pubblica di Kobble. Mai nomi, percorsi o dati tuoi. Spento: restano in Segnali.",
+  "found_one": "Una cosa è andata storta mentre veniva costruita.",
+  "found_other": "{{count}} cose sono andate storte mentre veniva costruita.",
+  "signal": "Segnale {{id}}",
+  "kobble": "Sulla bacheca di Kobble, {{id}}",
+  "found_many": "{{count}} cose sono andate storte mentre veniva costruita."
+}

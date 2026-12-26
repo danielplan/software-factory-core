@@ -14,15 +14,29 @@ import type { HomeInput, WaitingItem } from "./home-view.ts";
 import type { Page } from "./routes.ts";
 import type { SettingsTabName } from "./settings-tabs.ts";
 
-// What a page gets: the factory's state, and what is open in it (an
-// exploration, a persona), from the address.
+// What a page gets: the factory's state, what is open in it (an
+// exploration, a persona), from the address, and what other extensions show
+// on it.
 export type PageProps = Readonly<{
   state: FactoryState;
   open: string | null;
+  sections: ComponentType<SectionProps>[];
+}>;
+
+// What a page hands to a part another extension shows on it: the Testing
+// page's people, say. `open` is what the address names after the part.
+export type SectionProps = Readonly<{
+  open: string | null;
+  // Leaves what the address names: the page alone.
+  close: () => void;
+  // That persona's tests, as the page lists them.
+  testsOf: (persona: string) => ReactNode;
+  // Plan the next run with this persona only.
+  testWith: (persona: string) => void;
 }>;
 
 // The sidebar's groups an extension's page can sit in.
-export type SidebarGroup = "work" | "customers";
+export type SidebarGroup = "work";
 
 // How big Sprocket's window is: the bar at the bottom of the page, the
 // window over it, or the wide one in the middle of the page.
@@ -89,6 +103,8 @@ export type PageModule = {
   // Marketplace).
   id: string;
   pages: ExtensionPage[];
+  // Parts it shows on another extension's page, by that page's id.
+  sections?: Partial<Record<Page, ComponentType<SectionProps>>>;
   blocks?: HomeBlocks;
   settings?: (words: TFunction) => SettingsSection[];
 };

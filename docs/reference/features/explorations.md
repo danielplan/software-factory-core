@@ -6,7 +6,7 @@
 
 ## What it does
 
-Explorations (`/explorations`) are where the team works out what to build from
+Explorations (`/planning`) are where the team works out what to build from
 an idea: **one open talk** beside a board, with no stages and no order
 ([decision 0985](../../decisions/0985-explore-is-one-open-talk.md)).
 **Doodle** is the coach: it draws whatever helps on the board, asks one
@@ -20,7 +20,7 @@ Sprocket, from the starting points setup found, or from an issue in the
 board's Backlog (a signal: Explore on it, see [Sieve](sieve.md)). A question
 of the builder's about a card's goal opens here too
 ([goal questions](goal-questions.md)). The page of open boards:
-[the Explorations page](explorations-page.md).
+[the Planning page](explorations-page.md).
 
 ## The head
 

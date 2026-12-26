@@ -298,24 +298,7 @@ export function pretendClaude(turn: (options: RunOptions) => string | null) {
   return { claude, prompts };
 }
 
-// Up to 90 seconds, under the runner's limit for a test: a card built to its
-// end takes 6 seconds alone, and over 30 on a computer busy with other cards.
-export async function settled(work: BoardWork) {
-  for (let i = 0; i < 3600; i++) {
-    await new Promise((done) => setTimeout(done, 25));
-    const view = work.view();
-    if (
-      !view.builder.working &&
-      view.coach.working === null &&
-      !work.merges.working()
-    ) {
-      await work.refresh();
-      const again = work.view();
-      if (!again.builder.working && again.coach.working === null) return;
-    }
-  }
-  throw new Error("The work did not settle.");
-}
+export { settled } from "./builder-waits.ts";
 
 export function setUp(
   kept: Map<number, Kept>,

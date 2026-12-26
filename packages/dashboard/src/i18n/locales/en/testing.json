@@ -1,10 +1,5 @@
 {
   "cannotRead": "The tests cannot be read",
-  "line": "Personas live a few days in the app, the way a customer would.",
-  "newTest": "New test",
-  "empty": "No tests yet. Pick a persona to live a few days in the app, and what they run into shows up here.",
-  "noPersonas": "No personas yet. Add one first, then send them to live a few days in the app.",
-  "addPersonas": "Go to Personas",
   "row": {
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
@@ -13,7 +8,8 @@
     "waiting": "Waits for its turn",
     "stopped": "Stopped: {{why}}",
     "noReason": "no reason given",
-    "nothing": "Nothing found"
+    "nothing": "Nothing found",
+    "noAnswer": "The days didn’t show it."
   },
   "counts": {
     "bug_one": "{{count}} bug",
@@ -31,30 +27,10 @@
     "bug": "Bug",
     "surprise": "Didn't go as expected"
   },
-  "new": {
-    "line": "Pick who. Mimic writes their story and their days; change anything before you send them off.",
-    "who": "Who",
-    "story": "{{name}}'s story",
-    "days": "{{name}}'s days",
-    "writtenBy": "Written by Mimic",
-    "inApp": "in {{app}}",
-    "writing": "Mimic is writing {{name}}'s story…",
-    "tryAgain": "Try again",
-    "titleLabel": "The test's name",
-    "storyHint": "Who they are, how they work without the app, and what they bring: their clients, their numbers.",
-    "dayTitle": "Day {{number}}",
-    "dayKind": "What kind of day (Monday evening)",
-    "situations": "What happens on day {{number}}, one line each",
-    "daysHint": "What happens to them, not which buttons to press.",
-    "addDay": "Add a day",
-    "removeDay": "Remove day {{number}}",
-    "send": "Send {{name}}",
-    "about": "About 20 minutes a day, on this computer, never the live app"
-  },
   "run": {
     "cannotRead": "This test cannot be read",
     "on": "{{place}}, {{when}}, on {{on}}",
-    "again": "Test {{name}} again",
+    "again": "Test again",
     "day": "Day {{number}}",
     "couldNotFinish": "The test could not finish",
     "waiting": "Waits for its turn…",
@@ -70,5 +46,28 @@
     "less": "Show less",
     "earlier": "Earlier",
     "later": "Later"
+  },
+  "tests": "Tests",
+  "none": "None yet.",
+  "ask": {
+    "label": "New test",
+    "question": "Anything you want to find out? (optional)",
+    "plan": "Plan a run",
+    "planning": "Planning who goes in and what they do…",
+    "failed": "Mimic could not plan this",
+    "anyone": "Test with others than {{name}}",
+    "hint": "Mimic lives a few days in your app like a real person: in a hurry, interrupted, changing their mind.",
+    "hintNone": "Mimic suggests who would use your app, then lives a few days in it like a real person: in a hurry, interrupted, changing their mind."
+  },
+  "plan": {
+    "label": "Mimic’s plan",
+    "cancel": "Cancel",
+    "sendAll": "Send them in",
+    "sendOne": "Send {{name}} in",
+    "new": "New persona",
+    "watches": "They live their days as always. Mimic watches for your question.",
+    "changed": "Changed: “{{said}}”",
+    "change": "Change something, such as “only on the phone”",
+    "changeIt": "Change the plan"
   }
 }

@@ -17,6 +17,7 @@ import type { NodeProps } from "@xyflow/react";
 import { useTranslation } from "react-i18next";
 
 import type { TestResult, VersionRun } from "@/api/client";
+import { testingPath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
 import { Frame, useBoardDo } from "./frame";
@@ -222,7 +223,7 @@ function LastTest({ test }: Readonly<{ test: TestResult | null }>) {
       {test && result && (
         <Link
           className="nodrag flex gap-1.5 text-xs"
-          to={`/personas/${encodeURIComponent(test.persona)}/tests/${test.id}`}
+          to={testingPath({ test: test.id })}
         >
           <span
             className={cn("mt-[5px] size-2 flex-none rounded-full", result.dot)}

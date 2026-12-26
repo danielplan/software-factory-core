@@ -20,8 +20,8 @@ like the team's data (repositories, quoted titles, names) is marked, and the
 person can take it out before one **Send**. Nothing leaves the computer
 before Send.
 
-[Retrospectives](retrospectives.md), when installed, posts the factory's
-own problems here as bugs by themselves, in general words only, never the
+[Looking back](looking-back.md) posts the factory's own problems here as bugs
+by themselves when the team switched that on, in general words only, never the
 team's names, paths or trace lines.
 
 **Sprocket** also sends to the board, with `send_to_kobble` (a kind, a
@@ -33,12 +33,12 @@ here; a problem with the product the team builds stays a signal. The route
 paths, emails, addresses, keys, quoted code: `team-words.ts`), reads the
 board, and gives a 👍 to an open post whose title says the same
 (`report.ts`) instead of making a second one. Where the team switched
-sending off on the Retrospectives page, Sprocket asks first.
+sending off (Settings, Looking back), Sprocket asks first.
 
 **The builder** sends one too, when a build stops on a problem with Kobble
 itself ([stuck cards](stuck-cards.md#how-a-step-ends)): the same
-words check and 👍, only while the switch is on (`sender.ts`, read through
-the `kobbleSending` plug Retrospectives offers).
+words check and 👍, only while the switch is on (`sender.ts`, which reads
+looking back's answer).
 
 A post is an issue whose last line is `Sent with Kobble feedback · bug` (or
 `· wish`). GitHub drops the labels of someone who may not change the

@@ -8,8 +8,6 @@ import { useTranslation } from "react-i18next";
 import type { Light, ShownView } from "@/api/client";
 import { type Doing, PageKobold } from "@/components/layout/page-kobold";
 import type { Page } from "@/lib/routes";
-import type { SidebarGroup } from "@/lib/page-module";
-import { cn } from "@/lib/utils";
 
 import { KoboldGroup } from "@/components/meet/kobold-group";
 
@@ -17,11 +15,10 @@ import { type Item, PageLink, ProductState } from "./sidebar-links";
 import { GroupLabel, TeamPages } from "./team-pages";
 
 // Home and System at the top (System with the product's light, or Open when
-// it runs), then the installed extensions' pages in labelled groups: the
-// work, from what came in to what is built (Signals, Explorations, the
-// Factory board, Releases), then the customers (the personas). Explorations
-// is still the page "explore" and the Factory board the page "build". At
-// the bottom, updates when they need the owner and Send feedback (the rows
+// it runs), then the installed extensions' pages under Work: the five stages,
+// from what came in to what ships (Signals, Planning, Factory, Testing,
+// Shipping). Planning is still the page "explore", the Factory board "build"
+// and Shipping "releases". At the bottom, updates when they need the owner and Send feedback (the rows
 // the app puts in), the Marketplace and Settings.
 const TOP: Item[] = [
   {
@@ -35,8 +32,6 @@ const TOP: Item[] = [
     color: "var(--source-usage)",
   },
 ];
-
-const GROUPS: SidebarGroup[] = ["work", "customers"];
 
 const QUIET: Item[] = [
   {
@@ -56,7 +51,7 @@ type FactoryNavProps = Readonly<{
   // What is open in the page: for a team's page, which one.
   open: string | null;
   // The installed extensions' pages, each with what it counts beside it.
-  pages: (Item & { group: SidebarGroup; count?: ReactNode })[];
+  pages: (Item & { count?: ReactNode })[];
   // What each kobold does now (lib/kobolds.ts).
   doing: Doing;
   // The card the builder builds, when it builds one.
@@ -123,25 +118,24 @@ function Pages({
   onGo?: () => void;
 }>) {
   const t = useTranslation().t;
-  // A group with none of the installed pages is left out.
-  const groups = GROUPS.map((label) => ({
-    label,
-    items: pages.filter((page) => page.group === label),
-  })).filter((group) => group.items.length > 0);
+  // Nothing installed, no title.
+  if (pages.length === 0) return null;
   return (
     <nav aria-label={t("shell.nav.pages")} className="grid gap-px">
-      {groups.map((group, at) => (
-        <div key={group.label} className={cn("grid gap-px", at > 0 && "pt-4")}>
-          <GroupLabel>{t(`shell.groups.${group.label}`)}</GroupLabel>
-          {group.items.map((item) => (
-            <PageLink key={item.page} item={item} current={current} onGo={onGo}>
-              <span className="ml-auto flex items-center gap-2">
-                <PageKobold page={item.page} doing={doing} />
-                {item.count}
-              </span>
-            </PageLink>
-          ))}
-        </div>
+      <GroupLabel>{t("shell.groups.work")}</GroupLabel>
+      {pages.map((item) => (
+        <PageLink
+          key={item.page}
+          item={item}
+          current={current}
+          onGo={onGo}
+          keepsColor
+        >
+          <span className="ml-auto flex items-center gap-2">
+            <PageKobold page={item.page} doing={doing} />
+            {item.count}
+          </span>
+        </PageLink>
       ))}
     </nav>
   );

@@ -20,7 +20,7 @@ import orderEn from "./locales/en/factory-order.json" with { type: "json" };
 import personasEn from "./locales/en/personas.json" with { type: "json" };
 import projectsEn from "./locales/en/projects.json" with { type: "json" };
 import releasesEn from "./locales/en/releases.json" with { type: "json" };
-import retrospectivesEn from "./locales/en/retrospectives.json" with { type: "json" };
+import lookingBackEn from "./locales/en/looking-back.json" with { type: "json" };
 import settingsEn from "./locales/en/settings.json" with { type: "json" };
 import stepsEn from "./locales/en/steps.json" with { type: "json" };
 import setupEn from "./locales/en/setup.json" with { type: "json" };
@@ -52,7 +52,7 @@ import orderIt from "./locales/it/factory-order.json" with { type: "json" };
 import personasIt from "./locales/it/personas.json" with { type: "json" };
 import projectsIt from "./locales/it/projects.json" with { type: "json" };
 import releasesIt from "./locales/it/releases.json" with { type: "json" };
-import retrospectivesIt from "./locales/it/retrospectives.json" with { type: "json" };
+import lookingBackIt from "./locales/it/looking-back.json" with { type: "json" };
 import settingsIt from "./locales/it/settings.json" with { type: "json" };
 import stepsIt from "./locales/it/steps.json" with { type: "json" };
 import setupIt from "./locales/it/setup.json" with { type: "json" };
@@ -84,7 +84,7 @@ import orderDe from "./locales/de/factory-order.json" with { type: "json" };
 import personasDe from "./locales/de/personas.json" with { type: "json" };
 import projectsDe from "./locales/de/projects.json" with { type: "json" };
 import releasesDe from "./locales/de/releases.json" with { type: "json" };
-import retrospectivesDe from "./locales/de/retrospectives.json" with { type: "json" };
+import lookingBackDe from "./locales/de/looking-back.json" with { type: "json" };
 import settingsDe from "./locales/de/settings.json" with { type: "json" };
 import stepsDe from "./locales/de/steps.json" with { type: "json" };
 import setupDe from "./locales/de/setup.json" with { type: "json" };
@@ -120,7 +120,7 @@ const en = {
   personas: personasEn,
   projects: projectsEn,
   releases: releasesEn,
-  retrospectives: retrospectivesEn,
+  lookingBack: lookingBackEn,
   settings: settingsEn,
   steps: stepsEn,
   setup: setupEn,
@@ -156,7 +156,7 @@ const it = {
   personas: personasIt,
   projects: projectsIt,
   releases: releasesIt,
-  retrospectives: retrospectivesIt,
+  lookingBack: lookingBackIt,
   settings: settingsIt,
   steps: stepsIt,
   setup: setupIt,
@@ -192,7 +192,7 @@ const de = {
   personas: personasDe,
   projects: projectsDe,
   releases: releasesDe,
-  retrospectives: retrospectivesDe,
+  lookingBack: lookingBackDe,
   settings: settingsDe,
   steps: stepsDe,
   setup: setupDe,

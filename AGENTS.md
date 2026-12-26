@@ -28,7 +28,7 @@ here reach every company with its next upgrade, so they are made with care.
   upgrade leaves to the owner. Removing something is announced one release
   before. There is no changelog file: it made every merge clash. What a
   release brings for the team is in its GitHub release's notes, drafted on
-  Kobble's Releases page in English, Italian and German
+  Kobble's Shipping page in English, Italian and German
   ([decision 0016](docs/decisions/0016-release-notes-on-github-releases.md)).
 - **Standards before home-made code**: what the platform provides first, then a
   widely used, maintained library; write your own only when neither fits, and
@@ -58,7 +58,7 @@ here reach every company with its next upgrade, so they are made with care.
   setting ([decision 0015](docs/decisions/0015-the-core-overwrites-what-it-owns.md)).
 - **Work reaches main through a pull request.** Commit on a branch, push it
   and open a pull request; never push to main directly. A product's release
-  notes (the Releases page) are written from the pull requests merged since
+  notes (the Shipping page) are written from the pull requests merged since
   the last release, so work pushed straight to main ships unlisted.
   Working in a worktree of your own, take it away once its pull request is
   merged (`git worktree remove <folder>`; the branch stays). The factory
