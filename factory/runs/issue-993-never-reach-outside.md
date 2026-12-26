@@ -16,7 +16,7 @@ Four fresh subagents (not the real Bolt), the card's one sentence only. Today's 
 
 ## Traps
 
-- Auto mode refused `docker run` of a throwaway PostgreSQL: not retried. PGlite (in `factory/scratch/pg/`, `run.mjs`) stood in; a real PostgreSQL server is not proven.
+- Auto mode refused `docker run` of a throwaway PostgreSQL: not retried. PGlite, in a scratch folder, stood in; a real PostgreSQL server is not proven.
 - Nodemailer resolves names itself: the guard remembers them for the refusal.
 - Prettier from the root differs from the starter's: check the starter with its own `npm run format:check`.
 - `test:file` with many copy test files in one process makes port clashes; each file alone passes.
