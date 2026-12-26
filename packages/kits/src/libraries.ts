@@ -1,23 +1,46 @@
-// Each kit's rules (rules/<kit>/conventions.md and lessons.md, as absolute
-// paths, so whoever reads them finds them wherever the core is installed),
-// and the libraries a kit names for each job: the table under "## The
-// libraries" in its conventions, which a product's blueprint extends with
-// its own "## Libraries" table. A package is named in a table's Library
-// column, best in backticks; without them only its exact name, as a word of
-// its own, counts. `@scope/*` and `name-*` stand for every package that
-// matches, and only in backticks. A product whose `dependencies` hold a
-// package neither table names fails the factory's checks: a job the kit lacks
-// gets its row, not home-made code or an unnoticed package.
+// Each kit's rules, as absolute paths so whoever reads them finds them wherever
+// the core is installed: its page (rules/<kit>/KIT.md), which an agent is
+// given whole, then its known traps (lessons.md) and what every product shares.
+// A kit an app brings lists files of its own; the first is its page.
+//
+// The libraries a kit names for each job are the tables under "## The
+// libraries" and "## What many products need later" in its page, which a
+// product's blueprint extends with its own "## Libraries" table. A package is
+// named in a table's second column, best in backticks; without them only its
+// exact name, as a word of its own, counts. `@scope/*` and `name-*` stand for
+// every package that matches, and only in backticks. A product whose
+// `dependencies` hold a package no table names fails the factory's checks: a
+// job the kit lacks gets its row, not home-made code or an unnoticed package.
 
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const RULES = join(import.meta.dirname, "..", "rules");
-const HEADINGS = new Set(["## The libraries", "## Libraries"]);
+const LATER = "## What many products need later";
+const HEADINGS = new Set(["## The libraries", "## Libraries", LATER]);
 const PACKAGE = /^(@[a-z0-9][\w.~-]*\/)?[a-z0-9*][\w.~*-]*$/;
 
 export function rulesOf(kit: string): string[] {
-  return [join(RULES, kit, "conventions.md"), join(RULES, kit, "lessons.md")];
+  return [
+    join(RULES, kit, "KIT.md"),
+    join(RULES, kit, "lessons.md"),
+    join(RULES, "shared", "every-product.md"),
+  ];
+}
+
+// The tools a kit's page suggests for what many products need later, as that
+// section says them; "" when it has none.
+export function laterToolsIn(markdown: string): string {
+  return sectionUnder(markdown.split("\n"), LATER).join("\n").trim();
+}
+
+// The lines under a "## " heading, up to the next one.
+function sectionUnder(lines: string[], heading: string): string[] {
+  const start = lines.findIndex((line) => line.trim() === heading);
+  if (start === -1) return [];
+  const rest = lines.slice(start + 1);
+  const end = rest.findIndex((line) => line.startsWith("## "));
+  return end === -1 ? rest : rest.slice(0, end);
 }
 
 // The package names, and patterns, a Markdown text's libraries table names.
@@ -92,17 +115,16 @@ function libraryCells(markdown: string): string[] {
   return tableRows(markdown).map((row) => row.split("|")[2] ?? "");
 }
 
-// The rows of the first table after a libraries heading, without its header
+// The rows of the first table under each libraries heading, without its header
 // and its separator.
 function tableRows(markdown: string): string[] {
   const lines = markdown.split("\n");
-  const start = lines.findIndex((line) => HEADINGS.has(line.trim()));
-  if (start === -1) return [];
-  const rows: string[] = [];
-  for (const line of lines.slice(start + 1)) {
-    if (line.startsWith("## ")) break;
-    if (line.startsWith("|")) rows.push(line);
-    else if (rows.length > 0) break;
-  }
-  return rows.slice(2);
+  return [...HEADINGS].flatMap((heading) => {
+    const rows: string[] = [];
+    for (const line of sectionUnder(lines, heading)) {
+      if (line.startsWith("|")) rows.push(line);
+      else if (rows.length > 0) break;
+    }
+    return rows.slice(2);
+  });
 }

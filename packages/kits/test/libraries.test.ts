@@ -6,12 +6,13 @@ import { test } from "node:test";
 
 import {
   allKits,
+  laterToolsIn,
   librariesIn,
   unlisted,
   unlistedPackagesOf,
 } from "../src/index.ts";
 
-// Each kit names one library per job in its conventions; a product uses only
+// Each kit names one library per job in its page; a product uses only
 // those and the ones its blueprint adds, and the kits' own starters keep to
 // their tables.
 
@@ -44,6 +45,37 @@ test("a libraries table names packages and patterns, not commands or other table
   assert.deepEqual(librariesIn("# Nothing here"), []);
 });
 
+test("what many products need later is a table of its own, read like the others", () => {
+  const page = `${TABLE}
+## What many products need later
+
+| Need | Tool | Why |
+| --- | --- | --- |
+| Sign-in | \`better-auth\` | keeps accounts |
+
+## Folders
+`;
+  assert.deepEqual(librariesIn(page), [
+    "react-router",
+    "react-router-dom",
+    "expo-*",
+    "@expo/*",
+    "better-auth",
+  ]);
+  assert.match(laterToolsIn(page), /^\| Need .*better-auth.*$/ms);
+  assert.doesNotMatch(laterToolsIn(page), /Folders|react-router/);
+  assert.equal(laterToolsIn("# Nothing here"), "");
+});
+
+test("the web app and backend kits suggest a sign-in, and a product may use it", () => {
+  for (const id of ["react-web-app", "nestjs-backend"]) {
+    const [page] = allKits.find((kit) => kit.id === id)?.rules ?? [];
+    const text = readFileSync(page ?? "", "utf8");
+    assert.match(laterToolsIn(text), /better-auth/);
+    assert.ok(librariesIn(text).includes("better-auth"), id);
+  }
+});
+
 test("a pattern covers every package that matches it", () => {
   const names = librariesIn(TABLE);
   assert.deepEqual(
@@ -57,10 +89,10 @@ test("a pattern covers every package that matches it", () => {
 
 test("each kit with rules has a libraries table, and its starter keeps to it", () => {
   for (const kit of allKits) {
-    const [conventions] = kit.rules;
-    if (!conventions) continue;
+    const [page] = kit.rules;
+    if (!page) continue;
     assert.ok(
-      librariesIn(readFileSync(conventions, "utf8")).length > 0,
+      librariesIn(readFileSync(page, "utf8")).length > 0,
       `${kit.id} names its libraries`,
     );
     if (kit.starter)

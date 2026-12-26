@@ -19,6 +19,7 @@ import {
   startStepTools,
 } from "../../extensions/factory/builder/step-tools.ts";
 import type { Page } from "../../page-view.ts";
+import { allKits } from "@software-factory/kits";
 
 export function fixtureCard(title: string, body: string): BoardCard {
   return {
@@ -76,6 +77,7 @@ export function checkPrompt(
     step: "try",
     card,
     copy: directory,
+    available: { kits: allKits, extensions: [] },
     facts: [controls],
   });
   return `${goAhead(card.number)}\n\n${message}`;

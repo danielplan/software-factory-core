@@ -20,6 +20,8 @@ export type FirstMessage = {
   copy: string;
   // The step's files (skill-folder.ts).
   guide: GuideFile[];
+  // Pages written beside them that a fact names (products-built.ts).
+  beside?: GuideFile[];
   // What this step is for, when it is not the whole card: a clash, red
   // tests.
   task?: { says: string };
@@ -35,9 +37,14 @@ const body = (text: string) =>
   text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "").trim();
 
 // The page itself, and where the pages it names are.
-function guideSection({ step, copy, guide }: FirstMessage): string {
+function guideSection({
+  step,
+  copy,
+  guide,
+  beside = [],
+}: FirstMessage): string {
   const folder = guideFolderOf(copy, step);
-  writeGuide(guide, folder);
+  writeGuide([...guide, ...beside], folder);
   const [skill, ...pages] = guide;
   const where = pages.map((one) => `\`${join(folder, one.name)}\``).join(", ");
   return [body(skill?.text ?? ""), where ? `The pages: ${where}.` : ""]

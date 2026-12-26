@@ -1,6 +1,6 @@
-// software-factory rules [product]: the rules of a product's kit (its
-// conventions, with the libraries table, and its lessons), printed whole, so
-// an agent reads the ones of the core pinned in the project, wherever it is
+// software-factory rules [product]: the pages of a product's kit (its page,
+// with the libraries table, its lessons and what every product shares),
+// printed whole, so an agent reads the ones of the core pinned in the project, wherever it is
 // installed. Without a product, each product's kit and the command for it.
 
 import { readFileSync } from "node:fs";

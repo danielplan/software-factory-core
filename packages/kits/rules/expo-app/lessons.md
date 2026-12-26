@@ -6,10 +6,6 @@ Traps met in Expo and React Native apps, and what to do about them.
   was started with: a value given on the command line loses to the same name
   in a .env file next to the app. Keep a folder that must not use the app's
   settings free of .env files.
-- After creating or changing a .env file while Expo runs, restart it and check
-  what the served bundle actually uses.
-- Put shared app state above Expo Router's root stack when navigation must
-  keep work in progress.
 - A themed Expo shell does not theme the navigator's content: set the stack's
   content background from the active theme, in both palettes.
 - Put SafeAreaProvider around the root stack and SafeAreaView in the shared
@@ -48,18 +44,8 @@ Traps met in Expo and React Native apps, and what to do about them.
   take the measured size.
 - A chart library's own touch handling may give SVG shapes touch properties
   a browser does not know: put plain `Pressable` areas over the chart instead.
-- Some embedded browsers (inside desktop apps) block service workers, so the
-  web prototype's pretend backend (MSW) cannot start there: open it in a full
-  browser.
-- In Node 24, `localhost` may resolve to the IPv6 address first, which
-  Android's host bridge cannot reach: start Node with
-  `--dns-result-order=ipv4first`, or write `127.0.0.1`.
 - Restarting an Android emulator clears `adb reverse`: set it again, and
   check the bundle's address, not only that the server answers.
-- adb's background service can get stuck: commands hang or fail at once with
-  "cannot connect to daemon", and `adb kill-server` cannot reach it. Stopping
-  every adb process does; the next command starts a fresh one. Give each adb
-  command a time limit.
 - On Windows, Node starts `npm` only through a shell or as `npm.cmd` (a plain
   `spawn("npm")` fails with ENOENT), and PowerShell's script policy may block
   `npm.ps1`: use `npm.cmd` there.

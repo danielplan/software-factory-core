@@ -2,7 +2,6 @@
 
 Traps met in NestJS servers, and what to do about them.
 
-- Nest answers a POST with 201 unless the handler says `@HttpCode(200)`.
 - A test double given to Nest as a provider must not answer `onModuleInit`
   and the other lifecycle names, or Nest calls it at start-up.
 - With experimental decorators, set `useDefineForClassFields: false`:
@@ -44,13 +43,3 @@ Traps met in NestJS servers, and what to do about them.
   mounted) and let the one Drizzle client follow it; the transaction plugin
   keeps a transaction on the side it began on. Set the choice in a guard,
   once the route is known, not in a middleware.
-- A test database that a hand-made change touched can hold rows the schema
-  would refuse now (columns made nullable, leftover rows): an odd answer from
-  it may be its data, not the change under test. Compare
-  `information_schema.columns` with the schema first.
-- In Node 24, `localhost` may resolve to the IPv6 address first, which some
-  servers and bridges do not answer: write `127.0.0.1` in addresses meant for
-  this computer.
-- Several backends on one computer share one database server, each with
-  databases of its own, rather than a server (or a container) each: they
-  then never fight over a port.

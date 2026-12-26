@@ -3,13 +3,14 @@
 
 import { join } from "node:path";
 
-import { FACTORY_FOLDER } from "@software-factory/core";
+import { type Available, FACTORY_FOLDER } from "@software-factory/core";
 
 import { typeOf } from "../../../cards/cards.ts";
 import { guideFiles } from "../../../skill-folder.ts";
 import type { BoardCard } from "./decide.ts";
 import { reviewTimeline } from "./decide.ts";
-import { firstMessage } from "./first-message.ts";
+import { firstMessage, guideFolderOf } from "./first-message.ts";
+import { productsBuilt } from "./products-built.ts";
 import { cardText } from "./prompts.ts";
 import { readNote } from "./protocol.ts";
 import type { StepKind } from "./step-tools.ts";
@@ -24,6 +25,7 @@ export function stepMessage({
   step,
   card,
   copy,
+  available,
   task,
   report = null,
   facts = [],
@@ -31,11 +33,14 @@ export function stepMessage({
   step: StepKind;
   card: BoardCard;
   copy: string;
+  // The kits the factory knows, for the products' pages.
+  available: Available;
   task?: { says: string };
   report?: string | null;
   facts?: string[];
 }): string {
   const bug = typeOf(card.labels) === "bug" ? "This card is a bug." : "";
+  const built = productsBuilt(copy, available, guideFolderOf(copy, step));
   return firstMessage({
     step,
     card,
@@ -45,7 +50,13 @@ export function stepMessage({
       step === "try" ? "try-it" : "build",
     ),
     cardText: cardText(card, reviewTimeline(card)),
-    facts: [...facts, step === "build" ? changeAsked(card) : "", bug],
+    facts: [
+      built.fact,
+      ...facts,
+      step === "build" ? changeAsked(card) : "",
+      bug,
+    ],
+    beside: built.beside,
     ...(task ? { task } : {}),
     report,
   });

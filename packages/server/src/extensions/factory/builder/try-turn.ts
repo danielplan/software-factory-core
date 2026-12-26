@@ -36,6 +36,7 @@ export async function ownTurn(
       step: own.step,
       card,
       copy,
+      available: tools.available,
       report: own.report,
       facts: [...own.facts],
       ...(own.task ? { task: own.task } : {}),

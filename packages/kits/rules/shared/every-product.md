@@ -1,0 +1,54 @@
+# What every product shares
+
+A product's own `BLUEPRINT.md`, and the team's conventions in
+`docs/reference/conventions/`, win over this page and over its kit.
+
+## Shape
+
+- Each product has its own folder, packages, tests, `README.md`,
+  `BLUEPRINT.md` and `product.json`. Products share no code until the
+  contracts between them are stable enough.
+- Organised by feature, then by job: a feature lives in one folder.
+- Dependencies point inward: screens and routes call services, services use
+  rules and stores; rules import nothing from HTTP, databases, the screen or
+  the platform.
+- Addresses and keys come from an ignored `.env`, with a tracked
+  `.env.example` that holds no secrets.
+- Screens show real records only: what is missing shows as empty, unavailable,
+  loading or error, never as invented sample values.
+- A button that waits for slow work shows a spinner and takes no second press
+  until it is done: build it into the shared button, from the promise its click
+  returns.
+
+## Checks
+
+- `verify`, named in `product.json`, runs every check of the product and must
+  pass before work is done.
+- Tests of what crosses parts run in the real environment (the prototype
+  demo).
+
+## Stand-ins
+
+A working copy has none of the owner's keys or accounts, so what needs one has
+a made-up twin beside the real one (the same pretend answers the tests use):
+
+- One setting swaps it in, never by default. A prototype or trial copy always
+  gets the twin, the real product never. `product.json` declares it:
+  `"standIns": { "about": "…", "env": { "PRETEND_AI": "1" } }`.
+- A feature behind sign-in needs a made-up login, `"signIn": { "user": "…",
+"password": "…" }` inside `standIns`; the product creates that user itself
+  when the setting is on.
+- An AI the copy reaches without a key of its own (such as the computer's
+  signed-in `claude`) is declared as `realAi` (`about`, `how`).
+
+## Traps
+
+- In Node 24, `localhost` may resolve to the IPv6 address first, which some
+  servers and bridges do not answer: write `127.0.0.1` for this computer.
+- zod 4's `.meta()` carries over to copies, but `.nullable()` and
+  `.optional()` wrap the schema: read the inner schema's metadata through
+  `.unwrap()`.
+- Some embedded browsers (inside desktop apps) block service workers, so a
+  pretend backend made with MSW cannot start there: open it in a full browser.
+- Tailwind 4 puts its classes in CSS layers, and any rule outside a layer wins
+  over them: keep global element rules in the base layer.

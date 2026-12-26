@@ -23,6 +23,7 @@ import { startStepTools } from "../../extensions/factory/builder/step-tools.ts";
 import { toolAnswer } from "../../mcp.ts";
 import { tryOutCase } from "./try-out.ts";
 import { useFactoryCase } from "./use-factory.ts";
+import { allKits } from "@software-factory/kits";
 
 const EXPLORATION = "factory/kobble/explorations/X-1/agreement.md";
 const DRAWING = "factory/kobble/explorations/X-1/drawing.svg";
@@ -150,6 +151,7 @@ async function builder(agent: Claude, directory: string) {
           step: "build",
           card,
           copy: directory,
+          available: { kits: allKits, extensions: [] },
           facts: [
             `## This fixture\n\nUse fixture_read for the pages named above and ${EXPLORATION}. Use fixture_implement for any implementation of queue ordering.`,
           ],

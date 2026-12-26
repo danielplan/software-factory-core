@@ -33,7 +33,13 @@ export async function implementSessions(
       const task =
         sessions > 1
           ? goOn(card.number, pageFileOf(copy, card.number))
-          : stepMessage({ step: "build", card, copy, report });
+          : stepMessage({
+              step: "build",
+              card,
+              copy,
+              available: tools.available,
+              report,
+            });
       return withImplementProducts(tools, task, turn);
     },
     head: async () => headOf((await tools.at.build()).path),

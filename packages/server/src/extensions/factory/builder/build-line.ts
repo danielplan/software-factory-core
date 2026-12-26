@@ -154,7 +154,14 @@ export class BuildLine {
     const copy = (await this.tools.at.build()).path;
     const { card } = this.tools;
     return await this.turn(
-      stepMessage({ step: "build", card, copy, task, report }),
+      stepMessage({
+        step: "build",
+        card,
+        copy,
+        available: this.tools.available,
+        task,
+        report,
+      }),
       clashes,
     );
   }

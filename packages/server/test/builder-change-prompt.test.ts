@@ -57,7 +57,15 @@ async function promptFor(state: "OPEN" | "CLOSED", where: "card" | "pull") {
   );
   assert.ok(card);
   const copy = mkdtempSync(join(tmpdir(), "change-"));
-  return { card, prompt: stepMessage({ step: "build", card, copy }) };
+  return {
+    card,
+    prompt: stepMessage({
+      step: "build",
+      card,
+      copy,
+      available: { kits: [], extensions: [] },
+    }),
+  };
 }
 
 test("a change asked for on the pull request is in the build run's prompt", async () => {
