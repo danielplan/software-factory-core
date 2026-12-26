@@ -23,8 +23,15 @@
       "project": ["src/**/*.ts", "test/**/*.ts"],
     },
     "packages/server": {
-      // guard.ts is loaded by NODE_OPTIONS into copies, never imported.
-      "entry": ["bin/*.ts", "test/**/*.ts", "src/outside/guard.ts"],
+      // guard.ts is loaded by NODE_OPTIONS into copies, never imported; the
+      // mocks' main.ts and describe.ts are started as programs of their own.
+      "entry": [
+        "bin/*.ts",
+        "test/**/*.ts",
+        "src/outside/guard.ts",
+        "src/prototypes/mocks/main.ts",
+        "src/prototypes/mocks/describe.ts",
+      ],
       "project": ["src/**/*.ts", "bin/**/*.ts", "test/**/*.ts"],
     },
     "packages/dashboard": {
