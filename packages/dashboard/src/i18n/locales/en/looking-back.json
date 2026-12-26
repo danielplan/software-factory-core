@@ -1,0 +1,10 @@
+{
+  "title": "Looking back",
+  "about": "After each card, Kobble looks at how it was built and what went oddly. Your product’s problems go to Signals.",
+  "send": "Send Kobble’s own problems to its makers",
+  "sendAbout": "In general words, on Kobble’s public feedback board. Never names, paths or data of yours. Off: they stay in Signals.",
+  "found_one": "One thing went oddly while it was built.",
+  "found_other": "{{count}} things went oddly while it was built.",
+  "signal": "Signal {{id}}",
+  "kobble": "On Kobble’s feedback board, {{id}}"
+}

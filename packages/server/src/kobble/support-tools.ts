@@ -23,7 +23,7 @@ export type SupportTools = {
   token: string;
   // The plugs of the extensions installed now.
   plugs: SupportPlug[];
-  // Takes the person to a place in Kobble (/explorations/X-3).
+  // Takes the person to a place in Kobble (/planning/X-3).
   go: (to: string) => void;
   // Brings an exploration into Sprocket's window: the person plans it there
   // with Doodle.
@@ -36,18 +36,16 @@ export type SupportTools = {
 
 function serverFor(on: SupportTools): McpServer {
   const server = new McpServer({ name: "support", version: "1.0.0" });
-  const pages = on.plugs.flatMap((plug) => plug.pages);
+  const pages = [...new Set(on.plugs.flatMap((plug) => plug.pages))];
   const listed = [...SHOWN_PAGES, ...pages].map(pagePath).join(", ");
   server.registerTool(
     "go_to",
     {
-      description: `Takes the person to a place in Kobble: a page (${listed}) or something open in it (/explorations/X-3, /personas/ana).`,
+      description: `Takes the person to a place in Kobble: a page (${listed}) or something open in it (/planning/X-3, /testing/persona/ana).`,
       inputSchema: {
         place: z
           .string()
-          .describe(
-            "The address, with its / first: /settings, /explorations/X-3.",
-          ),
+          .describe("The address, with its / first: /settings, /planning/X-3."),
       },
     },
     (args) =>

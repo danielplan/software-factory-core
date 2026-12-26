@@ -67,7 +67,7 @@ export function waitingOf(
       title: row.title,
       about: row.line ?? "",
       number: null,
-      href: `/explorations/${encodeURIComponent(row.id)}`,
+      href: `/planning/${encodeURIComponent(row.id)}`,
       outside: false,
     }));
   const sort: WaitingItem[] =
@@ -198,7 +198,7 @@ function countedStages(input: HomeInput, m: Words, pages: TFunction): Stage[] {
       count: input.exploring.length,
       says: m("home.stages.exploring"),
       items: two(input.exploring.map((row) => row.title)),
-      href: "/explorations",
+      href: "/planning",
     },
     {
       id: "build",

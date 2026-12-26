@@ -10,6 +10,7 @@
     "explorer": "your explorer",
     "builder": "the builder",
     "tester": "lives as your personas",
+    "releaser": "keeps the next release ready",
     "sorter": "sorts what comes in"
   },
   "jobs": {
@@ -17,13 +18,15 @@
     "explorer": "Thinks your ideas through and tells the story behind each one",
     "builder": "Builds the cards you agreed on, one by one",
     "tester": "Lives a few days in your app as one of your personas and tells what they ran into",
+    "releaser": "Packs what was merged into the next version, with its number and notes; you decide when it goes out",
     "sorter": "Sorts what comes in: bugs, requests and feedback"
   },
   "where": {
     "support": "Every page, in the bar at the bottom",
-    "explorer": "Explorations, on the board and in the talk beside it",
+    "explorer": "Planning, on the board and in the talk beside it",
     "builder": "Factory, on the card it works on",
     "tester": "Testing, on each test",
+    "releaser": "Shipping, in the box on top",
     "sorter": "Signals, as they arrive"
   },
   "card": {
@@ -45,7 +48,8 @@
     "sorter_other": "Sorting {{count}} new signals",
     "tester": "Living a few days as {{persona}}",
     "testers_one": "Testing with {{count}} persona",
-    "testers_other": "Testing with {{count}} personas"
+    "testers_other": "Testing with {{count}} personas",
+    "releaser": "Packing the next release"
   },
   "last": {
     "builder": "Built card #{{number}}, “{{title}}”",
@@ -59,6 +63,7 @@
     "builder": "Building #{{number}}",
     "builderCard": "Building a card",
     "tester": "Testing with a persona",
+    "releaser": "Packing the next release",
     "sorter": "Sorting signals",
     "says": "{{name}}: {{job}}",
     "atWork_one": "{{count}} at work",

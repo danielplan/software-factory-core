@@ -22,6 +22,7 @@ const LEGACY_MODEL: Record<AgentId, string> = {
   explorer: "FACTORY_MAKER_MODEL",
   builder: "FACTORY_BUILDER_MODEL",
   tester: "FACTORY_CLAUDE_MODEL",
+  releaser: "FACTORY_CLAUDE_MODEL",
   sorter: "FACTORY_CLAUDE_MODEL",
 };
 const LEGACY_DEFAULT: Partial<Record<AgentId, string>> = {

@@ -3,7 +3,7 @@
 // signal: signals are about the product the team builds. It sends on its own
 // when it finds something wrong while helping, and when the person asks,
 // following the team's choice of whether Kobble's problems go by themselves
-// (the Retrospectives page's switch, read through the page's own route):
+// (the switch in Settings › Advanced, Looking back, read through its route):
 // switched off, it asks first, and sends once they said yes.
 
 import { z } from "zod";
@@ -13,13 +13,13 @@ import type { Reported } from "../feedback/report.ts";
 import type { Press } from "./support-buttons.ts";
 import { type HandOff, handOff } from "./support-plug.ts";
 
-// Whether Kobble's problems go to its board by themselves. Never chosen
-// (or no Retrospectives to choose in) is on (decision 0027).
+// Whether Kobble's problems go to its board by themselves: only when the
+// switch is on; an answer that does not come counts as off.
 async function sendsByItself(press: Press): Promise<boolean> {
-  const view = (await press("GET /api/kobble/retrospectives").catch(
+  const view = (await press("GET /api/kobble/looking-back").catch(
     () => null,
   )) as { sendToKobble?: unknown } | null;
-  return view?.sendToKobble !== false;
+  return view?.sendToKobble === true;
 }
 
 function saidOf(done: Reported): string {
@@ -70,7 +70,7 @@ export function sendToKobble(press: Press): HandOff {
     run: async (args) => {
       if (!args.asked && !(await sendsByItself(press)))
         return {
-          said: "Sending to Kobble by itself is switched off (Retrospectives), so nothing was sent. Say back to the person what you would send, and call again with asked true once they said yes.",
+          said: "Sending to Kobble by itself is switched off (Settings, Looking back), so nothing was sent. Say back to the person what you would send, and call again with asked true once they said yes.",
         };
       const done = (await press("POST /api/feedback/report", {
         kind: args.kind,

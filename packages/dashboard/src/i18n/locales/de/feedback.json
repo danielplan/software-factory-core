@@ -130,9 +130,6 @@
         "text": "Ein Release ging schief? Melde es",
         "said": "Das Release hat nicht geklappt"
       },
-      "personas": {
-        "text": "Sollen Personas mehr können? Sag es mir"
-      },
       "extensions": {
         "text": "Fehlt dir eine Erweiterung? Sag es mir"
       },
@@ -141,10 +138,6 @@
       },
       "team": {
         "text": "Möchtest du auf dieser Seite etwas ändern? Sag es mir"
-      },
-      "retrospectives": {
-        "text": "Ein Fund wirkt falsch? Melde es",
-        "said": "Ein Fund der Retrospektive wirkt falsch"
       }
     },
     "starts": {

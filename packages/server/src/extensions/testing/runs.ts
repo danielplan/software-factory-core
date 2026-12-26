@@ -9,8 +9,9 @@ import {
   type Claude,
   type KobblePersona,
   type KobbleStore,
+  peopleOf,
   type PersonaTest,
-  type TestDay,
+  type TestPersonDays,
   type TestStep,
 } from "@software-factory/core";
 
@@ -19,24 +20,15 @@ import {
   type App,
   type Browser,
   type BrowserWish,
-  browserMcp,
   TestProblem,
 } from "../../kobble/browser.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
 import type { NewSignal, SignalsPlug } from "../../plugs/signals.ts";
 import { askForTest } from "./ask.ts";
-import { BrowserConsole } from "./browser-console.ts";
-import { askedOf, newTest, type TestDraft } from "./new-test.ts";
-import {
-  analystPrompt,
-  dayPrompt,
-  diaryOf,
-  draftOf,
-  draftPrompt,
-  findingsOf,
-  stepNow,
-  stepNumber,
-} from "./prompts.ts";
+import { liveDays } from "./live-days.ts";
+import { askedOf, busyPersonas, newTest } from "./new-test.ts";
+import { type Ask, planOf, planPrompt, type TestPlan } from "./plan.ts";
+import { analystPrompt, findingsOf } from "./prompts.ts";
 import { BrowserRecorder } from "./recorder.ts";
 import { fileFindings } from "./findings-go.ts";
 import { failedRequests, type Recording, reproOf } from "./repro.ts";
@@ -68,7 +60,7 @@ export type TestOptions = {
   atOnce?: number;
 };
 
-const DRAFT_LIMIT_MS = 3 * 60_000;
+const PLAN_LIMIT_MS = 3 * 60_000;
 // Each test is a browser and a Claude Code on the owner's computer: a few
 // at once, the others wait their turn.
 const AT_ONCE = 3;
@@ -84,48 +76,46 @@ export class TestRuns {
     this.options = options;
   }
 
-  // Mimic's story and days for a persona, worked out from who they are,
-  // the apps there are and their tests before. Nothing is kept until the
-  // test is started.
-  async draft(id: string): Promise<TestDraft> {
-    const store = this.options.store();
-    const persona = this.persona(id);
+  // Mimic's plan of a run: who goes in and what happens to them, worked
+  // out from the personas, the apps there are and the tests before. Nothing
+  // is kept until it is sent off.
+  async plan(ask: Ask): Promise<TestPlan> {
+    const personas = this.options.personas()?.all() ?? [];
+    if (ask.persona) this.persona(ask.persona);
     const apps = this.options.apps();
-    const before = store
+    const before = this.options
+      .store()
       .all("tests")
-      .filter((test) => test.persona === id)
+      .slice(-10)
       .map((test) => `- ${test.title}`);
     const said = await askForTest(
       this.options.claude,
       this.options.cwd,
-      draftPrompt(persona, apps, before),
-      {
-        timeLimitMs: DRAFT_LIMIT_MS,
-        Problem: Refused,
-      },
+      planPrompt({ ask, personas, apps, before }),
+      { timeLimitMs: PLAN_LIMIT_MS, Problem: Refused },
     );
-    return draftOf(said, apps);
+    return planOf(said, { ask, personas, apps });
   }
 
   // A new test: it starts now when fewer than AT_ONCE run, else when one
-  // of them is done. A persona already in one is refused.
+  // of them is done. A persona already in one is refused; a new persona of
+  // the plan is added now.
   start(body: unknown): PersonaTest {
     const asked = askedOf(body);
     const store = this.options.store();
-    const persona = this.persona(asked.persona);
-    if (
-      store
-        .all("tests")
-        .some(
-          (one) =>
-            one.persona === persona.id &&
-            (one.status === "queued" || one.status === "running"),
-        )
-    )
-      throw new Refused(`${persona.name} is in a test already.`);
+    const known = asked.people.map((one) =>
+      one.id ? this.persona(one.id) : null,
+    );
+    const busy = busyPersonas(store.all("tests"));
+    const taken = known.find((one) => one && busy.has(one.id));
+    if (taken) throw new Refused(`${taken.name} is in a test already.`);
+    const people = asked.people.map((one, at) => ({
+      persona: known[at] ?? this.addPersona(one),
+      asked: one,
+    }));
     const test = store.put(
       "tests",
-      newTest(store.nextId("tests"), asked, persona),
+      newTest(store.nextId("tests"), asked, people),
     );
     this.options.onChange();
     this.waiting.push(test.id);
@@ -171,6 +161,17 @@ export class TestRuns {
     return persona;
   }
 
+  private addPersona(one: {
+    name: string;
+    place: string;
+    about: string;
+  }): KobblePersona {
+    const personas = this.options.personas();
+    if (!personas) throw new Refused("Personas is not installed.");
+    const { name, place, about } = one;
+    return personas.add({ name, place, about });
+  }
+
   private now(): string {
     return (this.options.now ?? (() => new Date()))().toISOString();
   }
@@ -184,31 +185,77 @@ export class TestRuns {
     return next;
   }
 
+  // Each person lives their days, with a browser of their own; the diaries of
+  // all, and which recorder kept each moment.
+  private async liveAll(
+    id: string,
+    people: { persona: KobblePersona; days: TestPersonDays }[],
+    app: string,
+    open: { browsers: Browser[]; recorders: BrowserRecorder[] },
+  ): Promise<{ steps: TestStep[]; keptBy: BrowserRecorder[] }> {
+    const shots = this.options.store().testShots(id);
+    const keptBy: BrowserRecorder[] = [];
+    const steps: TestStep[] = [];
+    for (const [person, { days, persona }] of people.entries()) {
+      const browser = await this.options.browser({
+        shots,
+        locale: days.locale ?? null,
+        timeZone: days.timeZone ?? null,
+      });
+      open.browsers.push(browser);
+      // The persona reaches the browser through the recorder.
+      const recorder = await new BrowserRecorder(browser.url, shots).start();
+      open.recorders.push(recorder);
+      const lived = await liveDays(
+        {
+          claude: this.options.claude,
+          cwd: this.options.cwd,
+          store: this.options.store,
+          update: (change) => {
+            this.update(id, change);
+          },
+        },
+        { id, app, recorder, days, persona },
+        { before: steps, many: people.length > 1, person },
+      );
+      steps.push(...lived);
+      keptBy.push(...lived.map(() => recorder));
+    }
+    return { steps, keptBy };
+  }
+
   private async run(id: string): Promise<void> {
-    let browser: Browser | null = null;
-    let recorder: BrowserRecorder | null = null;
+    const browsers: Browser[] = [];
+    const recorders: BrowserRecorder[] = [];
     try {
       const test = this.update(id, { status: "running", started: this.now() });
-      const persona = this.options.personas()?.get(test.persona);
-      if (!persona) throw new TestProblem("Its persona is gone.");
-      const app = await this.appFor(test);
-      const shots = this.options.store().testShots(test.id);
-      browser = await this.options.browser({
-        shots,
-        locale: test.locale ?? null,
-        timeZone: test.timeZone ?? null,
+      const people = peopleOf(test).map((days) => {
+        const persona = this.options.personas()?.get(days.persona);
+        if (!persona) throw new TestProblem("Its persona is gone.");
+        return { days, persona };
       });
-      // The persona reaches the browser through the recorder.
-      const recording = await new BrowserRecorder(browser.url, shots).start();
-      recorder = recording;
-      const steps = await this.liveDays(test, persona, app, recording);
+      const app = await this.appFor(test);
+      const { steps, keptBy } = await this.liveAll(id, people, app, {
+        browsers,
+        recorders,
+      });
       const lived = this.update(id, { doing: null });
-      const signals = await this.analyse(lived, persona, {
+      const found = await this.analyse(lived, people, {
         steps,
-        recording: (moment) => recording.at(moment),
+        recording: (moment) =>
+          (keptBy[moment - 1] ?? recorders[0])?.at(moment) ?? {
+            actions: [],
+            requests: [],
+            errors: [],
+          },
         address: app,
       });
-      this.update(id, { status: "done", ended: this.now(), signals });
+      this.update(id, {
+        status: "done",
+        ended: this.now(),
+        ...(lived.question ? { answer: found.answer } : {}),
+        signals: found.ids,
+      });
     } catch (error) {
       this.update(id, {
         status: "failed",
@@ -217,39 +264,9 @@ export class TestRuns {
         problem: error instanceof Error ? error.message : String(error),
       });
     } finally {
-      recorder?.close();
-      browser?.close();
+      for (const recorder of recorders) recorder.close();
+      for (const browser of browsers) browser.close();
     }
-  }
-
-  // The days, one after another, until the last or the one they got stuck
-  // on; the diary of them all.
-  private async liveDays(
-    test: PersonaTest,
-    persona: KobblePersona,
-    app: string,
-    recorder: BrowserRecorder,
-  ): Promise<TestStep[]> {
-    const shots = this.options.store().testShots(test.id);
-    const reported = new BrowserConsole(shots);
-    const steps: TestStep[] = [];
-    const errors: { day: number; text: string }[] = [];
-    for (const [index, day] of test.days.entries()) {
-      const number = index + 1;
-      const lived = await this.live(test, persona, app, recorder, {
-        shots,
-        number,
-        day,
-        before: steps,
-      });
-      steps.push(...lived.steps);
-      errors.push(...reported.errors().map((text) => ({ day: number, text })));
-      const stuck = lived.stuck ? number : null;
-      this.update(test.id, { steps: [...steps], errors: [...errors], stuck });
-      // Stuck as the person would be: the days after would only repeat it.
-      if (stuck) break;
-    }
-    return steps;
   }
 
   // The app's address; the same app asked for twice at once is started once.
@@ -268,72 +285,40 @@ export class TestRuns {
     return started;
   }
 
-  // Part 1: the persona lives one day in the app through the browser only,
-  // and says the moment they are at as they go.
-  private async live(
-    test: PersonaTest,
-    persona: KobblePersona,
-    app: string,
-    recorder: BrowserRecorder,
-    today: {
-      shots: string;
-      number: number;
-      day: TestDay;
-      before: TestStep[];
-    },
-  ): Promise<{ steps: TestStep[]; stuck: boolean }> {
-    let doing: string | null = null;
-    const { shots, number, day, before } = today;
-    // Each moment's actions are kept at it, numbered over all the days.
-    recorder.first = before.length + 1;
-    recorder.moment = recorder.first;
-    const said = await askForTest(
-      this.options.claude,
-      this.options.cwd,
-      dayPrompt({ test, persona, app, shots, number, day, before }),
-      {
-        mcp: browserMcp(recorder.url),
-        onText: (text) => {
-          const step = stepNumber(text);
-          if (step) recorder.moment = before.length + step;
-          const now = stepNow(text);
-          if (now && now !== doing) {
-            doing = now;
-            this.update(test.id, { doing: `Day ${String(number)}, ${now}` });
-          }
-        },
-      },
-    );
-    return diaryOf(said, number, (shot) =>
-      Boolean(this.options.store().testShotFile(test.id, shot)),
-    );
-  }
-
-  // Part 2: the analyst turns the diary into signals, each at its moment.
-  // A bug comes with how to reproduce it (repro.ts).
+  // Part 2: the analyst turns the diary into signals, each at its moment,
+  // and answers the team's question. A bug comes with how to reproduce it
+  // (repro.ts).
   private async analyse(
     test: PersonaTest,
-    persona: KobblePersona,
+    people: { persona: KobblePersona; days: TestPersonDays }[],
     of: { steps: TestStep[]; recording: Recording; address: string },
-  ): Promise<string[]> {
+  ): Promise<{ ids: string[]; answer: string | null }> {
     const { steps, recording } = of;
     const said = await askForTest(
       this.options.claude,
       this.options.cwd,
-      analystPrompt(test, persona, steps, failedRequests(steps, recording)),
+      analystPrompt(
+        test,
+        people.map(({ persona, days }) => ({ persona, story: days.story })),
+        steps,
+        failedRequests(steps, recording),
+      ),
     );
-    const reported = findingsOf(said, {
+    const found = findingsOf(said, {
       test,
-      persona,
       steps,
       at: this.now(),
       repro: (moment) => reproOf(test, of, moment),
     });
     const version = await versionHere(this.options.cwd);
-    return fileFindings(
+    const ids = fileFindings(
       this.options,
       test,
-      reported.map((one) => ({ ...one, ...(version ? { version } : {}) })),
+      found.signals.map((one) => ({
+        ...one,
+        ...(version ? { version } : {}),
+      })),
     );
+    return { ids, answer: found.answer };
   }
 }

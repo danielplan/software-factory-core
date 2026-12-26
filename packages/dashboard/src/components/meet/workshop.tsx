@@ -1,6 +1,6 @@
 // The "Your kobolds" panel as a little workshop of who they are, on the grey
 // ground. Sprocket on top, a bit bigger, looks after the team; below it
-// Sieve, Doodle, Bolt and Mimic side by side. A
+// Sieve, Doodle, Bolt, Mimic and Parcel side by side. A
 // kobold at work moves a little and says what it does now; a resting one
 // sleeps, eyes closed, breathing gently. A click opens its card. Nothing
 // moves when the computer asks for calm.
@@ -19,7 +19,13 @@ import { cn } from "@/lib/utils";
 
 import { Figure } from "./figure";
 
-const STATIONS: KoboldId[] = ["sorter", "explorer", "builder", "tester"];
+const STATIONS: KoboldId[] = [
+  "sorter",
+  "explorer",
+  "builder",
+  "tester",
+  "releaser",
+];
 
 // What the kobold does now, in the quiet grey of secondary text (no colour).
 function Now({
@@ -245,7 +251,7 @@ export function Workshop({
             toggle("support");
           }}
         />
-        <div className="grid grid-cols-2 items-start gap-1 md:grid-cols-4">
+        <div className="grid grid-cols-2 items-start gap-1 md:grid-cols-5">
           {STATIONS.map((id) => (
             <Station
               key={id}

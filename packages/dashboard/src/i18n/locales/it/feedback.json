@@ -130,9 +130,6 @@
         "text": "La release è andata storta? Segnalalo",
         "said": "La release non è riuscita"
       },
-      "personas": {
-        "text": "Vorresti che le personas facessero di più? Dimmelo"
-      },
       "extensions": {
         "text": "Ti serve un'estensione che non c'è? Dimmelo"
       },
@@ -141,10 +138,6 @@
       },
       "team": {
         "text": "Vuoi cambiare qualcosa in questa pagina? Dimmelo"
-      },
-      "retrospectives": {
-        "text": "Una segnalazione sembra sbagliata? Segnalalo",
-        "said": "Una segnalazione della retrospettiva sembra sbagliata"
       }
     },
     "starts": {

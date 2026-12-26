@@ -25,6 +25,7 @@ import { companyOf } from "./company-of.ts";
 import { decisionNumbers } from "./decision-numbers.ts";
 import { cardPageSaid } from "./card-page-said.ts";
 import { lessonsNotAsked } from "./lessons-not-asked.ts";
+import { lookingBackBuiltIn } from "./looking-back-built-in.ts";
 import { designPagesNamed } from "./design-pages.ts";
 import { expertSwitchSaid } from "./expert-switch.ts";
 import {
@@ -251,6 +252,12 @@ export const MIGRATIONS: Migration[] = [
     about:
       "The Expert's switch is gone: a team that had it off keeps that, in words",
     run: ({ root }) => expertSwitchSaid(root),
+  },
+  {
+    version: "0.16.8",
+    about:
+      "Looking back at how a card was built is part of the factory: Retrospectives is gone as an extension",
+    run: ({ root }) => lookingBackBuiltIn(root),
   },
 ];
 

@@ -137,7 +137,7 @@ test("one that others need cannot go, and the line says why", () => {
   );
   assert.equal(
     refusal(words, all, factory, list),
-    "Releases needs Factory. Remove it first.",
+    "Shipping needs Factory. Remove it first.",
   );
   assert.equal(
     refusal(
@@ -146,7 +146,7 @@ test("one that others need cannot go, and the line says why", () => {
       factory,
       list,
     ),
-    "Releases and Releases need Factory. Remove them first.",
+    "Shipping and Shipping need Factory. Remove them first.",
   );
   assert.equal(refusal(words, all, personas, list), null);
   assert.equal(
@@ -180,7 +180,7 @@ test("what an extension brings and needs, by name", () => {
   ]);
   assert.deepEqual(
     thing.neededBy?.map((one) => one.label),
-    ["Releases"],
+    ["Shipping"],
   );
   const found = extensionThing(words, shell, all, personas);
   assert.deepEqual(found.needs, [
@@ -213,7 +213,7 @@ test("the connections: GitHub for the code, the boards for the tasks", () => {
     code.usedBy && "links" in code.usedBy
       ? code.usedBy.links.map((one) => one.label)
       : null,
-    ["Factory", "Releases"],
+    ["Factory", "Shipping"],
   );
   const boards = [github, jira];
   assert.equal(boardThing(words, all, github, "github").state, "inUse");

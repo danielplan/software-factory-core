@@ -22,6 +22,7 @@ import {
   setUp,
   TRIED_AT_ONCE,
 } from "./builder-stage.ts";
+import { until } from "./builder-waits.ts";
 
 // The builder's lanes: several cards at once, the latest main brought into
 // a card's branch, and Claude's usage limit as a pause.
@@ -268,8 +269,7 @@ test("held for a new Kobble with a card running, the page's state says what it w
       .filter((one) => one.waitsForKobble)
       .map((one) => one.number);
   work.switch("build", true);
-  for (let i = 0; i < 200 && !work.busy(); i++)
-    await new Promise((done) => setTimeout(done, 25));
+  await until(() => work.busy(), "The builder did not start.");
   assert.equal(work.busy(), true);
   assert.equal(columns().hold, null);
   assert.deepEqual(waiting(), []);
@@ -285,8 +285,7 @@ test("held for a new Kobble with a card running, the page's state says what it w
   );
 
   release();
-  for (let i = 0; i < 200 && work.busy(); i++)
-    await new Promise((done) => setTimeout(done, 25));
+  await until(() => !work.busy(), "The builder did not stop.");
   await work.refresh();
   // The card that ran is done; nothing new started while held.
   assert.deepEqual(columns().hold, { waitsFor: [], next: [9, 10] });

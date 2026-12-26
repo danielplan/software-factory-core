@@ -1,0 +1,10 @@
+{
+  "title": "Rückblick",
+  "about": "Nach jeder Karte schaut Kobble, wie sie gebaut wurde und was dabei seltsam lief. Die Probleme deines Produkts gehen in die Signale.",
+  "send": "Kobbles eigene Probleme an die Entwickler schicken",
+  "sendAbout": "In allgemeinen Worten, auf Kobbles öffentlichem Feedback-Board. Nie Namen, Pfade oder Daten von dir. Aus: sie bleiben in den Signalen.",
+  "found_one": "Beim Bauen lief eine Sache seltsam.",
+  "found_other": "Beim Bauen liefen {{count}} Sachen seltsam.",
+  "signal": "Signal {{id}}",
+  "kobble": "Auf Kobbles Feedback-Board, {{id}}"
+}

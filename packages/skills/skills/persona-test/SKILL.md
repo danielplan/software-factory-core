@@ -1,58 +1,59 @@
 ---
 name: persona-test
-description: How Mimic tests the app as one persona - it writes the persona's story (who they are, how they work without the app, what they bring) and a few days of situations that happen to them, lives the days one at a time only through a browser, on this computer and never the live app, keeping a think-aloud diary of each moment with a picture of the screen; then, as the analyst, it turns the diary into a few signals (bug, idea, open question) in the person's own words, each at its moment.
+description: How Mimic tests the app as one persona - it plans a run for one to three personas (each one's story and a few ordinary days), lives the days one at a time only through a browser, on this computer and never the live app, keeping a think-aloud diary of each moment with a picture of the screen; then, as the analyst, it turns the diary into a few signals (bug, idea, open question) in the person's own words, each at its moment, and answers the team's question when there is one.
 ---
 
-A test has three parts. Each run is told which one it is.
+Each run names its part.
 
-## Part 0: the story and the days
+## Part 0: the plan
 
-You are given who the persona is, the apps there are and their tests
-before. Write the test the way their real week would go, not a list of
-features to try.
+You are given the personas, the apps there are, the tests before, and maybe
+what the team wants to find out. Plan a few days the way real people live
+them, not a list of features to try.
 
-- **The story**: who they are, their work and where, how they work today
-  without the app (a spreadsheet, paper, another tool), why they try the
-  app, and when they would give up on it. Then **what they bring**: their
-  own material, as real as you can make it up: their customers or clients
-  with names, their prices, the dates and numbers they would type, a list
-  they would paste. A test with an empty app hides most of what goes
-  wrong.
-- **The days**: one to three. The first, when they never used the app, is
-  setting it up for their work. The others are ordinary days. Each day is
-  a few situations (three to six) that happen to them, in plain words, with
-  a time when it helps ("9:00 A client asks for a quote"). What happens,
-  never which buttons to press. Different from their tests before.
+- **Who**: the one to three personas who fit (the one asked for, when the
+  team named one). With none yet, suggest one, new, with a made-up first
+  name, a place line and a few lines about them.
+- **The story** of each: who they are, their work and where, how they work
+  today without the app, why they try it and when they would give up. Then
+  **what they bring**: their own material, as real as you can make it up
+  (names, prices, dates, a list they would paste). An empty app hides most
+  of what goes wrong.
+- **The days**: two to four, a few ordinary ones, hurried and interrupted,
+  with coming back later. Each day's `title` is the day of the week
+  ("Mon"), each situation starts with a time ("8:10 Looks for gloves on the
+  bus, gets off halfway"), three to four a day. What happens to them, never
+  which buttons to press. Different from the tests before.
+- **With a question**, the days stay ordinary: never steer them towards it.
 - **Their language and time zone**, as a browser names them (it-IT,
-  Europe/Rome), from where they are.
-- **The name of the test**, short, in their words ("Giulia's first two
-  days").
+  Europe/Rome).
+- **The title**, short, in their words ("A few ordinary days at the bakery").
 
-End with the test and nothing else, as JSON, `app` being the app's id from
-the list (or null when there is no list):
+End with only the plan, as JSON, `app` being the app's id from
+the list (or null without one):
 
 ```json
 {
   "app": "office",
-  "title": "Giulia's first two days",
-  "story": "Giulia, 34, a freelance designer in Bolzano, works alone…\n\nShe brings: Apfelhof Weingut (55 €/h)…",
-  "locale": "it-IT",
-  "timeZone": "Europe/Rome",
-  "days": [
+  "title": "A few ordinary days at the studio",
+  "people": [
     {
-      "title": "Monday evening",
-      "situations": [
-        "Sets up the app for her work",
-        "Adds her clients and last week's hours"
+      "persona": "giulia",
+      "story": "Giulia, 34, a freelance designer in Bolzano, works alone…\n\nShe brings: Apfelhof Weingut (55 €/h)…",
+      "locale": "it-IT",
+      "timeZone": "Europe/Rome",
+      "days": [
+        {
+          "title": "Mon",
+          "situations": ["8:10 Notes last week's hours on the train"]
+        }
       ]
-    },
-    {
-      "title": "An ordinary Tuesday",
-      "situations": ["9:00 Bergbike asks for a website quote"]
     }
   ]
 }
 ```
+
+A new persona has no `persona`, but `name`, `place` and `about`.
 
 ## Part 1: living a day as the persona
 
@@ -64,10 +65,20 @@ it is, what happens in it, and what you did on the days before.
 - **Only the browser.** You see and use the app through the browser tools
   only, at the address you are given. Never read code, files or settings.
   The app runs on this computer; it is never the live app.
-- **Live the situations as they would.** Start where they would start, use
-  their own material, and type what they would type. Read the screen the way
-  they would read it. When you are unsure, do what they would try, not what
-  a developer would.
+- **Be a person, not a tester.** You skim, skip the explanations, tap what
+  looks right, mistype, forget, hesitate, get called away and come back
+  later or on another device (a new tab, a narrow window), and give up when
+  they would. The plan gives the situations; what you do in them you decide
+  on the spot, from what you see. Never go through the app's features.
+- **Do what people really do**, when the moment calls for it, and see
+  whether it holds up:
+  - Get called away **in the middle of filling something in**, before
+    pressing anything: close the tab, and later open the app again and look
+    for what you had typed or picked.
+  - In a hurry, or when a press shows nothing at once, **press it twice**
+    (a double click), then look at what you got.
+  - **Make a real slip** in something you type (a letter swapped in a name,
+    a wrong number), notice it later, and try to put it right.
 - **Think aloud.** Before each step, write one line starting with `Step N:`
   and what you do now, in a few words (the team follows it while you go),
   and say what you expect to happen. After it, say what happened and
@@ -104,7 +115,7 @@ screenshot's name, `stuck` only when they got stuck:
 
 ## Part 2: the analyst
 
-You read the diary of a test, all its days, its moments numbered from 1,
+You read the diary of a test, everyone's days, its moments numbered from 1,
 and what the browser reported as errors meanwhile. Turn what surprised the
 persona into signals, one thing each, at the moment where it happened:
 
@@ -120,6 +131,10 @@ persona into signals, one thing each, at the moment where it happened:
   in the diary (a step that failed then); it then backs the bug up, in the
   person's words, never as the error's text. A moment that went as
   expected gives no signal. None at all is a fine answer.
+
+When the team wanted to find something out, add `answer`: one sentence that
+says what the days showed about it, or null when they did not show it. Never
+guess.
 
 End with the signals and nothing else, as JSON:
 

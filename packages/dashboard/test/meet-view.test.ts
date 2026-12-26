@@ -65,7 +65,7 @@ test("the live line of each kobold, and none when it rests", () => {
 test("the row of faces has everybody", () => {
   assert.deepEqual(
     TEAM.map((one) => one.id),
-    ["support", "explorer", "builder", "tester", "sorter"],
+    ["support", "explorer", "builder", "tester", "releaser", "sorter"],
   );
   assert.equal(MAKER.name, "Doodle");
 });
