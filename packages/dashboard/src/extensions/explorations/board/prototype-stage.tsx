@@ -18,6 +18,9 @@ import { cn } from "@/lib/utils";
 
 const Stage = createContext<HTMLElement | null>(null);
 
+// The board's part of the page, for what opens over it.
+export const useStage = () => useContext(Stage);
+
 // The board's part of the page, where a prototype panel opens.
 export function PrototypeStage({
   className,

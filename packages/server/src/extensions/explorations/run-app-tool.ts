@@ -5,7 +5,7 @@
 // When Doodle is done, the factory commits and checks what was built.
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { worldChangeSchema } from "@software-factory/core";
+import { ADDRESS_ICONS, worldChangeSchema } from "@software-factory/core";
 import { z } from "zod";
 
 import { toolAnswer } from "../../mcp.ts";
@@ -91,6 +91,17 @@ const input = {
           .max(40)
           .describe("A plain name, in the team's words: Sold out."),
         opens: page,
+        icon: z
+          .enum(ADDRESS_ICONS)
+          .optional()
+          .describe(
+            "A picture for it: day (ordinary), first (first visit), busy, empty, problem (something went wrong), late, person, many (lots of it).",
+          ),
+        about: z
+          .string()
+          .max(80)
+          .optional()
+          .describe("One line on what is in it: 9 orders at once."),
       }),
     )
     .max(8)

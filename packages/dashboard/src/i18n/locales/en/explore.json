@@ -322,5 +322,26 @@
     "bolt": "Let Bolt decide",
     "anyway": "Send it anyway",
     "showMe": "Show me"
+  },
+  "full": {
+    "open": "Full screen",
+    "leave": "Leave full screen",
+    "leaveHint": "Leave full screen (Esc)",
+    "version": "Version {{number}}",
+    "startingOver": "Starting over",
+    "startedOver": "Started over",
+    "hideTalk": "Hide talk",
+    "showTalk": "Show talk",
+    "questionWaiting": "Doodle has a question",
+    "fit": "Fills the window",
+    "sizeWidth": "{{name}}, {{width}} wide",
+    "mocked_one": "{{count}} mocked",
+    "mocked_other": "{{count}} mocked",
+    "mockedTitle": "What is mocked",
+    "rest": "Everything else is your real app.",
+    "wholeBackend": "The whole backend",
+    "wholeBackendAbout": "Everything the app reads and saves is made up here.",
+    "remembered": "It is remembered here.",
+    "madeUp": "The answer is made up here."
   }
 }

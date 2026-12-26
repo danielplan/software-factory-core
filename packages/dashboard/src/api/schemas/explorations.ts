@@ -123,6 +123,21 @@ const versionRunSchema = z.object({
     .optional(),
   // The situation it runs in, when its project names situations.
   situation: z.string().optional(),
+  mocks: z
+    .object({
+      whole: z.boolean(),
+      list: z.array(
+        z.object({
+          name: z.string(),
+          kind: z.enum(["read", "write", "outside"]),
+          notYet: z.string().optional(),
+        }),
+      ),
+    })
+    .optional(),
+  said: z
+    .object({ doing: z.string().optional(), done: z.string().optional() })
+    .optional(),
   // The situation its data is being made for, while it starts again for a
   // switch, and the ones its own copy of the code knows.
   switching: z.string().optional(),

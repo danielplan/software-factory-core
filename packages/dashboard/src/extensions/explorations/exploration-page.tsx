@@ -18,6 +18,10 @@ import { explorationPageSchema } from "@/api/schemas/explorations";
 import { Board } from "./board/canvas";
 import { BoardProblem } from "./board/board-problem";
 import { PrototypeStage } from "./board/prototype-stage";
+import {
+  FullScreenContext,
+  useFullScreenState,
+} from "./board/full-screen-state";
 import { useLivePrototype } from "./board/live-prototype";
 import { ExpertLookingProvider } from "./expert/expert-looking";
 import { QuestionStrip } from "./goal-question";
@@ -41,6 +45,12 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
   const { press, pending } = usePress(id, say);
   useFirstLook(id, data, say);
   const [plan, setPlan] = useState(false);
+  // Full screen takes the bar away and covers the board.
+  const full = useFullScreenState();
+  const showPlan = (shown: boolean) => {
+    if (shown) full.close();
+    setPlan(shown);
+  };
   useLivePrototype(data);
   useClosed(data?.exploration);
   // On the canvas, Doodle draws again: it is no longer in Sprocket's window.
@@ -55,29 +65,36 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
   return (
     <AgentPanels>
       <div className="flex h-dvh flex-col">
-        <TopBar
-          page={data}
-          press={press}
-          pending={pending}
-          plan={plan}
-          onPlan={() => {
-            setPlan((now) => !now);
-          }}
-        />
-        <QuestionStrip page={data} press={press} pending={pending} />
+        {full.key === null && (
+          <>
+            <TopBar
+              page={data}
+              press={press}
+              pending={pending}
+              plan={plan}
+              onPlan={() => {
+                setPlan((now) => !now);
+              }}
+            />
+            <QuestionStrip page={data} press={press} pending={pending} />
+          </>
+        )}
         <ShowOnBoardProvider>
           <TopBarPress value={{ press, pending }}>
             <ExpertLookingProvider thinking={data.expert.thinking}>
-              <PlanShown value={setPlan}>
-                <Workspace
-                  page={data}
-                  plan={plan}
-                  said={said}
-                  say={say}
-                  onClosePlan={() => {
-                    setPlan(false);
-                  }}
-                />
+              <PlanShown value={showPlan}>
+                <FullScreenContext value={full}>
+                  <Workspace
+                    page={data}
+                    plan={plan}
+                    said={said}
+                    say={say}
+                    talk={full.talk}
+                    onClosePlan={() => {
+                      setPlan(false);
+                    }}
+                  />
+                </FullScreenContext>
               </PlanShown>
             </ExpertLookingProvider>
           </TopBarPress>
@@ -93,19 +110,22 @@ function Workspace({
   plan,
   said,
   say,
+  talk,
   onClosePlan,
 }: Readonly<{
   page: Page;
   plan: boolean;
   said: string | null;
   say: (text: string | null) => void;
+  // Hidden while full screen has the whole width; what is typed stays.
+  talk: boolean;
   onClosePlan: () => void;
 }>) {
   const t = useTranslation().t;
-  // The things a person attached to what they type next.
+  // What a person attached to what they type next.
   const [attached, setAttached] = useState<string[]>([]);
   useOnOwnTurn(page.talk.messages, setAttached);
-  // The paragraph of the plan it is about.
+  // The plan's paragraph it is about.
   const [about, setAbout] = useState<string | null>(null);
   return (
     <div className="relative flex min-h-0 flex-1 max-lg:flex-col">
@@ -147,8 +167,7 @@ function Workspace({
           />
         </PrototypeStage>
       </BoardProblem>
-      {/* On a phone the plan takes the whole screen. */}
-      <div className={plan ? "contents max-sm:hidden" : "contents"}>
+      <div className={talkClass(plan, talk)}>
         <BoardProblem value={say}>
           <TalkPanel
             page={page}
@@ -169,6 +188,12 @@ function Workspace({
       </div>
     </div>
   );
+}
+
+// On a phone the plan takes the whole screen.
+function talkClass(plan: boolean, talk: boolean): string {
+  if (!talk) return "hidden";
+  return plan ? "contents max-sm:hidden" : "contents";
 }
 
 // Opened for the first time, with an idea and no talk yet: Doodle takes its

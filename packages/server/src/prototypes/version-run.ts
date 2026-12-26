@@ -4,6 +4,7 @@
 import type { DoingKind } from "@software-factory/core";
 
 import type { Qr } from "../qr.ts";
+import type { MockList } from "./mock-list.ts";
 
 export type RunState = "stopped" | "starting" | "running" | "failed";
 
@@ -35,6 +36,10 @@ export type VersionRun = {
   // switch (then `situation` is still the one it showed); it becomes
   // `situation` when it runs.
   switching?: string;
+  // What is not real in it, while it runs (mock-list.ts).
+  mocks?: MockList;
+  // What Doodle says it is doing, and did, to the running app (run_app).
+  said?: { doing?: string; done?: string };
   // The situations its own copy of the code knows (an older branch may know
   // none: its demo ignores FACTORY_SITUATION); all of the project's when not
   // told yet.

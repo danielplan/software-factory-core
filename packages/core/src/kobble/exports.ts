@@ -10,6 +10,7 @@ export * from "./interview.ts";
 export * from "./try-out.ts";
 export * from "./try-out-files.ts";
 export { GROUP_ICONS } from "./sort-schemas.ts";
+export { ADDRESS_ICONS } from "./prototype-fields.ts";
 export {
   CARD_FORMATS,
   type CardVersion,

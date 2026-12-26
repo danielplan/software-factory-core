@@ -26,9 +26,11 @@ export function withAddresses(
   checked(addresses);
   return withThing(board, {
     ...made,
-    moments: addresses.map(({ name, opens }) => ({
+    moments: addresses.map(({ name, opens, icon, about }) => ({
       name: name.trim(),
       opens,
+      ...(icon ? { icon } : {}),
+      ...(about?.trim() ? { about: about.trim() } : {}),
     })),
   });
 }

@@ -27,8 +27,8 @@ export function LiveScreen({
   url: string;
   title: string;
   making?: boolean;
-  // Opens the Bigger view.
-  onBigger: () => void;
+  // Opens the Bigger view; none for a card, which has Full screen.
+  onBigger?: () => void;
   // Start over from fresh demo data; none when the project has no way to.
   startOver: (() => Promise<unknown>) | null;
 }>) {
@@ -60,7 +60,7 @@ export function LiveScreen({
         <ScreenActions
           url={url}
           tone="corner"
-          onBigger={onBigger}
+          {...(onBigger ? { onBigger } : {})}
           onStartOver={startOver}
         />
       </div>

@@ -39,7 +39,7 @@ function Screen({
   title: string;
   start: (() => Promise<unknown>) | null;
   startOver: (() => Promise<unknown>) | null;
-  onBigger: () => void;
+  onBigger: (() => void) | undefined;
   dataMade: string | null;
   making?: boolean;
   // Its newest picture, shown while it does not run.
@@ -53,7 +53,7 @@ function Screen({
         url={run.url}
         title={title}
         making={making}
-        onBigger={onBigger}
+        {...(onBigger ? { onBigger } : {})}
         startOver={startOver}
       />
     );
@@ -126,6 +126,7 @@ export function Shown({
   row,
   dataMade,
   picture = null,
+  panel = true,
 }: Readonly<{
   run: VersionRun | undefined;
   shown: VersionRun | undefined;
@@ -138,8 +139,10 @@ export function Shown({
   // The name of the data being made for a state, while it starts again.
   dataMade: string | null;
   picture?: string | null;
+  // Whether it offers Bigger (a card has Full screen instead).
+  panel?: boolean;
 }>) {
-  const bigger = useBigger(startOver);
+  const bigger = useBigger(startOver, panel);
   const live = run?.state === "running" && run.url !== null;
   return (
     <>
@@ -161,7 +164,7 @@ export function Shown({
       {bigger.big && (
         <BiggerView
           run={run}
-          url={live ? (shown?.url ?? null) : null}
+          url={liveUrl(live, shown)}
           title={title}
           row={row}
           dataMade={dataMade}
@@ -174,7 +177,7 @@ export function Shown({
 
 // Whether the Bigger view is open. Starting over closes it: the card shows
 // its starting state.
-function useBigger(startOver: (() => Promise<unknown>) | null) {
+function useBigger(startOver: (() => Promise<unknown>) | null, panel: boolean) {
   const [big, setBig] = useState(false);
   const open = useCallback(() => {
     setBig(true);
@@ -188,7 +191,7 @@ function useBigger(startOver: (() => Promise<unknown>) | null) {
         return startOver();
       }
     : null;
-  return { big, open, close, over };
+  return { big, open: panel ? open : undefined, close, over };
 }
 
 // The Bigger view: the page while it runs, the starting card while it starts
@@ -226,6 +229,9 @@ function BiggerView({
     />
   );
 }
+
+const liveUrl = (live: boolean, shown: VersionRun | undefined) =>
+  live ? (shown?.url ?? null) : null;
 
 export function shownOf(
   run: VersionRun | undefined,

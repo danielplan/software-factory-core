@@ -34,6 +34,19 @@ const opens = z
   .regex(/^[/#?][^\s]*$/, "a page of the app: /path or #page");
 const states = z.array(z.string().min(1).max(30)).max(8);
 
+// The pictures a state's name may carry in what is shown: one is picked when
+// the address is named; without one, a neutral picture.
+export const ADDRESS_ICONS = [
+  "day",
+  "first",
+  "busy",
+  "empty",
+  "problem",
+  "late",
+  "person",
+  "many",
+] as const;
+
 // A state of the feature, as the team sees it: a moment in using it that
 // looks or behaves differently, and the address in the running prototype
 // that opens exactly that moment (a path, or a page of the app, with what it
@@ -41,6 +54,9 @@ const states = z.array(z.string().min(1).max(30)).max(8);
 const momentSchema = z.strictObject({
   name: z.string().trim().min(1).max(40),
   opens,
+  // Its picture in what is shown, and one line on what is in it.
+  icon: z.enum(ADDRESS_ICONS).optional(),
+  about: z.string().trim().min(1).max(80).optional(),
   // The screen the plan names that this moment shows.
   screen: z.string().trim().min(1).max(60).optional(),
   // The made-up data (a situation's key) the moment opens with: picking the

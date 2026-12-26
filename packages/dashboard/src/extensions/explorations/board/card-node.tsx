@@ -1,12 +1,14 @@
 // A card with no type: its title, what is written on it, Bigger, the version
 // before when there is one, and, under the card taken, the ones put away. One
-// that runs the app shows it above what is written (card-app.tsx).
+// that runs the app shows it above what is written (card-app.tsx), with Full
+// screen in place of Bigger while it runs.
 
 import type { NodeProps } from "@xyflow/react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize } from "lucide-react";
 import { use, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import { awayUnder } from "./away";
@@ -18,6 +20,7 @@ import { UnfoldedContext } from "./card-unfolded";
 import { isAppCard } from "../running.ts";
 import { FRAMES } from "./screen-kind";
 import { Frame, useBoardDo } from "./frame";
+import { useFullScreen } from "./full-screen-state";
 import type { ThingNode } from "./nodes";
 import type { Thing } from "@software-factory/core";
 import { SketchWidthsContext } from "./sketch-widths";
@@ -97,8 +100,36 @@ function Bar({
       }}
     >
       {!app && <CardBigger title={card.title}>{content}</CardBigger>}
+      {app && !closed && <OpenFullScreen app={app} page={page} />}
       {app && !closed && <AppVersionBefore card={app} page={page} />}
     </Head>
+  );
+}
+
+// Full screen, with words, while the app runs.
+function OpenFullScreen({
+  app,
+  page,
+}: Readonly<{
+  app: Parameters<typeof AppVersionBefore>[0]["card"];
+  page: ThingNode["data"]["page"];
+}>) {
+  const t = useTranslation().t;
+  const full = useFullScreen();
+  const run = page.runs.find((one) => one.version === app.key);
+  if (run?.state !== "running") return null;
+  return (
+    <Button
+      variant="ring"
+      size="pill-sm"
+      className="nodrag"
+      onClick={() => {
+        full.open(app.key);
+      }}
+    >
+      <Maximize aria-hidden />
+      {t("explore.full.open")}
+    </Button>
   );
 }
 

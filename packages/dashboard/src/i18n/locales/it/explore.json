@@ -327,5 +327,27 @@
     "bolt": "Decida Bolt",
     "anyway": "Invia comunque",
     "showMe": "Fammi vedere"
+  },
+  "full": {
+    "open": "Schermo intero",
+    "leave": "Esci dallo schermo intero",
+    "leaveHint": "Esci dallo schermo intero (Esc)",
+    "version": "Versione {{number}}",
+    "startingOver": "Ricomincia da capo",
+    "startedOver": "Ricominciato da capo",
+    "hideTalk": "Nascondi la chat",
+    "showTalk": "Mostra la chat",
+    "questionWaiting": "Doodle ha una domanda",
+    "fit": "Riempie la finestra",
+    "sizeWidth": "{{name}}, largo {{width}}",
+    "mocked_one": "{{count}} simulata",
+    "mocked_many": "{{count}} simulate",
+    "mocked_other": "{{count}} simulate",
+    "mockedTitle": "Cosa è simulato",
+    "rest": "Tutto il resto è la vostra app vera.",
+    "wholeBackend": "Tutto il backend",
+    "wholeBackendAbout": "Tutto ciò che l'app legge e salva qui è inventato.",
+    "remembered": "Qui viene ricordato.",
+    "madeUp": "Qui la risposta è inventata."
   }
 }
