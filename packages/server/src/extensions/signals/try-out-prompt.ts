@@ -1,24 +1,18 @@
-// What Sieve is told to try a bug out (guide try-out.md, with the try-out
-// skill): the signal as the team sees it and every quote with where and when
+// What Sieve is told to try a bug out (guide try-out.md): the signal as the team sees it and every quote with where and when
 // it happened, the copy's products and where its pictures go.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import type { KobbleSignal, PersonaTest } from "@software-factory/core";
-import { guidesFolder, skillsFolder } from "@software-factory/skills";
+import { guidesFolder } from "@software-factory/skills";
 
 import type { TryCopy } from "../../plugs/work.ts";
 import { cardSource, cardWords, momentOf } from "./card-words.ts";
 import type { SortGroup } from "./sorter-helpers.ts";
 
-// The guide, then the skill it follows, without its frontmatter.
 export function tryOutInstructions(): string {
-  const guide = readFileSync(join(guidesFolder, "try-out.md"), "utf8");
-  const skill = readFileSync(join(skillsFolder, "try-out", "SKILL.md"), "utf8")
-    .replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, "")
-    .trim();
-  return `${guide.trim()}\n\n---\n\n# The try-out skill\n\n${skill}`;
+  return readFileSync(join(guidesFolder, "try-out.md"), "utf8").trim();
 }
 
 // A quote: whose words, from where, when, and where in a test it happened.
@@ -54,6 +48,6 @@ export function tryOutPrompt(
     .join("\n\n");
 }
 
-// Said when the limit is reached: what it has is written down at once.
+// Said to a try-out that hung: what it has is written down at once.
 export const TIME_IS_UP =
   "Time is up. Write what you have found so far as the JSON the guide asks for, from what you did and saw: no more trying. When you saw nothing yet, say what you tried.";

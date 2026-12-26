@@ -22,10 +22,6 @@ export const TRY_OUT_STATES = [
   "could-not",
 ] as const;
 
-// How many pictures one result keeps, and how many other bugs it lists.
-export const TRY_OUT_PICTURES = 4;
-export const TRY_OUT_OTHERS = 8;
-
 // A bug found on the way: listed under the result as found by Sieve. It
 // becomes a signal of its own only when the team adds it (`added`).
 const otherSchema = z.strictObject({

@@ -10,11 +10,7 @@
 // The conversation lives while the factory runs; New conversation starts
 // again.
 
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
-
 import type { Claude } from "@software-factory/core";
-import { guidesFolder } from "@software-factory/skills";
 
 import { extname } from "node:path";
 
@@ -28,6 +24,7 @@ import { plugsGuide, type SupportPlug } from "./support-plug.ts";
 import type { Press } from "./support-buttons.ts";
 import type { SupportTools } from "./support-tools.ts";
 import { inLanguage } from "../language.ts";
+import { guideFiles, instructionsOf } from "../skill-folder.ts";
 import { type Shown, withShown } from "./support-shown.ts";
 
 // It reads the project's files and its git history: what another branch
@@ -69,10 +66,6 @@ const RIGHTS = {
   ],
 };
 
-// Its guide, in two files: how it guides, and what is wrong with Kobble
-// itself (it goes to Kobble's repository, never a signal).
-const GUIDES = ["support-kobold.md", "support-kobold-kobble.md"];
-
 export type SupportView = {
   // A message of the person's may carry pictures (support-pictures.ts).
   // The person's words wait, marked, until the kobold takes them in.
@@ -99,6 +92,8 @@ type SupportOptions = {
   onChange: () => void;
   // The plugs of the extensions installed now.
   plugs: () => SupportPlug[];
+  // The pages and extensions there are now (support-places.ts).
+  places: () => string;
   // The guides the team's own extensions bring Sprocket.
   guides: () => { title: string; file: string }[];
   // The factory's folder, where pictures put in the chat are kept.
@@ -157,19 +152,24 @@ export class SupportTalk {
     });
   }
 
-  // Its guide, what the installed extensions let it do, and the team's own
-  // guides for it.
+  // Its files (the sprocket/ folder of the skills, and a project's own in
+  // factory/sprocket/, which wins), what is there now, what the installed
+  // extensions let it do, and the team's extensions' guides for it.
   private instructions(): string {
     const guides = this.options.guides();
     const list = guides.map((g) => `- ${g.title}: \`${g.file}\``).join("\n");
     const own =
       guides.length === 0
         ? ""
-        : `\n\n## Your team's own guides\n\nRead the one that fits before you answer about it:\n\n${list}`;
-    const guide = GUIDES.map((file) =>
-      readFileSync(join(guidesFolder, file), "utf8"),
-    ).join("\n\n");
-    return `${guide}\n\n${plugsGuide(this.options.plugs())}${own}`;
+        : `## Your team's own guides\n\nRead the one that fits before you answer about it:\n\n${list}`;
+    return [
+      instructionsOf(guideFiles(this.options.factory, "sprocket")),
+      this.options.places(),
+      plugsGuide(this.options.plugs()),
+      own,
+    ]
+      .filter(Boolean)
+      .join("\n\n");
   }
 
   // The person pressed Stop while the kobold answered.

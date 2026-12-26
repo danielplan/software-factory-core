@@ -54,10 +54,9 @@ const smallerSchema = z.object({
   look: z.enum(SMALL_LOOKS).optional(),
 });
 
-// The rule a point rests on, from the Expert's rulebooks (published
-// sources): its id, name, its words, and where it comes from. Kept with
-// the point, so the point still says what it was based on when the
-// rulebook changes.
+// The rule a point rests on, an established principle: its id, name, its
+// words, and where it comes from. Kept with the point, so the point says what
+// it was based on.
 export const expertRuleSchema = z.object({
   id: z.string(),
   name: z.string(),

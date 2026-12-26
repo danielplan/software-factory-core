@@ -50,7 +50,7 @@ export const decisionsSchema = z.strictObject({
 export type Decisions = z.infer<typeof decisionsSchema>;
 
 // The team's house rules: what this team decided should always hold ("phone
-// first", "one shop for now"), which win over the Expert's rulebook. They
+// first", "one shop for now"), which win over the Expert's judgement. They
 // are proposed from the decisions; only the team confirms one. One turned
 // down stays, so it is not proposed again. A rule is for one area, or all;
 // "ui" is in records from before.

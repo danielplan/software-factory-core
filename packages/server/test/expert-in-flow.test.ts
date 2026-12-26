@@ -15,7 +15,7 @@ type Thing = Board["things"][number];
 type Factory = Awaited<ReturnType<typeof explorationsFactory>>;
 
 const LOOK = `\`\`\`json
-{"point": {"area": "screens", "what": "Free and full slots differ only by colour.", "todo": "Write full on the full ones.", "change": "I'd write Full on the full slots.", "preview": {"title": "Booking", "diagram": "flowchart TD\\n  A[Pick a slot] --> B[Full]"}, "why": "About one in twelve men cannot tell red from green.", "steps": ["Tom opens the week view.", "Only their colour differs."], "rule": "WCAG 1.4.1", "on": "prototype-a"},
+{"point": {"area": "screens", "what": "Free and full slots differ only by colour.", "todo": "Write full on the full ones.", "change": "I'd write Full on the full slots.", "preview": {"title": "Booking", "diagram": "flowchart TD\\n  A[Pick a slot] --> B[Full]"}, "why": "About one in twelve men cannot tell red from green.", "steps": ["Tom opens the week view.", "Only their colour differs."], "rule": {"name": "WCAG 1.4.1", "says": "Colour and contrast are easy to see.", "link": "https://www.w3.org/TR/WCAG21/"}, "on": "prototype-a"},
  "options": [{"choice": "choice-1", "option": "A", "note": "Good to know: it needs a card reader."}, {"choice": "choice-1", "option": "Z", "note": "Not there."}]}
 \`\`\``;
 

@@ -1,5 +1,5 @@
 // The team's house rules: what it decided should always hold, which the
-// Expert follows before its own rulebook. One is proposed from what the
+// Expert follows before its own judgement. One is proposed from what the
 // team kept with a reason: it shows in the chat, where the team says yes
 // or no (ProposedRules). The confirmed ones are in Settings, where the team
 // can say one in its own words or take it away (house-rules-card.tsx).

@@ -13,7 +13,9 @@ const skill = (name: string) =>
   flat(readFileSync(join(skillsFolder, name), "utf8"));
 
 test("Doodle notes a correction in the plan and asks only on a clash", () => {
-  const page = flat(readFileSync(join(doodleFolder, "docs/plan.md"), "utf8"));
+  const page = flat(
+    readFileSync(join(doodleFolder, "docs/in-kobble.md"), "utf8"),
+  );
   assert.match(page, /`Correction:` line/);
   assert.match(page, /only when it clashes/);
 });

@@ -29,7 +29,11 @@ const POINT = lookAt(
       "Monday has free and full slots side by side.",
       "Only their colour differs, red or green.",
     ],
-    rule: "WCAG 1.4.1",
+    rule: {
+      name: "WCAG 1.4.1",
+      says: "Colour and contrast are easy to see.",
+      link: "https://www.w3.org/TR/WCAG21/",
+    },
     on: "prototype-a",
     source: "WCAG 1.4.1 Use of colour",
   },
@@ -45,7 +49,11 @@ const ANSWER = lookAt({
     "Tom checks the week outside.",
     "The full slots are light grey and fade in the sun.",
   ],
-  rule: "WCAG 1.4.11",
+  rule: {
+    name: "WCAG 1.4.11",
+    says: "Colour and contrast are easy to see.",
+    link: "https://www.w3.org/TR/WCAG21/",
+  },
 });
 
 test("Do it has the Expert ask Doodle for the change; Leave it with why proposes a house rule the team confirms", async () => {
