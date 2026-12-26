@@ -33,6 +33,7 @@ import {
   STUCK_LABEL,
   withPlan,
 } from "../src/cards/cards.ts";
+import { waitTime } from "./waiting.ts";
 
 // The builder and the coach working a board: GitHub's board and pull
 // requests are stand-ins that remember what they were told, Claude Code is
@@ -299,7 +300,7 @@ export function pretendClaude(turn: (options: RunOptions) => string | null) {
 }
 
 export async function settled(work: BoardWork) {
-  for (let i = 0; i < 400; i++) {
+  for (const inTime = waitTime(); inTime();) {
     await new Promise((done) => setTimeout(done, 25));
     const view = work.view();
     if (

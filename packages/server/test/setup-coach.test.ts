@@ -11,6 +11,7 @@ import type { TrackerSetup } from "../src/connect/tracker-setup.ts";
 import { Refused } from "../src/refused.ts";
 import { pretendClaude } from "./pretend-claude.ts";
 import { stage } from "./stage.ts";
+import { until } from "./waiting.ts";
 
 // The setup coach: a conversation that plans the factory with the owner on
 // a map, then builds it once they say so; the owner opens it.
@@ -515,8 +516,7 @@ test("Kobble cannot be opened while the kobold is still setting it up", async ()
       const now = session.state();
       return now.mode === "setup" && now.coach.made;
     };
-    for (let i = 0; i < 200 && !made(); i++)
-      await new Promise((resolve) => setTimeout(resolve, 10));
+    await until(made);
     const midway = session.state();
     assert.ok(midway.mode === "setup");
     // The folder is there, but the kobold is still at work.

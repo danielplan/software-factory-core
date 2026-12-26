@@ -4,6 +4,7 @@
 import type { Said } from "@software-factory/core";
 
 import type { explorationsFactory } from "./explorations-factory.ts";
+import { waitTime } from "./waiting.ts";
 
 export type Factory = Awaited<ReturnType<typeof explorationsFactory>>;
 
@@ -11,7 +12,7 @@ export async function until<T>(
   read: () => Promise<T>,
   done: (value: T) => boolean,
 ) {
-  for (let tries = 0; tries < 500; tries++) {
+  for (const inTime = waitTime(); inTime();) {
     const value = await read();
     if (done(value)) return value;
     await new Promise((resolve) => setTimeout(resolve, 10));

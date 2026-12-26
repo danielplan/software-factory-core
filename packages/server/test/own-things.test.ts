@@ -9,6 +9,7 @@ import { onTheWeb } from "../src/extensions/explorations/link-preview.ts";
 import { ownThings } from "../src/extensions/explorations/own-things.ts";
 import type { ExplorationTalks } from "../src/extensions/explorations/talks.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
+import { until } from "./waiting.ts";
 
 // What a person adds to the board themselves: a note, a link with its
 // preview, pen strokes on a card (a new sketch card or any other), taken in
@@ -34,10 +35,6 @@ const NOTHING = { title: null, site: null, image: null, icon: null };
 // No real browser in the tests: a page's photo cannot be taken here.
 const NO_PHOTO = () => Promise.reject(new Error("No browser in the tests."));
 const NOT_FRAMED = () => Promise.resolve(false);
-
-async function until(done: () => boolean): Promise<void> {
-  for (let tries = 0; tries < 100 && !done(); tries++) await settle();
-}
 
 async function settle(): Promise<void> {
   await new Promise((done) => setTimeout(done, 20));

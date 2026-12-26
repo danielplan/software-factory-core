@@ -14,6 +14,7 @@ import {
   tryItRoutes,
 } from "../src/extensions/factory/try-it/routes.ts";
 import { available } from "./copy-with-shop.ts";
+import { waitTime } from "./waiting.ts";
 
 // "Try it" on a card in Review (#686): what it does while it starts, runs and
 // stops, and the buttons that decide the card.
@@ -63,7 +64,10 @@ function pretended(over: { fail?: string; slow?: Promise<void> } = {}) {
 }
 
 const settledState = async (tries: TryIts, number: number) => {
-  for (let i = 0; i < 200 && tries.view(number).state === "starting"; i++)
+  for (
+    const inTime = waitTime();
+    inTime() && tries.view(number).state === "starting";
+  )
     await new Promise((done) => setTimeout(done, 5));
   return tries.view(number);
 };

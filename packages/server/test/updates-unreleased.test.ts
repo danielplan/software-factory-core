@@ -7,6 +7,7 @@ import { after, test } from "node:test";
 import { COMPANY_FILE, FACTORY_FOLDER } from "@software-factory/core";
 
 import { servedUpdates } from "../src/updates/served.ts";
+import { waitTime } from "./waiting.ts";
 
 const made: string[] = [];
 after(() => {
@@ -16,14 +17,14 @@ after(() => {
 // Kobble's own factory runs the release it pins while its folder follows
 // main: Settings › Updates says how many merged changes the next release
 // brings (#636).
-// What `read` says once it says `wanted`, or after two seconds.
+// What `read` says once it says `wanted`, or once the wait is over.
 async function settled(
   read: () => Promise<number>,
   wanted: number,
 ): Promise<number> {
-  const until = Date.now() + 2000;
+  const inTime = waitTime();
   let now = await read();
-  while (now !== wanted && Date.now() < until) {
+  while (now !== wanted && inTime()) {
     await new Promise((resolve) => setTimeout(resolve, 5));
     now = await read();
   }

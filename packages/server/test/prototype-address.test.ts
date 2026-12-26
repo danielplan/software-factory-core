@@ -20,6 +20,7 @@ import { versionCopy } from "../src/prototypes/copies.ts";
 import { PrototypeMode, type VersionRun } from "../src/prototypes/mode.ts";
 import { Refused } from "../src/refused.ts";
 import { git, inGit } from "./git-project.ts";
+import { waitTime } from "./waiting.ts";
 
 // A prototype keeps its address when the factory restarts in the middle of
 // Doodle's turn: a start of a version whose server already runs from its
@@ -65,11 +66,11 @@ function modeOf(on: ReturnType<typeof project>): PrototypeMode {
 }
 
 async function settled(mode: PrototypeMode): Promise<VersionRun> {
-  const until = Date.now() + 20_000;
+  const inTime = waitTime();
   for (;;) {
     const run = mode.runOf("X-1", "A");
     if (run.state === "running" || run.state === "failed") return run;
-    assert.ok(Date.now() < until, "it never came up");
+    assert.ok(inTime(), "it never came up");
     await new Promise((done) => setTimeout(done, 50));
   }
 }

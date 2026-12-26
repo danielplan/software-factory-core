@@ -12,6 +12,7 @@ import { readBoard } from "../src/connect/board-file.ts";
 import { suggestStages } from "../src/connect/stages.ts";
 import type { Session } from "../src/session.ts";
 import { stage } from "./stage.ts";
+import { untilAnswer as until } from "./waiting.ts";
 
 // Connecting the factory to where work is tracked: a GitHub board through
 // the GitHub CLI (here a stand-in), Jira Cloud with an API token (a
@@ -358,14 +359,6 @@ function factory(session: Session) {
   const state = session.state();
   assert.ok(state.mode === "factory");
   return state;
-}
-
-async function until(done: () => Promise<boolean>): Promise<void> {
-  for (let tries = 0; tries < 200; tries += 1) {
-    if (await done()) return;
-    await new Promise((resolve) => setTimeout(resolve, 5));
-  }
-  assert.fail("It never happened.");
 }
 
 test("the board's columns are matched to the factory's stages by their names", () => {

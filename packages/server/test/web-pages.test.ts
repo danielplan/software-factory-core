@@ -12,6 +12,7 @@ import {
   mayFrameWith,
 } from "../src/extensions/explorations/page-framing.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
+import { waitTime } from "./waiting.ts";
 
 // A web page on the board, put there by a person or by Doodle: the card is
 // there at once, then its preview and a photo of the page as it looks on a
@@ -43,7 +44,7 @@ function quietTalks() {
 }
 
 async function until(done: () => boolean): Promise<void> {
-  for (let tries = 0; tries < 100 && !done(); tries++)
+  for (const inTime = waitTime(); inTime() && !done();)
     await new Promise((resolve) => setTimeout(resolve, 20));
 }
 

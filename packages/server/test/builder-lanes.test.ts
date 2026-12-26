@@ -22,6 +22,7 @@ import {
   setUp,
   TRIED_AT_ONCE,
 } from "./builder-stage.ts";
+import { waitTime } from "./waiting.ts";
 
 // The builder's lanes: several cards at once, the latest main brought into
 // a card's branch, and Claude's usage limit as a pause.
@@ -268,7 +269,7 @@ test("held for a new Kobble with a card running, the page's state says what it w
       .filter((one) => one.waitsForKobble)
       .map((one) => one.number);
   work.switch("build", true);
-  for (let i = 0; i < 200 && !work.busy(); i++)
+  for (const inTime = waitTime(); inTime() && !work.busy();)
     await new Promise((done) => setTimeout(done, 25));
   assert.equal(work.busy(), true);
   assert.equal(columns().hold, null);
@@ -285,7 +286,7 @@ test("held for a new Kobble with a card running, the page's state says what it w
   );
 
   release();
-  for (let i = 0; i < 200 && work.busy(); i++)
+  for (const inTime = waitTime(); inTime() && work.busy();)
     await new Promise((done) => setTimeout(done, 25));
   await work.refresh();
   // The card that ran is done; nothing new started while held.

@@ -10,6 +10,7 @@ import { tellPrototypesTheNetwork } from "../src/app/reach.ts";
 import { phoneUrlIn, versionCopy } from "../src/prototypes/copies.ts";
 import { PrototypeMode, type VersionRun } from "../src/prototypes/mode.ts";
 import { git, inGit } from "./git-project.ts";
+import { waitTime } from "./waiting.ts";
 
 // A prototype on the owner's phone: the start command is told this
 // computer's address on the network, says where a phone opens it, and the
@@ -43,11 +44,11 @@ function project() {
 
 async function running(mode: PrototypeMode): Promise<VersionRun> {
   await mode.start("X-1", "A");
-  const until = Date.now() + 20_000;
+  const inTime = waitTime();
   for (;;) {
     const run = mode.runOf("X-1", "A");
     if (run.state === "running" || run.state === "failed") return run;
-    assert.ok(Date.now() < until, "it never came up");
+    assert.ok(inTime(), "it never came up");
     await new Promise((done) => setTimeout(done, 50));
   }
 }

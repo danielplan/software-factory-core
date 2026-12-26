@@ -9,6 +9,7 @@ import { run } from "@software-factory/core";
 
 import { makeEnvironment } from "../src/app/environment/make.ts";
 import { ACME } from "./kobble-factory.ts";
+import { waitTime } from "./waiting.ts";
 
 // The environment's products start and answer. The Shop is started the way
 // the factory starts a prototype (the start command of factory.json, run in
@@ -29,7 +30,7 @@ async function installed(shop: string): Promise<boolean> {
 }
 
 async function answers(address: string): Promise<boolean> {
-  for (let tries = 0; tries < 100; tries++) {
+  for (const inTime = waitTime(); inTime();) {
     try {
       if ((await fetch(address)).ok) return true;
     } catch {

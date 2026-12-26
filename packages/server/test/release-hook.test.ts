@@ -19,6 +19,7 @@ import {
   type AfterRelease,
   ReleaseHook,
 } from "../src/extensions/releases/release-hook.ts";
+import { waitTime } from "./waiting.ts";
 
 // The project's release.after hook (factory.json): once a release is made,
 // it runs in a clean copy of the code at the release's tag, told the
@@ -70,7 +71,7 @@ async function until(
   hook: ReleaseHook,
   state: AfterRelease["state"],
 ): Promise<AfterRelease> {
-  for (let i = 0; i < 200; i++) {
+  for (const inTime = waitTime(); inTime();) {
     const now = hook.shown();
     if (now?.state === state) return now;
     await new Promise((resolve) => setTimeout(resolve, 50));

@@ -9,6 +9,7 @@ import { sieving, writes, written } from "./pretend-sieve.ts";
 import { ACME, acme, SAID } from "./sort-fixture.ts";
 import { sorterOn } from "./sorter-fixture.ts";
 import { stage } from "./stage.ts";
+import { waitTime } from "./waiting.ts";
 
 // Sieve goes through the new signals when the team asks: things to hand
 // off (to a new card, or an open one) or to explore first. A person decides,
@@ -218,7 +219,7 @@ test("Go through them and a thing's buttons, through the page's routes", async (
     (await (await fetch(`${staged.base}/api/kobble/signals`)).json()) as View;
   try {
     await staged.post("/api/kobble/signals/sort", {});
-    for (let i = 0; i < 50 && (await read()).sorting.sorting; i += 1)
+    for (const inTime = waitTime(); inTime() && (await read()).sorting.sorting;)
       await new Promise((done) => setTimeout(done, 10));
     const { groups } = (await read()).sorting;
     assert.deepEqual(

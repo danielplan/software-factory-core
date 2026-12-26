@@ -7,6 +7,7 @@ import { once } from "node:events";
 import { test } from "node:test";
 
 import { alive, killTree } from "../src/processes.ts";
+import { waitTime } from "./waiting.ts";
 
 const DEAF = 'process.on("SIGTERM", () => {}); setInterval(() => {}, 1000);';
 
@@ -28,7 +29,7 @@ test(
     await killTree(parent.pid ?? 0);
     await ended;
     // Its parent gone, the system takes it away a moment later.
-    for (let tries = 0; tries < 50 && alive(child); tries += 1)
+    for (const inTime = waitTime(); inTime() && alive(child);)
       await new Promise((resolve) => setTimeout(resolve, 100));
     assert.ok(!alive(child));
   },

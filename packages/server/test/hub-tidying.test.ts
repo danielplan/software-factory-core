@@ -13,6 +13,7 @@ import {
 import { notedFolders } from "../src/known-folders.ts";
 import { homeOf } from "../src/prototypes/copies.ts";
 import { aHome, aProject, hub } from "./hub-helpers.ts";
+import { waitTime } from "./waiting.ts";
 
 // The hub tidies a project that is stopped (its factory closed) when it
 // starts, and a project whose factory runs notes its folder for the hub.
@@ -57,7 +58,7 @@ test("the hub, as it starts, takes away the unused copy of a stopped project and
   });
   try {
     // The first look runs in the background, as the hub starts.
-    for (let tries = 0; tries < 100 && existsSync(copies[0] ?? ""); tries++)
+    for (const inTime = waitTime(); inTime() && existsSync(copies[0] ?? "");)
       await new Promise((done) => setTimeout(done, 50));
     assert.equal(existsSync(copies[0] ?? ""), false);
     assert.equal(existsSync(copies[1] ?? ""), true);

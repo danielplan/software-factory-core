@@ -6,6 +6,7 @@ import { test } from "node:test";
 import { homeOf } from "../src/prototypes/copies.ts";
 import { type Factory, SERVER } from "./prototype-helpers.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
+import { waitTime } from "./waiting.ts";
 
 // "Drop it" said to Doodle drops the exploration, as the Drop button does
 // (card #878).
@@ -39,7 +40,7 @@ async function opened(factory: Factory) {
 }
 
 async function stopped(url: string): Promise<boolean> {
-  for (let tries = 0; tries < 100; tries += 1) {
+  for (const inTime = waitTime(); inTime();) {
     try {
       await fetch(url);
     } catch {

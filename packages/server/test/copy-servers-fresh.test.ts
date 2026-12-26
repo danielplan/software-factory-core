@@ -15,6 +15,7 @@ import {
 } from "../src/extensions/factory/builder/copy-servers.ts";
 import { ScreensDidNotStart } from "../src/extensions/factory/builder/screens-failed.ts";
 import { available, copyWithShop } from "./copy-with-shop.ts";
+import { waitTime } from "./waiting.ts";
 
 // A server left answering in the copy (an earlier card's, after the factory
 // ended without stopping it) was taken as already running, so the feature
@@ -62,7 +63,7 @@ async function leftOver(shop: string, port: number) {
 }
 
 async function answering(port: number): Promise<void> {
-  for (let tries = 0; tries < 100; tries++) {
+  for (const inTime = waitTime(); inTime();) {
     try {
       await (await fetch(`http://127.0.0.1:${String(port)}/`)).text();
       return;

@@ -14,6 +14,7 @@ import { phoneSettings } from "../src/extensions/factory/try-it/phone-settings.t
 import { TryIts } from "../src/extensions/factory/try-it/run.ts";
 import { lanAddress } from "../src/lan-address.ts";
 import { available } from "./copy-with-shop.ts";
+import { waitTime } from "./waiting.ts";
 
 // "Try it" opens a phone app on the owner's phone, with a QR code (#995).
 
@@ -72,7 +73,10 @@ const triesOf = (
 
 async function runningView(tries: TryIts) {
   tries.start(9);
-  for (let i = 0; i < 200 && tries.view(9).state === "starting"; i++)
+  for (
+    const inTime = waitTime();
+    inTime() && tries.view(9).state === "starting";
+  )
     await new Promise((done) => setTimeout(done, 5));
   return tries.view(9);
 }

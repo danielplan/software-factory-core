@@ -19,6 +19,7 @@ import { versionCopy } from "../src/prototypes/copies.ts";
 import { PrototypeMode, type VersionRun } from "../src/prototypes/mode.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 import { git, inGit } from "./git-project.ts";
+import { waitTime } from "./waiting.ts";
 
 // Start over (prototype.reset): the prototype stops and starts again with
 // its data made again from the demo, its own command in the place of start.
@@ -62,11 +63,11 @@ function modeOf(on: ReturnType<typeof project>): PrototypeMode {
 }
 
 async function settled(mode: PrototypeMode): Promise<VersionRun> {
-  const until = Date.now() + 20_000;
+  const inTime = waitTime();
   for (;;) {
     const run = mode.runOf("X-1", "A");
     if (run.state === "running" || run.state === "failed") return run;
-    assert.ok(Date.now() < until, "it never came up");
+    assert.ok(inTime(), "it never came up");
     await new Promise((done) => setTimeout(done, 50));
   }
 }

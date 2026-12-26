@@ -13,6 +13,7 @@ import {
   whisperTranscriber,
 } from "../src/extensions/signals/transcribe.ts";
 import { acme } from "./sort-fixture.ts";
+import { waitTime } from "./waiting.ts";
 
 // An interview is raw material: text and documents are read directly, audio
 // and video are transcribed on this computer, and Sieve makes a signal of
@@ -41,7 +42,7 @@ function interviewsOn(
 }
 
 async function done(interviews: Interviews, id: string) {
-  for (let i = 0; i < 200; i++) {
+  for (const inTime = waitTime(); inTime();) {
     const found = interviews.view().find((one) => one.id === id);
     if (found && ["read", "failed"].includes(found.state)) return found;
     await new Promise((resolve) => setTimeout(resolve, 5));

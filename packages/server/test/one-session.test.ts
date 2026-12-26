@@ -16,6 +16,7 @@ import {
   setUp,
 } from "./builder-stage.ts";
 import { isBuild } from "./step-prompts.ts";
+import { waitTime } from "./waiting.ts";
 
 // One session in a working copy and on a card at a time, also between two
 // Kobbles working the same copies.
@@ -80,7 +81,7 @@ function gated() {
 }
 
 const until = async (done: () => boolean) => {
-  for (let i = 0; i < 400 && !done(); i++)
+  for (const inTime = waitTime(); inTime() && !done();)
     await new Promise((next) => setTimeout(next, 25));
   assert.ok(done());
 };

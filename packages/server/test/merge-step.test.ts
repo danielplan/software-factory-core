@@ -28,6 +28,7 @@ import {
 } from "./merge-stage.ts";
 import { found } from "./pretend-finish.ts";
 import { isTry } from "./step-prompts.ts";
+import { waitTime } from "./waiting.ts";
 
 // The end of the line: merged only when Try it says it works and the checked
 // branch holds the newest main, else Review or back to the checks, and
@@ -266,7 +267,7 @@ test("two cards check at the same time, neither waits, and the second brings the
     shell: checksThat(async () => {
       started += 1;
       // Each of the first two waits until the other runs too.
-      for (let i = 0; i < 200 && started < 2; i++)
+      for (const inTime = waitTime(); inTime() && started < 2;)
         await new Promise((done) => setTimeout(done, 25));
       if (started >= 2) together = true;
     }),

@@ -17,6 +17,7 @@ import { ExpertInChat } from "../src/extensions/explorations/expert.ts";
 import { inEnvironment } from "./environment.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 import { pretendClaude } from "./pretend-claude.ts";
+import { waitTime } from "./waiting.ts";
 
 // The Expert in the exploration's chat: nothing in the code makes it look;
 // it answers when Doodle or "@Expert" asks, with at most one point resting
@@ -35,7 +36,7 @@ const ANSWER = `\`\`\`json
 type Factory = Awaited<ReturnType<typeof explorationsFactory>>;
 
 async function until<T>(read: () => Promise<T>, done: (value: T) => boolean) {
-  for (let tries = 0; tries < 500; tries++) {
+  for (const inTime = waitTime(); inTime();) {
     const value = await read();
     if (done(value)) return value;
     await new Promise((resolve) => setTimeout(resolve, 10));

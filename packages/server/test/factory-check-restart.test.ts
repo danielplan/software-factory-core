@@ -10,6 +10,7 @@ import type { Part } from "@software-factory/core";
 import { withCheckControl } from "../src/extensions/factory/builder/check-control.ts";
 import { runningOf } from "../src/extensions/factory/builder/copy-servers.ts";
 import { ownPorts } from "../../../scripts/test-ports.ts";
+import { waitTime } from "./waiting.ts";
 
 function ownedPart(id: string, port: number, dependsOn: string[]): Part {
   return {
@@ -30,9 +31,9 @@ function ownedPart(id: string, port: number, dependsOn: string[]): Part {
 }
 
 async function until(check: () => boolean): Promise<void> {
-  const end = Date.now() + 5000;
+  const inTime = waitTime();
   while (!check()) {
-    assert.ok(Date.now() < end, "waited too long");
+    assert.ok(inTime(), "waited too long");
     await new Promise((done) => setTimeout(done, 50));
   }
 }

@@ -5,6 +5,7 @@ import type { Board, Said } from "@software-factory/core";
 
 import { withOptionNotes } from "../src/extensions/explorations/expert-options.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
+import { waitTime } from "./waiting.ts";
 
 // The Expert in the team's flow: its thoughts on a choice's options go
 // under the options before anything is picked; its point says in one
@@ -20,7 +21,7 @@ const LOOK = `\`\`\`json
 \`\`\``;
 
 async function until<T>(read: () => Promise<T>, done: (value: T) => boolean) {
-  for (let tries = 0; tries < 500; tries++) {
+  for (const inTime = waitTime(); inTime();) {
     const value = await read();
     if (done(value)) return value;
     await new Promise((resolve) => setTimeout(resolve, 10));
