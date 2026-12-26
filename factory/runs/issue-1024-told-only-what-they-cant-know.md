@@ -72,7 +72,7 @@ Real AI in the copy's demo project, on its made-up board and stand-in feedback b
 8. **Sieve.** Pasted call notes with a customer's name: two notes about prices became one ticket without the name, a vague remark was put away with a reason. Try it out on a loading error: Seen, three steps, three pictures, no cause. Three other bugs not in the skeleton shop: Could not try, never "not seen".
 9. **Upgrade.** `pagesGone` run on every earlier version of the eight pages in git history (all removed) and on two changed copies (kept and named).
 
-No console errors.
+Console errors seen: only X-1's made-up prototype, which is not running, and two 500s while the server restarted.
 
 ### Fixed while checking
 
