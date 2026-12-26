@@ -60,6 +60,7 @@ Behavior, code and checks. Test names refer to `packages/server/test/`.
 | [The Marketplace and extensions](marketplace-and-extensions.md)  | Installing extensions, connections, kits, own extensions, stages                             | the core       | `/marketplace`       |
 | [Projects](projects.md)                                          | One Kobble for several projects: the picker, adding one                                      | the core       | the sidebar          |
 | [Settings and updates](settings-and-updates.md)                  | Settings tabs, updates and what follows them, the usage log                                  | the core       | `/settings`          |
+| [The usage log](usage-log.md)                                    | What is recorded of an exploration, for a study                                              | the core       | `/settings`          |
 | [Kobble's upgrades](kobble-upgrades.md)                          | Its pull request                                                                             | the core       | `/settings`          |
 | [Setup](setup.md)                                                | Setting up a factory with the setup coach                                                    | the core       | before a factory     |
 | [Steering a kobold](steering.md)                                 | Words said while a kobold works show where it took them in                                   | the core       | every chat           |

@@ -14,6 +14,7 @@ import {
 } from "@software-factory/core";
 import { z } from "zod";
 
+import { logged } from "../../kobble/logged-store.ts";
 import { Refused } from "../../refused.ts";
 import type { Act } from "./board-acts.ts";
 import { savePictureData } from "./board-pictures.ts";
@@ -183,6 +184,9 @@ function saidOnDrawing(
     act.act === "part"
       ? pickedPartWords(store.board(id), act)
       : saidWords(store.board(id), act);
+  logged(store, id, () => [
+    { event: "tapped", thing: act.id, said: words, by: "person" },
+  ]);
   talks.asking.personSaid(id);
   void talks.say(id, words);
 }

@@ -72,7 +72,7 @@ export function serve(host: Host): Served {
   const usage = () => usageOf(host.factory, host.project);
   return {
     routes: keptAll({
-      ...explorationRoutes(explorations, usage),
+      ...explorationRoutes(explorations, host.store, usage),
       ...agreeing(host),
     }),
     answers: explorationAnswers({

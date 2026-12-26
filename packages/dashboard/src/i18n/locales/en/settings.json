@@ -1,5 +1,9 @@
 {
   "about": "How the factory works here: where work is tracked, the order of work, updates, and the settings of its parts.",
+  "usage": {
+    "about": "A record of what happens in your explorations, for a study: what you, Doodle and the Expert say, the cards, your taps, drawings and files, the plan, what is sent, each change of the running app with pictures, and your team’s own files for Doodle and the Expert. Switched on or off for the whole team; each computer keeps its own, and nothing is sent anywhere.",
+    "help": "On (the standard): what happens in each exploration is written down, on each teammate’s computer."
+  },
   "tabs": {
     "connections": "Connections",
     "stages": "Stages",

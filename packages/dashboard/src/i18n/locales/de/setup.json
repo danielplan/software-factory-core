@@ -117,7 +117,7 @@
     "cards": "Karten gleichzeitig",
     "cardsText": "Wie viele Karten jeder Computer gleichzeitig baut.",
     "usage": "Nutzungsprotokoll",
-    "usageText": "Schreibt auf, wie Kobble genutzt wird, für eine Studie. Auf dem Computer jeder Person."
+    "usageText": "Schreibt auf, was in Erkundungen passiert (was gesagt wird, die Karten, der Plan, die App), für eine Studie. Auf dem Computer jeder Person."
   },
   "done": {
     "title": "Kobble ist eingerichtet",

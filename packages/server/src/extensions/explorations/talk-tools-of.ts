@@ -91,7 +91,7 @@ export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
     addIdea: (idea) => parkIdea(options, idea),
     expertWhen: expertWhen(options.root ?? ""),
     askExpert: (asked) => {
-      expert.ask(id, asked);
+      expert.ask(id, asked, "kobold");
       return "The Expert is looking; its one point lands in the chat as its own message in a minute or two, and you hear it with the team's next words. Say so in a few words; do not answer for it.";
     },
     ask: (asked) => asking.ask(id, asked),
