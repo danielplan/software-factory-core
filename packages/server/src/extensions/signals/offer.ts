@@ -30,5 +30,6 @@ export function signalsOffer(
       });
     },
     change: (signal) => store().put("signals", signal),
+    interviews: () => store().all("interviews"),
   };
 }

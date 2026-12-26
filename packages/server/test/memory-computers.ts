@@ -11,8 +11,16 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { run, startMemory } from "@software-factory/core";
+import {
+  FACTORY_FOLDER,
+  KobbleStore,
+  run,
+  startMemory,
+} from "@software-factory/core";
 
+import { personasOffer } from "../src/extensions/personas/index.ts";
+import { signalsOffer } from "../src/extensions/signals/offer.ts";
+import { namesIn } from "../src/memory/screen.ts";
 import { MemorySync, QUIET_MS } from "../src/memory/sync.ts";
 
 export const PAGE = "docs/ui/buttons.md";
@@ -32,11 +40,17 @@ export async function computers(isPublic = false) {
   let clock = 1_000_000;
   const open = (name: string): Computer => {
     const folder = join(temp, name);
+    const store = () => new KobbleStore(join(folder, FACTORY_FOLDER));
     return {
       folder,
       sync: new MemorySync({
         project: folder,
         isPublic: () => Promise.resolve(isPublic),
+        names: () =>
+          namesIn(
+            signalsOffer(store, () => null),
+            personasOffer(store),
+          ),
         now: () => clock,
       }),
       git: (...args) => run("git", ["-C", folder, ...args]),

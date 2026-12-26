@@ -5,18 +5,20 @@ import { test } from "node:test";
 
 import { doodleFolder, skillsFolder } from "@software-factory/skills";
 
-// How a team's correction becomes a design rule (card 850): Doodle notes it,
-// the builder writes it, the feature check reads the same pages.
+// How a team's correction becomes a design rule: Doodle writes it into the
+// design page as people talk (card 1028), the builder writes what comes up
+// later (card 850), and the feature check reads the same pages.
 
 const flat = (text: string) => text.replace(/\s+/g, " ");
 const skill = (name: string) =>
   flat(readFileSync(join(skillsFolder, name), "utf8"));
 
-test("Doodle notes a correction in the plan and asks only on a clash", () => {
+test("Doodle writes a correction into its design page and asks only on a clash", () => {
   const page = flat(
     readFileSync(join(doodleFolder, "docs/in-kobble.md"), "utf8"),
   );
-  assert.match(page, /`Correction:` line/);
+  assert.match(page, /goes into the design page that covers it/);
+  assert.match(page, /as you talk, not into the plan/);
   assert.match(page, /only when it clashes/);
 });
 

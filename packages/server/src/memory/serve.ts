@@ -8,8 +8,10 @@ import { FACTORY_FOLDER } from "@software-factory/core";
 
 import { cardsFor, type TaskBoards } from "../cards/cards-for.ts";
 import { type CodeHost, codeHostFor, type CodeHosts } from "../code-host.ts";
+import type { PlugBoard } from "../plugs/index.ts";
 import type { Session } from "../session.ts";
 import { lookThroughNotes } from "./private-notes.ts";
+import { namesIn } from "./screen.ts";
 import { MemorySync } from "./sync.ts";
 import { publicAnswer } from "./visibility.ts";
 
@@ -31,10 +33,11 @@ function codeHostOfProject(session: Session, slots: Slots): CodeHost | null {
   return "problem" in host ? null : host;
 }
 
-export function memoryOf(session: Session, slots: Slots) {
+export function memoryOf(session: Session, slots: Slots, plug: PlugBoard) {
   const { project } = session.options;
   const sync = new MemorySync({
     project,
+    names: () => namesIn(plug("signals"), plug("personas")),
     isPublic: publicAnswer(() => codeHostOfProject(session, slots)),
   });
   let timer: NodeJS.Timeout | undefined;

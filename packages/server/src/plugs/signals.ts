@@ -1,8 +1,8 @@
 // The `signals` plug, offered by Signals: the signals there are, and new
 // ones reported (a mission's findings, the feedback board's posts). Used by
-// Personas, the feedback board and the Factory's page.
+// Personas, the feedback board, the Factory's page and the shared memory.
 
-import type { KobbleSignal } from "@software-factory/core";
+import type { Interview, KobbleSignal } from "@software-factory/core";
 
 // A signal as it is reported: its id and its "already" check come when it
 // is kept.
@@ -17,4 +17,6 @@ export type SignalsPlug = {
   report: (signals: NewSignal[]) => KobbleSignal[];
   // A signal changed (the persona it is from), as kept.
   change: (signal: KobbleSignal) => KobbleSignal;
+  // Every interview kept, with its words.
+  interviews: () => Interview[];
 };

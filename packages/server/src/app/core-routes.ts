@@ -44,7 +44,7 @@ export function coreOf(
     more.slots.code,
     more.restartFactory,
   );
-  const memory = memoryOf(session, more.slots);
+  const memory = memoryOf(session, more.slots, more.plug);
   const feedback = feedbackRoutes({
     project,
     hosts: more.slots.code,

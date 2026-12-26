@@ -24,6 +24,7 @@ function signalsOn(kept: KobbleSignal[]): SignalsPlug {
         kept.push(signal);
         return signal;
       }),
+    interviews: () => [],
     change: (signal) => {
       const at = kept.findIndex((one) => one.id === signal.id);
       kept[at] = signal;

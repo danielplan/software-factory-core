@@ -29,3 +29,14 @@
   file whose tests together take longer than `--test-timeout` still passes.
   Keep: a slow file is not stopped as a whole; look at its single tests
   ([card 939](../../../factory/runs/issue-939-tests-side-by-side.md)).
+- **Shares of a computer-wide thing run out when several cards are built at
+  once.** Each test file holds a few copy places; there were only twelve
+  shares for the whole computer, and a full run failed in whole files with "No
+  free copy places". Keep: a share is as small as the tests need, so the runs
+  of several cards fit side by side (`scripts/test-ports.ts`)
+  ([card 1028](../../../factory/runs/issue-1028-shared-memory.md)).
+- **A wait inside a test is a time limit too.** The builder tests waited at
+  most 10 seconds for a card to finish, and failed with "The work did not
+  settle" only beside other runs. Keep: give such a wait room for a busy
+  computer, and never loosen what is asserted
+  ([card 1028](../../../factory/runs/issue-1028-shared-memory.md)).

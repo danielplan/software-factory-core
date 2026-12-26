@@ -19,7 +19,7 @@ import {
 } from "./files.ts";
 import { type Fold, foldMain, foldRemote } from "./folds.ts";
 import { Git, sameFiles } from "./git.ts";
-import { namesIn, privateIn } from "./screen.ts";
+import { privateIn } from "./screen.ts";
 import { heldIn } from "./sharing.ts";
 import { type MemoryState, note, saveState, stateOf } from "./state.ts";
 
@@ -38,6 +38,8 @@ export type Sharing = {
   project: string;
   // Whether anybody can read the project's code; asked only to share.
   isPublic: () => Promise<boolean>;
+  // The names of people Kobble knows, which are never shared.
+  names: () => string[];
   now?: () => number;
 };
 
@@ -227,7 +229,7 @@ export class MemorySync {
     const { state, scope } = at;
     const theirs = await this.git.filesAt(state.remote, scope);
     const isPublic = at.origin ? await this.on.isPublic() : false;
-    const names = namesIn(this.on.project);
+    const names = this.on.names();
     const shared: Files = new Map();
     for (const [path, text] of local) {
       const stays = keptBack(at.say, path, local, isPublic, names);

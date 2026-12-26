@@ -1,12 +1,10 @@
 // What never leaves this computer with the memory: the names Kobble knows
-// from signals, interviews and personas, email and street addresses, and
+// from signals, interviews and personas (asked of the plugs that own them), email and street addresses, and
 // keys. A file that holds one is not shared until it is taken out.
 
-import { join } from "node:path";
-
-import { FACTORY_FOLDER, KobbleStore } from "@software-factory/core";
-
 import { holdsEmail, holdsSecret } from "../feedback/team-words.ts";
+import type { PersonasPlug } from "../plugs/personas.ts";
+import type { SignalsPlug } from "../plugs/signals.ts";
 
 // "12 Baker Street", "Hauptstraße 5", "Via Roma 12".
 const STREETS = [
@@ -42,14 +40,16 @@ function read<T>(all: () => T[]): T[] {
 }
 
 // The names of people the team's records know.
-export function namesIn(project: string): string[] {
-  const store = new KobbleStore(join(project, FACTORY_FOLDER));
+export function namesIn(
+  signals: SignalsPlug | null,
+  personas: PersonasPlug | null,
+): string[] {
   const names = [
-    ...read(() => store.all("personas")).map((one) => one.name),
-    ...read(() => store.all("signals")).flatMap((one) =>
+    ...read(() => personas?.all() ?? []).map((one) => one.name),
+    ...read(() => signals?.all() ?? []).flatMap((one) =>
       one.customer ? [one.customer] : [],
     ),
-    ...read(() => store.all("interviews")).flatMap((one) =>
+    ...read(() => signals?.interviews() ?? []).flatMap((one) =>
       speakersIn(one.title, one.text),
     ),
   ];

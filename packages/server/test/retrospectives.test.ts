@@ -4,9 +4,9 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { after, test } from "node:test";
 
-import type { Claude, KobbleSignal, RunOptions } from "@software-factory/core";
+import type { Claude, RunOptions } from "@software-factory/core";
 
-import type { NewSignal, SignalsPlug } from "../src/plugs/signals.ts";
+import type { NewSignal } from "../src/plugs/signals.ts";
 import { readFindings } from "../src/extensions/retrospectives/look-back.ts";
 import {
   scrubbed,
@@ -20,6 +20,7 @@ import {
   sessionDigest,
   sleptIn,
 } from "../src/extensions/retrospectives/traces.ts";
+import { standInSignals } from "./stand-in-signals.ts";
 
 // Retrospectives: a run's trace read into a digest (the long calls, the
 // errors, what was done again and again, the computer's sleep), and the
@@ -204,19 +205,7 @@ function world(
     },
   };
   const reported: NewSignal[] = [];
-  const signals: SignalsPlug = {
-    all: () => [],
-    get: () => null,
-    report: (signals) => {
-      reported.push(...signals);
-      return signals.map((signal, n): KobbleSignal => ({
-        ...signal,
-        id: `S-000${String(n + 1)}`,
-        already: null,
-      }));
-    },
-    change: (signal) => signal,
-  };
+  const signals = standInSignals(reported);
   const posted: { title: string; body: string }[] = [];
   let changes = 0;
   const retrospectives = new Retrospectives({
