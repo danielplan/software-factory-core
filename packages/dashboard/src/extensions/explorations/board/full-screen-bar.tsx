@@ -70,13 +70,12 @@ export function FullScreenBar({
         words={t("explore.full.leaveHint")}
         label={t("explore.full.leave")}
         onClick={onLeave}
-        autoFocus
       >
         <Minimize aria-hidden className="size-4" />
       </Quiet>
       <span
         title={title}
-        className="ml-1 min-w-0 shrink-[4] truncate text-[13px] font-semibold max-sm:hidden"
+        className="ml-1 max-w-96 min-w-16 truncate text-[13px] font-semibold max-sm:hidden"
       >
         {title}
       </span>
@@ -201,7 +200,7 @@ const Line = () => (
 // What Doodle is doing, on one line so the bar keeps its height.
 function Doing({ note }: Readonly<{ note: Note | null }>) {
   return (
-    <span role="status" className="min-w-0 shrink">
+    <span role="status" className="flex min-w-24 flex-1 basis-0">
       {note && (
         <span
           className={cn(

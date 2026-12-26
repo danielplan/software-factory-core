@@ -72,7 +72,10 @@ export function FullScreenView({
     // The board under it reads none of its clicks.
     <section
       aria-label={t("explore.prototypePanel", { title: card.title })}
-      className="absolute inset-0 z-30 flex cursor-auto flex-col bg-card"
+      className="absolute inset-0 z-30 flex cursor-auto flex-col bg-card outline-none"
+      // Keys go to it once it opens, so Escape leaves it.
+      tabIndex={-1}
+      ref={focusIt}
       onClick={stop}
       onDoubleClick={stop}
       onMouseDown={stop}
@@ -139,13 +142,20 @@ function NotRunning({
 }>) {
   return (
     <div className="grid size-full content-center justify-items-center gap-3 overflow-auto p-4">
-      {run?.state === "starting" && <Starting run={run} dataMade={null} />}
-      <div className="w-full max-w-xl">
-        <RunState run={run} retry={retry} />
-      </div>
+      {run?.state === "starting" ? (
+        <Starting run={run} dataMade={null} />
+      ) : (
+        <div className="w-full max-w-xl">
+          <RunState run={run} retry={retry} />
+        </div>
+      )}
     </div>
   );
 }
+
+const focusIt = (section: HTMLElement | null) => {
+  section?.focus();
+};
 
 const stop = (event: { stopPropagation: () => void }) => {
   event.stopPropagation();
