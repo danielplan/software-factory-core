@@ -259,7 +259,11 @@ test("a persona stuck on a day lives no more days; what the browser reported goe
   assert.equal(done?.status, "done");
   assert.equal(done.stuck, 1);
   assert.deepEqual(done.errors, [
-    { day: 1, text: "Failed to load resource: 401 @ /api/sign-in" },
+    {
+      day: 1,
+      persona: "mia",
+      text: "Failed to load resource: 401 @ /api/sign-in",
+    },
   ]);
   // Day 1 and the analyst: Tuesday was not lived.
   assert.equal(prompts.length, 2);
@@ -319,7 +323,7 @@ test("a test needs a persona and what happens on their days; one at a time for e
     () => runs.start({ persona: "mia", days: [] }),
     /Say what happens to the persona on their days\./,
   );
-  assert.throws(() => runs.start("nonsense"), /There is no persona “”\./);
+  assert.throws(() => runs.start("nonsense"), /Say who is tested/);
   const one = runs.start({ persona: "mia", task: "Pay" });
   // A task alone is a test of one day, titled by it, with who they are as
   // the story.

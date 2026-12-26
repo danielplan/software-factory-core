@@ -17,8 +17,13 @@ export function reproOf(
   of: { steps: TestStep[]; recording: Recording; address: string },
   at: number,
 ): Repro | null {
-  const moments = of.steps.slice(0, at).map((step, index) => {
-    const number = index + 1;
+  // Only the moments of the one who ran into it.
+  const whose = of.steps[at - 1]?.persona;
+  const upTo = of.steps
+    .slice(0, at)
+    .map((step, index) => ({ step, number: index + 1 }))
+    .filter(({ step }) => step.persona === whose);
+  const moments = upTo.map(({ step, number }) => {
     const kept = of.recording(number);
     return {
       number,
@@ -33,7 +38,8 @@ export function reproOf(
       errors: kept.errors,
     };
   });
-  if (moments.length < at) return null;
+  if (of.steps.length < at) return null;
+  const person = test.others?.find((one) => one.persona === whose);
   return {
     version: 1,
     test: test.id,
@@ -41,8 +47,8 @@ export function reproOf(
     app: {
       address: of.address,
       on: test.on,
-      locale: test.locale ?? null,
-      timeZone: test.timeZone ?? null,
+      locale: person?.locale ?? test.locale ?? null,
+      timeZone: person?.timeZone ?? test.timeZone ?? null,
     },
     moments,
   };

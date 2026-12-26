@@ -14,6 +14,7 @@ import { LanguageProvider } from "@/i18n/use-t";
 import { followLogo, THEME_LOADED } from "@/lib/brand";
 import { lightOnly } from "@/lib/light-only";
 import "./index.css";
+import "./stages.css";
 
 // A page left open while the dashboard was built again asks for files that
 // are gone: it loads itself again, once per build, at the same address; after

@@ -33,7 +33,6 @@ import {
   STUCK_LABEL,
   withPlan,
 } from "../src/cards/cards.ts";
-import { waitTime } from "./waiting.ts";
 
 // The builder and the coach working a board: GitHub's board and pull
 // requests are stand-ins that remember what they were told, Claude Code is
@@ -299,22 +298,7 @@ export function pretendClaude(turn: (options: RunOptions) => string | null) {
   return { claude, prompts };
 }
 
-export async function settled(work: BoardWork) {
-  for (const inTime = waitTime(); inTime();) {
-    await new Promise((done) => setTimeout(done, 25));
-    const view = work.view();
-    if (
-      !view.builder.working &&
-      view.coach.working === null &&
-      !work.merges.working()
-    ) {
-      await work.refresh();
-      const again = work.view();
-      if (!again.builder.working && again.coach.working === null) return;
-    }
-  }
-  throw new Error("The work did not settle.");
-}
+export { settled } from "./builder-waits.ts";
 
 export function setUp(
   kept: Map<number, Kept>,

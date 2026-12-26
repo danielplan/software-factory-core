@@ -3,10 +3,14 @@
   "newPersona": "New persona",
   "cannotRead": "The personas cannot be read",
   "oneCannotRead": "This persona cannot be read",
-  "whoFor": "Who are you building for?",
-  "whoForText": "Tell the kobold about the people who use your app, in a few words each. Once Kobble reads your live app, the kobold also suggests personas from how people use it.",
   "noDescription": "No description yet.",
-  "comingLater": "Coming later",
-  "edit": "Edit",
-  "fromCustomers": "From real customers"
+  "fromCustomers": "From real customers like them",
+  "title": "Personas",
+  "one": "Persona",
+  "close": "Close",
+  "gone": "This persona is gone.",
+  "testWith": "Test with {{name}}",
+  "change": "Change",
+  "askChange": "I'd like to change the persona {{name}}.",
+  "theirTests": "Their tests"
 }

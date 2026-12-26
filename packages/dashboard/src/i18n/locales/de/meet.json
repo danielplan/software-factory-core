@@ -10,6 +10,7 @@
     "explorer": "dein Erkunder",
     "builder": "der Bauer",
     "tester": "lebt als deine Personas",
+    "releaser": "hält die nächste Version bereit",
     "sorter": "sortiert, was hereinkommt"
   },
   "jobs": {
@@ -17,13 +18,15 @@
     "explorer": "Denkt deine Ideen durch und erzählt die Geschichte dahinter",
     "builder": "Baut die Karten, auf die ihr euch geeinigt habt, eine nach der anderen",
     "tester": "Lebt ein paar Tage in deiner App als eine deiner Personas und erzählt, worauf sie gestoßen ist",
+    "releaser": "Packt das Gemergte in die nächste Version, mit Nummer und Notizen; du entscheidest, wann sie rausgeht",
     "sorter": "Sortiert, was hereinkommt: Fehler, Wünsche und Feedback"
   },
   "where": {
     "support": "Jede Seite, in der Leiste unten",
-    "explorer": "Erkundungen, auf dem Board und im Gespräch daneben",
+    "explorer": "Planung, auf dem Board und im Gespräch daneben",
     "builder": "Factory, auf der Karte, an der er arbeitet",
     "tester": "Testing, bei jedem Test",
+    "releaser": "Auslieferung, im Kasten oben",
     "sorter": "Signale, sobald sie hereinkommen"
   },
   "card": {
@@ -45,7 +48,8 @@
     "sorter_other": "Sortiert {{count}} neue Signale",
     "tester": "Lebt ein paar Tage als {{persona}}",
     "testers_one": "Testet mit {{count}} Persona",
-    "testers_other": "Testet mit {{count}} Personas"
+    "testers_other": "Testet mit {{count}} Personas",
+    "releaser": "Packt die nächste Version"
   },
   "last": {
     "builder": "Hat Karte #{{number}} gebaut, „{{title}}“",
@@ -59,6 +63,7 @@
     "builder": "Baut #{{number}}",
     "builderCard": "Baut eine Karte",
     "tester": "Testet mit einer Persona",
+    "releaser": "Packt die nächste Version",
     "sorter": "Sortiert Signale",
     "says": "{{name}}: {{job}}",
     "atWork_one": "{{count}} bei der Arbeit",

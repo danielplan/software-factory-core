@@ -1,18 +1,20 @@
 // The kobolds, one for each kind of work Kobble does, each with the hat of
 // its job: the support kobold always at the bottom of the page, the
 // explorer on an exploration's canvas, the builder on the Factory board,
-// the tester who plays a persona, and the sorter of what comes in. The support kobold carries the factory's
+// the tester who plays a persona, the releaser who packs the next release,
+// and the sorter of what comes in. The support kobold carries the factory's
 // kobold name (lib/brand.ts).
 
 import type { PersonaHat } from "@/api/client";
 import type { Page } from "@/lib/routes";
 
-export type KoboldId = "support" | "explorer" | "builder" | "tester" | "sorter";
+export type KoboldId =
+  "support" | "explorer" | "builder" | "tester" | "releaser" | "sorter";
 
 export type Kobold = {
   id: KoboldId;
   name: string;
-  hat: PersonaHat | "flop";
+  hat: PersonaHat | "flop" | "courier";
   color: string;
   // Where it works; none for the support kobold, which is on every page.
   page: Page | null;
@@ -48,6 +50,13 @@ export const KOBOLDS: Kobold[] = [
     page: "testing",
   },
   {
+    id: "releaser",
+    name: "Parcel",
+    hat: "courier",
+    color: "#7a4fd0",
+    page: "releases",
+  },
+  {
     id: "sorter",
     name: "Sieve",
     hat: "phones",
@@ -61,7 +70,7 @@ export const KOBOLDS: Kobold[] = [
 export type Member = {
   id: KoboldId;
   name: string;
-  hat: PersonaHat | "flop";
+  hat: PersonaHat | "flop" | "courier";
   color: string;
   // Where it works; none for the support kobold.
   page: Page | null;
@@ -80,6 +89,7 @@ export const TEAM: Member[] = [
   byId("explorer"),
   byId("builder"),
   byId("tester"),
+  byId("releaser"),
   byId("sorter"),
 ];
 

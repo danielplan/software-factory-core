@@ -51,3 +51,20 @@ export function addPersona(store: KobbleStore, body: unknown): KobblePersona {
     face: face ?? faceFrom({ name, about, place }),
   });
 }
+
+// A persona the team changes: what is given takes the place of what was.
+export function changePersona(
+  store: KobbleStore,
+  id: string,
+  change: { name?: string; place?: string; about?: string },
+): KobblePersona {
+  const persona = store.get("personas", id);
+  if (!persona) throw new Refused(`There is no persona “${id}”.`);
+  const { name, place, about } = change;
+  return store.put("personas", {
+    ...persona,
+    ...(name?.trim() ? { name: name.trim() } : {}),
+    ...(place === undefined ? {} : { place: place.trim() }),
+    ...(about === undefined ? {} : { about: about.trim() }),
+  });
+}

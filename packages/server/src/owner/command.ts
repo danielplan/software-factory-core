@@ -95,7 +95,7 @@ const VERBS: Record<string, Verb | undefined> = {
     );
     const id = made.exploration.id;
     await kobble.press(`${EXPLORATION}/start`, { id });
-    return [`${id} started: ${kobble.address}/explorations/${id}`];
+    return [`${id} started: ${kobble.address}/planning/${id}`];
   },
   show: async (kobble, [id], values) =>
     explorationLines(

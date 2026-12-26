@@ -5,7 +5,10 @@ import type { ReleasesView } from "../src/api/client.ts";
 import { ENGLISH } from "../src/i18n/messages.ts";
 import { placeOf } from "../src/lib/routes.ts";
 import {
+  askedSomething,
   bumpOf,
+  goingOf,
+  highlightsOf,
   problemWith,
   shownOf,
   whyOf,
@@ -27,24 +30,28 @@ const ready = (over: Partial<Ready["coming"]>, last: string | null): Ready => ({
       },
     ],
     next: "1.4.3",
+    suggested: "1.4.3",
+    chosen: false,
     why: "Only fixes and improvements since 1.4.2",
     declared: null,
+    raises: false,
     notes: null,
+    written: false,
+    packing: false,
+    seen: "abc",
     ...over,
   },
   past: [],
+  runs: [],
   raising: null,
   hook: false,
   after: null,
 });
 
 test("the page is in the menu's address list and has its words", () => {
-  assert.deepEqual(placeOf("/releases"), { page: "releases", open: null });
-  assert.equal(ENGLISH("shell.pages.releases"), "Releases");
-  assert.equal(
-    ENGLISH("releases.releaseNow", { number: "1.4.3" }),
-    "Release 1.4.3",
-  );
+  assert.deepEqual(placeOf("/shipping"), { page: "releases", open: null });
+  assert.equal(ENGLISH("shell.pages.releases"), "Shipping");
+  assert.equal(ENGLISH("releases.ship", { number: "1.4.3" }), "Ship 1.4.3");
 });
 
 test("the page is loading, in a problem, without a repository, or ready", () => {
@@ -66,34 +73,60 @@ test("the page is loading, in a problem, without a repository, or ready", () => 
   });
 });
 
-test("the line beside the number is the kobold's reason, or why there is none", () => {
-  assert.deepEqual(whyOf(ready({}, "1.4.2"), "1.4.3"), {
+test("the line beside the number says why: chosen, Parcel's reason, or why there is none", () => {
+  assert.deepEqual(whyOf(ready({}, "1.4.2")), {
     kind: "said",
     text: "Only fixes and improvements since 1.4.2",
   });
-  assert.deepEqual(whyOf(ready({ why: null }, "1.4.2"), "1.4.3"), {
-    kind: "unknown",
+  assert.deepEqual(whyOf(ready({ chosen: true }, "1.4.2")), {
+    kind: "chosen",
   });
-  assert.deepEqual(whyOf(ready({ next: "0.1.0", why: null }, null), "0.1.0"), {
+  assert.deepEqual(whyOf(ready({ why: null }, "1.4.2")), { kind: "unknown" });
+  assert.deepEqual(whyOf(ready({ next: "0.1.0", why: null }, null)), {
     kind: "first",
   });
-  assert.deepEqual(whyOf(ready({ merged: [], why: null }, "1.4.2"), ""), {
+  assert.deepEqual(
+    whyOf(ready({ next: "1.5.0", why: null, declared: "1.5.0" }, "1.4.2")),
+    { kind: "declared" },
+  );
+  assert.deepEqual(whyOf(ready({ next: null, why: null }, "1.4.2")), {
     kind: "nothing",
   });
 });
 
-test("the kobold's reason is shown only beside a number that goes up the same way", () => {
+test("how the last release goes: a running or failed step, else shipped", () => {
+  const run = {
+    id: 1,
+    name: "Deploy",
+    url: "u",
+    said: null,
+    again: true,
+  };
   const view = ready({}, "1.4.2");
-  assert.equal(whyOf(view, "1.4.4").kind, "said", "another patch fits");
-  assert.deepEqual(whyOf(view, "1.5.0"), {
-    kind: "chosen",
-    suggested: "1.4.3",
-  });
-  const declared = ready(
-    { next: "1.5.0", why: null, declared: "1.5.0" },
-    "1.4.2",
+  assert.equal(goingOf(view), "shipped");
+  assert.equal(
+    goingOf({ ...view, runs: [{ ...run, state: "failed" }] }),
+    "failed",
   );
-  assert.deepEqual(whyOf(declared, "1.5.0"), { kind: "declared" });
+  assert.equal(
+    goingOf({
+      ...view,
+      runs: [{ ...run, state: "failed" }],
+      hook: true,
+      after: { number: "1.4.2", state: "running", said: null },
+    }),
+    "running",
+  );
+});
+
+test("a past release says its two main things, new first, and whether it asked something", () => {
+  const notes =
+    "- Fixed: **Crash.** x\n- New: **Export.** y\n- Changed: **Faster.** z";
+  assert.deepEqual(highlightsOf(notes), ["Export", "Faster"]);
+  assert.deepEqual(highlightsOf("Just text"), []);
+  assert.equal(askedSomething("1.5.0", "1.4.3"), true);
+  assert.equal(askedSomething("1.4.4", "1.4.3"), false);
+  assert.equal(askedSomething("0.1.0", undefined), false);
 });
 
 test("how a number goes up from the last", () => {

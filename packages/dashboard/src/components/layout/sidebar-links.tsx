@@ -21,12 +21,14 @@ export function PageLink({
   current,
   onGo,
   quiet = false,
+  keepsColor = false,
   children,
 }: Readonly<{
   item: Item;
   current: Page;
   onGo?: () => void;
   quiet?: boolean;
+  keepsColor?: boolean;
   children?: ReactNode;
 }>) {
   const t = useTranslation().t;
@@ -39,6 +41,7 @@ export function PageLink({
       current={current === item.page}
       onGo={onGo}
       quiet={quiet}
+      keepsColor={keepsColor}
     >
       {children}
     </SidebarLink>
@@ -57,6 +60,7 @@ export function SidebarLink({
   onGo,
   quiet = false,
   disabled = false,
+  keepsColor = false,
   children,
 }: Readonly<{
   to: string;
@@ -67,6 +71,8 @@ export function SidebarLink({
   onGo?: () => void;
   quiet?: boolean;
   disabled?: boolean;
+  // A stage's icon keeps its colour while its page is open.
+  keepsColor?: boolean;
   children?: ReactNode;
 }>) {
   const className = cn(
@@ -80,7 +86,9 @@ export function SidebarLink({
   );
   const inside = (
     <>
-      <Tile color={current ? OPEN_PAGE_ICON : color}>{icon}</Tile>
+      <Tile color={current && !keepsColor ? OPEN_PAGE_ICON : color}>
+        {icon}
+      </Tile>
       {label}
       {children}
     </>

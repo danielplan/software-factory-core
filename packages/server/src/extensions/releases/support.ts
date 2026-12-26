@@ -6,8 +6,8 @@ import type { SupportPlug } from "../../kobble/support-plug.ts";
 
 export const releasesPlug: SupportPlug = {
   extension: "releases",
-  pages: ["releases"],
+  pages: ["shipping"],
   guide:
-    "**Releases** (`/releases`): numbers and notes for each release of the products, written from what was merged. Making one is the team's: take them there with `go_to` and say to press Prepare the release, then Make it.",
+    "**Shipping** (`/shipping`): Parcel packs what is merged into the next version of each product, with its number, why and notes. Shipping it is the team's: take them there with `go_to` and say to press Ship.",
   handOffs: [],
 };

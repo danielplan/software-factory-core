@@ -10,7 +10,7 @@ decision-makers: the maintainer
 
 ## Context and Problem Statement
 
-[Retrospectives](../reference/features/retrospectives.md) came with
+[Retrospectives](../reference/features/looking-back.md) came with
 sending the factory's problems to Kobble's feedback board switched off:
 the board is public, and a finding, with the lines from its trace, shows a
 little of what was built. Off by default, it stayed off: no team switched
@@ -61,5 +61,5 @@ choice of the pull request that brought Retrospectives.
 
 ## More Information
 
-[Retrospectives](../reference/features/retrospectives.md),
+[Retrospectives](../reference/features/looking-back.md),
 [the feedback board](../reference/features/feedback-board.md).

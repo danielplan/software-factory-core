@@ -29,7 +29,7 @@ export function factoryPlug(
 ): SupportPlug {
   return {
     extension: "factory",
-    pages: ["build"],
+    pages: ["factory"],
     guide: GUIDE,
     handOffs: [
       handOff({

@@ -21,6 +21,7 @@ import type { TestsPlug } from "../../plugs/tests.ts";
 import { Refused } from "../../refused.ts";
 import { TestRuns } from "./runs.ts";
 import { testingPlug } from "./support.ts";
+import type { TestPlan } from "./plan.ts";
 import { testPage, testsNow, testsView } from "./views.ts";
 
 export const extension = defineExtension({
@@ -101,7 +102,7 @@ function prototype(host: Host, on: string, persona: string): Promise<string> {
   return ideas.prototype(on, persona);
 }
 
-// The tests, Mimic's story for a new one, start one, one test, and the
+// The tests, Mimic's plan of a new one, start one, one test, and the
 // pictures of its screens.
 function testingRoutes(
   host: Host,
@@ -112,10 +113,8 @@ function testingRoutes(
   return {
     "GET /api/kobble/testing": () =>
       kept(() => testsView(host.store(), personas(), signals())),
-    "GET /api/kobble/testing/draft": (_body, url) =>
-      kept(async () => ({
-        draft: await runs.draft(asked(url, "persona", "persona")),
-      })),
+    "POST /api/kobble/testing/plan": (body) =>
+      kept(async () => ({ plan: await runs.plan(askOf(body)) })),
     "POST /api/kobble/testing": (body) =>
       kept(() => ({ test: runs.start(body) })),
     "GET /api/kobble/testing/test": (_body, url) =>
@@ -129,5 +128,16 @@ function testingRoutes(
       if (!file) throw new Refused("There is no such picture.");
       return new FileAnswer(file, SHOT_TYPES[extname(file)] ?? "image/png");
     },
+  };
+}
+
+// What the page asks Mimic to plan.
+function askOf(body: unknown) {
+  const ask = (body ?? {}) as Record<string, unknown>;
+  return {
+    question: typeof ask.question === "string" ? ask.question.trim() : "",
+    persona: typeof ask.persona === "string" ? ask.persona : null,
+    ...(ask.plan ? { plan: ask.plan as TestPlan } : {}),
+    ...(typeof ask.change === "string" ? { change: ask.change.trim() } : {}),
   };
 }

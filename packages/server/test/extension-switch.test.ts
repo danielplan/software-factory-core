@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import { companySchema, assembleFactory } from "@software-factory/core";
 
+import { jiraAddOn } from "../src/extensions/jira/index.ts";
 import { githubAddOn } from "../src/extensions/github/index.ts";
 import { KOBBLE_EXTENSIONS } from "../src/app/modules.ts";
 import { switched, toInstall } from "../src/extension-switch.ts";
@@ -26,13 +27,14 @@ test("Kobble's own extensions are installed until the company removes one; one t
     ids(factory.extensions),
     ids(WITH_GITHUB.filter((extension) => extension.core)),
   );
-  assert.ok(!ids(factory.extensions).includes("retrospectives"));
+  assert.ok(!ids(factory.extensions).includes("jira"));
+  const withJira = [...WITH_GITHUB, jiraAddOn().extension];
   const installed = assembleFactory(
-    switched(company, KOBBLE_EXTENSIONS, "retrospectives", true),
+    switched(company, withJira, "jira", true),
     [],
-    { extensions: WITH_GITHUB, kits: [] },
+    { extensions: withJira, kits: [] },
   );
-  assert.ok(ids(installed.extensions).includes("retrospectives"));
+  assert.ok(ids(installed.extensions).includes("jira"));
 });
 
 test("removing one takes it out, and installing it again brings it back with what it needs", () => {
@@ -82,9 +84,9 @@ test("a factory where something is missing does not start, and says why", () => 
   });
   assert.deepEqual(factory.problems, [
     "Factory is always needed, so it cannot be removed",
-    "Explorations needs Factory, which is not installed",
+    "Planning needs Factory, which is not installed",
     "Personas needs Signals, which is not installed",
     "Testing needs Signals, which is not installed",
-    "Releases needs Factory, which is not installed",
+    "Shipping needs Factory, which is not installed",
   ]);
 });

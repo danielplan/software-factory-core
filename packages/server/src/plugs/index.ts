@@ -8,7 +8,6 @@
 
 import type { HomePlug } from "./home.ts";
 import type { IdeasPlug } from "./ideas.ts";
-import type { KobbleSendingPlug } from "./kobble-sending.ts";
 import type { PersonasPlug } from "./personas.ts";
 import type { SignalsPlug } from "./signals.ts";
 import type { TestsPlug } from "./tests.ts";
@@ -21,7 +20,6 @@ export type Plugs = {
   personas: PersonasPlug;
   tests: TestsPlug;
   work: WorkPlug;
-  kobbleSending: KobbleSendingPlug;
 };
 
 export type PlugName = keyof Plugs;

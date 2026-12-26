@@ -27,7 +27,8 @@ import { GuidedSetup } from "@/features/setup/guided-setup";
 import { SystemPage } from "@/features/system/system-page";
 import type { ExtensionPage } from "@/lib/page-module";
 import {
-  ADDRESSES,
+  MOVED_ADDRESSES,
+  movedTo,
   noPageWhy,
   pagePath,
   placeOf,
@@ -35,7 +36,7 @@ import {
 } from "@/lib/routes";
 import { screenOf } from "@/lib/screens";
 
-import { blocksOf, pagesOf } from "./extensions";
+import { blocksOf, pagesOf, sectionsOf } from "./extensions";
 import { SettingsPage } from "./settings-page";
 import { UsageNotice } from "./usage-notice";
 import { FactoryShell } from "./factory-shell";
@@ -90,17 +91,19 @@ function FactoryDashboard({ state }: Readonly<{ state: FactoryState }>) {
             path={`${pagePath(page.id)}/*`}
             element={
               <WithOpen
-                show={(open) => <page.Page state={state} open={open} />}
+                show={(open) => (
+                  <page.Page
+                    state={state}
+                    open={open}
+                    sections={sectionsOf(state, page.id)}
+                  />
+                )}
               />
             }
           />
         ))}
-        {Object.keys(ADDRESSES).map((old) => (
-          <Route
-            key={old}
-            path={`${old}/*`}
-            element={<Moved to={pagePath(old)} />}
-          />
+        {MOVED_ADDRESSES.map((old) => (
+          <Route key={old} path={`${old}/*`} element={<Moved />} />
         ))}
         {/* No page here: the frame shows the no-page screen. */}
         <Route path="*" element={null} />
@@ -110,11 +113,10 @@ function FactoryDashboard({ state }: Readonly<{ state: FactoryState }>) {
 }
 
 // An old address turns into the new one, keeping what follows it.
-function Moved({ to }: Readonly<{ to: string }>) {
-  const rest = useParams()["*"];
-  const { search, hash } = useLocation();
-  const path = rest ? `${to}/${rest}` : to;
-  return <Navigate replace to={{ pathname: path, search, hash }} />;
+function Moved() {
+  const { pathname, search, hash } = useLocation();
+  const to = movedTo(pathname) ?? "/";
+  return <Navigate replace to={{ pathname: to, search, hash }} />;
 }
 
 // The frame around the page: the sidebar lit at the page shown, a line when

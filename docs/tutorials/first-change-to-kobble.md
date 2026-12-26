@@ -27,8 +27,8 @@ pins, which a merge never changes.)
 
 ## 2. Find where the change goes
 
-1. The [features index](../reference/features/index.md) says Releases is
-   brought by the Releases extension, at `/releases`. Its
+1. The [features index](../reference/features/index.md) says Shipping is
+   brought by the Releases extension, at `/shipping`. Its
    [page](../reference/features/releases.md) names the folders: the server's
    `packages/server/src/extensions/releases/` and the page's
    `packages/dashboard/src/extensions/releases/`.
@@ -57,7 +57,7 @@ Commit, with a message in plain words that says what changed and why.
 
 ## 4. Bring the docs in line
 
-Does a page of this knowledge base say what the Releases page's head says?
+Does a page of this knowledge base say what the Shipping page's head says?
 If so, change it in the same branch. If none needs to change, say so in a
 commit line: `Docs: none, because the page's words are its own source.`
 `npm run check:docs-follow` fails a branch that changes code without either.
