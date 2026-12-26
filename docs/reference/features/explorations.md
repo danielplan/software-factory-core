@@ -118,8 +118,8 @@ looks unasked is said in the description at the head of its `SKILL.md`
 (before the first sketch, after a way was picked, when the app runs), which
 Doodle reads with its `call_expert` tool; a team changes it there. The team
 asks it with "@Expert …". It posts **one point**, resting on an established
-principle (its rulebooks `product-rulebook.md`, `ui-rulebook.md` and
-`tech-rulebook.md` are examples, and a page found online works too), or nothing.
+principle it brings itself (its name, its words and a page to read it up), or
+nothing.
 The point shows what goes wrong, what it would change, and **Do it**,
 **Leave it**; Do it has the Expert change the board itself
 ([the Expert does its point](expert-does.md)). Every Do it and Leave it is

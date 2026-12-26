@@ -21,7 +21,11 @@ const POINT = [
           "Monday has free and full slots side by side.",
           "Only their colour differs, red or green.",
         ],
-        rule: "WCAG 1.4.1",
+        rule: {
+          name: "WCAG 1.4.1",
+          says: "Colour and contrast are easy to see.",
+          link: "https://www.w3.org/TR/WCAG21/",
+        },
         on: "prototype-a",
         source: "WCAG 1.4.1 Use of colour",
       },

@@ -101,4 +101,4 @@ out).
 - The record: `drawing` in the board's things (`packages/core/src/kobble/drawing.ts`, `schemas.ts`).
 - Doodle's tool and the answers: `packages/server/src/extensions/explorations/draw-tool.ts` and `drawing-html.ts` (the checks), `drawings.ts`, its line on the board Doodle reads in `drawing-words.ts`.
 - The card: `packages/dashboard/src/extensions/explorations/board/drawing-node.tsx`, `drawing-html.tsx` (the frame) and `drawing-forms.tsx`. Screens in a drawing use the product's device, in a row too.
-- When Doodle draws: Doodle's page `packages/skills/doodle/docs/showing.md`.
+- What is particular to Kobble about showing it: Doodle's page `packages/skills/doodle/docs/in-kobble.md`.

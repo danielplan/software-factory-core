@@ -39,7 +39,7 @@ states, and no lanes or variants
 `packages/server/src/extensions/explorations/`: `run-app-tool.ts`,
 `run-app-acts.ts`, `addresses.ts`, `state-check.ts`, `states-held.ts`; the
 page: `packages/dashboard/src/extensions/explorations/board/card-app.tsx`;
-Doodle's page on it: `packages/skills/doodle/docs/the-app.md`.
+Doodle's page on it: `packages/skills/doodle/docs/in-kobble.md`.
 
 ## Checked and not checked
 

@@ -1,6 +1,7 @@
 // Claude Code's try-out in the copy: read-only, with the browser as its only
-// other tool, in the copy so it can read the code for the cause. At the time
-// limit, one more short turn in the same conversation asks for what it has.
+// other tool, in the copy so it can find its way around the product. The time
+// limit only catches a try-out that hangs: one more short turn in the same
+// conversation then asks for what it has.
 
 import type { Claude } from "@software-factory/core";
 
@@ -8,7 +9,7 @@ import { browserMcp, type Browser } from "../../kobble/browser.ts";
 import { CopyProblem, type TryCopy } from "../../plugs/work.ts";
 import { TIME_IS_UP, tryOutInstructions } from "./try-out-prompt.ts";
 
-export const TRY_OUT_LIMIT_MS = 15 * 60_000;
+export const TRY_OUT_LIMIT_MS = 60 * 60_000;
 const TIME_IS_UP_MS = 2 * 60_000;
 
 export async function converse(

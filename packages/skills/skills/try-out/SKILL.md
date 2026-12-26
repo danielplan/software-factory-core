@@ -44,5 +44,3 @@ It does not replace `try-it`, which tries a finished card, and it brings no new 
 9. **Then the card**, when the owner wants it fixed: one card for what belongs together.
    It opens with what the person meant, in their words, and says why earlier tries missed when there were any.
    Its check is the same steps again on the case that failed, with pictures on the card.
-
-When Sieve runs this, it stops after step 8: the team decides about cards.
