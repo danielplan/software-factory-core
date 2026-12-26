@@ -27,7 +27,9 @@ async function load(key: string) {
     const reply = await fetch(url, { method: "POST" }).catch(() => null);
     if (!reply) continue;
     answer = await reply.text();
-    if (!reply.ok) continue;
+    // A page's server may answer 200 to anything: only the backend's own
+    // answer names the situation it loaded.
+    if (!reply.ok || !answer.startsWith('{"situation":')) continue;
     console.log(`Loaded ${key}: ${answer}`);
     return;
   }

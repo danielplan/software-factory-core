@@ -34,3 +34,24 @@ Four fresh subagents (not the real Bolt), the card's one sentence only. Today's 
 ## Trap
 
 The release build compiles only TypeScript: the guard is `guard.ts`, not `.mjs`.
+
+## Feature check
+
+### Journeys
+
+1. **A starter backend as a real product and as a closed copy.** A scratch copy of the starter with one made-up products table, an order route and a small shop page; PGlite behind a socket as the PostgreSQL server, a local stand-in SMTP server. The real product sent the email to the SMTP server and answered 404 for `/api/outside` and the situation address. The closed copy kept the same order's email on `/api/outside`, `npm run situation -- "sold out"` showed on the page, an unknown name listed the ones there are, and nodemailer and fetch to outside hosts were refused.
+2. **The owner's Try it** (`TryIts`, the real start and situation steps; only the copy-making stood in): `normal-day` and `sold-out, real AI` loaded; the second wrote `factory/scratch/real-ai`.
+3. **Doodle** in the demo project (X-7): the order email was made up without being asked; the garden coach used the real AI and said so.
+4. **Bolt** in the demo project (#916): its first message had "You can start with: everyday, first visit, monthly buyers, sold out." Bolt is off again.
+5. **A real `claude`** started by a program in a closed copy, AI not switched on: no answer (stopped after 40 s).
+
+Console: the only errors were the prototype's frame while it restarted.
+
+### Fixed while checking
+
+- `npm run situation` took any 200 answer as loaded: with a page server among the addresses that answers 200 to everything, it said "Loaded" and changed nothing. It now counts only the backend's own answer.
+
+### Later
+
+- `.claude/skills` and `.agents/skills` `check-feature/limited.md` still send the builder to "the kit's lessons" for the stand-in sign-in; that paragraph is gone. These are installed copies, not this repository's source.
+- With several backends, `npm run situation` loads the first one that answers.
