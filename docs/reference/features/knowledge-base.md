@@ -79,7 +79,7 @@ the builder and Try it work from the same pages.
 
 1. **Doodle** notes a correction that would hold on other screens on the plan,
    as `Correction: …`. A one-off changes that screen only. Nothing is asked
-   (`packages/skills/doodle/docs/plan.md`).
+   (`packages/skills/doodle/docs/in-kobble.md`).
 2. **A clash** with a rule is asked in the chat at once, in the question box:
    keep the rule or replace it, each answer saying what it does, or own words.
 3. **The builder** writes the rule while it builds, only from the team's

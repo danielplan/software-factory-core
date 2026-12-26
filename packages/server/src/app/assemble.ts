@@ -19,6 +19,7 @@ import type { Route } from "../http.ts";
 import type { App, Browser, BrowserWish } from "../kobble/browser.ts";
 import { SupportTalk, supportRoutes } from "../kobble/support.ts";
 import type { Press } from "../kobble/support-buttons.ts";
+import { placesNow } from "../kobble/support-places.ts";
 import type { SupportPlug } from "../kobble/support-plug.ts";
 import { Refused } from "../refused.ts";
 import type { SupportTools } from "../kobble/support-tools.ts";
@@ -155,6 +156,7 @@ function supportOf(
       changed("support");
     },
     plugs,
+    places: () => placesNow(project, session.options.available),
     guides: () => guidesFor(project, session.options.available, "support"),
     factory: join(project, FACTORY_FOLDER),
     press,

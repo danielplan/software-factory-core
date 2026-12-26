@@ -6,12 +6,7 @@
 import { copyFileSync, existsSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
-import {
-  TRY_OUT_OTHERS,
-  TRY_OUT_PICTURES,
-  type TryOut,
-  tryOutShots,
-} from "@software-factory/core";
+import { type TryOut, tryOutShots } from "@software-factory/core";
 import { z } from "zod";
 
 import { numbered } from "./try-out-card.ts";
@@ -62,7 +57,7 @@ export function resultOf(said: string, at: string): TryOut {
   const base = { at, pictures: [] as string[] };
   if (!read.success) return couldNot(COULD_NOT_READ, at);
   const one = read.data;
-  const others = one.others.slice(0, TRY_OUT_OTHERS).map((other, index) => ({
+  const others = one.others.map((other, index) => ({
     id: `O-${String(index + 1)}`,
     ...other,
     added: false,
@@ -132,8 +127,7 @@ export function otherText(other: TryOut["others"][number]): string {
 const PICTURE = /^[\w-]+\.(png|jpe?g)$/;
 
 // The pictures Sieve named that are really in the copy's screenshot folder,
-// at most TRY_OUT_PICTURES, moved to the thing's folder (the ones of an
-// earlier try-out go first).
+// moved to the thing's folder (the ones of an earlier try-out go first).
 export function keepPictures(
   result: TryOut,
   from: string,
@@ -142,9 +136,9 @@ export function keepPictures(
 ): TryOut {
   const to = tryOutShots(root, group);
   for (const old of readdirSync(to)) rmSync(join(to, old), { force: true });
-  const kept = [...new Set(result.pictures)]
-    .filter((name) => PICTURE.test(name) && existsSync(join(from, name)))
-    .slice(0, TRY_OUT_PICTURES);
+  const kept = [...new Set(result.pictures)].filter(
+    (name) => PICTURE.test(name) && existsSync(join(from, name)),
+  );
   for (const name of kept) copyFileSync(join(from, name), join(to, name));
   return { ...result, pictures: kept };
 }

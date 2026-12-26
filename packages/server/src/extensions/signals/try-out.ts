@@ -1,12 +1,12 @@
 // Sieve tries a bug out itself (card #674): once a new thing is sorted as a
 // bug, or when the team asks (Try it out, Try again), Sieve opens the product
 // in a copy of its own, does what the person did, and writes down what it
-// found (guide try-out.md, the `try-out` skill). One at a time, in the
+// found (guide try-out.md). One at a time, in the
 // background, and never while the builder is at work. The result is kept on
 // the thing beside its quotes (core try-out.ts): Seen, Not seen, or Could not
 // try. Other bugs it found are listed under it and become signals only when
 // the team adds them. It never changes the product's code, never uses real
-// data, and has 15 minutes, then writes what it has.
+// data.
 
 import { randomUUID } from "node:crypto";
 

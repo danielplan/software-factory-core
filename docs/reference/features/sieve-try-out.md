@@ -8,9 +8,8 @@
 
 When Sieve writes a new ticket for a **bug**, it opens the product in a copy,
 does what the person did and writes down what it found, so the team reads a
-bug that has been seen, not a guess from the words and the code. It follows
-the [`try-out` skill](../skills.md) up to its step 8 (the report); the team
-decides about cards. The code is `packages/server/src/extensions/signals/try-out.ts`
+bug that has been seen, not a guess from the words and the code. How it goes
+about it is its own choice; the team decides about cards. The code is `packages/server/src/extensions/signals/try-out.ts`
 (the queue and the limits), `try-out-converse.ts` (Claude), `try-out-read.ts`
 (its answer read into a result), the guide `packages/skills/guides/try-out.md`
 and, on the page, `packages/dashboard/src/extensions/signals/try-out-*.tsx`.
@@ -29,8 +28,9 @@ and, on the page, `packages/dashboard/src/extensions/signals/try-out-*.tsx`.
   so a build is never slowed. The team goes on with the signal meanwhile.
 - **Stop** takes a waiting one out of the line or ends the one at work; the
   signal shows what it showed before.
-- **15 minutes** (`TRY_OUT_LIMIT_MS`). At the limit Sieve is asked once, in
-  the same conversation, to write what it has.
+- **One hour** (`TRY_OUT_LIMIT_MS`), which only catches a try-out that hangs.
+  Sieve is then asked once, in the same conversation, to write what it has.
+  Its guide does not mention it.
 - A try-out left waiting or running when the factory stopped reads as
   "Could not try: the factory stopped".
 
