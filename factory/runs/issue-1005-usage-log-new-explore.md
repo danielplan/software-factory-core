@@ -45,3 +45,26 @@ new quiet call for an opened address), the setting's words.
 
 A page that shows the log, collecting logs, recording screen or voice,
 Signals, the Factory.
+
+## Built and checked (2026-12-26)
+
+All nine steps. `LoggedStore` (`packages/server/src/kobble/logged-store.ts`)
+takes every save; the events are in `usage-board.ts`, `usage-talk.ts`,
+`usage-own.ts`; the list of events is `docs/reference/features/usage-log.md`.
+
+- Tests: `usage-follow`, `usage-lines`, `usage-saves`, `usage-log`, the
+  explorations and Expert tests; type check and lint.
+- In the running copy, real AI: a new exploration from the first message to
+  ticket #916, 25 lines, all with version 0.16.8, the plan sent in the log.
+  The setting read in en, it and de (`issue-1005-setting.png`).
+- Not tried live: a running app (patch, opened address), a drawing, a put
+  away card.
+
+## Decisions
+
+- Talk lines are logged when said, the talk is still saved when the turn ends.
+- Who did it goes beside the save (`saveBoardBy`, `savePlanBy`): the board
+  does not keep who put a card away.
+- The made-up world's rows are not logged (not what the team did).
+- The setting's about and help are said in it and de through
+  `server-texts.ts`; its name and label stay English, as for every group.
