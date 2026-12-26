@@ -20,6 +20,11 @@
     "params": [],
     "message": "Nobody may call this address yet."
   },
+  "unknown_situation": {
+    "status": 404,
+    "params": ["known"],
+    "message": "There is no such situation. There are: {known}."
+  },
   "server_error": {
     "status": 500,
     "params": [],

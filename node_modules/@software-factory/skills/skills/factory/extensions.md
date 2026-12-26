@@ -140,5 +140,5 @@ switch all of them off in Settings › Your team's extensions.
 - Load it: start the factory and see that the extension shows in the
   Marketplace, under Your team's, with its name and line, and that the
   factory has no problem to report about it.
-- Say in the run what the extension does for the team and what it does not
+- Say on the card's page what the extension does for the team and what it does not
   do yet.

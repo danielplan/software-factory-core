@@ -58,6 +58,7 @@ A bug the owner reports is tried out first (the `try-out` skill); the card is wr
   Look on the board first for a card that already covers it (`card list`).
 
 - **From an exploration:** `npx software-factory kobble hand-off X-7`, on the owner's go.
+  The Expert reads the plan first and may say what is still open: settle it with the owner (`kobble say`), or hand off again to leave it to the builder.
 
 **"You decide" is not a blank cheque.**
 Before `card agree`, show the owner **what they will get**:
@@ -102,4 +103,4 @@ End with the card or exploration, its state and what it waits for, in a line or 
 
 ## Never through the command
 
-Releases (refused anyway), deleting, the factory's settings. Those stay on the page, unless the owner asks you for that exact press there. Merging is `npx software-factory card merge <number>`, only on the owner's word for that card (`--anyway` only after they heard what was not proven).
+Releases (refused anyway), deleting, the factory's settings. Those stay on the page, unless the owner asks you for that exact press there. Merging is `npx software-factory card merge <number>`, only on the owner's word for that card (`--anyway` only after they heard why it was refused).

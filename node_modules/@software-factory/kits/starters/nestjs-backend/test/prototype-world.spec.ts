@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import * as schema from "../src/database/schema.js";
-import { problemsIn, situationsIn, tablesOf } from "./world.js";
+import { situationsIn, tablesOf } from "../src/database/situations.js";
+import { problemsIn } from "./world.js";
 
 // The made-up world follows the schema: every situation in prototype-world/
 // lists every table of the database and no other, and every row is one the

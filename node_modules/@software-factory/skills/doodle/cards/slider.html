@@ -1,0 +1,26 @@
+<div class="stack">
+  <label
+    >Remember orders for <b id="value"></b>
+    <input id="months" type="range" min="1" max="36" style="width: 100%" />
+  </label>
+  <p id="means" class="muted"></p>
+  <button class="main" id="send" type="button">Send</button>
+</div>
+<script>
+  const slider = document.getElementById("months");
+  slider.value = kobble.state?.months ?? 12;
+  const say = () => {
+    const months = Number(slider.value);
+    document.getElementById("value").textContent = months + " months";
+    document.getElementById("means").textContent =
+      months < 12
+        ? "A Christmas customer starts from zero."
+        : "Covers a whole year, holidays too.";
+  };
+  slider.oninput = say;
+  document.getElementById("send").onclick = () =>
+    kobble.answer("Remember them for " + slider.value + " months", {
+      months: Number(slider.value),
+    });
+  say();
+</script>

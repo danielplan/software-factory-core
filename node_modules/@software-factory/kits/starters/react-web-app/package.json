@@ -13,11 +13,12 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "npm run build && npm run prototype && playwright test",
+    "test:journeys": "npm run prototype && playwright install --only-shell chromium && playwright test",
     "prototype": "node --experimental-strip-types scripts/build-prototype.ts",
     "prototype:live": "node --experimental-strip-types scripts/live-prototype.ts",
     "format:check": "prettier --check src test e2e prototype scripts *.ts *.json *.mjs knip.jsonc .jscpd.json .dependency-cruiser.cjs index.html",
     "format": "prettier --write src test e2e prototype scripts *.ts *.json *.mjs knip.jsonc .jscpd.json .dependency-cruiser.cjs index.html",
-    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run deadcode && npm run duplicates && npm run test:coverage && npm run build && npm run check:prototypes",
+    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run deadcode && npm run duplicates && npm run test:coverage && npm run build && npm run check:prototypes && npm run test:journeys",
     "check:prototypes": "node --experimental-strip-types scripts/check-real-build.ts"
   },
   "dependencies": {

@@ -12,7 +12,10 @@ import { createServer, type Plugin } from "vite";
 // set, the pretend backend uses the factory's shared world. With
 // FACTORY_LAN_HOST set (the factory lets the owner's devices in), it also
 // listens on the network and prints FACTORY_PHONE_URL=, the address a phone
-// on the same Wi-Fi opens (the factory shows it as a QR code).
+// on the same Wi-Fi opens (the factory shows it as a QR code). With a real
+// backend (BACKEND_URL, set by the command that started it in this copy) and
+// the factory's mocks (FACTORY_MOCKS_URL), /api goes to the mocks, which pass
+// on what they do not answer, and the pretend backend stays off.
 
 const usage = "Usage: npm run prototype:live [-- --port <port>]\n";
 let values: { port?: string };
@@ -32,6 +35,13 @@ const root = resolve(import.meta.dirname, "..");
 const lan = process.env.FACTORY_LAN_HOST ?? "";
 // Vite hands VITE_ settings to the page.
 process.env.VITE_FACTORY_WORLD_URL = process.env.FACTORY_WORLD_URL ?? "";
+const backend = process.env.BACKEND_URL;
+const mocks = process.env.FACTORY_MOCKS_URL;
+if (backend && mocks) {
+  process.env.BACKEND_URL = mocks;
+  process.env.VITE_REAL_BACKEND = "1";
+  process.stdout.write(`FACTORY_BACKEND_URL=${backend}\n`);
+}
 const server = await createServer({
   root,
   configLoader: "native",

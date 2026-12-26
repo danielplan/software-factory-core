@@ -20,6 +20,10 @@ export const errorCodes = {
     status: 403,
     message: "Nobody may call this address yet.",
   },
+  unknown_situation: {
+    status: 404,
+    message: "There is no such situation. There are: {known}.",
+  },
   server_error: {
     status: 500,
     message: "The server could not complete the request.",

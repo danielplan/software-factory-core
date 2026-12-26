@@ -29,6 +29,27 @@ export class Environment {
   @Matches(/^[\w-]+$/)
   DATABASE_NAME?: string;
 
+  // Sending email (src/outside/email.ts).
+  @emptyAsMissing
+  @IsOptional()
+  @IsString()
+  SMTP_URL?: string;
+
+  @emptyAsMissing
+  @IsOptional()
+  @IsString()
+  MAIL_FROM?: string;
+
+  // Set by the factory in a prototype and a trial copy, never in .env
+  // (src/outside/made-up.ts).
+  @IsOptional()
+  @IsString()
+  FACTORY_OUTSIDE?: string;
+
+  @IsOptional()
+  @IsString()
+  FACTORY_COPY?: string;
+
   // Explicit, because the test runner's compiler leaves out the type information.
   @Type(() => Number)
   @IsInt()

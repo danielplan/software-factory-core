@@ -1,6 +1,333 @@
 {
   "releases": [
     {
+      "version": "0.16.8",
+      "date": "2026-12-26",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "Five stages in the sidebar.",
+            "text": "Work is now arranged as Signals, Planning, Factory, Testing and Shipping. Old addresses lead to the new pages."
+          },
+          {
+            "kind": "Changed",
+            "title": "Kobble merges what works.",
+            "text": "A card that works is merged without asking, even if a few points were not tried; those stay listed on the card. A broken card goes back to be built again, and one that needs you waits in Review with a sentence saying what to decide."
+          },
+          {
+            "kind": "Changed",
+            "title": "Signals is a simple backlog.",
+            "text": "Tickets sit in one list shared with the board, and your edits reach the issue. Sieve sorts them, tries bugs out and writes the goals."
+          },
+          {
+            "kind": "Changed",
+            "title": "Bugs wait for your Hand off.",
+            "text": "Bugs that Sieve has seen and that are ready to fix are gathered in one row. Hand them off all at once or one by one; nothing leaves Signals without a person."
+          },
+          {
+            "kind": "Changed",
+            "title": "Explore is one open talk.",
+            "text": "Doodle draws freely while you talk, and you can tap on a card to answer. The plan writes itself, and you can edit it too."
+          },
+          {
+            "kind": "Changed",
+            "title": "Tests are planned for you.",
+            "text": "You no longer set up a test. Press Plan a run, change the plan in your own words and send in up to three personas, who now live on the Testing page."
+          },
+          {
+            "kind": "New",
+            "title": "Parcel prepares the next version.",
+            "text": "On the Shipping page, Parcel keeps the next version ready with its number, reason and notes. It never ships by itself: you decide when it goes out."
+          },
+          {
+            "kind": "Changed",
+            "title": "Mimic tries what Bolt built.",
+            "text": "The step is now called Mimic tries it, and the card shows when Mimic is at work. Try it is only the button that opens a card's version."
+          },
+          {
+            "kind": "Changed",
+            "title": "One page per card, and fewer skills.",
+            "text": "Each card has one page with text and pictures from whoever tried it. The skills build and try-it replace implement, refactor, record-learnings, check-main, resolve-conflicts, fix-checks and check-feature."
+          },
+          {
+            "kind": "New",
+            "title": "A shared memory.",
+            "text": "What your team likes, facts and rules are kept in small files in factory/memory, which the agents update while you talk. The upgrade adds it to existing projects and brings over the Expert's house rules and the lines you added for Sieve."
+          },
+          {
+            "kind": "New",
+            "title": "Your project's docs in Kobble.",
+            "text": "The new Docs page in the sidebar shows your project's own docs, with search, a folder tree and a design guide."
+          },
+          {
+            "kind": "New",
+            "title": "Full screen for a running prototype.",
+            "text": "Open a prototype in full screen with the talk beside it, switch screen sizes and start over. It uses your real backend, and a list shows what is only made up."
+          },
+          {
+            "kind": "Changed",
+            "title": "Prototypes and trial copies stay on this computer.",
+            "text": "They no longer reach outside services, and prototypes never get your keys or sign-ins. AI answers are made up unless the AI itself is what is being tried."
+          },
+          {
+            "kind": "New",
+            "title": "Try a phone app on your own phone.",
+            "text": "For an Expo app, Try it shows a QR code to scan with your phone's camera, and a link to open the web version in the browser."
+          },
+          {
+            "kind": "New",
+            "title": "Phone apps on a simulator.",
+            "text": "The factory tries phone apps on an iPhone or Android simulator, and you can open one from Try it. If none works on your computer, Needs setup shows the steps."
+          },
+          {
+            "kind": "New",
+            "title": "Test accounts under Needs setup.",
+            "text": "Needs setup now also asks for what is needed only to try a product, such as a test account. These values are kept outside your project and go only to the trial copy that needs them."
+          },
+          {
+            "kind": "Changed",
+            "title": "Merging holds up the factory less.",
+            "text": "Cards waiting to merge are tested together. A product's checks can be split into parts that run side by side, and a red check names every part that failed; existing products keep their single command until you change it."
+          },
+          {
+            "kind": "New",
+            "title": "Make the agents work your way.",
+            "text": "Put your own guides for Doodle, the Expert, Sprocket or Mimic in your project's factory folder and they are used instead of Kobble's."
+          },
+          {
+            "kind": "Changed",
+            "title": "Bolt knows what must always work.",
+            "text": "Bolt and Mimic are always given the guide for your kind of product. Mimic also checks the journeys on your What must always work list that a card touches."
+          },
+          {
+            "kind": "New",
+            "title": "The usage log follows Explore.",
+            "text": "With the usage log on, it records a whole exploration, from the first message to what was sent."
+          },
+          {
+            "kind": "Fixed",
+            "title": "New phone apps pass their own checks.",
+            "text": "A new phone app starts with packages that fit together. A later small Expo release no longer stops an unrelated card."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "Cinque fasi nella barra laterale.",
+            "text": "Il lavoro è ora diviso in Signals, Planning, Factory, Testing e Shipping. I vecchi indirizzi portano alle nuove pagine."
+          },
+          {
+            "kind": "Changed",
+            "title": "Kobble unisce ciò che funziona.",
+            "text": "Una scheda che funziona viene unita senza chiedere, anche se alcuni punti non sono stati provati; restano elencati sulla scheda. Una scheda che non funziona torna in lavorazione, e una che ha bisogno di te aspetta in Review con una frase che dice cosa decidere."
+          },
+          {
+            "kind": "Changed",
+            "title": "Signals è un semplice elenco di cose da fare.",
+            "text": "I ticket stanno in un unico elenco condiviso con la bacheca, e le tue modifiche arrivano alla issue. Sieve li ordina, prova i bug e scrive gli obiettivi."
+          },
+          {
+            "kind": "Changed",
+            "title": "I bug aspettano il tuo Hand off.",
+            "text": "I bug che Sieve ha visto e che sono pronti da correggere sono raccolti in una sola riga. Puoi affidarli tutti insieme o uno alla volta; niente lascia Signals senza una persona."
+          },
+          {
+            "kind": "Changed",
+            "title": "Explore è un'unica conversazione aperta.",
+            "text": "Doodle disegna liberamente mentre parlate, e puoi toccare una scheda per rispondere. Il piano si scrive da solo, e puoi modificarlo anche tu."
+          },
+          {
+            "kind": "Changed",
+            "title": "I test vengono pianificati per te.",
+            "text": "Non devi più preparare un test. Premi Plan a run, cambia il piano con parole tue e manda fino a tre personas, che ora si trovano nella pagina Testing."
+          },
+          {
+            "kind": "New",
+            "title": "Parcel prepara la prossima versione.",
+            "text": "Nella pagina Shipping, Parcel tiene pronta la prossima versione con numero, motivo e note. Non pubblica mai da solo: decidi tu quando esce."
+          },
+          {
+            "kind": "Changed",
+            "title": "Mimic prova ciò che Bolt ha costruito.",
+            "text": "Il passaggio ora si chiama Mimic la prova, e la scheda mostra quando Mimic è al lavoro. Try it è soltanto il pulsante che apre la versione di una scheda."
+          },
+          {
+            "kind": "Changed",
+            "title": "Una pagina per scheda, e meno skill.",
+            "text": "Ogni scheda ha una sola pagina con testo e immagini di chi l'ha provata. Le skill build e try-it sostituiscono implement, refactor, record-learnings, check-main, resolve-conflicts, fix-checks e check-feature."
+          },
+          {
+            "kind": "New",
+            "title": "Una memoria condivisa.",
+            "text": "I gusti del team, i fatti e le regole sono conservati in piccoli file in factory/memory, che gli agenti aggiornano mentre parlate. L'aggiornamento la aggiunge ai progetti esistenti e vi porta le regole della casa dell'Expert e le righe che hai aggiunto per Sieve."
+          },
+          {
+            "kind": "New",
+            "title": "La documentazione del progetto in Kobble.",
+            "text": "La nuova pagina Docs nella barra laterale mostra la documentazione del tuo progetto, con ricerca, albero delle cartelle e guida al design."
+          },
+          {
+            "kind": "New",
+            "title": "Schermo intero per un prototipo in esecuzione.",
+            "text": "Apri un prototipo a schermo intero con la conversazione accanto, cambia le dimensioni dello schermo e ricomincia da capo. Usa il tuo vero backend, e un elenco mostra ciò che è solo simulato."
+          },
+          {
+            "kind": "Changed",
+            "title": "Prototipi e copie di prova restano su questo computer.",
+            "text": "Non raggiungono più servizi esterni, e i prototipi non ricevono mai le tue chiavi o i tuoi accessi. Le risposte dell'AI sono simulate, a meno che sia proprio l'AI a essere provata."
+          },
+          {
+            "kind": "New",
+            "title": "Prova un'app sul tuo telefono.",
+            "text": "Per un'app Expo, Try it mostra un codice QR da inquadrare con la fotocamera del telefono e un link per aprire la versione web nel browser."
+          },
+          {
+            "kind": "New",
+            "title": "App per telefono su un simulatore.",
+            "text": "La factory prova le app per telefono su un simulatore iPhone o Android, e puoi aprirne uno da Try it. Se sul tuo computer non ne funziona nessuno, Needs setup mostra i passaggi."
+          },
+          {
+            "kind": "New",
+            "title": "Account di prova in Needs setup.",
+            "text": "Needs setup ora chiede anche ciò che serve solo per provare un prodotto, come un account di prova. Questi valori restano fuori dal progetto e arrivano solo alla copia di prova che ne ha bisogno."
+          },
+          {
+            "kind": "Changed",
+            "title": "L'unione rallenta meno la factory.",
+            "text": "Le schede in attesa di essere unite vengono testate insieme. I controlli di un prodotto possono essere divisi in parti eseguite in parallelo, e un controllo rosso indica ogni parte fallita; i prodotti esistenti mantengono il loro comando unico finché non lo cambi."
+          },
+          {
+            "kind": "New",
+            "title": "Fai lavorare gli agenti a modo tuo.",
+            "text": "Metti le tue guide per Doodle, l'Expert, Sprocket o Mimic nella cartella factory del progetto e verranno usate al posto di quelle di Kobble."
+          },
+          {
+            "kind": "Changed",
+            "title": "Bolt sa cosa deve sempre funzionare.",
+            "text": "Bolt e Mimic ricevono sempre la guida per il tuo tipo di prodotto. Mimic controlla anche i percorsi del tuo elenco What must always work toccati da una scheda."
+          },
+          {
+            "kind": "New",
+            "title": "Il registro d'uso segue Explore.",
+            "text": "Se il registro d'uso è attivo, registra un'intera esplorazione, dal primo messaggio a ciò che è stato inviato."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le nuove app per telefono superano i propri controlli.",
+            "text": "Una nuova app per telefono parte con pacchetti compatibili tra loro. Una successiva piccola versione di Expo non blocca più una scheda che non c'entra."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Fünf Stationen in der Seitenleiste.",
+            "text": "Die Arbeit ist jetzt in Signals, Planning, Factory, Testing und Shipping gegliedert. Alte Adressen führen zu den neuen Seiten."
+          },
+          {
+            "kind": "Changed",
+            "title": "Kobble führt zusammen, was funktioniert.",
+            "text": "Eine Karte, die funktioniert, wird ohne Rückfrage gemergt, auch wenn einzelne Punkte nicht ausprobiert wurden; diese bleiben auf der Karte aufgelistet. Eine kaputte Karte geht zurück in den Bau, und eine, die dich braucht, wartet in Review mit einem Satz, was zu entscheiden ist."
+          },
+          {
+            "kind": "Changed",
+            "title": "Signals ist ein einfaches Backlog.",
+            "text": "Tickets stehen in einer Liste, die mit dem Board geteilt wird, und deine Änderungen kommen im Issue an. Sieve sortiert sie, probiert Fehler aus und schreibt die Ziele."
+          },
+          {
+            "kind": "Changed",
+            "title": "Fehler warten auf dein Hand off.",
+            "text": "Fehler, die Sieve gesehen hat und die bereit zum Beheben sind, stehen gesammelt in einer Zeile. Du übergibst sie alle auf einmal oder einzeln; nichts verlässt Signals ohne einen Menschen."
+          },
+          {
+            "kind": "Changed",
+            "title": "Explore ist ein offenes Gespräch.",
+            "text": "Doodle zeichnet frei, während ihr redet, und du kannst zum Antworten auf eine Karte tippen. Der Plan schreibt sich selbst, und auch du kannst ihn bearbeiten."
+          },
+          {
+            "kind": "Changed",
+            "title": "Tests werden für dich geplant.",
+            "text": "Du richtest keinen Test mehr ein. Drücke Plan a run, ändere den Plan in deinen eigenen Worten und schicke bis zu drei Personas los, die jetzt auf der Seite Testing zu finden sind."
+          },
+          {
+            "kind": "New",
+            "title": "Parcel bereitet die nächste Version vor.",
+            "text": "Auf der Seite Shipping hält Parcel die nächste Version mit Nummer, Grund und Notizen bereit. Parcel veröffentlicht nie von selbst: Du entscheidest, wann sie rausgeht."
+          },
+          {
+            "kind": "Changed",
+            "title": "Mimic probiert aus, was Bolt gebaut hat.",
+            "text": "Der Schritt heißt jetzt Mimic probiert es aus, und die Karte zeigt, wann Mimic daran arbeitet. Try it ist nur noch der Knopf, der die Version einer Karte öffnet."
+          },
+          {
+            "kind": "Changed",
+            "title": "Eine Seite pro Karte und weniger Skills.",
+            "text": "Jede Karte hat eine Seite mit Text und Bildern vom Ausprobieren. Die Skills build und try-it ersetzen implement, refactor, record-learnings, check-main, resolve-conflicts, fix-checks und check-feature."
+          },
+          {
+            "kind": "New",
+            "title": "Ein gemeinsames Gedächtnis.",
+            "text": "Vorlieben des Teams, Fakten und Regeln stehen in kleinen Dateien in factory/memory, die die Agenten im Gespräch pflegen. Das Upgrade ergänzt es in bestehenden Projekten und übernimmt die Hausregeln des Expert und deine Zusätze für Sieve."
+          },
+          {
+            "kind": "New",
+            "title": "Die Doku deines Projekts in Kobble.",
+            "text": "Die neue Seite Docs in der Seitenleiste zeigt die eigene Doku deines Projekts, mit Suche, Ordnerbaum und Design-Leitfaden."
+          },
+          {
+            "kind": "New",
+            "title": "Vollbild für einen laufenden Prototyp.",
+            "text": "Öffne einen Prototyp im Vollbild mit dem Gespräch daneben, wechsle die Bildschirmgröße und fang von vorn an. Er nutzt dein echtes Backend, und eine Liste zeigt, was nur nachgestellt ist."
+          },
+          {
+            "kind": "Changed",
+            "title": "Prototypen und Probekopien bleiben auf diesem Computer.",
+            "text": "Sie erreichen keine Dienste von außen mehr, und Prototypen bekommen nie deine Schlüssel oder Anmeldungen. KI-Antworten sind nachgestellt, außer wenn die KI selbst ausprobiert wird."
+          },
+          {
+            "kind": "New",
+            "title": "Eine Handy-App auf dem eigenen Handy ausprobieren.",
+            "text": "Bei einer Expo-App zeigt Try it einen QR-Code, den du mit der Handykamera scannst, und einen Link, der die Webversion im Browser öffnet."
+          },
+          {
+            "kind": "New",
+            "title": "Handy-Apps im Simulator.",
+            "text": "Die Factory probiert Handy-Apps in einem iPhone- oder Android-Simulator aus, und du kannst einen über Try it öffnen. Läuft auf deinem Computer keiner, zeigt Needs setup die nötigen Schritte."
+          },
+          {
+            "kind": "New",
+            "title": "Testkonten unter Needs setup.",
+            "text": "Needs setup fragt jetzt auch nach dem, was nur zum Ausprobieren eines Produkts nötig ist, etwa einem Testkonto. Diese Werte liegen außerhalb deines Projekts und gehen nur an die Probekopie, die sie braucht."
+          },
+          {
+            "kind": "Changed",
+            "title": "Das Mergen hält die Factory weniger auf.",
+            "text": "Karten, die auf das Mergen warten, werden zusammen getestet. Die Prüfungen eines Produkts lassen sich in Teile aufteilen, die gleichzeitig laufen, und eine rote Prüfung nennt jeden fehlgeschlagenen Teil; bestehende Produkte behalten ihren einen Befehl, bis du ihn änderst."
+          },
+          {
+            "kind": "New",
+            "title": "Lass die Agenten auf deine Art arbeiten.",
+            "text": "Lege eigene Anleitungen für Doodle, den Expert, Sprocket oder Mimic in den Ordner factory deines Projekts, dann gelten sie anstelle der von Kobble."
+          },
+          {
+            "kind": "Changed",
+            "title": "Bolt weiß, was immer funktionieren muss.",
+            "text": "Bolt und Mimic bekommen immer den Leitfaden für deine Art von Produkt. Mimic prüft außerdem die Abläufe aus deiner Liste What must always work, die eine Karte berührt."
+          },
+          {
+            "kind": "New",
+            "title": "Das Nutzungsprotokoll begleitet Explore.",
+            "text": "Ist das Nutzungsprotokoll eingeschaltet, hält es eine ganze Erkundung fest, von der ersten Nachricht bis zu dem, was abgeschickt wurde."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Neue Handy-Apps bestehen ihre eigenen Prüfungen.",
+            "text": "Eine neue Handy-App startet mit Paketen, die zusammenpassen. Eine spätere kleine Expo-Version hält keine Karte mehr auf, die nichts damit zu tun hat."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.16.7",
       "date": "2026-12-25",
       "notes": {

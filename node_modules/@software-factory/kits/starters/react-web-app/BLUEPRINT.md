@@ -2,7 +2,7 @@
 
 The React web app kit's starter for a new web app. When the factory makes a new product of the kind `react-web-app`, it copies this whole folder (without `node_modules/`) into the product's folder, gives it the product's name (every `new-web-app` becomes the product's name in lowercase words with dashes) and installs its packages. The product's screens then grow from here, with made-up data in its prototype mode first, and every check below kept.
 
-**Kind:** web app, following the kit's conventions (`rules/react-web-app/conventions.md` in the core's kits), trimmed to what an empty app needs.
+**Kind:** web app, following the React web app kit (`npx software-factory rules <product>`), trimmed to what an empty app needs.
 
 ## Structure
 
@@ -28,6 +28,10 @@ scripts/                          build-prototype.ts (npm run prototype), live-p
 
 A new area is a folder in `src/features/`, its name in `.dependency-cruiser.cjs` (`areas`), a route in `src/app/app.tsx` and its texts in `src/i18n/locales/`. A new request is a function in `src/api/` with its zod schema, and its answer in `prototype/pretend-backend.ts`.
 
+## What must always work
+
+- A visitor sees the list of items.
+
 ## Promises
 
 - **The kit's standards:** React, TypeScript, Vite, shadcn on Tailwind with neutral tokens (the product's own colours and fonts replace them), TanStack Query, React Router, i18next, zod at the server boundary.
@@ -35,7 +39,6 @@ A new area is a folder in `src/features/`, its name in `.dependency-cruiser.cjs`
 - **No text written into screens:** every text a person reads is a key in the translation files (English to start with); ESLint refuses text in JSX, and the tests fail when a language misses a key, a plural form or an error code.
 - **The real build has no prototype code:** no file of `prototype/`, no MSW and no `mockServiceWorker.js` in `dist/`; `src/` reaches `prototype/` only through the dynamic `import()` in `main.tsx`; `npm run check:prototypes` proves it after each build.
 - **One pretend backend** (`prototype/pretend-backend.ts`) for the component tests, the click-throughs and the prototype; every situation is typed against the app's own check of the answer and opens the home page.
-- **Every journey has its click-through** in `e2e/`, run with `npm run test:e2e` before a change to a journey is handed over.
 - **The prototype tells the factory its situations:** `{ type: "factory-prototype", app: "new-web-app", situations: [{ key, name }], current, world }`, with at least a normal day and an empty one.
 - **The checks below stay at least as strict as the starter's:** tighten them freely, loosen one only with the owner's agreement. No inline `eslint-disable`.
 
@@ -43,7 +46,7 @@ A new area is a folder in `src/features/`, its name in `.dependency-cruiser.cjs`
 
 | Command | What it does |
 |---|---|
-| `npm run verify` | every check: Prettier; ESLint (`strictTypeChecked`, SonarJS, React hooks, jsx-a11y, no text written into JSX, no inline disabling; files up to 300 lines, functions up to 60 lines, 80 in `.tsx` files, complexity 12, nesting 3, no `console`) and dependency-cruiser (the import rules); TypeScript with `noUncheckedIndexedAccess`; knip; jscpd (at most 1% copied code); Vitest with Testing Library, the MSW pretend backend, the structure test, the translations test, the situations test and the coverage floor; the build; and `npm run check:prototypes` |
+| `npm run verify` | every check: Prettier; ESLint (`strictTypeChecked`, SonarJS, React hooks, jsx-a11y, no text written into JSX, no inline disabling; files up to 300 lines, functions up to 60 lines, 80 in `.tsx` files, complexity 12, nesting 3, no `console`) and dependency-cruiser (the import rules); TypeScript with `noUncheckedIndexedAccess`; knip; jscpd (at most 1% copied code); Vitest with Testing Library, the MSW pretend backend, the structure test, the translations test, the situations test and the coverage floor; the build; `npm run check:prototypes`; and the Playwright click-throughs in Chromium, of the real build and the prototype |
 | `npm run test:e2e` | builds the app and the prototype, then the Playwright click-throughs in Chromium (`npx playwright install --only-shell chromium` once per computer) |
 | `npm run dev` | the app in development, with `/api` sent to `BACKEND_URL` from `.env` when it is set |
 | `npm run build` | the real build, in `dist/` |

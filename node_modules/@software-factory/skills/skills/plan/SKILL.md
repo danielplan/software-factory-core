@@ -13,7 +13,7 @@ Go through four steps: product, UX/UI, architecture and design, and testing. Kee
 
 ## A card that is already a complete spec
 
-A card handed off from Kobble is already a plan: it is written in the same four steps (Product, UX/UI, Architecture and design, Testing). Do not coach the agreed steps again. Check them against the code and the board for conflicts and for logic the spec leaves open (where content comes from, what makes it, when it doesn't fit), and name anything they cannot settle in one short list. Lines marked _Proposed:_ were filled in at hand-off because nobody discussed them: take them as the plan, check them against the code, and change one only when the code shows it does not fit, saying what and why on the card. One test sorts them, for you too when you propose a line: would another reasonable choice change what the person sees or gets? Those lines (at most three, the ones that matter most) are shown to the person with your pick, one line why and a few lines of what they will get, and agreed with one press; code structure, naming, tests and internals stay proposed and are not asked. A proposed line that passes the test and was never shown is not the builder's to decide: ask on the card. The same holds for any other card that already says the request, the scope, the checks and what is out of scope. Then agree it as it is: write the card's own text into the plan file and run `npx software-factory card agree <number> --plan-file <file>`. The owner does not have to agree twice; their writing the spec, or moving the card to Ready, is the agreement. A prototype is only made when the owner asks for one.
+Handed off from Kobble, or saying request, scope, checks and what is out of scope: follow [complete-spec.md](complete-spec.md).
 
 ## How a session runs
 
@@ -23,7 +23,7 @@ A card handed off from Kobble is already a plan: it is written in the same four 
 - **Say what a thing is before naming it.** Plain description first, the technical term second, and only if they will meet it again.
 - **Coach a choice** when there is more than one reasonable answer: what it is in one sentence, the real options with their practical trade-off (as many as really exist), your recommendation, and a question. If they say "you decide", pick, say why, and record that the factory chose.
 - **Keep the agreed plan current.** When the person changes their mind, change the plan in place; what was tried and dropped goes under **Tried**, with why, never in between.
-- **Record each step in the run file once agreed.** Add only new promises to the product's `BLUEPRINT.md`, and an accepted choice to the company's decisions (`docs/decisions/`) as a numbered MADR record, as the knowledge base's page on recording a decision says. Recorded choices stay; mention them, do not reopen them.
+- **Keep each agreed step in the plan file** (in `factory/scratch/`). Add only new promises to the product's `BLUEPRINT.md`, and an accepted choice to the company's decisions (`docs/decisions/`) as a numbered MADR record, as the knowledge base's page on recording a decision says. Recorded choices stay; mention them, do not reopen them.
 
 Each step below has a goal, the shape of the message, and when it counts as agreed.
 
@@ -63,7 +63,7 @@ Each step below has a goal, the shape of the message, and when it counts as agre
 - A box-and-arrow picture with one sentence per part: what it is for and what it hands on. Say why it is split this way. Start from the conventions for the product's kind (its kit's rules, printed by `npx software-factory rules <product>`, and the company's own in docs/reference/conventions/) and the product's blueprint. For each job the plan needs (pages, data, forms, translations, charts…), name the library the kit's or the blueprint's libraries table gives; a job neither has gets a new row, with why, in the plan.
 - Only after the structure is agreed: the technology, as one or two coached choices.
 
-**Application foundations:** For a new product, substantial feature or technology change, inspect what exists and identify the supporting capabilities the agreed journeys need: interaction, data, integration, access, reliability, accessibility, delivery and testing, for the product and its platforms. Anticipate dependencies and gaps. Reuse suitable existing solutions, compare maintained tools for recurring problems, and explain material choices through their practical benefits and costs. This is a thinking aid, not a checklist or a standard stack to install. Record accepted choices and justified deferrals in the run and, once the owner accepts them, on a decision page, keeping earlier decisions and authorizations.
+**Application foundations:** For a new product, substantial feature or technology change, inspect what exists and identify the supporting capabilities the agreed journeys need: interaction, data, integration, access, reliability, accessibility, delivery and testing, for the product and its platforms. Anticipate dependencies and gaps. Reuse suitable existing solutions, compare maintained tools for recurring problems, and explain material choices through their practical benefits and costs. This is a thinking aid, not a checklist or a standard stack to install. Record accepted choices and justified deferrals in the plan and, once the owner accepts them, on a decision page, keeping earlier decisions and authorizations.
 
 **Component system:** Where repeated interface patterns justify a reusable system, evaluate the existing components and maintained alternatives for platform compatibility, accessibility, design-guide fit, customization and maintenance. Define the shared foundations the agreed journeys need and show them with one example. Start with what the product uses; keep product rules and data coordination apart from presentation. Add shared packages or a broader catalogue only when their benefit and scope are established.
 
@@ -77,15 +77,15 @@ Each step below has a goal, the shape of the message, and when it counts as agre
 
 ## 4. Testing
 
-**Goal:** The person knows how we will find out it works, and what we cannot check automatically.
+**Goal:** The person knows what has to be true for it to work, and what we cannot check automatically.
 
 **The message:**
 
-- The main journey with a ✓ where each check happens.
-- Two or three plain sentences, for example: "small automatic checks of the rules, an automatic run-through in a browser, and you trying it yourself."
-- Each check at the cheapest level that shows it works: rules and calculations in small automatic checks, what the server answers in its own tests, and a browser run-through only for what nothing cheaper can show: a core journey, or what lives only in the browser (keyboard, focus, dragging, a layout that must not move). Wording, formatting, rules and permissions are small checks; a step added to a journey beats a new run-through; looks are checked by eye in the run. The tool is a choice: coach it. Anything that cannot run yet is recorded as unverified. Cross-part changes get one check in the real environment (the prototype demo); data changes update it.
+- The main journey with a ✓ on what has to be true at each step.
+- Two or three plain sentences, for example: "an order keeps its total, a refused card says why, and you try it yourself."
+- Say what must be true, not which kind of test: the builder picks the test. A journey as important as those under `## What must always work` in the product's `BLUEPRINT.md` is suggested for that list. Anything that cannot run yet is recorded as unverified.
 
-**Agreed when:** they confirm the checks. Record the check plan.
+**Agreed when:** they confirm what has to be true. Record it.
 
 ## Planning a card, with prototypes
 

@@ -5,7 +5,7 @@ description: Try a reported bug in the running product before planning a fix - d
 
 Reading the code finds a likely cause. Using the product finds what is really wrong, and often something worse next to it. Do both, the product first.
 
-It does not replace `check-feature`, which checks a finished card against its promises, and it brings no new command and no new way to start the product.
+It does not replace `try-it`, which tries a finished card, and it brings no new command and no new way to start the product.
 
 ## The steps
 
@@ -44,5 +44,3 @@ It does not replace `check-feature`, which checks a finished card against its pr
 9. **Then the card**, when the owner wants it fixed: one card for what belongs together.
    It opens with what the person meant, in their words, and says why earlier tries missed when there were any.
    Its check is the same steps again on the case that failed, with pictures on the card.
-
-When Sieve runs this, it stops after step 8: the team decides about cards.
