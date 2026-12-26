@@ -66,13 +66,60 @@ test("Doodle has what the project's kits suggest for later, and where its produc
       }),
     );
     const text = doodleInstructionFiles(factory);
-    assert.match(text, /\*\*Shop\*\*: `packages\/shop`, React web app\./);
+    assert.match(text, /## Shop \(`packages\/shop`, React web app\)/);
     assert.match(text, /React web app: what many products need later/);
     assert.match(text, /better-auth/);
     assert.doesNotMatch(
       doodleInstructionFiles("/nowhere"),
       /what their kits suggest/,
     );
+  } finally {
+    rmSync(project, { recursive: true, force: true });
+  }
+});
+
+test("Doodle is given what each product already says it uses, read afresh", () => {
+  const project = mkdtempSync(join(tmpdir(), "doodle-uses-"));
+  const write = (file: string, text: string) => {
+    mkdirSync(join(project, file, ".."), { recursive: true });
+    writeFileSync(join(project, file), text);
+  };
+  try {
+    const factory = join(project, "factory");
+    write(
+      "factory/factory.json",
+      JSON.stringify({
+        name: "Acme",
+        about: "made up",
+        products: ["shop", "orders"],
+      }),
+    );
+    for (const [id, kind] of [
+      ["shop", "react-web-app"],
+      ["orders", "nestjs-backend"],
+    ])
+      write(
+        `${id}/product.json`,
+        JSON.stringify({ id, name: id, kind, about: "x", users: [] }),
+      );
+    write(
+      "shop/package.json",
+      JSON.stringify({
+        dependencies: { react: "19" },
+        devDependencies: { vitest: "4" },
+      }),
+    );
+    write(
+      "orders/BLUEPRINT.md",
+      "# Orders\n\n## Sign-in\n\nStaff use Clerk.\n",
+    );
+    const text = doodleInstructionFiles(factory);
+    assert.match(text, /## shop \(`shop`, React web app\)/);
+    assert.match(text, /package\.json depends on: react\./);
+    assert.doesNotMatch(text, /vitest/);
+    assert.match(text, /#### Sign-in\n\nStaff use Clerk\./);
+    write("orders/BLUEPRINT.md", "# Orders\n\nStaff use Auth0.\n");
+    assert.match(doodleInstructionFiles(factory), /Staff use Auth0\./);
   } finally {
     rmSync(project, { recursive: true, force: true });
   }

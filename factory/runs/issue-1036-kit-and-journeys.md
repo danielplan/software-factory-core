@@ -60,3 +60,13 @@ journey; Auth0 asked for went into the plan; a changed word brought neither;
 new web and backend products from the starters have their list and pass
 `verify` once `scripts/live-prototype.ts` is formatted (fails as on main); a
 broken list failed its browser test; the upgrade removed only unchanged lines.
+
+## Back in Build after Try it, first round: done
+
+`kitsSuggest` (`explorations/doodle-files.ts`) now gives Doodle each product's
+runtime packages and blueprint, read on each turn; it no longer depends on
+Doodle reading them. Checked in the running Kobble, demo project, real AI,
+with `orders/BLUEPRINT.md` naming Clerk: X-7 (prices page) and X-8 (mark as
+shipped) both planned sign-in with Clerk; with that section removed, X-9
+planned Better Auth. (X-8 noted the section vanishing: it was removed while
+X-8 still ran.) Picture: `issue-1036-doodle-uses-clerk.png`.

@@ -4,7 +4,7 @@
 // goes by which name there.
 
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 
 import { findProducts, type Kit } from "@software-factory/core";
 import { allKits, laterToolsIn } from "@software-factory/kits";
@@ -30,28 +30,58 @@ export const doodleInstructionFiles = (factory: string): string =>
     .filter(Boolean)
     .join("\n\n");
 
-// The project's products and, for those whose kit suggests tools for what many
-// products need later, the kit's own words. What a product already uses is in
-// its blueprint and its package.json: no list of it is kept. "" when no kit of
-// the project suggests any.
+// The project's products, what each already says it uses and what their kits
+// suggest for what many products need later. The uses are given here because,
+// left to look, Doodle named the kit's tool without reading a product. They are
+// its package.json's packages and its blueprint as they are now: no list of
+// them is kept. "" without products.
 function kitsSuggest(factory: string): string {
   if (!factory) return "";
   const { products } = findProducts(factory);
+  if (products.length === 0) return "";
   const project = dirname(factory);
   const kitOf = (kind: string) => allKits.find((kit) => kit.kind === kind);
-  const lines = products.map((one) => {
-    const folder = relative(project, one.folder) || ".";
-    return `- **${one.name}**: \`${folder}\`, ${kitOf(one.kind)?.name ?? "no kit"}.`;
-  });
   const used = new Set(products.map((one) => kitOf(one.kind)));
-  const suggested = [...used].flatMap((kit) => suggestedBy(kit));
-  if (suggested.length === 0) return "";
   return [
-    "<!-- the project's kits -->",
-    "# The project's products and what their kits suggest",
-    lines.join("\n"),
-    ...suggested,
+    "<!-- the project's products -->",
+    "# The project's products, what they use and what their kits suggest",
+    ...products.map((one) => {
+      const folder = relative(project, one.folder) || ".";
+      const kit = kitOf(one.kind)?.name ?? "no kit";
+      return `## ${one.name} (\`${folder}\`, ${kit})\n\n${usesOf(one.folder)}`;
+    }),
+    ...[...used].flatMap((kit) => suggestedBy(kit)),
   ].join("\n\n");
+}
+
+// A very long blueprint is cut, so the instructions stay a size a turn takes.
+const BLUEPRINT_AT_MOST = 12_000;
+
+function usesOf(folder: string): string {
+  const packages = dependenciesIn(join(folder, "package.json"));
+  const depends =
+    packages.length > 0
+      ? `Its package.json depends on: ${packages.join(", ")}.`
+      : "No package.json names a package.";
+  const file = join(folder, "BLUEPRINT.md");
+  if (!existsSync(file)) return `${depends}\n\nIt has no BLUEPRINT.md.`;
+  const whole = readFileSync(file, "utf8").trim();
+  const text =
+    whole.length > BLUEPRINT_AT_MOST
+      ? `${whole.slice(0, BLUEPRINT_AT_MOST)}\n\n(Cut here: read the file for the rest.)`
+      : whole;
+  return `${depends}\n\nIts BLUEPRINT.md:\n\n${text.replace(/^#/gm, "###")}`;
+}
+
+function dependenciesIn(file: string): string[] {
+  try {
+    const { dependencies } = JSON.parse(readFileSync(file, "utf8")) as {
+      dependencies?: Record<string, string>;
+    };
+    return Object.keys(dependencies ?? {});
+  } catch {
+    return [];
+  }
 }
 
 function suggestedBy(kit: Kit | undefined): string[] {

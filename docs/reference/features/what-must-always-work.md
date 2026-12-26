@@ -47,8 +47,11 @@ when it is missing). An upgrade does not change an existing product's `verify`.
 
 A kit's `## What many products need later` table names a tool for what many
 products need later (sign-in, long lists, going live). Doodle gets the tables
-of the project's kits (`explorations/doodle-files.ts`), suggests first what the
-project already uses, and brings a tool up only when a plan needs it.
+of the project's kits (`explorations/doodle-files.ts`) and, on every turn, each
+product's `package.json` packages and `BLUEPRINT.md` (cut after 12,000
+characters): left to look for itself, it named the kit's tool without reading
+them. It suggests first what the project already uses, and brings a tool up only
+when a plan needs it.
 
 ## The upgrade
 
