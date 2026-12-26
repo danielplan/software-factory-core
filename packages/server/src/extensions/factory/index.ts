@@ -39,6 +39,7 @@ import { PastBuilds } from "./past-builds.ts";
 import { FACTORY_FLOW } from "./flow-steps.ts";
 import { skillText } from "./skill-text.ts";
 import { factoryPlug } from "./support.ts";
+import { thisComputersPhones } from "./phone/phones.ts";
 import { TryIts } from "./try-it/run.ts";
 import { tryingIn } from "./try-it/trying.ts";
 
@@ -94,6 +95,7 @@ function workOf(host: Host): ConnectedWork {
     ideas: () => host.plug("ideas"),
     toKobble: toKobbleOf(host),
     ...(host.builderBrowser ? { browser: host.builderBrowser } : {}),
+    phones: thisComputersPhones(),
   });
 }
 

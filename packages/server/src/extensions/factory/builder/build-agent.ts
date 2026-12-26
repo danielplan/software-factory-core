@@ -9,6 +9,7 @@ import {
   picturesSection,
 } from "../../../cards/pictures.ts";
 import { browserMcp } from "../../../kobble/browser.ts";
+import { type PhoneNeed, turnPhone } from "../phone/step.ts";
 import { guidesFor, withGuides } from "../../../extension-guides.ts";
 import type { Answer, Conversation } from "./line-tools.ts";
 import {
@@ -47,6 +48,8 @@ type AgentTurn = {
   // Which step the session is, for the words it may end with.
   step: StepKind;
   env?: Record<string, string>;
+  // The phone app the step tries.
+  phone?: PhoneNeed;
 };
 
 export async function buildAgent(
@@ -79,6 +82,13 @@ export async function buildAgent(
     situations: tryItOf(copy.path, available).length > 0,
     ...(options.wait ? { wait: options.wait } : {}),
   });
+  const phone = await turnPhone({
+    phones: options.phones,
+    need: turn.phone,
+    copy: copy.path,
+    card: card.number,
+    onActivity,
+  });
   const stop = () => options.claude.interrupt?.(turn.conversation.id);
   try {
     return await holds.turn(card.number, stop, () =>
@@ -97,6 +107,8 @@ export async function buildAgent(
         now: options.now?.() ?? new Date(),
         browser: opened.browser ? browserMcp(opened.browser.url) : null,
         tools,
+        phone: phone.mcp,
+        beforeCommit: phone.note,
         env: { ...builderEnvOf(copy.path, available), ...turn.env },
         conversation: turn.conversation,
         prepared: true,
@@ -105,6 +117,7 @@ export async function buildAgent(
     );
   } finally {
     opened.browser?.close();
+    await phone.close();
     await tools.close();
   }
 }

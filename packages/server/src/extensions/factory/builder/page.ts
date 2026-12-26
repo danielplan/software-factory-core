@@ -3,11 +3,19 @@
 // and a question asked with `ask` (ask.ts). The rest is shown as written and
 // never judged.
 
-import type { Page, PageLine, Proven } from "../../../page-view.ts";
+import type {
+  BrowserOnly,
+  Page,
+  PageLine,
+  Proven,
+} from "../../../page-view.ts";
 
 const TICK = /^[-*] \[([ xX])\] (.*)$/;
 const FENCE = /^\s*(```|~~~)/;
 const HEADING = /^# (.*)$/;
+// The factory's own note that the phone app was tried without a simulator.
+export const PHONE_MARK =
+  /\n*<!-- software-factory:phone-browser-only (setup|memory|own-build) -->/g;
 
 type Part = { line: string; fenced: boolean };
 
@@ -60,8 +68,9 @@ function sorted(text: string) {
   return { intro, found, after };
 }
 
-export function readPage(text: string): Page {
-  const { intro, found, after } = sorted(text);
+export function readPage(written: string): Page {
+  const browserOnly = [...written.matchAll(PHONE_MARK)].at(-1)?.[1];
+  const { intro, found, after } = sorted(written.replace(PHONE_MARK, ""));
   const heading = intro.find((one) => !one.fenced && HEADING.test(one.line));
   const lines: PageLine[] = found.map((one) => ({
     ok: one.ok,
@@ -75,6 +84,7 @@ export function readPage(text: string): Page {
     ),
     lines,
     after: joined(after),
+    ...(browserOnly ? { browserOnly: browserOnly as BrowserOnly } : {}),
   };
 }
 

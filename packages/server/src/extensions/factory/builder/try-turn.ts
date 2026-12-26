@@ -3,10 +3,15 @@
 // the factory (copy-servers.ts). When they do not start the turn still runs,
 // told why: what a person can see may be in the change and its tests.
 
+import { join } from "node:path";
+
+import { FACTORY_FOLDER } from "@software-factory/core";
+
 import { beforeAnswer } from "../../../extension-guides.ts";
 import { withCheckControl } from "./check-control.ts";
 import { productsSection } from "./copy-products.ts";
-import { withRestartableCopyProducts } from "./copy-servers.ts";
+import { phoneAppOf } from "../phone/step.ts";
+import { copyParts, withRestartableCopyProducts } from "./copy-servers.ts";
 import type { Answer, Conversation, LineTools } from "./line-tools.ts";
 import { ScreensDidNotStart } from "./screens-failed.ts";
 import { stepMessage } from "./step-message.ts";
@@ -57,6 +62,14 @@ export async function ownTurn(
       tools.onActivity,
       async (open) => {
         products.started = true;
+        const phone =
+          own.step === "try"
+            ? phoneAppOf(
+                join(copy, FACTORY_FOLDER),
+                copyParts(copy, tools.available),
+                open.started,
+              )
+            : null;
         return await withCheckControl(open, async (control) =>
           take(
             [
@@ -71,6 +84,7 @@ export async function ownTurn(
             {
               browser: open.started.some((one) => one.screen),
               ...(control ? { env: control.env } : {}),
+              ...(phone ? { phone } : {}),
             },
           ),
         );

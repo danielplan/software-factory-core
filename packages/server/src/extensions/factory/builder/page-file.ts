@@ -5,8 +5,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 
-import type { Page } from "../../../page-view.ts";
-import { readPage } from "./page.ts";
+import type { BrowserOnly, Page } from "../../../page-view.ts";
+import { PHONE_MARK, readPage } from "./page.ts";
 import { pageName, runsFolderOf } from "./run-folder.ts";
 
 export function pageFileOf(copy: string, card: number): string {
@@ -43,7 +43,23 @@ export type TryWith = { open: string; setUp: string };
 
 const TRY = /<!-- software-factory:try-it (\S+) -->/g;
 
-export const withoutTryMark = (text: string) => text.replace(TRY, "").trimEnd();
+export const withoutTryMark = (text: string) =>
+  text.replace(TRY, "").replace(PHONE_MARK, "").trimEnd();
+
+// Added to the page the agent wrote; a page that says nothing stays empty.
+export function writePhoneMark(
+  copy: string,
+  card: number,
+  why: BrowserOnly,
+): void {
+  const text = pageText(copy, card);
+  if (!withoutTryMark(text)) return;
+  writePage(
+    copy,
+    card,
+    `${text.replace(PHONE_MARK, "")}\n\n<!-- software-factory:phone-browser-only ${why} -->`,
+  );
+}
 
 // Takes the page's words out; what Try it's button makes stays.
 export function emptyPage(copy: string, card: number): void {
@@ -57,7 +73,7 @@ export function writeTryWith(copy: string, card: number, tryWith: TryWith) {
   writePage(
     copy,
     card,
-    `${withoutTryMark(pageText(copy, card))}\n\n<!-- software-factory:try-it ${mark} -->`,
+    `${pageText(copy, card).replace(TRY, "").trimEnd()}\n\n<!-- software-factory:try-it ${mark} -->`,
   );
 }
 

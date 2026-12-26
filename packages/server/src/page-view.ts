@@ -10,6 +10,9 @@ export type PageLine = {
   body: string;
 };
 
+// Why a phone app was tried in the browser only.
+export type BrowserOnly = "setup" | "memory" | "own-build";
+
 export type Page = {
   // The first heading, without its mark; none when it has none.
   title: string | null;
@@ -18,6 +21,8 @@ export type Page = {
   lines: PageLine[];
   // What comes after the lines, in Markdown.
   after: string;
+  // Said when a phone app was tried without a simulator.
+  browserOnly?: BrowserOnly;
 };
 
 // How much of a page was tried: its lines, and the ones left open.

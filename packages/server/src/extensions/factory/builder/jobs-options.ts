@@ -8,6 +8,7 @@ import type {
 } from "@software-factory/core";
 
 import type { Browser, BrowserWish } from "../../../kobble/browser.ts";
+import type { Phones } from "../phone/phones.ts";
 import type { Cards } from "../../../cards/cards.ts";
 import type { CodeHost } from "../../../code-host.ts";
 import type { IdeasPlug } from "../../../plugs/ideas.ts";
@@ -72,6 +73,9 @@ export type JobsOptions = {
   // screenshots in the card's copy; without one it gets none, never the
   // person's own browser.
   browser?: (wish?: BrowserWish) => Promise<Browser>;
+  // This computer's phone simulators, for trying phone apps; none: they are
+  // tried in the browser only.
+  phones?: Phones;
   // The file each job's run is kept in, step by step (build-runs.ts).
   runs?: string;
   now?: () => Date;

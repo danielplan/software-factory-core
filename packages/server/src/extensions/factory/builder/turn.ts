@@ -58,6 +58,10 @@ export type TurnOptions = {
   // Its own browser, its only MCP server, so it never gets the person's
   // (their Claude Code's plugins and their browser profile).
   browser?: Mcp | null;
+  // The phone simulator's tool, when the step tries a phone app.
+  phone?: Mcp | null;
+  // What is written before the turn's work is committed.
+  beforeCommit?: () => void;
   // The session's tools, `done` and `ask` among them (step-tools.ts).
   tools: StepTools;
   // The conversation it goes on in (one per job on the build line); none:
@@ -117,6 +121,7 @@ export async function builderTurn(options: TurnOptions): Promise<Answer> {
   result = await oneMoreGo(copy, clashes, result, turn);
   await stopLeftoversIn(copy.path, options.onActivity);
   const left = await leftClashing(copy, clashes, result.ok);
+  options.beforeCommit?.();
   await commitTurn(copy.path, card, options.onActivity);
   if (!result.ok) pauseOn(result.error, options.now);
   const ended = () => answerOf(options.tools.ended(), copy.path, card.number);
@@ -250,7 +255,8 @@ function unsettled(files: string[], answer: Answer): Answer {
 
 // The session's MCP servers: its browser and the factory's tools.
 function mcpsOf(options: TurnOptions): { mcp?: Mcp; alsoMcp?: Mcp[] } {
-  const [first, ...rest] = [options.browser, options.tools.mcp].filter(
+  const servers = [options.browser, options.phone, options.tools.mcp];
+  const [first, ...rest] = servers.filter(
     (one): one is Mcp => one !== null && one !== undefined,
   );
   return first ? { mcp: first, ...(rest.length ? { alsoMcp: rest } : {}) } : {};

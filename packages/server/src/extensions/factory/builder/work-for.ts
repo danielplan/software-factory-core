@@ -56,7 +56,7 @@ export type WorkSettings = {
   boards: TaskBoards;
   // Signals' report, when it is installed.
   signals?: () => { report: (signals: NewSignal[]) => KobbleSignal[] } | null;
-} & Pick<JobsOptions, "toKobble" | "ideas">;
+} & Pick<JobsOptions, "toKobble" | "ideas" | "phones">;
 
 // A builder's copy of the project, named for its job.
 export function copyMaker(
@@ -121,6 +121,7 @@ export function workFor(
     ...keptBeside(copies),
     ...reportersOf(settings),
     ...(browser ? { browser } : {}),
+    ...(settings.phones ? { phones: settings.phones } : {}),
   });
   const work = new BoardWork({
     builder,
