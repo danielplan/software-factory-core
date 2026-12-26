@@ -10,6 +10,7 @@
     "explorer": "il tuo esploratore",
     "builder": "il costruttore",
     "tester": "vive come i tuoi personaggi",
+    "releaser": "tiene pronta la prossima versione",
     "sorter": "smista ciò che arriva"
   },
   "jobs": {
@@ -17,13 +18,15 @@
     "explorer": "Approfondisce le tue idee e racconta la storia dietro ognuna",
     "builder": "Costruisce le schede che hai approvato, una per una",
     "tester": "Vive qualche giorno nella tua app come uno dei tuoi personaggi e racconta cosa ha incontrato",
+    "releaser": "Impacchetta ciò che è stato unito nella prossima versione, con numero e note; decidi tu quando esce",
     "sorter": "Smista ciò che arriva: errori, richieste e commenti"
   },
   "where": {
     "support": "Ogni pagina, nella barra in basso",
-    "explorer": "Esplorazioni, sulla lavagna e nella chat accanto",
+    "explorer": "Pianificazione, sulla lavagna e nella chat accanto",
     "builder": "Factory, sulla scheda su cui lavora",
     "tester": "Test, su ogni test",
+    "releaser": "Rilascio, nel riquadro in alto",
     "sorter": "Segnali, man mano che arrivano"
   },
   "card": {
@@ -48,7 +51,8 @@
     "tester": "Vive qualche giorno come {{persona}}",
     "testers_one": "Test con {{count}} personaggio",
     "testers_many": "Test con {{count}} personaggi",
-    "testers_other": "Test con {{count}} personaggi"
+    "testers_other": "Test con {{count}} personaggi",
+    "releaser": "Impacchetta la prossima versione"
   },
   "last": {
     "builder": "Ha costruito la scheda #{{number}}, «{{title}}»",
@@ -63,6 +67,7 @@
     "builder": "Costruisce #{{number}}",
     "builderCard": "Costruisce una scheda",
     "tester": "Prova con una persona",
+    "releaser": "Impacchetta la prossima versione",
     "sorter": "Smista i segnali",
     "says": "{{name}}: {{job}}",
     "atWork_one": "{{count}} al lavoro",

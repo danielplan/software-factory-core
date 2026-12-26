@@ -1,0 +1,9 @@
+/* The colours of the five stages of the work, on their icons in the
+   sidebar. */
+:root {
+  --stage-signals: #d9417a;
+  --stage-planning: #e08a1e;
+  --stage-factory: #3156d8;
+  --stage-testing: #8a4fd8;
+  --stage-shipping: #15936a;
+}

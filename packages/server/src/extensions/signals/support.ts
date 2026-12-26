@@ -62,7 +62,7 @@ export function signalsPlug(on: {
                 on.changed("explorations");
                 return {
                   said: "Handed to Doodle.",
-                  to: ideas?.address(exploration.id) ?? "/explorations",
+                  to: ideas?.address(exploration.id) ?? "/planning",
                 };
               },
             }),

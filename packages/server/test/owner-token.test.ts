@@ -52,7 +52,7 @@ test("the owner token presses the page's buttons, the app token does not, and a 
       "Bigger buttons",
     );
 
-    const release = await post("/api/releases/prepare", {
+    const release = await post("/api/releases/change", {
       authorization: `Bearer ${owner}`,
     });
     assert.equal(release.status, 403);

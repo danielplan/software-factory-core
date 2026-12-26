@@ -27,7 +27,7 @@ repository and installs a released version of this core there.
   hint.
 - **See and run your product.** System shows the parts your product is made
   of, how they connect, and lets you start, stop and open them.
-- **Release your product.** The Releases page turns what was merged into a
+- **Ship your product.** Shipping turns what was merged into a
   numbered release, with notes written from the pull requests.
 - **Ask for help anywhere.** Sprocket, the support kobold at the bottom of
   every page, answers questions, adds explorations and personas for you,
@@ -100,7 +100,7 @@ options; `--version` prints the core's version;
        ▲            each product describes itself in a product.json
        │
   EXTENSIONS        Signals, Explorations and prototypes, the Factory board and
-  AND KITS          its builder, Personas, Releases; where work is tracked
+  AND KITS          its builder, Testing, Shipping; where work is tracked
                     (GitHub or Jira); your team's own extensions; kits for each
                     kind of product (React, SvelteKit, Expo, NestJS,
                     TypeScript packages, any other code)

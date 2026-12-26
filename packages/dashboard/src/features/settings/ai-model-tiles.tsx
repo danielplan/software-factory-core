@@ -2,7 +2,8 @@ import { Check, CircleAlert } from "lucide-react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
-export type AgentId = "support" | "explorer" | "builder" | "tester" | "sorter";
+export type AgentId =
+  "support" | "explorer" | "builder" | "tester" | "releaser" | "sorter";
 type ProviderId = "claude" | "codex";
 export type Provider = {
   id: ProviderId;
@@ -21,6 +22,7 @@ export const AGENTS: AgentId[] = [
   "explorer",
   "builder",
   "tester",
+  "releaser",
   "sorter",
 ];
 

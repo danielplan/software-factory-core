@@ -74,7 +74,7 @@ test("what waits: questions first, then pull requests to review, explorations wi
     [
       ["Answer", "Export", "/factory"],
       ["Review", "Card 55", "https://github.com/acme/shop/pull/61"],
-      ["Continue", "Exploration X-1", "/explorations/X-1"],
+      ["Continue", "Exploration X-1", "/planning/X-1"],
       ["Sort", "3 new signals", "/signals"],
     ],
   );

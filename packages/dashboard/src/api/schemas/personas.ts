@@ -31,6 +31,3 @@ export const personaPageSchema = z.object({
   persona: withFaceSchema,
   signals: z.array(signalRowSchema),
 }) satisfies z.ZodType<ServedPage>;
-
-export type PersonaRow = z.infer<typeof personaRowSchema>;
-export type PersonaPage = z.infer<typeof personaPageSchema>;

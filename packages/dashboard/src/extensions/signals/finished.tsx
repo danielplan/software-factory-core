@@ -28,7 +28,7 @@ function DoneWhere({ one }: Readonly<{ one: SortDone }>) {
     );
   const to =
     one.did === "exploration"
-      ? `/explorations/${encodeURIComponent(id)}`
+      ? `/planning/${encodeURIComponent(id)}`
       : "/factory";
   return (
     <Link

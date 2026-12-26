@@ -46,7 +46,7 @@ export const signals: PageModule = {
       sidebar: {
         group: "work",
         icon: <Inbox aria-hidden />,
-        color: "var(--understand)",
+        color: "var(--stage-signals)",
         Count,
       },
       Watch,

@@ -16,7 +16,7 @@ export const READS_OF_LABEL: Readonly<Record<string, readonly string[]>> = {
   explorations: ["/api/kobble/exploration"],
   personas: ["/api/kobble/persona"],
   tests: ["/api/kobble/testing"],
-  retrospectives: ["/api/kobble/retrospectives"],
+  "looking-back": ["/api/kobble/looking-back"],
 };
 
 // The label of a "kobble-changed" event (what of Kobble changed), when it

@@ -1,12 +1,16 @@
-// The past releases, newest first: each with its number, its date and the
-// line saying why; it folds open to show its notes, in the page's language
-// when the release has them in it, else in English.
+// The releases shipped, newest first: each with its number, its date and the
+// two main things it brought; it folds open to show its notes, in the page's
+// language when the release has them in it, else in English. The latest six,
+// then all.
 
 import { ChevronRight } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ReleasesView } from "@/api/client";
 import { Markdown } from "@/components/markdown";
+import { CARD } from "@/components/page-bits";
+import { Button } from "@/components/ui/button";
 import {
   Collapsible,
   CollapsibleContent,
@@ -15,17 +19,21 @@ import {
 import { dayIn } from "@/i18n/format";
 import { useLocale } from "@/i18n/use-t";
 import { cn } from "@/lib/utils";
-import { CARD } from "@/components/page-bits";
 
 import { changesOf } from "../../../../core/src/release-changes.ts";
-import { Changes } from "./drafted-notes";
+import { Changes } from "./changes";
+import { askedSomething, highlightsOf } from "./view";
 
 type Past = Extract<ReleasesView, { connected: true }>["past"][number];
 
+const LATEST = 6;
+
 export function PastReleases({ past }: Readonly<{ past: Past[] }>) {
   const t = useTranslation().t;
+  const [all, setAll] = useState(false);
+  const shown = all ? past : past.slice(0, LATEST);
   return (
-    <section className="mt-8 grid gap-3" aria-labelledby="past-releases">
+    <section className="mt-2 grid gap-3" aria-labelledby="past-releases">
       <h2 id="past-releases" className="text-[15px] font-semibold">
         {t("releases.past")}
       </h2>
@@ -35,19 +43,39 @@ export function PastReleases({ past }: Readonly<{ past: Past[] }>) {
         </p>
       ) : (
         <div className={cn(CARD, "divide-y divide-border")}>
-          {past.map((release) => (
-            <PastRelease key={release.number} release={release} />
+          {shown.map((release, at) => (
+            <PastRelease
+              key={release.number}
+              release={release}
+              before={past[at + 1]?.number}
+            />
           ))}
         </div>
+      )}
+      {!all && past.length > LATEST && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="w-fit"
+          onClick={() => {
+            setAll(true);
+          }}
+        >
+          {t("releases.showAll", { count: past.length })}
+        </Button>
       )}
     </section>
   );
 }
 
-function PastRelease({ release }: Readonly<{ release: Past }>) {
+function PastRelease({
+  release,
+  before,
+}: Readonly<{ release: Past; before: string | undefined }>) {
   const t = useTranslation().t;
   const locale = useLocale();
   const notes = release.notes[locale] ?? release.notes.en ?? "";
+  const main = highlightsOf(notes);
   return (
     <Collapsible className="group">
       <CollapsibleTrigger
@@ -66,21 +94,27 @@ function PastRelease({ release }: Readonly<{ release: Past }>) {
             {dayIn(locale, release.date)}
           </span>
         )}
-        {release.why && (
-          <span className="min-w-0 break-words text-muted-foreground">
-            {release.why}
+        <span className="min-w-0 flex-1 basis-48 break-words text-muted-foreground">
+          {main.length > 0 ? main.join(" · ") : t("releases.noNotes")}
+        </span>
+        {askedSomething(release.number, before) && (
+          <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium">
+            {t("releases.toDo")}
           </span>
         )}
       </CollapsibleTrigger>
-      <CollapsibleContent className="px-5 pb-4 pl-12 text-[13px]">
+      <CollapsibleContent className="grid gap-3 px-5 pb-4 pl-12 text-[13px]">
+        {release.why && (
+          <p className="break-words text-muted-foreground">{release.why}</p>
+        )}
         <NotesOf notes={notes} />
       </CollapsibleContent>
     </Collapsible>
   );
 }
 
-// A past release's notes: its changes grouped like the coming release's,
-// the text as written when it has no change lines, or "No notes".
+// A past release's notes: its changes like the coming release's, the text as
+// written when it has no change lines, or "No notes".
 function NotesOf({ notes }: Readonly<{ notes: string }>) {
   const t = useTranslation().t;
   const changes = changesOf(notes);

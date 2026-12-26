@@ -1,10 +1,9 @@
-// The kobold's judgement of what was merged: do people have to do something
-// (or does something they relied on change or go away)? Yes raises the
-// middle number. It answers with the reason in one line, in the team's
-// language, and drafts the release's notes in the same answer (notes.ts).
-// Asked only when the team prepares a release (never when the page is
-// read), and once for the same work: the answer is kept until the merged
-// pull requests change.
+// Parcel's judgement of what was merged: do people have to do something (or
+// does something they relied on change or go away)? Yes raises the middle
+// number. It answers with the reason in one line, in the team's language,
+// and drafts the release's notes in the same answer (notes.ts), keeping to
+// what the team asked for in them. Asked when something new was merged
+// (pack.ts), never just because the page is read.
 
 import { randomUUID } from "node:crypto";
 
@@ -43,75 +42,30 @@ const RULE = [
   'When act is true, why says what changes for people (for example "Something changes for people: the old export is gone").',
   "why never names the new number nor calls it a patch, minor or major release: the page works the number out and shows it beside your reason.",
   NOTES_RULE,
+  "The team may have asked for changes to the notes: keep to every one of them.",
   'Answer with JSON only: {"act": true or false, "why": "one short sentence in plain words", "notes": {"en": [{"kind": "New", "title": "…", "text": "…"}], "it": […], "de": […]}}.',
 ].join("\n");
 
-export class Judge {
-  private readonly claude: Claude;
-  private readonly cwd: string;
-  private readonly kept = new Map<string, Promise<Judgement | null>>();
-  // The answers given, for reading without asking again.
-  private readonly given = new Map<string, Judgement>();
+// What Parcel is given: the merged work, the version the code says, and
+// what the team asked for in the notes, with the notes as they stand.
+export type Work = {
+  last: string | null;
+  merged: Merged[];
+  declared: string | null;
+  wishes: string[];
+  notes: ReleaseNotes | null;
+};
 
-  constructor(claude: Claude, cwd: string) {
-    this.claude = claude;
-    this.cwd = cwd;
-  }
+export type Judge = (work: Work) => Promise<Judgement | null>;
 
-  // The judgement already given for this work, without asking for one.
-  known(last: string | null, merged: Merged[]): Judgement | null {
-    return this.given.get(keyOf(last, merged)) ?? null;
-  }
-
-  // The kobold's judgement, or none when it could not give one.
-  judge(
-    last: string | null,
-    merged: Merged[],
-    declared: string | null = null,
-  ): Promise<Judgement | null> {
-    const key = keyOf(last, merged);
-    let found = this.kept.get(key);
-    if (!found) {
-      found = this.ask(last, merged, declared);
-      this.kept.clear();
-      this.kept.set(key, found);
-      // A failed try is asked again next time.
-      void found.then((answer) => {
-        if (answer) {
-          this.given.clear();
-          this.given.set(key, answer);
-        } else if (this.kept.get(key) === found) this.kept.delete(key);
-      });
-    }
-    return found;
-  }
-
-  private async ask(
-    last: string | null,
-    merged: Merged[],
-    declared: string | null,
-  ): Promise<Judgement | null> {
-    const listed = merged.map((one) =>
-      [
-        `- #${String(one.number)} ${one.title}`,
-        one.body.trim().slice(0, LONGEST_BODY),
-      ]
-        .filter(Boolean)
-        .join("\n"),
-    );
-    const result = await this.claude
+// Parcel's judgement, or none when it could not give one.
+export function judgeWith(claude: Claude, cwd: string): Judge {
+  return async (work) => {
+    const result = await claude
       .run({
-        agent: "support",
-        cwd: this.cwd,
-        prompt: [
-          last ? `The last release is ${last}.` : "There is no release yet.",
-          declared
-            ? `The code already says the next version is ${declared}.`
-            : "",
-          `Merged since:\n${listed.join("\n\n")}`,
-        ]
-          .filter(Boolean)
-          .join("\n\n"),
+        agent: "releaser",
+        cwd,
+        prompt: promptOf(work),
         readOnly: true,
         tools: [],
         instructions: inLanguage(RULE),
@@ -121,21 +75,46 @@ export class Judge {
         onActivity: () => {},
       })
       .catch(() => null);
-    if (!result?.ok) return null;
-    try {
-      const start = result.text.indexOf("{");
-      const end = result.text.lastIndexOf("}");
-      const answer = answerSchema.parse(
-        JSON.parse(result.text.slice(start, end + 1)),
-      );
-      const drafted = answer.notes && answer.notes.en.length > 0;
-      return { ...answer, notes: drafted ? (answer.notes ?? null) : null };
-    } catch {
-      return null;
-    }
-  }
+    return result?.ok ? judgementIn(result.text) : null;
+  };
 }
 
-function keyOf(last: string | null, merged: Merged[]): string {
-  return JSON.stringify([last, merged.map((one) => one.number)]);
+function promptOf({ last, merged, declared, wishes, notes }: Work): string {
+  const listed = merged.map((one) =>
+    [
+      `- #${String(one.number)} ${one.title}`,
+      one.body.trim().slice(0, LONGEST_BODY),
+    ]
+      .filter(Boolean)
+      .join("\n"),
+  );
+  return [
+    last ? `The last release is ${last}.` : "There is no release yet.",
+    declared ? `The code already says the next version is ${declared}.` : "",
+    `Merged since:\n${listed.join("\n\n")}`,
+    askedFor(wishes),
+    wishes.length > 0 && notes
+      ? `The notes as they stand:\n${JSON.stringify(notes)}`
+      : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+}
+
+function askedFor(wishes: string[]): string {
+  if (wishes.length === 0) return "";
+  const lines = wishes.map((wish) => `- ${wish}`).join("\n");
+  return `The team asked for these changes to the notes:\n${lines}`;
+}
+
+function judgementIn(text: string): Judgement | null {
+  try {
+    const start = text.indexOf("{");
+    const end = text.lastIndexOf("}");
+    const answer = answerSchema.parse(JSON.parse(text.slice(start, end + 1)));
+    const drafted = answer.notes && answer.notes.en.length > 0;
+    return { ...answer, notes: drafted ? (answer.notes ?? null) : null };
+  } catch {
+    return null;
+  }
 }

@@ -29,10 +29,10 @@ in `extensions`.
 | Extension     | Brings                                                                                                            | Needs   | Slots           |
 | ------------- | ----------------------------------------------------------------------------------------------------------------- | ------- | --------------- |
 | Factory       | the Factory page, four Home blocks, Bolt, the stages Factory and Done; always installed                           | —       | `code`, `tasks` |
-| Explorations  | the Explorations page, a Home block, Doodle, the stage Explorations                                               | Factory | `tasks`         |
+| Explorations  | the Planning page, a Home block, Doodle, the stage Planning                                                       | Factory | `tasks`         |
 | Signals       | the Signals page, a Home block, Sieve, the stage Signals                                                          | —       | `tasks`         |
-| Personas      | the Personas page, Mimic                                                                                          | Signals | —               |
-| Releases      | the Releases page, the stage Release                                                                              | Factory | `code`          |
+| Personas      | the personas on the Testing page                                                                                  | Signals | —               |
+| Releases      | the Shipping page, Parcel, the stage Release                                                                      | Factory | `code`          |
 | GitHub board  | connecting a GitHub board through the GitHub CLI; fills `code` and `tasks`                                        | —       | —               |
 | Jira Cloud    | connecting a Jira Cloud project with an API token; fills `tasks` (its cards are not read yet)                     | —       | —               |
 | This computer | cards and code kept on this computer only, with merge requests merged here; fills `code` and `tasks`; no releases | —       | —               |

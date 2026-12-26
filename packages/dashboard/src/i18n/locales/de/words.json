@@ -71,7 +71,7 @@
     "fixed": "{{id}} ist im Zu erledigen der Fabrik",
     "dismissed": "Verworfen",
     "added": "Zu {{id}} hinzugefügt",
-    "waiting": "{{id}} wartet in Erkundungen"
+    "waiting": "{{id}} wartet in Planung"
   },
   "form": {
     "needed": "Schreib hier etwas hinein.",
