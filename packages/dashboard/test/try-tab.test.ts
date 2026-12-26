@@ -6,6 +6,7 @@ import {
   tryTabNumber,
   tryTabOf,
   tryTabPath,
+  webAddress,
 } from "../src/extensions/factory/try-tab.ts";
 
 // The tab "Try it" opens: what it shows, never an empty page.
@@ -15,6 +16,7 @@ const view = (over: Partial<TryItView>): TryItView => ({
   state: "idle",
   step: null,
   url: null,
+  phone: null,
   commit: null,
   problem: null,
   note: null,
@@ -72,4 +74,25 @@ test("once it runs the tab goes to the address", () => {
 
 test("a copy stopped meanwhile is said, not left starting for good", () => {
   assert.deepEqual(tryTabOf(view({}), { problem: null }), { show: "stopped" });
+});
+
+test("a phone app's tab stays, with the phone's address and the web version", () => {
+  const url = "http://127.0.0.1:20099/";
+  const phone = { cannot: "expo-go" } as const;
+  const running = view({ state: "running", url, phone });
+  assert.deepEqual(tryTabOf(running, { problem: null }), {
+    show: "phone",
+    phone,
+    url,
+  });
+});
+
+test("the web version's address is this computer's for a device on the network", () => {
+  const url = "http://127.0.0.1:20099/orders";
+  assert.equal(webAddress(url, "127.0.0.1"), url);
+  assert.equal(webAddress(url, "localhost"), url);
+  assert.equal(
+    webAddress(url, "192.168.1.5"),
+    "http://192.168.1.5:20099/orders",
+  );
 });

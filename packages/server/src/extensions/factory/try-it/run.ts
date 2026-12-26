@@ -11,11 +11,8 @@ import {
   type Available,
 } from "@software-factory/core";
 import type { Part } from "@software-factory/core";
-import { newPartLight, phoneOf } from "@software-factory/launcher";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 
-import { lanAddress } from "../../../app/reach.ts";
-import { type Qr, qrOf } from "../../../qr.ts";
 import { Refused } from "../../../refused.ts";
 import {
   copyParts,
@@ -26,8 +23,8 @@ import { isScreen } from "../builder/copy-ports.ts";
 import { ScreensDidNotStart } from "../builder/screens-failed.ts";
 import { shellWithin } from "../builder/shell.ts";
 import { makeTryCopy, removeTryCopy } from "./copy.ts";
-import { needsOwnBuild } from "./expo-go.ts";
 import { phoneSettings } from "./phone-settings.ts";
+import { type Network, thisNetwork, type TryPhone, tryPhone } from "./phone.ts";
 import { tryWithOf } from "../builder/page-file.ts";
 import { TRIAL_ENV } from "../../../feedback/trial-board.ts";
 import { closedEnv, setRealAi } from "../../../outside/closed-copy.ts";
@@ -38,12 +35,6 @@ const SITUATION_MS = 3 * 60_000;
 
 // What it is doing while it starts: the page words each.
 export type TryStepKey = "copy" | "packages" | "start" | "situation";
-
-// How a phone app is tried on the owner's phone: the address Expo Go opens,
-// also as a QR code, or why it cannot.
-export type TryPhone =
-  | { url: string; qr: Qr }
-  | { cannot: "devices-off" | "no-network" | "expo-go" };
 
 export type TryView = {
   // Whether the project has a product with a page the copy can run.
@@ -100,7 +91,7 @@ export type TryItOptions = {
   free?: () => number;
   // This computer's address on the network, and whether devices are let in
   // (the tests give their own).
-  network?: () => { host: string | null; address: string | null };
+  network?: () => Network;
   // What it does, which the tests replace: the copy, the start, the situation.
   using?: Partial<{
     copy: typeof makeTryCopy;
@@ -255,46 +246,6 @@ export class TryIts {
     entry.view.state = "running";
     entry.view.step = null;
   }
-}
-
-// What the launcher gives a phone app too (part-light.ts): devices are let
-// in when this program was told the address (app/reach.ts).
-const thisNetwork = () => ({
-  host: process.env.FACTORY_LAN_HOST ?? null,
-  address: lanAddress(),
-});
-
-// The phone app that runs in the copy, as the owner's phone opens it; at the
-// page Try it names when that page is the app's.
-export function tryPhone(
-  root: string,
-  parts: Part[],
-  started: Started[],
-  network: { host: string | null; address: string | null },
-  open: string,
-): TryPhone | null {
-  const app = parts.find(
-    (part) =>
-      part.phone === "expo-go" && started.some((one) => one.id === part.id),
-  );
-  if (!app) return null;
-  if (needsOwnBuild(resolve(root, app.folder ?? ".")))
-    return { cannot: "expo-go" };
-  if (!network.host)
-    return { cannot: network.address ? "devices-off" : "no-network" };
-  const running = started.find((one) => one.id === app.id);
-  const port = Number(new URL(running?.address ?? "").port);
-  const address = phoneOf(
-    app,
-    { ...newPartLight(app), light: "running" },
-    port,
-    network.host,
-  );
-  if (!address) return null;
-  // Expo Go opens a page of the app at "/--/<path>".
-  const first = started.find((one) => one.screen)?.id === app.id;
-  const url = first && open && open !== "/" ? `${address}/--${open}` : address;
-  return { url, qr: qrOf(url) };
 }
 
 // The check says so when how the AI behaves is what is tried.

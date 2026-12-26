@@ -18,7 +18,7 @@ export function needsOwnBuild(folder: string): boolean {
 
 function ownNativeParts(folder: string): boolean {
   const dependencies = Object.keys(
-    (read(join(folder, "package.json"))["dependencies"] ?? {}) as Json,
+    read(join(folder, "package.json"))["dependencies"] ?? {},
   );
   if (dependencies.includes("expo-dev-client")) return true;
   const expo = installed(folder, "expo");

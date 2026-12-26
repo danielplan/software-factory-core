@@ -38,7 +38,9 @@ function copyOf(kind: "expo-app" | "react-web-app"): string {
   return copy;
 }
 
-const HOME = { host: "192.168.1.5", address: "192.168.1.5" };
+// This computer's name on the made-up network.
+const LAN = "kobble.local";
+const HOME = { host: LAN, address: LAN };
 
 async function tried(
   copy: string,
@@ -73,18 +75,18 @@ async function tried(
 test("a phone app gets a code for its own copy and port", async () => {
   const view = await tried(copyOf("expo-app"), HOME);
   assert.ok(view.phone && "url" in view.phone);
-  assert.equal(view.phone.url, "exp://192.168.1.5:20099");
+  assert.equal(view.phone.url, `exp://${LAN}:20099`);
   assert.ok(view.phone.qr.size > 0);
   assert.equal(view.url, "http://127.0.0.1:20099/");
   const at = await tried(copyOf("expo-app"), HOME, "/orders/7");
   assert.ok(at.phone && "url" in at.phone);
-  assert.equal(at.phone.url, "exp://192.168.1.5:20099/--/orders/7");
+  assert.equal(at.phone.url, `exp://${LAN}:20099/--/orders/7`);
 });
 
 test("no code when devices are not let in or there is no network: it says which", async () => {
   const off = await tried(copyOf("expo-app"), {
     host: null,
-    address: "192.168.1.5",
+    address: LAN,
   });
   assert.deepEqual(off.phone, { cannot: "devices-off" });
   const alone = await tried(copyOf("expo-app"), { host: null, address: null });
@@ -175,13 +177,13 @@ test("every address in the app's settings points at the copy, at this computer's
     copy,
     parts(20099, 20098),
     parts(8081, 3000),
-    "192.168.1.5",
+    LAN,
   );
   assert.deepEqual(app?.env, {
-    EXPO_PUBLIC_EVENTS: "ws://192.168.1.5:20098/events",
-    EXPO_PUBLIC_API_URL: "http://192.168.1.5:20098/v1",
-    EXPO_PUBLIC_API_ANDROID_URL: "http://192.168.1.5:20098",
-    EXPO_PUBLIC_API_IOS_URL: "http://192.168.1.5:20098/",
+    EXPO_PUBLIC_EVENTS: `ws://${LAN}:20098/events`,
+    EXPO_PUBLIC_API_URL: `http://${LAN}:20098/v1`,
+    EXPO_PUBLIC_API_ANDROID_URL: `http://${LAN}:20098`,
+    EXPO_PUBLIC_API_IOS_URL: `http://${LAN}:20098/`,
     EXPO_PUBLIC_ERRORS: "http://127.0.0.1:9",
     EXPO_PUBLIC_STORE_URL: "http://127.0.0.1:9",
     EXPO_PUBLIC_NAME: "Shop",

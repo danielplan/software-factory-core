@@ -223,11 +223,24 @@ export type FactoryCard = z.infer<typeof factoryCardSchema>;
 export type CardPanel = z.infer<typeof cardPanelSchema>;
 
 // A card's version tried in a copy ("Try it", GET /api/kobble/factory/try-it).
+const tryPhoneSchema = z.union([
+  z.object({
+    url: z.string(),
+    qr: z.object({ size: z.number(), path: z.string() }),
+  }),
+  z.object({
+    cannot: z.enum(["devices-off", "no-network", "expo-go"]),
+  }),
+]);
+export type TryPhone = z.infer<typeof tryPhoneSchema>;
+
 export const tryItViewSchema = z.object({
   canRun: z.boolean(),
   state: z.enum(["idle", "starting", "running", "failed"]),
   step: z.enum(["copy", "packages", "start", "situation"]).nullable(),
   url: z.string().nullable(),
+  // For a phone app that runs; none for any other product.
+  phone: tryPhoneSchema.nullable(),
   commit: z.string().nullable(),
   problem: z.string().nullable(),
   note: z.string().nullable(),

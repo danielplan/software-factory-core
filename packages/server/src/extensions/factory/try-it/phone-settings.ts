@@ -28,8 +28,8 @@ const FILES = [
 const PUBLIC = "EXPO_PUBLIC_";
 // A setting that names the app's backend.
 const BACKEND = /API|BACKEND|SERVER/;
-const ADDRESS =
-  /^(https?|wss?):\/\/(?:[^/?#@]*@)?(\[[^\]]*\]|[^/?#:]*)(?::(\d+))?([/?#].*)?$/i;
+// Scheme, host with its port, and the rest of an address.
+const ADDRESS = /^(https?|wss?):\/\/([^/?#]*)([/?#].*)?$/i;
 
 // What the addresses in the settings may point at.
 type Own = {
@@ -132,20 +132,28 @@ function publicSettings(
 function pointed(key: string, value: string, own: Own): string {
   const found = ADDRESS.exec(value.trim());
   if (!found) return value;
-  const [, scheme = "http", name = "", written, rest = ""] = found;
-  const port = written ? (own.moved.get(written) ?? written) : undefined;
-  if (isThisComputer(name, own.host) && port && own.ports.has(port))
-    return `${scheme}://${own.host ?? name}:${port}${rest}`;
+  const [, scheme = "", authority = "", rest = ""] = found;
+  const copys = atCopy(authority, own);
+  if (copys) return `${scheme}://${copys}${rest}`;
   if (BACKEND.test(key) && own.backend)
     return `http://${own.host ?? "localhost"}:${own.backend}${rest}`;
   return NOWHERE;
 }
 
-// Also 10.0.2.2: the computer as an Android emulator names it.
+// Where an address of one of the copy's products is for the app; none when
+// it names anything else.
+function atCopy(authority: string, own: Own): string | null {
+  const address = URL.parse(`http://${authority}`);
+  if (!address) return null;
+  const { hostname: name, port: written } = address;
+  const port = own.moved.get(written) ?? written;
+  if (!isThisComputer(name, own.host) || !own.ports.has(port)) return null;
+  return `${own.host ?? name}:${port}`;
+}
+
 function isThisComputer(name: string, host: string | null): boolean {
   const lower = name.toLowerCase();
-  if (["localhost", "[::1]", "0.0.0.0", "10.0.2.2", host].includes(lower))
-    return true;
+  if (["localhost", "[::1]", "0.0.0.0", host].includes(lower)) return true;
   if (lower.startsWith("127.")) return true;
   return Object.values(networkInterfaces())
     .flat()
