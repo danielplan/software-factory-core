@@ -184,7 +184,7 @@ test("the prototype's frame offers the situations by name, and one click starts 
     assert.equal(before.kind, "world");
     assert.deepEqual(
       before.names.map((one) => one.key).sort((a, b) => a.localeCompare(b)),
-      ["everyday", "first-visit", "monthly-buyers"],
+      ["everyday", "first-visit", "monthly-buyers", "sold-out"],
     );
     assert.ok(before.names.every((one) => one.name && one.about));
     assert.equal(before.current, before.names[0]?.key);
