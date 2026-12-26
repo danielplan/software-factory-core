@@ -133,6 +133,9 @@ export type CodeHost = PullRequests & {
   // Who is signed in to the host on this computer; null when nobody is.
   // A host without a sign-in has none.
   signedIn?: () => Promise<string | null>;
+  // Whether anybody can read the repository; a host that cannot say has
+  // none, and the project counts as public.
+  isPublic?: () => Promise<boolean>;
   // The repository's address git reads from without a sign-in.
   cloneUrl?: string;
   // The repository's changes between two releases (their versions), as a

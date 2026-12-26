@@ -33,6 +33,7 @@ import {
 } from "../owner/running.ts";
 import type { Cli } from "../github-cli.ts";
 import { computerTools } from "../installables.ts";
+import { withMemory } from "../memory/agents.ts";
 import { playwrightBrowser } from "../kobble/browser.ts";
 import { type ExtensionModule, setupsOf } from "../plugs/extension.ts";
 import { Refused } from "../refused.ts";
@@ -129,9 +130,11 @@ export async function startWith(
   ];
   const why = await whyNot(options);
   if (why !== null) return notStarted(why);
-  const claude =
-    options.claude ?? new WarmClaude(process.env.CLAUDE_PATH ?? "claude");
-  const codex = options.codex ?? new Codex();
+  // Every agent gets the project's shared memory (memory/agents.ts).
+  const claude = withMemory(
+    options.claude ?? new WarmClaude(process.env.CLAUDE_PATH ?? "claude"),
+  );
+  const codex = withMemory(options.codex ?? new Codex());
   const opened = openSession(options, modules, claude, codex);
   if (!opened.ok) return opened;
   const { session } = opened;

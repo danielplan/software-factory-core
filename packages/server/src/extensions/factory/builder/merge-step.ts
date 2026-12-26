@@ -10,6 +10,7 @@
 import { run } from "@software-factory/core";
 
 import { branchOf } from "../../../cards/cards.ts";
+import { MEMORY_PATH } from "../../../memory/files.ts";
 import { headOf } from "../../../push.ts";
 import { changedFiles } from "./checks.ts";
 import {
@@ -120,6 +121,31 @@ export async function holdsNewestMain(
     ]);
     return true;
   } catch {
+    return await onlyMemory(copy, base, ref);
+  }
+}
+
+// What main has that the branch lacks is the shared memory alone, which
+// never holds a merge.
+async function onlyMemory(
+  copy: string,
+  base: string,
+  ref: string,
+): Promise<boolean> {
+  try {
+    const changed = await run("git", [
+      "-C",
+      copy,
+      "diff",
+      "--name-only",
+      `${ref}...origin/${base}`,
+    ]);
+    const files = changed.split("\n").filter(Boolean);
+    return (
+      files.length > 0 &&
+      files.every((file) => file.startsWith(`${MEMORY_PATH}/`))
+    );
+  } catch {
     return false;
   }
 }
@@ -138,9 +164,7 @@ async function comparedWithChecked(
   try {
     await git("fetch", "--quiet", "origin");
     const [merged, proven] = await Promise.all(
-      [commit, checked].map(async (one) =>
-        (await git("rev-parse", `${one}^{tree}`)).trim(),
-      ),
+      [commit, checked].map((one) => codeOf(copy, one)),
     );
     if (merged === proven) return "";
   } catch {

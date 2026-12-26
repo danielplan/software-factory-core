@@ -26,6 +26,7 @@ import {
   removeCardFolder,
   removeMainCheck,
 } from "./card-folders.ts";
+import { bringMemory } from "../../../memory/bring.ts";
 import { clearFinished } from "./finished-cards.ts";
 import { folderBusyPause } from "./folder-busy.ts";
 import { cardClaim, claimed, claimsIn } from "./job-claims.ts";
@@ -125,7 +126,13 @@ export class CardCopies {
       },
       heldElsewhere: (branch) => copy.heldElsewhere(branch),
       busyFolder: (branch) => this.busySlot(branch),
-      bringInMain: () => copy.bringInMain(),
+      // The newest memory comes with main.
+      bringInMain: async () => {
+        const clashes = await copy.bringInMain();
+        if (clashes.length === 0)
+          await bringMemory(copy.path);
+        return clashes;
+      },
       clashing: () => copy.clashing(),
       abortMerge: () => copy.abortMerge(),
       prepareSharedBranch: prepare,

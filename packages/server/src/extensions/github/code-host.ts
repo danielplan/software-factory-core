@@ -24,12 +24,27 @@ export function githubCodeHost(cli: Cli, repository: string): CodeHost {
     originProblem: (folder) => githubOriginProblem(folder, repository),
     fileLink: (commit, path) => fileLink(repository, commit, path),
     signedIn: () => githubLogin(cli),
+    isPublic: () => isPublicOn(cli, repository),
     cloneUrl: `https://github.com/${repository}.git`,
     compareLink: (from, to) =>
       `https://github.com/${repository}/compare/v${from}...v${to}`,
     issues: githubIssues(cli, repository),
     live: (wanted) => githubLive(cli, repository, wanted),
   };
+}
+
+async function isPublicOn(cli: Cli, repository: string): Promise<boolean> {
+  const ran = await cli.run([
+    "repo",
+    "view",
+    repository,
+    "--json",
+    "visibility",
+    "--jq",
+    ".visibility",
+  ]);
+  if (ran.code !== 0) throw new Error(ran.err);
+  return ran.out.trim() !== "PRIVATE";
 }
 
 // The repository the copy pushes to is not the board's (a fork, or the one

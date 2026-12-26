@@ -59,7 +59,17 @@ const SECRETS = [
   /\b(?:password|passwd|secret|token|api[_-]?key)\s*[:=]\s*\S+/gi,
   /\b(?=\w*\d)(?=\w*[A-Za-z])[\w-]{32,}\b/g,
 ];
+// A private key pasted whole.
+const PRIVATE_KEY = /-----BEGIN [A-Z ]*PRIVATE KEY-----/;
 const TAKEN_OUT = "[taken out]";
+
+const isIn = (pattern: RegExp, text: string): boolean =>
+  new RegExp(pattern.source, pattern.flags).test(text);
+
+export const holdsEmail = (text: string): boolean => isIn(EMAIL, text);
+
+export const holdsSecret = (text: string): boolean =>
+  SECRETS.some((secret) => isIn(secret, text)) || isIn(PRIVATE_KEY, text);
 
 // The team's words, from its factory: what never goes on the public board.
 export function teamWordsOf(project: string, factory: string): TeamWords {
@@ -107,15 +117,12 @@ export function teamsIn(text: string, words: TeamWords): string[] {
     found.push("a path of the project");
   if (namesThatCount(words).some((name) => namePattern(name).test(text)))
     found.push("a name of the company or its products");
-  if (new RegExp(EMAIL.source).test(text)) found.push("an email");
+  if (holdsEmail(text)) found.push("an email");
   if (new RegExp(WEB_ADDRESS.source, "i").test(text))
     found.push("a web address");
   if (new RegExp(LOCAL_PATH.source).test(text))
     found.push("a path on this computer");
-  if (
-    SECRETS.some((secret) => new RegExp(secret.source, secret.flags).test(text))
-  )
-    found.push("a secret");
+  if (holdsSecret(text)) found.push("a secret");
   if (text.includes("```")) found.push("quoted code");
   return found;
 }

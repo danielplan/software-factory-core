@@ -12,7 +12,8 @@ import { join } from "node:path";
 import { FACTORY_FOLDER } from "@software-factory/core";
 
 import type { ActivityView } from "../api.ts";
-import { connectedCards } from "../cards/cards-for.ts";
+import { cardsFor, connectedCards } from "../cards/cards-for.ts";
+import { type CodeHost, codeHostFor } from "../code-host.ts";
 import { guidesFor } from "../extension-guides.ts";
 import { homeLayoutRoutes } from "../home-layout.ts";
 import type { Route } from "../http.ts";
@@ -21,6 +22,9 @@ import { SupportTalk, supportRoutes } from "../kobble/support.ts";
 import type { Press } from "../kobble/support-buttons.ts";
 import { placesNow } from "../kobble/support-places.ts";
 import type { SupportPlug } from "../kobble/support-plug.ts";
+import { watchMemory } from "../memory/serve.ts";
+import { MemorySync } from "../memory/sync.ts";
+import { publicAnswer } from "../memory/visibility.ts";
 import { Refused } from "../refused.ts";
 import type { SupportTools } from "../kobble/support-tools.ts";
 import { type ExtensionModule, slotFillers } from "../plugs/extension.ts";
@@ -86,6 +90,11 @@ export function assemble(
       : {}),
   });
   const { press, pressable } = pressOf(stateChanged);
+  const memory = new MemorySync({
+    project,
+    isPublic: publicAnswer(() => codeHostOfProject(session, slots)),
+  });
+  let stopMemory = () => {};
   const support = supportOf(session, changed, board.support, press);
   return {
     routes: {
@@ -111,12 +120,31 @@ export function assemble(
     start: () => {
       board.reconcile();
       core.start();
+      stopMemory = watchMemory(memory);
     },
     close: () => {
+      stopMemory();
       board.close();
       core.close();
     },
   };
+}
+
+// The project's own code host; none before there is a board or one.
+function codeHostOfProject(
+  session: Session,
+  slots: ReturnType<typeof slotFillers>,
+): CodeHost | null {
+  const factory = join(session.options.project, FACTORY_FOLDER);
+  const board = cardsFor(factory, slots.tasks);
+  if ("problem" in board) return null;
+  const host = codeHostFor(
+    factory,
+    session.options.available.extensions,
+    slots.code,
+    board.repository,
+  );
+  return "problem" in host ? null : host;
 }
 
 // Every route of the server's, once it has them all (pressable): what

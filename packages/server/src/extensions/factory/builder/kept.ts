@@ -7,6 +7,7 @@ import { relative, sep } from "node:path";
 
 import { run } from "@software-factory/core";
 
+import { MEMORY_PATH } from "../../../memory/files.ts";
 import type { Verdict } from "../../../page-view.ts";
 import { runsFolderOf } from "./run-folder.ts";
 
@@ -52,8 +53,9 @@ export class Keeping {
   }
 }
 
-// A commit's code: everything in it but the runs' folder, so a run file or a
-// picture written after the tests does not call for them again.
+// A commit's code: everything in it but the runs' folder and the shared
+// memory, so a run file, a picture or something learned after the tests does
+// not call for them again.
 export async function codeOf(copy: string, ref = "HEAD"): Promise<string> {
   const tree = await run("git", [
     "-C",
@@ -64,8 +66,9 @@ export async function codeOf(copy: string, ref = "HEAD"): Promise<string> {
     ref,
   ]);
   const runs = `${relative(copy, runsFolderOf(copy)).split(sep).join("/")}/`;
-  const code = tree
-    .split("\n")
-    .filter((line) => !line.slice(line.indexOf("\t") + 1).startsWith(runs));
+  const code = tree.split("\n").filter((line) => {
+    const path = line.slice(line.indexOf("\t") + 1);
+    return !path.startsWith(runs) && !path.startsWith(`${MEMORY_PATH}/`);
+  });
   return createHash("sha256").update(code.join("\n")).digest("hex");
 }

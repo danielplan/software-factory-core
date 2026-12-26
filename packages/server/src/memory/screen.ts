@@ -1,0 +1,75 @@
+// What never leaves this computer with the memory: the names Kobble knows
+// from signals, interviews and personas, email and street addresses, and
+// keys. A file that holds one is not shared until it is taken out.
+
+import { join } from "node:path";
+
+import { FACTORY_FOLDER, KobbleStore } from "@software-factory/core";
+
+import { holdsEmail, holdsSecret } from "../feedback/team-words.ts";
+
+// "12 Baker Street", "Hauptstraße 5", "Via Roma 12".
+const STREETS = [
+  /\b\d{1,5}[a-z]? (?:\p{Lu}[\p{L}'.-]+ ){1,3}(?:Street|St\.|Road|Rd\.|Avenue|Lane|Drive|Boulevard|Square)(?![\p{L}])/u,
+  /\p{Lu}[\p{L}-]*(?:straße|strasse|gasse|platz|allee) ?\d{1,4}/u,
+  /\b(?:Via|Viale|Piazza|Corso) (?:\p{Lu}[\p{L}']+ ?){1,3},? ?\d{1,4}\b/u,
+];
+
+// Words before a colon that label a line of a transcript and name nobody.
+const LABELS = new Set(
+  "interviewer speaker question answer me you we team note notes summary goal problem host guest customer user client date time topic title idea next action"
+    .split(" "),
+);
+
+const NAME = String.raw`\p{Lu}\p{Ll}+(?: \p{Lu}[\p{Ll}'-]+)?`;
+const SPEAKER = new RegExp(`^\\s*(${NAME})\\s*:`, "gmu");
+const WITH = new RegExp(`\\b(?:with|mit|con) (${NAME})`, "gu");
+
+function speakersIn(title: string, text: string): string[] {
+  return [
+    ...[...text.matchAll(SPEAKER)].map((one) => one[1] ?? ""),
+    ...[...title.matchAll(WITH)].map((one) => one[1] ?? ""),
+  ];
+}
+
+function read<T>(all: () => T[]): T[] {
+  try {
+    return all();
+  } catch {
+    return [];
+  }
+}
+
+// The names of people the team's records know.
+export function namesIn(project: string): string[] {
+  const store = new KobbleStore(join(project, FACTORY_FOLDER));
+  const names = [
+    ...read(() => store.all("personas")).map((one) => one.name),
+    ...read(() => store.all("signals")).flatMap((one) =>
+      one.customer ? [one.customer] : [],
+    ),
+    ...read(() => store.all("interviews")).flatMap((one) =>
+      speakersIn(one.title, one.text),
+    ),
+  ];
+  // A full name is also known by its first.
+  return [...new Set(names.flatMap((name) => [name, name.split(" ")[0] ?? ""]))]
+    .map((name) => name.trim())
+    .filter((name) => name.length >= 3 && !LABELS.has(name.toLowerCase()));
+}
+
+const named = (text: string, name: string): boolean =>
+  new RegExp(
+    `(?<![\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`,
+    "u",
+  ).test(text);
+
+// Why this text stays on this computer, in words that do not repeat what was
+// found; null when it may be shared.
+export function privateIn(text: string, names: string[]): string | null {
+  if (holdsSecret(text)) return "a key or password";
+  if (holdsEmail(text)) return "an email address";
+  if (STREETS.some((street) => street.test(text))) return "a street address";
+  if (names.some((name) => named(text, name))) return "a person's name";
+  return null;
+}
