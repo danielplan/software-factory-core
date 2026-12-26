@@ -15,7 +15,8 @@ states, and no lanes or variants
 - Doodle sets them with `run_app`, addresses: at most 8, whole, whenever a
   screen is added or moves (`addresses.ts`). The first is how the card opens.
   They are kept with the card and with every version, so going back brings them
-  back.
+  back. Each may have an icon (from a small set) and a line on what is in it,
+  which [full screen](full-screen.md) shows.
 - On the card they are one row, **Show**: a tap opens the address at once;
   nothing restarts and no data is made again (`card-app.tsx`,
   `card-app-picks.ts`).

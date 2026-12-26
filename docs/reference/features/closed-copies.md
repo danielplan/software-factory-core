@@ -31,7 +31,8 @@ made-up twins only when both are there, so the real product never does.
 
 A prototype gets only what a program needs to run (where things are, language,
 tools' settings, what the factory says): never the owner's keys or sign-ins
-(`prototypeEnv`). Files in the owner's home folder stay readable. A trial
+(`prototypeEnv`). The [mock server](prototype-mocks.md) beside a prototype
+runs the prototype's code, so it is closed the same way. Files in the owner's home folder stay readable. A trial
 copy's settings files are never the owner's ([copy settings](copy-settings.md)).
 
 ## The AI

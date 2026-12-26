@@ -6,6 +6,8 @@
 
 ## What it does
 
+A card that runs the app has [Full screen](full-screen.md) instead.
+
 **Bigger** is one of three small icon buttons in the top-right corner of a
 running prototype's picture (they show on hover, always on a touch screen):
 **Bigger**, **Open in a new tab** and **Start over**. Each has its words in a

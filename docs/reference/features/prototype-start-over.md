@@ -11,7 +11,8 @@ Bigger and Open in a new tab (`prototype-actions.tsx`, also in the Bigger
 panel's header: [Bigger](prototype-bigger.md)). It stops the prototype and runs
 the project's `prototype.reset` in the place of `prototype.start`, so it comes
 up again on the start page with a fresh database, the same code and the demo's
-rows made again. The card shows its usual starting state meanwhile. Nothing
+rows made again. What its [mocks](prototype-mocks.md) remembered is cleared
+too. The card shows its usual starting state meanwhile. Nothing
 else of the exploration changes (versions, choices, chat). There is no
 question first: it is only demo data.
 
