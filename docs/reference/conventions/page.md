@@ -33,8 +33,7 @@ promises, folders, extra libraries and what still differs from the kit.
   imports the extensions, mounting the installed ones. What two share moves
   to a shared folder. Checked by `npm run check:borders:dashboard`
   (`packages/dashboard/.dependency-cruiser.cjs`).
-- **Every word in three languages**, through i18next (`useTranslation()`): see
-  [languages](../languages.md).
+- **Words** come through `useTranslation()`: see [languages](../languages.md).
 - **A label that carries a number sets it apart by space and weight, never
   by a dot.** The chip reads "Refactor 4 min": the words in the chip's
   weight, the count lighter, a space between (`chip.parts`, `status-sign.tsx`).
@@ -81,8 +80,6 @@ promises, folders, extra libraries and what still differs from the kit.
   Home opens.
 - **The look:** the variables and pieces in [the UI docs](../ui/index.md);
   every button has an icon; every state holds.
-- **One library per job,** the one the kit's table or the blueprint names;
-  `packages/kits/test/libraries.test.ts` fails on a package neither names.
 
 ## Chat replies
 
@@ -101,4 +98,5 @@ yet; the blueprint lists it.
 ## Lessons
 
 The React web app kit's lessons (`packages/kits/rules/react-web-app/lessons.md`),
+what every product shares (`packages/kits/rules/shared/every-product.md`)
 and [lessons from working on the core](../lessons/working-on-the-core.md).

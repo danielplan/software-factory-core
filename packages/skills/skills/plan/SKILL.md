@@ -77,15 +77,15 @@ Each step below has a goal, the shape of the message, and when it counts as agre
 
 ## 4. Testing
 
-**Goal:** The person knows how we will find out it works, and what we cannot check automatically.
+**Goal:** The person knows what has to be true for it to work, and what we cannot check automatically.
 
 **The message:**
 
-- The main journey with a ✓ where each check happens.
-- Two or three plain sentences, for example: "small automatic checks of the rules, an automatic run-through in a browser, and you trying it yourself."
-- Each check at the cheapest level that shows it works: rules and calculations in small automatic checks, what the server answers in its own tests, and a browser run-through only for what nothing cheaper can show: a core journey, or what lives only in the browser (keyboard, focus, dragging, a layout that must not move). Wording, formatting, rules and permissions are small checks; a step added to a journey beats a new run-through; looks are checked by eye. The tool is a choice: coach it. Anything that cannot run yet is recorded as unverified. Cross-part changes get one check in the real environment (the prototype demo); data changes update it.
+- The main journey with a ✓ on what has to be true at each step.
+- Two or three plain sentences, for example: "an order keeps its total, a refused card says why, and you try it yourself."
+- Say what must be true, not which kind of test: the builder picks the test. A journey as important as those under `## What must always work` in the product's `BLUEPRINT.md` is suggested for that list. Anything that cannot run yet is recorded as unverified.
 
-**Agreed when:** they confirm the checks. Record the check plan.
+**Agreed when:** they confirm what has to be true. Record it.
 
 ## Planning a card, with prototypes
 

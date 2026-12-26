@@ -37,7 +37,8 @@ first, and the agent, then the owner, only see what is left
 2. **Build**. It first looks whether there is still something to do; when
    not, it says so (`nothing to do`) and the card goes to Done with what it
    saw. Then it builds the whole card its own way, following the short
-   `build` page ([what Kobble reads](card-page.md)). The card's text is the
+   `build` page ([what Kobble reads](card-page.md)), with
+   [each product's kit and journeys](what-must-always-work.md). The card's text is the
    plan ([decision 0004](../../decisions/0004-hand-off-card-is-the-plan.md));
    a card with a prototype starts from the prototype's code and look
    ([decision 0003](../../decisions/0003-build-from-the-agreed-prototype.md)).

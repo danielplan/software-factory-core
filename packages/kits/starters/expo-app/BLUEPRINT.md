@@ -2,7 +2,7 @@
 
 The software factory's starter for a new Expo app: an empty app with one home screen, the kit's tools and checks, and a prototype mode. When a new Expo app is made, the factory copies this folder into the new product's folder, gives the package its name and installs its packages. The product then grows its own screens from here and keeps every check.
 
-**Kind:** phone app, following the Expo kit's rules (`packages/kits/rules/expo-app/conventions.md` in the factory's core).
+**Kind:** phone app, following the Expo kit (`npx software-factory rules <product>`).
 
 ## Structure
 
@@ -15,6 +15,10 @@ Laid out by area:
 - `src/components/` holds shared pieces; `src/hooks/` and `src/lib/` shared hooks and logic; `src/i18n/` the translations (English to start with); `src/theme/` tokens, where colours are written only.
 - A file named `name.web.ts(x)` is Expo's browser version of `name.ts(x)` next to it, for what a browser lacks; only the prototype runs in a browser.
 - `prototype/` holds the prototype ([README](README.md#prototype)): the pretend backend, the situations, the link to a shared world and the start; `public/mockServiceWorker.js` is MSW's service worker for it. `scripts/prototype.ts`, `scripts/live-prototype.ts` and `scripts/prototype-phone.ts` build and start it.
+
+## What must always work
+
+- A person opens the app and sees the list of items.
 
 ## Promises
 

@@ -99,9 +99,9 @@ The card is a plan: it has the same four steps as the plan skill (product,
 UX/UI, architecture and design, testing), so the builder reads it as its
 plan and does not plan again. Fill each step with what was agreed. When
 the team did not talk about a step, or about part of one, leave it out and
-list it under Open points; only Testing may be filled in (a check of the
-rules and a run-through of the main journey in a browser), marked
-_Left to the explorer:_.
+list it under Open points; only Testing may be filled in (what must be
+true: the rules hold and the main journey works; never which kind of
+test), marked _Left to the explorer:_.
 
 ```markdown
 One or two sentences: what is built, in the team's words.
@@ -128,7 +128,7 @@ limits, libraries, what must not change), each with its reason.
 
 ### Testing
 
-The checks the team agreed, or _Left to the explorer:_ the checks that fit best.
+What must be true, as the team agreed it, or _Left to the explorer:_.
 
 ### Open points
 

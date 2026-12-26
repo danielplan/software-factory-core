@@ -25,7 +25,7 @@ ends with exit code 1 ([one session at a time](features/one-session.md)).
 | `software-factory new <name>`                  | makes a folder for a new idea and sets the factory up there                                         |
 | `software-factory check [folder]`              | the checks of Kobble's files (`factory/kobble/`)                                                    |
 | `software-factory check-docs`                  | the knowledge base's checks (`docs/`)                                                               |
-| `software-factory rules [product]`             | the rules of a product's kit                                                                        |
+| `software-factory rules [product]`             | a product's kit: page and traps                                                                     |
 | `software-factory verify [file…] [--pushed]`   | each product's verify command, as the git hooks run it                                              |
 | `software-factory check-format [file…]`        | each product's format check                                                                         |
 | `software-factory check-size [file…]`          | files stay small: lines of code, words a page, characters a line                                    |

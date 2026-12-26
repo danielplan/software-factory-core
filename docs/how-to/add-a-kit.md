@@ -33,17 +33,24 @@ The kits are in `packages/kits/`; the kit's type is `kitSchema` and `Kit` in
    - `mcp`: the tools its agents use (its documentation, its checks).
 3. **Add it** to `allKits` in `packages/kits/src/index.ts`, in the order
    kits are asked to recognise a folder; other code stays last.
-4. **Its rules.** `packages/kits/rules/<kit>/conventions.md` (the folders,
-   the rules and why, how it is tested) and `lessons.md`, and its libraries
-   table: one library per job. `npx software-factory rules <product>` prints
-   them.
+4. **Its pages.** `packages/kits/rules/<kit>/KIT.md`, one short page that
+   every build is given whole, and `lessons.md`, the known traps, opened when
+   needed. `KIT.md` holds: its libraries table (one per job), the folders and
+   which may use which, how it is tested, and what Kobble needs from a product
+   to run, check and show it, exactly. Tools for what many products need later
+   go in a table under `## What many products need later`. It recommends;
+   what the AI knows by itself, or what a check refuses and explains, stays
+   out, and what every kit shares stands in `rules/shared/every-product.md`.
+   `npx software-factory rules <product>` prints all three. A kit an app
+   brings lists its own files in `rules`; the first counts as its page.
 5. **A starter** (optional): a whole empty product in
    `packages/kits/starters/<kit>/` with the kit's standards, checks and, for
    a screen, prototype mode with the shared world's hook, the check that no
    prototype code reaches the real app and click-throughs of its journeys;
    for a backend, the made-up world's folder with its check, its refusal
    codes with their check, and a way to run its database on a computer
-   without one. It keeps every promise its kit's conventions make. It is a
+   without one. It keeps every promise its kit's page makes, and its blueprint lists what must
+   always work in it. It is a
    product of its own with its own `npm run verify`, run in a copy outside
    the repository (`npm install`, then `npm run verify`) after each change;
    the core's checks leave `starters/` out.

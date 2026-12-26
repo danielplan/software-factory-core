@@ -32,11 +32,11 @@ The app speaks English. To add a text, add the key to the area's file in `src/i1
 
 ## Checks
 
-Run `npm run verify`: format, ESLint and import rules, types, unused code (knip), copied code (jscpd), the tests with the coverage floor, the build, and `npm run check:prototypes`. Single test: `npx vitest run test/home.test.tsx`.
+Run `npm run verify`: format, ESLint and import rules, types, unused code (knip), copied code (jscpd), the tests with the coverage floor, the build, `npm run check:prototypes` and the click-throughs below. Single test: `npx vitest run test/home.test.tsx`.
 
 ### Click-throughs
 
-`npm run test:e2e` builds the real app and the prototype, then clicks through them in Chromium with Playwright (`playwright.config.ts`, `e2e/`): the real build on Vite's preview server with every `/api` request answered by the pretend backend inside the browser (`e2e/pretend.ts`), and the prototype on the next port with its service worker. No backend is needed. Once per computer, `npx playwright install --only-shell chromium` fetches the browser; `E2E_PORT` (4173 by default) moves both ports. Each new journey of the app gets its click-through in `e2e/`, and `npm run test:e2e` runs before a change to a journey is handed over. It is not part of `npm run verify`, which needs no browser.
+`npm run test:e2e` builds the real app and the prototype, then clicks through them in Chromium with Playwright (`playwright.config.ts`, `e2e/`): the real build on Vite's preview server with every `/api` request answered by the pretend backend inside the browser (`e2e/pretend.ts`), and the prototype on the next port with its service worker. No backend is needed. `verify` fetches the browser when it is missing (`npx playwright install --only-shell chromium`); `E2E_PORT` (4173 by default) moves both ports. `npm run verify` runs them too.
 
 ## Prototype
 

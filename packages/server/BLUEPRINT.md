@@ -3,7 +3,7 @@
 - **Kind:** other-code (see its `product.json`): no kit fits a local Node
   server with its own HTTP routes. Where they apply, it holds itself to the
   TypeScript package kit's rules
-  (`packages/kits/rules/typescript-package/conventions.md`), and to the
+  (`packages/kits/rules/typescript-package/KIT.md`), and to the
   same shared → features → app layout as the page.
 - **Promises:** it answers only requests addressed to this computer, and
   buttons only from its own page; each project's records are read and

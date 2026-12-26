@@ -11,8 +11,5 @@ Never read, ask for or write down the real value.
 ## A stand-in sign-in for Try it
 
 Try it runs in a copy with no account, and the agent may not make one.
-When the card's feature sits behind sign-in and the product's `product.json` has no `standIns.signIn`, add one in this same card (never a card of its own):
-a made-up user and password under `standIns` (`"signIn": { "user": "…", "password": "…" }`, with `about` saying the product makes that user when the stand-in setting is on),
-and the product creating that user itself when that one setting is on (like `PRETEND_AI`), never by default and never in the owner's app.
-A made-up login only: never a real account or a real secret.
+When the card's feature sits behind sign-in and the product has no made-up sign-in, add one in this same card (never a card of its own), as the kit's shared page says under Stand-ins: a made-up login only, never a real account or a real secret.
 When it cannot be made, say so on the card's page: the line then stays open and the owner looks by hand.

@@ -8,7 +8,7 @@ The server (`packages/server/`) is "other code": no kit fits a local Node
 server with its own HTTP routes. Its [blueprint](../../../packages/server/BLUEPRINT.md)
 is the source for its promises, layout, import rules, libraries and what
 still differs. Where they apply, it follows the TypeScript package kit's
-rules (`packages/kits/rules/typescript-package/conventions.md`).
+rules (`packages/kits/rules/typescript-package/KIT.md`).
 
 ## Where code goes
 
@@ -32,9 +32,6 @@ rules (`packages/kits/rules/typescript-package/conventions.md`).
 - **Routes:** an extension's routes are answered only while it is installed;
   a POST only from the factory's page. Route paths and the records' files do
   not change.
-- **Strict TypeScript** with unchecked index access and no `any`; zod schemas
-  are the source of the types; nothing happens on import; small files by
-  subject (300 lines a file, 60 a function, by the lint).
 - **A kobold's work** is Claude Code through the core's `Claude`; its tools
   are MCP servers (`packages/server/src/mcp.ts`), each checking its own token.
 

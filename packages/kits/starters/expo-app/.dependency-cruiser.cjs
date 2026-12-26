@@ -1,5 +1,5 @@
 // Import rules for the app's folders (see BLUEPRINT.md and the kit's rules,
-// packages/kits/rules/expo-app/conventions.md in the factory's core), one
+// the Expo kit's page), one
 // way: shared folders -> features -> app (routes). Run with `npx depcruise src`
 // (part of `npm run lint`).
 // Each area in src/features/ is named here; add a new area to the list.

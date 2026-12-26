@@ -1,5 +1,5 @@
 // Import rules for the app's folders (see BLUEPRINT.md and the kit's
-// conventions), after Bulletproof React's one-way flow:
+// page), after Bulletproof React's one-way flow:
 // shared folders -> features -> app. A new area is one more name in `areas`. Run with
 // `npx depcruise src prototype` (part of `npm run lint`).
 const areas = "(home)";

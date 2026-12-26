@@ -1,4 +1,4 @@
-// Import rules Nest cannot check by itself (see the NestJS kit's conventions).
+// Import rules Nest cannot check by itself (see the NestJS kit's page).
 // A feature is any folder in src/ besides the shared ones. Run with
 // `npx depcruise src` (part of `npm run lint`).
 const shared = "(common|database|outside)";

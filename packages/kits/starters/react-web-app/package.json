@@ -17,7 +17,7 @@
     "prototype:live": "node --experimental-strip-types scripts/live-prototype.ts",
     "format:check": "prettier --check src test e2e prototype scripts *.ts *.json *.mjs knip.jsonc .jscpd.json .dependency-cruiser.cjs index.html",
     "format": "prettier --write src test e2e prototype scripts *.ts *.json *.mjs knip.jsonc .jscpd.json .dependency-cruiser.cjs index.html",
-    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run deadcode && npm run duplicates && npm run test:coverage && npm run build && npm run check:prototypes",
+    "verify": "npm run format:check && npm run lint && npm run typecheck && npm run deadcode && npm run duplicates && npm run test:coverage && npm run build && npm run check:prototypes && npm run prototype && playwright install --only-shell chromium && playwright test",
     "check:prototypes": "node --experimental-strip-types scripts/check-real-build.ts"
   },
   "dependencies": {

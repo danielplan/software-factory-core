@@ -41,3 +41,36 @@ test("a project's file of the same name replaces Kobble's, and its new file is a
     rmSync(factory, { recursive: true, force: true });
   }
 });
+
+test("Doodle has what the project's kits suggest for later, and where its products are", () => {
+  const project = mkdtempSync(join(tmpdir(), "doodle-kits-"));
+  const write = (file: string, text: string) => {
+    mkdirSync(join(project, file, ".."), { recursive: true });
+    writeFileSync(join(project, file), text);
+  };
+  try {
+    const factory = join(project, "factory");
+    const products = ["packages/shop"];
+    write(
+      "factory/factory.json",
+      JSON.stringify({ name: "Acme", about: "made up", products }),
+    );
+    write(
+      "packages/shop/product.json",
+      JSON.stringify({
+        id: "shop",
+        name: "Shop",
+        kind: "react-web-app",
+        about: "x",
+        users: [],
+      }),
+    );
+    const text = doodleInstructionFiles(factory);
+    assert.match(text, /\*\*Shop\*\*: `packages\/shop`, React web app\./);
+    assert.match(text, /React web app: what many products need later/);
+    assert.match(text, /better-auth/);
+    assert.doesNotMatch(doodleInstructionFiles("/nowhere"), /suggest/);
+  } finally {
+    rmSync(project, { recursive: true, force: true });
+  }
+});

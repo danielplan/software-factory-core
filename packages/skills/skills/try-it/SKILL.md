@@ -11,6 +11,8 @@ All tests have passed. Look at what they can't show.
 
 **Use it like a person would.** When there is nothing to see, read the change and its tests instead. You decide what to try and how deep: a changed word needs one look, a new way of working needs more.
 
+Of what must always work (the list in the product's `BLUEPRINT.md`), try the journeys the card touches, not all of them.
+
 For a bug: is the cause corrected, or only covered up?
 
 Never replace the thing that was changed: then you only try your own pretend.

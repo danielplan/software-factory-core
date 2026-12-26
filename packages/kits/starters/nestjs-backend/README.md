@@ -21,7 +21,7 @@ Use Node.js 24.21 or newer. In this folder, run `npm ci`, then:
 
 ## Add a feature
 
-A folder in `src/` with its module, controller, service, repository and rules (as the NestJS kit's conventions say), its tables in `src/database/<topic>-schema.ts` (re-exported from `schema.ts`), `npm run db:generate` for the database update, the module in `src/app.module.ts`, and its tests. Then:
+A folder in `src/` with its module, controller, service, repository and rules (as the NestJS kit says), its tables in `src/database/<topic>-schema.ts` (re-exported from `schema.ts`), `npm run db:generate` for the database update, the module in `src/app.module.ts`, and its tests. Then:
 
 - **Who may call each route:** a decorator from `src/common/access.decorator.ts` (`@Public()` today; sign-in adds its own). A route that names nobody answers 403 `route_closed`, and `test/routes.spec.ts` fails.
 - **Refusals:** `throw new AppError(code, params?)` with a code from `src/common/error-codes.ts` (a new meaning, a new code), then `npm run codes:export` and commit `error-codes.json`, the list the apps translate. Every refusal answers `{ error, message, params?, fields? }`.

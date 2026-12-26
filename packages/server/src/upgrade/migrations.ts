@@ -39,6 +39,7 @@ import { knowledgeShape } from "./knowledge-shape.ts";
 import { retiredStepsLeftOut } from "./lines-steps.ts";
 import { onePagePerStage } from "./one-page-per-stage.ts";
 import { pagesGone } from "./pages-gone.ts";
+import { productRulesMoved } from "./product-rules-moved.ts";
 import { prototypeResetSaid } from "./prototype-reset.ts";
 import { scratchLeftOutSaid } from "./scratch-left-out.ts";
 
@@ -251,6 +252,12 @@ export const MIGRATIONS: Migration[] = [
     about:
       "The Expert's switch is gone: a team that had it off keeps that, in words",
     run: ({ root }) => expertSwitchSaid(root),
+  },
+  {
+    version: "0.16.8",
+    about:
+      "How every product is built stands with the kits: the template's unchanged lines leave your ground rules",
+    run: ({ root }) => productRulesMoved(root),
   },
 ];
 

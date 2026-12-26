@@ -3,6 +3,12 @@
 // code never reads meaning from them; it only says which of Kobble's tools
 // goes by which name there.
 
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, relative } from "node:path";
+
+import { findProducts, type Kit } from "@software-factory/core";
+import { allKits, laterToolsIn } from "@software-factory/kits";
+
 import {
   type GuideFile,
   guideFiles,
@@ -20,7 +26,42 @@ const TOOL_NAMES = [
 ].join("\n");
 
 export const doodleInstructionFiles = (factory: string): string =>
-  `${TOOL_NAMES}\n\n${instructionsOf(doodleFiles(factory))}`;
+  [TOOL_NAMES, instructionsOf(doodleFiles(factory)), kitsSuggest(factory)]
+    .filter(Boolean)
+    .join("\n\n");
+
+// The project's products and, for those whose kit suggests tools for what many
+// products need later, the kit's own words. What a product already uses is in
+// its blueprint and its package.json: no list of it is kept. "" when no kit of
+// the project suggests any.
+function kitsSuggest(factory: string): string {
+  if (!factory) return "";
+  const { products } = findProducts(factory);
+  const project = dirname(factory);
+  const kitOf = (kind: string) => allKits.find((kit) => kit.kind === kind);
+  const lines = products.map((one) => {
+    const folder = relative(project, one.folder) || ".";
+    return `- **${one.name}**: \`${folder}\`, ${kitOf(one.kind)?.name ?? "no kit"}.`;
+  });
+  const used = new Set(products.map((one) => kitOf(one.kind)));
+  const suggested = [...used].flatMap((kit) => suggestedBy(kit));
+  if (suggested.length === 0) return "";
+  return [
+    "<!-- the project's kits -->",
+    "# The project's products and what their kits suggest",
+    lines.join("\n"),
+    ...suggested,
+  ].join("\n\n");
+}
+
+function suggestedBy(kit: Kit | undefined): string[] {
+  const [page] = kit?.rules ?? [];
+  if (!kit || !page || !existsSync(page)) return [];
+  const tools = laterToolsIn(readFileSync(page, "utf8"));
+  return tools
+    ? [`## ${kit.name}: what many products need later\n\n${tools}`]
+    : [];
+}
 
 // The team's own pages as they are now, for every turn: the instructions stay
 // as they were when a talk started, so a line written since goes here.

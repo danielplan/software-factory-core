@@ -22,24 +22,6 @@ When you are asked to build or change something, use the factory skills to plan,
 
 <!-- company: rules only this company has. -->
 
-## How every product is built
-
-These defaults hold for every product, whatever its kind. Each kind's kit adds its own layout and its libraries, one per job: read a product's kit rules with `npx software-factory rules <product>` before building in it. A job the kit's libraries table does not have gets a row in the product's `BLUEPRINT.md` (under `## Libraries`, with why), never home-made code; the factory's checks refuse a package no table names. The company's own conventions pages add to both.
-
-- **Each product is independent:** its own folder, packages, tests, `README.md`, `BLUEPRINT.md` and `product.json`. Products do not share code until the contracts between them are stable enough to share.
-- **One command checks everything:** each product's `verify` command (named in its `product.json`) runs its format, code-quality, type and test checks, and must pass before the work is done.
-- **Organise by feature, then by job.** A feature lives in one folder; inside it, each file's name says its job. A new feature then means one new folder, and a change stays in one place.
-- **One job per file.** No catch-all files (such as `utils.ts`): they collect unrelated code and become hard to change. Keep a helper next to the feature that uses it until a second feature needs it.
-- **Split by reason to change, not by length.** Split a file when two parts change for different reasons.
-- **Dependencies point inward.** Screens and routes call services; services use rules and declared stores; rules import nothing from HTTP, databases, the screen or the platform. Rules are then easy to test and reuse.
-- **Names say what a thing is.** Avoid names that need history to understand, such as what a thing replaced or where it was copied from.
-- **Settings live in `.env`.** Addresses and test connections come from an ignored `.env`, with a tracked `.env.example` that has no secrets.
-- **A button that waits shows it.** A button whose press waits for the server or other slow work shows a loading animation (a spinner on the button) and takes no second press until it is done; then the result or the problem shows. Build this into the shared button once, not into each screen.
-- **Real data only.** Screens show real records; missing data shows an empty, unavailable, loading or error state, never invented sample values.
-- **Guard important boundaries with a check.** A small architecture test that fails when a rule is broken keeps the structure clean after we stop watching.
-- **Small, behaviour-preserving refactors.** Change structure and behaviour in separate steps, with tests passing after each.
-- **Testing:** rules get fast unit tests; each journey gets an end-to-end check unless the card's page says why not. Record each check's result separately: a later success can hide an earlier failure.
-
 ## The products
 
 <!-- company: each product in one line: its folder, what it is and who uses it. The full description is its product.json and BLUEPRINT.md. -->
@@ -49,7 +31,7 @@ These defaults hold for every product, whatever its kind. Each kind's kit adds i
 Start with the `factory` skill. It gives every card one page, `runs/issue-<card number>-short-name.md` (no card, no page), and routes through `plan` → `build` → `try-it` → `demo`. When the factory is connected to a board, work comes from its cards: `npx software-factory card` lists, plans and readies them (`npx software-factory card help`).
 
 - `docs/index.md` is the knowledge base's entry point, organised with Diátaxis: `tutorials/` (learn by doing), `how-to/` (steps for a task), `reference/` (the products, `features/` one page per product feature, `conventions/` one page per kind of product, `lessons/` sorted the same way), `explanation/` (product intent and system context). `docs/decisions/` holds numbered MADR decision records. `docs/sources/` is immutable: add a newly dated source instead of editing. Runs are the only history.
-- Each product has a `BLUEPRINT.md`: its kind, structure, promises (what must stay true; ask before changing) and checks.
+- Each product has a `BLUEPRINT.md`: its kind, structure, what must always work, promises (what must stay true; ask before changing) and checks. How its kind of product is built: `npx software-factory rules <product>`, and the company's `docs/reference/conventions/`.
 - After changing Markdown pages, run the knowledge base's checks (`npx software-factory check-docs`).
 - `npm install` at the top of the project installs the factory, so `npx software-factory` runs the one the project pins. `npm run verify` at the top runs every product's `verify`, then the knowledge base's checks.
 - The git hooks (`lefthook.yml`, installed by that `npm install`) run the format and knowledge base checks before a commit and each changed product's `verify` before a push; never bypass them with `--no-verify`. The core writes `lefthook.yml` and its scripts in `package.json` (`prepare`, `verify`, `check:docs`, `check:format`) again at every upgrade: the team's own hooks go in `factory/hooks.yml`, its own scripts under names of their own.
