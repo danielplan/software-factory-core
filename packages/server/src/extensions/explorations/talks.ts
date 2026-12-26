@@ -7,13 +7,11 @@
 import type { SendingOn } from "./last-read.ts";
 import { randomUUID } from "node:crypto";
 
-import type { Claude, KobbleStore, Refusal } from "@software-factory/core";
-
 import { OPENING } from "./opening.ts";
+import type { TalksOptions } from "./talks-options.ts";
 import { InWindow, WINDOW_START } from "./in-window.ts";
 import { ownPagesNow } from "./doodle-files.ts";
 import { doodleInstructions, rightsFor, turnPrompt } from "./turn-prompt.ts";
-import type { CardSources } from "./talk-card.ts";
 import { boardToolsOf } from "./talk-tools-of.ts";
 
 import { EMPTY } from "../../coach/map.ts";
@@ -22,11 +20,15 @@ import { Refused } from "../../refused.ts";
 import type { Act } from "./board-acts.ts";
 import { boardText } from "./board-things.ts";
 import type { BoardTools } from "./board-tools.ts";
-import type { PageReading } from "./web-pages.ts";
 import { PersonNews, takenIn } from "./person-news.ts";
-import { inTalk, talkKept, type TalkView, viewOf } from "./talk-view.ts";
+import {
+  inTalk,
+  saidLogger,
+  talkKept,
+  type TalkView,
+  viewOf,
+} from "./talk-view.ts";
 import { situationsNote } from "./making-words.ts";
-import type { ExplorationWorlds } from "./worlds.ts";
 import { inLanguage } from "../../language.ts";
 import type { Makers } from "./makers.ts";
 import { explorationOf } from "./actions.ts";
@@ -36,28 +38,12 @@ import { broughtLine } from "./chat-pictures.ts";
 import { ExpertInChat } from "./expert.ts";
 import { ExpertDoes } from "./expert-does.ts";
 import { type PointActs } from "./expert-acts.ts";
-import { DoodleBrowsers, type StartBrowser } from "./doodle-browser.ts";
+import { DoodleBrowsers } from "./doodle-browser.ts";
 import { turnOver } from "./turn-over.ts";
 import { sentBack } from "./states-held.ts";
 
 // Where the board last moved to, and how often.
 type Pointed = { thing: string; times: number };
-
-type TalksOptions = {
-  claude: Claude;
-  project: string;
-  // The factory's folder: its products, for the kobold's picture of them.
-  root?: string;
-  store: () => KobbleStore;
-  // The made-up worlds the explorations' prototypes share.
-  worlds: ExplorationWorlds;
-  // A browser for the kobold to try the prototypes in; none: it only reads.
-  browser?: StartBrowser;
-  // What Doodle's permissions refused in a turn of this exploration.
-  refused?: (id: string, refused: Refusal[]) => void;
-  onChange: () => void;
-} & CardSources &
-  PageReading;
 
 // What puts a new question to the team by being drawn: a table of ways, or a
 // sketch with a control of its own (ways side by side are picked together).
@@ -74,6 +60,8 @@ export class ExplorationTalks {
   // What people did on a board since the kobold last heard, by exploration.
   private readonly news = new PersonNews();
   private toolsUrl = "";
+  // Tells the usage log what is said while a turn runs.
+  private readonly logSaid = saidLogger(() => this.options.store());
   private readonly options: TalksOptions;
   // The Expert, a member of each exploration's chat.
   readonly expert: ExpertInChat;
@@ -201,7 +189,7 @@ export class ExplorationTalks {
     if (/@expert\b/i.test(text)) {
       const kept = pictures.length > 0 ? { pictures } : {};
       this.talk(id).post({ from: "owner", text: text.trim(), ...kept });
-      this.expert.ask(id, text);
+      this.expert.ask(id, text, "person");
       return;
     }
     // Words to the team: the Expert's open question is answered.
@@ -348,7 +336,10 @@ export class ExplorationTalks {
       onRefused: (refused) => this.options.refused?.(id, refused),
       onChange: () => {
         this.options.onChange();
-        if (talk.working) return;
+        if (talk.working) {
+          this.logSaid(id, talk);
+          return;
+        }
         talkKept(this.options.store(), id, talk);
         this.expert.quiet(id);
       },

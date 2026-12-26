@@ -13,6 +13,7 @@ import { LEFT_TO_BOLT } from "../../cards/readiness.ts";
 import type { Talk } from "../../coach/talk.ts";
 import type { ChatNews } from "./chat-news.ts";
 import { guideFiles, instructionsOf } from "../../skill-folder.ts";
+import { logged } from "../../kobble/logged-store.ts";
 import { inLanguage } from "../../language.ts";
 import { Refused } from "../../refused.ts";
 import { explorationOf } from "./actions.ts";
@@ -110,12 +111,26 @@ export async function beforeSending(
   const hash = planHash(plan);
   const open = lastSent(on, id)?.sending;
   if (open?.plan === hash) {
+    logged(store, id, () => [
+      { event: "sent-after-warning", leftToBolt: !open.failed },
+    ]);
     if (!open.failed) leaveToBolt(on, id, plan);
     return null;
   }
   const answer = await on.thinking(id, () => read(on, id, plan));
+  logged(on.store(), id, () => [readEvent(answer)]);
   if (answer && answer.found === null) return null;
   return warn(on, id, hash, answer);
+}
+
+function readEvent(answer: z.infer<typeof answerSchema> | null) {
+  const outcome = answer?.found ? "found" : "nothing";
+  return {
+    event: "expert-read-before-sending",
+    outcome: answer ? outcome : "failed",
+    found: answer?.found ?? null,
+    left: answer?.left ?? [],
+  };
 }
 
 // What was found (or that it could not read), said in the chat.

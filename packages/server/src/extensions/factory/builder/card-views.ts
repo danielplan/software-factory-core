@@ -96,6 +96,7 @@ export function withMarks(
     hint: marks.hinted.has(card.number),
     answered: marks.answered.get(card.number) ?? null,
     proven: marks.inReview.get(card.number)?.proven ?? null,
+    verdict: marks.inReview.get(card.number)?.verdict ?? null,
     waitsForHold: marks.holding.keeps(card.number),
     merging: marks.merges.of(card.number),
   }));

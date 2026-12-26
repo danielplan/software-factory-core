@@ -197,7 +197,8 @@
     "name": "Auto-merge"
   },
   "proof": {
-    "ask": "Not everything on this card was seen working. Merge it anyway?",
+    "askNeedsYou": "Try it says this needs you. Merge anyway?",
+    "askBroken": "Try it says it is broken. Merge anyway?",
     "anyway": "Merge anyway",
     "cancel": "Cancel"
   },
@@ -277,7 +278,7 @@
       "checks": "Runs all tests and checks on everything the card changed, never twice on the same code.",
       "fix-checks": "Fixes what the checks found red, at its cause.",
       "pull-request": "Opens the pull request, with what is still open.",
-      "proven": "Goes by the word Try it ended with and the ticks on the card’s page.",
+      "proven": "Goes by the word Try it ended with: a card that works is merged, also with lines still open.",
       "merge": "Merges it once all tests passed on exactly this code with the newest main, and the card is Done."
     }
   },
@@ -306,14 +307,18 @@
     "stop": "Stop"
   },
   "review": {
-    "title": "What was proven",
-    "notProven_one": "{{count}} of {{of}} not proven",
-    "notProven_other": "{{count}} of {{of}} not proven",
-    "allProven_one": "{{count}} of {{count}} proven",
-    "allProven_other": "All {{count}} proven",
+    "title": "Try it’s word",
+    "works": "Works",
+    "worksNotTried_one": "Works, {{count}} not tried",
+    "worksNotTried_other": "Works, {{count}} not tried",
+    "needsYou": "Needs you",
+    "brokenShort": "Broken",
+    "notTried_one": "{{count}} not tried",
+    "notTried_other": "{{count}} not tried",
+    "allTried_one": "{{count}} of {{count}} tried",
+    "allTried_other": "All {{count}} tried",
     "yours": "Ready for you to look",
-    "broken": "Try it says it is broken",
-    "openTitle": "Not proven",
-    "provenTitle": "Proven"
+    "openTitle": "Not tried",
+    "provenTitle": "Tried"
   }
 }

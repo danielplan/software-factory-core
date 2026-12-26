@@ -88,8 +88,9 @@ export function provenOf(page: Page | null): Proven | null {
   };
 }
 
-// Whether every line is ticked: what a card needs, with "works" and
-// Auto-merge on, to be merged by itself.
-export function allProven(page: Page | null): boolean {
-  return provenOf(page)?.open.length === 0;
+// Whether at least one line is ticked: a card with no page, or with nothing
+// ticked, is never merged by itself, whatever Try it's word is.
+export function someProven(page: Page | null): boolean {
+  const proven = provenOf(page);
+  return proven !== null && proven.open.length < proven.total;
 }

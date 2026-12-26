@@ -49,7 +49,7 @@ export const Card = memo(function Card({
   card: FactoryCard;
   at: number;
   now: string | null;
-  // The column it stands in: only a card in Review says what was proven.
+  // The column it stands in: a card in Review or Done says Try it's word.
   column?: string;
 }>) {
   const t = useTranslation().t;
@@ -167,7 +167,7 @@ function Clashing({
   );
 }
 
-// Top right: the card's special case and, in Review, how much was proven.
+// Top right: the card's special case and, in Review and Done, Try it's word.
 function HeadSigns({
   card,
   chip,
@@ -180,8 +180,13 @@ function HeadSigns({
   return (
     <>
       {chip && <StatusSign chip={chip} className="ml-auto" />}
-      {column === "review" && card.proven && (
-        <ProvenSign proven={card.proven} className="ml-auto" />
+      {(column === "review" || column === "done") && (
+        <ProvenSign
+          proven={card.proven}
+          verdict={card.verdict}
+          done={column === "done"}
+          className="ml-auto"
+        />
       )}
     </>
   );

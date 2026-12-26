@@ -8,5 +8,5 @@ Read this from [factory](SKILL.md), in a session of your own with the owner.
 - **Order:** the builder takes ready from the top. When the owner asks, `card order <number> --first` (or `--after <number>`); never to put your own card first.
 - **Merge:** only on the owner's word for that card: `npx software-factory card merge <number>`.
   The running factory brings main in, settles a clash, runs all tests and merges, on the spot.
-  It refuses a card with something not proven: tell the owner the lines,
+  It refuses a card that needs a person or is broken: tell the owner why,
   and add `--anyway` only when they say to merge it anyway.

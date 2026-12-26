@@ -7,7 +7,7 @@ import { ChevronLeft } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { ExplorationPage } from "@/api/client";
+import { type ExplorationPage, post } from "@/api/client";
 
 import { appPicture } from "../plan-pieces.ts";
 import type { AppCard } from "../running.ts";
@@ -85,6 +85,12 @@ function RunningApp({
             onPick={() => {
               setPicked(one.name);
               setAgain((count) => count + 1);
+              // For the usage log, which may be off: nothing to show.
+              post("/api/kobble/explorations/opened-address", {
+                id: page.exploration.id,
+                key: card.key,
+                name: one.name,
+              }).catch(() => undefined);
             }}
           >
             {one.name}

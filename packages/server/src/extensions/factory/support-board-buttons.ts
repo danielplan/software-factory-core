@@ -97,8 +97,8 @@ const OTHER_BUTTONS = [
       "Merges a card's pull request into main (Merge). " +
       "When main moved on or it clashes, main is brought in, the clash settled, all tests run and it merges, on the spot. " +
       "Their yes here is their Merge click. " +
-      "A card with something not proven (its card in Review says so) is refused with the lines: " +
-      "tell the team what was not proven, and only when they say to merge it anyway, press again with `anyway`.",
+      "A card that needs a person or is broken (its card in Review says so) is refused with why: " +
+      "tell the team, and only when they say to merge it anyway, press again with `anyway`.",
     route: "POST /api/kobble/factory/merge",
     input: {
       number: cardNumber,
@@ -106,7 +106,7 @@ const OTHER_BUTTONS = [
         .boolean()
         .optional()
         .describe(
-          "Only after the team heard what was not proven and said to merge it anyway.",
+          "Only after the team heard why it was refused and said to merge it anyway.",
         ),
     },
     asks: true,

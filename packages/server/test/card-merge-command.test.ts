@@ -10,7 +10,7 @@ import { pressMerge } from "../src/cards/merge.ts";
 import { Refused } from "../src/refused.ts";
 
 // `card merge` presses the running factory's Merge, as its page does: what
-// the factory refuses (something not proven, without --anyway) it says.
+// the factory refuses (a card that needs you, without --anyway) it says.
 
 test("card merge: presses Merge on the running factory and says what it said", async () => {
   const project = mkdtempSync(join(tmpdir(), "merge-command-"));

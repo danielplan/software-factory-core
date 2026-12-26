@@ -20,7 +20,7 @@ export type Page = {
   after: string;
 };
 
-// How much of a page was proven: "2 of 9 not proven", or "All 7 proven".
+// How much of a page was tried: its lines, and the ones left open.
 export type Proven = {
   total: number;
   // The open lines, by their words.
@@ -30,3 +30,7 @@ export type Proven = {
 // The word Try it ends with.
 export const VERDICTS = ["works", "broken", "needs you"] as const;
 export type Verdict = (typeof VERDICTS)[number];
+
+// Try it's word as a card shows it; `say`: with "needs you", what the person
+// should decide or look at ("" when it said nothing).
+export type TryWord = { word: Verdict; say: string };
