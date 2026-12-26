@@ -76,6 +76,20 @@ const input = {
       "start, again: what the team asked, in their words (kept with the versions). Call it before every change you build.",
     ),
   opens: page.optional(),
+  doing: z
+    .string()
+    .max(80)
+    .optional()
+    .describe(
+      "start: one short line in the team's language on what you are changing now, as they would say it: Putting the late orders first.",
+    ),
+  done: z
+    .string()
+    .max(80)
+    .optional()
+    .describe(
+      "start: one short line on how it is once you are done, shown when you are: Late orders are first now.",
+    ),
   realAi: z
     .boolean()
     .optional()
@@ -135,6 +149,8 @@ export function startOf(args: Args): StartAsked {
     ...(args.basedOn ? { basedOn: args.basedOn } : {}),
     ...(args.opens ? { opens: args.opens } : {}),
     ...(args.change ? { change: args.change } : {}),
+    ...(args.doing ? { doing: args.doing } : {}),
+    ...(args.done ? { done: args.done } : {}),
     ...(args.realAi === undefined ? {} : { realAi: args.realAi }),
   };
 }

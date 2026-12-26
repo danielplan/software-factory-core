@@ -208,4 +208,7 @@ while (!(await answers(`${url}api/kobble/signals`)) || !(await answers(url))) {
     throw new Error(`The prototype did not answer on ${url}.`);
   await new Promise((done) => setTimeout(done, 500));
 }
+// Its backend is this same program: a new request is built in the copy and
+// marked in its prototype-mocks folder, the rest answers for real.
+console.log(`FACTORY_BACKEND_URL=${url}`);
 console.log(`FACTORY_URL=${url}#signals`);

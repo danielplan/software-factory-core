@@ -151,7 +151,7 @@ export class ExplorationPrototypes {
     );
     const { opens } = asked;
     if (opens) this.mark(exploration.id, key, { opens });
-    return await this.begin(exploration, key, change, fresh, asked.realAi);
+    return await this.begin(exploration, key, change, fresh, asked);
   }
 
   // Go back to an earlier version: its code again as a new version on top
@@ -180,8 +180,9 @@ export class ExplorationPrototypes {
     key: string,
     change: string | undefined,
     fresh: boolean,
-    realAi: boolean | undefined,
+    asked: StartAsked,
   ): Promise<Started> {
+    const { realAi, doing, done } = asked;
     const { project, store } = this.options;
     const made = prototypeOf(store().board(exploration.id), key);
     if (!made) throw new Refused(`There is no prototype ${key} on the board.`);
@@ -204,6 +205,9 @@ export class ExplorationPrototypes {
       this.mark(exploration.id, key, { making: true });
       this.told.started?.(exploration.id, key, change);
     }
+    this.mode.set(exploration.id, key, {
+      said: { ...(doing ? { doing } : {}), ...(done ? { done } : {}) },
+    });
     await versionWorkspace(project, copy);
     // Switched: what runs starts again, to be told.
     if (realAi !== undefined && setRealAi(copy.folder, realAi))

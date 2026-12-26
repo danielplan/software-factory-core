@@ -16,6 +16,9 @@ export type StartAsked = {
   basedOn?: string[];
   opens?: string;
   change?: string;
+  // The line the full screen's bar says while Doodle is at it, and after.
+  doing?: string;
+  done?: string;
   // The real AI in this copy, when it is what is being tried.
   realAi?: boolean;
 };

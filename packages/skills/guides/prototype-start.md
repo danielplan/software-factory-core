@@ -56,6 +56,15 @@ person you work for is not a developer and is never asked for anything.
   prototype. Only for the prototype: the app's own code keeps both. The
   factory opens that page and says so on the prototype when either is in the
   way.
+- **Run the real backend, when the product has one**, started in the copy
+  on the copy's own data, and print a line before `FACTORY_URL=`:
+  `FACTORY_BACKEND_URL=http://127.0.0.1:<its port>`. Point the app's backend
+  address (the setting its pages and its server call it at) at
+  `$FACTORY_MOCKS_URL` instead: Kobble answers there what the prototype
+  mocks and passes the rest on. When the app and its backend are one
+  program, print the app's own address as `FACTORY_BACKEND_URL` and point
+  nothing. A backend that cannot run here is left out, with no
+  `FACTORY_BACKEND_URL`: then the whole backend is mocked.
 - **Keep running** until the factory stops it.
 - **Be self-contained.** The command is kept in `factory/factory.json` and
   runs in every prototype's copy, made from the project's code, so it may

@@ -60,11 +60,28 @@ export function readyWords(started: Started, branch: string): string {
   return [
     `${started.fresh ? "The copy of the code is ready" : "Working on the prototype again"}: build in ${started.folder}, on the branch ${branch}, and only there (run commands there with full paths, never starting one with a folder change; never the product's own folder).`,
     runs,
+    mockWords(),
     "When you are done, the factory commits what is in the copy and checks the prototype starts and its page answers; do not commit or push yourself.",
     started.demo ? demoWords(started.demo) : "",
   ]
     .filter(Boolean)
     .join(" ");
+}
+
+// The app runs on the product's real backend; what is new in it is mocked, as
+// files Kobble serves and lists (prototypes/mocks/).
+function mockWords(): string {
+  return [
+    "Use the real backend. Mock only what is new, unless its answer is what they are trying.",
+    "A mock is a file in the copy's `prototype-mocks/` folder, one for each request the backend does not know yet:",
+    '`export default { name: "Saving a note", request: "PUT /api/orders/:id/note", takes: "{ note }", gives: "the note",',
+    'notYet: "The daily report doesn\'t know it yet.", answer: ({ params, query, body, headers, memory, real }) => ({ status: 200, body }) };`.',
+    "`memory` is kept until Start over; `await real()` is the real backend's answer, to add a field to.",
+    "When an old part of the product has to use the new data, build that for real too, or say so in `notYet`.",
+    "Where the app and its backend are one program, build the request in the copy and write its file without `answer`: it only marks it.",
+    "What would leave the computer stays made up and gets a file with just a `name` and `notYet`.",
+    "`name` and `notYet` are plain words for the team: the full screen lists them.",
+  ].join(" ");
 }
 
 // Where what the change needs goes: into the demo every prototype starts

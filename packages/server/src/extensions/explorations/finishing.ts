@@ -152,6 +152,7 @@ export async function finishBuilt(
     const problem = error instanceof Error ? error.message : String(error);
     on.mark(exploration.id, key, {});
     on.mode.set(exploration.id, key, {
+      said: {},
       making: false,
       activity: null,
       doing: null,
@@ -179,6 +180,8 @@ async function finishOne(
     versionCopy(project, exploration.id, key, made.branch),
   );
   on.mark(exploration.id, key, {});
+  // A turn that failed did not do what it said it would.
+  if (turn.problem) mode.set(exploration.id, key, { said: {} });
   await finishMaking({
     mode,
     workspace,
