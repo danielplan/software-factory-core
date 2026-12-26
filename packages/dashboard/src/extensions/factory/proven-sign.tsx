@@ -38,12 +38,12 @@ export function ProvenSign({
   return (
     <span
       className={cn(
-        "inline-flex h-5 w-fit items-center gap-1 rounded-md px-1.5 text-xs font-medium",
+        "inline-flex min-h-5 w-fit items-center gap-1 rounded-md px-1.5 text-xs font-medium",
         tint,
         className,
       )}
     >
-      <Icon aria-hidden className="size-3" />
+      <Icon aria-hidden className="size-3 flex-none" />
       {sign.words}
     </span>
   );
