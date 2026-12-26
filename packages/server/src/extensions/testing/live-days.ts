@@ -66,7 +66,11 @@ export async function liveDays(
       steps: [...so.before, ...own],
       errors: [
         ...(test?.errors ?? []),
-        ...reported.errors().map((text) => ({ day: number, text })),
+        ...reported.errors().map((text) => ({
+          day: number,
+          text,
+          persona: persona.id,
+        })),
       ],
       ...(test && stuck ? stuckFor(test, persona.id, stuck) : {}),
     });

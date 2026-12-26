@@ -64,7 +64,13 @@ export const testPageSchema = z.object({
         stuck: z.number().nullable(),
       }),
     ),
-    errors: z.array(z.object({ day: z.number(), text: z.string() })),
+    errors: z.array(
+      z.object({
+        day: z.number(),
+        text: z.string(),
+        persona: z.string().optional(),
+      }),
+    ),
   }),
   moments: z.array(
     z.object({

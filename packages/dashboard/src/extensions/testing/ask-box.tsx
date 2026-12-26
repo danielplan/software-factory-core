@@ -115,7 +115,7 @@ function AskForm({
         }}
         aria-label={t("testing.ask.question")}
         placeholder={t("testing.ask.question")}
-        className="h-9 min-w-0 flex-[1_1_200px] bg-transparent text-[15px] outline-none placeholder:text-muted-foreground"
+        className="h-9 min-w-0 flex-[1_1_200px] bg-transparent text-sm outline-none sm:text-[15px] placeholder:text-muted-foreground"
       />
       <Button type="submit" size="pill" className="ml-auto">
         <Send aria-hidden className="size-[15px]" />

@@ -24,6 +24,8 @@ import { testerTag } from "@/lib/meet-view";
 import { testingPath } from "@/lib/routes";
 import { testWords } from "@/lib/signals-view";
 import { cn } from "@/lib/utils";
+import { listIn } from "@/i18n/format";
+import { useLocale } from "@/i18n/use-t";
 import { useLocale } from "@/i18n/use-t";
 import { momentIn } from "@/i18n/format";
 
@@ -61,6 +63,7 @@ type Test = TestPage["test"];
 function RunBody({ page }: Readonly<{ page: TestPage }>) {
   const t = useTranslation().t;
   const { test } = page;
+  const locale = useLocale();
   // Mimic's tag: the day it is living, from the moments so far.
   const mimic = testerTag(
     {
@@ -68,7 +71,10 @@ function RunBody({ page }: Readonly<{ page: TestPage }>) {
       day: Math.max(1, ...page.moments.map((moment) => moment.day)),
       days: test.days,
     },
-    test.persona?.name ?? "",
+    listIn(
+      locale,
+      test.people.map((one) => one.name),
+    ),
     t,
   );
   return (
@@ -204,6 +210,7 @@ function Lived({
         <Day
           key={at}
           test={test}
+          persona={story.persona}
           name={person?.name ?? ""}
           stuck={story.stuck}
           number={at + 1}
@@ -262,6 +269,7 @@ function Story({ text }: Readonly<{ text: string }>) {
 // strip; a day after the one the persona got stuck on was not lived.
 function Day({
   test,
+  persona,
   name,
   stuck,
   number,
@@ -269,6 +277,7 @@ function Day({
   moments,
 }: Readonly<{
   test: Test;
+  persona: string;
   name: string;
   stuck: number | null;
   number: number;
@@ -276,7 +285,10 @@ function Day({
   moments: TestMoment[];
 }>) {
   const t = useTranslation().t;
-  const errors = test.errors.filter((error) => error.day === number);
+  const errors = test.errors.filter(
+    (error) =>
+      error.day === number && (error.persona ?? test.persona?.id) === persona,
+  );
   const skipped = stuck !== null && number > stuck;
   return (
     <section className="relative" aria-label={t("testing.run.day", { number })}>
@@ -289,8 +301,8 @@ function Day({
             {t("testing.run.errors")} ({errors.length})
           </summary>
           <ul className="mt-1.5 grid gap-1 pl-4">
-            {errors.map((error) => (
-              <li key={error.text} className="break-all">
+            {errors.map((error, at) => (
+              <li key={`${String(at)}-${error.text}`} className="break-all">
                 {error.text}
               </li>
             ))}

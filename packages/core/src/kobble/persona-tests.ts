@@ -87,7 +87,14 @@ export const personaTestSchema = z.preprocess(
     stuck: z.number().int().positive().nullable().optional(),
     // What the browser reported as errors, day by day (its console).
     errors: z
-      .array(z.strictObject({ day: z.number().int().positive(), text }))
+      .array(
+        z.strictObject({
+          day: z.number().int().positive(),
+          text,
+          // Whose day; none is the first person's.
+          persona: z.string().optional(),
+        }),
+      )
       .optional(),
   }),
 );

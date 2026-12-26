@@ -54,15 +54,14 @@ export function ReleasesPage() {
 function Ready({ view }: Readonly<{ view: Connected }>) {
   // What was shipped from this page, so its steps show once it is out.
   const [shipped, setShipped] = useState<string | null>(null);
-  const out = view.last !== null && goingOf(view) !== "shipped";
   const coming = view.coming.next !== null;
+  const justShipped = view.last !== null && shipped === view.last;
+  const onItsWay = view.last !== null && goingOf(view) !== "shipped";
   return (
     <div className="grid gap-6">
-      {(out || shipped === view.last) && view.last !== null && (
-        <StepsBox view={view} />
-      )}
+      {(onItsWay || justShipped) && <StepsBox view={view} />}
       {coming && <ReadyBox view={view} onShipped={setShipped} />}
-      {!coming && !out && shipped !== view.last && <Nothing />}
+      {!coming && !onItsWay && !justShipped && <Nothing />}
       <PastReleases past={view.past} />
     </div>
   );
