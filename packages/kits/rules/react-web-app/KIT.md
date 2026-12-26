@@ -95,7 +95,7 @@ it.
 
 ## What Kobble needs
 
-- `product.json` names the commands: `start` (`npm run dev`), `verify` (every
+- `product.json` names the commands: `start`, `verify` (every
   check) and, for a slow suite, `recheck`: `verify`'s checks with only the
   tests that failed last time, a plain `--last-failed` call.
 - **Prototype mode:** the real app in the browser against a pretend backend
