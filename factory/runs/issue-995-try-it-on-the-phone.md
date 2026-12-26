@@ -39,3 +39,19 @@ prototypes and System page use, in three languages.
 ## Later
 
 - Using the app on the phone does not start the hour again.
+
+## Feature check, round 1: back to Build
+
+### Journeys
+
+1. **Try it on a phone app's card** (demo project: a `phone` product from the
+   Expo starter, reading Orders; card #916, local branch `factory/issue-916`;
+   both stay there for round 2). With the copy's `--local` server the tab said
+   why there is no code. "Open in the browser" opened the web shop, not the
+   phone app.
+   ![devices off](factory/runs/issue-995-check-devices-off.png)
+2. **The same with devices let in** (`TryIts` run from
+   `factory/scratch/try-lan.ts`, this computer's network address): the code's
+   address served Expo's manifest and a bundle with the copy's backend at
+   `10.0.0.187:23099`. That address refused the connection; loopback answered
+   200. The manifest carried no signature.
