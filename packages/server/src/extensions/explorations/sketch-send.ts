@@ -13,6 +13,7 @@ import {
 } from "@software-factory/core";
 import { z } from "zod";
 
+import { logged } from "../../kobble/logged-store.ts";
 import { Refused } from "../../refused.ts";
 import { thingOf, withThing } from "./board-things.ts";
 import { checkHtml, withoutScripts } from "./drawing-html.ts";
@@ -68,11 +69,32 @@ function cardSent(
   card: Extract<Thing, { kind: "card" }>,
   act: z.infer<typeof sendActSchema>,
 ): void {
+  // Every tap is in the log, also the same answer again.
+  logged(store, id, () => [tapEvent(card, act)]);
   if (card.sent?.words === act.words && card.sent.state === act.state) return;
   const sent = { words: act.words, state: act.state };
   store.saveBoard(id, withThing(store.board(id), { ...card, sent }));
   talks.asking.personSaid(id);
-  void talks.say(id, `On “${card.title}”: ${act.words}.`);
+  void talks.say(id, tappedWords(card, act.words));
+}
+
+const tappedWords = (on: { title: string }, words: string) =>
+  `On “${on.title}”: ${words}.`;
+
+// A tap, not typed: what was tapped, and the words it says in the chat.
+function tapEvent(
+  card: Extract<Thing, { kind: "card" }>,
+  act: z.infer<typeof sendActSchema>,
+) {
+  return {
+    event: "card-tapped",
+    card: card.id,
+    title: card.title,
+    words: act.words,
+    state: act.state,
+    said: tappedWords(card, act.words),
+    by: "person",
+  };
 }
 
 export function sketchSent(
@@ -93,6 +115,16 @@ export function sketchSent(
     !thing.drawing.interactive
   )
     throw new Refused(`${act.id} is not an interactive sketch.`);
+  logged(store, id, () => [
+    {
+      event: "tapped",
+      thing: thing.id,
+      title: thing.title,
+      words: act.words,
+      state: act.state,
+      by: "person",
+    },
+  ]);
   // The same answer twice (two quick presses) is heard once.
   const same =
     thing.sent?.words === act.words && thing.sent.state === act.state;

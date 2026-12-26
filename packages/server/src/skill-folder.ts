@@ -66,6 +66,18 @@ export function guideFiles(factory: string, guide: GuideName): GuideFile[] {
     }));
 }
 
+// Only the project's own files of a guide, as they are.
+export function ownGuideFiles(factory: string, guide: GuideName): GuideFile[] {
+  const theirs = join(factory, guide);
+  return pagesIn(theirs)
+    .sort((a, b) => a.localeCompare(b))
+    .map((name) => ({
+      name,
+      own: true,
+      text: readFileSync(join(theirs, name), "utf8"),
+    }));
+}
+
 // The files as they are, written where an agent can read them (its copy's
 // scratch folder, which git ignores): what was there before goes.
 export function writeGuide(files: GuideFile[], into: string): void {

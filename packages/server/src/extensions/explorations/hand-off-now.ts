@@ -10,6 +10,7 @@ import {
   type KobbleStore,
 } from "@software-factory/core";
 
+import { logged } from "../../kobble/logged-store.ts";
 import { playwrightPhotograph } from "../../kobble/usage-pictures.ts";
 import { ownerCheck } from "../../cards/readiness.ts";
 import { handOff } from "./actions.ts";
@@ -51,6 +52,14 @@ export function handOffRunner(
 ) => Promise<HandedOff> {
   return (id, asked = {}) =>
     handOffs.run(id, async () => {
+      // What the team chose: as one card, split, or for later.
+      logged(options.store(), id, () => [
+        {
+          event: "send-chosen",
+          split: asked.split === true,
+          planned: asked.planned === true,
+        },
+      ]);
       // First everything the prototypes hold is kept on their branches, and
       // only then is the hand-off written (decision 0091): what cannot be
       // kept stops it.

@@ -1,5 +1,9 @@
 {
   "about": "Wie die Fabrik hier arbeitet: wo die Arbeit verfolgt wird, die Reihenfolge der Arbeit, Updates und die Einstellungen ihrer Teile.",
+  "usage": {
+    "about": "Ein Protokoll dessen, was in deinen Erkundungen passiert, für eine Studie: was du, Doodle und der Experte sagen, die Karten, deine Antipper, Zeichnungen und Dateien, der Plan, was gesendet wird, jede Änderung der laufenden App mit Bildern und die eigenen Dateien des Teams für Doodle und den Experten. Für das ganze Team an- oder ausgeschaltet; jeder Computer führt sein eigenes, und nichts wird verschickt.",
+    "help": "An (Standard): Was in jeder Erkundung passiert, wird aufgeschrieben, auf dem Computer jeder Person."
+  },
   "tabs": {
     "connections": "Verbindungen",
     "stages": "Stufen",

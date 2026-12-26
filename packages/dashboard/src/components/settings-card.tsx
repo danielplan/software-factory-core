@@ -11,6 +11,7 @@ import {
 import { readAgain } from "@/api/query";
 import { ProblemBox } from "@/components/layout/problem-box";
 import { Button } from "@/components/ui/button";
+import { settingWords } from "@/i18n/server-texts";
 import {
   Card,
   CardContent,
@@ -29,7 +30,7 @@ export function GroupCard({
 }: Readonly<{ group: GroupView; state: FactoryState }>) {
   const t = useTranslation().t;
   return (
-    <Topic title={group.name} about={group.about}>
+    <Topic title={group.name} about={settingWords(group.about, t)}>
       {group.general && (
         <p className="text-[12.5px] text-muted-foreground">
           {t("settings.general")}
@@ -108,13 +109,14 @@ export function Topic({
 type Form = ReturnType<typeof useForm>;
 
 function Fields({ group, form }: Readonly<{ group: GroupView; form: Form }>) {
+  const t = useTranslation().t;
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {group.fields.map((field) => (
         <SettingInput
           key={field.key}
           id={`${group.id}-${field.key}`}
-          field={field}
+          field={{ ...field, help: settingWords(field.help, t) }}
           typed={form.values[field.key]}
           problem={form.refused[field.key]}
           onType={(value) => {

@@ -238,7 +238,7 @@ test("a look that waited for Doodle does not start once the exploration left exp
     onChange: () => undefined,
   });
   try {
-    expert.ask("X-1", "Is this worth it?");
+    expert.ask("X-1", "Is this worth it?", "person");
     // Doodle is still answering: nothing looks yet.
     assert.equal(expert.thinking("X-1"), false);
     status = "handed-off";

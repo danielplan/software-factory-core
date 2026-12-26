@@ -1,27 +1,22 @@
-// The usage log, for a study of how the factory is used: every change to an
+// The usage log, for a study of how the factory is used: what happens in an
 // exploration is written as one line of JSON to usage.jsonl in the log's
-// folder (what the team and the kobold said, each board, the status, each
-// quick question shown and how it was answered, each
-// prototype with its change, each concept explained, each point of the
-// Expert's and what the team did with it), and the Expert's settings and
-// house rules for the whole factory, on this computer only. Only added to, never
-// rewritten; the folder can be copied as it is. Each line says when, on which
-// computer and with which Kobble version. It must never stop anyone's
-// work, so nothing it does can fail a request.
+// folder, with the files that go with it beside it, on this computer only.
+// The events and their fields are listed in
+// docs/reference/features/usage-log.md. Only added to, never rewritten; the
+// folder can be copied as it is. Each line says when, on which computer and
+// with which Kobble version. It must never stop anyone's work, so nothing it
+// does can fail a request.
 
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { hostname } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 
 import {
   CORE_VERSION,
-  type Board,
   type Conversation,
   type Decision,
   type Exploration,
   type HouseRules,
-  runsApp,
-  type Running,
 } from "@software-factory/core";
 
 export type UsageEvent = { event: string } & Record<string, unknown>;
@@ -30,10 +25,16 @@ export class UsageLog {
   readonly folder: string;
   private readonly computer = hostname();
   private readonly now: () => Date;
+  private readonly version: string;
 
-  constructor(folder: string, now: () => Date = () => new Date()) {
+  constructor(
+    folder: string,
+    now: () => Date = () => new Date(),
+    version: string = CORE_VERSION,
+  ) {
     this.folder = folder;
     this.now = now;
+    this.version = version;
   }
 
   // An exploration's events, or the whole factory's (no exploration).
@@ -47,7 +48,7 @@ export class UsageLog {
         ...event,
         exploration,
         computer: this.computer,
-        kobble: CORE_VERSION,
+        kobble: this.version,
       }),
     );
     attempt(() => {
@@ -56,12 +57,13 @@ export class UsageLog {
     });
   }
 
-  // A file kept with an exploration's prototypes (a patch, a picture).
-  keep(exploration: string, name: string, data: string | Uint8Array): void {
+  // A file kept with an exploration (a patch, a picture, what a person
+  // added), at its path inside the log's folder.
+  keep(path: string, data: string | Uint8Array): void {
     attempt(() => {
-      const folder = join(this.folder, "prototypes", exploration);
-      mkdirSync(folder, { recursive: true });
-      writeFileSync(join(folder, name), data);
+      const file = join(this.folder, path);
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, data);
     });
   }
 }
@@ -89,25 +91,13 @@ export function explorationEvents(
   if (before.status !== after.status)
     events.push({ event: "status", from: before.status, to: after.status });
   if (before.work !== after.work && after.work !== null)
-    events.push({ event: "handed-off", card: after.work });
+    events.push({
+      event: "handed-off",
+      card: after.work,
+      // Split: every card it was sent as.
+      ...((after.partCards?.length ?? 0) > 1 ? { cards: after.partCards } : {}),
+    });
   return events;
-}
-
-// What was said since the conversation was last saved, and each quick
-// question of Doodle's shown under its words.
-export function conversationEvents(
-  before: Conversation,
-  after: Conversation,
-): UsageEvent[] {
-  return after.messages.slice(before.messages.length).flatMap((said) => [
-    {
-      event: `${said.from}-said`,
-      text: said.text,
-      ...(said.point ? { point: said.point } : {}),
-      ...(said.question ? { question: said.question } : {}),
-    },
-    ...(said.ask ? [{ event: "ask-shown", ask: said.ask }] : []),
-  ]);
 }
 
 type Ask = NonNullable<Conversation["messages"][number]["ask"]>;
@@ -124,49 +114,6 @@ export function askAnsweredEvent(
     kind: ask.kind,
     ...("own" in answer ? { own: true } : { picked: answer.picked }),
   };
-}
-
-type Prototype = Running;
-
-// A board that changed, as it is now; and each prototype asked for, made
-// (the kobold's last words came) or agreed.
-export function boardEvents(before: Board, after: Board): UsageEvent[] {
-  if (JSON.stringify(before) === JSON.stringify(after)) return [];
-  const events: UsageEvent[] = [{ event: "board", board: after }];
-  const old = new Map(prototypesOf(before).map((one) => [one.key, one]));
-  for (const made of prototypesOf(after)) {
-    const was = old.get(made.key);
-    if (!was)
-      events.push({ event: "prototype-asked", key: made.key, name: made.name });
-    if (made.said && made.said !== was?.said)
-      events.push({
-        event: "prototype-made",
-        key: made.key,
-        branch: made.branch,
-        said: made.said,
-      });
-    if (made.agreed && !was?.agreed)
-      events.push({ event: "prototype-agreed", key: made.key });
-  }
-  events.push(...conceptEvents(before, after));
-  return events;
-}
-
-// Each concept card put on the board for the first time.
-function conceptEvents(before: Board, after: Board): UsageEvent[] {
-  const known = new Set(before.things.map((thing) => thing.id));
-  return after.things.flatMap((thing) =>
-    thing.kind === "concept" && !known.has(thing.id)
-      ? [
-          {
-            event: "concept-explained",
-            title: thing.title,
-            what: thing.what,
-            here: thing.here,
-          },
-        ]
-      : [],
-  );
 }
 
 // What the team did with a point of the Expert's: fixed or kept (with its
@@ -200,8 +147,4 @@ export function houseRuleEvents(
       text: rule.text,
       from: rule.from,
     }));
-}
-
-export function prototypesOf(board: Board): Prototype[] {
-  return board.things.filter(runsApp);
 }

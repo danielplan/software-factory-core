@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { conversationEvents } from "../src/kobble/usage-log.ts";
+import { heardIn, talkEvents } from "../src/kobble/usage-talk.ts";
 import {
   askGuide,
   questionProblem,
@@ -299,9 +299,8 @@ test(
 
 test("the usage log keeps the question the Expert asked, for a study", () => {
   const question = { when: "drawing" as const, takes: "where the guest is" };
-  const [event] = conversationEvents(
-    { session: null, messages: [] },
-    { session: null, messages: [{ from: "expert", text: "Who?", question }] },
-  );
+  const [event] = talkEvents(heardIn([]), [
+    { from: "expert", text: "Who?", question },
+  ]);
   assert.deepEqual(event, { event: "expert-said", text: "Who?", question });
 });
