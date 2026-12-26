@@ -19,6 +19,7 @@ import {
   companySchema,
 } from "../company/company.ts";
 import { FACTORY_IGNORED } from "./factory-ignored.ts";
+import { startMemory } from "./memory.ts";
 import { PRODUCT_FILE } from "../products/find-products.ts";
 import { type ProductInput, productSchema } from "../products/product.ts";
 import { CORE_VERSION } from "../version.ts";
@@ -89,6 +90,7 @@ export function createFactoryFolder(
     recursive: true,
     force: false,
   });
+  startMemory(root);
   mkdirSync(join(root, "runs"), { recursive: true });
   writeFileSync(
     join(root, "runs", "README.md"),
