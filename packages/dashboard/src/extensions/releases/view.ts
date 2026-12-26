@@ -1,9 +1,12 @@
-// What the Releases page shows, worked out from what the server sends: which
-// state the page is in, and whether the number typed can be released. Kept
-// apart from the components so it is checked on its own.
+// What the Shipping page shows, worked out from what the server sends: which
+// state the page is in, what the line beside the number says, whether a
+// number typed can be released, how the last release is going, and what a
+// past release brought. Kept apart from the components so it is checked on
+// its own.
 
 import type { Read } from "../../api/query.ts";
 import type { ReleasesView } from "../../api/schemas/releases.ts";
+import { changesOf } from "../../../../core/src/release-changes.ts";
 
 type Connected = Extract<ReleasesView, { connected: true }>;
 
@@ -64,27 +67,54 @@ function higher(a: number[], b: number[]): boolean {
   return at >= 0 && (a[at] ?? 0) > (b[at] ?? 0);
 }
 
-// What the line beside the number says: the kobold's reason, or why there
-// is none. The reason is the kobold's for the suggested number, so it is
-// shown only while the number shown goes up the same way.
+// What the line beside the number says: that the team chose it, Parcel's
+// reason, or why there is none yet.
 export type Why =
   | { kind: "said"; text: string }
+  | { kind: "chosen" }
   | { kind: "declared" }
   | { kind: "first" }
-  | { kind: "chosen"; suggested: string }
   | { kind: "unknown" }
   | { kind: "nothing" };
 
-export function whyOf(view: Connected, number: string): Why {
-  const { coming, last } = view;
-  if (coming.merged.length === 0) return { kind: "nothing" };
-  const shown = number.trim();
-  const suggested = coming.next;
-  const same =
-    suggested !== null && bumpOf(shown, last) === bumpOf(suggested, last);
-  if (coming.why && same) return { kind: "said", text: coming.why };
-  if (coming.declared && shown === coming.declared) return { kind: "declared" };
+export function whyOf({ coming, last }: Connected): Why {
+  if (coming.next === null) return { kind: "nothing" };
+  if (coming.chosen) return { kind: "chosen" };
+  if (coming.why) return { kind: "said", text: coming.why };
+  if (coming.declared === coming.next) return { kind: "declared" };
   if (last === null) return { kind: "first" };
-  if (suggested !== null && !same) return { kind: "chosen", suggested };
   return { kind: "unknown" };
+}
+
+// How the last release is going on its way out: what GitHub and the
+// project's own hook say. None of either is "shipped".
+export type Going = "running" | "failed" | "shipped";
+
+export function goingOf({ runs, hook, after }: Connected): Going {
+  const states: string[] = runs.map((run) => run.state);
+  if (hook && after) states.push(after.state);
+  if (states.includes("running")) return "running";
+  return states.includes("failed") ? "failed" : "shipped";
+}
+
+const KINDS = ["New", "Changed", "Fixed"] as const;
+
+// The two main things a release brought, New before Changed before Fixed.
+export function highlightsOf(notes: string): string[] {
+  const changes = changesOf(notes);
+  return KINDS.flatMap((kind) =>
+    changes.filter((change) => change.kind === kind),
+  )
+    .slice(0, 2)
+    .map((change) => change.title.replace(/\.$/, ""));
+}
+
+// Whether a release asked something of people: it raised more than the
+// last number of the one before it.
+export function askedSomething(
+  number: string,
+  before: string | undefined,
+): boolean {
+  const bump = before ? bumpOf(number, before) : null;
+  return bump === "minor" || bump === "major";
 }

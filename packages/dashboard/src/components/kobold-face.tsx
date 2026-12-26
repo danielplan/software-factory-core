@@ -65,11 +65,25 @@ function Head({
 
 // The reviewers' own: the UI expert's round glasses and pencil, the tech
 // expert's hard hat, the product expert's bowler.
-export type KoboldHat = PersonaHat | "flop" | "glasses" | "hardhat" | "bowler";
+export type KoboldHat =
+  PersonaHat | "flop" | "courier" | "glasses" | "hardhat" | "bowler";
+
+// Parcel's cap, with its small white label.
+function CourierHat({ color }: Readonly<{ color: string }>) {
+  return (
+    <>
+      <path d="M11.5 21 Q11.5 11.5 22 11.5 Q32.5 11.5 32.5 21 Z" fill={color} />
+      <path d="M9.5 21 H34.5 Q38 21.5 39 24 H9.5 Z" fill="#5f39b0" />
+      <rect x={18.7} y={13.7} width={6.6} height={5.6} rx={1} fill="#fff" />
+      <path d="M22 13.7 V19.3" stroke={color} strokeWidth={1.3} />
+    </>
+  );
+}
 
 function Hat({ hat, color }: Readonly<{ hat: KoboldHat; color: string }>) {
   if (hat === "glasses" || hat === "hardhat" || hat === "bowler")
     return <ReviewerHat hat={hat} color={color} />;
+  if (hat === "courier") return <CourierHat color={color} />;
   switch (hat) {
     case "phones":
       return (

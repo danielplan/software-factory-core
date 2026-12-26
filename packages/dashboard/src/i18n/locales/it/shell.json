@@ -51,6 +51,7 @@
     "explorer": "Ragiona sulle esplorazioni e crea prototipi",
     "builder": "Costruisce le schede concordate sulla bacheca della Fabbrica",
     "tester": "Vive qualche giorno nell'app come una delle tue personas",
+    "releaser": "Tiene pronta la prossima versione",
     "sorter": "Smista i segnali in arrivo"
   },
   "closed": "La finestra della fabbrica sembra chiusa. Riavviala con software-factory.",

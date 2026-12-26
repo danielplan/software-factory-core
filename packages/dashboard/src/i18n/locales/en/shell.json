@@ -51,6 +51,7 @@
     "explorer": "Thinks explorations through and makes prototypes",
     "builder": "Builds the agreed cards on the Factory board",
     "tester": "Lives a few days in the app as one of your personas",
+    "releaser": "Keeps the next release ready",
     "sorter": "Sorts the signals that come in"
   },
   "closed": "The factory's window seems closed. Start it again with software-factory.",

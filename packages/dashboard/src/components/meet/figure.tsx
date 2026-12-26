@@ -119,6 +119,16 @@ function SorterProp({ color }: Readonly<{ color: string }>) {
   );
 }
 
+// A parcel, tied, being packed.
+function ReleaserProp({ color }: Readonly<{ color: string }>) {
+  return (
+    <g className="meet-shake" style={{ transformOrigin: "37px 34px" }}>
+      <rect x={30} y={29} width={14} height={11} rx={1.5} fill="#e9c38a" />
+      <path d="M37 29 V40 M30 34.5 H44" stroke={color} strokeWidth={1.6} />
+    </g>
+  );
+}
+
 function SupportProp({ color }: Readonly<{ color: string }>) {
   return (
     <g>
@@ -140,6 +150,7 @@ function SupportProp({ color }: Readonly<{ color: string }>) {
 const PROPS: Partial<Record<KoboldId, (color: string) => ReactNode>> = {
   explorer: (color) => <ExplorerProp color={color} />,
   builder: (color) => <BuilderProp color={color} />,
+  releaser: (color) => <ReleaserProp color={color} />,
   sorter: (color) => <SorterProp color={color} />,
   support: (color) => <SupportProp color={color} />,
 };

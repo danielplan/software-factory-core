@@ -1,9 +1,10 @@
-// The Releases page's routes: the coming release (what was merged since the
-// last one, and once the team prepared it, the number the kobold suggests,
-// why, and the notes it drafted) with the past releases; preparing a
-// release, the only time the kobold is asked; and making one. Like every
-// button, a POST is answered only from the factory's page (app/server.ts);
-// a release made is told on the page's stream.
+// The Shipping page's routes: the coming release (what was merged since the
+// last one, and the number and notes that would ship for it) with the past
+// releases; the number typed and the notes changed in words; and shipping
+// it. Parcel packs what is merged by itself (tick), so reading the page
+// asks no kobold. Like every button, a POST is answered only from the
+// factory's page (app/server.ts); a release made is told on the page's
+// stream.
 
 import { join } from "node:path";
 
@@ -11,32 +12,30 @@ import {
   type Claude,
   type Extension,
   FACTORY_FOLDER,
-  type ReleaseNotes,
 } from "@software-factory/core";
 
 import type { Route } from "../../http.ts";
 import { field } from "../../asked.ts";
 import { cardsFor, type TaskBoards } from "../../cards/cards-for.ts";
-import { codeHostFor, type CodeHosts } from "../../code-host.ts";
-import { Refused } from "../../refused.ts";
-import { Judge } from "./judge.ts";
-import { bodyOf, listedNotes, type Merged } from "./notes.ts";
-import { type AfterRelease, ReleaseHook } from "./release-hook.ts";
 import {
-  bumpOf,
-  checkNumber,
-  type CodeVersions,
-  codeVersion,
-  lastNumber,
-  suggestedNumber,
-  unraisedVersion,
-  whyFits,
-} from "./numbers.ts";
+  codeHostFor,
+  type CodeHosts,
+  type ReleaseRun,
+} from "../../code-host.ts";
+import { Refused } from "../../refused.ts";
+import { type Coming, comingOf, type MainState, mainState } from "./coming.ts";
+import { judgeWith } from "./judge.ts";
+import type { Merged } from "./notes.ts";
+import { checkNumber } from "./numbers.ts";
+import { keyOf, packedFile, Parcel } from "./pack.ts";
+import { type AfterRelease, ReleaseHook } from "./release-hook.ts";
 import {
   type Past,
   productReleases,
   type Releases,
 } from "./product-releases.ts";
+import { makeRelease, nothingFor } from "./ship.ts";
+import { keptVersions } from "./versions.ts";
 
 type Options = {
   project: string;
@@ -61,27 +60,21 @@ export type ReleasesView =
       repository: string;
       // The last release's number; none before the first.
       last: string | null;
-      coming: {
+      coming: Coming & {
         merged: Omit<Merged, "body">[];
-        // The number suggested; none until the team prepares the release
-        // (reading the page asks no kobold). The code's version when the
-        // code says one ahead of the last release.
-        next: string | null;
-        // Why the number goes up the way it does; none when the kobold could
-        // not tell (it suggests the next patch, and the page says so), or
-        // when its reason does not fit the number (the code says another).
-        why: string | null;
         // The version the code on the main branch says, when it is ahead of
         // the last release: the only number a release can take.
         declared: string | null;
-        // The notes the kobold drafted, by language; none until the team
-        // prepares the release, or when it drafted none (the notes then
-        // list the pull requests).
-        notes: ReleaseNotes | null;
+        // The code keeps the last release's version, so shipping raises it
+        // first, in a pull request of its own.
+        raises: boolean;
       };
       past: Past[];
-      // The number the release in the making raises the code's version to
-      // (a pull request of its own, merged first); none otherwise.
+      // What the last release started on the code host, which rolls it out;
+      // none for a project without such workflows.
+      runs: ReleaseRun[];
+      // The number the release in the making raises the code's version to;
+      // none otherwise.
       raising: string | null;
       // Whether the project runs its own release.after hook once a release
       // is made, and how the last one went (release-hook.ts); none yet.
@@ -92,93 +85,161 @@ export type ReleasesView =
 export const NO_REPOSITORY =
   "No GitHub repository is connected yet, and releases need one. Connect one in [Settings](/settings), under Where work is tracked.";
 
-// What the Releases page shows: the coming release, the past ones and the
-// release.after hook.
-async function releasesView(
-  one: ReturnType<typeof releasesFor>,
-  judge: Judge,
-  hook: ReleaseHook,
-  raising: string | null,
-): Promise<ReleasesView> {
-  if ("problem" in one) return { connected: false, problem: one.problem };
-  const { releases } = one;
-  const [coming, past] = await Promise.all([
-    comingRelease(releases, judge, false),
-    releases.past(),
-  ]);
-  return {
-    connected: true,
-    repository: one.repository,
-    last: coming.last,
-    coming: {
-      merged: coming.merged.map(({ body: _body, ...one }) => one),
-      next: coming.next,
-      why: coming.why,
-      declared: coming.declared,
-      notes: coming.notes,
-    },
-    past,
-    raising,
-    hook: hook.declared(),
-    after: hook.shown(),
-  };
-}
+// How often Parcel looks whether something new was merged. It packs once
+// two looks in a row found the same, so several merges close together are
+// packed once.
+export const LOOK_EVERY_MS = 2 * 60_000;
 
-export function releasesRoutes(options: Options): Record<string, Route> {
+export function releasesExtension(options: Options) {
   const factory = join(options.project, FACTORY_FOLDER);
-  const judge = new Judge(options.claude, options.project);
+  const changed = () => {
+    options.changed("releases");
+  };
+  const parcel = new Parcel(
+    packedFile(factory),
+    judgeWith(options.claude, options.project),
+    changed,
+  );
   const hook = new ReleaseHook({
     project: options.project,
     changed: options.changed,
   });
   const kept = keptVersions();
-  // The number whose version pull request goes through now, told to the page.
-  let raising: string | null = null;
-  const tellRaising = (number: string | null) => {
-    raising = number;
-    options.changed("releases");
-  };
   // `fresh`: the code's version read again, not the one read a moment ago.
   const found = (fresh: boolean) =>
     releasesFor(options, factory, (repository, releases) =>
       kept(repository, releases, fresh),
     );
-  const releasesOf = (): Releases => {
-    const one = found(true);
+  const now = async (fresh: boolean) => {
+    const one = found(fresh);
     if ("problem" in one) throw new Refused(one.problem);
-    return one.releases;
+    const main = await mainState(one.releases, one.repository);
+    return { ...one, main };
+  };
+  const page: Page = { found, now, parcel, hook, changed, raising: null };
+  const routes: Record<string, Route> = {
+    "GET /api/releases": () => viewOf(page),
+    ...packingRoutes(page),
+    ...shippingRoutes(page),
+  };
+  return { routes, ...looking(found, parcel) };
+}
+
+// What the routes work with.
+type Page = {
+  found: (fresh: boolean) => Found;
+  now: (fresh: boolean) => Promise<{
+    releases: Releases;
+    repository: string;
+    main: MainState;
+  }>;
+  parcel: Parcel;
+  hook: ReleaseHook;
+  changed: () => void;
+  // The number whose version pull request goes through now.
+  raising: string | null;
+};
+
+async function viewOf(page: Page): Promise<ReleasesView> {
+  const one = page.found(false);
+  if ("problem" in one) return { connected: false, problem: one.problem };
+  const [main, past] = await Promise.all([
+    mainState(one.releases, one.repository),
+    one.releases.past(),
+  ]);
+  void page.parcel.pack(main.state);
+  const { merged, declared, last } = main.state;
+  // Read each time, never kept; a host that cannot say shows none.
+  const runs = last ? await one.releases.runs(last).catch(() => []) : [];
+  return {
+    connected: true,
+    repository: one.repository,
+    last,
+    coming: {
+      ...comingOf(main, page.parcel),
+      merged: merged.map(({ body: _body, ...one }) => one),
+      declared,
+      raises: main.keeps !== null,
+    },
+    past,
+    runs,
+    raising: page.raising,
+    hook: page.hook.declared(),
+    after: page.hook.shown(),
+  };
+}
+
+// The number typed and the notes changed.
+function packingRoutes({ now, parcel, changed }: Page): Record<string, Route> {
+  return {
+    // A number typed; the suggested one typed back is no choice of one's own.
+    "POST /api/releases/number": async (body) => {
+      const { main } = await now(false);
+      const { last, declared } = main.state;
+      const wanted = field(body, "number");
+      const number = checkNumber(wanted, last, main.tags, declared);
+      const { suggested } = comingOf(main, parcel);
+      parcel.setNumber(number === suggested ? null : number, last);
+      changed();
+      return {};
+    },
+    // The notes changed as the team says, in their own words.
+    "POST /api/releases/change": async (body) => {
+      const wish = field(body, "line").trim();
+      if (!wish) throw new Refused("Say what to change.");
+      const { main } = await now(false);
+      if (main.state.merged.length === 0)
+        throw new Refused(nothingFor(main.state.last));
+      if (!(await parcel.change(main.state, wish)))
+        throw new Refused("Parcel could not change it just now. Try again.");
+      return {};
+    },
+  };
+}
+
+// Shipping, and running again what failed on the way.
+function shippingRoutes(page: Page): Record<string, Route> {
+  const { now, parcel, hook, changed } = page;
+  const tellRaising = (number: string | null) => {
+    page.raising = number;
+    changed();
+  };
+  const lastRelease = async () => {
+    const { main, releases } = await now(false);
+    return { last: main.state.last, releases };
   };
   return {
-    "GET /api/releases": () => releasesView(found(false), judge, hook, raising),
-    // Prepare the release: the kobold reads what was merged and suggests
-    // the number, now and only now.
-    "POST /api/releases/prepare": async () => {
-      const coming = await comingRelease(releasesOf(), judge, true);
-      if (coming.merged.length === 0)
-        throw new Refused(nothingFor(coming.last));
-      options.changed("releases");
-      return {
-        next: coming.next,
-        why: coming.why,
-        declared: coming.declared,
-        notes: coming.notes,
-      };
-    },
-    // Make it, and tell the page.
+    // Ship it, and tell the page.
     "POST /api/releases": async (body) => {
+      const { main, releases } = await now(true);
       const number = await makeRelease(
-        releasesOf(),
-        judge,
-        field(body, "number"),
+        releases,
+        main,
+        comingOf(main, parcel),
+        { number: field(body, "number"), seen: field(body, "seen") },
         tellRaising,
       );
-      options.changed("releases");
+      parcel.unpack();
+      changed();
       hook.start(number);
       return { number };
     },
+    // A failed run of the last release, run again.
+    "POST /api/releases/runs/again": async (body) => {
+      const { last, releases } = await lastRelease();
+      const id = Number(field(body, "id"));
+      const run = last
+        ? (await releases.runs(last)).find((found) => found.id === id)
+        : undefined;
+      if (run?.state !== "failed")
+        throw new Refused("That run did not fail, or it is not there.");
+      await releases.runAgain(run.id);
+      changed();
+      return {};
+    },
     // The release.after hook again, for the last release (after it failed).
     "POST /api/releases/after": async () => {
-      const last = (await comingRelease(releasesOf(), judge, false)).last;
+      const { last } = await lastRelease();
       if (!last) throw new Refused("There is no release yet to run it for.");
       if (!hook.start(last))
         throw new Refused(
@@ -191,153 +252,42 @@ export function releasesRoutes(options: Options): Record<string, Route> {
   };
 }
 
-// Make the release with the number wanted, once it is checked: the notes
-// the kobold drafted (asked now when the factory started again since
-// Prepare), else the pull requests listed; the kobold's reason only when
-// it fits the number released.
-async function makeRelease(
-  releases: Releases,
-  judge: Judge,
-  wanted: string,
-  tellRaising: (number: string | null) => void,
-): Promise<string> {
-  const coming = await comingRelease(releases, judge, false);
-  if (coming.merged.length === 0) throw new Refused(nothingFor(coming.last));
-  const number = checkNumber(wanted, coming.last, coming.tags, coming.declared);
-  const judged =
-    coming.judged ??
-    (await judge.judge(coming.last, coming.merged, coming.declared));
-  const fits =
-    judged !== null && whyFits(judged.act, bumpOf(number, coming.last));
-  // The tag must carry the number: a code that still says the last
-  // release's is raised first, and the tag goes on what that merged.
-  const commit =
-    coming.keeps === null
-      ? undefined
-      : await raiseVersion(releases, number, coming.keeps, tellRaising);
-  await releases.make(
-    number,
-    fits ? judged.why : null,
-    bodyOf(judged?.notes ?? listedNotes(coming.merged), coming.merged),
-    commit,
-  );
-  return number;
-}
-
-// Raises the code's version to the number (releases.raise), the page told
-// while it goes through. When that cannot be done, the release is refused
-// and nothing is tagged.
-async function raiseVersion(
-  releases: Releases,
-  number: string,
-  was: string,
-  tellRaising: (number: string | null) => void,
-): Promise<string> {
-  tellRaising(number);
-  try {
-    return await releases.raise(number);
-  } catch (error) {
-    const why = error instanceof Error ? error.message.trim() : "";
-    const reason = why ? ` Raising it here did not work: ${why}` : "";
-    throw new Refused(
-      `The code still says ${was}. Raise CORE_VERSION to ${number} first.${reason}`,
-    );
-  } finally {
-    tellRaising(null);
-  }
-}
-
-function nothingFor(last: string | null): string {
-  return last
-    ? `Nothing was merged since ${last}, so there is nothing to release.`
-    : "Nothing was merged yet, so there is nothing to release.";
-}
-
-// What the next release would hold, and the number suggested for it: the
-// kobold is asked only when `ask` (the team prepares the release);
-// otherwise only its answer already given is used, and without one there
-// is no suggestion yet. The number is worked out here, from the last
-// release and the version the code says, never taken from the kobold, and
-// its reason is shown only when it fits that number.
-async function comingRelease(releases: Releases, judge: Judge, ask: boolean) {
-  const tags = await releases.tags();
-  const last = lastNumber(tags);
-  const [merged, said] = await Promise.all([
-    releases.merged(last),
-    releases.declared(),
-  ]);
-  const declared = codeVersion(said, last, tags);
-  // What the code says when it keeps a version it did not raise since the
-  // last release; none otherwise.
-  const keeps = unraisedVersion(said, last);
-  const asked = merged.length > 0 && ask;
-  const judged = asked
-    ? await judge.judge(last, merged, declared)
-    : judge.known(last, merged);
-  const prepared = asked || judged !== null;
-  const next = prepared
-    ? suggestedNumber(last, judged?.act ?? false, declared)
-    : null;
-  const fits =
-    judged !== null && next !== null && whyFits(judged.act, bumpOf(next, last));
+// Parcel's own looks for new merges, while the factory runs.
+function looking(found: (fresh: boolean) => Found, parcel: Parcel) {
+  let seen = "";
+  let timer: NodeJS.Timeout | undefined;
+  const tick = async () => {
+    const one = found(false);
+    if ("problem" in one) return;
+    const { state } = await mainState(one.releases, one.repository);
+    const key = keyOf(state);
+    if (key === seen) await parcel.pack(state);
+    seen = key;
+  };
   return {
-    tags,
-    last,
-    merged,
-    declared,
-    keeps,
-    next,
-    why: fits ? judged.why : null,
-    notes: judged?.notes ?? null,
-    judged,
+    tick,
+    start: () => {
+      timer = setInterval(() => {
+        // A host that cannot be read now is read the next time.
+        tick().catch(() => {});
+      }, LOOK_EVERY_MS);
+      timer.unref();
+    },
+    stop: () => {
+      clearInterval(timer);
+    },
   };
 }
 
-// How long the version the code says is kept for the page: reading it
-// asks the code host for two files, and the page is read often (each time
-// it opens, and after every change it is told of). Preparing and making a
-// release always read it again.
-const VERSIONS_KEPT_MS = 60_000;
-
-type Kept = {
-  repository: string;
-  at: number;
-  versions: Promise<CodeVersions>;
-};
-
-// The code's versions, kept a short while per repository.
-function keptVersions() {
-  let kept: Kept | null = null;
-  return (repository: string, releases: Releases, fresh: boolean) =>
-    (): Promise<CodeVersions> => {
-      const at = Date.now();
-      const before = kept;
-      if (
-        !fresh &&
-        before?.repository === repository &&
-        at - before.at < VERSIONS_KEPT_MS
-      )
-        return before.versions;
-      const one: Kept = { repository, at, versions: releases.declared() };
-      kept = one;
-      // A read that failed is not kept.
-      one.versions.catch(() => {
-        if (kept === one) kept = null;
-      });
-      return one.versions;
-    };
-}
+type Found = { repository: string; releases: Releases } | { problem: string };
 
 // The repository's releases on its code host, or why there are none; the
 // version its code says, as `declared` gives it (kept a short while).
 function releasesFor(
   options: Options,
   factory: string,
-  declared: (
-    repository: string,
-    releases: Releases,
-  ) => () => Promise<CodeVersions>,
-): { repository: string; releases: Releases } | { problem: string } {
+  declared: (repository: string, releases: Releases) => Releases["declared"],
+): Found {
   const board = cardsFor(factory, options.boards);
   if ("problem" in board) return { problem: NO_REPOSITORY };
   const host = codeHostFor(
