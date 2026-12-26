@@ -15,7 +15,8 @@ import { situations } from "./situations.ts";
 // named in ?situation= (the first one otherwise), and nothing is kept: a
 // reload starts the situation again. The factory may ask for a reload after
 // the prototype maker's change (prototype/reloads.ts). The page then tells
-// the factory around it which situations it has.
+// the factory around it which situations it has. On a real backend
+// (scripts/live-prototype.ts) none of this: the app calls /api as it does.
 
 async function backendFor(refresh: (another: boolean) => void): Promise<{
   backend: PretendBackend;
@@ -56,6 +57,7 @@ export async function startPrototype(
   refresh: (another: boolean) => void = () => undefined,
 ) {
   followReloads();
+  if (import.meta.env.VITE_REAL_BACKEND) return;
   const { backend, current } = await backendFor(refresh);
   await startPretend(pretendHandler("/api/*", () => backend));
   window.parent.postMessage(

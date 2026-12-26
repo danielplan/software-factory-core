@@ -45,7 +45,7 @@ The app speaks English to start with. Every text a person reads is a key in `src
 
 ## Prototype
 
-A prototype is this app, with its real screens, running against a pretend backend with made-up data, so an idea can be tried before it is built. The factory shows it in a phone frame and makes it with these commands:
+A prototype is this app's real screens on a pretend backend or the real one (`scripts/live-prototype.ts`), to try an idea before building it. The factory frames it and runs:
 
 - `npm run prototype -- --base <url path> --out <folder>` builds the prototype for the browser as static files in `<folder>`, to be served at `<url path>` (for example `/prototypes/new-phone-app/v1`) with `index.html` for any other path. Open it at `<url path>/`; `?situation=<key>` picks a situation, and reloading starts it again.
 - `npm run prototype:live -- --port <port>` runs the prototype live: Expo's development server at `http://localhost:<port>/`, where each change shows within seconds. With `FACTORY_LAN_HOST` set (the factory sets it when it lets the owner's devices in), the same server also serves Expo Go on a phone on that network, and the script prints `FACTORY_PHONE_URL=exp://<address>:<port>`, which the factory shows as a QR code; it prints `FACTORY_URL=` once the page answers. Since Expo Go 57, the phone opens it only when Expo Go and this computer are signed in to the same (free) Expo account: `npx expo login` here, and the same account in Expo Go.

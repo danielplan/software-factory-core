@@ -94,6 +94,8 @@ export async function startPrototype(
   followReloads();
   reportScreens();
   followTheBoard(show);
+  // On a real backend (scripts/live-prototype.ts) the app calls it as it does.
+  if (process.env.EXPO_PUBLIC_REAL_BACKEND) return () => undefined;
   const worldUrl = process.env.EXPO_PUBLIC_FACTORY_WORLD_URL;
   if (worldUrl) {
     const { current, stop } = await joinWorld(worldUrl, changed);

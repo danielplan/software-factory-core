@@ -13,6 +13,11 @@
  * and the script prints where (FACTORY_PHONE_URL=exp://<address>:<port>),
  * which the factory shows as a QR code. Once the page answers it prints
  * FACTORY_URL=, the line the factory waits for.
+ *
+ * With a real backend (EXPO_PUBLIC_API_URL, set by the command that started
+ * it in this copy) and the factory's mocks (FACTORY_MOCKS_URL), the app calls
+ * the mocks, which pass on what they do not answer, and the pretend backend
+ * stays off.
  */
 import { parseArgs } from 'node:util';
 import { pretendApi } from '../prototype/pretend-backend.ts';
@@ -26,11 +31,19 @@ if (!Number.isInteger(port) || port <= 0) {
 }
 
 const lan = process.env.FACTORY_LAN_HOST ?? '';
+const backend = process.env.EXPO_PUBLIC_API_URL;
+const mocks = process.env.FACTORY_MOCKS_URL;
+const real = backend ? mocks : undefined;
+if (real) console.log(`FACTORY_BACKEND_URL=${backend}`);
 const child = startExpo(
   ['start', '--web', '--port', String(port), lan ? '--lan' : '--localhost'],
   {
     EXPO_PUBLIC_PROTOTYPE: '1',
-    EXPO_PUBLIC_API_URL: pretendApi,
+    // A phone reaches the mocks at this computer's address on the network.
+    EXPO_PUBLIC_API_URL: real
+      ? real.replace('127.0.0.1', lan || '127.0.0.1')
+      : pretendApi,
+    EXPO_PUBLIC_REAL_BACKEND: real ? '1' : '',
     EXPO_PUBLIC_FACTORY_WORLD_URL: process.env.FACTORY_WORLD_URL ?? '',
     BROWSER: 'none',
     // Expo Go connects to the address the factory named, not one Expo picks.

@@ -40,7 +40,7 @@ Run `npm run verify`: format, ESLint and import rules, types, unused code (knip)
 
 ## Prototype
 
-A prototype is the real app running in the browser against the pretend backend, with made-up data, so an idea can be used before it is built. The factory shows it in a frame.
+A prototype is the real app in a browser, on a pretend backend or the real one (`scripts/live-prototype.ts`), to use an idea before building it. The factory frames it.
 
 - `npm run prototype -- --base /prototype/new-web-app/ --out <folder>` builds it as static files in `<folder>` (emptied first), to be served at that path with `index.html` for unknown paths. Without them, `npm run prototype` builds for `/` into `dist-prototype/`. The router follows Vite's `BASE_URL`, so the app works under any path.
 - `npm run prototype:live -- --port <port>` runs it live (Vite's development server in `prototype` mode) at `http://127.0.0.1:<port>/` (5180 without `--port`); each change shows within a second. With `FACTORY_LAN_HOST` set (the factory sets it when it lets the owner's devices in), it also listens on the network and prints `FACTORY_PHONE_URL=http://<address>:<port>/`, which the factory shows as a QR code for a phone on the same Wi-Fi.
