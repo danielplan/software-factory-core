@@ -28,12 +28,13 @@ export function askedToMerge(card: Pick<BoardCard, "thread">): boolean {
 
 // What is said when main was only brought in: that the checks pass on it, or
 // that none ran.
-const caughtUp = (none: string | null, tested: boolean) =>
-  !tested
-    ? "Brought in the newest main; all checks run before it is merged."
-    : none === null
-      ? "Brought in the newest main; every check passes on it."
-      : `Brought in the newest main; no checks ran on it (${none}).`;
+function caughtUp(none: string | null, tested: boolean): string {
+  if (!tested)
+    return "Brought in the newest main; all checks run before it is merged.";
+  return none === null
+    ? "Brought in the newest main; every check passes on it."
+    : `Brought in the newest main; no checks ran on it (${none}).`;
+}
 
 // Opens the card's pull request, or updates the one there is; its address.
 // Only work whose checks pass gets one, so it is never a draft.
