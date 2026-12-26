@@ -68,3 +68,33 @@ takes every save; the events are in `usage-board.ts`, `usage-talk.ts`,
 - The made-up world's rows are not logged (not what the team did).
 - The setting's about and help are said in it and de through
   `server-texts.ts`; its name and label stay English, as for every group.
+
+## Feature check (2026-12-26)
+
+### Journeys
+
+1. **One exploration in the copy, real AI (X-7, "Pickup time for guests").**
+   New exploration, two cards, a tap on a card, an added file, a pen drawing,
+   a card changed and put away, a change in the running app, the card brought
+   back and taken back a version, an address picked by name, sent as #916.
+   Each step was in `usage.jsonl` with time, computer and version.
+2. **Log folder read-only, then the log off:** a drawing still landed on the
+   board each time and no line was written.
+3. **Version changed to 0.16.99 and the server restarted** (stand-in for an
+   update): earlier lines say 0.16.8, later ones 0.16.99.
+4. **The setting in en, it, de.** Console errors only while the server
+   restarted.
+
+Stand-ins: a second address added to the app card's data; the version above.
+The browser Kobble takes pictures with was missing on this computer
+(installed with `playwright-core install chromium-headless-shell`).
+
+### Fixed while checking
+
+- The feature page says a named picture can be missing, and that a real AI's
+  talk was tried.
+
+### Later
+
+- Settings' names and labels ("Usage log", "Keep a usage log") stay English
+  in Italian and German, as for every group.

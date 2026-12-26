@@ -24,6 +24,9 @@ Every line has `at` (the time), `event`, `exploration` (null for what is the
 whole factory's), `computer` and `kobble` (the Kobble version). Lines written
 before the version was added have no `kobble`.
 
+`pictures` names the files of an opened address; a picture that could not be
+taken (no browser on the computer) is named and not there.
+
 To follow one exploration, take the lines with its `exploration`: they are in
 order. The last `plan` before `handoff-text` is the plan that was sent.
 
@@ -110,4 +113,5 @@ A new way of saving something of an exploration goes through `LoggedStore`:
 Tested: one made-up exploration rebuilt from the folder alone
 (`usage-follow.test.ts`), each line once, two Kobble versions, the log off and
 unwritable (`usage-lines.test.ts`), every save going through the log
-(`usage-saves.test.ts`). Not tried: a real AI's talk.
+(`usage-saves.test.ts`). Tried once with a real
+AI, from the first message to sending.
