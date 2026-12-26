@@ -128,9 +128,12 @@ const reviewed: {
   word: Verdict;
   // With "needs you": what the person should decide.
   say?: string;
+  // A phone app tried without a simulator: the longest of those words.
+  browserOnly?: "setup";
 }[] = [
   {
     title: "Show the delivery date in the basket",
+    browserOnly: "setup",
     intro: "The basket now shows when each product arrives, under its name.",
     lines: [
       ...Array.from({ length: 9 }, (_, at) =>
@@ -258,10 +261,16 @@ store.put("cards", {
   ],
   at: ago(9),
 });
-reviewed.forEach(({ title, intro, lines, word, say }, index) => {
+reviewed.forEach(({ title, intro, lines, word, say, browserOnly }, index) => {
   // Numbers of their own, so the example's own cards stay.
   const number = 900 + index;
-  const page = { title, intro, lines, after: "" };
+  const page = {
+    title,
+    intro,
+    lines,
+    after: "",
+    ...(browserOnly ? { browserOnly } : {}),
+  };
   const open = lines.filter((one) => !one.ok).length;
   const note = [
     "Built, and every check passes.",

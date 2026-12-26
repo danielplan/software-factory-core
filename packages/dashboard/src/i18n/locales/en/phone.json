@@ -1,0 +1,44 @@
+{
+  "name": "Phone simulator",
+  "warning": "Phone apps are only tried in the browser until you set it up.",
+  "about": "With it, the factory tries your phone app on a phone on this computer, and you can open a card's version there. Kobble installs nothing by itself.",
+  "kind": {
+    "android": "Android",
+    "ios": "iPhone"
+  },
+  "size": {
+    "android": "About 15 GB of disk for Android Studio and one phone, under the Android SDK Licence Agreement. Expo Go on the phone: about 220 MB, MIT licence. The control of the phone (mobile-mcp, Apache 2.0, a few MB) is fetched the first time it is used.",
+    "ios": "About 20 GB of disk for Xcode and one simulator, under Apple's Xcode and SDKs Agreement. Expo Go on it: about 220 MB, MIT licence. The control of the phone (mobile-mcp, Apache 2.0, a few MB) is fetched the first time it is used."
+  },
+  "step": {
+    "sdk": "Install Android Studio from [developer.android.com/studio](https://developer.android.com/studio). It brings the Android SDK and its emulator.",
+    "avd": "In Android Studio, open **Device Manager** and add a phone, for example a Pixel.",
+    "kvm": "Give your user the computer's virtualisation: run `sudo usermod -aG kvm $USER`, then sign out and in again.",
+    "xcode": "Install Xcode from the Mac App Store, open it once to accept its licence, and add an iOS simulator under Settings › Components.",
+    "expoGo": {
+      "android": "Put Expo Go on the phone once: in the app's folder run `npx expo start --android`, then close the phone when the app shows.",
+      "ios": "Put Expo Go on the simulator once: in the app's folder run `npx expo start --ios`, then close it when the app shows."
+    }
+  },
+  "ready": "Ready: the simulator started.",
+  "why": {
+    "expo-go": "Expo Go is not on the phone.",
+    "no-boot": "It is installed, but the phone did not finish starting.",
+    "other": "It is installed, but it did not work."
+  },
+  "check": "Check again",
+  "checking": "Starting the phone…",
+  "notHere": "Not on this computer",
+  "open": "Open on the simulator",
+  "which": "Which phone?",
+  "waiting": "Waiting: the simulator is in use on this computer.",
+  "starting": "Starting the phone and the app. This takes a minute or two.",
+  "opened": "The app is open on the phone on your screen.",
+  "memory": "There is not enough free memory for the simulator now. Close something, or use the web version.",
+  "only": {
+    "setup": "Tried in the browser only, the simulator isn't set up.",
+    "memory": "Tried in the browser only: there was not enough free memory for the simulator.",
+    "own-build": "Tried in the browser only: this app needs parts of its own, which the simulator cannot open yet."
+  },
+  "how": "How to set it up"
+}

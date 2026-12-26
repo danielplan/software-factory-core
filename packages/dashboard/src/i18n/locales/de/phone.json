@@ -1,0 +1,44 @@
+{
+  "name": "Telefon-Simulator",
+  "warning": "Telefon-Apps werden nur im Browser ausprobiert, bis du ihn einrichtest.",
+  "about": "Damit probiert die Fabrik deine Telefon-App auf einem Telefon auf diesem Computer aus, und du kannst die Version einer Karte dort öffnen. Kobble installiert nichts von selbst.",
+  "kind": {
+    "android": "Android",
+    "ios": "iPhone"
+  },
+  "size": {
+    "android": "Etwa 15 GB Speicherplatz für Android Studio und ein Telefon, unter dem Lizenzvertrag des Android SDK. Expo Go auf dem Telefon: etwa 220 MB, MIT-Lizenz. Die Steuerung des Telefons (mobile-mcp, Apache 2.0, wenige MB) wird beim ersten Gebrauch geholt.",
+    "ios": "Etwa 20 GB Speicherplatz für Xcode und einen Simulator, unter Apples Vertrag für Xcode und die SDKs. Expo Go darauf: etwa 220 MB, MIT-Lizenz. Die Steuerung des Telefons (mobile-mcp, Apache 2.0, wenige MB) wird beim ersten Gebrauch geholt."
+  },
+  "step": {
+    "sdk": "Installiere Android Studio von [developer.android.com/studio](https://developer.android.com/studio). Es bringt das Android SDK und seinen Emulator mit.",
+    "avd": "Öffne in Android Studio den **Device Manager** und füge ein Telefon hinzu, zum Beispiel ein Pixel.",
+    "kvm": "Gib deinem Benutzer die Virtualisierung des Computers: führe `sudo usermod -aG kvm $USER` aus, dann melde dich ab und wieder an.",
+    "xcode": "Installiere Xcode aus dem Mac App Store, öffne es einmal, um die Lizenz anzunehmen, und füge unter Settings › Components einen iOS-Simulator hinzu.",
+    "expoGo": {
+      "android": "Bring Expo Go einmal aufs Telefon: führe im Ordner der App `npx expo start --android` aus und schließe das Telefon, sobald die App erscheint.",
+      "ios": "Bring Expo Go einmal auf den Simulator: führe im Ordner der App `npx expo start --ios` aus und schließe ihn, sobald die App erscheint."
+    }
+  },
+  "ready": "Bereit: Der Simulator ist gestartet.",
+  "why": {
+    "expo-go": "Expo Go ist nicht auf dem Telefon.",
+    "no-boot": "Er ist installiert, aber das Telefon ist nicht fertig gestartet.",
+    "other": "Er ist installiert, hat aber nicht funktioniert."
+  },
+  "check": "Erneut prüfen",
+  "checking": "Das Telefon startet…",
+  "notHere": "Nicht auf diesem Computer",
+  "open": "Im Simulator öffnen",
+  "which": "Welches Telefon?",
+  "waiting": "Warten: Der Simulator wird auf diesem Computer gerade benutzt.",
+  "starting": "Telefon und App starten. Das dauert ein bis zwei Minuten.",
+  "opened": "Die App ist auf dem Telefon auf deinem Bildschirm offen.",
+  "memory": "Für den Simulator ist gerade nicht genug Arbeitsspeicher frei. Schließe etwas oder nimm die Web-Version.",
+  "only": {
+    "setup": "Nur im Browser ausprobiert, der Simulator ist nicht eingerichtet.",
+    "memory": "Nur im Browser ausprobiert: Für den Simulator war nicht genug Arbeitsspeicher frei.",
+    "own-build": "Nur im Browser ausprobiert: Diese App braucht eigene Teile, die der Simulator noch nicht öffnen kann."
+  },
+  "how": "So richtest du ihn ein"
+}

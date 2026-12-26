@@ -15,7 +15,7 @@ const FENCE = /^\s*(```|~~~)/;
 const HEADING = /^# (.*)$/;
 // The factory's own note that the phone app was tried without a simulator.
 export const PHONE_MARK =
-  /\n*<!-- software-factory:phone-browser-only (setup|memory|own-build) -->/g;
+  /<!-- software-factory:phone-browser-only (setup|memory|own-build) -->/g;
 
 type Part = { line: string; fenced: boolean };
 

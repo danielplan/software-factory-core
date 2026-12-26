@@ -1,14 +1,16 @@
 // A phone app's card, tried (try-page.tsx): the code the phone's camera opens
 // in Expo Go (on a phone itself, a button), why there is none when there is
-// none, and the web version one tap away.
+// none, this computer's simulator, and the web version one tap away.
 
 import { ExternalLink, Smartphone } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import type { TryPhone } from "@/api/schemas/factory";
+import type { SimulatorView } from "@/api/schemas/phone";
 import { QrCode } from "@/components/qr-code";
 import { Button } from "@/components/ui/button";
 
+import { OnSimulator } from "./try-simulator";
 import { webAddress } from "./try-tab";
 
 const WHY = {
@@ -17,7 +19,15 @@ const WHY = {
   "expo-go": "tryIt.phone.expoGo",
 } as const;
 
-export function PhoneTry({ phone }: Readonly<{ phone: TryPhone }>) {
+export function PhoneTry({
+  number,
+  phone,
+  simulator,
+}: Readonly<{
+  number: number;
+  phone: TryPhone;
+  simulator: SimulatorView | undefined;
+}>) {
   const t = useTranslation().t;
   return (
     <div className="grid w-full justify-items-center gap-4">
@@ -26,6 +36,7 @@ export function PhoneTry({ phone }: Readonly<{ phone: TryPhone }>) {
       ) : (
         <OnThePhone phone={phone} />
       )}
+      {simulator && <OnSimulator number={number} simulator={simulator} />}
       <WebVersions screens={phone.screens} />
       <p className="text-[13px] text-muted-foreground">{t("tryIt.until")}</p>
     </div>

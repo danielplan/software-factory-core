@@ -82,8 +82,7 @@ export async function turnPhone(asked: {
     app: need,
     runFolder: runsFolderOf(copy),
     card,
-    control:
-      asked.control ?? (() => mobileControl(sdkFolder(thisComputer()))),
+    control: asked.control ?? (() => mobileControl(sdkFolder(thisComputer()))),
     onActivity: asked.onActivity,
   });
   return {

@@ -41,8 +41,7 @@ export async function startIos(
     run(XCRUN, ["simctl", ...args], limit);
   const listed = await simctl(["list", "devices", "available", "-j"]);
   const phone = iphoneOf(listed.output);
-  if (!phone)
-    throw new PhoneProblem("other", "Xcode has no iPhone simulator.");
+  if (!phone) throw new PhoneProblem("other", "Xcode has no iPhone simulator.");
   const { udid } = phone;
   const wasOn = phone.state === "Booted";
   const close = async () => {

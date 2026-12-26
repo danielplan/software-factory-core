@@ -1,6 +1,6 @@
 // The Expo app kit: a phone app made with Expo and React Native. In this
-// first version it runs in the browser, through Expo's web support; the
-// phone emulators come later. It makes a new one from its own starter
+// first version it runs in the browser, through Expo's web support, and the
+// factory tries it on a phone simulator where one is set up. It makes a new one from its own starter
 // (starters/expo-app): the kit's standards, checks and prototype mode.
 
 import { defineKit, type Product } from "@software-factory/core";

@@ -22,29 +22,42 @@ export type TurnAsked = {
   pollMs?: number;
 };
 
+// One try: a person says first that they wait; an agent keeps off while one
+// does.
+function tryOnce(folder: string, person: boolean) {
+  const personFile = join(folder, "person");
+  let waiting: (() => void) | null = null;
+  return {
+    claim: (): Turn | null => {
+      if (person) waiting ??= claimFile(personFile)?.release ?? null;
+      const mayTry = person ? waiting !== null : !claimed(personFile);
+      const claim = mayTry ? claimFile(join(folder, "turn")) : null;
+      return claim
+        ? {
+            release: claim.release,
+            wanted: () => !person && claimed(personFile),
+          }
+        : null;
+    },
+    stopWaiting: () => waiting?.(),
+  };
+}
+
 // The turn, once it is free; null when given up waiting.
 export async function takeTurn(asked: TurnAsked): Promise<Turn | null> {
   const { folder, person, pollMs = 500 } = asked;
-  const turnFile = join(folder, "turn");
-  const personFile = join(folder, "person");
-  let waiting: (() => void) | null = null;
+  const attempt = tryOnce(folder, person);
   let told = false;
   try {
-    for (;;) {
-      if (asked.cancelled?.()) return null;
-      if (person) waiting ??= claimFile(personFile)?.release ?? null;
-      const mayTry = person ? waiting !== null : !claimed(personFile);
-      const claim = mayTry ? claimFile(turnFile) : null;
-      if (claim)
-        return {
-          release: claim.release,
-          wanted: () => !person && claimed(personFile),
-        };
+    while (!asked.cancelled?.()) {
+      const turn = attempt.claim();
+      if (turn) return turn;
       if (!told) asked.onWait?.();
       told = true;
       await new Promise((done) => setTimeout(done, pollMs));
     }
+    return null;
   } finally {
-    waiting?.();
+    attempt.stopWaiting();
   }
 }

@@ -61,6 +61,13 @@ function lineOf(one: Record<string, unknown>): PageLine {
   return { ok: one.ok === true, text: text(one.text), body: text(one.body) };
 }
 
+function browserOnlyOf(value: unknown): Pick<Page, "browserOnly"> {
+  const found = (["setup", "memory", "own-build"] as const).find(
+    (one) => one === value,
+  );
+  return found ? { browserOnly: found } : {};
+}
+
 function read(value: unknown): Reviewed | null {
   const found = value as {
     page?: Record<string, unknown>;
@@ -75,6 +82,7 @@ function read(value: unknown): Reviewed | null {
       intro: text(page.intro),
       lines: listOf(page.lines).map(lineOf),
       after: text(page.after),
+      ...browserOnlyOf(page.browserOnly),
     },
     word: VERDICTS.find((one) => one === found.word) ?? null,
     ...(text(found.say) ? { say: text(found.say) } : {}),

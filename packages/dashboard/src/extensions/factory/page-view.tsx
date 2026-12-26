@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 
 import type { CardPanel } from "@/api/schemas/factory";
 import { Markdown } from "@/components/markdown";
+import { BrowserOnly } from "./browser-only";
 import { cn } from "@/lib/utils";
 
 type Page = NonNullable<CardPanel["page"]>;
@@ -17,6 +18,7 @@ export function PageView({ page }: Readonly<{ page: Page }>) {
   const proven = page.lines.filter((line) => line.ok);
   return (
     <div className="grid grid-cols-1 gap-4 text-[13px] break-words">
+      {page.browserOnly && <BrowserOnly why={page.browserOnly} />}
       {page.intro && <Markdown text={page.intro} pictures />}
       <Lines title={t("factory.review.openTitle")} lines={open} />
       <Lines title={t("factory.review.provenTitle")} lines={proven} />

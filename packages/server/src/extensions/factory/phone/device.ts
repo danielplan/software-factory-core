@@ -25,8 +25,6 @@ export type Device = {
   close: () => Promise<void>;
 };
 
-export type Start = (app: App, window: boolean) => Promise<Device>;
-
 export class PhoneProblem extends Error {
   readonly why: Why;
 
@@ -58,8 +56,10 @@ export const command: Command = (file, args, limitMs = 60_000) =>
   });
 
 // Where Expo Go opens the app: the copy's own server, on this computer.
-export const appAddress = ({ port, path }: App): string =>
-  `exp://127.0.0.1:${String(port)}${path && path !== "/" ? `/--${path}` : ""}`;
+export function appAddress({ port, path }: App): string {
+  const page = path && path !== "/" ? `/--${path}` : "";
+  return `exp://127.0.0.1:${String(port)}${page}`;
+}
 
 export const pause = (ms: number) =>
   new Promise<void>((done) => setTimeout(done, ms));

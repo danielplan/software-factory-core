@@ -6,12 +6,7 @@ import { test } from "node:test";
 
 import { Phones } from "../src/extensions/factory/phone/phones.ts";
 import { takeTurn } from "../src/extensions/factory/phone/turn.ts";
-import {
-  computerWith,
-  deviceOf,
-  folderOf,
-  soon,
-} from "./phone-fixtures.ts";
+import { computerWith, deviceOf, folderOf, soon } from "./phone-fixtures.ts";
 
 // Phone apps are tried on a simulator, one at a time, a person first (#996).
 
@@ -31,6 +26,7 @@ test("a person goes first, and an agent that holds it hears so", async () => {
   const folder = folderOf();
   const ask = { folder, pollMs: 5 };
   const holder = await takeTurn({ ...ask, person: false });
+  assert.ok(holder);
   const got: string[] = [];
   const agent = takeTurn({ ...ask, person: false }).then((turn) => {
     got.push("agent");
@@ -40,12 +36,13 @@ test("a person goes first, and an agent that holds it hears so", async () => {
     got.push("person");
     return turn;
   });
-  await soon(() => holder?.wanted() === true);
-  holder?.release();
+  await soon(() => holder.wanted());
+  holder.release();
   const theirs = await person;
   assert.deepEqual(got, ["person"]);
-  assert.equal(theirs?.wanted(), false);
-  theirs?.release();
+  assert.ok(theirs);
+  assert.equal(theirs.wanted(), false);
+  theirs.release();
   (await agent)?.release();
 });
 

@@ -24,7 +24,11 @@ import { ScreensDidNotStart } from "../builder/screens-failed.ts";
 import { shellWithin } from "../builder/shell.ts";
 import { makeTryCopy, removeTryCopy } from "./copy.ts";
 import { phoneSettings } from "./phone-settings.ts";
-import { type Network, thisNetwork, type TryPhone, tryPhone } from "./phone.ts";
+import { type Network, thisNetwork, type TryPhone } from "./phone.ts";
+import type { OnSimulator, SimulatorView } from "./simulator.ts";
+import { addSimulator, openPhone } from "./ways-in.ts";
+import type { Platform } from "../phone/computer.ts";
+import type { Phones } from "../phone/phones.ts";
 import { tryWithOf } from "../builder/page-file.ts";
 import { TRIAL_ENV } from "../../../feedback/trial-board.ts";
 import { closedEnv, setRealAi } from "../../../outside/closed-copy.ts";
@@ -45,6 +49,8 @@ export type TryView = {
   url: string | null;
   // For a phone app, once it runs; none for any other product.
   phone: TryPhone | null;
+  // The phone app on this computer's simulator; none when none can open it.
+  simulator: SimulatorView | null;
   // The version that runs (its commit), so the page shows it is the card's.
   commit: string | null;
   // Why it could not start, in plain words.
@@ -63,6 +69,7 @@ type Entry = {
   // The start under way, so stopping waits for it.
   working: Promise<void> | null;
   timer: NodeJS.Timeout | null;
+  simulator?: OnSimulator;
 };
 
 const idle = (canRun: boolean): TryView => ({
@@ -71,6 +78,7 @@ const idle = (canRun: boolean): TryView => ({
   step: null,
   url: null,
   phone: null,
+  simulator: null,
   commit: null,
   problem: null,
   note: null,
@@ -92,6 +100,8 @@ export type TryItOptions = {
   // This computer's address on the network, and whether devices are let in
   // (the tests give their own).
   network?: () => Network;
+  // This computer's simulators; none: a phone app opens none.
+  phones?: Phones;
   // What it does, which the tests replace: the copy, the start, the situation.
   using?: Partial<{
     copy: typeof makeTryCopy;
@@ -116,7 +126,20 @@ export class TryIts {
   }
 
   view(number: number): TryView {
-    return { ...(this.runs.get(number)?.view ?? idle(this.canRun())) };
+    const entry = this.runs.get(number);
+    return {
+      ...(entry?.view ?? idle(this.canRun())),
+      simulator: entry?.simulator?.view() ?? null,
+    };
+  }
+
+  // The running card's phone app, on a simulator.
+  simulator(number: number, platform: Platform): TryView {
+    const found = this.runs.get(number)?.simulator;
+    if (!found) throw new Refused("Start Try it first.");
+    this.touch(number);
+    found.start(platform);
+    return this.view(number);
   }
 
   // The card's version running: the one there is, else started now (the
@@ -241,33 +264,15 @@ export class TryIts {
     });
     const screen = open.started.find((one) => one.screen);
     entry.view.url = screen ? pageAt(screen.address, made.open) : null;
-    await openPhone(entry, { root, parts, open, network, path: made.open });
+    const copyRun = { root, parts, open, network, path: made.open };
+    await openPhone(entry, copyRun);
+    addSimulator(entry, copyRun, this.options.phones, () => {
+      this.changed(number);
+    });
     entry.view.note = made.problem;
     entry.view.state = "running";
     entry.view.step = null;
   }
-}
-
-// The phone app's way in, closed with the copy.
-async function openPhone(
-  entry: Entry,
-  copy: {
-    root: string;
-    parts: Part[];
-    open: { started: Started[]; stop: () => Promise<void> };
-    network: Network;
-    path: string;
-  },
-): Promise<void> {
-  const { root, parts, open, network, path } = copy;
-  const first = { url: entry.view.url, path };
-  const found = await tryPhone(root, parts, open.started, network, first);
-  if (!found) return;
-  entry.view.phone = found.phone;
-  entry.stop = async () => {
-    await found.close();
-    await open.stop();
-  };
 }
 
 // The check says so when how the AI behaves is what is tried.

@@ -35,6 +35,14 @@ export function tryItRoutes(
       await inReview(number);
       return tries.start(number);
     },
+    "POST /api/kobble/factory/try-it/simulator": async (body) => {
+      const number = numberOf(body);
+      await inReview(number);
+      const { platform } = body as { platform?: unknown };
+      if (platform !== "android" && platform !== "ios")
+        throw new Refused("Say which simulator.");
+      return tries.simulator(number, platform);
+    },
     // Used: the hour starts again.
     "POST /api/kobble/factory/try-it/touch": (body) => {
       tries.touch(numberOf(body));

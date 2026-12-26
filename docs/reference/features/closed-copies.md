@@ -22,6 +22,8 @@ Not covered: programs that are not Node (curl, a Python script, the `claude`
 program itself), UDP, and what a page loads by itself in the browser (a map, a
 font): the frame a prototype is shown in cannot refuse that simply.
 
+A [phone simulator](phone-simulator.md) is closed off by a proxy instead.
+
 ## What a product is told
 
 `FACTORY_OUTSIDE=made-up` and `FACTORY_COPY`. The backend starter picks its

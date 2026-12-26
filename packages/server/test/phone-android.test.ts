@@ -15,26 +15,24 @@ import { computerWith } from "./phone-fixtures.ts";
 
 const MENU = 'text="Continue" resource-id="" bounds="[0,10][100,30]"';
 
+// What adb and the emulator answer, by a word of what was asked.
+const answers = (expoGo: boolean): [string, string][] => [
+  ["start-server", "* daemon started successfully"],
+  ["-list-avds", "INFO | something\nPhone_1\n"],
+  ["getprop", "1\n"],
+  ["pm list", expoGo ? "package:host.exp.exponent" : ""],
+  ["cat /sdcard", MENU],
+];
+
 // adb and the emulator, made up: what was asked, and the answers.
 function madeUp(expoGo: boolean) {
   const asked: string[] = [];
   const spawned: string[][] = [];
+  const known = answers(expoGo);
   const run = (_file: string, args: string[]): Promise<Ran> => {
     const said = args.join(" ");
     asked.push(said);
-    const output = said.includes("start-server")
-      ? "* daemon started successfully"
-      : said.includes("-list-avds")
-        ? "INFO | something\nPhone_1\n"
-        : said.includes("getprop")
-          ? "1\n"
-          : said.includes("pm list")
-            ? expoGo
-              ? "package:host.exp.exponent"
-              : ""
-            : said.includes("cat /sdcard")
-              ? MENU
-              : "";
+    const output = known.find(([word]) => said.includes(word))?.[1] ?? "";
     return Promise.resolve({ ok: true, output });
   };
   // A program that lives until it is killed, as the emulator does.

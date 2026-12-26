@@ -7,6 +7,7 @@
 // never gets it back: once saved, the key only shows as set, and the box
 // leaves the page. Settings › Connections lists every key (ProductKeys),
 // set or not, where a set one can be changed through the same popup.
+// Beside the keys, the phone simulator this computer lacks (phone-setup.tsx).
 
 import { ArrowUpRight, Check, KeyRound, LockKeyhole } from "lucide-react";
 import { useState } from "react";
@@ -25,6 +26,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 
+import { PhoneNeed, usePhone, warns } from "./phone-setup";
+
 type Need = ProductView["setup"][number];
 type Open = { product: ProductView; need: Need };
 
@@ -33,12 +36,13 @@ export function SetupList({ products }: Readonly<{ products: ProductView[] }>) {
   const [open, setOpen] = useState<Open | null>(null);
   // Saved ones leave the list at once; the next state has them as set.
   const [saved, setSaved] = useState<string[]>([]);
+  const phone = usePhone();
   const needs = products.flatMap((product) =>
     product.setup
       .filter((need) => !need.set && !saved.includes(idOf(product, need)))
       .map((need) => ({ product, need })),
   );
-  if (needs.length === 0) return null;
+  if (needs.length === 0 && !warns(phone)) return null;
   return (
     <section
       aria-label={t("factory.setup.title")}
@@ -47,11 +51,14 @@ export function SetupList({ products }: Readonly<{ products: ProductView[] }>) {
       <h2 className="flex items-center gap-2 text-[13px] font-semibold">
         <KeyRound aria-hidden className="size-[15px] text-warning" />
         {t("factory.setup.title")}
-        <span className="text-xs font-normal text-muted-foreground">
-          {t("factory.setup.count", { count: needs.length })}
-        </span>
+        {needs.length > 0 && (
+          <span className="text-xs font-normal text-muted-foreground">
+            {t("factory.setup.count", { count: needs.length })}
+          </span>
+        )}
       </h2>
       <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+        {warns(phone) && <PhoneNeed phone={phone} />}
         {needs.map((one) => (
           <article
             key={idOf(one.product, one.need)}

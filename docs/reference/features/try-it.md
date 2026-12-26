@@ -102,6 +102,9 @@ When the copy stops, Expo Go says by itself that it cannot connect: Kobble
 sends the phone no message of its own. Using the app on the phone does not
 start the hour again.
 
+**Open on the simulator** opens the same version on this computer's
+[phone simulator](phone-simulator.md).
+
 ## It cleans up
 
 The copy stops, with its folder and what its products made beside it

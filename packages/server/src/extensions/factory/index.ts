@@ -40,6 +40,7 @@ import { FACTORY_FLOW } from "./flow-steps.ts";
 import { skillText } from "./skill-text.ts";
 import { factoryPlug } from "./support.ts";
 import { thisComputersPhones } from "./phone/phones.ts";
+import { phoneRoutes } from "./phone/routes.ts";
 import { TryIts } from "./try-it/run.ts";
 import { tryingIn } from "./try-it/trying.ts";
 
@@ -99,12 +100,16 @@ function workOf(host: Host): ConnectedWork {
   });
 }
 
-function historyRoutes(project: string): Record<string, Route> {
+// What the page reads besides the board: the past builds, and this
+// computer's phone simulators.
+function historyRoutes(host: Host): Record<string, Route> {
+  const { project, factory, available } = host;
   const runs = () => readRuns(runsFileIn(copiesFolder(project)));
   return {
     "GET /api/kobble/factory/runs": () => runsView(runs()),
     "GET /api/kobble/factory/history": (_body, url) =>
       buildHistory(runs(), url.searchParams, new Date(), basename(project)),
+    ...phoneRoutes(factory, available, thisComputersPhones()),
   };
 }
 
@@ -125,7 +130,7 @@ export function serve(host: Host): Served {
         ),
       // Whether this Kobble is a copy a card is tried in (try-it/trying.ts).
       "GET /api/kobble/factory/trying": () => ({ trying: tryingIn() }),
-      ...historyRoutes(host.project),
+      ...historyRoutes(host),
       "GET /api/kobble/factory/skill": (_body, url) =>
         skillText(url.searchParams.get("name") ?? ""),
       ...factoryCardRoutes(
@@ -166,7 +171,7 @@ export function serve(host: Host): Served {
     ...following,
     stop: () => {
       following.stop();
-      void tries.stopAll();
+      void tries.stopAll().then(() => thisComputersPhones().closeAll());
     },
   };
 }
@@ -177,6 +182,7 @@ const triesOf = (host: Host) =>
     project: host.project,
     factory: host.factory,
     available: host.available,
+    phones: thisComputersPhones(),
     // The tab "Try it" opens starts the copy itself: the card follows.
     onChange: () => {
       host.changed("try-it");

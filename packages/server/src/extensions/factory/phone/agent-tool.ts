@@ -2,6 +2,7 @@
 // browser. The simulator starts on the first call and closes with the step.
 // Its description is all the agent reads about it.
 
+import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -124,7 +125,7 @@ type Phone = ReturnType<typeof sessionOf>;
 
 const point = { x: z.number(), y: z.number() };
 
-function register(server: McpServer, phone: Phone, asked: ToolAsked): void {
+function looking(server: McpServer, phone: Phone, asked: ToolAsked): void {
   server.registerTool(
     "open",
     {
@@ -160,6 +161,7 @@ function register(server: McpServer, phone: Phone, asked: ToolAsked): void {
         asked.runFolder,
         `issue-${String(asked.card)}-phone-${name}.png`,
       );
+      mkdirSync(asked.runFolder, { recursive: true });
       const saved = await phone.call("mobile_save_screenshot", {
         saveTo: file,
       });
@@ -168,6 +170,9 @@ function register(server: McpServer, phone: Phone, asked: ToolAsked): void {
         : { content: [...shown.content, ...text(`Saved: ${file}`).content] };
     },
   );
+}
+
+function acting(server: McpServer, phone: Phone): void {
   server.registerTool(
     "tap",
     { description: "Taps the screen at a point.", inputSchema: point },
@@ -215,7 +220,8 @@ export async function startPhoneTool(asked: ToolAsked): Promise<PhoneTool> {
   const phone = sessionOf(asked);
   const server = await localMcp("phone", () => {
     const tools = new McpServer({ name: "phone", version: "1.0.0" });
-    register(tools, phone, asked);
+    looking(tools, phone, asked);
+    acting(tools, phone);
     return tools;
   });
   return {

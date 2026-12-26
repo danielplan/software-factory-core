@@ -4,6 +4,8 @@
 
 import { z } from "zod";
 
+import { simulatorSchema } from "./phone.ts";
+
 import { mergingSchema } from "./work.ts";
 
 import {
@@ -194,6 +196,8 @@ export const cardPanelSchema = z.object({
         z.object({ ok: z.boolean(), text: z.string(), body: z.string() }),
       ),
       after: z.string(),
+      // A phone app tried without a simulator, and why.
+      browserOnly: z.enum(["setup", "memory", "own-build"]).optional(),
     })
     .nullable(),
   proven: provenSchema.nullable(),
@@ -245,6 +249,8 @@ export const tryItViewSchema = z.object({
   url: z.string().nullable(),
   // For a phone app that runs; none for any other product.
   phone: tryPhoneSchema.nullable(),
+  // That app on this computer's simulator; none when none can open it.
+  simulator: simulatorSchema.nullable().optional(),
   commit: z.string().nullable(),
   problem: z.string().nullable(),
   note: z.string().nullable(),

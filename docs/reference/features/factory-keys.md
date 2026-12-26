@@ -20,6 +20,8 @@ page never gets the value back: a key that is set leaves the list.
 **Settings › Connections › Product keys** lists every key, set or not;
 **Change** opens the same popup, and a new key replaces the one saved.
 
+**Needs setup** also holds a missing [phone simulator](phone-simulator.md).
+
 - The builder never pushes to main and never skips the git hooks. It merges
   only with Auto-merge or your Merge, only its own pull request, and
   only once every check passes on the newest main.

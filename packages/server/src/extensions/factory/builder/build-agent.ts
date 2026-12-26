@@ -82,13 +82,7 @@ export async function buildAgent(
     situations: tryItOf(copy.path, available).length > 0,
     ...(options.wait ? { wait: options.wait } : {}),
   });
-  const phone = await turnPhone({
-    phones: options.phones,
-    need: turn.phone,
-    copy: copy.path,
-    card: card.number,
-    onActivity,
-  });
+  const phone = await phoneFor(options, turn, copy.path);
   const stop = () => options.claude.interrupt?.(turn.conversation.id);
   try {
     return await holds.turn(card.number, stop, () =>
@@ -121,6 +115,12 @@ export async function buildAgent(
     await tools.close();
   }
 }
+
+const phoneFor = (
+  { phones }: JobsOptions,
+  { card, phone, onActivity }: AgentTurn,
+  copy: string,
+) => turnPhone({ phones, need: phone, copy, card: card.number, onActivity });
 
 // What the turn is told: its task, with the card's explorations, drawings and
 // screenshots saved where the session reads them, and the settings its copy

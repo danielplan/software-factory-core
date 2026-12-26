@@ -1,0 +1,44 @@
+{
+  "name": "Simulatore di telefono",
+  "warning": "Le app per telefono vengono provate solo nel browser finché non lo configuri.",
+  "about": "Con il simulatore la fabbrica prova la tua app su un telefono in questo computer, e puoi aprirvi la versione di una scheda. Kobble non installa nulla da sé.",
+  "kind": {
+    "android": "Android",
+    "ios": "iPhone"
+  },
+  "size": {
+    "android": "Circa 15 GB di disco per Android Studio e un telefono, con il contratto di licenza dell'Android SDK. Expo Go sul telefono: circa 220 MB, licenza MIT. Il controllo del telefono (mobile-mcp, Apache 2.0, pochi MB) viene scaricato al primo uso.",
+    "ios": "Circa 20 GB di disco per Xcode e un simulatore, con il contratto di Apple per Xcode e gli SDK. Expo Go su di esso: circa 220 MB, licenza MIT. Il controllo del telefono (mobile-mcp, Apache 2.0, pochi MB) viene scaricato al primo uso."
+  },
+  "step": {
+    "sdk": "Installa Android Studio da [developer.android.com/studio](https://developer.android.com/studio). Porta con sé l'Android SDK e il suo emulatore.",
+    "avd": "In Android Studio apri **Device Manager** e aggiungi un telefono, per esempio un Pixel.",
+    "kvm": "Dai al tuo utente la virtualizzazione del computer: esegui `sudo usermod -aG kvm $USER`, poi esci e rientra.",
+    "xcode": "Installa Xcode dal Mac App Store, aprilo una volta per accettare la licenza e aggiungi un simulatore iOS in Settings › Components.",
+    "expoGo": {
+      "android": "Metti Expo Go sul telefono una volta: nella cartella dell'app esegui `npx expo start --android`, poi chiudi il telefono quando appare l'app.",
+      "ios": "Metti Expo Go sul simulatore una volta: nella cartella dell'app esegui `npx expo start --ios`, poi chiudilo quando appare l'app."
+    }
+  },
+  "ready": "Pronto: il simulatore si è avviato.",
+  "why": {
+    "expo-go": "Expo Go non è sul telefono.",
+    "no-boot": "È installato, ma il telefono non ha finito di avviarsi.",
+    "other": "È installato, ma non ha funzionato."
+  },
+  "check": "Controlla di nuovo",
+  "checking": "Il telefono si avvia…",
+  "notHere": "Non su questo computer",
+  "open": "Apri nel simulatore",
+  "which": "Quale telefono?",
+  "waiting": "In attesa: il simulatore è in uso su questo computer.",
+  "starting": "Avvio del telefono e dell'app. Ci vogliono uno o due minuti.",
+  "opened": "L'app è aperta sul telefono sul tuo schermo.",
+  "memory": "Ora non c'è abbastanza memoria libera per il simulatore. Chiudi qualcosa o usa la versione web.",
+  "only": {
+    "setup": "Provata solo nel browser: il simulatore non è configurato.",
+    "memory": "Provata solo nel browser: non c'era abbastanza memoria libera per il simulatore.",
+    "own-build": "Provata solo nel browser: questa app richiede parti proprie, che il simulatore non sa ancora aprire."
+  },
+  "how": "Come configurarlo"
+}

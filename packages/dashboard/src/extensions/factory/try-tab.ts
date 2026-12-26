@@ -3,6 +3,7 @@
 // What it shows is worked out here; the screen is try-page.tsx.
 
 import type { TryItView, TryPhone } from "../../api/schemas/factory.ts";
+import type { SimulatorView } from "../../api/schemas/phone.ts";
 
 export const tryTabPath = (number: number): string =>
   `/factory/try/${String(number)}`;
@@ -19,7 +20,7 @@ export type TryTab =
   | { show: "stopped" }
   | { show: "there"; url: string }
   // A phone app: the tab stays, with its code and the web versions.
-  | { show: "phone"; phone: TryPhone };
+  | { show: "phone"; phone: TryPhone; simulator?: SimulatorView };
 
 // `asked`: what the tab's own press was answered, null while it waits. Until
 // then whatever the view says may be from before the press (a failure of the
@@ -33,8 +34,10 @@ export function tryTabOf(
   return view ? ofView(view) : { show: "starting", step: null };
 }
 
-function ofView({ state, step, url, phone, problem }: TryItView): TryTab {
-  if (state === "running" && phone !== null) return { show: "phone", phone };
+function ofView(view: TryItView): TryTab {
+  const { state, step, url, phone, simulator, problem } = view;
+  if (state === "running" && phone !== null)
+    return { show: "phone", phone, ...(simulator ? { simulator } : {}) };
   if (state === "failed") return { show: "failed", problem: problem ?? "" };
   if (state === "running" && url !== null) return { show: "there", url };
   if (state === "idle") return { show: "stopped" };

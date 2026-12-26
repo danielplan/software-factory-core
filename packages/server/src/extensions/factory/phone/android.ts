@@ -63,40 +63,13 @@ export async function startAndroid(
     .find((line) => /^[\w.-]+$/.test(line));
   if (!avd) throw new PhoneProblem("other", "There is no virtual phone.");
   const door = await openOutDoor(new Set(app.ports));
-  const child = on.spawn(
-    emulator,
-    [
-      ...["-avd", avd, "-read-only", "-port", String(CONSOLE_PORT)],
-      ...["-no-snapshot-save", "-no-boot-anim", "-no-audio"],
-      ...["-http-proxy", `http://127.0.0.1:${String(door.port)}`],
-      ...(window ? [] : ["-no-window"]),
-    ],
-    { stdio: ["ignore", "pipe", "pipe"], windowsHide: true },
-  );
-  const said = tailOf(child);
-  const closed = new Promise<void>((done) => {
-    child.once("exit", () => {
-      done();
-    });
-    child.once("error", () => {
-      done();
-    });
-  });
-  const kill = () => {
-    if (child.pid !== undefined) void stopTree(child.pid);
-  };
-  process.once("exit", kill);
+  const running = emulatorOf(on, emulator, avd, door.port, window);
   let over = false;
   const close = async () => {
     if (over) return;
     over = true;
-    process.removeListener("exit", kill);
     await phone(["emu", "kill"], 15_000);
-    const gone = await Promise.race([
-      closed.then(() => true),
-      pause(30_000).then(() => false),
-    ]);
-    if (!gone) kill();
+    await running.stop();
     door.close();
     if (woke) await on.run(adb, ["kill-server"], 15_000);
   };
@@ -104,11 +77,13 @@ export async function startAndroid(
     platform: "android",
     id: avd,
     open: () => openApp(on, phone, app),
-    onClosed: (then) => void closed.then(then),
+    onClosed: (then) => {
+      void running.closed.then(then);
+    },
     close,
   };
   try {
-    await booted(on, phone, closed, said);
+    await booted(on, phone, running);
     const go = await phone(["shell", "pm", "list", "packages", EXPO_GO]);
     if (!go.output.includes(`package:${EXPO_GO}`))
       throw new PhoneProblem("expo-go", "Expo Go is not installed on it.");
@@ -122,6 +97,60 @@ export async function startAndroid(
 
 type Phone = (args: string[], limit?: number) => ReturnType<Command>;
 
+type Running = {
+  closed: Promise<void>;
+  ended: () => boolean;
+  // What it said last, for why it did not start.
+  said: () => string;
+  // Waits for it to end, and ends it with all it started when it does not.
+  stop: () => Promise<void>;
+};
+
+function emulatorOf(
+  on: Android,
+  emulator: string,
+  avd: string,
+  door: number,
+  window: boolean,
+): Running {
+  const child = on.spawn(
+    emulator,
+    [
+      ...["-avd", avd, "-read-only", "-port", String(CONSOLE_PORT)],
+      ...["-no-snapshot-save", "-no-boot-anim", "-no-audio"],
+      ...["-http-proxy", `http://127.0.0.1:${String(door)}`],
+      ...(window ? [] : ["-no-window"]),
+    ],
+    { stdio: ["ignore", "pipe", "pipe"], windowsHide: true },
+  );
+  let over = false;
+  const closed = new Promise<void>((done) => {
+    const end = () => {
+      over = true;
+      done();
+    };
+    child.once("exit", end);
+    child.once("error", end);
+  });
+  const kill = () => {
+    if (child.pid !== undefined) stopTree(child.pid);
+  };
+  process.once("exit", kill);
+  return {
+    closed,
+    ended: () => over,
+    said: tailOf(child),
+    stop: async () => {
+      process.removeListener("exit", kill);
+      const gone = await Promise.race([
+        closed.then(() => true),
+        pause(30_000).then(() => false),
+      ]);
+      if (!gone) kill();
+    },
+  };
+}
+
 function tailOf(child: ChildProcess): () => string {
   let text = "";
   for (const stream of [child.stdout, child.stderr])
@@ -134,18 +163,21 @@ function tailOf(child: ChildProcess): () => string {
 async function booted(
   on: Android,
   phone: Phone,
-  closed: Promise<void>,
-  said: () => string,
+  running: Running,
 ): Promise<void> {
-  let ended = false;
-  void closed.then(() => (ended = true));
   const until = Date.now() + BOOT_MS;
-  while (Date.now() < until && !ended) {
-    const ready = await phone(["shell", "getprop", "sys.boot_completed"], 30_000);
+  while (Date.now() < until && !running.ended()) {
+    const ready = await phone(
+      ["shell", "getprop", "sys.boot_completed"],
+      30_000,
+    );
     if (ready.output.trim() === "1") return;
     await pause(on.pollMs);
   }
-  throw new PhoneProblem("no-boot", said() || "It did not finish starting.");
+  throw new PhoneProblem(
+    "no-boot",
+    running.said() || "It did not finish starting.",
+  );
 }
 
 // Expo Go, closed and opened on the app, over the ports of the copy; its

@@ -4,9 +4,16 @@ import { test } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
-import { pageText, writePage } from "../src/extensions/factory/builder/page-file.ts";
+import {
+  pageText,
+  writePage,
+} from "../src/extensions/factory/builder/page-file.ts";
 import { readPage } from "../src/extensions/factory/builder/page.ts";
 import { Phones } from "../src/extensions/factory/phone/phones.ts";
+import {
+  pageMark,
+  reviewedOf,
+} from "../src/extensions/factory/builder/review-note.ts";
 import { phoneAppOf, turnPhone } from "../src/extensions/factory/phone/step.ts";
 import { computerWith, deviceOf, folderOf } from "./phone-fixtures.ts";
 
@@ -17,7 +24,8 @@ const PART = {
   name: "App",
   area: "products" as const,
   does: "",
-  type: "screen",
+  type: "screen" as const,
+  start: "auto" as const,
   dependsOn: [],
   phone: "expo-go" as const,
 };
@@ -83,10 +91,7 @@ test("starts the simulator on the first call and closes it with the step", async
     "mobile_click_on_screen_at_coordinates",
     { device: "made-up", x: 1, y: 2 },
   ]);
-  assert.match(
-    String(called.at(-1)?.[1].saveTo),
-    /issue-7-phone-list\.png$/,
-  );
+  assert.match(String(called.at(-1)?.[1].saveTo), /issue-7-phone-list\.png$/);
   assert.deepEqual(lines, ["Opening the app on the phone simulator"]);
   await client.close();
   await phone.close();
@@ -120,4 +125,12 @@ test("a step without a phone app gets nothing", async () => {
     onActivity: () => {},
   });
   assert.equal(phone.mcp, null);
+});
+
+test("the review note keeps the word about the simulator", () => {
+  const page = readPage(
+    "- [ ] It scrolls\n\n<!-- software-factory:phone-browser-only memory -->",
+  );
+  const note = pageMark({ page, word: "needs you" });
+  assert.equal(reviewedOf(note)?.page.browserOnly, "memory");
 });

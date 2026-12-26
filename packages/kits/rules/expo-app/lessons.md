@@ -54,8 +54,8 @@ Traps met in Expo and React Native apps, and what to do about them.
 - In Node 24, `localhost` may resolve to the IPv6 address first, which
   Android's host bridge cannot reach: start Node with
   `--dns-result-order=ipv4first`, or write `127.0.0.1`.
-- Restarting an Android emulator clears `adb reverse`: set it again, and
-  check the bundle's address, not only that the server answers.
+- Expo Go shows its developer menu over an app it opens for the first time:
+  press Continue, then Back, before looking at the screen.
 - adb's background service can get stuck: commands hang or fail at once with
   "cannot connect to daemon", and `adb kill-server` cannot reach it. Stopping
   every adb process does; the next command starts a fresh one. Give each adb

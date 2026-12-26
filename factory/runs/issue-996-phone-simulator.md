@@ -41,4 +41,23 @@ Expo Go opens with its developer menu: tap Continue, then Back.
 
 ## Where it stands
 
-Step 1 done (try-out). Next: the server's phone folder.
+All three steps are built. Docs: [the phone simulator](../../docs/reference/features/phone-simulator.md),
+decision 0996.
+
+Seen: the real stack (emulator, door, Expo Go, mobile-mcp) with a test app, by a script; in the
+running page the warning after a real start failed (Expo Go missing on the device), its popup
+also at 375 px, and Not on this computer. The card page's line and Try it's simulator states were
+seen with mocked answers.
+
+Board gallery: its cards are an exploration's board, which this does not change; the card page's
+new line is on the demo's review card #900 (`scripts/kobble-demo-board.ts`).
+
+Not proven: the iPhone path (no Mac); a full card from To do to Review by a running factory;
+Open on the simulator with a visible window; the warning leaving after a real start, in the page;
+German and Italian screens; the iPhone memory figure and the popup's sizes are estimates.
+
+## Noticed
+
+- `packages/dashboard/.env` and `packages/server/.env` have no example file a copy could use.
+- On an Android 17 emulator, Expo Go's own `fetch` to `10.0.2.2` behind the proxy never
+  answered (cause unknown); the copy's settings use `localhost`, which works.

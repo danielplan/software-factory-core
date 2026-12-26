@@ -46,7 +46,7 @@ export function TryPage({ number }: Readonly<{ number: number }>) {
         {title && ` ${title}`}
       </h1>
       {tab.show === "phone" ? (
-        <PhoneTry phone={tab.phone} />
+        <PhoneTry number={number} phone={tab.phone} simulator={tab.simulator} />
       ) : (
         <Said tab={tab} />
       )}
@@ -99,6 +99,14 @@ function Failure({ children }: Readonly<{ children: ReactNode }>) {
   );
 }
 
+const STARTING = new Set(["waiting", "starting"]);
+
+// Sooner while a simulator starts.
+const everyOf = (view: TryItView | undefined): number | false =>
+  STARTING.has(view?.simulator?.state ?? "")
+    ? EVERY_MS
+    : (POLL[view?.state ?? "idle"] ?? false);
+
 // Presses Try it once for this tab, then asks again while the copy starts.
 function useTryTab(number: number): TryTab {
   const path = `/api/kobble/factory/try-it?number=${String(number)}`;
@@ -120,7 +128,7 @@ function useTryTab(number: number): TryTab {
   const query = useQuery({
     ...readOf(path, tryItViewSchema),
     enabled: asked !== null && asked.problem === null,
-    refetchInterval: (read) => POLL[read.state.data?.state ?? "idle"] ?? false,
+    refetchInterval: (read) => everyOf(read.state.data),
   });
   return tryTabOf(query.data ?? null, asked);
 }

@@ -57,7 +57,7 @@ export function writePhoneMark(
   writePage(
     copy,
     card,
-    `${text.replace(PHONE_MARK, "")}\n\n<!-- software-factory:phone-browser-only ${why} -->`,
+    `${text.replace(PHONE_MARK, "").trimEnd()}\n\n<!-- software-factory:phone-browser-only ${why} -->`,
   );
 }
 

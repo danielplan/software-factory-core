@@ -7,10 +7,11 @@ import { createServer, request as ask } from "node:http";
 import { connect, type AddressInfo } from "node:net";
 import { networkInterfaces } from "node:os";
 
-// The addresses that are this computer, from inside the simulator too.
+// The addresses that are this computer. The emulator turns its own name for
+// it (the host alias) into 127.0.0.1 before it asks.
 function isThisComputer(host: string): boolean {
   const name = host.replace(/^\[|\]$/g, "").toLowerCase();
-  if (["localhost", "10.0.2.2", "::1"].includes(name)) return true;
+  if (["localhost", "::1"].includes(name)) return true;
   if (name.startsWith("127.")) return true;
   return Object.values(networkInterfaces())
     .flat()

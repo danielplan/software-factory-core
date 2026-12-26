@@ -97,10 +97,14 @@ export class Phones {
       (one) => one.missing.length === 0 && one.state !== "broken",
     );
     if (!found) return { why: "setup" };
-    const room = (this.options.memory ?? availableMemory)();
-    return room >= NEEDED[found.platform]
+    return this.hasRoom(found.platform)
       ? { platform: found.platform }
       : { why: "memory" };
+  }
+
+  // Whether there is memory enough for it now.
+  hasRoom(platform: Platform): boolean {
+    return (this.options.memory ?? availableMemory)() >= NEEDED[platform];
   }
 
   dismiss(): void {

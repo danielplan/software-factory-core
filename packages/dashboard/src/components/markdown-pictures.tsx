@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { useDiagram } from "@/lib/diagram";
 import { cardPictureSrc, mermaidOf } from "@/lib/card-picture";
+import { cn } from "@/lib/utils";
 
 export function CardPicture({
   src,
@@ -30,6 +31,9 @@ export function CardPicture({
       </span>
     );
   const shown = inProject(address);
+  // A phone's picture (the "phone" tool names them) is shown as tall as a
+  // phone, never stretched to the width.
+  const phone = /-phone-[a-z0-9-]*\.png/.test(src ?? "");
   return (
     <Dialog>
       <DialogTrigger
@@ -44,7 +48,10 @@ export function CardPicture({
           onError={() => {
             setLost(true);
           }}
-          className="block h-auto max-h-[300px] max-w-full rounded-lg border border-line-soft"
+          className={cn(
+            "block h-auto max-w-full rounded-lg border border-line-soft",
+            phone ? "max-h-[420px] w-auto" : "max-h-[300px]",
+          )}
         />
       </DialogTrigger>
       <DialogContent
@@ -59,7 +66,12 @@ export function CardPicture({
           <img
             src={shown}
             alt={alt ?? ""}
-            className="max-h-[calc(100vh-4rem)] w-[min(1100px,calc(100vw-4rem))] rounded-lg bg-card object-contain"
+            className={cn(
+              "max-h-[calc(100vh-4rem)] rounded-lg bg-card object-contain",
+              phone
+                ? "w-auto max-w-[calc(100vw-4rem)]"
+                : "w-[min(1100px,calc(100vw-4rem))]",
+            )}
           />
         </DialogClose>
       </DialogContent>
