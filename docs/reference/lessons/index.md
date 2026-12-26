@@ -105,3 +105,5 @@ feature's rule is no lesson: it belongs on its [feature page](../features/index.
   product, a copy the owner opens is a copy, a tab opens at the press.
 - [The scratch folder](checks-and-scratch.md): checks.
 - [Tests side by side](tests-side-by-side.md), [temporary folders](tests-temporary-folders.md), [a component](testing-a-component.md).
+- [A job on several cards](a-job-on-several-cards.md): a card's working copy
+  may not exist on this computer yet.
