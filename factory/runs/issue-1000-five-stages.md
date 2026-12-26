@@ -48,3 +48,38 @@ told. Found = runs of five that reported it.
 - `npm run test:file` runs its files in one process, where `trial-board.test.ts`
   leaks `KOBBLE_TRIAL` into `support-kobble.test.ts` (on main too; the full
   run gives each file its own process).
+
+## Feature check (2026-12-26)
+
+Real AI (Mimic, Bolt, Parcel, looking back) in the copy's demo project. Made
+there: card #916 (built and merged), a persona Henrike, tests T-0004 to
+T-0006 and their signals, one looking-back finding (S-0021). Stand-ins, both
+removed afterwards: the local code host's releases answered like GitHub's (tags,
+merged requests, workflow runs), and one made-up odd run of #916 added to the
+demo's build-runs.json.
+
+### Journeys
+
+1. **Plan a run without a question.** Plan, change in words, reload (nothing
+   kept), then with no personas: a new one suggested, added on Send; the days,
+   findings and signals came in.
+   ![new persona in the plan](factory/runs/issue-1000-check-newpersona.png)
+2. **A question, and two people.** Title is the question, the answer under it.
+   ![two people](factory/runs/issue-1000-check-two-run.png)
+3. **A card to Done, then looking back.** First run of #916: nothing found,
+   nothing shown. With the odd run: the finding on the card and in Signals.
+   ![on the card](factory/runs/issue-1000-check-lookback.png)
+4. **Shipping** (stand-in GitHub): pack, change in words, type a number, merge
+   more and pack again, ship, running, failed, Run again, two workflows, may
+   not run again, release hook failed.
+   ![failed](factory/runs/issue-1000-check-failed.png)
+5. **Every page** in en, de and it at 1440, 1280 and 390: no sideways overflow,
+   no console errors.
+
+### Later
+
+- Settings, Advanced: Looking back is the last card; the sketch drew it first.
+- A persona Mimic suggests shows a town under the name, the others a role.
+- Italian, a test's line reads "su l'app" (on main too).
+- A link `/factory?card=44` does not open the card; `?open=44` is what the page
+  reads (on main too).
