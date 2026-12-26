@@ -17,6 +17,7 @@ import { stopTree } from "@software-factory/launcher";
 import { qrOf } from "../qr.ts";
 import { runningFrom } from "./adopt.ts";
 import { changedRun } from "./mode-change.ts";
+import { prototypeSetup } from "./mode-setup.ts";
 import { OneAtATime } from "./one-at-a-time.ts";
 import { endStrays, keepStartLog } from "./strays.ts";
 import { tryStart } from "./mode-trial.ts";
@@ -127,7 +128,7 @@ export class PrototypeMode {
   // The start command the project names (written by the team, or worked
   // out by Doodle's build, kept as "tinker"), and who worked it out; none when there is none.
   startOf(): { command: string; by: "tinker" | null } | null {
-    const prototype = this.setupOf();
+    const prototype = prototypeSetup(this.options.root);
     return prototype
       ? { command: prototype.start, by: prototype.by ?? null }
       : null;
@@ -136,7 +137,7 @@ export class PrototypeMode {
   // Whether the project says how to start a prototype again from fresh
   // data (its reset command in factory.json).
   canStartOver(): boolean {
-    return this.setupOf()?.reset !== undefined;
+    return prototypeSetup(this.options.root)?.reset !== undefined;
   }
 
   // The situation a version runs in, or is being made for: the one last
@@ -154,17 +155,6 @@ export class PrototypeMode {
   // Switches a version to a situation (switch-to.ts).
   switchTo(idea: string, version: string, s: string): Promise<VersionRun> {
     return switchVersionTo(this, idea, version, s);
-  }
-
-  // The company file's prototype commands; none when it names none or
-  // cannot be read.
-  private setupOf() {
-    try {
-      return companyOf(this.options.root).prototype ?? null;
-    } catch (error) {
-      if (error instanceof Refused) return null;
-      throw error;
-    }
   }
 
   // Starts the version with the project's start command, in its copy (made
@@ -213,7 +203,7 @@ export class PrototypeMode {
   }
 
   private async againNow(idea: string, version: string): Promise<VersionRun> {
-    const reset = this.setupOf()?.reset;
+    const reset = prototypeSetup(this.options.root)?.reset;
     if (!reset)
       throw new Refused(
         "This prototype cannot start over: the project has no reset command (prototype.reset in factory.json).",
@@ -380,7 +370,11 @@ export class PrototypeMode {
       keepStartLog(copy.folder, `start command ended (code ${String(code)})`);
       const run = this.runOf(idea, version);
       const { change, crashed } = endedChange(run, code, lines);
-      if (change) this.set(idea, version, change);
+      // Every change there is says it failed: its mock server ends with it.
+      if (change) {
+        this.mocks.stop(key);
+        this.set(idea, version, change);
+      }
       if (crashed)
         for (const listener of this.listeners)
           listener.crashed?.(idea, version);
