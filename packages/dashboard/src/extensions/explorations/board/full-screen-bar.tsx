@@ -65,7 +65,7 @@ export function FullScreenBar({
 }>) {
   const t = useTranslation().t;
   return (
-    <header className="flex flex-none flex-wrap items-center gap-2 border-b border-border px-3.5 py-2 lg:flex-nowrap max-sm:gap-1.5 max-sm:p-2">
+    <header className="@container/bar flex flex-none flex-wrap items-center gap-2 border-b border-border px-3.5 py-2 lg:flex-nowrap max-sm:gap-1.5 max-sm:p-2">
       <Quiet
         words={t("explore.full.leaveHint")}
         label={t("explore.full.leave")}

@@ -111,12 +111,14 @@ export function ShownMenu({
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
         title={t("explore.card.show")}
+        aria-label={`${t("explore.card.show")}: ${now.name}`}
         className="inline-flex h-7 max-w-[220px] min-w-0 items-center gap-1.5 rounded-[7px] pr-1.5 pl-[3px] text-xs font-medium hover:bg-hover data-[state=open]:bg-hover"
       >
         <span className="grid size-[22px] flex-none place-items-center rounded-[7px] bg-wash text-wash-foreground">
           <AddressIcon address={now} className="size-3.5" />
         </span>
-        <span className="truncate">{now.name}</span>
+        {/* Its icon alone where the title and Doodle's line need the room. */}
+        <span className="truncate @max-5xl/bar:hidden">{now.name}</span>
         <ChevronsUpDown aria-hidden className="size-3 flex-none" />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>

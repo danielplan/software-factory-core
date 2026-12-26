@@ -11,7 +11,8 @@ Why: [decision 1054](../../decisions/1054-real-backend-only-the-new-is-mocked.md
 `prototype.start` is told `FACTORY_MOCKS_URL`, the address of a small server
 Kobble starts beside the prototype. The command starts the product's backend in
 the copy, points the app's backend address at that URL and prints
-`FACTORY_BACKEND_URL=<the backend's address>`. The mock server answers what is
+`FACTORY_BACKEND_URL=<the backend's address>`. Run the backend in its watch mode, or a change to it shows only after **Start
+over**. The mock server answers what is
 mocked and passes everything else on, WebSockets too. A backend that does not
 answer says so (502); it is never quietly mocked. With no
 `FACTORY_BACKEND_URL`, the list says the whole backend is mocked.

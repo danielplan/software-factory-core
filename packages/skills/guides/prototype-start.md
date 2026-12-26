@@ -57,7 +57,8 @@ person you work for is not a developer and is never asked for anything.
   factory opens that page and says so on the prototype when either is in the
   way.
 - **Run the real backend, when the product has one**, started in the copy
-  on the copy's own data, and print a line before `FACTORY_URL=`:
+  on the copy's own data and in its watch mode (a change to it shows without
+  a restart), and print a line before `FACTORY_URL=`:
   `FACTORY_BACKEND_URL=http://127.0.0.1:<its port>`. Point the app's backend
   address (the setting its pages and its server call it at) at
   `$FACTORY_MOCKS_URL` instead: Kobble answers there what the prototype

@@ -72,7 +72,8 @@ export function readyWords(started: Started, branch: string): string {
 // files Kobble serves and lists (prototypes/mocks/).
 function mockWords(): string {
   return [
-    "Use the real backend. Mock only what is new, unless its answer is what they are trying.",
+    "Use the real backend. Mock only what is new, unless its answer is what they are trying:",
+    "such an answer (a price, a free slot) is built in the product's own backend, in the copy, with a test, never in a mock or in the app.",
     "A mock is a file in the copy's `prototype-mocks/` folder, one for each request the backend does not know yet:",
     '`export default { name: "Saving a note", request: "PUT /api/orders/:id/note", takes: "{ note }", gives: "the note",',
     'notYet: "The daily report doesn\'t know it yet.", answer: ({ params, query, body, headers, memory, real }) => ({ status: 200, body }) };`.',
