@@ -17,21 +17,21 @@ an area of Kobble, brought by an [extension](how-kobble-is-built.md).
 
 ```mermaid
 flowchart LR
-  S[Signals<br/>what was heard] --> E[Explorations<br/>Doodle]
+  S[Signals<br/>what was heard] --> E[Planning<br/>Doodle]
   E -->|hand-off: a card in To do| F[Factory board<br/>Bolt builds]
   F -->|pull request| R[Review<br/>the team]
-  R -->|merged| L[Releases<br/>numbers and notes]
+  R -->|merged| L[Shipping<br/>Parcel]
   P[Testing<br/>Mimic lives a few days as a persona] --> S
 ```
 
 1. **Signals.** What the live app reports, what people post on the feedback
    board, and what personas find while living a few days in the app. Each signal is
    a bug, an idea or a question. See [Signals](../reference/features/signals.md).
-2. **Explorations.** The team thinks an idea through with **Doodle**, the
+2. **Planning.** The team thinks an idea through with **Doodle**, the
    explorer, on a whiteboard. Doodle builds it too, in the same chat, as a
    prototype in the real app, with variants to click through. When the team
    agrees on one, Doodle hands it off. See
-   [Explorations](../reference/features/explorations.md).
+   [Planning](../reference/features/explorations.md).
 3. **The Factory board.** The hand-off is a short card in **To do** on the
    team's board: that is the go-ahead. There is no planning stage
    ([decision 0002](../decisions/0002-no-planning-stage.md)). **Bolt**, the
@@ -40,7 +40,7 @@ flowchart LR
 4. **Review.** The team reviews the pull request and merges it. The builder
    answers comments on the same branch; it never merges, unless the team
    chose Auto-merge and everything on the card is proven.
-5. **Releases.** The Releases page turns what was merged into a numbered
+5. **Shipping.** Parcel turns what was merged into a numbered
    release, with notes written from the pull requests. See
    [Releases](../reference/features/releases.md).
 

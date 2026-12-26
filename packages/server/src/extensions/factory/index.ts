@@ -38,6 +38,7 @@ import { boardIdeas, columnOf, factoryView } from "./factory-view.ts";
 import { PastBuilds } from "./past-builds.ts";
 import { FACTORY_FLOW } from "./flow-steps.ts";
 import { skillText } from "./skill-text.ts";
+import { lookingBackOf } from "./looking-back/index.ts";
 import { factoryPlug } from "./support.ts";
 import { TryIts } from "./try-it/run.ts";
 import { tryingIn } from "./try-it/trying.ts";
@@ -67,7 +68,7 @@ export const extension = defineExtension({
 });
 
 // The factory's own report to Kobble's board, following the team's switch.
-function toKobbleOf(host: Host) {
+function toKobbleOf(host: Host, byItself: () => boolean) {
   return kobbleSender({
     board: new FeedbackBoard(
       host.kobbleHome(),
@@ -75,13 +76,13 @@ function toKobbleOf(host: Host) {
     ),
     words: () => teamWordsOf(host.project, host.factory),
     version: CORE_VERSION,
-    byItself: () => host.plug("kobbleSending")?.byItself() ?? true,
+    byItself,
   });
 }
 
 // The board work, with what it tells the page: the whole state changed, or
 // one card's line did.
-function workOf(host: Host): ConnectedWork {
+function workOf(host: Host, sends: () => boolean): ConnectedWork {
   return new ConnectedWork({
     project: host.project,
     claude: host.claude,
@@ -92,7 +93,7 @@ function workOf(host: Host): ConnectedWork {
     boards: host.slots.tasks,
     signals: () => host.plug("signals"),
     ideas: () => host.plug("ideas"),
-    toKobble: toKobbleOf(host),
+    toKobble: toKobbleOf(host, sends),
     ...(host.builderBrowser ? { browser: host.builderBrowser } : {}),
   });
 }
@@ -107,23 +108,18 @@ function historyRoutes(project: string): Record<string, Route> {
 }
 
 export function serve(host: Host): Served {
-  const work = workOf(host);
+  const lookingBack = lookingBackOf(host);
+  const work = workOf(host, lookingBack.sends);
   const tries = triesOf(host);
   const offer = workOffer(work, new PastBuilds(host.cards), host);
   const following = followed(host, work);
   return {
     routes: {
-      "GET /api/kobble/factory": () =>
-        kept(() =>
-          factoryView(
-            work.view(),
-            { ideas: host.plug("ideas"), signals: host.plug("signals") },
-            work.hostOrNull()?.merge !== undefined,
-          ),
-        ),
+      ...boardRoute(host, work),
       // Whether this Kobble is a copy a card is tried in (try-it/trying.ts).
       "GET /api/kobble/factory/trying": () => ({ trying: tryingIn() }),
       ...historyRoutes(host.project),
+      ...lookingBack.routes,
       "GET /api/kobble/factory/skill": (_body, url) =>
         skillText(url.searchParams.get("name") ?? ""),
       ...factoryCardRoutes(
@@ -161,11 +157,29 @@ export function serve(host: Host): Served {
     listen: (base) => {
       work.listenAt(base);
     },
-    ...following,
+    start: () => {
+      following.start();
+      lookingBack.start();
+    },
     stop: () => {
+      lookingBack.stop();
       following.stop();
       void tries.stopAll();
     },
+  };
+}
+
+// The board, as the Factory page shows it.
+function boardRoute(host: Host, work: ConnectedWork): Record<string, Route> {
+  return {
+    "GET /api/kobble/factory": () =>
+      kept(() =>
+        factoryView(
+          work.view(),
+          { ideas: host.plug("ideas"), signals: host.plug("signals") },
+          work.hostOrNull()?.merge !== undefined,
+        ),
+      ),
   };
 }
 

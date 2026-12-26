@@ -39,7 +39,7 @@ test("the assistant starts an exploration, reads it back and says something to D
     );
     assert.equal(started.code, 0, started.said);
     const id =
-      /^(X-\d+) started: http:\/\/localhost:\d+\/explorations\/X-\d+$/.exec(
+      /^(X-\d+) started: http:\/\/localhost:\d+\/planning\/X-\d+$/.exec(
         started.said,
       )?.[1];
     assert.ok(id, started.said);
@@ -51,7 +51,7 @@ test("the assistant starts an exploration, reads it back and says something to D
     assert.match(listed.said, new RegExp(`${id} +Bigger buttons`));
     const shown = await said(["show", id, "--port", port], factory.root);
     assert.match(shown.said, new RegExp(`^${id} · Bigger buttons`));
-    assert.match(shown.said, /Page: http:\/\/localhost:\d+\/explorations\//);
+    assert.match(shown.said, /Page: http:\/\/localhost:\d+\/planning\//);
     const spoke = await said(
       ["say", id, "Make", "them", "bigger", "--port", port],
       factory.root,

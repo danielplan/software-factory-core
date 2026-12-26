@@ -28,6 +28,7 @@ import { CardControls } from "./card-controls";
 import { Heading, ICON, STEP } from "./card-history";
 import { MergingLine } from "./merging-line";
 import { openAsk, type Place, statusOf, type Where } from "./card-view";
+import { LookingBackFound } from "./looking-back-found";
 import { PageView } from "./page-view";
 import { ProvenSign } from "./proven-sign";
 import { ReviewBox } from "./review-box";
@@ -118,6 +119,7 @@ export function CardTab({
       )}
       <Facts panel={panel} card={card} />
       <PullRequest panel={panel} />
+      <LookingBackFound number={panel.number} />
     </div>
   );
 }

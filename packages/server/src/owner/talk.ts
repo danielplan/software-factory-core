@@ -48,7 +48,7 @@ export function explorationLines(
   const messages = talk?.messages ?? [];
   const lines = [
     `${exploration.id} · ${exploration.title} · ${exploration.status}`,
-    `Page: ${address}/explorations/${exploration.id}`,
+    `Page: ${address}/planning/${exploration.id}`,
     ...(all ? messages : messages.slice(-LAST)).map(
       (one) =>
         `\n[${one.from === "you" ? "owner" : "Doodle"}] ${clean(one.text)}`,

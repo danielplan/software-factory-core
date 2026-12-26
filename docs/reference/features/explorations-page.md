@@ -1,10 +1,10 @@
-# The Explorations page
+# The Planning page
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md)
 
-**Type:** Reference · Answers: what does the Explorations page list, and what became of the Waiting and Later lists?
+**Type:** Reference · Answers: what does the Planning page list, and what became of the Waiting and Later lists?
 
-The Explorations page shows only **open** boards, a card each
+The Planning page (`/planning`) shows only **open** boards, a card each
 ([decision 0086](../../decisions/0086-one-page-per-stage.md)): there is no
 Waiting list and no Later. A card shows the live picture of its prototype
 when it has one (the server photographs the running prototype's opening page

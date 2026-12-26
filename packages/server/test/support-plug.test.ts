@@ -119,7 +119,8 @@ test("a signal goes only to a kobold whose extension is installed; places are on
   assert.throws(() => placeIn("/explore/X-1", []), /not a place in Kobble now/);
   assert.throws(() => placeIn("explore", ["explore"]), /not a place/);
   // The addresses people see count too, while the page's extension is on.
-  assert.equal(placeIn("/explorations/X-1", ["explore"]), "/explorations/X-1");
+  assert.equal(placeIn("/planning/X-1", ["explore"]), "/planning/X-1");
+  assert.equal(placeIn("/shipping", ["releases"]), "/shipping");
   assert.equal(placeIn("/marketplace", []), "/marketplace");
   assert.throws(() => placeIn("/factory", []), /not a place/);
 });

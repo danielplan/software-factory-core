@@ -5,11 +5,12 @@ import { after } from "node:test";
 
 import type { Claude, ReleaseNotes } from "@software-factory/core";
 
+import { Refused } from "../src/refused.ts";
 import type { Cli } from "../src/github-cli.ts";
 import { githubAddOn } from "../src/extensions/github/index.ts";
 import { slotFillers } from "../src/plugs/extension.ts";
 import {
-  releasesRoutes,
+  releasesExtension,
   type ReleasesView,
 } from "../src/extensions/releases/routes.ts";
 
@@ -62,6 +63,8 @@ export type World = {
   refuseMerge?: string;
   // Main keeps saying the old version after the merge (a slow or odd host).
   stale?: boolean;
+  // While set, the kobold does not answer yet.
+  held?: Promise<void>;
   // Run while the pull request is being merged.
   during?: () => Promise<void>;
 };
@@ -183,16 +186,15 @@ function github(world: World) {
 
 type Reply = { act: boolean; why: string; notes?: ReleaseNotes };
 
-function kobold(reply: Reply | "fails") {
+function kobold(reply: Reply | "fails", held: () => Promise<void>) {
   const seen: string[] = [];
   const claude: Claude = {
-    run: (options) => {
+    run: async (options) => {
       seen.push(options.prompt);
-      return Promise.resolve(
-        reply === "fails"
-          ? { ok: false, text: "", error: "no" }
-          : { ok: true, text: `Here: ${JSON.stringify(reply)}` },
-      );
+      await held();
+      return reply === "fails"
+        ? { ok: false, text: "", error: "no" }
+        : { ok: true, text: `Here: ${JSON.stringify(reply)}` };
     },
   };
   return { claude, seen };
@@ -241,12 +243,15 @@ export function routesOf(
   connected = true,
 ) {
   const { cli, asked } = github(world);
-  const { claude, seen } = kobold(reply);
+  const { claude, seen } = kobold(reply, async () => {
+    await world.held;
+  });
   const told: string[] = [];
   const addOn = githubAddOn(cli);
   const slots = slotFillers([addOn]);
-  const routes = releasesRoutes({
-    project: project(connected),
+  const folder = project(connected);
+  const releases = releasesExtension({
+    project: folder,
     boards: slots.tasks,
     hosts: slots.code,
     extensions: [addOn.extension],
@@ -254,29 +259,29 @@ export function routesOf(
     changed: (what) => told.push(what),
     pause: () => Promise.resolve(),
   });
-  const get = () =>
-    (
-      routes["GET /api/releases"] as (
-        b: unknown,
-        u: URL,
-      ) => Promise<ReleasesView>
-    )(null, url);
-  const post = (number: unknown) =>
-    (routes["POST /api/releases"] as (b: unknown, u: URL) => Promise<unknown>)(
-      { number },
-      url,
-    );
-  const prepare = () =>
-    (
-      routes["POST /api/releases/prepare"] as (
-        b: unknown,
-        u: URL,
-      ) => Promise<{
-        next: string | null;
-        why: string | null;
-        declared: string | null;
-        notes: ReleaseNotes | null;
-      }>
-    )({}, url);
-  return { get, post, prepare, asked, told, seen };
+  const call = async <T>(route: string, body: unknown) => {
+    const found = releases.routes[route] as (b: unknown, u: URL) => Promise<T>;
+    return found(body, url);
+  };
+  const get = () => call<ReleasesView>("GET /api/releases", null);
+  // Parcel's two looks, which pack what both found.
+  const pack = async () => {
+    await releases.tick();
+    await releases.tick();
+  };
+  const coming = async () => {
+    const view = await get();
+    if (!view.connected) throw new Refused(view.problem);
+    return view.coming;
+  };
+  // Ship, as the page does it: a number of one's own is typed first, and
+  // what is shown is named.
+  const post = async (number: unknown) => {
+    const shown = await coming();
+    if (typeof number === "string" && number.trim() !== shown.next)
+      await call("POST /api/releases/number", { number });
+    const { seen: named } = await coming();
+    return call("POST /api/releases", { number, seen: named });
+  };
+  return { get, post, pack, coming, call, asked, told, seen, folder };
 }

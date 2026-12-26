@@ -15,8 +15,9 @@ import { skillsFolder } from "@software-factory/skills";
 import { Refused } from "../refused.ts";
 
 export const ADDRESSES: Partial<Record<string, string>> = {
-  explore: "explorations",
+  explore: "planning",
   build: "factory",
+  releases: "shipping",
   extensions: "marketplace",
 };
 export const pagePath = (page: string) => `/${ADDRESSES[page] ?? page}`;
@@ -50,7 +51,7 @@ const OWN_PAGES = [
 export const SHOWN_PAGES = OWN_PAGES.map((page) => page.id);
 
 // A place in Kobble: one of its pages (Kobble's own, or one an installed
-// extension brings), or something open in it (/explorations/X-3).
+// extension brings), or something open in it (/planning/X-3).
 export function placeIn(to: string, pages: string[]): string {
   const place = to.trim();
   const asked = /^\/([a-z-]+)(\/[\w.~%/-]*)?$/.exec(place)?.[1];

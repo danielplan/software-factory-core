@@ -5,7 +5,7 @@
 **Type:** Index · Answers: which page has the steps for my task?
 
 - [Make a release of the core](make-a-release.md): migrations, the number,
-  the pull request, the release and its notes on the Releases page,
+  the pull request, the release and its notes on the Shipping page,
   publishing.
 - [Add one of Kobble's extensions](add-a-kobble-extension.md): the module,
   its plugs, its page, borders and tests.

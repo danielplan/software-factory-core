@@ -12,6 +12,7 @@ import type { PageModule, PageProps } from "@/lib/page-module";
 import { openCardsOf } from "@/lib/shell-view";
 
 import { FactoryPage } from "./factory-page";
+import { LookingBackSetting } from "./looking-back-setting";
 import { ProductKeys } from "./setup-keys";
 import { TryPage } from "./try-page";
 import { tryTabNumber } from "./try-tab";
@@ -43,7 +44,7 @@ export const factory: PageModule = {
       sidebar: {
         group: "work",
         icon: <Columns3 aria-hidden />,
-        color: "var(--build)",
+        color: "var(--stage-factory)",
         Count,
       },
     },
@@ -55,6 +56,11 @@ export const factory: PageModule = {
     reviews: <ReviewsBlock waiting={waiting} addOns={state.addOns} />,
   }),
   settings: (t) => [
+    {
+      name: t("lookingBack.title"),
+      tab: "Advanced",
+      body: <LookingBackSetting />,
+    },
     {
       name: t("settings.sections.productKeys"),
       tab: "Connections",

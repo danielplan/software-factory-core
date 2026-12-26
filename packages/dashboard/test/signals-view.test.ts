@@ -207,7 +207,7 @@ test("what a button did, in words", () => {
   assert.equal(doneWords("dismiss", row(), {}), "Dismissed");
   assert.equal(
     doneWords("explore", row(), { exploration: { id: "X-2" } }),
-    "X-2 is waiting in Explorations",
+    "X-2 is waiting in Planning",
   );
 });
 

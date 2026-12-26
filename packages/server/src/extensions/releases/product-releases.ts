@@ -9,7 +9,7 @@
 import { bodySections, type Language } from "@software-factory/core";
 
 import { typeOf } from "../../cards/cards.ts";
-import type { CodeHost, CodeReleases } from "../../code-host.ts";
+import type { CodeHost, CodeReleases, ReleaseRun } from "../../code-host.ts";
 import { Refused } from "../../refused.ts";
 import type { Merged } from "./notes.ts";
 import {
@@ -44,6 +44,12 @@ export type Past = {
 export type Releases = {
   tags: () => Promise<string[]>;
   past: () => Promise<Past[]>;
+  // The main branch's latest commit; none when the host cannot say.
+  head: () => Promise<string | null>;
+  // What the release with this number started on the host, and running one
+  // again.
+  runs: (number: string) => Promise<ReleaseRun[]>;
+  runAgain: (id: number) => Promise<void>;
   // Merged into the main branch after this release (all of them without).
   merged: (since: string | null) => Promise<Merged[]>;
   // The versions the code on the main branch says (codeVersion picks the
@@ -71,6 +77,13 @@ export function productReleases(
   return {
     tags: () => host.tags("v"),
     past: async () => pastOf(await host.list()),
+    head: async () => (await host.head?.()) ?? null,
+    runs: async (number) => (await host.runs?.(tagOf(number))) ?? [],
+    runAgain: async (id) => {
+      if (!host.runAgain)
+        throw new Refused(`${code.name} cannot run it again from here.`);
+      await host.runAgain(id);
+    },
     merged: async (since) =>
       (await host.mergedSince(since ? tagOf(since) : null)).map((one) => ({
         number: one.number,

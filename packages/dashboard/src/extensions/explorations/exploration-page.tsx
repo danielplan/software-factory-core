@@ -231,7 +231,7 @@ function usePress(id: string, say: (text: string | null) => void) {
       ...body,
     })
       .then(() => {
-        if (path === "drop") void navigate("/explorations");
+        if (path === "drop") void navigate("/planning");
       })
       .catch((error: unknown) => {
         say(messageOf(error));
@@ -258,7 +258,7 @@ function useClosed(exploration: Page["exploration"] | undefined): void {
     if (open(was.current) && status && !open(status)) {
       // Sent, the page stays: the talk says so, with the card's link.
       if (status === "handed-off" && work) toastHandedOff(work, t);
-      else void navigate("/explorations");
+      else void navigate("/planning");
     }
     was.current = status;
   }, [status, work, navigate, t]);

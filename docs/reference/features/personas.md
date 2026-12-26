@@ -7,13 +7,12 @@
 ## What it does
 
 A **persona** is one of the real kinds of customer the product is for, with
-a name, a place and a few lines about them. The Personas page (`/personas`)
-lists them and adds one (New persona asks Sprocket, who adds it with the
-team); a persona's page (`/personas/<id>`) shows who they are and, after
-launch, the signals from real customers like them. A persona's face (a hat
-and a colour) is in its file, or comes from its id.
-
-[Testing](testing.md) sends a persona to live a few days in the app.
+a name, a place and a few lines about them. They live on the
+[Testing](testing.md) page, below the tests; **New persona** asks Sprocket,
+who adds it with the team. A persona opens in a side panel
+(`/testing/persona/<id>`): who they are, their tests, **Test with**,
+**Change**, and the signals from real customers like them. A persona's face
+(a hat and a colour) is in its file, or comes from its id.
 
 ## Rules that must hold
 

@@ -6,13 +6,13 @@
   (`packages/kits/rules/typescript-package/conventions.md`), and to the
   same shared → features → app layout as the page.
 - **Promises:** it answers only requests addressed to this computer, and
-  buttons only from its own page; each project's records are read and
+  buttons only from its page; each project's records are read and
   written only by that project's own factory; the paths of its routes and the files of
   the records stay as they are; an extension removed takes away everything
-  it plugged in, and nothing else breaks; the copy a card's "Try it" starts
-  is in a folder of its own with ports and a home folder of its own, and stops
-  when the owner decides or after an hour unused, so the owner's own Kobble
-  and its data are never touched; one Kobble serves a project, and one job at
+  it plugged in, and nothing else breaks; a card's "Try it" copy has its own
+  folder, ports and home, stops when the owner decides or after an hour
+  unused, never touches the owner's Kobble or data, and gives a phone app
+  only its own addresses; one Kobble serves a project, and one job at
   a time works on a card, also between two Kobbles; a card's or an
   exploration's folders go once it is done, and work that is not on the code
   host is never deleted; a Kobble that runs only to be tried sends its
@@ -28,7 +28,7 @@
 | Part       | Where                                    | What                                                                                                                                                                                                                                                                                  |
 | ---------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Core       | `src/`, outside `extensions/` and `app/` | what every factory has: the session and setup (`src/session.ts`, `src/coach/`), Kobble's records (`src/kobble/records.ts`), Sprocket (`src/kobble/support.ts`), updates, the feedback board, the plugs (`src/plugs/`) and the slots' types                                            |
-| Extensions | `src/extensions/<id>/`                   | one folder each: factory, explorations, signals, personas, releases, retrospectives (installed by the team), and the add-ons github and jira                                                                                                                                          |
+| Extensions | `src/extensions/<id>/`                   | one folder each: factory, explorations, signals, personas, releases (installed by the team), and the add-ons github and jira                                                                                                                                                          |
 | App        | `src/app/`                               | the assembly: the list of modules (`src/app/modules.ts`), the host each is served with, the plug board, the core's routes, the HTTP server                                                                                                                                            |
 | Hub        | `src/app/hub/`                           | one Kobble for several projects: the page and the list of projects, each project's factory started on a port only the hub reaches, requests passed on by `?project=<id>`, and the tidying of every known project's copies (`tidy-projects.ts`); `--headless` starts one project alone |
 | Command    | `bin/`                                   | the software-factory command, which starts the server with the modules                                                                                                                                                                                                                |

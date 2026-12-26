@@ -1,10 +1,5 @@
 {
   "cannotRead": "Die Tests lassen sich nicht lesen",
-  "line": "Personas leben ein paar Tage in der App, so wie ein Kunde.",
-  "newTest": "Neuer Test",
-  "empty": "Noch keine Tests. Wähle eine Persona, die ein paar Tage in der App lebt: Worauf sie stößt, erscheint hier.",
-  "noPersonas": "Noch keine Personas. Füge zuerst eine hinzu und schick sie dann ein paar Tage in die App.",
-  "addPersonas": "Zu den Personas",
   "row": {
     "days_one": "{{count}} Tag",
     "days_other": "{{count}} Tage",
@@ -13,7 +8,8 @@
     "waiting": "Wartet, bis es dran ist",
     "stopped": "Abgebrochen: {{why}}",
     "noReason": "ohne Grund",
-    "nothing": "Nichts gefunden"
+    "nothing": "Nichts gefunden",
+    "noAnswer": "Die Tage haben es nicht gezeigt."
   },
   "counts": {
     "bug_one": "{{count}} Fehler",
@@ -31,30 +27,10 @@
     "bug": "Fehler",
     "surprise": "Lief anders als erwartet"
   },
-  "new": {
-    "line": "Wähle, wer. Mimic schreibt die Geschichte und die Tage; ändere, was du willst, bevor du sie losschickst.",
-    "who": "Wer",
-    "story": "{{name}}s Geschichte",
-    "days": "{{name}}s Tage",
-    "writtenBy": "Geschrieben von Mimic",
-    "inApp": "in {{app}}",
-    "writing": "Mimic schreibt {{name}}s Geschichte…",
-    "tryAgain": "Nochmal versuchen",
-    "titleLabel": "Name des Tests",
-    "storyHint": "Wer sie sind, wie sie ohne die App arbeiten und was sie mitbringen: ihre Kunden, ihre Zahlen.",
-    "dayTitle": "Tag {{number}}",
-    "dayKind": "Was für ein Tag (Montagabend)",
-    "situations": "Was an Tag {{number}} passiert, eine Zeile pro Sache",
-    "daysHint": "Was ihnen passiert, nicht welche Knöpfe sie drücken.",
-    "addDay": "Tag hinzufügen",
-    "removeDay": "Tag {{number}} entfernen",
-    "send": "{{name}} losschicken",
-    "about": "Etwa 20 Minuten pro Tag, auf diesem Computer, nie in der Live-App"
-  },
   "run": {
     "cannotRead": "Dieser Test lässt sich nicht lesen",
     "on": "{{place}}, {{when}}, auf {{on}}",
-    "again": "{{name}} nochmal testen",
+    "again": "Nochmal testen",
     "day": "Tag {{number}}",
     "couldNotFinish": "Der Test konnte nicht zu Ende laufen",
     "waiting": "Wartet, bis es dran ist…",
@@ -70,5 +46,28 @@
     "less": "Weniger zeigen",
     "earlier": "Früher",
     "later": "Später"
+  },
+  "tests": "Tests",
+  "none": "Noch keine.",
+  "ask": {
+    "label": "Neuer Test",
+    "question": "Etwas herausfinden? (optional)",
+    "plan": "Durchlauf planen",
+    "planning": "Ich plane, wer hineingeht und was passiert…",
+    "failed": "Mimic konnte das nicht planen",
+    "anyone": "Nicht nur mit {{name}} testen",
+    "hint": "Mimic lebt ein paar Tage in deiner App wie ein echter Mensch: in Eile, unterbrochen, mit geänderter Meinung.",
+    "hintNone": "Mimic schlägt vor, wer deine App nutzen würde, und lebt dann ein paar Tage darin wie ein echter Mensch: in Eile, unterbrochen, mit geänderter Meinung."
+  },
+  "plan": {
+    "label": "Mimics Plan",
+    "cancel": "Abbrechen",
+    "sendAll": "Losschicken",
+    "sendOne": "{{name}} losschicken",
+    "new": "Neue Persona",
+    "watches": "Sie leben ihre Tage wie immer. Mimic achtet dabei auf deine Frage.",
+    "changed": "Geändert: „{{said}}“",
+    "change": "Ändere etwas, etwa „nur auf dem Handy“",
+    "changeIt": "Plan ändern"
   }
 }

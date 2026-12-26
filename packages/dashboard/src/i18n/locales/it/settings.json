@@ -81,6 +81,7 @@
       "explorer": "Doodle",
       "builder": "Bolt",
       "tester": "Mimic",
+      "releaser": "Parcel",
       "sorter": "Sieve"
     },
     "roles": {
@@ -88,6 +89,7 @@
       "explorer": "Esplora idee e crea prototipi.",
       "builder": "Costruisce e corregge le schede della bacheca.",
       "tester": "Verifica il prodotto.",
+      "releaser": "Tiene pronta la prossima versione.",
       "sorter": "Ordina segnali e riscontri."
     }
   }

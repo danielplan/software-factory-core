@@ -81,6 +81,7 @@
       "explorer": "Doodle",
       "builder": "Bolt",
       "tester": "Mimic",
+      "releaser": "Parcel",
       "sorter": "Sieve"
     },
     "roles": {
@@ -88,6 +89,7 @@
       "explorer": "Erkundet Ideen und erstellt Prototypen.",
       "builder": "Baut und repariert Board-Karten.",
       "tester": "Testet das Produkt.",
+      "releaser": "Hält die nächste Version bereit.",
       "sorter": "Sortiert Signale und Rückmeldungen."
     }
   }
