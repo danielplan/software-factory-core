@@ -23,6 +23,8 @@ import { isScreen } from "../builder/copy-ports.ts";
 import { ScreensDidNotStart } from "../builder/screens-failed.ts";
 import { shellWithin } from "../builder/shell.ts";
 import { makeTryCopy, removeTryCopy } from "./copy.ts";
+import { phoneSettings } from "./phone-settings.ts";
+import { type Network, thisNetwork, type TryPhone, tryPhone } from "./phone.ts";
 import { tryWithOf } from "../builder/page-file.ts";
 import { TRIAL_ENV } from "../../../feedback/trial-board.ts";
 import { closedEnv, setRealAi } from "../../../outside/closed-copy.ts";
@@ -41,6 +43,8 @@ export type TryView = {
   step: TryStepKey | null;
   // Where the card's version is open, once it runs.
   url: string | null;
+  // For a phone app, once it runs; none for any other product.
+  phone: TryPhone | null;
   // The version that runs (its commit), so the page shows it is the card's.
   commit: string | null;
   // Why it could not start, in plain words.
@@ -66,6 +70,7 @@ const idle = (canRun: boolean): TryView => ({
   state: "idle",
   step: null,
   url: null,
+  phone: null,
   commit: null,
   problem: null,
   note: null,
@@ -84,6 +89,9 @@ export type TryItOptions = {
   now?: () => number;
   // The disk's free space (the tests give their own).
   free?: () => number;
+  // This computer's address on the network, and whether devices are let in
+  // (the tests give their own).
+  network?: () => Network;
   // What it does, which the tests replace: the copy, the start, the situation.
   using?: Partial<{
     copy: typeof makeTryCopy;
@@ -212,7 +220,13 @@ export class TryIts {
     entry.view.commit = copy.commit;
     this.step(number, entry, "start");
     switchAiOn(copy.folder, number);
-    const parts = tryParts(copy.folder, available, number, copy.commit);
+    const network = (this.options.network ?? thisNetwork)();
+    const parts = phoneSettings(
+      copy.folder,
+      tryParts(copy.folder, available, number, copy.commit),
+      copyParts(copy.folder, available, { written: true }),
+      network.host,
+    );
     const root = join(copy.folder, FACTORY_FOLDER);
     const open = await (using?.open ?? openScreens)(root, parts, () => {});
     entry.stop = open.stop;
@@ -227,10 +241,33 @@ export class TryIts {
     });
     const screen = open.started.find((one) => one.screen);
     entry.view.url = screen ? pageAt(screen.address, made.open) : null;
+    await openPhone(entry, { root, parts, open, network, path: made.open });
     entry.view.note = made.problem;
     entry.view.state = "running";
     entry.view.step = null;
   }
+}
+
+// The phone app's way in, closed with the copy.
+async function openPhone(
+  entry: Entry,
+  copy: {
+    root: string;
+    parts: Part[];
+    open: { started: Started[]; stop: () => Promise<void> };
+    network: Network;
+    path: string;
+  },
+): Promise<void> {
+  const { root, parts, open, network, path } = copy;
+  const first = { url: entry.view.url, path };
+  const found = await tryPhone(root, parts, open.started, network, first);
+  if (!found) return;
+  entry.view.phone = found.phone;
+  entry.stop = async () => {
+    await found.close();
+    await open.stop();
+  };
 }
 
 // The check says so when how the AI behaves is what is tried.

@@ -2,7 +2,8 @@
 // what is being started and the step it is on, and why it could not start. It
 // presses Try it itself (the same copy is joined when it is there already)
 // and follows the copy on its own, so it works when the card was closed
-// meanwhile; once the copy runs the tab goes to its address.
+// meanwhile; once the copy runs the tab goes to its address. A phone app's
+// tab stays instead, with its code (phone-try.tsx).
 
 import { useQuery } from "@tanstack/react-query";
 import { FlaskConical, LoaderCircle } from "lucide-react";
@@ -18,9 +19,15 @@ import {
 } from "@/api/schemas/factory";
 import { Markdown } from "@/components/markdown";
 
+import { PhoneTry } from "./phone-try";
 import { type TryTab, tryTabOf } from "./try-tab";
 
 const EVERY_MS = 1500;
+// A phone app's tab stays: it hears when the copy stops.
+const POLL: Partial<Record<TryItView["state"], number>> = {
+  starting: EVERY_MS,
+  running: 30_000,
+};
 
 export function TryPage({ number }: Readonly<{ number: number }>) {
   const t = useTranslation().t;
@@ -38,8 +45,12 @@ export function TryPage({ number }: Readonly<{ number: number }>) {
         #{number}
         {title && ` ${title}`}
       </h1>
-      <Said tab={tab} />
-      {tab.show !== "failed" && tab.show !== "stopped" && (
+      {tab.show === "phone" ? (
+        <PhoneTry phone={tab.phone} />
+      ) : (
+        <Said tab={tab} />
+      )}
+      {(tab.show === "starting" || tab.show === "there") && (
         <p className="text-[13px] text-muted-foreground">
           {t("tryIt.tab.wait")}
         </p>
@@ -48,7 +59,7 @@ export function TryPage({ number }: Readonly<{ number: number }>) {
   );
 }
 
-function Said({ tab }: Readonly<{ tab: TryTab }>) {
+function Said({ tab }: Readonly<{ tab: Exclude<TryTab, { show: "phone" }> }>) {
   const t = useTranslation().t;
   if (tab.show === "failed")
     return (
@@ -109,8 +120,7 @@ function useTryTab(number: number): TryTab {
   const query = useQuery({
     ...readOf(path, tryItViewSchema),
     enabled: asked !== null && asked.problem === null,
-    refetchInterval: (read) =>
-      read.state.data?.state === "starting" ? EVERY_MS : false,
+    refetchInterval: (read) => POLL[read.state.data?.state ?? "idle"] ?? false,
   });
   return tryTabOf(query.data ?? null, asked);
 }

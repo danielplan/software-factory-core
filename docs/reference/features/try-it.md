@@ -2,7 +2,7 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [A card's page](card-page.md)
 
-**Type:** Reference · Answers: how does the owner try a card's version before merging, what does the factory make for them, and when does it stop?
+**Type:** Reference · Answers: how does the owner try a card's version before merging, also on their phone, what does the factory make for them, and when does it stop?
 
 A card in Review has **Try it**, for what only the owner can see: their taste,
 their phone, their account. One press, and the card's own version is open in a
@@ -40,7 +40,8 @@ step it is on while it starts, `GET /api/kobble/factory/try-it`):
    Kobble's own: an exploration with the idea, ready for Doodle
    (`scripts/kobble-try-situation.mjs`). A situation that cannot be made does not
    stop the copy: the page opens at its start and the card says so.
-4. **The tab goes to the page** once the copy answers. The copy's
+4. **The tab goes to the page** once the copy answers; a phone app's tab
+   stays, with its code ([below](#a-phone-app-on-the-owners-phone)). The copy's
    Kobble shows the card's number and version on every page
    (`GET /api/kobble/factory/trying`, `app/trying-notice.tsx`).
 
@@ -57,6 +58,49 @@ copy's address. The tab presses Try it itself and follows the copy on its own
 (`try-tab.ts`), so it does not depend on the card staying open; the card hears of
 each change from the server (the label `try-it`). Where the browser blocks the
 tab, the card starts the copy and offers **Open it again**.
+
+## A phone app, on the owner's phone
+
+For a product whose kit says it opens in Expo Go (`phone: "expo-go"`), the tab
+stays once the copy runs: a QR code with "Scan it with your phone's camera", or,
+on a phone or tablet, a button that opens Expo Go, and **Open in the browser**
+for the web version, one link named after each product when there are several,
+the app's first (`phone-try.tsx`). The address is the copy's own
+(`exp://<this computer's network address>:<the copy's port>`, `try-it/phone.ts`,
+as the System tab's "On your phone" gives it), with the page Try it names after
+`/--`. In place of the code it says why there is none:
+
+- Kobble was started with `--local`, or the computer is on no network.
+- Expo Go cannot open the app (`try-it/expo-go.ts`): it uses `expo-dev-client`,
+  a package with native code that is not in Expo's list of the parts Expo Go
+  has (`bundledNativeModules.json`), or location in the background (`app.json`).
+
+The guard of a [closed copy](closed-copies.md) does not reach a phone, so
+`try-it/phone-settings.ts` rewrites every address in the app's `EXPO_PUBLIC_`
+settings before it starts: the copy's own products at this computer's network
+address and the copy's ports; a setting that names the backend (`API`,
+`BACKEND`, `SERVER`) to the backend the app depends on; anything else to
+nowhere (`http://127.0.0.1:9`). The new values are also written to the copy's
+`.env.development.local`. This also holds for the web version.
+
+With devices let in, each backend the app depends on is told `HOST=0.0.0.0`, so
+the phone reaches it: the trial backend, with made-up data, is then visible on
+the local network.
+
+Expo Go (since 57) opens an app only when the program serving it names the Expo
+account signed in there. The copy's Expo runs offline and never does, so with
+someone signed in on this computer (`npx expo login`) the code leads to a door
+of Kobble's (`try-it/phone-door.ts`) on a port of its own. It asks the copy's
+Expo for the app's description, adds the account's name (read from
+`~/.expo/state.json`) and answers nothing else; it closes with the copy.
+
+It does not cover an address written in the code or in `app.json`, a host name
+without `http(s)://` or `ws(s)://`, or a service reached by a key alone. A
+backend that takes no `HOST` setting and listens on this computer only cannot
+be reached by the phone.
+When the copy stops, Expo Go says by itself that it cannot connect: Kobble
+sends the phone no message of its own. Using the app on the phone does not
+start the hour again.
 
 ## It cleans up
 
