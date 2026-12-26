@@ -9,7 +9,6 @@
 | **search**            | Cards, explorations, versions, and the product's code and docs                                       |
 | **write ticket**      | Makes or changes one on the team's board, with its way out, puts it in a group, suggests it for Next |
 | **put away**          | Files a signal that needs no ticket, with a reason                                                   |
-| **remember**          | Adds a line to "Our way", where the team can change it                                               |
 
 Sieve uses them in any order and as often as it likes.
 

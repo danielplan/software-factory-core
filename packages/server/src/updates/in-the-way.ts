@@ -58,21 +58,21 @@ async function inMemoryNow(git: Git, file: string): Promise<boolean> {
   return await sameAs(git, file, SEEN_REF);
 }
 
-// The changed files the memory holds as they are: nothing is lost by taking
-// the new version's.
-export async function keptByMemory(
+// The changed files that nothing is lost by giving up: the covered
+// .gitignore files and those the memory holds as they are.
+export async function givenUp(
   git: Git,
   changed: string[],
+  incoming: string,
 ): Promise<string[]> {
   const kept: string[] = [];
-  for (const file of changed)
-    if (await inMemoryNow(git, file)) kept.push(file);
-  return kept;
+  for (const file of changed) if (await inMemoryNow(git, file)) kept.push(file);
+  return [...(await coveredIgnores(git, changed, incoming)), ...kept];
 }
 
 // The .gitignore files changed here whose every added line the new version
 // has: nothing is lost by taking the new version's.
-export async function coveredIgnores(
+async function coveredIgnores(
   git: Git,
   changed: string[],
   incoming: string,

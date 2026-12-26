@@ -3,7 +3,8 @@
   "workspaces": {
     ".": { "entry": [], "project": [] },
     "packages/core": {
-      "entry": ["test/**/*.ts"],
+      // write-guard.ts is run by Claude Code as a hook, never imported.
+      "entry": ["test/**/*.ts", "src/agents/write-guard.ts"],
       "project": ["src/**/*.ts", "test/**/*.ts"],
     },
     "packages/skills": {

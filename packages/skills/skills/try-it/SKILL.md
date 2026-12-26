@@ -41,4 +41,6 @@ The text under a line opens when they click it. Leave a line open only when you 
 - **Broken.** Say what happens, how to see it, and what should happen. It goes back to Build.
 - **Needs you.** A person has to look or decide before it is merged. Only when a mistake would do real harm, when you couldn't look at the main thing at all, or when it raises a choice nobody has made yet: end with this word, don't ask.
 
+What you learn about the project that everybody should know (lessons about building it aside) goes into its shared memory, `factory/memory/` (listed in your prompt): add it to the file that fits or a new one.
+
 `docs/our-way.md` is how this team wants it. It always wins. The other pages in `docs/` are advice for when you need it.

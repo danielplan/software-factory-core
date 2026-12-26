@@ -9,6 +9,8 @@ factory/kobble/
 factory/board.json
 factory/factory.json
 factory/runs/
+# The shared memory, written by agents as they go.
+**/factory/memory/
 runs/
 # Throwaway files git ignores: agents' scripts and what their browser saves.
 **/factory/scratch/

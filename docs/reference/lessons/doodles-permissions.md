@@ -15,6 +15,13 @@
   Claude Code's matching, so it is not proof that the installed version reads
   the rules the same way (uncertain until seen in a live exploration)
   ([card 495](../../../runs/issue-495-doodle-gets-things-done.md)).
+- **A rule cannot say "everything but these files".** Claude Code's permission
+  rules have no "not this path", so a session that only reads but may write a
+  few places gets the edit tools and a hook that refuses every other file
+  (`packages/core/src/agents/write-guard.ts`); Codex gets the same places in
+  its sandbox profile. Keep: try such a limit with the real program, not only
+  by reading the arguments
+  ([card 1028](../../../factory/runs/issue-1028-shared-memory.md)).
 - **A refusal Doodle still meets is Kobble's bug, unless it is the protection
   working.** The result event has `permission_denials` (tool and input); the
   server files each as a signal and Doodle never tells the team

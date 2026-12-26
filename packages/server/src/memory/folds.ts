@@ -56,7 +56,10 @@ export async function foldRemote(
   theirs: Files,
   deletions: boolean,
 ): Promise<void> {
-  const paths = new Set([...theirs.keys(), ...(deletions ? before.keys() : [])]);
+  const paths = new Set([
+    ...theirs.keys(),
+    ...(deletions ? before.keys() : []),
+  ]);
   for (const path of paths) {
     const base = before.get(path) ?? null;
     const there = theirs.get(path) ?? null;

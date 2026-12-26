@@ -14,6 +14,7 @@ import {
 } from "@software-factory/core";
 
 import type { TurnRights } from "../../coach/talk.ts";
+import { writingMemory } from "../../memory/agents.ts";
 import { homeOf } from "../../prototypes/copies.ts";
 
 import { explorationOf } from "./actions.ts";
@@ -83,6 +84,10 @@ function sinceLines(words: string[], who: string): string[] {
 // copy, and to look at the product with its reading tools. Those refusals are
 // the protection working and are not filed; any other refusal is Kobble's
 // bug, never the team's to fix (refusals.ts).
+// The same with the shared memory to write, which Doodle keeps as it talks.
+export const doodleRights = (on: Parameters<typeof rightsFor>[0]): TurnRights =>
+  writingMemory(on.project, rightsFor(on));
+
 export function rightsFor(on: {
   root: string;
   project: string;

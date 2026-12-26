@@ -29,9 +29,7 @@ const fileOf = (project: string): string =>
 
 export function stateOf(project: string): MemoryState {
   try {
-    return stateSchema.parse(
-      JSON.parse(readFileSync(fileOf(project), "utf8")),
-    );
+    return stateSchema.parse(JSON.parse(readFileSync(fileOf(project), "utf8")));
   } catch {
     return stateSchema.parse({});
   }
@@ -49,10 +47,27 @@ export function note(state: MemoryState, about: string, line: string): void {
   state.notes.push(line);
 }
 
-// The lines waiting, taken: Doodle's next turn says them.
-export function takeNotes(project: string): string[] {
-  const state = stateOf(project);
-  if (state.notes.length === 0) return [];
-  saveState(project, { ...state, notes: [] });
-  return state.notes;
+// The lines waiting, taken for Doodle's turn, and how to give them back
+// when the turn got no answer.
+export function takeNotes(project: string): {
+  words: string[];
+  giveBack: () => void;
+} {
+  const { notes, ...state } = stateOf(project);
+  if (notes.length > 0) saveState(project, { ...state, notes: [] });
+  const giveBack = () => {
+    if (notes.length === 0) return;
+    const now = stateOf(project);
+    saveState(project, { ...now, notes: [...notes, ...now.notes] });
+  };
+  const words =
+    notes.length === 0
+      ? []
+      : [
+          "",
+          "(About the shared memory, say each of these once, briefly, in your own words:",
+          ...notes.map((note) => `- ${note}`),
+          ")",
+        ];
+  return { words, giveBack };
 }

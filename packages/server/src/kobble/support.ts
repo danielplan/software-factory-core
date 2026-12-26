@@ -17,6 +17,7 @@ import { extname } from "node:path";
 import { FileAnswer, type Route } from "../http.ts";
 import { asked, optionalText, text } from "../asked.ts";
 import { PICTURE_TYPES } from "../coach/pictures.ts";
+import { writingMemory } from "../memory/agents.ts";
 import { Refused } from "../refused.ts";
 import { SupportPictures } from "./support-pictures.ts";
 import { Talk } from "../coach/talk.ts";
@@ -147,7 +148,8 @@ export class SupportTalk {
     if (said === null) return;
     const where = page ? `\n\n(They are on the ${page} page.)` : "";
     void this.talk.answer(`${said}${seen}${where}`, undefined, {
-      ...RIGHTS,
+      // It only reads, but writes the shared memory.
+      ...writingMemory(this.options.project, RIGHTS),
       instructions: inLanguage(this.instructions()),
     });
   }

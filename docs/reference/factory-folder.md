@@ -25,6 +25,7 @@ acme/                    the project, one repository
    ├─ extensions/        the team's own extensions, one folder each
    ├─ runs/              its history
    ├─ kobble/            explorations, personas, tests, one file each
+   ├─ memory/            the shared memory: taste, facts, rules
    └─ settings/          each person's settings and secrets, not in git
 ```
 

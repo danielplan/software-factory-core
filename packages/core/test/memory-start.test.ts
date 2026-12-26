@@ -29,12 +29,10 @@ test("a new project's memory has the three folders, the README and no more", () 
     },
   );
   const memory = join(factory, "memory");
-  assert.deepEqual(readdirSync(memory).sort(), [
-    "README.md",
-    "facts",
-    "rules",
-    "taste",
-  ]);
+  const made = readdirSync(memory);
+  assert.equal(made.length, 4);
+  for (const name of ["README.md", "facts", "rules", "taste"])
+    assert.ok(made.includes(name));
   for (const folder of ["facts", "rules", "taste"])
     assert.deepEqual(readdirSync(join(memory, folder)), [".gitkeep"]);
 });

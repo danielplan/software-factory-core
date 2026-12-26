@@ -9,12 +9,12 @@ Behavior, code and checks. Test names refer to `packages/server/test/`.
 | Feature                                                          | What it is                                                                                   | Brought by     | Page                 |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | -------------- | -------------------- |
 | [The Factory](factory.md)                                        | The board, Bolt, [the build line](build-line.md), [one session](one-session.md)              | Factory        | `/factory`           |
-| [Factory readiness and run history](factory-history.md)          | Preparing build tools and tracking stops and retries                                         | Factory        | `/factory/flow`      |
+| [Factory readiness and run history](factory-history.md)          | Build tools, stops and retries                                                               | Factory        | `/factory/flow`      |
 | [Stuck and paused cards](stuck-and-paused-cards.md)              | Stuck, Pause, Resume, Take it back, Close card                                               | Factory        | `/factory`           |
 | [Stuck cards](stuck-cards.md)                                    | The Stuck bar and popup                                                                      | Factory        | `/factory`           |
 | [Taking over a card](taking-over-a-card.md)                      | Build here, a card another computer's factory holds                                          | Factory        | `/factory`           |
-| [Ready cards](ready-cards.md)                                    | A card is Ready only when no owner decision is left                                          | Factory        | `/factory`           |
-| [The status sign on a card](building-status.md)                  | What the builder does on each Building card, from any computer                               | Factory        | `/factory`           |
+| [Ready cards](ready-cards.md)                                    | Ready only when no owner decision is left                                                    | Factory        | `/factory`           |
+| [The status sign on a card](building-status.md)                  | What the builder does on each card, from any computer                                        | Factory        | `/factory`           |
 | [When GitHub hiccups](github-hiccups.md)                         | Trying again, the ten-minute pause, opening only the pull request next time                  | Factory        | `/factory`           |
 | [A card's steps, live](live-steps.md)                            | A running card's line goes to the page alone                                                 | Factory        | `/factory`           |
 | [Merging](merging.md)                                            | Merge, Auto-merge, a clash settled by the builder                                            | Factory        | `/factory`           |
@@ -66,6 +66,6 @@ Behavior, code and checks. Test names refer to `packages/server/test/`.
 | [Steering a kobold](steering.md)                                 | Words said while a kobold works show where it took them in                                   | the core       | every chat           |
 | [Voice](voice.md)                                                | Talking instead of typing, on this computer                                                  | the core       | setup, explorations  |
 | [The theme](theme.md)                                            | The company's look, in `factory/theme.css`                                                   | the core       | every page           |
-| [The knowledge base](knowledge-base.md)                          | Its shape, kept in every factory                                                             | the core       | `docs/`              |
+| [The knowledge base](knowledge-base.md)                          | Its shape, and [the shared memory](shared-memory.md)                                         | the core       | `docs/`              |
 
 How these pieces fit together: [how Kobble is built](../../explanation/how-kobble-is-built.md).

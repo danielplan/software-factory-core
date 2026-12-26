@@ -19,7 +19,7 @@ test("every agent Kobble starts has no private memory of Claude Code's", () => {
 });
 
 type Hooked = {
-  hooks: { PreToolUse: { matcher: string; hooks: { command: string }[] }[] };
+  hooks: { PreToolUse: [{ matcher: string; hooks: [{ command: string }] }] };
 };
 
 const settingsOf = (args: string[]): Hooked =>
@@ -45,8 +45,8 @@ test("an agent that only reads may write the folders it is given, and nothing el
   const denied = args.slice(args.indexOf("--disallowedTools") + 1);
   assert.ok(!denied.some((one) => one.startsWith("Edit")));
   const [hook] = settingsOf(args).hooks.PreToolUse;
-  assert.equal(hook?.matcher, "Edit|Write|MultiEdit|NotebookEdit");
-  const command = hook?.hooks[0]?.command ?? "";
+  assert.equal(hook.matcher, "Edit|Write|MultiEdit|NotebookEdit");
+  const command = hook.hooks[0].command;
   // The hook run as Claude Code runs it: 2 refuses the tool.
   const asked = (path: string) =>
     spawnSync(command, {

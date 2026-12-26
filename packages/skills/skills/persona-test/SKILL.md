@@ -8,7 +8,8 @@ A test has three parts. Each run is told which one it is.
 ## Part 0: the story and the days
 
 You are given who the persona is, the apps there are and their tests
-before. Write the test the way their real week would go, not a list of
+before, and what the team remembers about the people who use the product:
+play a person like them. Write the test the way their real week would go, not a list of
 features to try.
 
 - **The story**: who they are, their work and where, how they work today

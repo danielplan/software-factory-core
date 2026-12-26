@@ -18,6 +18,7 @@ import {
   type Decision,
   type Decisions,
   decisionsSchema,
+  type HouseRule,
   type HouseRules,
   houseRulesSchema,
   type KobbleStore,
@@ -25,6 +26,11 @@ import {
 import { z } from "zod";
 
 import { logged } from "../../kobble/logged-store.ts";
+import {
+  idOfRule,
+  rulesWritten,
+  writeRules,
+} from "../../memory/house-rules-file.ts";
 import { decisionEvent, houseRuleEvents } from "../../kobble/usage-log.ts";
 import { Refused } from "../../refused.ts";
 
@@ -59,11 +65,32 @@ export function logDecision(
   return added;
 }
 
-// The team's house rules, for every exploration.
+// The team's house rules, for every exploration. The confirmed ones are
+// what the shared memory says (memory/house-rules-file.ts); the proposed and
+// the turned down are only kept here.
 export function houseRulesOf(store: KobbleStore): HouseRules {
-  return readOr(reviewersFile(store, "house-rules.json"), houseRulesSchema, {
-    rules: [],
-  });
+  const kept = readOr(
+    reviewersFile(store, "house-rules.json"),
+    houseRulesSchema,
+    { rules: [] },
+  );
+  const written = rulesWritten(dirname(store.root));
+  if (written === null) return kept;
+  const rest = kept.rules.filter((rule) => rule.state !== "confirmed");
+  const confirmed = written.map(
+    (text): HouseRule =>
+      kept.rules.find(
+        (rule) => rule.state === "confirmed" && rule.text === text,
+      ) ?? {
+        id: idOfRule(text),
+        by: "all",
+        text: text,
+        state: "confirmed",
+        from: [],
+        added: new Date(0).toISOString(),
+      },
+  );
+  return { rules: [...rest, ...confirmed] };
 }
 
 export function saveHouseRules(
@@ -76,6 +103,12 @@ export function saveHouseRules(
     houseRulesSchema,
     rules,
     "The house rules",
+  );
+  writeRules(
+    dirname(store.root),
+    saved.rules
+      .filter((rule) => rule.state === "confirmed")
+      .map((rule) => rule.text),
   );
   logged(store, null, () => houseRuleEvents(before, saved));
   return saved;

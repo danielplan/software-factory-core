@@ -28,7 +28,14 @@ test("a change is pushed to a branch of its own a minute after the last one, nev
   await first.sync.tick();
   assert.equal(await team.shared(TASTE), "# No coloured borders\n");
   assert.match(
-    await run("git", ["-C", team.origin, "log", "-1", "--format=%s", "factory/memory"]),
+    await run("git", [
+      "-C",
+      team.origin,
+      "log",
+      "-1",
+      "--format=%s",
+      "factory/memory",
+    ]),
     /\[skip ci\]/,
   );
   await first.git("fetch", "--quiet");
@@ -55,7 +62,10 @@ test("two computers keep each other's changes, in one file and in two; in the sa
   const both = "# Borders\n\nNone.\n\nMiddle.\n\nBlack.\n";
   assert.equal(second.read(TASTE), both);
   assert.equal(first.read(TASTE), both);
-  assert.equal(first.read("factory/memory/facts/days.md"), "# Busy on Mondays\n");
+  assert.equal(
+    first.read("factory/memory/facts/days.md"),
+    "# Busy on Mondays\n",
+  );
 
   first.write(TASTE, "# Borders\n\nDashed.\n\nMiddle.\n\nBlack.\n");
   await team.share(first);
@@ -98,10 +108,7 @@ test("a public project keeps facts/ and a folder somebody added here until it ma
   assert.match(stateOf(first.folder).notes.join(), /facts.*May be shared/);
 
   const readme = first.read("factory/memory/README.md") ?? "";
-  first.write(
-    "factory/memory/README.md",
-    `${readme}\nMay be shared: facts/\n`,
-  );
+  first.write("factory/memory/README.md", `${readme}\nMay be shared: facts/\n`);
   await team.share(first);
   assert.ok(await team.shared("factory/memory/facts/days.md"));
   assert.equal(await team.shared("factory/memory/competitors/one.md"), null);
@@ -111,10 +118,7 @@ test("a folder a team marks private stays here, public or not", async (t) => {
   const team = await computers();
   t.after(team.remove);
   const { first } = team;
-  first.write(
-    "factory/memory/README.md",
-    "# Memory\n\nPrivate: `clients/`\n",
-  );
+  first.write("factory/memory/README.md", "# Memory\n\nPrivate: `clients/`\n");
   first.write("factory/memory/clients/one.md", "# Big ones order late\n");
   await team.share(first);
   assert.ok(await team.shared("factory/memory/README.md"));

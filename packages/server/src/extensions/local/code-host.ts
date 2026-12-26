@@ -48,6 +48,8 @@ export function localCodeHost(
     ...requests,
     releases: localReleases(home),
     name: "This computer",
+    // Its code is on this computer: nobody else reads it.
+    isPublic: () => Promise.resolve(false),
     originProblem: (folder) => homeProblem(folder, home),
     // The route's `branch` is any revision git reads: a commit id too.
     fileLink: (commit, path) =>

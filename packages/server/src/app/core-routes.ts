@@ -15,6 +15,7 @@ import { feedbackRoutes } from "../feedback/routes.ts";
 import type { CodeHosts } from "../code-host.ts";
 import type { Route } from "../http.ts";
 import { languageRoutes } from "../language.ts";
+import { memoryOf } from "../memory/serve.ts";
 import type { PlugBoard } from "../plugs/index.ts";
 import type { Session } from "../session.ts";
 import { stagesRoutes } from "../stages.ts";
@@ -43,6 +44,7 @@ export function coreOf(
     more.slots.code,
     more.restartFactory,
   );
+  const memory = memoryOf(session, more.slots);
   const feedback = feedbackRoutes({
     project,
     hosts: more.slots.code,
@@ -70,10 +72,12 @@ export function coreOf(
     start: () => {
       updates.start();
       feedback.arrivals.start();
+      memory.start();
     },
     close: () => {
       updates.close();
       feedback.arrivals.close();
+      memory.stop();
     },
   };
 }

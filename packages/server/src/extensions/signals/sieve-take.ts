@@ -1,10 +1,5 @@
-// Sieve's tools for long texts and for how the team wants it: take out a
-// signal (a quote must really be in the text) and remember.
-
-import { appendFileSync, copyFileSync, existsSync, mkdirSync } from "node:fs";
-import { dirname, join } from "node:path";
-
-import { sieveFolder } from "@software-factory/skills";
+// Sieve's tool for long texts: take out a signal (a quote must really be in
+// the text).
 
 import { Refused } from "../../refused.ts";
 import type { SieveDeps } from "./sieve-deps.ts";
@@ -54,20 +49,4 @@ export function takeOut(deps: SieveDeps, asked: Taken): string {
   });
   deps.saved();
   return `Taken out: ${made.id}.`;
-}
-
-const OUR_WAY = join("docs", "our-way.md");
-
-// Adds a line to the project's "Our way", made from Kobble's the first time.
-export function remember(deps: SieveDeps, line: string): string {
-  const said = flat(line);
-  if (!said) throw new Refused("There is nothing to remember.");
-  const file = join(deps.factory, "sieve", OUR_WAY);
-  if (!existsSync(file)) {
-    mkdirSync(dirname(file), { recursive: true });
-    copyFileSync(join(sieveFolder, OUR_WAY), file);
-  }
-  appendFileSync(file, `\n- ${said}\n`);
-  deps.doing("Remembering how you want it");
-  return "Remembered.";
 }

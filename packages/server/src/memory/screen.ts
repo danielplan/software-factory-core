@@ -10,15 +10,16 @@ import { holdsEmail, holdsSecret } from "../feedback/team-words.ts";
 
 // "12 Baker Street", "Hauptstraße 5", "Via Roma 12".
 const STREETS = [
-  /\b\d{1,5}[a-z]? (?:\p{Lu}[\p{L}'.-]+ ){1,3}(?:Street|St\.|Road|Rd\.|Avenue|Lane|Drive|Boulevard|Square)(?![\p{L}])/u,
-  /\p{Lu}[\p{L}-]*(?:straße|strasse|gasse|platz|allee) ?\d{1,4}/u,
-  /\b(?:Via|Viale|Piazza|Corso) (?:\p{Lu}[\p{L}']+ ?){1,3},? ?\d{1,4}\b/u,
+  /\b\d{1,5}[a-z]? (?:\p{Lu}[\p{L}'-]{1,30} )?\p{Lu}[\p{L}'-]{1,30} (?:Street|Road|Rd\b|Avenue|Lane|Drive|Boulevard|Square)/u,
+  /\p{L}(?:straße|strasse|gasse|platz|allee) ?\d{1,4}/u,
+  /\b(?:Via|Viale|Piazza|Corso) (?:\p{Lu}[\p{L}']{1,30} )?\p{Lu}[\p{L}']{1,30},? \d{1,4}\b/u,
 ];
 
 // Words before a colon that label a line of a transcript and name nobody.
 const LABELS = new Set(
-  "interviewer speaker question answer me you we team note notes summary goal problem host guest customer user client date time topic title idea next action"
-    .split(" "),
+  "interviewer speaker question answer me you we team note notes summary goal problem host guest customer user client date time topic title idea next action".split(
+    " ",
+  ),
 );
 
 const NAME = String.raw`\p{Lu}\p{Ll}+(?: \p{Lu}[\p{Ll}'-]+)?`;

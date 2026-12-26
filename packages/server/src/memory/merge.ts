@@ -17,8 +17,7 @@ export async function merge(
   theirs: Version,
   newer: "ours" | "theirs",
 ): Promise<Merged> {
-  if (theirs === base || ours === theirs)
-    return { text: ours, clashed: false };
+  if (theirs === base || ours === theirs) return { text: ours, clashed: false };
   if (ours === base) return { text: theirs, clashed: false };
   // Taken away on one side and changed on the other: what was said stays.
   if (ours === null || theirs === null)

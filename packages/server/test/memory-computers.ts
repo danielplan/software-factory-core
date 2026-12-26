@@ -89,12 +89,9 @@ export async function computers(isPublic = false) {
   };
   // A file on the shared branch; null when it is not there.
   const shared = (path: string) =>
-    run("git", [
-      "-C",
-      origin,
-      "show",
-      `factory/memory:${path}`,
-    ]).catch(() => null);
+    run("git", ["-C", origin, "show", `factory/memory:${path}`]).catch(
+      () => null,
+    );
   return {
     origin,
     first,

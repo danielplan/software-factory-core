@@ -27,6 +27,7 @@ import { explorationOf } from "./actions.ts";
 import { boardText } from "./board-things.ts";
 import { planReading } from "./card.ts";
 import { houseRulesOf } from "./expert-files.ts";
+import { hasMemory } from "../../memory/files.ts";
 import { productPicture } from "./product-picture.ts";
 import { namesALetter, type NamedRule, ruleOf } from "./expert-rules.ts";
 
@@ -66,9 +67,14 @@ export function expertPrompt(
     "## Your points before, and what the team did (never raise them again)",
     ...beforeLines(said),
     "",
-    "## The team's house rules (they decided these; they win over your own judgement)",
-    ...(rules.length > 0 ? rules : ["(none yet)"]),
-    "",
+    // With a shared memory they are among its rules, given in full.
+    ...(hasMemory(on.project)
+      ? []
+      : [
+          "## The team's house rules (they decided these; they win over your own judgement)",
+          ...(rules.length > 0 ? rules : ["(none yet)"]),
+          "",
+        ]),
     "## The products",
     productPicture(on.root, on.project),
   ].join("\n");

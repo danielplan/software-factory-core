@@ -1,7 +1,7 @@
 // Sieve's files and its one run, and the history it reads.
 
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -10,7 +10,6 @@ import type { Claude, KobbleStore } from "@software-factory/core";
 import { describe, it } from "node:test";
 
 import { runSieve } from "../src/extensions/signals/sieve-run.ts";
-import { remember } from "../src/extensions/signals/sieve-take.ts";
 
 import { historyOf } from "../src/extensions/signals/sieve-history.ts";
 import { guideFiles, instructionsOf } from "../src/skill-folder.ts";
@@ -61,20 +60,6 @@ describe("Sieve's folder", () => {
       },
     );
     assert.ok(instructionsOf(files).includes("You are Sieve."));
-  });
-
-  it("remembers in the project's own page, made from Kobble's", () => {
-    const { deps, factory } = setup();
-    remember(deps, "Three sentences\nare enough.");
-    remember(deps, "Write in Italian.");
-    const page = readFileSync(join(factory, "sieve/docs/our-way.md"), "utf8");
-    assert.ok(page.includes("# Our way"));
-    assert.ok(page.includes("- Three sentences are enough.\n"));
-    assert.ok(page.includes("- Write in Italian.\n"));
-    assert.throws(
-      () => remember(deps, "  "),
-      new RegExp("nothing to remember"),
-    );
   });
 });
 
@@ -130,7 +115,6 @@ describe("Sieve's run", () => {
         await call("write_ticket", TICKET);
         await call("read", { id: "G-1" });
         await call("search", { words: "basket" });
-        await call("remember", { line: "Short texts." });
         await call("take_out_a_signal", {
           interview: "I-0009",
           quote: "x",

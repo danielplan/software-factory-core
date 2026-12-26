@@ -7,6 +7,7 @@
 import type { Board, Claude, KobbleStore } from "@software-factory/core";
 
 import { asked, field } from "../../asked.ts";
+import { memoryShown } from "../../memory/block.ts";
 import type { Cards } from "../../cards/cards.ts";
 import type { Route } from "../../http.ts";
 import { productLook } from "./product-look.ts";
@@ -152,9 +153,13 @@ export function servedExplorations(options: ExplorationsOptions) {
 }
 
 // What the Doodle and Expert panels show: their files, as they are.
-const agentRoutes = (factory: string): Record<string, Route> => ({
+const agentRoutes = (
+  project: string,
+  factory: string,
+): Record<string, Route> => ({
   "GET /api/kobble/explorations/agents": () => ({
-    doodle: doodleFiles(factory),
+    // The shared memory stands next to Doodle's files.
+    doodle: [...doodleFiles(factory), ...memoryShown(project)],
     expert: guideFiles(factory, "expert"),
   }),
 });
@@ -186,7 +191,7 @@ function readRoutes(
         explorationOf(store(), asked(url, "id", "exploration")).id,
         asked(url, "name", "file"),
       ),
-    ...agentRoutes(options.root),
+    ...agentRoutes(options.project, options.root),
     "GET /api/kobble/explorations": async () => {
       await settle(
         store()

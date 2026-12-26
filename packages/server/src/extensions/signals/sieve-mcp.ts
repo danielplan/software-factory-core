@@ -10,7 +10,7 @@ import { Refused } from "../../refused.ts";
 import { checkRecurs } from "./recurring.ts";
 import type { SieveDeps } from "./sieve-deps.ts";
 import { listSignals, listTickets, read, search } from "./sieve-read.ts";
-import { remember, takeOut } from "./sieve-take.ts";
+import { takeOut } from "./sieve-take.ts";
 import { putAway, writeTicket } from "./sieve-write.ts";
 
 const kind = z.enum(["bug", "wish", "feedback"]);
@@ -125,13 +125,5 @@ function addWriting(
       },
     },
     (asked) => answer(() => takeOut(deps, asked)),
-  );
-  server.registerTool(
-    "remember",
-    {
-      description: "Adds a line to “Our way”.",
-      inputSchema: { line: z.string() },
-    },
-    ({ line }) => answer(() => remember(deps, line)),
   );
 }

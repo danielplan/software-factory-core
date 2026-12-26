@@ -77,17 +77,14 @@ list and renames nothing
 A product's UI docs are its design pages (`design` in `factory.json`). Doodle,
 the builder and Try it work from the same pages.
 
-1. **Doodle** notes a correction that would hold on other screens on the plan,
-   as `Correction: …`. A one-off changes that screen only. Nothing is asked
-   (`packages/skills/doodle/docs/in-kobble.md`).
+1. **Doodle** writes a correction that would hold on other screens into the
+   page that covers it, while you talk (its edits there go out with
+   [the shared memory](shared-memory.md)). A one-off changes that screen only.
 2. **A clash** with a rule is asked in the chat at once, in the question box:
    keep the rule or replace it, each answer saying what it does, or own words.
-3. **The builder** writes the rule while it builds, only from the team's
-   words and picks, into the product's pages, on the card's branch: the rule
-   in one line, a line of context, good beside not with why
-   (`packages/skills/skills/build/docs/screens.md`). No hand-off,
-   no rule. A rule understood wrong is corrected with a comment on the pull
-   request before it is merged.
+3. **The builder** writes a correction from a review, on the card's branch:
+   the rule in one line, a line of context, good beside not with why
+   (`packages/skills/skills/build/docs/screens.md`).
 4. It writes `Learned: <rule>` on the card's page, a line each.
 
 ## Where it lives

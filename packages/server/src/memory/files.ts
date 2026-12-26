@@ -33,9 +33,6 @@ const MOST_BYTES = 100_000;
 export const hasMemory = (project: string): boolean =>
   existsSync(join(project, MEMORY_PATH));
 
-export const inMemory = (path: string): boolean =>
-  path.startsWith(`${MEMORY_PATH}/`) && path.endsWith(".md");
-
 export function designPagesOf(project: string): string[] {
   const read = readCompany(join(project, FACTORY_FOLDER, COMPANY_FILE));
   const settings = "company" in read ? read.company : {};
@@ -76,11 +73,7 @@ export function memoryPaths(project: string): string[] {
 // The memory and the design pages, and the other files named (lessons
 // carried over from private notes).
 export function readMemory(project: string, extra: string[] = []): Files {
-  const paths = [
-    ...memoryPaths(project),
-    ...designPagesOf(project),
-    ...extra,
-  ];
+  const paths = [...memoryPaths(project), ...designPagesOf(project), ...extra];
   const files: Files = new Map();
   for (const path of paths) {
     const text = textOf(project, path);
@@ -90,11 +83,7 @@ export function readMemory(project: string, extra: string[] = []): Files {
 }
 
 // Writes a file, or takes it away (null).
-export function put(
-  project: string,
-  path: string,
-  text: string | null,
-): void {
+export function put(project: string, path: string, text: string | null): void {
   const file = join(project, path);
   if (text === null) {
     rmSync(file, { force: true });

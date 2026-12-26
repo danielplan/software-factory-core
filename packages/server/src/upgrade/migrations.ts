@@ -41,6 +41,7 @@ import { onePagePerStage } from "./one-page-per-stage.ts";
 import { pagesGone } from "./pages-gone.ts";
 import { prototypeResetSaid } from "./prototype-reset.ts";
 import { scratchLeftOutSaid } from "./scratch-left-out.ts";
+import { sharedMemory } from "./shared-memory.ts";
 
 export type UpgradeContext = {
   // The project, and its factory folder in it.
@@ -251,6 +252,12 @@ export const MIGRATIONS: Migration[] = [
     about:
       "The Expert's switch is gone: a team that had it off keeps that, in words",
     run: ({ root }) => expertSwitchSaid(root),
+  },
+  {
+    version: "0.16.8",
+    about:
+      "The project's shared memory (factory/memory/), with what the Expert and Sieve had learned",
+    run: sharedMemory,
   },
 ];
 

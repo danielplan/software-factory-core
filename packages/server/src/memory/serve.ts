@@ -1,19 +1,58 @@
-// The memory's sharing while the factory runs: looked at often, so what was
-// learned goes out about a minute after the last change.
+// The memory while the factory runs: looked at often, so what was learned
+// goes out about a minute after the last change, and Claude Code's private
+// notes looked through once.
 
-import type { MemorySync } from "./sync.ts";
+import { join } from "node:path";
+
+import { FACTORY_FOLDER } from "@software-factory/core";
+
+import { cardsFor, type TaskBoards } from "../cards/cards-for.ts";
+import { type CodeHost, codeHostFor, type CodeHosts } from "../code-host.ts";
+import type { Session } from "../session.ts";
+import { lookThroughNotes } from "./private-notes.ts";
+import { MemorySync } from "./sync.ts";
+import { publicAnswer } from "./visibility.ts";
 
 const EVERY_MS = 15_000;
 
-export function watchMemory(sync: MemorySync): () => void {
+type Slots = { tasks: TaskBoards; code: CodeHosts };
+
+// The project's own code host; none before there is a board or one.
+function codeHostOfProject(session: Session, slots: Slots): CodeHost | null {
+  const factory = join(session.options.project, FACTORY_FOLDER);
+  const board = cardsFor(factory, slots.tasks);
+  if ("problem" in board) return null;
+  const host = codeHostFor(
+    factory,
+    session.options.available.extensions,
+    slots.code,
+    board.repository,
+  );
+  return "problem" in host ? null : host;
+}
+
+export function memoryOf(session: Session, slots: Slots) {
+  const { project } = session.options;
+  const sync = new MemorySync({
+    project,
+    isPublic: publicAnswer(() => codeHostOfProject(session, slots)),
+  });
+  let timer: NodeJS.Timeout | undefined;
+  // What cannot be done now (no internet, git busy) is done next time.
   const look = () => {
-    // What cannot be done now (no internet, git busy) is done next time.
     void sync.tick().catch(() => undefined);
   };
-  look();
-  const timer = setInterval(look, EVERY_MS);
-  timer.unref();
-  return () => {
-    clearInterval(timer);
+  return {
+    start: () => {
+      look();
+      timer = setInterval(look, EVERY_MS);
+      timer.unref();
+      void lookThroughNotes(session.options.coach.claude, project).catch(
+        () => undefined,
+      );
+    },
+    stop: () => {
+      clearInterval(timer);
+    },
   };
 }

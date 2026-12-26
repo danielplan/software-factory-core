@@ -16,7 +16,8 @@
   a time works on a card, also between two Kobbles; a card's or an
   exploration's folders go once it is done, and work that is not on the code
   host is never deleted; a Kobble that runs only to be tried sends its
-  feedback to a made-up board on this computer, never to the real one; a
+  feedback to a made-up board on this computer, never to the real one; the
+  shared memory never goes to main, nor out with a name, address or key; a
   prototype and a trial copy it starts reach only this computer, and a
   prototype gets none of the owner's keys.
 - **Checks:** the core's `npm run verify` at the top of the repository,
@@ -35,7 +36,7 @@
 
 An extension's `index.ts` gives its declaration (`extension`) and
 `serve(host)`; an add-on that needs a stand-in in the tests (the GitHub
-CLI, Jira's fetch) gives a function that makes the module. `serve` returns
+CLI, Jira's fetch) gives a module's maker. `serve` returns
 what it plugs in (`src/plugs/extension.ts`): its routes, its own answers
 (its kobolds' tools, a webhook), the plugs it offers, its Sprocket plug,
 and its background work. The app answers an extension's routes, runs its
@@ -50,7 +51,7 @@ Checked by dependency-cruiser; code flows one way, core → extensions → app:
   extension, never the app;
 - only the app and `bin/` import the extensions.
 
-The tests may import any of it, to check one piece alone.
+Tests may import any of it.
 
 ## Plugs and records
 
@@ -118,5 +119,5 @@ added to it.
   the explorations itself; the usage log (`src/kobble/logged-store.ts`)
   watches every change to an exploration.
 - **The Factory's board work** follows the factory as soon as it is
-  served, whether or not the Factory is installed (it always is, in a
-  factory), so the page's state shows the board as the factory opens.
+  served, installed or not (it always is), so the page shows the board as
+  the factory opens.

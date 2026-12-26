@@ -1,11 +1,13 @@
 // Sieve's one run: an agent with a goal and its tools, and no fixed steps.
 // How it works is its files (skill-folder.ts); what it may do is its tools
-// (sieve-mcp.ts). It reads the product and changes nothing in it. Everything
-// it places is saved as it goes, so a run that stops loses nothing.
+// (sieve-mcp.ts). It reads the product and changes nothing in it but the
+// shared memory. Everything it places is saved as it goes, so a run that
+// stops loses nothing.
 
 import type { Claude } from "@software-factory/core";
 
 import { localMcp } from "../../local-mcp.ts";
+import { writingMemory } from "../../memory/agents.ts";
 import { Refused } from "../../refused.ts";
 import type { SieveDeps } from "./sieve-deps.ts";
 import { guideFiles, instructionsOf } from "../../skill-folder.ts";
@@ -21,12 +23,16 @@ export async function runSieve(
 ): Promise<void> {
   const tools = await localMcp("sieve", () => sieveServer(deps));
   try {
+    // It reads the product and writes only the shared memory.
+    const rights = writingMemory(deps.project, {
+      readOnly: true,
+      tools: ["Read", "Grep", "Glob"],
+    });
     const result = await claude.run({
       agent: "sorter",
       cwd: deps.project,
       prompt: ASK,
-      readOnly: true,
-      tools: ["Read", "Grep", "Glob"],
+      ...rights,
       deny: ["Read(**/.env*)"],
       instructions: instructionsOf(guideFiles(deps.factory, "sieve")),
       mcp: tools.mcp,

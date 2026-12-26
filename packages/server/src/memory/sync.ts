@@ -44,6 +44,8 @@ export type Sharing = {
 // What one look works with.
 type Look = {
   state: MemoryState;
+  // What Doodle is to say, by what it is about.
+  say: [about: string, line: string][];
   scope: string[];
   origin: boolean;
   base: string;
@@ -87,11 +89,11 @@ export class MemorySync {
       clashed: [],
     };
     await this.others(at, fold, seen);
-    this.sayClashes(at.state, fold.clashed, local);
+    this.sayClashes(at, fold.clashed, local);
     await this.keep(SEEN_REF, local, seen);
     const shared = await this.share(at, local);
     at.state.head = at.head;
-    saveState(this.on.project, at.state);
+    this.save(at);
     if (at.origin) await this.push(at, shared);
   }
 
@@ -111,7 +113,18 @@ export class MemorySync {
     const state = stateOf(project);
     const scope = [MEMORY_PATH, ...designPagesOf(project), ...state.lessons];
     const head = await this.git.commit("HEAD");
-    return { state, scope, origin, base, head };
+    return { state, say: [], scope, origin, base, head };
+  }
+
+  // Others write the state while a look runs (Doodle takes its lines), so
+  // only what a look owns is put into it.
+  private save({ state, say }: Look): void {
+    const now = stateOf(this.on.project);
+    now.head = state.head;
+    now.remote = state.remote;
+    now.main = state.main;
+    for (const [about, line] of say) note(now, about, line);
+    saveState(this.on.project, now);
   }
 
   // After the checkout moved (an update), a file that is as committed there
@@ -178,22 +191,16 @@ export class MemorySync {
 
   private async refs(...names: string[]): Promise<string[]> {
     const there: string[] = [];
-    for (const name of names)
-      if (await this.git.commit(name)) there.push(name);
+    for (const name of names) if (await this.git.commit(name)) there.push(name);
     return there;
   }
 
-  private sayClashes(
-    state: MemoryState,
-    clashed: string[],
-    local: Files,
-  ): void {
+  private sayClashes(at: Look, clashed: string[], local: Files): void {
     for (const path of clashed)
-      note(
-        state,
+      at.say.push([
         `clash ${path} ${local.get(path) ?? ""}`,
         `Somebody else changed the same part of ${path} at the same time: the newer words hold. Say so, and ask if that is right.`,
-      );
+      ]);
   }
 
   // A ref moved to these files, when they differ from what it holds.
@@ -223,15 +230,9 @@ export class MemorySync {
     const names = namesIn(this.on.project);
     const shared: Files = new Map();
     for (const [path, text] of local) {
-      const folder = heldIn(path, local, isPublic);
-      const why = folder ? null : privateIn(text, names);
-      if (folder === null && why === null) shared.set(path, text);
-      else {
-        const had = theirs.get(path);
-        if (had !== undefined) shared.set(path, had);
-      }
-      if (folder !== null) sayHeld(state, folder);
-      if (why !== null) sayScreened(state, path, why, text);
+      const stays = keptBack(at.say, path, local, isPublic, names);
+      const goes = stays ? theirs.get(path) : text;
+      if (goes !== undefined) shared.set(path, goes);
     }
     const before = await this.git.commit(SHARED_REF);
     const commit = await this.keep(SHARED_REF, shared, state.remote);
@@ -263,23 +264,28 @@ export class MemorySync {
   }
 }
 
-function sayHeld(state: MemoryState, folder: string): void {
-  note(
-    state,
-    `held ${folder}`,
-    `The memory's ${folder} stays on this computer until somebody says it may be shared (the project is public, or the folder is marked private). Ask that now, in one line; on a yes, add the line "May be shared: ${folder}" to ${MEMORY_PATH}/README.md.`,
-  );
-}
-
-function sayScreened(
-  state: MemoryState,
+// Whether this file stays on this computer, said once when it does.
+function keptBack(
+  say: Look["say"],
   path: string,
-  why: string,
-  text: string,
-): void {
-  note(
-    state,
-    `screened ${path} ${String(text.length)} ${why}`,
-    `${path} holds ${why}, so this change stays on this computer. Say so, and take it out: the memory names nobody.`,
-  );
+  local: Files,
+  isPublic: boolean,
+  names: string[],
+): boolean {
+  const folder = heldIn(path, local, isPublic);
+  if (folder !== null) {
+    say.push([
+      `held ${folder}`,
+      `The folder ${folder} of the memory stays on this computer until somebody says it may be shared (the project is public, or the folder is marked private). Ask that now, in one line; on a yes, add the line "May be shared: ${folder}" to ${MEMORY_PATH}/README.md.`,
+    ]);
+    return true;
+  }
+  const text = local.get(path) ?? "";
+  const why = privateIn(text, names);
+  if (why !== null)
+    say.push([
+      `screened ${path} ${String(text.length)} ${why}`,
+      `${path} holds ${why}, so this change stays on this computer. Say so, and take it out: the memory names nobody.`,
+    ]);
+  return why !== null;
 }

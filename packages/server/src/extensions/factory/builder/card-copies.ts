@@ -129,8 +129,7 @@ export class CardCopies {
       // The newest memory comes with main.
       bringInMain: async () => {
         const clashes = await copy.bringInMain();
-        if (clashes.length === 0)
-          await bringMemory(copy.path);
+        if (clashes.length === 0) await bringMemory(copy.path);
         return clashes;
       },
       clashing: () => copy.clashing(),

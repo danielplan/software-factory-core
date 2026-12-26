@@ -16,6 +16,6 @@
 
 - Three parts: what it does, what people see, what happens behind the scenes. Leave out a part that has nothing new.
 - Nothing is in it that nobody said.
-- A correction the team made about how this product looks or is built goes in as a `Correction:` line: Kobble keeps it for the next time. Ask about it only when it clashes with what is there.
+- A correction the team made about how this product looks goes into the design page that covers it (or the shared memory), as you talk, not into the plan. Ask only when it clashes with what is there.
 
 **Others can read it.** The plan and its pictures go onto the team's board, which may be public: no names, nothing that points to a customer, never word for word what somebody said in a signal or an interview. Search outside with general words, never a name from their product.
