@@ -8,9 +8,7 @@
 
 import { branchOf } from "../../../cards/cards.ts";
 import type { Together } from "../../../code-host.ts";
-import { BuildRun } from "./build-runs.ts";
 import { type CheckOutcome, checkOnce } from "./checks.ts";
-import { cardCopyName } from "./card-folders.ts";
 import type { BoardCard } from "./decide.ts";
 import { withRoom } from "./disk-pause.ts";
 import { MERGE_ROUNDS } from "../flow-steps.ts";
@@ -25,6 +23,7 @@ import {
 import { Held } from "./holds.ts";
 import { cardClaim, claimAll } from "./job-claims.ts";
 import { noteLeft, noteMerged, noteStopped } from "./group-notes.ts";
+import { GroupRecords } from "./group-records.ts";
 import type { GroupRan, MergeJob } from "./merge-queue.ts";
 import type { MergeParts, MergeWatch } from "./merge-run.ts";
 import { groupCopy, openOnly, settleClashes } from "./group-members.ts";
@@ -62,7 +61,7 @@ class Group {
   private readonly on: MergeWatch;
   // The cards through: merged, stuck with a question, or nothing to merge.
   private readonly done: number[];
-  private records: BuildRun[] = [];
+  private readonly records = new GroupRecords();
 
   constructor(parts: MergeParts, on: MergeWatch, done: number[]) {
     this.parts = parts;
@@ -88,7 +87,7 @@ class Group {
     } catch (error) {
       return await this.gotStuck(members, pauseOf(error, this.parts.now()));
     } finally {
-      for (const record of this.records) record.finish();
+      this.records.finish();
     }
   }
 
@@ -106,10 +105,13 @@ class Group {
   ): Promise<GroupRan> {
     // Stop: the others start again without it.
     if (error instanceof Held) {
+      this.records.stopped(members, (number) => this.on.stopped(number));
       for (const card of members)
         if (this.on.stopped(card.number)) await noteStopped(this.parts, card);
       return { done: this.done };
     }
+    const why = error instanceof Error ? error.message : String(error);
+    this.records.endAll("stopped", why);
     if (error instanceof TakenOver) {
       this.on.onActivity(error.message);
       return this.alone(members);
@@ -122,7 +124,6 @@ class Group {
         });
       return { done: this.done, retryAt: error.until };
     }
-    const why = error instanceof Error ? error.message : String(error);
     this.on.onActivity(`They could not be merged together: ${why}`);
     return this.alone(members);
   }
@@ -169,19 +170,7 @@ class Group {
     if (!last) return this.alone(members);
     const copy = await groupCopy(this.parts, last.number);
     const { options, now } = this.parts;
-    this.records = members.flatMap((card) =>
-      options.runs
-        ? [
-            new BuildRun(
-              options.runs,
-              card.number,
-              now,
-              cardCopyName(card.number),
-              "merge",
-            ),
-          ]
-        : [],
-    );
+    this.records.start(options.runs, members, now);
     try {
       for (let attempt = 0; attempt <= MERGE_ROUNDS; attempt++) {
         const round = await this.round(copy.path, members);
@@ -213,12 +202,8 @@ class Group {
   }
 
   private each(step: string, cards: BoardCard[]): void {
-    cards.forEach((card) => {
-      this.parts.status.step(card.number, "All tests");
-    });
-    this.records.forEach((record) => {
-      record.begin(step);
-    });
+    for (const { number } of cards) this.parts.status.step(number, "All tests");
+    this.records.begin(step, cards);
   }
 
   private async test(copy: string, base: string): Promise<CheckOutcome> {
@@ -242,21 +227,19 @@ class Group {
     this.on.onActivity(
       `Red together (${numbers.join(", ")}): each is tested alone now`,
     );
-    for (const record of this.records)
-      record.end(
-        "failed",
-        `Red together (${numbers.join(", ")}), now tested alone.`,
-        "check-failed",
-      );
+    this.records.endAll(
+      "failed",
+      `Red together (${numbers.join(", ")}), now tested alone.`,
+      "check-failed",
+    );
     return this.alone(tested, true);
   }
 
   private movedOn(): "moved" {
-    for (const record of this.records)
-      record.end(
-        "passed",
-        "Main moved on while the tests ran: again from the newest main.",
-      );
+    this.records.endAll(
+      "passed",
+      "Main moved on while the tests ran: again from the newest main.",
+    );
     return "moved";
   }
 
@@ -280,6 +263,11 @@ class Group {
     }
     this.stopIfAsked();
     this.on.phase("merging");
+    // Each card's run says who it shared the tests with.
+    for (const card of tested) {
+      const shared = `Tested together with ${others(tested, card)}.`;
+      this.records.end(card.number, "passed", shared);
+    }
     this.each("merge", tested);
     try {
       await together.merge({
@@ -292,6 +280,10 @@ class Group {
       if (await movedOn(copy, base, combined)) return this.movedOn();
       const why = error instanceof Error ? error.message : String(error);
       this.on.onActivity(`${codeHost.name} did not merge them (${why})`);
+      this.records.endAll(
+        "failed",
+        `${codeHost.name} did not merge them (${why})`,
+      );
       return this.alone(tested);
     }
     await this.finished(copy, base, combined, urls);
@@ -304,7 +296,7 @@ class Group {
     combined: Combined,
     urls: Map<number, string>,
   ): Promise<void> {
-    for (const record of this.records) record.end("passed", null);
+    this.records.endAll("passed", null);
     await fetch(copy);
     const merged = await shaOf(copy, `origin/${base}`);
     const tested = combined.members.map((one) => one.card);

@@ -6,6 +6,7 @@ import { test } from "node:test";
 
 import { run } from "@software-factory/core";
 
+import { readRuns } from "../src/extensions/factory/builder/build-runs.ts";
 import { settled } from "./builder-stage.ts";
 import {
   inReview,
@@ -31,6 +32,11 @@ async function waiting(options: StageOptions = {}) {
   return stage;
 }
 
+const stepsOf = (stage: Awaited<ReturnType<typeof waiting>>, card: number) =>
+  readRuns(stage.runs)
+    .filter((one) => one.card === card && one.merge)
+    .flatMap((one) => one.steps);
+
 async function through(stage: Awaited<ReturnType<typeof waiting>>) {
   stage.gates.open("tests");
   await settled(stage.work);
@@ -54,6 +60,14 @@ test("three waiting cards: one run of all tests, all on main", async () => {
     assert.ok(await has(stage.folder, n));
     assert.match(lastOf(stage.kept.get(n)), /Tested together with #/);
   }
+  // Each card's history says who it shared the run with, nothing left running.
+  assert.deepEqual(
+    stepsOf(stage, 4).map((one) => [one.step, one.outcome, one.note]),
+    [
+      ["checks", "passed", "Tested together with #3 and #5."],
+      ["merge", "passed", null],
+    ],
+  );
 });
 
 test("a group is shown on each card, with the others", async () => {
@@ -134,6 +148,9 @@ test("Stop on one in the middle: the others start again without it", async () =>
   assert.ok(!(await has(stage.folder, 4)));
   assert.equal(stage.kept.get(3)?.stage, "done");
   assert.equal(stage.kept.get(5)?.stage, "done");
+  assert.equal(stepsOf(stage, 4)[0]?.reason, "owner-paused");
+  for (const n of [3, 4, 5])
+    assert.ok(stepsOf(stage, n).every((one) => one.outcome !== "now"));
 });
 
 test("a restart during the group's tests: the same group goes on", async () => {

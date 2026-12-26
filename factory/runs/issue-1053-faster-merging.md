@@ -45,3 +45,35 @@ Not measured. One run of `npm run verify:all` on 26 December, with the checks of
 - The pipeline view's words for the pull request step.
 - Where a product's commands are shown in settings (a list of parts reads as its commands).
 - The Board gallery (exploration X-6) shows exploration cards, not factory cards: no case to add.
+
+## Fixed while checking
+
+- A group's history: every merged card kept "All tests" as running, none said
+  who it shared the run with, a stopped group stayed running, and a card left
+  out because it clashed with another showed as tested and merged. Fixed in
+  `group-records.ts` (new) and `merge-group.ts`, asserted in
+  `merge-group.test.ts`; seen again in the restarted demo (#932, #933).
+
+### Journeys
+
+1. **Four cards, Merge on each.** The first went alone, the next three as one
+   group ("Running all tests, together with #918 and #919"); main went to the
+   tested commit in one step, each pull request merged by its own commit, each
+   card Done with a note naming the others.
+   ![the group](factory/runs/issue-1053-check-group-2.png)
+2. **Stop on the middle one of a group.** It stayed in Review ("Stopped, as you
+   asked"), the other two started again together and merged.
+   ![after Stop](factory/runs/issue-1053-check-stop.png)
+3. **A group with a red card, German, 390 px.** "Rot zusammen mit …", then each
+   alone; the two good ones merged; the red one was stopped before an agent
+   fixed it. Nothing wider than the screen, no console errors.
+   ![together](factory/runs/issue-1053-check-de-together.png)
+   ![red](factory/runs/issue-1053-check-de-red.png)
+4. **A group of two in Italian.** "Eseguo tutti i test, insieme a #929".
+   ![Italian](factory/runs/issue-1053-check-it-together.png)
+5. **Parts by hand and through the push hook's command** (`verify`,
+   `verify --pushed`) on a scratch project: build, lint and types started at
+   once, tests after build, both red parts named with their output.
+
+Not tried: merging a group on real GitHub, a new product from a starter run end
+to end, timing and reliability of Kobble's full check (load 20 to 25 here).
