@@ -8,7 +8,7 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-import type { UsageLog } from "./usage-log.ts";
+import type { UsageEvent, UsageLog } from "./usage-log.ts";
 
 const SIZES = [
   { name: "computer", size: "1440,900" },
@@ -78,6 +78,8 @@ export async function pictureOfPrototype(options: {
   address: () => Promise<string>;
   photograph?: Photograph;
   now?: Date;
+  // What the log says was opened; the prototype itself when not said.
+  opened?: UsageEvent;
 }): Promise<void> {
   const { usage, exploration, key } = options;
   const take = options.photograph ?? playwrightPhotograph;
@@ -86,9 +88,17 @@ export async function pictureOfPrototype(options: {
     const folder = join(usage.folder, "prototypes", exploration);
     mkdirSync(folder, { recursive: true });
     const at = (options.now ?? new Date()).toISOString().replace(/[:.]/g, "-");
-    for (const { name, size } of SIZES)
-      await take(url, join(folder, `${key}-${at}-${name}.png`), size);
-    usage.write(exploration, [{ event: "prototype-opened", key, url }]);
+    const pictures = SIZES.map(({ name, size }) => ({
+      size,
+      file: `${key}-${at}-${name}.png`,
+    }));
+    // Said as it was opened, before the pictures take their time.
+    const opened = options.opened ?? { event: "prototype-opened", key };
+    usage.write(exploration, [
+      { ...opened, url, pictures: pictures.map((one) => one.file) },
+    ]);
+    for (const { file, size } of pictures)
+      await take(url, join(folder, file), size);
   } catch {
     // The log must never stop anyone's work.
   }

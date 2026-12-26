@@ -42,10 +42,14 @@ function factory() {
 }
 
 function lines(folder: string) {
-  return readFileSync(join(folder, "usage.jsonl"), "utf8")
-    .trim()
-    .split("\n")
-    .map((line) => JSON.parse(line) as Record<string, unknown>);
+  return (
+    readFileSync(join(folder, "usage.jsonl"), "utf8")
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line) as Record<string, unknown>)
+      // Which own files were in use: usage-follow.test.ts.
+      .filter((one) => one.event !== "own-files")
+  );
 }
 
 test("the usage log is on when nothing was chosen; who chose off keeps off", () => {
@@ -93,7 +97,7 @@ test("a folder that cannot be written to stops nothing", () => {
   const usage = new UsageLog(folder);
   assert.doesNotThrow(() => {
     usage.write("X-1", [{ event: "created" }]);
-    usage.keep("X-1", "a.patch", "diff");
+    usage.keep("a.patch", "diff");
   });
 });
 
@@ -160,7 +164,7 @@ test("every change to an exploration is one line: made, said, board, status", ()
 });
 
 test("a prototype asked for, made and agreed is written down", async () => {
-  const { boardEvents } = await import("../src/kobble/usage-log.ts");
+  const { boardEvents } = await import("../src/kobble/usage-board.ts");
   const thing = {
     id: "prototype-a",
     kind: "prototype" as const,
@@ -217,7 +221,7 @@ test("a picture of an opened prototype at two widths; none when it cannot", asyn
 });
 
 test("a concept put on the board for the first time is written down once", async () => {
-  const { boardEvents } = await import("../src/kobble/usage-log.ts");
+  const { boardEvents } = await import("../src/kobble/usage-board.ts");
   const concept = {
     id: "concept-a",
     kind: "concept" as const,

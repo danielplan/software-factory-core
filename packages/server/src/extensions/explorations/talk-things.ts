@@ -3,6 +3,7 @@
 
 import { drawableLook, type KobbleStore } from "@software-factory/core";
 
+import { saveBoardBy } from "../../kobble/logged-store.ts";
 import { Refused } from "../../refused.ts";
 import { type Act, applyAct } from "./board-acts.ts";
 import { completed } from "./board-things.ts";
@@ -41,7 +42,7 @@ export function boardActed(
   const before = completed(explorationOf(on.store, id), on.store.board(id));
   const done = applyAct(before, act, by);
   if (act.act === "remove") on.maker?.release(id, act.id);
-  on.store.saveBoard(id, done.board);
+  saveBoardBy(on.store, id, done.board, by);
   return done.said;
 }
 

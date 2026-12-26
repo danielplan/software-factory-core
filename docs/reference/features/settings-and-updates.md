@@ -79,19 +79,8 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   a record of how the factory is used, for a study, kept on each computer and
   never sent. While nothing was chosen, one line at the top of the pages says
   so, with a link to the setting; closed once, it stays away on that
-  computer. A page that fills the window (a board) does not show it. Each
-  line of the log says when, on which computer and with which Kobble version
-  (`kobble`). Every change to an exploration is a line of JSON in a folder
-  next to the project; each prototype change is a patch and, when it is
-  opened, a picture at a computer's and a phone's width. The Expert is in
-  it too: each point it posted (with its area and the notes folded under
-  it), what the team did with a point (fixed or kept, with why), house
-  rules proposed or confirmed, and each concept card
-  put on the board. So is each variant of a prototype chosen over the
-  others, with who chose it (`variant-chosen`), and each going back to an
-  earlier version of a prototype (`version-restored`), and the newest main
-  brought into a prototype before it starts (`main-brought-in`) or given up
-  on a clash (`main-not-brought-in`).
+  computer. A page that fills the window (a board) does not show it. What it
+  records, file by file and event by event: [the usage log](usage-log.md).
 
 ## Where it lives
 
@@ -108,6 +97,6 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
 Checked by tests: updates and their safety (`project-updates.test.ts`,
 `updates-served.test.ts`), what's new (`release-notes.test.ts`,
 `kobble-notes.test.ts`, `kobble-notes-release.test.ts`), the desktop start, the usage log
-and its notice (`usage-log.test.ts`, `setup-team.test.ts`),
+([its page](usage-log.md)) and its notice (`usage-log.test.ts`, `setup-team.test.ts`),
 the settings tabs (`packages/dashboard/test/settings-tabs.test.ts`, on
 `packages/dashboard/src/lib/settings-tabs.ts`).

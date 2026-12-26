@@ -11,6 +11,7 @@ import type {
   PlanVersion,
 } from "@software-factory/core";
 
+import { savePlanBy } from "../../kobble/logged-store.ts";
 import { Refused } from "../../refused.ts";
 
 export const PLAN_PARTS = {
@@ -171,5 +172,5 @@ export function savePlan(
     history.push({ text: before, at, by: "kobold" });
   history.push({ text, at, by });
   store.saveCard(id, { ...card, history });
-  store.savePlan(id, text);
+  savePlanBy(store, id, text, by);
 }
