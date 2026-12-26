@@ -7,6 +7,8 @@
 //   check's screenshot saved here by an older builder, for one) is moved
 //   aside into the repository's own folder, `.git/kobble-leftovers/`. Any
 //   other still stops the update, named.
+// - A file of the shared memory, as Kobble last saw it: it is kept on the
+//   memory's own branch (memory/sync.ts) and written back after the update.
 // - A .gitignore the factory added lines to here, when the new version has
 //   every one of them: given up, as the new version brings them.
 
@@ -15,6 +17,7 @@ import { dirname, join } from "node:path";
 
 import { FACTORY_FOLDER } from "@software-factory/core";
 
+import { SEEN_REF } from "../memory/sync.ts";
 import type { Git } from "./project-updates.ts";
 
 const RUNS = `${FACTORY_FOLDER}/runs/`;
@@ -35,7 +38,8 @@ export async function clearTheWay(
   const same: string[] = [];
   const moved: string[] = [];
   for (const file of inTheWay)
-    if (await sameAs(git, file, incoming)) same.push(file);
+    if ((await sameAs(git, file, incoming)) || (await inMemoryNow(git, file)))
+      same.push(file);
     else if (file.startsWith(RUNS)) moved.push(file);
   if (same.length > 0) await git(["clean", "--quiet", "-f", "--", ...same]);
   const aside = moved.length > 0 ? await moveAside(git, root, moved) : null;
@@ -47,6 +51,23 @@ export async function clearTheWay(
       ? [`${String(moved.length)} run file(s) moved aside to ${aside}`]
       : []),
   ];
+}
+
+// Whether the memory holds this file exactly as it is here.
+async function inMemoryNow(git: Git, file: string): Promise<boolean> {
+  return await sameAs(git, file, SEEN_REF);
+}
+
+// The changed files the memory holds as they are: nothing is lost by taking
+// the new version's.
+export async function keptByMemory(
+  git: Git,
+  changed: string[],
+): Promise<string[]> {
+  const kept: string[] = [];
+  for (const file of changed)
+    if (await inMemoryNow(git, file)) kept.push(file);
+  return kept;
 }
 
 // The .gitignore files changed here whose every added line the new version

@@ -7,6 +7,7 @@ import { run } from "@software-factory/core";
 import { codeOf } from "../src/extensions/factory/builder/kept.ts";
 import { holdsNewestMain } from "../src/extensions/factory/builder/merge-step.ts";
 import { bringMemory } from "../src/memory/bring.ts";
+import { ProjectUpdates } from "../src/updates/project-updates.ts";
 import { type Computer, computers, PAGE } from "./memory-computers.ts";
 
 const TASTE = "factory/memory/taste/borders.md";
@@ -134,4 +135,27 @@ test("a person's change on main counts as the newest; old memory arriving there 
   await second.git("push", "--quiet", "origin", "main");
   await team.look(first);
   assert.equal(first.read(TASTE), "# Borders only in tables\n");
+});
+
+test("an update of the owner's folder is not stopped by what was learned there, and keeps it", async (t) => {
+  const team = await computers();
+  t.after(team.remove);
+  const { first, second } = team;
+  first.write(TASTE, "# Thin borders\n\nMiddle.\n\nGrey.\n");
+  await team.share(first);
+  await second.git("pull", "--quiet");
+  second.write(TASTE, first.read(TASTE) ?? "");
+  await second.git("add", "-A");
+  await second.git("commit", "--quiet", "-m", "card");
+  await second.git("push", "--quiet", "origin", "main");
+  // Learned since, not on main yet: a new file and a changed one.
+  first.write(TASTE, "# No borders\n\nMiddle.\n\nGrey.\n");
+  first.write(FACT, "# Busy on Mondays\n");
+  await first.sync.tick();
+
+  const updates = new ProjectUpdates({ root: first.folder });
+  assert.deepEqual(await updates.update(), { kind: "updated", count: 1 });
+  await team.look(first);
+  assert.match(first.read(TASTE) ?? "", /No borders/);
+  assert.equal(first.read(FACT), "# Busy on Mondays\n");
 });

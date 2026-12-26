@@ -17,7 +17,7 @@
 import { run } from "@software-factory/core";
 
 import { baseBranchFrom } from "../base-branch.ts";
-import { clearTheWay, coveredIgnores } from "./in-the-way.ts";
+import { clearTheWay, coveredIgnores, keptByMemory } from "./in-the-way.ts";
 
 export type UpdatesState = {
   // The owner's "Update by itself" switch, kept per computer.
@@ -284,8 +284,11 @@ export class ProjectUpdates {
     );
   }
 
-  private covered(changed: string[]): Promise<string[]> {
-    return coveredIgnores(this.git, changed, `origin/${this.branch}`);
+  private async covered(changed: string[]): Promise<string[]> {
+    return [
+      ...(await coveredIgnores(this.git, changed, `origin/${this.branch}`)),
+      ...(await keptByMemory(this.git, changed)),
+    ];
   }
 
   // The lock files changed here that the new changes change too, put back
