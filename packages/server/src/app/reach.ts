@@ -9,10 +9,11 @@
 import { randomBytes, timingSafeEqual } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { homedir, networkInterfaces } from "node:os";
+import { homedir } from "node:os";
 import { join } from "node:path";
 
 import { type Route, send } from "../http.ts";
+import { lanAddress } from "../lan-address.ts";
 import { qrOf } from "../qr.ts";
 
 export type Reach = {
@@ -102,14 +103,6 @@ export function deviceAddress(reach: Reach, port: number): string | null {
   const lan = lanAddress();
   if (!reach.lan || !lan) return null;
   return `http://${lan}:${String(port)}/?key=${reach.key}`;
-}
-
-// This computer's first address on the local network, none without one.
-export function lanAddress(): string | null {
-  const lan = Object.values(networkInterfaces())
-    .flat()
-    .find((one) => one && one.family === "IPv4" && !one.internal);
-  return lan?.address ?? null;
 }
 
 // Prototypes may be opened on the owner's phone when the factory lets its

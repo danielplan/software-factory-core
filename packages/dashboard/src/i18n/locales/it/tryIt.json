@@ -36,5 +36,17 @@
   "trying": {
     "label": "Prova della scheda #{{card}}, versione {{commit}}",
     "note": "Questa è una copia fatta per provare una scheda. Non è il tuo Kobble: niente di ciò che fai qui arriva ai tuoi progetti."
+  },
+  "phone": {
+    "scan": "Inquadralo con la fotocamera del telefono",
+    "code": "Codice QR che apre l'app sul telefono",
+    "open": "Apri su questo telefono",
+    "browser": "Apri nel browser",
+    "nothing": "Non succede niente?",
+    "nothingHelp": "Sul telefono serve Expo Go, e il telefono deve essere sulla stessa rete Wi-Fi di questo computer. Il firewall del computer deve lasciarlo entrare. Da Expo Go 57, Expo Go e questo computer devono anche avere lo stesso account Expo gratuito: esegui una volta npx expo login su questo computer e accedi a Expo Go con lo stesso account. Poi premi di nuovo «Provala».",
+    "devicesOff": "Nessun codice: Kobble non fa entrare altri dispositivi, perché è stato avviato con --local. Avvialo senza --local, poi premi di nuovo «Provala».",
+    "noNetwork": "Nessun codice: questo computer non è in nessuna rete. Collegalo al Wi-Fi del telefono, riavvia Kobble, poi premi «Provala».",
+    "expoGo": "Expo Go non può aprire questa app, perché ha bisogno di componenti propri. Prova la versione web.",
+    "browserOf": "Apri {{name}} nel browser"
   }
 }
