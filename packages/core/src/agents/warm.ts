@@ -97,6 +97,7 @@ export class WarmClaude {
       options.mcp,
       options.alsoMcp,
       options.editFolder,
+      options.writable,
       options.deny,
       options.allow,
       options.env,

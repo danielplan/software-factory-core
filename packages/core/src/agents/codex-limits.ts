@@ -12,9 +12,11 @@ export const RESTRICTED_PROFILE = "factory-restricted";
 
 export function usesRestrictedPermissions(
   options?: RunOptions,
-): options is RunOptions & { editFolder: string } {
+): options is RunOptions {
   return Boolean(
-    options?.readOnly && options.editFolder && !options.codexFullAccess,
+    options?.readOnly &&
+    (options.editFolder || options.writable?.length) &&
+    !options.codexFullAccess,
   );
 }
 
@@ -32,7 +34,11 @@ export function restrictedProfile(executable: string, options: RunOptions) {
             ":minimal": "read",
             ...Object.fromEntries(program.map((folder) => [folder, "read"])),
             [options.cwd]: "read",
-            [options.editFolder]: "write",
+            ...Object.fromEntries(
+              [...(options.writable ?? []), options.editFolder]
+                .filter((place) => place !== undefined)
+                .map((place) => [place, "write"]),
+            ),
           },
           network: { enabled: false },
         },

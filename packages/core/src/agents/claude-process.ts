@@ -38,6 +38,9 @@ export function agentEnv(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return {
     ...env,
     CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: "1",
+    // One memory, no private ones: what an agent learns about the project
+    // goes into its shared memory, where everybody can read and correct it.
+    CLAUDE_CODE_DISABLE_AUTO_MEMORY: "1",
     BASH_DEFAULT_TIMEOUT_MS: String(SHELL_LIMIT_MS),
     BASH_MAX_TIMEOUT_MS: String(SHELL_LIMIT_MS),
   };
