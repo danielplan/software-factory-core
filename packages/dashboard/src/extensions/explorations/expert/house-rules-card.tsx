@@ -1,5 +1,5 @@
 // The team's house rules in Settings › AI models: the rules the Expert
-// follows before its own rulebook, each one to say in other words or take
+// follows before its own judgement, each one to say in other words or take
 // away. New ones are proposed in an exploration's chat.
 
 import { useEffect, useState } from "react";

@@ -24,7 +24,7 @@ An idea is what the team thinks would help one persona. It starts from a story t
 ## Making a version
 
 Doodle runs a version itself, in the chat, with its `run_app` tool: its page
-`doodle/docs/the-app.md` says how. The factory commits what is in the copy when
+`doodle/docs/in-kobble.md` says how. The factory commits what is in the copy when
 Doodle's answer ends.
 
 ## The made-up world

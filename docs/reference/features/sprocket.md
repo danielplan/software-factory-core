@@ -46,8 +46,18 @@ coach does, and opened it holds that conversation ([setup](setup.md)).
   Sprocket is the only way to ask for one.
 
 It reads the project and changes no file: what it changes, it changes by
-pressing a button its tools give it. It has no shell. It answers in at most
-60 words (120 about a stuck card), in the team's language.
+pressing a button its tools give it. Its shell is for reading.
+
+## Its files
+
+`packages/skills/sprocket/`: `SKILL.md` (who it is and what it never does),
+`tools.md` (what Kobble does itself) and `docs/our-way.md`. A project's
+`factory/sprocket/` replaces a file of the same name and adds new ones; an
+upgrade never touches it. The pages and the installed extensions it is told
+about come from the running app (`kobble/support-places.ts`), under the
+addresses people see (`/explorations`, `/factory`, `/marketplace`), and it may
+go to those. What a team's own extension can do it reads in the factory
+skill's `extensions.md`.
 
 ## Kobble's own buttons
 
@@ -105,7 +115,7 @@ microphone and planning a change with Doodle in it are on
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Sprocket         | `packages/server/src/kobble/support.ts`, `packages/server/src/kobble/support-tools.ts`, `support-health.ts`, `support-buttons.ts`, `support-kobble.ts`              |
 | Its plug         | `packages/server/src/kobble/support-plug.ts`; each extension's `support.ts`                                                                                         |
-| Its guide        | `packages/skills/guides/support-kobold.md`, `support-kobold-kobble.md`                                                                                              |
+| Its files        | `packages/skills/sprocket/`, `packages/server/src/kobble/support-places.ts`                                                                                         |
 | The window       | `packages/dashboard/src/features/support/`                                                                                                                          |
 | The bar          | `packages/dashboard/src/components/layout/sprocket-dock.tsx`, shared with setup                                                                                     |
 | A persona's card | `packages/dashboard/src/components/layout/persona-card.tsx`, `packages/dashboard/src/components/persona-tile.tsx`, `packages/dashboard/src/lib/persona-proposal.ts` |

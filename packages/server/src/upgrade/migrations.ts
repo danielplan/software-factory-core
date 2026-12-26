@@ -244,7 +244,7 @@ export const MIGRATIONS: Migration[] = [
   {
     version: "0.16.8",
     about:
-      "Build and Try it have fewer pages: your unchanged copies of the ones that went are removed",
+      "Build, Try it, Doodle, the Expert and Sieve have fewer or shorter pages: your unchanged copies of the old ones are removed",
     run: ({ root }) => pagesGone(root),
   },
   {

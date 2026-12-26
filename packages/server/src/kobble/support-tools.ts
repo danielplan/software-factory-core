@@ -12,10 +12,10 @@ import { z } from "zod";
 
 import { COACH_HEADER } from "../coach/setup-tools.ts";
 import { answerMcp, toolAnswer } from "../mcp.ts";
-import { Refused } from "../refused.ts";
 import { type Button, button, type Press } from "./support-buttons.ts";
 import { healthOf } from "./support-health.ts";
 import { sendToKobble } from "./support-kobble.ts";
+import { pagePath, placeIn, SHOWN_PAGES } from "./support-places.ts";
 import { plugInto, type SupportPlug } from "./support-plug.ts";
 import type { Shown } from "./support-shown.ts";
 
@@ -23,7 +23,7 @@ export type SupportTools = {
   token: string;
   // The plugs of the extensions installed now.
   plugs: SupportPlug[];
-  // Takes the person to a place in Kobble (/explore/X-3).
+  // Takes the person to a place in Kobble (/planning/X-3).
   go: (to: string) => void;
   // Brings an exploration into Sprocket's window: the person plans it there
   // with Doodle.
@@ -34,38 +34,10 @@ export type SupportTools = {
   shown: (shown: Shown) => void;
 };
 
-// Kobble's own pages, there whatever is installed: Home, System, the
-// Marketplace, Settings, connecting a board, a team's own extension's page.
-const OWN_PAGES = [
-  "home",
-  "system",
-  "extensions",
-  "settings",
-  "connect",
-  "team",
-];
-// The ones go_to names; connecting a board and a team's page are reached
-// from them.
-const SHOWN_PAGES = ["home", "system", "extensions", "settings"];
-
-// A place in Kobble: one of its pages (Kobble's own, or one an installed
-// extension brings), or something open in it (/planning/X-3).
-export function placeIn(to: string, pages: string[]): string {
-  const place = to.trim();
-  const page = /^\/([a-z-]+)(\/[\w.~%/-]*)?$/.exec(place)?.[1];
-  if (!page || ![...OWN_PAGES, ...pages].includes(page))
-    throw new Refused(
-      `“${to}” is not a place in Kobble now: say a page that is there, like /home or /settings, or /planning/<id> while Planning is installed.`,
-    );
-  return place;
-}
-
 function serverFor(on: SupportTools): McpServer {
   const server = new McpServer({ name: "support", version: "1.0.0" });
-  const pages = on.plugs.flatMap((plug) => plug.pages);
-  const listed = [...SHOWN_PAGES, ...pages]
-    .map((page) => "/" + page)
-    .join(", ");
+  const pages = [...new Set(on.plugs.flatMap((plug) => plug.pages))];
+  const listed = [...SHOWN_PAGES, ...pages].map(pagePath).join(", ");
   server.registerTool(
     "go_to",
     {

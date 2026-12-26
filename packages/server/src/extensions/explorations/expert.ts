@@ -2,8 +2,8 @@
 // screens and tech together (its folder, and guide expert.md). The code never
 // makes it look: who asks it is said in its own text (its SKILL.md says
 // when), which Doodle reads and follows, and the team writes "@Expert …".
-// It posts at most one point, resting on a rule from its rulebooks (no
-// rule, no point), with what it would change on the board (the team presses
+// It posts at most one point, resting on an established principle (no
+// principle, no point), with what it would change on the board (the team presses
 // Do it, and it makes the change itself: expert-does.ts). It waits while
 // Doodle answers and posts once the chat is quiet; Doodle takes no turn for
 // it, hearing of it with the team's next words.
@@ -32,7 +32,7 @@ import {
   readAnswer,
   pointProblem,
 } from "./expert-prompt.ts";
-import { allRules, ruleOf } from "./expert-rules.ts";
+import { ruleOf } from "./expert-rules.ts";
 import { expertRun } from "./expert-run.ts";
 import { pointNote } from "./expert-words.ts";
 
@@ -158,7 +158,7 @@ export class ExpertInChat {
       timeLimitMs: TIME_LIMIT_MS,
     });
     let result = await run(expertPrompt(this.on, id, moment), false);
-    // A point said wrong (too long, no rule, a prototype's letter) is
+    // A point said wrong (no rule, a prototype's letter) is
     // asked for again, fixed, once.
     const fix = result.ok ? pointProblem(result.text) : null;
     if (fix) result = await run(fix, true);
@@ -202,7 +202,7 @@ export class ExpertInChat {
       return false;
     }
     // No established principle with a page to read it up, no point.
-    const rule = ruleOf(allRules(), found.rule);
+    const rule = ruleOf(found.rule);
     if (!rule) {
       this.news.add(
         id,

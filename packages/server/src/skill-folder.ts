@@ -1,5 +1,5 @@
-// The folders an agent works from (Sieve's, Doodle's, the Expert's, Build's,
-// Try it's): Kobble's own
+// The folders an agent works from (Sieve's, Doodle's, the Expert's,
+// Sprocket's, Build's, Try it's): Kobble's own
 // files (the skills package), and a project's in factory/<name>/, where a
 // file replaces Kobble's of the same name and a new file is added. So
 // docs/our-way.md is the team's as soon as it writes one. An upgrade never
@@ -20,6 +20,7 @@ import {
   doodleFolder,
   expertFolder,
   sieveFolder,
+  sprocketFolder,
   tryItFolder,
 } from "@software-factory/skills";
 
@@ -29,6 +30,7 @@ export const GUIDE_FOLDERS = {
   sieve: sieveFolder,
   doodle: doodleFolder,
   expert: expertFolder,
+  sprocket: sprocketFolder,
 } as const;
 export type GuideName = keyof typeof GUIDE_FOLDERS;
 
