@@ -7,6 +7,7 @@ import { type OnMoveStart, useReactFlow } from "@xyflow/react";
 import { useEffect, useRef } from "react";
 
 import type { ThingNode } from "./nodes";
+import { onPhone } from "./on-phone";
 
 export function useBoardView(
   nodes: ThingNode[],
@@ -21,6 +22,7 @@ export function useBoardView(
   const sizes = nodes
     .map((n) => `${String(n.measured?.width)}x${String(n.measured?.height)}`)
     .join("|");
+  const newest = nodes.at(-1)?.id;
   useEffect(() => {
     if (arranged === 0) return;
     const more = nodes.length > view.current.count;
@@ -28,12 +30,19 @@ export function useBoardView(
     if (view.current.touched && !more) return;
     // On the next frame, once the things moved to their places.
     const frame = requestAnimationFrame(() => {
-      void fitView({ duration: 400, padding: 0.12, maxZoom: 1 });
+      // Never too small to read: a phone opens on the newest card.
+      void fitView({
+        duration: 400,
+        maxZoom: 1,
+        ...(onPhone() && newest
+          ? { nodes: [{ id: newest }], padding: 0.06 }
+          : { padding: 0.12 }),
+      });
     });
     return () => {
       cancelAnimationFrame(frame);
     };
-  }, [arranged, nodes.length, sizes, fitView]);
+  }, [arranged, nodes.length, newest, sizes, fitView]);
 
   const thing = pointed?.thing ?? null;
   const times = pointed?.times ?? 0;

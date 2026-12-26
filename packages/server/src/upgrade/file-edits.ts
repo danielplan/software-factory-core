@@ -4,6 +4,13 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 import type { Migrated } from "./migrations.ts";
 
+export function joined(...all: Migrated[]): Migrated {
+  return {
+    done: all.flatMap((m) => m.done),
+    left: all.flatMap((m) => m.left),
+  };
+}
+
 // Replaces the old words in a file; when they are not there (the owner
 // changed them) and the new ones are not either, says what to change.
 export function replacedOrLeft(

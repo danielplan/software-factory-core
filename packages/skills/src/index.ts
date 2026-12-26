@@ -13,6 +13,9 @@ export const guidesFolder = join(import.meta.dirname, "..", "guides");
 // Sieve's files: what it works from. A project's own factory/sieve/ folder
 // replaces a file of the same name and adds new ones.
 export const sieveFolder = join(import.meta.dirname, "..", "sieve");
+// Doodle's and the Expert's files, the same way.
+export const doodleFolder = join(import.meta.dirname, "..", "doodle");
+export const expertFolder = join(import.meta.dirname, "..", "expert");
 // The files the factory's two agent steps work from, in the same way:
 // Build's and Try it's. They are skills too, for an agent in a chat.
 export const buildFolder = join(skillsFolder, "build");

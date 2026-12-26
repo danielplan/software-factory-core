@@ -18,20 +18,18 @@ import { type ExplorationPage, messageOf, post } from "@/api/client";
 import { handOffProblem } from "@/i18n/server-texts";
 import { useRead } from "@/api/query";
 import { explorationPageSchema } from "@/api/schemas/explorations";
-import { Markdown } from "@/components/markdown";
 import { Button } from "@/components/ui/button";
 import type { DockProps } from "@/lib/page-module";
 
-import { AreaMarks } from "./area-marks";
 import { jumpsToCanvas, shownOnBoard } from "./dock-jump";
 import { BarLine, Faces, HandOffRow, isOpen } from "./dock-parts";
 import { BoardProblem } from "./board/board-problem";
-import { useBoardDo } from "./board/frame";
 import { ExpertLookingProvider } from "./expert/expert-looking";
 import { handOffMissing } from "./hand-off-needs";
 import { toastHandedOff } from "./hand-off-toast";
 import { ShowOnBoardProvider } from "./show-on-board";
-import { AREAS, stateOf, SpecPart } from "./spec-part";
+import { PlanView } from "./plan-view";
+import { PlanShown } from "./show-plan";
 import { ChatTab } from "./talk-panel";
 import { TopBarPress } from "./top-bar-press";
 
@@ -70,37 +68,43 @@ export function ExplorationDock({
     <BoardProblem value={setProblem}>
       <ShowOnBoardProvider>
         <ExpertLookingProvider thinking={data.expert.thinking}>
-          <Head
-            size={size}
-            onShrink={() => {
-              onSize("bar");
+          <PlanShown
+            value={(shown) => {
+              onSize(shown ? "wide" : "window");
             }}
-            onCanvas={toCanvas}
-          />
-          {size === "window" && (
-            <Strip
-              page={data}
-              onCheck={() => {
-                onSize("wide");
+          >
+            <Head
+              size={size}
+              onShrink={() => {
+                onSize("bar");
               }}
+              onCanvas={toCanvas}
             />
-          )}
-          <OnBoard
-            // The idea's own card is on every board: only what Doodle drew.
-            count={
-              data.board.things.filter((one) => one.kind !== "idea").length
-            }
-            onCanvas={toCanvas}
-          />
-          {problem && (
-            <p className="mx-4 mt-2 rounded-lg bg-muted px-3 py-2 text-[12.5px] text-foreground-2">
-              {problem}
-            </p>
-          )}
-          <div className="flex min-h-0 flex-1">
-            <Talk page={data} />
-            {size === "wide" && <Plan page={data} onProblem={setProblem} />}
-          </div>
+            {size === "window" && (
+              <Strip
+                page={data}
+                onCheck={() => {
+                  onSize("wide");
+                }}
+              />
+            )}
+            <OnBoard
+              // The idea's own card is on every board: only what Doodle drew.
+              count={
+                data.board.things.filter((one) => one.kind !== "idea").length
+              }
+              onCanvas={toCanvas}
+            />
+            {problem && (
+              <p className="mx-4 mt-2 rounded-lg bg-muted px-3 py-2 text-[12.5px] text-foreground-2">
+                {problem}
+              </p>
+            )}
+            <div className="flex min-h-0 flex-1">
+              <Talk page={data} />
+              {size === "wide" && <Plan page={data} onProblem={setProblem} />}
+            </div>
+          </PlanShown>
         </ExpertLookingProvider>
       </ShowOnBoardProvider>
     </BoardProblem>
@@ -202,8 +206,8 @@ function Head({
   );
 }
 
-// The plan as a strip under the top, in the window: its title, how far
-// each part is, and the way to check it.
+// The plan as a strip under the top, in the window: its title and the way to
+// check it.
 function Strip({
   page,
   onCheck,
@@ -219,14 +223,6 @@ function Strip({
       <span className="min-w-0 flex-1 font-semibold">
         {page.exploration.title}
       </span>
-      <AreaMarks
-        areas={{
-          product: stateOf(page.card, "product"),
-          uiux: stateOf(page.card, "uiux"),
-          tech: stateOf(page.card, "tech"),
-        }}
-        compact
-      />
       <span className="font-medium whitespace-nowrap text-blue">
         {ready ? t("explore.dock.check") : t("explore.dock.plan")}
       </span>
@@ -276,8 +272,7 @@ function Talk({ page }: Readonly<{ page: ExplorationPage }>) {
   );
 }
 
-// Wide: the plan beside the chat, each line to agree or change as on the
-// canvas, with the estimate and Hand off.
+// Wide: the plan beside the chat, with the estimate and Hand off.
 function Plan({
   page,
   onProblem,
@@ -286,15 +281,12 @@ function Plan({
   onProblem: (text: string | null) => void;
 }>) {
   const t = useTranslation().t;
-  const { exploration, card } = page;
-  const act = useBoardDo(exploration.id);
-  const [chosen, choose] = useState<string | null>(null);
   const [pending, setPending] = useState<string | null>(null);
   const press = (path: string, body: object) => {
     onProblem(null);
     setPending(path);
     post(`/api/kobble/explorations/${path}`, {
-      id: exploration.id,
+      id: page.exploration.id,
       ...body,
     })
       // Hand off is a turn for Doodle, answered in the chat beside; the
@@ -310,29 +302,7 @@ function Plan({
   return (
     <TopBarPress value={{ press, pending }}>
       <aside className="flex w-[380px] flex-none flex-col border-l border-line-soft bg-muted">
-        <div className="grid min-h-0 flex-1 content-start gap-5 overflow-y-auto px-5 py-4">
-          <header className="grid gap-1">
-            <h2 className="text-[15px] font-semibold tracking-[-0.01em]">
-              {exploration.title}
-            </h2>
-            {exploration.idea && (
-              <div className="text-[13px] text-foreground-2">
-                <Markdown text={exploration.idea} />
-              </div>
-            )}
-          </header>
-          {AREAS.map((area) => (
-            <SpecPart
-              key={area}
-              area={area}
-              card={card}
-              open
-              chosen={chosen}
-              onChoose={choose}
-              act={act}
-            />
-          ))}
-        </div>
+        <PlanView page={page} />
         <HandOffRow page={page} press={press} pending={pending} />
       </aside>
     </TopBarPress>

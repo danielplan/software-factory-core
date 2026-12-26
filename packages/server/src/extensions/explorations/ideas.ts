@@ -9,6 +9,7 @@ import {
   type KobbleSignal,
   type KobbleStore,
   titleOf,
+  runsApp,
 } from "@software-factory/core";
 
 import type { GoalQuestion, IdeasPlug } from "../../plugs/ideas.ts";
@@ -53,12 +54,12 @@ export function ideasOffer(on: {
 function handedOffAs(store: KobbleStore, one: Exploration, work: number) {
   const agreed = store
     .board(one.id)
-    .things.find((thing) => thing.kind === "prototype" && thing.agreed);
+    .things.find((thing) => runsApp(thing) && thing.agreed);
   return {
     work,
     exploration: one.id,
     title: one.title,
-    key: agreed?.kind === "prototype" ? agreed.key : null,
+    key: agreed && runsApp(agreed) ? agreed.key : null,
   };
 }
 

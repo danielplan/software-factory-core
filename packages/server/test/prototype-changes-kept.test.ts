@@ -45,7 +45,7 @@ async function withPrototype(factory: Factory) {
   await builds(
     prototypes,
     x1,
-    { prototype: "A", change: "Say one" },
+    { card: "prototype-a", change: "Say one" },
     { "screen.txt": "one" },
   );
   const copy = versionCopy(

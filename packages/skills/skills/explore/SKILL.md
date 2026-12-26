@@ -23,7 +23,9 @@ An idea is what the team thinks would help one persona. It starts from a story t
 
 ## Making a version
 
-Doodle builds a version itself, in the chat, with its `prototype` tool: the guide's "The prototype" section says how (the version's own copy of the code, on its own branch, built from the product's own pieces, minimal, in its states, with made-up data). The factory commits what is in the copy when Doodle's answer ends.
+Doodle runs a version itself, in the chat, with its `run_app` tool: its page
+`doodle/docs/the-app.md` says how. The factory commits what is in the copy when
+Doodle's answer ends.
 
 ## The made-up world
 
@@ -31,14 +33,11 @@ Every exploration has a made-up world, unless the product's factory names `situa
 then the board's switch runs the reset command with `FACTORY_SITUATION=<key>`,
 and the prototype's own demo makes its data for that situation.
 
-The prototypes of an exploration share one live world instead of each keeping its own made-up data.
+The running apps of an exploration share one live world instead of each keeping its own made-up data.
 It starts from the product's own situations (its `world` in `product.json`: a folder of situations, `<key>.json` with `name`, `about`, `clock`, `signed_in` and `tables`).
-A product with none gets one on the fly: the kobold makes it from the product's own data
-(`make_world`: rows in its own tables, who is signed in, which tables grow with use),
-and the factory makes the general states from them
-(empty, first visit, busy, very long values, a failing service, a slow load, an old record).
-The kobold adds every state it finds while thinking the idea through (`add_state`).
-The states stay in the exploration (`world.json`, `states.json`); the builder never gets them.
+A product with none gets one on the fly: Doodle writes a few rows in the product's own tables
+(`run_app`, data: rows, who is signed in, which tables grow with use).
+It stays in the exploration (`world.json`); the builder never gets it.
 The start command is told where the world is, `FACTORY_WORLD_URL`:
 
 - `GET` it for `{situation, version, signed_in, tables, failing?, slow_ms?}`, and again every few seconds, so a change in another tab or device shows;

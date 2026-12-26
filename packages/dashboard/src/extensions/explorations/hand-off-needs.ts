@@ -3,15 +3,15 @@
 // nobody is left guessing why it is off. Plain rules, so they are checked.
 // A prototype never made (its copy could not be made) is left out, as the
 // server leaves it out: nothing in it to build from. The plan never holds it
-// back: only a choice still open on the board does.
+// back, and neither does anything a board of before holds.
 
 import type { TFunction } from "i18next";
 
 import type { Thing } from "./board/nodes";
+import { type Running, runsApp } from "./running.ts";
 
-export type Missing = "prototype" | "variant" | "choice";
+export type Missing = "prototype" | "variant";
 
-type Made = Extract<Thing, { kind: "prototype" }>;
 type Choice = Extract<Thing, { kind: "choice" }>;
 
 // A choice nobody answered yet, in the way it is answered.
@@ -34,7 +34,7 @@ export function choiceOpen(choice: Choice): boolean {
 
 // A prototype on the board is handed off agreed (or the only one there
 // is), with its variant chosen, or not at all.
-function prototypeMissing(made: Made[]): Missing | null {
+function prototypeMissing(made: Running[]): Missing | null {
   const agreed =
     made.find((one) => one.agreed) ?? (made.length === 1 ? made[0] : undefined);
   if (!agreed) return "prototype";
@@ -46,10 +46,8 @@ export function handOffMissing(
   things: readonly Thing[],
   unmade: readonly string[] = [],
 ): Missing | null {
-  if (things.some((one) => one.kind === "choice" && choiceOpen(one)))
-    return "choice";
   const made = things.filter(
-    (one): one is Made => one.kind === "prototype" && !unmade.includes(one.key),
+    (one): one is Running => runsApp(one) && !unmade.includes(one.key),
   );
   return made.length > 0 ? prototypeMissing(made) : null;
 }

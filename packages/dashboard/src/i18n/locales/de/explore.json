@@ -27,14 +27,13 @@
   "starting": "Startet…",
   "drop": "Verwerfen",
   "dropping": "Verwerfe…",
-  "handOff": "{{key}} übergeben",
+  "handOff": "{{key}} zum Bauen schicken",
   "handOffAgain": "Erneut übergeben",
   "handOffUnfinished": "Die letzte Übergabe ist nicht fertig: Ihre Karten warten auf dem Board, markiert mit „Übergabe nicht fertig“. Übergib erneut, um sie abzuschließen.",
-  "handOffBoard": "Übergeben",
+  "handOffBoard": "Zum Bauen schicken",
   "handOffMissing": {
     "prototype": "Auf dem Board sind mehrere Prototypen: sag Doodle, welcher gebaut wird.",
-    "variant": "Der Prototyp ist beschlossen, aber nicht welche Variante gebaut wird: wählt eine.",
-    "choice": "Auf dem Board ist noch eine Entscheidung offen: triff sie zuerst."
+    "variant": "Der Prototyp ist beschlossen, aber nicht welche Variante gebaut wird: wählt eine."
   },
   "handingOff": "Übergebe…",
   "handOffNotOnBoard": "Das Issue #{{number}} wurde angelegt, steht nach dem Warten aber nicht auf dem Board: GitHub hat es nicht hinzugefügt. Fügt es von Hand zum Board hinzu, oder übergebt noch einmal: Es geht mit diesem Issue weiter.",
@@ -64,7 +63,8 @@
     "sketch": "Zeichnung",
     "mark": "Markierung",
     "concept": "Begriff",
-    "drawing": "Skizze"
+    "drawing": "Skizze",
+    "card": "Karte"
   },
   "talk": {
     "role": "Denkt es mit dir durch und zeichnet aufs Board",
@@ -74,6 +74,7 @@
     "yourExplorer": "dein Erkunder",
     "talking": "Spricht mit dir",
     "outLoud": "Laut sprechen",
+    "about": "Zu: {{text}}",
     "takeOff": "Abnehmen",
     "tryAgain": "Nochmal versuchen",
     "picture": "Bild {{n}}"
@@ -157,10 +158,9 @@
       "pageLive": "Die Seite auf {{site}}, live",
       "pageRefusesFrame": "{{site}} lässt sich nicht live in anderen Seiten zeigen, darum ist das ein Foto der Seite. Öffne sie, um sie zu benutzen.",
       "yours": "Deins",
-      "yoursHint": "Du hast das hier abgelegt: du kannst es verschieben und entfernen. Doodle kann es verschieben, aber nie umschreiben oder löschen.",
-      "takenIn": "Aufgenommen",
-      "takenInHint": "Doodle hat das aufgenommen. Es kann es verschieben, aber nie umschreiben oder löschen: nur du kannst das.",
-      "remove": "Vom Board entfernen (nur du kannst das)"
+      "remove": "Vom Board entfernen (nur du kannst das)",
+      "add": "Hinzufügen",
+      "addHint": "Eine Datei, ein Bild oder einen Link hinzufügen"
     },
     "onlyFilesAndLinks": "Auf das Board können nur Dateien und Webadressen.",
     "scope": {
@@ -243,44 +243,32 @@
     "run": "Daran arbeiten"
   },
   "card": {
-    "title": "Der Plan bisher",
-    "areas": {
-      "product": "Produkt",
-      "uiux": "UI/UX",
-      "tech": "Technik",
-      "testing": "Testen"
-    },
-    "state": {
-      "agreed": "Vereinbart",
-      "proposed": "Bisher vorgeschlagen",
-      "missing": "Noch nicht besprochen"
-    },
-    "stateSr": ", {{state}}",
-    "testingNote": "Schreibt Doodle",
-    "testingEmpty": "Doodle ergänzt, wie der Builder es prüft.",
-    "missing": "Noch nichts: Doodle fragt danach.",
-    "proposed": "Doodles Idee",
-    "questioned": "Wartet auf Doodle",
-    "ideas_one": "{{count}} Idee von Doodle zum Durchgehen",
-    "ideas_other": "{{count}} Ideen von Doodle zum Durchgehen",
-    "handedOver": "Doodle überlassen",
     "noEstimate": "Noch keine Schätzung: Doodle gibt eine, sobald die Karte Form annimmt.",
     "estimate": "Etwa {{span}} Bauzeit.",
     "open": "Plan",
-    "about": "Was der Builder bekommt. Doodle schreibt ihn, während ihr redet; klicke auf eine Zeile, um sie zu ändern.",
-    "looksRight": "Passt so",
-    "close": "Schließen",
-    "fine": "Passt",
-    "change": "Ändern",
-    "ask": "Doodle fragen",
-    "send": "Absenden",
     "cancel": "Abbrechen",
-    "changeLabel": "Wie soll es sich ändern?",
     "back": "Board",
     "copy": "Für GitHub kopieren",
     "copied": "Kopiert",
-    "decisions": "Entscheidungen",
-    "pictureProblem": "Dieses Bild ließ sich nicht zeichnen; hier ist sein Text."
+    "bigger": "Größer",
+    "biggerAbout": "Diese Karte in groß.",
+    "show": "Anzeigen",
+    "versionBefore": "Die Version davor",
+    "notRunning": "Die App läuft nicht mehr.",
+    "versionAfter": "Die neuere Version",
+    "version": "{{at}} von {{of}}",
+    "bringBack": "Zurückholen",
+    "hideOthers": "Die anderen wieder weglegen",
+    "others_one": "1 weitere zeigen",
+    "others_other": "{{count}} weitere zeigen",
+    "written": "Im Plan wurde etwas geschrieben",
+    "edit": "Bearbeiten",
+    "editLabel": "Der Text des Plans",
+    "save": "Speichern",
+    "emptySent": "Im Plan wurde nichts geschrieben.",
+    "empty": "Noch nichts geschrieben. Doodle schreibt den Plan, während ihr redet.",
+    "pictureOf": "Bild: {{caption}}",
+    "forBolt": "Dasselbe, genau, für Bolt"
   },
   "phone": {
     "open": "Auf dem Handy",
@@ -322,5 +310,17 @@
     "found": "Was gefunden wurde",
     "suggested": "Vorgeschlagene Antwort",
     "agree": "Einverstanden, weiter geht’s"
+  },
+  "agents": {
+    "doodle": "Findet mit dir heraus, was du willst, bevor es gebaut wird.",
+    "expert": "Sucht, was schiefgehen könnte, bevor es gebaut wird.",
+    "expertName": "Experte"
+  },
+  "sending": {
+    "cannotRead": "Ich konnte den Plan nicht durchlesen. Ihr könnt ihn trotzdem senden.",
+    "settle": "Lasst uns das klären",
+    "bolt": "Bolt soll entscheiden",
+    "anyway": "Trotzdem senden",
+    "showMe": "Zeig mal"
   }
 }

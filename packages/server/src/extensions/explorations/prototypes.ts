@@ -26,12 +26,11 @@ import { Refused } from "../../refused.ts";
 import { keepAllOf } from "./keeping.ts";
 import { StartUp } from "./starting-up.ts";
 import { copyOfVersion } from "./version-copy.ts";
-import type { Kept, StartAsked, Started, Variant } from "./makers.ts";
+import type { StartAsked, Started } from "./makers.ts";
 import { addressWhenUp, beingMadeIn, released, stopRuns } from "./looks.ts";
 import { NOBODY_TOLD, type Told } from "./made.ts";
 import { type Building, pickUpCutOff, finishTurn } from "./finishing.ts";
 import { demoOf, keepScreenFor } from "./building.ts";
-import { type VariantWay } from "./deeper.ts";
 import { markedIn, prototypeOf } from "./versions.ts";
 import { startPlan } from "./start-plan.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
@@ -135,11 +134,9 @@ export class ExplorationPrototypes {
     return runsWithPhones(board, exploration, this.mode, this.phones);
   }
 
-  // Start: a new prototype (of a choice's options, all of them when none
-  // are named, as the variants of one prototype in its one copy of the code;
-  // or of one way without a choice), or work on one that is there again.
-  // It goes on the board at once, joined to the choice by an arrow; the copy
-  // is made, the app starts in it, and Doodle builds in it in its turn.
+  // Start: a new card that runs the app, or work on it again. It goes on the
+  // board at once; the copy is made, the app starts in it, and Doodle builds
+  // in it in its turn.
   async start(exploration: Exploration, asked: StartAsked): Promise<Started> {
     await this.finishing.get(exploration.id);
     const store = this.options.store();
@@ -151,64 +148,9 @@ export class ExplorationPrototypes {
         this.workable(exploration.id, one, true);
       },
     );
-    const { opens, states } = asked;
-    if (opens || states)
-      this.mark(exploration.id, key, {
-        ...(opens ? { opens } : {}),
-        ...(states ? { states } : {}),
-      });
+    const { opens } = asked;
+    if (opens) this.mark(exploration.id, key, { opens });
     return await this.begin(exploration, key, change, fresh);
-  }
-
-  // Another way: a variant added (version-keeping.ts), to build in the
-  // prototype's copy beside the others.
-  async variant(
-    exploration: Exploration,
-    key: string,
-    way: VariantWay,
-  ): Promise<Variant> {
-    await this.finishing.get(exploration.id);
-    this.workable(exploration.id, key, true);
-    const added = this.versions.another(exploration, key, way);
-    const started = await this.begin(
-      exploration,
-      key,
-      `Add variant ${added.key} (“${way.name}”): ${way.difference}`,
-      false,
-    );
-    return { key: added.key, folder: started.folder };
-  }
-
-  // Keep a variant as the baseline, by Doodle: the board's part (below),
-  // then the copy to take the other variants' code out of.
-  async keep(
-    exploration: Exploration,
-    key: string,
-    keep: string,
-  ): Promise<Kept> {
-    await this.finishing.get(exploration.id);
-    this.workable(exploration.id, key, true);
-    const gone = this.choose(exploration, key, keep, "kobold");
-    const started = await this.begin(
-      exploration,
-      key,
-      `Keep variant ${keep.toUpperCase()} as the baseline`,
-      false,
-    );
-    return { gone, folder: started.folder };
-  }
-
-  // A variant kept as the baseline on the board: the others are chosen
-  // against (a note in the prototype's history, the usage log). By a person
-  // or the factory the code of the others stays until Doodle's next build;
-  // the letters of the variants that go.
-  choose(
-    exploration: Exploration,
-    key: string,
-    keep: string,
-    by: "person" | "kobold" | "factory",
-  ): string[] {
-    return this.versions.keep(exploration, key, keep, by);
   }
 
   // Go back to an earlier version: its code again as a new version on top

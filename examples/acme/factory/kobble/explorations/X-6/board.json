@@ -541,6 +541,170 @@
         "words": "5 reminders",
         "state": "{\"n\":5}"
       }
+    },
+    {
+      "id": "card-1",
+      "kind": "card",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "title": "A very long card title about what somebody sees on a busy Friday afternoon when the sourdough is sold out",
+      "versions": [
+        {
+          "title": "A very long card title about what somebody sees on a busy Friday afternoon when the sourdough is sold out",
+          "content": "**Words in Markdown.**\n\n- One\n- Two with a verylongwordthatmustbreaksomewherebecauseitisfartoolongforacard\n\n| | By itself | By hand |\n|---|---|---|\n| You do | Nothing | Check it once a week |",
+          "format": "md",
+          "at": "2026-12-25T10:00:00.000Z",
+          "by": "kobold"
+        }
+      ],
+      "shown": 0,
+      "group": "Cards with no type"
+    },
+    {
+      "id": "card-2",
+      "kind": "card",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "title": "The usual, on different days",
+      "versions": [
+        {
+          "title": "The usual, on one screen",
+          "content": "<div class=\"stack\">\n  <p>Regulars buy the same things again and again and click them together every time.</p>\n  <p class=\"muted\">That should be quicker.</p>\n</div>\n",
+          "format": "html",
+          "at": "2026-12-25T10:00:00.000Z",
+          "by": "kobold"
+        },
+        {
+          "title": "The usual, on different days",
+          "content": "<div class=\"stack\">\n  <div class=\"phone\">\n    <header>Corner Bakery</header>\n    <main id=\"screen\"></main>\n  </div>\n  <div class=\"days\" role=\"group\" aria-label=\"Show\">\n    <button type=\"button\" data-day=\"most\">Most days</button>\n    <button type=\"button\" data-day=\"out\">Sold out</button>\n    <button type=\"button\" data-day=\"first\">First visit</button>\n  </div>\n</div>\n<script>\n  const DAYS = {\n    most: '<b>Your usual</b><div class=\"box\"><div class=\"line\"><span>6 rolls</span><span>€3.60</span></div><div class=\"line\"><span>1 sourdough</span><span>€5.80</span></div></div><button class=\"main\" type=\"button\">Order, €9.40</button>',\n    out: '<b>Your usual</b><div class=\"box\"><div class=\"line\"><span>6 rolls</span><span>€3.60</span></div><div class=\"line muted\"><s>1 sourdough</s><span>sold out</span></div></div><p class=\"note\">No sourdough today, we left it out.</p><button class=\"main\" type=\"button\">Order, €3.60</button>',\n    first: '<b>Welcome</b><div class=\"box\">Baguette<br>Pretzel<br>Rye loaf<br>Sourdough</div>',\n  };\n  const show = (day) => {\n    document.getElementById(\"screen\").innerHTML = DAYS[day];\n    for (const one of document.querySelectorAll(\"[data-day]\"))\n      one.setAttribute(\"aria-pressed\", one.dataset.day === day);\n  };\n  for (const one of document.querySelectorAll(\"[data-day]\"))\n    one.onclick = () => show(one.dataset.day);\n  show(\"most\");\n</script>\n",
+          "format": "html",
+          "at": "2026-12-25T10:00:00.000Z",
+          "by": "kobold"
+        }
+      ],
+      "shown": 1,
+      "group": "Cards with no type"
+    },
+    {
+      "id": "card-3",
+      "kind": "card",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "title": "Two answers for a sold-out day",
+      "versions": [
+        {
+          "title": "Two answers for a sold-out day",
+          "content": "<p>Lea orders her usual, but the sourdough is gone today.</p>\n<div class=\"side\">\n  <div class=\"box stack\">\n    <b>Leave it out</b>\n    <p class=\"plus\">Nobody gets what they didn't ask for</p>\n    <p class=\"minus\">The order may be missing the main thing</p>\n    <button class=\"main\" type=\"button\" data-say=\"Leave it out\">Take this one</button>\n  </div>\n  <div class=\"box stack\">\n    <b>Offer the nearest thing</b>\n    <p class=\"plus\">The bag is always full</p>\n    <p class=\"minus\">Some people want their bread or nothing</p>\n    <button class=\"main\" type=\"button\" data-say=\"Offer the nearest thing\">Take this one</button>\n  </div>\n</div>\n<script>\n  for (const one of document.querySelectorAll(\"[data-say]\"))\n    one.onclick = () => kobble.answer(one.dataset.say, { picked: one.dataset.say });\n</script>\n",
+          "format": "html",
+          "at": "2026-12-25T10:00:00.000Z",
+          "by": "kobold"
+        }
+      ],
+      "shown": 0,
+      "group": "Cards with no type"
+    },
+    {
+      "id": "card-4",
+      "kind": "card",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "title": "A way not taken: just a message",
+      "versions": [
+        {
+          "title": "A way not taken: just a message",
+          "content": "<p>People get a message and answer Yes.</p>",
+          "format": "html",
+          "at": "2026-12-25T10:00:00.000Z",
+          "by": "kobold"
+        }
+      ],
+      "shown": 0,
+      "group": "Cards with no type",
+      "away": true,
+      "awayFor": "card-3"
+    },
+    {
+      "id": "card-5",
+      "kind": "card",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "title": "How long does the shop remember?",
+      "versions": [
+        {
+          "title": "How long does the shop remember?",
+          "content": "<div class=\"stack\">\n  <label>Remember orders for <b id=\"value\"></b>\n    <input id=\"months\" type=\"range\" min=\"1\" max=\"36\" style=\"width:100%\">\n  </label>\n  <p id=\"means\" class=\"muted\"></p>\n  <button class=\"main\" id=\"send\" type=\"button\">Send</button>\n</div>\n<script>\n  const slider = document.getElementById(\"months\");\n  slider.value = kobble.state?.months ?? 12;\n  const say = () => {\n    const months = Number(slider.value);\n    document.getElementById(\"value\").textContent = months + \" months\";\n    document.getElementById(\"means\").textContent =\n      months < 12 ? \"A Christmas customer starts from zero.\" : \"Covers a whole year, holidays too.\";\n  };\n  slider.oninput = say;\n  document.getElementById(\"send\").onclick = () =>\n    kobble.answer(\"Remember them for \" + slider.value + \" months\", { months: Number(slider.value) });\n  say();\n</script>\n",
+          "format": "html",
+          "at": "2026-12-25T10:00:00.000Z",
+          "by": "kobold"
+        }
+      ],
+      "shown": 0,
+      "group": "Cards with no type",
+      "sent": {
+        "words": "Remember them for 18 months",
+        "state": "{\"months\":18}"
+      }
+    },
+    {
+      "id": "card-6",
+      "kind": "card",
+      "agreed": false,
+      "place": null,
+      "by": "kobold",
+      "title": "The order page on every kind of day, in the running app",
+      "group": "Cards with no type",
+      "key": "B",
+      "branch": "proto/X-6-b",
+      "tests": [],
+      "moments": [
+        {
+          "name": "Most days",
+          "opens": "/order"
+        },
+        {
+          "name": "Sold out",
+          "opens": "/order?day=sold-out"
+        },
+        {
+          "name": "First visit, nothing ordered before",
+          "opens": "/order?day=first"
+        },
+        {
+          "name": "The oven broke and everything is late",
+          "opens": "/order?day=late"
+        },
+        {
+          "name": "Very many things in the basket",
+          "opens": "/order?day=many"
+        },
+        {
+          "name": "Closed for the holidays",
+          "opens": "/order?day=closed"
+        },
+        {
+          "name": "Paying did not work",
+          "opens": "/order?day=payment"
+        },
+        {
+          "name": "Somebody else changed the order",
+          "opens": "/order?day=two"
+        }
+      ],
+      "versions": [
+        {
+          "title": "The order page on every kind of day, in the running app",
+          "content": "The order page, when something is sold out, late or closed.",
+          "format": "md",
+          "at": "2026-12-25T10:00:00.000Z",
+          "by": "kobold"
+        }
+      ],
+      "shown": 0
     }
   ],
   "links": [
@@ -567,6 +731,12 @@
       "from": "note-1",
       "to": "choice-1",
       "label": ""
+    },
+    {
+      "id": "link-card-2",
+      "from": "card-2",
+      "to": "card-3",
+      "label": "sold out"
     }
   ]
 }

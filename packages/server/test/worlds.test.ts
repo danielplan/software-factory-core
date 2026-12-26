@@ -124,80 +124,10 @@ test("only pages on this computer reach the world, and only an exploration's", a
   }
 });
 
-test("the kobold looks at the world, reads rows, changes them and starts again", async () => {
-  const factory = await worldFactory([
-    {
-      calls: [
-        ["world", {}],
-        ["world", { table: "products" }],
-        ["world", { table: "nothing" }],
-        [
-          "change_world",
-          {
-            changes: [
-              {
-                table: "products",
-                op: "change",
-                row: { id: "p-3", in_stock: 5 },
-              },
-            ],
-          },
-        ],
-        [
-          "change_world",
-          { changes: [{ table: "orders", op: "remove", row: { id: "o-9" } }] },
-        ],
-        ["change_world", { situation: "first-visit" }],
-        ["change_world", { situation: "holidays" }],
-        ["change_world", {}],
-      ],
-      reply: "The coffee is back.",
-    },
-  ]);
-  try {
-    await factory.post("/api/kobble/explorations/say", {
-      id: "X-1",
-      text: "Put the coffee back in stock.",
-    });
-    for (;;) {
-      const page = (await (
-        await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
-      ).json()) as ExplorationPage;
-      if (page.talk.writing === null && factory.answers[0]) break;
-      await new Promise((resolve) => setTimeout(resolve, 10));
-    }
-    const [look, rows, noTable, changed, refused, used, unknown, again] =
-      factory.answers[0];
-    assert.match(
-      look ?? "",
-      /started from the situation “An everyday evening”/,
-    );
-    assert.match(look ?? "", /Signed in: shop: c-2841/);
-    assert.match(look ?? "", /- monthly-buyers: Monday for a bakery\./);
-    assert.match(rows ?? "", /"Coffee beans, 500 g"/);
-    assert.equal(noTable, "There is no table nothing.");
-    assert.match(changed ?? "", /Changed products: the world is at version 2/);
-    assert.match(refused ?? "", /orders has no row with the id "o-9"/);
-    assert.equal(used, "The world starts again from first-visit.");
-    assert.match(unknown ?? "", /There is no situation holidays/);
-    assert.equal(again, "Give changes, or a situation to start again from.");
-    assert.equal(factory.store.world("X-1")?.situation, "first-visit");
-    // Doodle's switch is a switch: the board loads its frames again too.
-    const shown = (await (
-      await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
-    ).json()) as ExplorationPage;
-    assert.equal(shown.situations.switches, 1);
-  } finally {
-    factory.close();
-  }
-});
-
 test("a prototype is told where its world is, and opened for a persona starts in the persona's situation", async () => {
   const factory = await worldFactory([
     {
-      calls: [
-        ["prototype", { action: "start", choice: "choice-1", options: ["C"] }],
-      ],
+      calls: [["run_app", { action: "start", title: "Option C" }]],
       reply: "Built it.",
     },
   ]);
@@ -207,13 +137,13 @@ test("a prototype is told where its world is, and opened for a persona starts in
       id: "X-1",
       text: "Show me option C",
     });
-    const copy = join(factory.project, "..", "project-prototypes", "X-1", "c");
+    const copy = join(factory.project, "..", "project-prototypes", "X-1", "a2");
     const state = async () =>
       (
         (await (
           await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
         ).json()) as ExplorationPage
-      ).runs.find((run) => run.version === "C")?.making;
+      ).runs.find((run) => run.version === "A2")?.making;
     // Doodle's turn builds it: the run shows once started, and ends checked.
     while ((await state()) !== false)
       await new Promise((resolve) => setTimeout(resolve, 20));
@@ -224,7 +154,7 @@ test("a prototype is told where its world is, and opened for a persona starts in
     assert.equal(page.canRun, true);
     const opened = await factory.post("/api/kobble/explorations/open", {
       id: "X-1",
-      key: "C",
+      key: "A2",
       persona: "bruno",
     });
     assert.equal(opened.status, 200);

@@ -63,7 +63,7 @@ async function sayAndWait(
   }
 }
 
-test("a product with no world still has one: the board offers its states at once, and Doodle is told to make the world from the product's data", async () => {
+test("a product with no world still has one: the board offers its states at once, and Doodle is told to write the data first", async () => {
   const factory = await worldFactory([{ calls: [], reply: "Fine." }]);
   try {
     withoutWorld(factory.project);
@@ -81,8 +81,8 @@ test("a product with no world still has one: the board offers its states at once
     assert.equal(page.situations.current, "everyday");
     await sayAndWait(factory, 1);
     const prompt = factory.seen[0]?.prompt ?? "";
-    assert.match(prompt, /this product has no made-up world yet/);
-    assert.match(prompt, /`make_world`/);
+    assert.match(prompt, /Made-up data: there is none yet/);
+    assert.match(prompt, /`run_app`, data/);
   } finally {
     factory.close();
   }
@@ -96,10 +96,7 @@ test("a product with a world is told so, and a product with situations of its ow
   try {
     const say = () => sayAndWait(factory, factory.seen.length + 1);
     await say();
-    assert.match(
-      factory.seen[0]?.prompt ?? "",
-      /Situations: this exploration has a made-up world/,
-    );
+    assert.match(factory.seen[0]?.prompt ?? "", /Made-up data: there is some/);
     withoutWorld(factory.project);
     nameSituations(factory.root, factory.base);
     await say();
@@ -118,7 +115,7 @@ test("a product with a world is told so, and a product with situations of its ow
     });
     assert.match(
       factory.seen.at(-1)?.prompt ?? "",
-      /its prototype has its own demo, which the team can switch to ordinary-day, first-visit/,
+      /Made-up data: the app's own demo makes it/,
     );
   } finally {
     factory.close();
@@ -128,9 +125,7 @@ test("a product with a world is told so, and a product with situations of its ow
 test("switching a situation starts the prototype again through its reset command, told the situation", async () => {
   const factory = await worldFactory([
     {
-      calls: [
-        ["prototype", { action: "start", choice: "choice-1", options: ["C"] }],
-      ],
+      calls: [["run_app", { action: "start", title: "Option C" }]],
       reply: "Built it.",
     },
   ]);
@@ -143,18 +138,18 @@ test("switching a situation starts the prototype again through its reset command
       id: "X-1",
       text: "Show me option C",
     });
-    const copy = join(factory.project, "..", "project-prototypes", "X-1", "c");
+    const copy = join(factory.project, "..", "project-prototypes", "X-1", "a2");
     const run = async () =>
       (
         (await (
           await fetch(`${factory.base}/api/kobble/exploration?id=X-1`)
         ).json()) as ExplorationPage
-      ).runs.find((one) => one.version === "C");
+      ).runs.find((one) => one.version === "A2");
     while ((await run())?.making !== false)
       await new Promise((resolve) => setTimeout(resolve, 20));
     const switched = await factory.post("/api/kobble/explorations/situation", {
       id: "X-1",
-      key: "C",
+      key: "A2",
       situation: "first-visit",
     });
     assert.equal(switched.status, 200);
@@ -173,7 +168,7 @@ test("switching a situation starts the prototype again through its reset command
     // A situation nobody named is refused, and the prototype stays in it.
     const refused = await factory.post("/api/kobble/explorations/situation", {
       id: "X-1",
-      key: "C",
+      key: "A2",
       situation: "holidays",
     });
     assert.equal(refused.status, 409);

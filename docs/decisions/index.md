@@ -78,6 +78,7 @@ one choice each, with the options considered and the reasons.
 - [0115: Build, all tests, try it, merge: the same code is never tested twice](0115-build-all-tests-try-it-merge.md)
 - [0921: Sieve is an open agent: texts and tools, tickets on the board, goals not plans](0921-sieve-is-an-open-agent.md)
 - [0962: Merge does it on the spot](0962-merge-runs-on-the-spot.md)
+- [0985: Explore is one open talk: cards, a plan as one text, and a read as it is sent](0985-explore-is-one-open-talk.md)
 - [0990: Short pages, one page per card, and stuck only when a person is needed](0990-the-factory-guides-and-stuck-only-when-needed.md) (partly superseded by 1041)
 - [0992: A decision takes its card's number](0992-a-decision-takes-its-cards-number.md)
 - [1006: The usage log is on by default, while only test users use Kobble](1006-the-usage-log-is-on-by-default.md)

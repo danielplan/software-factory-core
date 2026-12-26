@@ -6,6 +6,10 @@
 
 ## What it does
 
+Boards made before cards hold these. They open as they were, only for reading:
+nothing on them is tapped or sent
+([decision 0985](../../decisions/0985-explore-is-one-open-talk.md)).
+
 **A comparison table** (`draw` kind `table`) sets two or three ways side by
 side, a row per point, with the recommendation marked and the sources under
 it. Tapping a column answers the question as tapping that answer in the chat

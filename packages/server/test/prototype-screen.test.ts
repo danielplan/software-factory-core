@@ -105,7 +105,7 @@ test("a version of a phone app is kept and photographed on a phone's screen", as
     await builds(
       prototypes,
       x1,
-      { prototype: "A", change: "Say one" },
+      { card: "prototype-a", change: "Say one" },
       { "pocket/screen.txt": "one" },
     );
     await until(() => made(factory, "A").screen === "phone");

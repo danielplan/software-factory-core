@@ -150,3 +150,37 @@ export const prototypeFields = {
     .regex(/^[0-9a-f]{7,40}$/)
     .optional(),
 };
+
+// A prototype's branch: proto/X-<n>-<key>, the key in small letters, with
+// -2, -3 … when an earlier exploration of the same number left that name
+// (own-branch.ts in the explorations extension picks the first free one).
+export const PROTOTYPE_BRANCH = /^proto\/X-\d+-[a-z]+\d*(?:-\d+)?$/;
+
+// A prototype is named after its option; a second choice's option of the
+// same letter gets a number (A2).
+export const prototypeKey = z
+  .string()
+  .regex(/^[A-Z]\d*$/, "a prototype is its option's letter, maybe a number");
+export const appBranch = z
+  .string()
+  .regex(
+    PROTOTYPE_BRANCH,
+    "a prototype's branch is proto/X-<n>-<key>, or proto/X-<n>-<key>-<number> when that name was taken",
+  );
+// The copy of the code a card runs: its branch, and what was made in it
+// (prototype-fields.ts). Its states are addresses in the running app, each
+// with a plain name (`moments`); there are no lanes and no variants.
+export const appFields = {
+  key: prototypeKey.optional(),
+  branch: appBranch.optional(),
+  tests: z.array(text).optional(),
+  said: z.string().optional(),
+  opens: prototypeFields.opens,
+  moments: prototypeFields.moments,
+  making: prototypeFields.making,
+  startSetUp: prototypeFields.startSetUp,
+  changes: prototypeFields.changes,
+  held: prototypeFields.held,
+  history: prototypeFields.history,
+  screen: prototypeFields.screen,
+};

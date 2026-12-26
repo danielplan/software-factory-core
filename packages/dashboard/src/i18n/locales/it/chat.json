@@ -15,13 +15,16 @@
     "changeSomething": "Cambia qualcosa",
     "handItOff": "Consegna pure.",
     "handOffAsk": "La consegno?",
-    "handOffCheck": "Consegna pure, ma prima controlla il piano.",
     "ownPlaceholder": "Dillo a modo tuo, Invio per inviare",
     "none": "Nessuna di queste",
     "pickAny": "Scegli quante vuoi",
     "answered": "Risposto",
     "change": "Cambia",
-    "recommended": "Consigliato"
+    "recommended": "Consigliato",
+    "whatDoYouMean": "Cosa intendi?",
+    "whatWouldYouDo": "Tu cosa faresti?",
+    "iWouldTake": "Io sceglierei «{{label}}».",
+    "doThat": "Fai così"
   },
   "pictures": {
     "add": "Aggiungi un'immagine",

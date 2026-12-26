@@ -17,6 +17,7 @@ import { HtmlDrawing } from "./drawing-html";
 import { type SketchMessage, sketchMessage } from "./sketch-messages";
 import type { SketchAnswer } from "./sketch-answer";
 import { SketchSend } from "./sketch-send";
+import { sketchSuspects } from "./sketch-suspects";
 import { watchSketch } from "./sketch-watch";
 
 export type SentAnswer = SketchAnswer & { html?: string };
@@ -33,6 +34,11 @@ type Props = Readonly<{
   onNeed: (need: number) => void;
   say: ((words: string) => void) | null;
   send: (answer: SentAnswer) => void;
+  // A card: what is tapped is said at once, with no Send under it.
+  atOnce?: boolean;
+  styles?: string;
+  // Stopped by its frame (a script error, or gone silent).
+  onStopped?: () => void;
 }>;
 
 type Heard = {
@@ -75,16 +81,19 @@ function useDocument({
   notesHidden,
   says,
   state,
+  styles,
 }: Readonly<{
   html: string;
   tokens: Record<string, string> | undefined;
   notesHidden: boolean;
   says: boolean;
   state: string | null;
+  styles: string | undefined;
 }>) {
   const t = useTranslation().t;
   const build = () =>
     interactiveDocument(html, tokens ?? {}, {
+      ...(styles ? { styles } : {}),
       state,
       says,
       width: HTML_FRAME_WIDTH,
@@ -100,23 +109,62 @@ function useDocument({
   return built;
 }
 
-// Stops a sketch gone silent, and starts watching again with a new document.
+// Stopped, with its last picture, and said once it happens.
+function useStopped(
+  picture: { current: string | undefined },
+  onStopped: (() => void) | undefined,
+) {
+  const [stopped, setStopped] = useState<{ picture?: string } | null>(null);
+  const stop = () => {
+    setStopped({ picture: picture.current });
+    onStopped?.();
+  };
+  return [stopped, stop] as const;
+}
+
+// Watches a sketch gone silent, and starts again with a new document. Since
+// one that never ends silences the others too, which is at fault is found out
+// (sketch-suspects.ts): meanwhile this one may be held, its frame taken away.
 function useWatch(
   stopped: object | null,
   document: object,
-  heard: { current: number },
+  refs: {
+    frame: { current: HTMLIFrameElement | null };
+    heard: { current: number };
+    picture: { current: string | undefined };
+  },
   stop: () => void,
-): void {
+): { picture?: string } | null {
+  const { frame, heard, picture } = refs;
+  const [held, setHeld] = useState<{ picture?: string } | null>(null);
   const latest = useRef(stop);
   useEffect(() => {
     latest.current = stop;
   });
   useEffect(() => {
     if (stopped) return;
-    return watchSketch(heard, () => {
-      latest.current();
+    return sketchSuspects.join({
+      hold: (now) => {
+        heard.current = 0;
+        setHeld(now ? { picture: picture.current } : null);
+      },
+      alive: () => Date.now() - heard.current < 1200,
+      focused: () =>
+        frame.current !== null &&
+        globalThis.document.activeElement === frame.current,
+      stop: () => {
+        setHeld(null);
+        latest.current();
+      },
     });
-  }, [stopped, document, heard]);
+  }, [stopped, frame, heard, picture]);
+  useEffect(() => {
+    if (stopped || held) return;
+    return watchSketch(heard, () => {
+      sketchSuspects.silent();
+    });
+  }, [stopped, held, document, heard]);
+  return held;
 }
 
 export function InteractiveSketch(props: Props) {
@@ -135,6 +183,9 @@ function Sketch({
   onNeed,
   say,
   send,
+  atOnce,
+  styles,
+  onStopped,
 }: Props) {
   const t = useTranslation().t;
   const frame = useRef<HTMLIFrameElement>(null);
@@ -142,17 +193,14 @@ function Sketch({
   const picture = useRef(sent?.html);
   const [answer, setAnswer] = useState<SketchAnswer | null>(null);
   const [height, setHeight] = useState(200);
-  // Stopped, with its last picture.
-  const [stopped, setStopped] = useState<{ picture?: string } | null>(null);
-  const stop = () => {
-    setStopped({ picture: picture.current });
-  };
+  const [stopped, stop] = useStopped(picture, onStopped);
   const built = useDocument({
     html,
     tokens,
     notesHidden,
     says: say !== null,
     state: answer?.state ?? sent?.state ?? null,
+    styles,
   });
 
   useSketch(frame, {
@@ -170,20 +218,15 @@ function Sketch({
     say: (message) => say?.(message.words),
     answer: ({ words, state }) => {
       setAnswer({ words, state });
+      if (atOnce) send(withPicture({ words, state }, picture.current));
     },
   });
-  useWatch(stopped, built, heard, stop);
+  const held = useWatch(stopped, built, { frame, heard, picture }, stop);
 
-  if (stopped)
-    return (
-      <Stopped
-        sketch={sketch}
-        html={stopped.picture ?? html}
-        tokens={tokens}
-        notesHidden={notesHidden}
-        onNeed={onNeed}
-      />
-    );
+  const drawing = { sketch, tokens, notesHidden, onNeed };
+  if (stopped) return <Stopped {...drawing} html={stopped.picture ?? html} />;
+  // Held for a moment while the one at fault is found: its last picture.
+  if (held) return <HtmlDrawing {...drawing} html={held.picture ?? html} />;
   return (
     <>
       <iframe
@@ -194,15 +237,17 @@ function Sketch({
         className="nodrag nowheel block w-full rounded-[10px] border-0"
         style={{ height }}
       />
-      <SketchSend
-        answer={answer}
-        sent={sent}
-        starts={starts}
-        open={open}
-        send={(now) => {
-          send(withPicture(now, picture.current));
-        }}
-      />
+      {!atOnce && (
+        <SketchSend
+          answer={answer}
+          sent={sent}
+          starts={starts}
+          open={open}
+          send={(now) => {
+            send(withPicture(now, picture.current));
+          }}
+        />
+      )}
     </>
   );
 }

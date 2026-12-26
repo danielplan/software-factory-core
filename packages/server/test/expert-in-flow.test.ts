@@ -84,11 +84,7 @@ test("its notes go under a choice's options, only before anything is picked, a n
 });
 
 test("its look puts notes under the options and says in one sentence what it would change", async () => {
-  const factory = await explorationsFactory(
-    [{ calls: [], reply: LOOK }],
-    undefined,
-    true,
-  );
+  const factory = await explorationsFactory([{ calls: [], reply: LOOK }]);
   try {
     unpicked(factory);
     await factory.press("/say", { id: "X-1", text: "@Expert check A" });

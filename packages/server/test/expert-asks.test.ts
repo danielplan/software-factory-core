@@ -73,15 +73,11 @@ test(
     skip: "the Expert does not ask about the business (ASKS_ABOUT_BUSINESS is off)",
   },
   async () => {
-    const factory = await explorationsFactory(
-      [
-        { ...draws, reply: "I wait for their answer." },
-        { calls: [], reply: ASKS },
-        { ...draws, reply: "Drew two ways." },
-      ],
-      undefined,
-      true,
-    );
+    const factory = await explorationsFactory([
+      { ...draws, reply: "I wait for their answer." },
+      { calls: [], reply: ASKS },
+      { ...draws, reply: "Drew two ways." },
+    ]);
     try {
       await factory.press("/start", { id: "X-3" });
       const messages = await until(
@@ -144,20 +140,16 @@ test(
     skip: "the Expert does not ask about the business (ASKS_ABOUT_BUSINESS is off)",
   },
   async () => {
-    const factory = await explorationsFactory(
-      [
-        {
-          calls: [
-            table(choice),
-            table({ id: "choice-1", title: "Where does it show now?" }),
-          ],
-          reply: "Two ways.",
-        },
-        { calls: [], reply: NOTHING },
-      ],
-      undefined,
-      true,
-    );
+    const factory = await explorationsFactory([
+      {
+        calls: [
+          table(choice),
+          table({ id: "choice-1", title: "Where does it show now?" }),
+        ],
+        reply: "Two ways.",
+      },
+      { calls: [], reply: NOTHING },
+    ]);
     try {
       await factory.press("/start", { id: "X-3" });
       const page = await factory.settled("X-3");
@@ -181,18 +173,14 @@ test(
     skip: "the Expert does not ask about the business (ASKS_ABOUT_BUSINESS is off)",
   },
   async () => {
-    const factory = await explorationsFactory(
-      [
-        {
-          calls: [table(choice), table(choice)],
-          reply: "Waiting.",
-        },
-        { calls: [], reply: ASKS },
-        { ...draws, reply: "Drew it." },
-      ],
-      undefined,
-      true,
-    );
+    const factory = await explorationsFactory([
+      {
+        calls: [table(choice), table(choice)],
+        reply: "Waiting.",
+      },
+      { calls: [], reply: ASKS },
+      { ...draws, reply: "Drew it." },
+    ]);
     try {
       await factory.press("/start", { id: "X-3" });
       await until(
@@ -215,12 +203,17 @@ test(
 );
 
 test("with the Expert not speaking up by itself it asks nothing", async () => {
-  const factory = await explorationsFactory([{ ...draws, reply: "Two ways." }]);
+  const factory = await explorationsFactory([
+    {
+      calls: [["card", { title: "A way", content: "<b>One</b>" }]],
+      reply: "A way.",
+    },
+  ]);
   try {
     await factory.press("/start", { id: "X-3" });
     const page = await factory.settled("X-3");
     assert.equal(
-      page.board.things.some((one) => one.kind === "choice"),
+      page.board.things.some((one) => one.kind === "card"),
       true,
     );
     assert.equal(factory.seen.length, 1);
@@ -230,11 +223,7 @@ test("with the Expert not speaking up by itself it asks nothing", async () => {
 });
 
 test("a drawing already on the board is past the first drawing: nothing is asked", async () => {
-  const factory = await explorationsFactory(
-    [{ ...draws, reply: "Two ways." }],
-    undefined,
-    true,
-  );
+  const factory = await explorationsFactory([{ ...draws, reply: "Two ways." }]);
   try {
     // X-1 has things on its board already.
     await factory.press("/say", { id: "X-1", text: "Add a way" });
@@ -251,28 +240,24 @@ test(
     skip: "the Expert does not ask about the business (ASKS_ABOUT_BUSINESS is off)",
   },
   async () => {
-    const factory = await explorationsFactory(
-      [
-        {
-          calls: [
-            [
-              "prototype",
-              {
-                action: "start",
-                way: { name: "One page", difference: "All on the home screen" },
-              },
-            ],
+    const factory = await explorationsFactory([
+      {
+        calls: [
+          [
+            "run_app",
+            {
+              action: "start",
+              way: { name: "One page", difference: "All on the home screen" },
+            },
           ],
-          reply: "Waiting.",
-        },
-        { calls: [], reply: ASKS },
-        { calls: [["hand_off", {}]], reply: "Handing off." },
-        { calls: [], reply: ASKS },
-        { calls: [["hand_off", {}]], reply: "Handing off now." },
-      ],
-      undefined,
-      true,
-    );
+        ],
+        reply: "Waiting.",
+      },
+      { calls: [], reply: ASKS },
+      { calls: [["send", {}]], reply: "Handing off." },
+      { calls: [], reply: ASKS },
+      { calls: [["send", {}]], reply: "Handing off now." },
+    ]);
     try {
       await factory.press("/start", { id: "X-3" });
       await until(

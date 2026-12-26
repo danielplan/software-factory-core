@@ -3,12 +3,12 @@
 // its versions: which one is current and what came before (each made on
 // which one); and the ideas on the board (lane-words.ts).
 
-import type { Thing } from "@software-factory/core";
+import { type Running } from "@software-factory/core";
 
 import { currentOf, madeOn, type Numbered, numbered } from "./history.ts";
 import { laneWords } from "./lane-words.ts";
 
-type Made = Extract<Thing, { kind: "prototype" }>;
+type Made = Running;
 
 export function prototypeWords(made: Made): string {
   return `${variantWords(made)}${changeWords(made)}${historyWords(made)}${laneWords(made)}`;

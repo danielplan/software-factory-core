@@ -45,35 +45,16 @@ test("an agreed prototype of one way only is ready", () => {
   assert.equal(handOffMissing([prototype({ agreed: true })]), null);
 });
 
-test("only a choice still open on the board holds the hand-off back, never the plan", () => {
+test("nothing a board of before holds keeps the hand-off back", () => {
   assert.equal(handOffMissing([]), null);
-  assert.equal(
-    handOffMissing([thing({ kind: "choice", chosen: null })]),
-    "choice",
-  );
-  assert.equal(handOffMissing([thing({ kind: "choice", chosen: "A" })]), null);
-  // Also with an agreed prototype: the team decides the choice first.
+  assert.equal(handOffMissing([thing({ kind: "choice", chosen: null })]), null);
   assert.equal(
     handOffMissing([
       prototype({ agreed: true }),
       thing({ kind: "choice", chosen: null }),
     ]),
-    "choice",
+    null,
   );
-});
-
-test("a choice answered in its own way is open until it is answered", () => {
-  const open = (mode: string, fields: object = {}) =>
-    handOffMissing([thing({ kind: "choice", chosen: null, mode, ...fields })]);
-  assert.equal(open("several"), "choice");
-  assert.equal(open("several", { picked: [] }), null);
-  assert.equal(open("scope"), "choice");
-  assert.equal(open("scope", { scope: { A: "now" } }), null);
-  assert.equal(open("order"), "choice");
-  assert.equal(open("order", { order: ["A", "B"] }), null);
-  assert.equal(open("amount"), "choice");
-  assert.equal(open("amount", { amount: { value: null } }), "choice");
-  assert.equal(open("amount", { amount: { value: 3 } }), null);
 });
 
 test("a prototype never made is left out, as the server leaves it out", () => {

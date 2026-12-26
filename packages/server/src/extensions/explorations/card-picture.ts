@@ -8,7 +8,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 
-import type { Board } from "@software-factory/core";
+import { type Board, runsApp } from "@software-factory/core";
 
 import { pictureName } from "./version-pictures.ts";
 
@@ -20,7 +20,7 @@ export function cardPicture(
   board: Board,
 ): CardPicture | null {
   const prototypes = board.things.flatMap((thing) =>
-    thing.kind === "prototype" ? [thing] : [],
+    runsApp(thing) ? [thing] : [],
   );
   // The agreed ones first, then the newest.
   const order = [

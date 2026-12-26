@@ -20,7 +20,6 @@ import {
   targetsOf,
 } from "./own";
 import { SketchCard } from "./sketch";
-import { TakenIn } from "./tags";
 
 // The marks of a card on the board, with the box to cut them to (nothing
 // when that card is not on the board).
@@ -122,7 +121,6 @@ function Marks({ targets }: Readonly<{ targets: Target[] }>) {
             style={{ left: box.x + box.width - 4, top: box.y - 12 }}
             className="nopan pointer-events-auto absolute flex -translate-x-full items-center gap-1 rounded-full bg-card/90"
           >
-            {says && <TakenIn />}
             {selected && (
               <RemoveChip
                 onRemove={() => {

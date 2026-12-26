@@ -4,7 +4,7 @@
 // person does on the board, and what they say to the kobold). Each change is told to the page;
 // the kobold's tools are answered at /api/kobble/explorations/mcp/<id>.
 
-import type { Claude, KobbleStore } from "@software-factory/core";
+import type { Board, Claude, KobbleStore } from "@software-factory/core";
 
 import { asked, field } from "../../asked.ts";
 import type { Cards } from "../../cards/cards.ts";
@@ -22,12 +22,13 @@ import {
   freshExploration,
   newExploration,
   startExploration,
+  prototypeToHandOff,
 } from "./actions.ts";
 import { ExplorationPrototypes } from "./prototypes.ts";
 import { PrototypeKeeper } from "./keeper.ts";
-import { keepWorkedVariants } from "./worked-variants.ts";
 import { toldOfPrototypes } from "./told.ts";
 import { unmadeIn } from "./unmade.ts";
+import { beforeSending } from "./last-read.ts";
 import { ExplorationTalks } from "./talks.ts";
 import { talkRoutes } from "./talk-routes.ts";
 import type { HandOffNow } from "./route-makers.ts";
@@ -39,6 +40,8 @@ import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
 import type { SignalsPlug } from "../../plugs/signals.ts";
 import { fileRefusals } from "./refusals.ts";
+import { guideFiles } from "../../skill-folder.ts";
+import { doodleFiles } from "./doodle-files.ts";
 import type { PastBuild } from "../../plugs/work.ts";
 import { explorationPage, explorationsView } from "./views.ts";
 import { ExplorationWorlds } from "./worlds.ts";
@@ -110,15 +113,17 @@ export function servedExplorations(options: ExplorationsOptions) {
   );
   const parts = { talks, prototypes, keeper, worlds, handOffs, handOffNow };
   talks.makeWith(makersFor(options, handOffNow, parts));
-  // The variant the team works on alone is kept after a while.
-  const worked = keepWorkedVariants(options, prototypes, talks);
   const button = buttonOf(options.onChange);
   const making = (id: string, key: string) =>
     prototypes.mode.runOf(id, key).making;
   const routes = {
     ...readRoutes(store, parts, options),
     ...expertRoutes(store, button, () => talks.pointActs()),
-    ...buttonRoutes(store, button, { ...parts, personas: options.personas }),
+    ...buttonRoutes(store, button, {
+      ...parts,
+      personas: options.personas,
+      unmade: (board) => unmadeIn(options.project, board),
+    }),
     ...talkRoutes(store, talks, button),
     ...boardRoutes(store, button, talks, options),
     ...versionRoutes(store, button, { root: options.root, talks, prototypes }),
@@ -138,13 +143,21 @@ export function servedExplorations(options: ExplorationsOptions) {
     // (old-states.ts), once the factory runs.
     oldStates: () => moveOldStates(oldStatesOn(options, handOffNow)),
     close: () => {
-      for (const one of [talks, keeper, prototypes, worked]) one.close();
+      for (const one of [talks, keeper, prototypes]) one.close();
     },
     checkSetup: () => {
       checkSetup(options);
     },
   };
 }
+
+// What the Doodle and Expert panels show: their files, as they are.
+const agentRoutes = (factory: string): Record<string, Route> => ({
+  "GET /api/kobble/explorations/agents": () => ({
+    doodle: doodleFiles(factory),
+    expert: guideFiles(factory, "expert"),
+  }),
+});
 
 function readRoutes(
   store: () => KobbleStore,
@@ -173,6 +186,7 @@ function readRoutes(
         explorationOf(store(), asked(url, "id", "exploration")).id,
         asked(url, "name", "file"),
       ),
+    ...agentRoutes(options.root),
     "GET /api/kobble/explorations": async () => {
       await settle(
         store()
@@ -217,6 +231,8 @@ function buttonRoutes(
     keeper: PrototypeKeeper;
     handOffNow: HandOffNow;
     personas: () => PersonasPlug | null;
+    // The prototypes never made, left out of a hand-off.
+    unmade: (board: Board) => string[];
     worlds: ExplorationWorlds;
   },
 ): Record<string, Route> {
@@ -254,12 +270,18 @@ function buttonRoutes(
     ...runRoutes(button, prototypes, on.keeper, { id, key }),
     // Handed off, the exploration is done: its prototypes stop. Split it
     // (split: true) hands it off as smaller cards.
-    "POST /api/kobble/explorations/hand-off": button(
-      async (body) =>
-        await on.handOffNow(id(body), {
-          split: (body as { split?: unknown } | null)?.split === true,
-        }),
-    ),
+    // The Expert reads the plan first; stopped once, the next press sends.
+    "POST /api/kobble/explorations/hand-off": button(async (body) => {
+      const exploration = id(body);
+      // What would refuse the hand-off is said before the Expert reads.
+      const board = store().board(exploration);
+      prototypeToHandOff(board, on.unmade(board));
+      const stopped = await beforeSending(talks.sendingOn(), exploration);
+      if (stopped) return stopped;
+      return await on.handOffNow(exploration, {
+        split: (body as { split?: unknown } | null)?.split === true,
+      });
+    }),
   };
 }
 
@@ -267,7 +289,7 @@ function buttonRoutes(
 export function branchParts(
   on: string,
 ): { exploration: string; key: string } | null {
-  const found = /^proto\/(X-\d+)-([a-z]+)$/.exec(on);
+  const found = /^proto\/(X-\d+)-([a-z]+\d*)(?:-\d+)?$/.exec(on);
   return found?.[1] && found[2]
     ? { exploration: found[1], key: found[2].toUpperCase() }
     : null;

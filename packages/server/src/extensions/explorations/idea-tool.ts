@@ -12,7 +12,7 @@ export function addIdeaTool(
   addIdea: (idea: { title: string; idea: string }) => string,
 ) {
   server.registerTool(
-    "add_exploration",
+    "park",
     {
       description:
         "Parks another idea that came up (not this exploration's) as a signal in Signals, where the team decides what to do with it, as Sprocket does. Only once the team agreed to what you will add; then say it is kept as a signal, with its number.",

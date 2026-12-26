@@ -14,7 +14,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 
-import type { KobbleStore } from "@software-factory/core";
+import { type KobbleStore, runsApp } from "@software-factory/core";
 
 import type { PrototypeMode, VersionRun } from "../../prototypes/mode.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
@@ -133,7 +133,7 @@ export class PrototypeKeeper {
       .filter((one) => OPEN.has(one.status))
       .flatMap((one) =>
         store.board(one.id).things.flatMap((thing) =>
-          thing.kind === "prototype"
+          runsApp(thing)
             ? [
                 {
                   exploration: one.id,
@@ -225,10 +225,8 @@ export class PrototypeKeeper {
     const store = this.store();
     const thing = store
       ?.board(run.idea)
-      .things.find(
-        (one) => one.kind === "prototype" && one.key === run.version,
-      );
-    return thing?.kind === "prototype"
+      .things.find((one) => runsApp(one) && one.key === run.version);
+    return thing && runsApp(thing)
       ? testingNow(this.options.testing?.() ?? null, thing.tests)
       : false;
   }

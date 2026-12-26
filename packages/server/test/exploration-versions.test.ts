@@ -16,8 +16,6 @@ import {
   shownAddress,
 } from "../src/extensions/explorations/versions.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
-import { table } from "./table-call.ts";
-import { inGit } from "./git-project.ts";
 
 // A new exploration opened at once, and a prototype with variants, switched
 // outside the app, opened on the page the change is on.
@@ -40,98 +38,6 @@ test("New exploration opens a fresh one at once, waits for the idea, and opens t
       id: string;
     };
     assert.equal(again.id, first.id);
-  } finally {
-    await factory.close();
-  }
-});
-
-test("a choice's options are the variants of one prototype, switched outside the app; another way adds one", async () => {
-  const factory = await explorationsFactory([
-    {
-      calls: [
-        table({
-          title: "Where does the button sit?",
-          ways: [
-            { name: "Top", means: "Seen first" },
-            { name: "Bottom", means: "Near the thumb" },
-          ],
-        }),
-        ["prototype", { action: "start", choice: "choice-2", opens: "#build" }],
-      ],
-      reply: "Building it.",
-    },
-    // The team's next words.
-    {
-      calls: [
-        [
-          "prototype",
-          {
-            action: "variant",
-            prototype: "A2",
-            name: "Floating",
-            difference: "It floats",
-          },
-        ],
-      ],
-      reply: "Added D.",
-    },
-  ]);
-  try {
-    inGit(factory.project);
-    await factory.press("/say", { id: "X-1", text: "Where should it go?" });
-    const made = () => {
-      const thing = factory.store
-        .board("X-1")
-        .things.find((t) => t.kind === "prototype" && t.key === "A2");
-      assert.ok(thing?.kind === "prototype");
-      return thing;
-    };
-    // Doodle built it in its own turn: no message of anyone else's, and the
-    // prototype is free again once the turn is over.
-    const page = await factory.settled("X-1");
-    // Its commit and its check run once the turn is over.
-    while (made().making)
-      await new Promise((resolve) => setTimeout(resolve, 20));
-    assert.deepEqual(
-      page.talk.messages.filter((one) => one.from === "tinker"),
-      [],
-    );
-    assert.equal(made().making, undefined);
-    assert.equal(factory.seen.length, 1);
-    // The tool told Doodle where to build, and that it is its to build.
-    assert.match(factory.answers[0]?.[1] ?? "", /build in .*, on the branch/);
-    await factory.press("/say", { id: "X-1", text: "And a floating one?" });
-    await factory.settled("X-1");
-    while (made().making)
-      await new Promise((resolve) => setTimeout(resolve, 20));
-    const prototype = made();
-    assert.deepEqual(
-      prototype.variants?.map((one) => one.key),
-      ["A", "B", "D"],
-    );
-    assert.equal(prototype.variant, "A");
-    assert.equal(prototype.opens, "#build");
-    await factory.press("/board", {
-      id: "X-1",
-      do: { act: "show", id: "prototype-a2", variant: "B" },
-    });
-    assert.equal(made().variant, "B");
-    assert.match(
-      (
-        await factory.press("/board", {
-          id: "X-1",
-          do: { act: "show", id: "prototype-a2", variant: "Z" },
-        })
-      ).body.error as string,
-      /no variant Z/,
-    );
-    // Agreed with a named variant: that variant is shown and agreed.
-    await factory.press("/board", {
-      id: "X-1",
-      do: { act: "agree", id: "prototype-a2", agreed: true, variant: "A" },
-    });
-    assert.equal(made().variant, "A");
-    assert.equal(made().agreed, true);
   } finally {
     await factory.close();
   }

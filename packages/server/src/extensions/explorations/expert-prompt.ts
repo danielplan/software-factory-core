@@ -14,14 +14,18 @@ import {
   type Exploration,
   type KobbleStore,
   type Said,
+  runsApp,
+  runningName,
 } from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
+
+import { guideFiles, instructionsOf } from "../../skill-folder.ts";
 import { z } from "zod";
 
 import { inLanguage } from "../../language.ts";
 import { explorationOf } from "./actions.ts";
 import { boardText } from "./board-things.ts";
-import { cardText } from "./card.ts";
+import { planReading } from "./card.ts";
 import { houseRulesOf } from "./expert-files.ts";
 import { productPicture } from "./product-picture.ts";
 import {
@@ -32,13 +36,9 @@ import {
   ruleOf,
 } from "./expert-rules.ts";
 
-// When it looks: a new prototype made, a change that is a new screen,
-// layout or step (Doodle's bigger changes), a tech choice drawn; or asked,
-// any time, by the team (@Expert) or by Doodle on the team's word.
-export type Moment =
-  | { kind: "made" | "bigger"; prototype: string }
-  | { kind: "choice"; choice: string }
-  | { kind: "asked"; asked: string };
+// What it is asked: by the team (@Expert), or by Doodle, on the team's word
+// or at a moment its own SKILL.md names.
+export type Moment = { kind: "asked"; asked: string };
 
 // The chat lately: the last messages it reads.
 const LATELY = 14;
@@ -63,7 +63,7 @@ export function expertPrompt(
     boardText(exploration, board),
     "",
     "## The plan card",
-    cardText(store.card(id)),
+    planReading(store, id),
     "",
     ...prototypeLines(on.root, exploration, board),
     "## The chat lately",
@@ -80,17 +80,8 @@ export function expertPrompt(
   ].join("\n");
 }
 
-function momentWords(moment: Moment): string {
-  switch (moment.kind) {
-    case "made":
-      return `Doodle just built prototype ${moment.prototype}, a new prototype. Look at it first.`;
-    case "bigger":
-      return `Doodle just changed prototype ${moment.prototype} with a new screen, layout or step. Look at what changed first.`;
-    case "choice":
-      return `Doodle just drew ${moment.choice} on the board, a choice whose options differ in how it works behind the screens (data, sign-in, payments or outside services). Look at it first.`;
-    case "asked":
-      return `The team asks you, in the chat: "${moment.asked}". Answer that, as one point, even when it is below your bar.`;
-  }
+function momentWords({ asked }: Moment): string {
+  return `You are asked, in the chat: "${asked}". Answer that, as one point, even when it is below your bar.`;
 }
 
 const WHO: Record<Said["from"], string> = {
@@ -121,14 +112,12 @@ function prototypeLines(
   exploration: Exploration,
   board: Board,
 ): string[] {
-  const made = board.things.flatMap((one) =>
-    one.kind === "prototype" ? [one] : [],
-  );
+  const made = board.things.flatMap((one) => (runsApp(one) ? [one] : []));
   if (made.length === 0) return ["## No prototype", "(none on the board)", ""];
   return made.flatMap((one) => {
     const pictures = picturesOf(root, exploration.id, one.key);
     return [
-      `## Prototype ${one.key}: ${one.name}`,
+      `## Prototype ${one.key}: ${runningName(one)}`,
       `Its code is on branch \`${one.branch}\`: read it with \`git show ${one.branch}:<path>\`, and what it changed with \`git diff HEAD...${one.branch} --stat\` (leave out node_modules).`,
       pictures.length > 0
         ? `Pictures of it running, one per variant (open each with Read before you judge how it looks): ${pictures.join(", ")}`
@@ -146,15 +135,25 @@ function picturesOf(root: string, exploration: string, key: string): string[] {
     .map((name) => join(folder, name));
 }
 
-// Its guide: how it thinks and answers, and its rulebooks for product,
-// screens and tech (rules from published sources, named by id), in the
-// team's language.
-export function expertGuide(): string {
-  return inLanguage(
-    ["expert.md", "expert-answer.md", ...Object.values(RULEBOOKS)]
-      .map((name) => readFileSync(join(guidesFolder, name), "utf8"))
-      .join("\n\n"),
+// What it works from: its files (the expert/ folder of the skills, and a
+// project's own in factory/expert/, which wins), then its guides on how it
+// answers and its rulebooks for product, screens and tech (rules from
+// published sources, named by id), in the team's language.
+export function expertGuide(root: string): string {
+  const files = instructionsOf(guideFiles(root, "expert"));
+  const guides = ["expert.md", "expert-answer.md", ...Object.values(RULEBOOKS)]
+    .map((name) => readFileSync(join(guidesFolder, name), "utf8"))
+    .join("\n\n");
+  return inLanguage(`${files}\n\n${guides}`);
+}
+
+// When the Expert is asked without anybody asking: its own words, the
+// description at the head of its SKILL.md (a project's own wins).
+export function expertWhen(factory: string): string {
+  const skill = guideFiles(factory, "expert").find(
+    (one) => one.name === "SKILL.md",
   );
+  return /^description:(.*)$/m.exec(skill?.text ?? "")?.[1]?.trim() ?? "";
 }
 
 // It reads the product, the prototypes' branches (git show, git diff) and

@@ -58,5 +58,5 @@ for any owner decision. The owner's assistant that writes a card from chat
 
 ## More Information
 
-[What you'll get](../reference/features/what-you-will-get.md) says how it
+[The hand-off](../reference/features/explorations.md#the-hand-off) says how it
 works and where it lives.

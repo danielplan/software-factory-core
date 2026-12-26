@@ -22,14 +22,13 @@ Behavior, code and checks. Test names refer to `packages/server/test/`.
 | [The builder's checks](factory-checks.md)                        | [Which run](checks-that-ran.md), [unreliable tests](unreliable-test.md), refused pushes      | Factory        | `/factory`           |
 | [Try it, the step](feature-check.md)                             | Somebody else tries a built card: how it ends                                                | Factory        | `/factory`           |
 | [A copy's own settings](copy-settings.md)                        | A copy's settings, and what the builder is told without an example                           | Factory        | `/factory`           |
-| [Explorations](explorations.md)                                  | Doodle, the whiteboard, the hand-off card                                                    | Explorations   | `/explorations`      |
+| [Explorations](explorations.md)                                  | Doodle and the Expert, the board of cards, the plan, the hand-off                            | Explorations   | `/explorations`      |
 | [Quick questions in an exploration](exploration-questions.md)    | Doodle's quick questions, one at a time                                                      | Explorations   | `/explorations/<id>` |
 | [Bolt's question about a goal](goal-questions.md)                | A question about what should be true goes to Explore, and back to the card                   | Explorations   | `/explorations/<id>` |
-| [What you'll get](what-you-will-get.md)                          | Before a hand-off, the expected result and the few choices that change it                    | Explorations   | `/explorations/<id>` |
-| [The Expert does its point](expert-does.md)                      | Do it, the Expert's own changes on the board, their label, Keep and Undo                     | Explorations   | `/explorations/<id>` |
+| [The Expert does its point](expert-does.md)                      | Do it, the Expert's own changes on the board and their label                                 | Explorations   | `/explorations/<id>` |
 | [The Expert asks before the drawing](expert-asks.md)             | One question about the team's business before Doodle draws; Why? explains                    | Explorations   | `/explorations/<id>` |
 | [What was agreed reaches the builder](agreed-reaches-builder.md) | Drawings as pictures; the builder asks on a gap                                              | Explorations   | hand-off             |
-| [Drawings](drawings.md)                                          | the open question drawn, then answered                                                       | Explorations   | `/explorations/<id>` |
+| [Drawings](drawings.md)                                          | the drawings on boards made before cards                                                     | Explorations   | `/explorations/<id>` |
 | [Sketch notes](sketch-notes.md)                                  | new, open                                                                                    |                |                      |
 | [The real environment](environment.md)                           | every factory's real, running copy of its product that cross-part tests use (Kobble's: Acme) | Factory        | `npm run acme`       |
 | [Prototypes and made-up worlds](prototypes.md)                   | Doodle's build, variants, the made-up world and its states                                   | Explorations   | `/explorations/<id>` |

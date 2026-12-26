@@ -14,7 +14,6 @@ import { cn } from "@/lib/utils";
 import { Sticky } from "../sticky";
 import { LinkBody } from "./link-card";
 import { useMine } from "./mine-state";
-import { TakenIn, YoursTag } from "./tags";
 import type { Link, Note } from "./own";
 
 // Dragging a card of the person's by its bar: it follows the pointer, at
@@ -105,11 +104,9 @@ function Card({
           )}
         >
           <GripVertical aria-hidden className="size-3.5 flex-none text-faint" />
-          <YoursTag />
           {icon}
         </span>
         <span className="ml-auto flex flex-none items-center gap-1">
-          {taken && <TakenIn />}
           <RemoveChip
             onRemove={() => {
               mine.remove(item.id);
@@ -146,7 +143,6 @@ export function MineNote({ item }: Readonly<{ item: Note }>) {
       }}
       corner={
         <>
-          {taken && <TakenIn />}
           <RemoveChip
             onRemove={() => {
               mine.remove(item.id);

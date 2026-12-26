@@ -27,14 +27,13 @@
   "starting": "Avvio…",
   "drop": "Lascia",
   "dropping": "Lascio…",
-  "handOff": "Consegna {{key}}",
+  "handOff": "Manda {{key}} a costruire",
   "handOffAgain": "Consegna di nuovo",
   "handOffUnfinished": "L'ultima consegna non è finita: le sue schede aspettano sulla bacheca, segnate “Consegna non finita”. Consegna di nuovo per finirla.",
-  "handOffBoard": "Consegna",
+  "handOffBoard": "Manda a costruire",
   "handOffMissing": {
     "prototype": "Ci sono più prototipi sulla lavagna: di' a Doodle quale costruire.",
-    "variant": "Il prototipo è concordato, ma non quale variante costruire: sceglietene una.",
-    "choice": "Sulla lavagna c'è ancora una scelta aperta: decidila prima."
+    "variant": "Il prototipo è concordato, ma non quale variante costruire: sceglietene una."
   },
   "handingOff": "Consegno…",
   "handOffNotOnBoard": "L'issue #{{number}} è stata creata, ma dopo l'attesa non è sulla bacheca: GitHub non l'ha aggiunta. Aggiungetela a mano alla bacheca, oppure consegnate di nuovo: si prosegue con quell'issue.",
@@ -65,7 +64,8 @@
     "sketch": "Disegno",
     "mark": "Segno",
     "concept": "Concetto",
-    "drawing": "Schizzo"
+    "drawing": "Schizzo",
+    "card": "Scheda"
   },
   "talk": {
     "role": "Ci ragiona con te e disegna sulla lavagna",
@@ -75,6 +75,7 @@
     "yourExplorer": "il tuo esploratore",
     "talking": "Sta parlando con te",
     "outLoud": "Parla a voce",
+    "about": "Su: {{text}}",
     "takeOff": "Toglilo",
     "tryAgain": "Riprova",
     "picture": "Immagine {{n}}"
@@ -158,10 +159,9 @@
       "pageLive": "La pagina su {{site}}, dal vivo",
       "pageRefusesFrame": "{{site}} non si lascia mostrare dal vivo in altri siti, quindi questa è una foto della pagina. Aprila per usarla.",
       "yours": "Tuo",
-      "yoursHint": "L'hai messo tu: puoi spostarlo e toglierlo. Doodle può spostarlo, mai riscriverlo o cancellarlo.",
-      "takenIn": "Preso in carico",
-      "takenInHint": "Doodle l'ha preso in carico. Può spostarlo, ma non lo riscrive né lo cancella mai: solo tu puoi.",
-      "remove": "Toglilo dalla lavagna (solo tu puoi)"
+      "remove": "Toglilo dalla lavagna (solo tu puoi)",
+      "add": "Aggiungi",
+      "addHint": "Aggiungi un file, un'immagine o un link"
     },
     "onlyFilesAndLinks": "Sulla lavagna possono andare solo file e indirizzi web.",
     "scope": {
@@ -246,45 +246,33 @@
     "run": "Lavorarci su"
   },
   "card": {
-    "title": "Il piano finora",
-    "areas": {
-      "product": "Prodotto",
-      "uiux": "UI/UX",
-      "tech": "Tecnica",
-      "testing": "Test"
-    },
-    "state": {
-      "agreed": "Concordato",
-      "proposed": "Per ora proposto",
-      "missing": "Non ancora discusso"
-    },
-    "stateSr": ", {{state}}",
-    "testingNote": "Lo scrive Doodle",
-    "testingEmpty": "Doodle aggiunge come il builder lo verifica.",
-    "missing": "Ancora niente: Doodle lo chiederà.",
-    "proposed": "Idea di Doodle",
-    "questioned": "Aspetta Doodle",
-    "ideas_one": "{{count}} idea di Doodle da rivedere",
-    "ideas_other": "{{count}} idee di Doodle da rivedere",
-    "ideas_many": "{{count}} idee di Doodle da rivedere",
-    "handedOver": "Lasciato a Doodle",
     "noEstimate": "Ancora nessuna stima: Doodle la dà quando la scheda prende forma.",
     "estimate": "Circa {{span}} di costruzione.",
     "open": "Piano",
-    "about": "Ciò che riceverà il builder. Doodle lo scrive mentre parlate; clicca una riga per cambiarla.",
-    "looksRight": "Va bene così",
-    "close": "Chiudi",
-    "fine": "Va bene",
-    "change": "Cambia",
-    "ask": "Chiedi a Doodle",
-    "send": "Invia",
     "cancel": "Annulla",
-    "changeLabel": "Come dovrebbe cambiare?",
     "back": "Lavagna",
     "copy": "Copia per GitHub",
     "copied": "Copiato",
-    "decisions": "Decisioni",
-    "pictureProblem": "Questa immagine non si è potuta disegnare; ecco il suo testo."
+    "bigger": "Più grande",
+    "biggerAbout": "Questa scheda, in grande.",
+    "show": "Mostra",
+    "versionBefore": "La versione precedente",
+    "notRunning": "L'app non è più in esecuzione.",
+    "versionAfter": "La versione più nuova",
+    "version": "{{at}} di {{of}}",
+    "bringBack": "Riprendi",
+    "hideOthers": "Metti via le altre",
+    "others_one": "1 altra, mostrala",
+    "others_many": "{{count}} altre, mostrale",
+    "others_other": "{{count}} altre, mostrale",
+    "written": "È stato scritto qualcosa nel piano",
+    "edit": "Modifica",
+    "editLabel": "Il testo del piano",
+    "save": "Salva",
+    "emptySent": "Nel piano non è stato scritto niente.",
+    "empty": "Ancora niente di scritto. Doodle scrive il piano mentre parlate.",
+    "pictureOf": "Immagine: {{caption}}",
+    "forBolt": "Lo stesso, esatto, per Bolt"
   },
   "phone": {
     "open": "Sul telefono",
@@ -327,5 +315,17 @@
     "found": "Cosa è emerso",
     "suggested": "Risposta suggerita",
     "agree": "D’accordo, si va avanti"
+  },
+  "agents": {
+    "doodle": "Capisce con te cosa vuoi, prima che venga costruito.",
+    "expert": "Cerca cosa potrebbe andare storto, prima che venga costruito.",
+    "expertName": "Esperto"
+  },
+  "sending": {
+    "cannotRead": "Non sono riuscito a leggere il piano. Potete inviarlo comunque.",
+    "settle": "Chiariamolo",
+    "bolt": "Decida Bolt",
+    "anyway": "Invia comunque",
+    "showMe": "Fammi vedere"
   }
 }

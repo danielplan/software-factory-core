@@ -3,9 +3,9 @@
 // and what Doodle is told of the prototypes it builds and those that do not
 // start.
 
-import type { Board } from "@software-factory/core";
+import { type Running, runningName } from "@software-factory/core";
 
-type Made = Extract<Board["things"][number], { kind: "prototype" }>;
+type Made = Running;
 
 // Why Doodle's turn stopped, and where its work is.
 export function stopped(
@@ -72,7 +72,7 @@ export function commitWords(
 ): string {
   const title = change
     ? `Prototype ${made.key} of ${exploration}, changed: ${change}`
-    : `Prototype ${made.key} of ${exploration}: ${made.name}`;
+    : `Prototype ${made.key} of ${exploration}: ${runningName(made)}`;
   return [title, lastWords(answer)].filter(Boolean).join("\n\n");
 }
 
@@ -95,38 +95,15 @@ export function notStartingNow(troubles: string[]): string[] {
     : [];
 }
 
-// What Doodle is told of situations at each turn: every exploration has a
-// made-up world, so its guide's "The made-up world" applies, except for a
-// product whose project names situations for the prototype's own demo. A
-// product with no situations of its own has a world Doodle makes from the
-// product's data (`make_world`), then adds the states it finds.
+// What Doodle is told of the made-up data at each turn: where it writes it,
+// or that the product's own demo makes it.
 export function situationsNote(situations: {
   kind: "world" | "own";
-  names: { key: string }[];
   blank: boolean;
 }): string {
-  const { kind } = situations;
-  const names = situations.names.map((one) => one.key);
-  const guide = '"The made-up world" of your guide';
-  if (kind === "world" && situations.blank)
-    return [
-      `(Situations: this product has no made-up world yet, and ${guide} applies:`,
-      "make it now with `make_world`, from the product's own data, before you build a prototype,",
-      "offering only the general states this change handles;",
-      "then add the states you find while thinking the idea through with `add_state`.)",
-    ].join(" ");
-  if (kind === "world")
-    return [
-      `(Situations: this exploration has a made-up world, so ${guide} applies.`,
-      `The team can switch the prototype between its states: ${names.join(", ")}.`,
-      "A data set shows on the frame only when you name it in `data` of the `states` action, because this feature looks different with it:",
-      "after you add them, open each and compare it with the everyday one; `drop_state` one that looks the same.)",
-    ].join(" ");
-  return [
-    "(Situations: this product has no made-up world to change;",
-    "its prototype has its own demo, which the team can switch to",
-    `${names.join(", ")}. ${guide} does not apply,`,
-    "and you cannot change that data. It shows on the frame only when you name it in `data` of the `states` action,",
-    "because this feature looks different with it (a list, a dashboard); otherwise the team sees the feature's own states.)",
-  ].join(" ");
+  if (situations.kind === "own")
+    return "(Made-up data: the app's own demo makes it, and you cannot change it.)";
+  return situations.blank
+    ? "(Made-up data: there is none yet. Before you run the app, write a few rows in the product's own tables with `run_app`, data.)"
+    : "(Made-up data: there is some, in this exploration's world.json; change it with `run_app`, data.)";
 }

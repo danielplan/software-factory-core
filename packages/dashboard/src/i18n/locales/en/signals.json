@@ -178,10 +178,7 @@
     },
     "panel": {
       "about": "Reads what people said and turns it into groups with tickets. What happens with them is up to you.",
-      "files": "Its files",
-      "tools": "Its tools",
-      "last": "Last time",
-      "own": "yours"
+      "last": "Last time"
     },
     "ready": {
       "title_one": "{{count}} bug seen, ready to fix",

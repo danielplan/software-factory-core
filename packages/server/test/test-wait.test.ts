@@ -7,7 +7,6 @@ import type { TestsPlug } from "../src/plugs/tests.ts";
 import { explorationOf } from "../src/extensions/explorations/actions.ts";
 import { ExplorationPrototypes } from "../src/extensions/explorations/prototypes.ts";
 import { testPrototype } from "../src/extensions/explorations/test-prototype.ts";
-import { prototypeOf } from "../src/extensions/explorations/versions.ts";
 import type { ExplorationWorlds } from "../src/extensions/explorations/worlds.ts";
 import { testingNow } from "../src/extensions/explorations/test-wait.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
@@ -71,11 +70,6 @@ function prototypesOf(factory: Factory, plug: TestsPlug) {
   });
 }
 
-const BY_TEXT = {
-  name: "By text message",
-  difference: "The link comes by text message instead.",
-};
-
 test("Doodle does not start on a prototype a persona is testing, and may once the test is done", async () => {
   const factory = await explorationsFactory();
   let status: PersonaTest["status"] = "running";
@@ -84,25 +78,17 @@ test("Doodle does not start on a prototype a persona is testing, and may once th
   try {
     // Prototype B has a persona's test (T-0003), going on now.
     const x1 = explorationOf(factory.store, "X-1");
-    const before = prototypeOf(factory.store.board("X-1"), "B")?.variants
-      ?.length;
     const refused = /persona is testing prototype B/;
     await assert.rejects(
-      prototypes.start(x1, { prototype: "B", options: [] }),
+      prototypes.start(x1, { card: "prototype-b" }),
       refused,
     );
-    await assert.rejects(prototypes.variant(x1, "B", BY_TEXT), refused);
-    await assert.rejects(prototypes.keep(x1, "B", "A"), refused);
-    // Nothing changed: the prototype is not marked as built, no variant added.
+    // Nothing changed: it is not marked as built.
     assert.equal(prototypes.mode.runOf("X-1", "B").making, false);
-    assert.equal(
-      prototypeOf(factory.store.board("X-1"), "B")?.variants?.length,
-      before,
-    );
     status = "done";
-    await prototypes.variant(x1, "B", BY_TEXT);
+    await prototypes.start(x1, { card: "prototype-b" });
     assert.equal(prototypes.mode.runOf("X-1", "B").making, true);
-    await prototypes.finish(x1, { said: "Added it.", problem: null });
+    await prototypes.finish(x1, { said: "Changed it.", problem: null });
     assert.equal(prototypes.mode.runOf("X-1", "B").making, false);
   } finally {
     prototypes.close();

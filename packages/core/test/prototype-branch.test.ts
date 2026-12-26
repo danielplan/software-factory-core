@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { PROTOTYPE_BRANCH } from "../src/kobble/schemas.ts";
+import { PROTOTYPE_BRANCH } from "../src/kobble/prototype-fields.ts";
 
 test("a prototype's branch may carry the number a taken name gets, so the board takes the free name it was given", () => {
   for (const name of [

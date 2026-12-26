@@ -18,11 +18,15 @@ import { Refused } from "../../refused.ts";
 import type { Act } from "./board-acts.ts";
 import { savePictureData } from "./board-pictures.ts";
 import { newId, thingOf, withThing } from "./board-things.ts";
-import type { LineAct } from "./card.ts";
 import { answerWords } from "./choice-modes.ts";
 import { pickedPartWords, reactionWords, saidWords } from "./drawings.ts";
 import { personWords } from "./person-words.ts";
-import { sendActSchema, sketchSent } from "./sketch-send.ts";
+import {
+  brokeActSchema,
+  cardBroke,
+  sendActSchema,
+  sketchSent,
+} from "./sketch-send.ts";
 import type { ExplorationTalks } from "./talks.ts";
 
 // One of an open part's answers, picked in a screen sketch: said to the
@@ -44,6 +48,7 @@ const sayActSchema = z.object({
 });
 
 const actSchema = z.discriminatedUnion("act", [
+  brokeActSchema,
   z.object({
     act: z.literal("move"),
     id: z.string(),
@@ -62,6 +67,13 @@ const actSchema = z.discriminatedUnion("act", [
     option: z.string().nullable(),
   }),
   z.object({ act: z.literal("remove"), id: z.string() }),
+  // Another version of a card shown, or a card put away brought back.
+  z.object({
+    act: z.literal("version"),
+    id: z.string(),
+    shown: z.number().int().nonnegative(),
+  }),
+  z.object({ act: z.literal("back"), ids: z.array(z.string()).min(1) }),
   // Looks right, or a comment on a drawing (an older No still counts).
   z.object({
     act: z.literal("react"),
@@ -95,22 +107,13 @@ const actSchema = z.discriminatedUnion("act", [
 // "Tell Doodle": the answer given on a choice, said in the conversation.
 const tellSchema = z.object({ act: z.literal("tell"), id: z.string() });
 
-const lineActSchema = z.discriminatedUnion("act", [
-  z.object({ act: z.literal("agree"), lines: z.array(z.string()).min(1) }),
-  z.object({ act: z.literal("question"), line: z.string() }),
-  z.object({
-    act: z.literal("change"),
-    line: z.string(),
-    words: z.string().trim().min(1),
-  }),
-]);
+const planSchema = z.object({ text: z.string().max(100_000) });
 
-// What a person does to the plan card's lines.
-export function lineActOf(body: unknown): LineAct {
-  const parsed = lineActSchema.safeParse((body as { do?: unknown } | null)?.do);
-  if (!parsed.success)
-    throw new Refused("That is not something the card does.");
-  return parsed.data;
+// The plan as a person saved it.
+export function planSavedOf(body: unknown): string {
+  const parsed = planSchema.safeParse(body);
+  if (!parsed.success) throw new Refused("That is not a plan.");
+  return parsed.data.text.trim();
 }
 
 export function personActs(
@@ -130,6 +133,10 @@ export function personActs(
     throw new Refused("That is not something the board does.");
   if (isSaid(parsed.data)) {
     saidOnDrawing(store, talks, id, parsed.data);
+    return;
+  }
+  if (parsed.data.act === "broke") {
+    cardBroke(store, talks, id, parsed.data.id);
     return;
   }
   const act: Act = parsed.data;

@@ -178,10 +178,7 @@
     },
     "panel": {
       "about": "Liest, was gesagt wurde, und macht daraus Gruppen mit Tickets. Was damit passiert, entscheidest du.",
-      "files": "Seine Dateien",
-      "tools": "Seine Werkzeuge",
-      "last": "Letztes Mal",
-      "own": "eigene"
+      "last": "Letztes Mal"
     },
     "ready": {
       "title_one": "{{count}} Fehler gesehen, bereit zum Beheben",

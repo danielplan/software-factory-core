@@ -1,5 +1,6 @@
-// Agreeing on the goal of a card that waits with a question: the words go on
-// the card as the answer, the card goes on, and the exploration is done.
+// Agreeing on the goal of a card that waits with a question: the words, and
+// the plan if the talk wrote one, go on the card as the answer, the card goes
+// on, and the exploration is done.
 
 import type { KobbleStore } from "@software-factory/core";
 
@@ -24,9 +25,14 @@ export function agreeRoutes(on: {
         throw new Refused(`${id} has no question to agree on.`);
       const work = on.work();
       if (!work) throw new Refused("The Factory is not there to go on.");
+      // What the talk wrote in the plan goes to the same card with the goal.
+      const plan = on.store().plan(id);
       await work.answer(
         question.card,
-        `The goal, agreed in Explore (${id}):\n\n${goal}`,
+        [
+          `The goal, agreed in Explore (${id}):\n\n${goal}`,
+          ...(plan ? [`The plan, as agreed:\n\n${plan}`] : []),
+        ].join("\n\n"),
       );
       const now = explorationOf(on.store(), id);
       on.store().put("explorations", {

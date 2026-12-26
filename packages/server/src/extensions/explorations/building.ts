@@ -8,6 +8,7 @@ import {
   findProducts,
   type KobbleStore,
   type Product,
+  runningName,
 } from "@software-factory/core";
 import { allKits } from "@software-factory/kits";
 
@@ -32,8 +33,8 @@ function productOfWords(
   );
   const words = [
     exploration.title,
-    made.name,
-    made.difference,
+    runningName(made),
+    made.difference ?? "",
     change ?? "",
   ].join(" ");
   return productNamedIn(words, withScreen);

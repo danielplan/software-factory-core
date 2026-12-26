@@ -15,6 +15,7 @@ import {
   PenLine,
   Pencil,
   Quote,
+  SquarePen,
   StickyNote,
   Workflow,
 } from "lucide-react";
@@ -53,6 +54,10 @@ export const KINDS: Record<Thing["kind"], { Icon: LucideIcon; tint: string }> =
     // Doodle's quick drawing of the open question.
     drawing: {
       Icon: PenLine,
+      tint: "bg-[#e3f4f8] text-[#106a80]",
+    },
+    card: {
+      Icon: SquarePen,
       tint: "bg-[#e3f4f8] text-[#106a80]",
     },
     picture: {

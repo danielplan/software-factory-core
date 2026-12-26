@@ -1,45 +1,16 @@
-// What goes into the spec beside the plan's lines: the pictures older plans
-// carry (Mermaid blocks, which GitHub draws too), the drawings on the board
+// What goes into the spec beside the plan's text: the drawings on the board
 // (a Mermaid diagram as a block; a drawing in HTML as its labels and the
 // spots still open, since an issue cannot draw it), and the choices the team
 // decided, each with its trade-offs as a table and its sources, so the
 // builder sees why.
 
-import {
-  type Board,
-  type PlanCard,
-  type PlanPicture,
-  type Thing,
-} from "@software-factory/core";
+import { type Board, type Thing } from "@software-factory/core";
 
 import { answerWords } from "./choice-modes.ts";
 import { type Pictured, shownDrawings } from "./drawing-pictures.ts";
 import { drawingWords, sentWords } from "./drawing-words.ts";
 
-type Area = PlanPicture["area"];
 type Choice = Extract<Thing, { kind: "choice" }>;
-
-export const picturesOf = (card: PlanCard, area: string) =>
-  (card.pictures ?? []).filter((one) => one.area === area);
-
-// A part's pictures, as the kobold reads the card.
-export function picturesLine(card: PlanCard, area: Area): string[] {
-  const titles = picturesOf(card, area).map((one) => `“${one.title}”`);
-  if (titles.length > 0) return [`  pictures: ${titles.join(", ")}`];
-  return [];
-}
-
-// A part's pictures, as the spec carries them.
-export function picturesSpec(card: PlanCard, area: string): string[] {
-  return picturesOf(card, area).flatMap((one) => [
-    "",
-    `**${one.title}**`,
-    "",
-    "```mermaid",
-    one.diagram,
-    "```",
-  ]);
-}
 
 const cell = (words: string) => words.replace(/\|/g, "\\|").replace(/\n/g, " ");
 

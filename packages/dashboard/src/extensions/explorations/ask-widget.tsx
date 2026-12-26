@@ -24,6 +24,7 @@ import { ANSWER, Choices, NUMBER } from "@/components/ai-elements/choices";
 import { cn } from "@/lib/utils";
 import { heardChoices, heardYes } from "@/lib/voice/heard-choice";
 
+import { AskHelps } from "./ask-helps";
 import { type Ask, foldedWords, pickedWords } from "./ask-words";
 import { useHeardInCall } from "./talk-call";
 
@@ -144,6 +145,15 @@ function AnswersAsk({
         }}
         onOwnWords={own}
       />
+      {sent === null && (
+        <AskHelps
+          id={id}
+          ask={ask}
+          take={(label) => {
+            answer([label], pickedWords(ask, [label]), changing);
+          }}
+        />
+      )}
       {/* Doodle works on the answer from the tap on, before the chat says so. */}
       {sent !== null && !working && (
         <ChatStatus>{t("explore.doing.start")}</ChatStatus>

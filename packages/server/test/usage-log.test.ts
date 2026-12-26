@@ -249,8 +249,8 @@ test("a concept put on the board for the first time is written down once", async
   );
 });
 
-test("the Expert's points, the team's decisions, house rules and the switch go to the log", async () => {
-  const { logDecision, saveHouseRules, saveExpertSettings } =
+test("the Expert's points, the team's decisions, house rules go to the log", async () => {
+  const { logDecision, saveHouseRules } =
     await import("../src/extensions/explorations/expert-files.ts");
   const { project, root } = factory();
   const folder = join(project, "log");
@@ -299,12 +299,10 @@ test("the Expert's points, the team's decisions, house rules and the switch go t
       },
     ],
   });
-  saveExpertSettings(store, { speakUp: true });
-  saveExpertSettings(store, { speakUp: false });
   const events = lines(folder);
   assert.deepEqual(
     events.map((one) => one.event),
-    ["expert-said", "point-decided", "house-rule-proposed", "expert-jumps-in"],
+    ["expert-said", "point-decided", "house-rule-proposed"],
   );
   const [said] = events.filter((one) => one.event === "expert-said");
   assert.equal((said?.point as { area: string }).area, "tech");
@@ -314,17 +312,4 @@ test("the Expert's points, the team's decisions, house rules and the switch go t
   assert.equal(decided.point, "E-1");
   assert.equal(decided.reason, "We meet every buyer.");
   assert.equal(decided.exploration, id);
-  const [switched] = events.filter((one) => one.event === "expert-jumps-in");
-  assert.ok(switched);
-  assert.equal(switched.on, false);
-  assert.equal(switched.exploration, null);
-});
-
-test("without the usage log the Expert's files are written as before", async () => {
-  const { saveExpertSettings, expertSettingsOf } =
-    await import("../src/extensions/explorations/expert-files.ts");
-  const { root } = factory();
-  const plain = new KobbleStore(root);
-  saveExpertSettings(plain, { speakUp: false });
-  assert.equal(expertSettingsOf(plain).speakUp, false);
 });

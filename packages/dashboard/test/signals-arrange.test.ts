@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { toolsIn, treeOf } from "../src/extensions/signals/sieve-tree.ts";
+import { toolsIn, treeOf } from "../src/lib/agent-files.ts";
 import { stepTo } from "../src/extensions/signals/step-to.ts";
 import { wayOf } from "../src/extensions/signals/way-out.ts";
 

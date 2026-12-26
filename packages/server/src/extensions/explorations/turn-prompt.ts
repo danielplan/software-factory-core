@@ -4,7 +4,7 @@
 // start printed), the board, the plan card and the concepts explained, and
 // how to answer.
 
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 import {
@@ -12,14 +12,14 @@ import {
   makerEffort,
   makerModel,
 } from "@software-factory/core";
-import { guidesFolder } from "@software-factory/skills";
 
 import type { TurnRights } from "../../coach/talk.ts";
 import { homeOf } from "../../prototypes/copies.ts";
 
 import { explorationOf } from "./actions.ts";
 import { boardText } from "./board-things.ts";
-import { cardText } from "./card.ts";
+import { doodleInstructionFiles } from "./doodle-files.ts";
+import { planReading } from "./card.ts";
 import { IN_WINDOW, ON_CANVAS } from "./in-window.ts";
 import { makingNow, notStartingNow } from "./making-words.ts";
 import { doodleSeesProduct } from "./product-picture.ts";
@@ -36,10 +36,11 @@ export function turnPrompt(
     making: string[];
     notStarting: string[];
     situations: string;
+    ourWay: string[];
     spokenIn?: string;
   },
 ): string {
-  const { making, notStarting, situations, spokenIn } = now;
+  const { making, notStarting, situations, ourWay, spokenIn } = now;
   const exploration = explorationOf(store, id);
   const heard = exploration.heard.map((one) => `- ${one.text}`);
   const { did, expert } = since;
@@ -56,7 +57,8 @@ export function turnPrompt(
     boardText(exploration, store.board(id)),
     ...(heard.length > 0 ? ["What we heard:", ...heard] : []),
     ")",
-    `(${cardText(store.card(id))})`,
+    `(${planReading(store, id)})`,
+    ...ourWay,
     "",
     "(Think it through as your guide says, update the board and the plan, then answer in a line or two, always in words and after the work; a question goes in the question box, last.)",
     ...(spokenIn ? ["", VOICE_RULES] : []),
@@ -167,33 +169,8 @@ export function doodleInstructions(
   inWindow: boolean,
 ): string {
   return [
-    doodleGuides(),
+    doodleInstructionFiles(on.root ?? ""),
     doodleSeesProduct(on.root ?? "", on.project),
     inWindow ? IN_WINDOW : ON_CANVAS,
   ].join("\n\n");
-}
-
-// Doodle's guide, read at every turn: how it works (exploration-coach.md),
-// the Expert and the hand-off (exploration-handoff.md), how it walks a
-// feature's journeys and checks the plan before a hand-off
-// (exploration-journeys.md), how it takes a technical idea of the team's
-// (exploration-technical-ideas.md), how it builds the prototype
-// (exploration-prototype.md), how it lists and opens the feature's states
-// (exploration-states.md), how it keeps the made-up world
-// (exploration-world.md) and how a correction of the team's becomes a design
-// rule (exploration-design-rules.md).
-export function doodleGuides(): string {
-  return [
-    "exploration-coach.md",
-    "exploration-handoff.md",
-    "exploration-journeys.md",
-    "exploration-technical-ways.md",
-    "exploration-technical-ideas.md",
-    "exploration-prototype.md",
-    "exploration-states.md",
-    "exploration-world.md",
-    "exploration-design-rules.md",
-  ]
-    .map((name) => readFileSync(join(guidesFolder, name), "utf8"))
-    .join("\n\n");
 }

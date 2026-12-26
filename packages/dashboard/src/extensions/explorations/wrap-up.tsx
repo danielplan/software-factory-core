@@ -7,7 +7,7 @@
 // forward).
 
 import { FileText, Send, Smartphone } from "lucide-react";
-import { use, useState } from "react";
+import { use } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ExplorationPage } from "@/api/client";
@@ -15,8 +15,9 @@ import { Button } from "@/components/ui/button";
 
 import { handOffMissing, missingWords } from "./hand-off-needs";
 import { useShowOnBoard } from "./show-on-board";
-import { SpecView } from "./spec-view";
+import { PlanShown } from "./show-plan";
 import { pressHandOff, TopBarPress } from "./top-bar-press";
+import { runsApp } from "./running.ts";
 
 type Wrap = NonNullable<ExplorationPage["talk"]["messages"][number]["wrap"]>;
 
@@ -25,13 +26,13 @@ export function WrapUp({
   wrap,
 }: Readonly<{ page: ExplorationPage; wrap: Wrap }>) {
   const t = useTranslation().t;
-  const [plan, setPlan] = useState(false);
+  const showPlan = use(PlanShown);
   const show = useShowOnBoard();
   const top = use(TopBarPress);
   const { things } = page.board;
   const prototype =
-    things.find((one) => one.kind === "prototype" && one.agreed) ??
-    things.findLast((one) => one.kind === "prototype");
+    things.find((one) => runsApp(one) && one.agreed) ??
+    things.findLast(runsApp);
   const missing = handOffMissing(things, page.unmade);
   return (
     <div className="grid gap-2.5">
@@ -51,7 +52,7 @@ export function WrapUp({
             disabled={missing !== null || top.pending !== null}
             title={missing ? missingWords(t, missing) : undefined}
             onClick={() => {
-              pressHandOff(top.press, t);
+              pressHandOff(top.press);
             }}
           >
             <Send aria-hidden className="size-3.5" />
@@ -76,21 +77,13 @@ export function WrapUp({
           className="px-2 text-[11.5px]"
           variant="outline"
           onClick={() => {
-            setPlan(true);
+            showPlan(true);
           }}
         >
           <FileText aria-hidden className="size-3.5" />
           {t("explore.wrap.plan")}
         </Button>
       </div>
-      {plan && (
-        <SpecView
-          page={page}
-          onClose={() => {
-            setPlan(false);
-          }}
-        />
-      )}
     </div>
   );
 }

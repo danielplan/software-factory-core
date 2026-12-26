@@ -7,7 +7,6 @@ import { thingSchema } from "../../core/src/kobble/schemas.ts";
 import { applyAct } from "../src/extensions/explorations/board-acts.ts";
 import { boardText } from "../src/extensions/explorations/board-things.ts";
 import { answerWords } from "../src/extensions/explorations/choice-modes.ts";
-import { explorationsFactory } from "./explorations-factory.ts";
 
 // A choice answered in its own way: several ticked, each option's scope,
 // the options in order, or a number on a scale; with the part of the plan
@@ -125,51 +124,6 @@ test("sources carry the day they were read; changing how it is answered clears t
   ).board;
   assert.equal(choiceOn(board).picked, undefined);
   assert.equal(choiceOn(board).mode, "scope");
-});
-
-test("a person answers on the board and agrees to card lines; the page shows the card", async () => {
-  const factory = await explorationsFactory();
-  try {
-    const { board, said } = applyAct(
-      factory.store.board("X-1"),
-      {
-        act: "choice",
-        title: "What goes in?",
-        options: OPTIONS,
-        mode: "several",
-      },
-      "kobold",
-    );
-    factory.store.saveBoard("X-1", board);
-    const id = /Added (\S+)\./.exec(said)?.[1] ?? "";
-    const answered = await factory.press("/board", {
-      id: "X-1",
-      do: { act: "answer", id, picked: ["B"] },
-    });
-    assert.equal(answered.status, 200);
-    factory.store.saveCard("X-1", {
-      product: [{ id: "l-1", text: "Reminders", agreed: false, why: "w" }],
-      uiux: [],
-      tech: [],
-      testing: [],
-    });
-    const agreed = await factory.press("/card", {
-      id: "X-1",
-      do: { act: "agree", lines: ["l-1"] },
-    });
-    assert.equal(agreed.status, 200);
-    const page = await factory.page("X-1");
-    assert.deepEqual(page.card?.product, [
-      { id: "l-1", text: "Reminders", agreed: true },
-    ]);
-    const refused = await factory.press("/card", {
-      id: "X-1",
-      do: { act: "agree", lines: [] },
-    });
-    assert.notEqual(refused.status, 200);
-  } finally {
-    await factory.close();
-  }
 });
 
 test("amount with stops: only its marks are picked, the recommended one is a mark, and no pick words in them", () => {

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { KoboldHead } from "@/components/kobold-face";
 import { Message } from "@/components/ui/message";
 
+import { AgentName } from "../agent-name";
 import { MemberAvatar } from "../member-avatar";
 import { EXPERT } from "./expert-face";
 
@@ -19,12 +20,13 @@ export function Member({
         <KoboldHead size={26} hat={EXPERT.hat} color={EXPERT.color} />
       </MemberAvatar>
       <div className="grid min-w-0 flex-1 gap-1">
-        <span
+        <AgentName
+          agent="expert"
           className="text-[11px] font-semibold"
           style={{ color: EXPERT.color }}
         >
           {t("expert.name")}
-        </span>
+        </AgentName>
         {children}
       </div>
     </Message>

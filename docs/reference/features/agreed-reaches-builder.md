@@ -2,13 +2,20 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md)
 
-**Type:** Reference · Answers: how do the drawings and words agreed in an exploration reach the builder, and what does the builder do when the card leaves a gap?
+**Type:** Reference · Answers: how do the plan and pictures of an exploration reach the builder, and what does the builder do when the card leaves a gap?
 
 Card #641. The stage line of a card's Live tab was drawn in exploration X-32
 and built as something else: the card said only "the stage line", the drawing
 reached the builder as its labels, and nothing asked.
 
 ## At hand-off
+
+The card is the plan's text (What it does, What people see, What happens
+behind the scenes, ending with the same, exact, for Bolt:
+[the plan](explorations.md#the-plan)). A picture in it that points at a card
+is drawn from that card and fixed as it is sent, and the Expert has read the
+plan next to the talk first ([the hand-off](explorations.md#the-hand-off)).
+Drawings made before cards go on the card as before:
 
 - **Drawings arrive as pictures.** Each drawing in HTML or SVG that shows what
   was agreed is drawn by the factory's browser (`playwrightPhotograph`, the
@@ -51,7 +58,7 @@ reached the builder as its labels, and nothing asked.
   `factory/kobble/explorations/X-32/` …"), so the builder can read the
   conversation, the board and the pictures.
 - The explorer explains each named part of a screen in one line, as the hand-off
-  guides say (`handoff-spec.md`, `card-update.md`).
+  guide says (`handoff-spec.md`).
 
 ## In the build
 

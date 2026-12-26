@@ -9,7 +9,6 @@ import { Refused } from "../src/refused.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 import { inGit } from "./git-project.ts";
 import {
-  builds,
   made,
   prototypesOf,
   SERVER,
@@ -88,7 +87,7 @@ test("arrows go from each thing a prototype is built from, once, and never from 
   assert.equal(linkedFromAll(withIt, undefined, "prototype-a"), withIt);
 });
 
-test("a prototype of one way is on the board with an arrow from each sketch while it is built", async () => {
+test("the card that runs the app is on the board with an arrow from each sketch while it is built", async () => {
   const factory = await explorationsFactory([], SERVER);
   const { prototypes } = prototypesOf(factory);
   try {
@@ -96,46 +95,22 @@ test("a prototype of one way is on the board with an arrow from each sketch whil
     boardOf(factory);
     const x1 = explorationOf(factory.store, "X-1");
     await prototypes.start(x1, {
-      from: WAY,
+      title: WAY.name,
       basedOn: ["sketch-1", "sketch-2"],
-      options: [],
     });
     // Doodle's turn is not over: it is being built.
     assert.equal(made(factory, "A").making, true);
-    assert.deepEqual(arrowsTo(factory, "prototype-a"), [
+    assert.deepEqual(arrowsTo(factory, "card-a"), [
       ["sketch-1", ""],
       ["sketch-2", ""],
     ]);
     // A turn that fails keeps the card and its arrows, with what went wrong.
     await prototypes.finish(x1, { said: "", problem: "It broke." });
-    assert.deepEqual(arrowsTo(factory, "prototype-a"), [
+    assert.deepEqual(arrowsTo(factory, "card-a"), [
       ["sketch-1", ""],
       ["sketch-2", ""],
     ]);
     assert.ok(!made(factory, "A").making);
-  } finally {
-    prototypes.close();
-    await factory.close();
-  }
-});
-
-test("a prototype of a choice's ways keeps its arrow and label, and gets one from each sketch too", async () => {
-  const factory = await explorationsFactory([], SERVER);
-  const { prototypes } = prototypesOf(factory);
-  try {
-    inGit(factory.project);
-    boardOf(factory);
-    const x1 = explorationOf(factory.store, "X-1");
-    await prototypes.start(x1, {
-      from: "choice-1",
-      basedOn: ["sketch-2", "choice-1"],
-      options: [],
-    });
-    assert.deepEqual(arrowsTo(factory, "prototype-a"), [
-      ["choice-1", "A, B"],
-      ["sketch-2", ""],
-    ]);
-    await prototypes.finish(x1, { said: "Made.", problem: null });
   } finally {
     prototypes.close();
     await factory.close();
@@ -150,40 +125,10 @@ test("a thing that is not on the board refuses the start, and no prototype is pu
     const board = boardOf(factory);
     const x1 = explorationOf(factory.store, "X-1");
     await assert.rejects(
-      prototypes.start(x1, { from: WAY, basedOn: ["sketch-9"], options: [] }),
+      prototypes.start(x1, { title: WAY.name, basedOn: ["sketch-9"] }),
       /no thing “sketch-9”/,
     );
     assert.deepEqual(factory.store.board("X-1"), board);
-  } finally {
-    prototypes.close();
-    await factory.close();
-  }
-});
-
-test("a variant is joined to what it covers", async () => {
-  const factory = await explorationsFactory([], SERVER);
-  const { prototypes } = prototypesOf(factory);
-  try {
-    inGit(factory.project);
-    boardOf(factory);
-    const x1 = explorationOf(factory.store, "X-1");
-    await builds(
-      prototypes,
-      x1,
-      { from: WAY, basedOn: ["sketch-1"] },
-      { "screen.txt": "one" },
-    );
-    await prototypes.variant(x1, "A", {
-      name: "A tab",
-      difference: "In its own tab.",
-      basedOn: ["sketch-2"],
-    });
-    assert.deepEqual(arrowsTo(factory, "prototype-a"), [
-      ["sketch-1", ""],
-      ["sketch-2", ""],
-    ]);
-    assert.equal(made(factory, "A").variants?.length, 2);
-    await prototypes.finish(x1, { said: "Made.", problem: null });
   } finally {
     prototypes.close();
     await factory.close();

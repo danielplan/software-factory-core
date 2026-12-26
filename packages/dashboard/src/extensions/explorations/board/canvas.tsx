@@ -18,16 +18,16 @@ import {
   type EdgeTypes,
   type NodeChange,
   type NodeTypes,
-  Panel,
   ReactFlow,
   ReactFlowProvider,
 } from "@xyflow/react";
-import { useMemo, useRef } from "react";
+import { use, useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { ExplorationPage } from "@/api/client";
 import { cn } from "@/lib/utils";
 
+import { BoardClosed, isClosed } from "./closed.ts";
 import { useBoardDo } from "./frame";
 import { thingIdOf } from "./idea-cards";
 import { movedTo, ownedByPerson, type ThingNode } from "./nodes";
@@ -37,6 +37,8 @@ import { EmptyBoard } from "./empty-board";
 import { boardIsEmpty } from "./reading";
 import { ChoiceNode } from "./choice-node";
 import { DiagramNode } from "./diagram-node";
+import { CardNode } from "./card-node";
+import { UnfoldedContext } from "./card-unfolded";
 import { DrawingNode } from "./drawing-node";
 import {
   ConceptNode,
@@ -49,7 +51,6 @@ import { FileNode } from "./file-node";
 import { LinkNode } from "./link-node";
 import { FloatingEdge } from "./floating-edge";
 import { TopicFrame, type TopicNode, topicNodes } from "./topic-frame";
-import { AskExpert } from "../expert/ask-expert";
 import { AddToolbar } from "./mine/add-toolbar";
 import { MineLayer } from "./mine/mine-layer";
 import { MineProvider } from "./mine/mine-state";
@@ -69,6 +70,7 @@ const NODE_TYPES: NodeTypes = {
   diagram: DiagramNode,
   concept: ConceptNode,
   drawing: DrawingNode,
+  card: CardNode,
   picture: PictureNode,
   file: FileNode,
   link: LinkNode,
@@ -137,19 +139,32 @@ export function Board(props: BoardProps) {
         things={props.page.board.things}
       >
         <SketchWidthsProvider>
-          <Canvas {...props} />
+          <BoardClosed value={isClosed(props.page.exploration.status)}>
+            <Canvas {...props} />
+          </BoardClosed>
         </SketchWidthsProvider>
       </MineProvider>
     </ReactFlowProvider>
   );
 }
 
+// What a finished board does not do: move, pick or add.
+const READ_ONLY = { nodesDraggable: false, onNodeDragStop: undefined };
+
 function Canvas({ page, attached, onPick }: BoardProps) {
+  const closed = use(BoardClosed);
   const t = useTranslation().t;
   const pointed = usePointed(page);
+  const [unfolded, setUnfolded] = useState<string[]>([]);
+  const toggle = useCallback((card: string) => {
+    setUnfolded((now) =>
+      now.includes(card) ? now.filter((one) => one !== card) : [...now, card],
+    );
+  }, []);
+  const unfolding = useMemo(() => ({ unfolded, toggle }), [unfolded, toggle]);
   const marks = useMemo(
-    () => ({ pointed: pointed?.thing ?? null, attached }),
-    [pointed, attached],
+    () => ({ pointed: pointed?.thing ?? null, attached, unfolded }),
+    [pointed, attached, unfolded],
   );
   const { nodes, edges, onNodesChange, arranged, frames } = useBoardNodes(
     page,
@@ -176,45 +191,43 @@ function Canvas({ page, attached, onPick }: BoardProps) {
     onLink: adding.addLink,
   });
   return (
-    <div
-      ref={area}
-      className={cn(
-        "relative min-h-0 flex-1",
-        pictures.dropping &&
-          "outline-2 -outline-offset-4 outline-blue outline-dashed",
-      )}
-    >
-      {pictures.refused && <Refused words={pictures.refused} />}
-      {boardIsEmpty(page) && <EmptyBoard />}
-      <ReactFlow<ThingNode | TopicNode>
-        nodes={drawn}
-        edges={edges}
-        nodeTypes={NODE_TYPES}
-        edgeTypes={EDGE_TYPES}
-        {...thingHandlers(onNodesChange, act, onPick)}
-        onMoveStart={onMoveStart}
-        onPaneClick={adding.deselect}
-        onDoubleClick={adding.onDoubleClick}
-        zoomOnDoubleClick={false}
-        // Only the person's own things come off, by what the toolbar's
-        // layer or the remove buttons do: never Doodle's.
-        deleteKeyCode={null}
-        nodesConnectable={false}
-        edgesFocusable={false}
-        minZoom={0.15}
-        maxZoom={2}
-        aria-label={t("explore.board.label")}
-        style={COLOURS}
-      >
-        <Background gap={16} />
-        {!boardIsEmpty(page) && (
-          <Panel position="top-right">
-            <AskExpert id={page.exploration.id} thing="board" />
-          </Panel>
+    <UnfoldedContext value={unfolding}>
+      <div
+        ref={area}
+        className={cn(
+          "relative min-h-0 flex-1",
+          pictures.dropping &&
+            "outline-2 -outline-offset-4 outline-blue outline-dashed",
         )}
-        <Tools nodes={nodes} adding={adding} pictures={pictures} />
-      </ReactFlow>
-    </div>
+      >
+        {pictures.refused && <Refused words={pictures.refused} />}
+        {boardIsEmpty(page) && <EmptyBoard />}
+        <ReactFlow<ThingNode | TopicNode>
+          nodes={drawn}
+          edges={edges}
+          nodeTypes={NODE_TYPES}
+          edgeTypes={EDGE_TYPES}
+          {...thingHandlers(onNodesChange, act, onPick)}
+          {...(closed ? READ_ONLY : {})}
+          onMoveStart={onMoveStart}
+          onPaneClick={adding.deselect}
+          onDoubleClick={closed ? undefined : adding.onDoubleClick}
+          zoomOnDoubleClick={false}
+          // Only the person's own things come off, by what the toolbar's
+          // layer or the remove buttons do: never Doodle's.
+          deleteKeyCode={null}
+          nodesConnectable={false}
+          edgesFocusable={false}
+          minZoom={0.15}
+          maxZoom={2}
+          aria-label={t("explore.board.label")}
+          style={COLOURS}
+        >
+          <Background gap={16} />
+          <Tools nodes={nodes} adding={adding} pictures={pictures} />
+        </ReactFlow>
+      </div>
+    </UnfoldedContext>
   );
 }
 
@@ -229,6 +242,7 @@ function Tools({
   adding: ReturnType<typeof useAdding>;
   pictures: ReturnType<typeof usePictureDrop>;
 }>) {
+  const closed = use(BoardClosed);
   return (
     <>
       <MineLayer
@@ -244,12 +258,14 @@ function Tools({
         onNoteAt={adding.writeAt}
       />
       <Controls showInteractive={false} position="bottom-left" />
-      <AddToolbar
-        tool={adding.tool}
-        onTool={adding.setTool}
-        onFiles={pictures.choose}
-        onLink={adding.addLink}
-      />
+      {!closed && (
+        <AddToolbar
+          tool={adding.tool}
+          onTool={adding.setTool}
+          onFiles={pictures.choose}
+          onLink={adding.addLink}
+        />
+      )}
     </>
   );
 }
