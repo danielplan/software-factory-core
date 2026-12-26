@@ -34,6 +34,8 @@ import {
   withPlan,
 } from "../src/cards/cards.ts";
 
+export { settled } from "./settled.ts";
+
 // The builder and the coach working a board: GitHub's board and pull
 // requests are stand-ins that remember what they were told, Claude Code is
 // a pretend one, the checks a pretend shell; the git copies are real.
@@ -296,23 +298,6 @@ export function pretendClaude(turn: (options: RunOptions) => string | null) {
     },
   };
   return { claude, prompts };
-}
-
-export async function settled(work: BoardWork) {
-  for (let i = 0; i < 400; i++) {
-    await new Promise((done) => setTimeout(done, 25));
-    const view = work.view();
-    if (
-      !view.builder.working &&
-      view.coach.working === null &&
-      !work.merges.working()
-    ) {
-      await work.refresh();
-      const again = work.view();
-      if (!again.builder.working && again.coach.working === null) return;
-    }
-  }
-  throw new Error("The work did not settle.");
 }
 
 export function setUp(

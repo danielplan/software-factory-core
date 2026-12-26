@@ -155,17 +155,31 @@ test("main moved twice: handed to the merge job, back to the checks, merged", as
   assert.equal(kept.get(2)?.stage, "done");
 });
 
-test("Try it changes the product: back to the tests, then merged", async () => {
-  const { copy, folder, kept, claude } = await stage();
-  const fixes: Parameters<typeof setUp>[1] = {
+// Claude, with a word of the product changed while it tries the card.
+function fixedByTry(
+  claude: Parameters<typeof setUp>[1],
+): Parameters<typeof setUp>[1] {
+  return {
     run: async (options) => {
       if (isTry(options.prompt))
         writeFileSync(join(options.cwd, "app", "WORD.md"), "a word");
       return await claude.run(options);
     },
   };
-  await walk(kept, fixes, copy, { ...on, codeHost: merging(folder).codeHost });
+}
+
+test("Try it changes the product of a card that merges by itself: merged", async () => {
+  const { copy, folder, kept, claude } = await stage();
+  const codeHost = merging(folder).codeHost;
+  await walk(kept, fixedByTry(claude), copy, { ...on, codeHost });
   assert.equal(kept.get(2)?.stage, "done");
+});
+
+test("Try it changes the product of a card that waits in Review: back to the tests", async () => {
+  const { copy, folder, kept, claude } = await stage();
+  const codeHost = merging(folder).codeHost;
+  await walk(kept, fixedByTry(claude), copy, { codeHost });
+  assert.equal(kept.get(2)?.stage, "review");
 });
 
 test("main clashing with the card's work goes to the fixer and back", async () => {

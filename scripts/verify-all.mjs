@@ -48,7 +48,10 @@ const run = (part) =>
     child.on("close", (code) => done(code === 0));
   });
 
-const failed = (await runParts(PARTS, run)).filter((part) => !part.ok);
+// Two at once, so one part beside the tests: they start programs of their own
+// and wait on time limits, and did not hold them with three others beside them.
+// The tests are the longest part, so the rest still ends before they do.
+const failed = (await runParts(PARTS, run, 2)).filter((part) => !part.ok);
 for (const part of failed) {
   // The released factory lets a whole check pass when the tests it names as
   // failed pass alone. With another part red too, the tests' lines are
