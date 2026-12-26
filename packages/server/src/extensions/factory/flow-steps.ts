@@ -154,7 +154,7 @@ export const FACTORY_FLOW: FlowStepFile[] = [
     id: "pull-request",
     name: "Open the pull request",
     about:
-      "Opens or updates the pull request with the card's page and its pictures. A branch with no change from main has nothing to open: the card is Done.",
+      "Opens or updates the pull request with the card's page and its pictures. A branch with no change from main has nothing to open: the card is Done. What Try it changed is tested first, but for a card that merges by itself: the merge line tests it, once.",
     code: [
       "packages/server/src/extensions/factory/builder/hand-over.ts",
       "packages/server/src/extensions/factory/builder/pull-requests.ts",

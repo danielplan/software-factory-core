@@ -56,8 +56,11 @@ export async function mergeCard(
     tools.handOff?.(false) ? handedOff : { kind: "fail", report: MAIN_MOVED };
   return await tools.inMergeTurn(async () => {
     if (!(await holdsNewestMain(copy, base))) return moved();
+    // Not tested as it is (Try it changed it): the merge line tests it.
     if ((await codeOf(copy)) !== tools.tested())
-      return { kind: "fail", report: CHANGED_SINCE_TESTS };
+      return tools.handOff?.(false)
+        ? handedOff
+        : { kind: "fail", report: CHANGED_SINCE_TESTS };
     if (tools.handOff?.(true)) return handedOff;
     tools.beforeMerge?.();
     tools.onActivity("Merging the pull request");

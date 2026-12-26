@@ -28,10 +28,12 @@ export function askedToMerge(card: Pick<BoardCard, "thread">): boolean {
 
 // What is said when main was only brought in: that the checks pass on it, or
 // that none ran.
-const caughtUp = (none: string | null) =>
-  none === null
-    ? "Brought in the newest main; every check passes on it."
-    : `Brought in the newest main; no checks ran on it (${none}).`;
+const caughtUp = (none: string | null, tested: boolean) =>
+  !tested
+    ? "Brought in the newest main; all checks run before it is merged."
+    : none === null
+      ? "Brought in the newest main; every check passes on it."
+      : `Brought in the newest main; no checks ran on it (${none}).`;
 
 // Opens the card's pull request, or updates the one there is; its address.
 // Only work whose checks pass gets one, so it is never a draft.
@@ -43,6 +45,8 @@ export async function openOrUpdate(
   { page, built }: { page: string; built: boolean },
   // Why no check ran on the card's code, when none did (no-checks.ts).
   none: string | null = null,
+  // Whether the checks ran on this code already.
+  tested = true,
 ): Promise<string> {
   const branch = branchOf(card.number);
   const found = await pullRequests.find(branch);
@@ -50,7 +54,7 @@ export async function openOrUpdate(
   // the pull request.
   if (found?.state === "OPEN") {
     await pullRequests.update(found.number, null, false);
-    const comment = (built ? page.trim() : "") || caughtUp(none);
+    const comment = (built ? page.trim() : "") || caughtUp(none, tested);
     await pullRequests.comment(found.number, markComment(comment, "fixed"));
     return found.url;
   }

@@ -317,6 +317,8 @@ export function recordedOf(
 ): [Exclude<StepOutcome, "now">, string | null, RunReason?] {
   if (outcome.kind === "pass" || outcome.kind === "end")
     return ["passed", null];
+  if (outcome.kind === "fail" && outcome.expected)
+    return ["passed", outcome.report];
   if (outcome.kind === "fail")
     return ["failed", outcome.report, "check-failed"];
   if (outcome.kind === "stop") {

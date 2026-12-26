@@ -16,7 +16,9 @@ import { type Note, ownerAsk } from "./protocol.ts";
 
 export type Outcome =
   | { kind: "pass" }
-  | { kind: "fail"; report: string }
+  // `expected`: going back is a normal step of the run, not something that
+  // went wrong (the code changed since its tests).
+  | { kind: "fail"; report: string; expected?: boolean }
   | {
       kind: "stop";
       text: string;

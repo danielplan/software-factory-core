@@ -246,12 +246,22 @@ test("red tests: Try it does not start before they are green", async () => {
 
 test("red tests after Try it: it looks again at what the fix touches", async () => {
   const { order, prompts } = await walk({
+    merges: false,
     writes: ["app/WORD.md"],
     red: (run) => run === 2,
   });
   assert.deepEqual(order, ["tests 1", "try", "tests 2", "tests 3", "try"]);
   assert.match(prompts.at(-1) ?? "", /You are asked again: the card was tried/);
   assert.match(prompts.at(-1) ?? "", /The card's page holds this now/);
+});
+
+test("red in the merge line after Try it: fixed once and merged, not tried again", async () => {
+  const { card, order } = await walk({
+    writes: ["app/WORD.md"],
+    red: (run) => run === 2,
+  });
+  assert.equal(card?.stage, "done");
+  assert.deepEqual(order, ["tests 1", "try", "tests 2", "tests 3"]);
 });
 
 test("main clashed as a card merged by itself: settled, tested and merged, not tried again", async () => {

@@ -36,11 +36,18 @@ export type HandOverTools = {
   onActivity: (line: string) => void;
   // The code all tests passed on (kept.ts).
   tested: () => string | undefined;
+  // Whether the card goes on to be merged by itself, in the merge line,
+  // which tests it there (none: all tests run before it is handed over).
+  testedInLine?: () => Promise<boolean>;
   stillOurs?: () => Promise<void>;
 };
 
 export const CHANGED_SINCE_TESTS =
   "The code changed since all tests passed on it.";
+export const BACK_TO_TESTS =
+  "The code changed since all tests passed on it: back to the tests.";
+export const TESTED_IN_LINE =
+  "The code changed since all tests passed on it: the merge line runs them all once, then merges.";
 
 // The calls: one for each ask of GitHub, and one for opening the pull
 // request as a whole (it asks a few times).
@@ -95,17 +102,25 @@ export async function openPullRequest(
     await call(() => cards.move(card.number, "done"));
     return { kind: "end", to: "done" };
   }
-  // What was changed since the tests (a word Try it fixed) is tested before
-  // it is pushed; the page and pictures are pushed as they are.
+  // What was changed since the tests (a word Try it fixed) is tested once:
+  // in the merge line when the card merges by itself, else here before it
+  // is pushed, so a card in Review is always a tested one. The page and
+  // pictures are pushed as they are.
   await commitTurn(copy, card, tools.onActivity);
-  if ((await codeOf(copy)) !== tools.tested())
-    return { kind: "fail", report: CHANGED_SINCE_TESTS };
+  const untested = (await codeOf(copy)) !== tools.tested();
+  if (untested) {
+    if (!(await tools.testedInLine?.()))
+      return { kind: "fail", report: BACK_TO_TESTS, expected: true };
+    tools.onActivity(TESTED_IN_LINE);
+  }
   await tools.stillOurs?.();
   const refused = await publishBranch(copy, card, call);
   if (refused !== null) return { kind: "fail", report: refused };
   const page = await linkedPage(copy, card.number, codeHost);
   // A card says "every check passes" only when checks ran.
   const none = uncheckedReason(copy, tools.available, changed);
-  await open(() => openOrUpdate(codeHost, card, { page, built }, none));
+  await open(() =>
+    openOrUpdate(codeHost, card, { page, built }, none, !untested),
+  );
   return { kind: "pass" };
 }

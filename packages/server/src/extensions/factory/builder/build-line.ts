@@ -24,7 +24,12 @@ import { mergeCard } from "./merge-step.ts";
 import { waitForRoom } from "./disk-pause.ts";
 import { waitForFolder } from "./folder-busy.ts";
 import { TASKS } from "./prompts.ts";
-import { askIfProven, type ProvenTools, toReview } from "./proven-step.ts";
+import {
+  askIfProven,
+  type ProvenTools,
+  toReview,
+  whyNotMerged,
+} from "./proven-step.ts";
 import { readyOnMain } from "./ready-on-main.ts";
 import { stepMessage } from "./step-message.ts";
 import type { StepNeeds } from "./step-needs.ts";
@@ -39,7 +44,10 @@ const passed = (): Outcome => ({ kind: "pass" });
 
 // The end of the line (hand-over.ts, proven-step.ts, merge-step.ts).
 type EndTools = LineTools &
-  Pick<ProvenTools, "tested" | "word" | "sentence" | "triedAgain">;
+  Pick<
+    ProvenTools,
+    "tested" | "testedInLine" | "word" | "sentence" | "triedAgain"
+  >;
 type EndStep = (
   tools: EndTools,
   said: Said,
@@ -86,6 +94,9 @@ export class BuildLine {
       sentence: () => this.keeping.kept.sentence,
       triedAgain: () => this.keeping.kept.again,
     };
+    this.tools.testedInLine = async () =>
+      Boolean(tools.handOff && tools.codeHost.merge) &&
+      (await whyNotMerged(this.tools)) === null;
     this.ownSteps = new OwnSteps(this.tools, this.keeping);
     this.checksStep = new ChecksStep(tools, this.keeping, () =>
       this.work(TASKS.newestMain),

@@ -12,6 +12,7 @@ import {
   type HandOverTools,
   linkedPage,
 } from "./hand-over.ts";
+import { codeOf } from "./kept.ts";
 import { builtWords, uncheckedReason } from "./no-checks.ts";
 import { pageOf } from "./page-file.ts";
 import { provenOf, readPage, someProven } from "./page.ts";
@@ -39,14 +40,18 @@ export async function askIfProven(
   tools: ProvenTools,
   calls: HandOverCalls,
 ): Promise<Outcome> {
-  const again = tools.triedAgain?.();
-  const why =
-    again?.changes === undefined
-      ? await whyOpen(tools, again !== undefined)
-      : LOOKED_AGAIN_CHANGES;
+  const why = await whyNotMerged(tools);
   if (why === null) return { kind: "pass" };
   await toReview(tools, calls, why);
   return { kind: "end", to: "review" };
+}
+
+// Why the card waits in Review; null: it is merged.
+export async function whyNotMerged(tools: ProvenTools): Promise<string | null> {
+  const again = tools.triedAgain?.();
+  return again?.changes === undefined
+    ? await whyOpen(tools, again !== undefined)
+    : LOOKED_AGAIN_CHANGES;
 }
 
 // Why the card waits in Review ("" when nothing more needs saying); null: it
@@ -83,9 +88,12 @@ export async function toReview(
   const made = await call(() => codeHost.find(branchOf(card.number)));
   const base = await call(() => codeHost.baseBranch());
   const changed = await changedFiles(copy, base);
-  const { says, advice } = builtWords(
-    uncheckedReason(copy, tools.available, changed),
-  );
+  // A card never says "every check passes" before they did: one stopped on
+  // its way through the merge line says so.
+  const { says, advice } =
+    tools.tested() === (await codeOf(copy))
+      ? builtWords(uncheckedReason(copy, tools.available, changed))
+      : { says: "Built; not every check has passed on it yet", advice: "" };
   const proven = provenOf(page);
   const sentence = word === "needs you" ? (tools.sentence?.() ?? "") : "";
   const note = [
