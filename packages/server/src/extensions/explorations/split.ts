@@ -27,7 +27,7 @@ import type { OwnerCheck, Waiting } from "../../cards/readiness.ts";
 
 // The agreed prototype's branch, and the reading of each part's plan for
 // what the owner still has to decide (readiness.ts).
-type SplitMore = { prototype?: string; ready?: OwnerCheck };
+type SplitMore = { prototype?: string; mocks?: string; ready?: OwnerCheck };
 
 // Handed off split: the parts' cards, made in the backlog, each waiting
 // for the one before, then put in To do (so the builder never sees one in
@@ -44,7 +44,7 @@ async function handOffParts(
   cards: Cards,
   exploration: Exploration,
   kept: Written,
-  { prototype, ready }: SplitMore,
+  { prototype, mocks = "", ready }: SplitMore,
 ): Promise<{
   made: { number: number; url: string }[];
   waits: Waiting;
@@ -66,7 +66,7 @@ async function handOffParts(
     const card = await startedCard(store, cards, exploration, {
       title: `${exploration.title}, part ${String(index + 1)}: ${part.title}`,
       stage: "backlog",
-      text: cardText(written, exploration, prototype),
+      text: `${cardText(written, exploration, prototype)}${mocks}`,
       index,
     });
     made.push(card);

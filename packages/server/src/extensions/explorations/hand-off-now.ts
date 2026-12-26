@@ -18,6 +18,7 @@ import type { HandOffs } from "./handing-off.ts";
 import type { HandedOff } from "./hand-off-result.ts";
 import type { ExplorationPrototypes } from "./prototypes.ts";
 import type { ExplorationsOptions } from "./routes.ts";
+import { mocksSection } from "../../prototypes/mocks/for-build.ts";
 import { planSpec } from "./card.ts";
 import { type Pictured, pictureDrawings } from "./drawing-pictures.ts";
 import { type SpecWriter, specWriter } from "./spec-writer.ts";
@@ -86,6 +87,7 @@ export function handOffRunner(
       const handed = await handOff(options.store(), id, options.cards, write, {
         testing: options.testing(),
         unmade: unmadeOf(options.project),
+        mocks: (branch) => mocksSection(options.project, branch),
         ...(options.pastBuilds ? { past: options.pastBuilds } : {}),
         limit: askOverMinutes(options.root),
         split: asked.split === true,

@@ -20,6 +20,7 @@ import {
   extensionsReport,
   knowledgeReport,
   libraryReport,
+  mocksReport,
 } from "./check-reports.ts";
 import { buildShared } from "./shared-builds.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
@@ -130,13 +131,12 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
     ),
     head,
   };
-  let checked = withReport(
-    withReport(
-      withReport(ran, await libraryReport(copy, available, changed, base)),
-      extensionsReport(copy, available, changed),
-    ),
+  let checked = [
+    await libraryReport(copy, available, changed, base),
+    extensionsReport(copy, available, changed),
     await knowledgeReport(copy),
-  );
+    mocksReport(copy),
+  ].reduce(withReport, ran);
   if (options.card !== undefined)
     checked = withReport(
       checked,

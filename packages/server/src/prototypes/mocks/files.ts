@@ -47,6 +47,13 @@ function filesIn(folder: string): string[] {
   }
 }
 
+// The mock files of a copy, by name: what is still to be built for real.
+export function mocksLeft(copy: string): string[] {
+  return filesIn(join(copy, MOCKS_FOLDER)).map(
+    (file) => `${MOCKS_FOLDER}/${file}`,
+  );
+}
+
 // Changes when a mock is added, taken away or written.
 export function signatureOf(folder: string): string {
   return filesIn(folder)

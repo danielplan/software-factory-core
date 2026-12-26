@@ -8,6 +8,7 @@ import type { ParseArgsOptionsConfig } from "node:util";
 import type { Claude } from "@software-factory/core";
 import { GIT } from "@software-factory/knowledge-base";
 
+import { mocksSection } from "../prototypes/mocks/for-build.ts";
 import { Refused } from "../refused.ts";
 import {
   type Card,
@@ -240,7 +241,7 @@ async function agree(
       plan,
       "",
       branch
-        ? `**Prototype:** branch \`${branch}\`, to build on.`
+        ? `**Prototype:** branch \`${branch}\`, to build on.${await mocksSection(project, branch)}`
         : "**Prototype:** none.",
       `**Agreed by:** ${who ?? "the owner"}, ${date}.`,
     ].join("\n"),

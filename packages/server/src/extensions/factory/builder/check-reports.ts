@@ -18,6 +18,7 @@ import {
 import { unlistedPackagesOf } from "@software-factory/kits";
 
 import { checkKnowledge } from "../../../knowledge-check.ts";
+import { mocksLeft } from "../../../prototypes/mocks/files.ts";
 import { touches } from "./touches.ts";
 
 // The touched products that depend on a package neither their kit's
@@ -109,4 +110,16 @@ export async function knowledgeReport(copy: string): Promise<string> {
   if (faults.length === 0) return "";
   const list = faults.map((fault) => `- ${fault}`).join("\n");
   return `### The knowledge base (docs/)\n\n${list}\n\nBring it in line, as the knowledge base's own how-to says (\`docs/how-to/maintain-the-knowledge-base.md\`).`;
+}
+
+// A prototype's mocks still in the branch: the card is built for real only
+// when none is left.
+export function mocksReport(copy: string): string {
+  const left = mocksLeft(copy);
+  if (left.length === 0) return "";
+  return [
+    "### Mocks of the prototype are left",
+    left.map((file) => `- \`${file}\``).join("\n"),
+    "Build each for real (the request in the backend, or what was said to stay made up), then delete its file (`git rm`). No card is done while one is left.",
+  ].join("\n\n");
 }

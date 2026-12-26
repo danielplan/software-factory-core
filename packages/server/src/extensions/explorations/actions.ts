@@ -184,12 +184,15 @@ export async function handOff(
   const agreed = madeToHandOff(store.board(id), more.unmade);
   const connected = cards();
   const written = await specOf(store, exploration, agreed, write, more);
+  // What the prototype mocks goes on the card, to be built for real.
+  const mocks = await mocksListed(agreed, more);
   // Split it: as its parts' cards at once, from the spec just written, even
   // on the first hand-off (the team said yes to splitting before it was
   // kept for later).
   if (more.split) {
     return handOffSplit(store, connected, exploration, written, {
       prototype: agreed?.key,
+      mocks,
       ready: more.ready,
     });
   }
@@ -197,7 +200,7 @@ export async function handOff(
   // existed): the card is made as usual, marked Planned.
   const planned =
     more.planned === true || overLimit(written.estimate, more.limit ?? 0);
-  const text = cardText(written, exploration, agreed?.key);
+  const text = `${cardText(written, exploration, agreed?.key)}${mocks}`;
   // Handed off agreed: straight to To do, the go-ahead to build it. An
   // exploration of a Backlog issue fills in that issue instead.
   const { card, waits, left } = await handedOffCard(
@@ -227,12 +230,21 @@ export async function handOff(
   };
 }
 
+async function mocksListed(
+  agreed: Made | undefined,
+  more: HandOffMore,
+): Promise<string> {
+  return agreed && more.mocks ? more.mocks(agreed.branch) : "";
+}
+
 type HandOffMore = {
   // The agreed prototype's tests (Testing's plug); none while Testing is
   // not installed.
   testing?: TestsPlug | null;
   // The board's prototypes never made (unmade.ts).
   unmade?: (board: Board) => string[];
+  // The part of the card that lists what a branch mocks (mocks/for-build.ts).
+  mocks?: (branch: string) => Promise<string>;
   // The last cards the builder built (the Factory's plug), to estimate by.
   past?: () => Promise<PastBuild[]>;
   // Minutes of building over which the card is Planned; 0 or none never.
