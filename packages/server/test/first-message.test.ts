@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { allKits } from "@software-factory/kits";
+import { allKits, otherCode } from "@software-factory/kits";
 
 import type { BoardCard } from "../src/extensions/factory/builder/decide.ts";
 import { stepMessage } from "../src/extensions/factory/builder/step-message.ts";
@@ -134,5 +134,22 @@ describe("the first message, how the products are built", () => {
     const message = told(copy);
     assert.match(message, /\*\*tool\*\* \(`tool`\), no kit\./);
     assert.doesNotMatch(message, /## The libraries/);
+  });
+
+  it("takes the first file of a kit an app brings as its page", () => {
+    const { copy, write } = project({ tool: "rust-tool" });
+    write("house.md", "# Our Rust way\n\nUse cargo.\n");
+    write("traps.md", "# Traps\n");
+    const rules = [join(copy, "house.md"), join(copy, "traps.md")];
+    const kit = { ...otherCode, kind: "rust-tool", rules };
+    const message = stepMessage({
+      step: "build",
+      card,
+      copy,
+      available: { kits: [kit], extensions: [] },
+    });
+    assert.match(message, /### Our Rust way/);
+    assert.doesNotMatch(message, /# Traps/);
+    assert.match(message, /traps\.md`/);
   });
 });

@@ -18,3 +18,28 @@ Card: https://github.com/danielplan/software-factory-core/issues/1036 (the agree
 - Who calls `stepMessage`: build-line, implement-sessions, try-turn, agent evals.
 
 ## Where it stands
+All 7 steps are built and checked.
+
+### With the real AI (helpers of the building session, throwaway copies in `factory/scratch`)
+
+Same small card three times each, today's texts against the shorter ones. "New" is the first message as built; "old" is the message without the kit, the old `AGENTS.md`, build page and kit files.
+
+| Starter, texts | `verify` | Libraries added | Folders | Tests written | List |
+| --- | --- | --- | --- | --- | --- |
+| web, old (3) | 3 of 3 | react-hook-form, resolvers | api, components/ui, features/home | component + 1 browser | none |
+| web, new (3) | 3 of 3 | the same | the same | component + 2 browser (one per journey) | 2 to 3 journeys added |
+| backend, old (3) | 3 of 3 | none | orders, database | HTTP + real database | none |
+| backend, new (3) | 3 of 3 | none | the same | the same | 2 added |
+
+Every web run of both put a spinner on the waiting button. Nothing missed, so no old line came back.
+`verify` had to be helped in one way for both: the copies' `product.json` was written unformatted by the test setup.
+
+- A broken "add" (the list no longer refreshed) was caught by that journey's browser test in all 3 new web runs.
+- A product without a list: Bolt drafted three plain journeys and said so on the card's page.
+- Doodle: another product's Clerk was suggested over the kit's tool; a person asking for Auth0 got it, in the plan; a changed word brought no sign-in and no journey; a new way to pay suggested a journey.
+- Doodle, no sign-in anywhere: the first run asked who signs in without naming a tool. One line added ("say by name which tool you'd suggest"); 2 of 2 reruns named Better Auth.
+
+### Noticed
+
+- The web starter's `scripts/live-prototype.ts` is not formatted to Prettier's defaults, so `format:check` of a new product can fail before anything is built (not changed here: the plan leaves starter code alone).
+- Kobble's own products (`dashboard`, `server`) have no "What must always work" list yet; the next card built in each drafts one.

@@ -69,7 +69,10 @@ test("Doodle has what the project's kits suggest for later, and where its produc
     assert.match(text, /\*\*Shop\*\*: `packages\/shop`, React web app\./);
     assert.match(text, /React web app: what many products need later/);
     assert.match(text, /better-auth/);
-    assert.doesNotMatch(doodleInstructionFiles("/nowhere"), /suggest/);
+    assert.doesNotMatch(
+      doodleInstructionFiles("/nowhere"),
+      /what their kits suggest/,
+    );
   } finally {
     rmSync(project, { recursive: true, force: true });
   }

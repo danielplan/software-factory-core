@@ -17,7 +17,7 @@ import {
 
 import type { GuideFile } from "../../../skill-folder.ts";
 
-export const MUST_WORK = "## What must always work";
+const MUST_WORK = "## What must always work";
 
 export type ProductsBuilt = {
   // The section of the first message; "" without a factory or products.
