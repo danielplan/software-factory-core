@@ -1,0 +1,153 @@
+// The settings of a phone app in a "Try it" copy. The app runs on a phone,
+// where the guard of a closed copy (outside/guard.ts) does not reach, so
+// every address in the settings Expo builds into it (EXPO_PUBLIC_…) points
+// at the copy's own products, at this computer's address on the network, or
+// nowhere.
+
+import { existsSync, readFileSync } from "node:fs";
+import { networkInterfaces } from "node:os";
+import { join, resolve } from "node:path";
+import { parseEnv } from "node:util";
+
+import {
+  envOf,
+  FACTORY_FOLDER,
+  type Part,
+  portOf,
+} from "@software-factory/core";
+
+// Nothing listens there, on this computer or on the phone.
+const NOWHERE = "http://127.0.0.1:9";
+// Expo's order: a later file says it over an earlier one.
+const FILES = [
+  ".env",
+  ".env.development",
+  ".env.local",
+  ".env.development.local",
+];
+const PUBLIC = "EXPO_PUBLIC_";
+// A setting that names the app's backend.
+const BACKEND = /API|BACKEND|SERVER/;
+const ADDRESS =
+  /^(https?|wss?):\/\/(?:[^/?#@]*@)?(\[[^\]]*\]|[^/?#:]*)(?::(\d+))?([/?#].*)?$/i;
+
+// What the addresses in the settings may point at.
+type Own = {
+  // This computer's address on the network; none when devices are not let in.
+  host: string | null;
+  // The ports the copy's products listen on.
+  ports: Set<string>;
+  // Where a port named in the project's files is in this copy.
+  moved: Map<string, string>;
+  // The port of the backend the app needs, none when it needs none.
+  backend: string | null;
+};
+
+// The copy's parts with each phone app told its settings. `written` are the
+// parts as the project's files name them (their own ports), `parts` the
+// copy's (moved to ports of its own).
+export function phoneSettings(
+  copy: string,
+  parts: Part[],
+  written: Part[],
+  host: string | null,
+): Part[] {
+  const root = join(copy, FACTORY_FOLDER);
+  const ports = portsOf(parts, root);
+  const moved = movedPorts(written, parts, root);
+  return parts.map((part) => {
+    if (part.phone !== "expo-go" || !part.run) return part;
+    const backend = parts.find(
+      (one) => part.dependsOn.includes(one.id) && !one.open,
+    );
+    const backendPort = backend ? portOf(backend, parts, root) : null;
+    const own = {
+      host,
+      ports,
+      moved,
+      backend: backendPort === null ? null : String(backendPort),
+    };
+    const env = envOf(part, parts, root) ?? {};
+    const folder = resolve(root, part.folder ?? ".");
+    const told = Object.entries(publicSettings(folder, env)).map(
+      ([key, value]) => [key, pointed(key, value, own)] as const,
+    );
+    return { ...part, env: { ...env, ...Object.fromEntries(told) } };
+  });
+}
+
+function portsOf(parts: Part[], root: string): Set<string> {
+  return new Set(
+    parts.flatMap((part) => [
+      ...[portOf(part, parts, root)].flatMap((port) =>
+        port === null ? [] : [String(port)],
+      ),
+      ...Object.values(part.extraPorts ?? {}).map(String),
+    ]),
+  );
+}
+
+function movedPorts(
+  written: Part[],
+  parts: Part[],
+  root: string,
+): Map<string, string> {
+  return new Map(
+    written.flatMap((before) => {
+      const after = parts.find((one) => one.id === before.id);
+      if (!after) return [];
+      const main = [portOf(before, written, root), portOf(after, parts, root)];
+      const extra = Object.entries(before.extraPorts ?? {}).map(
+        ([setting, port]) => [port, after.extraPorts?.[setting] ?? null],
+      );
+      return [main, ...extra].flatMap(([from, to]) =>
+        from && to ? [[String(from), String(to)] as const] : [],
+      );
+    }),
+  );
+}
+
+// Every EXPO_PUBLIC_ setting the app would get: its files in the copy, what
+// this program was given, and the part's own, the last saying it.
+function publicSettings(
+  folder: string,
+  env: Record<string, string>,
+): Record<string, string> {
+  const files = FILES.map((name) => join(folder, name))
+    .filter((file) => existsSync(file))
+    .map((file) => parseEnv(readFileSync(file, "utf8")));
+  const all = Object.assign({}, ...files, process.env, env) as Record<
+    string,
+    string | undefined
+  >;
+  return Object.fromEntries(
+    Object.entries(all).flatMap(([key, value]) =>
+      key.startsWith(PUBLIC) && value !== undefined ? [[key, value]] : [],
+    ),
+  );
+}
+
+// One setting's value as the copy's app may have it: what is not an address
+// stays.
+function pointed(key: string, value: string, own: Own): string {
+  const found = ADDRESS.exec(value.trim());
+  if (!found) return value;
+  const [, scheme = "http", name = "", written, rest = ""] = found;
+  const port = written ? (own.moved.get(written) ?? written) : undefined;
+  if (isThisComputer(name, own.host) && port && own.ports.has(port))
+    return `${scheme}://${own.host ?? name}:${port}${rest}`;
+  if (BACKEND.test(key) && own.backend)
+    return `http://${own.host ?? "localhost"}:${own.backend}${rest}`;
+  return NOWHERE;
+}
+
+// Also 10.0.2.2: the computer as an Android emulator names it.
+function isThisComputer(name: string, host: string | null): boolean {
+  const lower = name.toLowerCase();
+  if (["localhost", "[::1]", "0.0.0.0", "10.0.2.2", host].includes(lower))
+    return true;
+  if (lower.startsWith("127.")) return true;
+  return Object.values(networkInterfaces())
+    .flat()
+    .some((one) => one?.address === lower);
+}
