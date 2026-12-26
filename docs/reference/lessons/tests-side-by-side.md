@@ -29,3 +29,9 @@
   file whose tests together take longer than `--test-timeout` still passes.
   Keep: a slow file is not stopped as a whole; look at its single tests
   ([card 939](../../../factory/runs/issue-939-tests-side-by-side.md)).
+- **A wait counted in rounds is a time limit, and a short one.** The builder's
+  tests waited 400 × 25 ms for the work to settle: enough alone, but with other
+  cards testing at once (load near 30 on 12 cores) many failed with "The work
+  did not settle", and the flow drawing's last test with them, as their arrows
+  were never walked. Keep: wait with `until` (`builder-waits.ts`), whose limit
+  is a generous time under the test's own.
