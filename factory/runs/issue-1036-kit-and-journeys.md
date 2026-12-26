@@ -43,3 +43,20 @@ Every web run of both put a spinner on the waiting button. Nothing missed, so no
 
 - The web starter's `scripts/live-prototype.ts` is not formatted to Prettier's defaults, so `format:check` of a new product can fail before anything is built (not changed here: the plan leaves starter code alone).
 - Kobble's own products (`dashboard`, `server`) have no "What must always work" list yet; the next card built in each drafts one.
+
+## Try it, first round (checker): back to Build
+
+One thing fails in the running Kobble: Doodle does not look at what the
+project already uses before naming a tool. Demo project, `orders/BLUEPRINT.md`
+given a `## Sign-in` section naming Clerk; two new explorations (X-8, X-10)
+needing staff sign-in both suggested the kit's Better Auth, and their
+transcripts show no read of any `BLUEPRINT.md` or `package.json`. A firmer
+wording of the line in `doodle/docs/in-kobble.md` did not help (reverted).
+
+Seen working in this round (check again in the next): Bolt's and Try it's
+first messages hold both kits (card #916 in the demo); Bolt drafted the
+shop's list and said so; a sign-in plan named Better Auth and suggested a
+journey; Auth0 asked for went into the plan; a changed word brought neither;
+new web and backend products from the starters have their list and pass
+`verify` once `scripts/live-prototype.ts` is formatted (fails as on main); a
+broken list failed its browser test; the upgrade removed only unchanged lines.
