@@ -4,7 +4,7 @@
 // Node's permission model refuses all of the network or none of it, so this
 // refuses at the one place every TCP and TLS connection goes through
 // (net.Socket's connect: http, fetch, SMTP and database clients alike).
-// Plain JavaScript with no packages: it must load in any product.
+// No packages, only Node's own: it must load in any product.
 //
 // Not covered: programs that are not Node (curl, a Python script), UDP, and
 // what a page loads by itself in the browser.
@@ -36,25 +36,29 @@ const AI_ADDRESSES = ["ANTHROPIC_BASE_URL", "OPENAI_BASE_URL"];
 // `claude`) fails too.
 const NOWHERE = "http://127.0.0.1:9";
 
+function forget(name: string) {
+  Reflect.deleteProperty(env, name);
+}
+
 // What the program and everything it starts is told about the AI.
 if (realAi) {
   env.FACTORY_REAL_AI = "1";
-  for (const name of AI_ADDRESSES) if (env[name] === NOWHERE) delete env[name];
+  for (const name of AI_ADDRESSES) if (env[name] === NOWHERE) forget(name);
 } else {
   delete env.FACTORY_REAL_AI;
   for (const name of AI_ADDRESSES)
     if (!isLocal(hostOf(env[name]))) env[name] = NOWHERE;
 }
 
-function hostOf(address) {
+function hostOf(address: string | undefined): string {
   try {
-    return new URL(address).hostname;
+    return new URL(address ?? "").hostname;
   } catch {
     return "";
   }
 }
 
-function isLocal(host) {
+function isLocal(host: string): boolean {
   const name = host.replace(/^\[|\]$/g, "").toLowerCase();
   if (["localhost", "::", "::1", "0.0.0.0"].includes(name)) return true;
   if (name.endsWith(".localhost") || name === hostname().toLowerCase())
@@ -67,12 +71,12 @@ function isLocal(host) {
     .some((one) => one?.address === v4);
 }
 
-const isAi = (host) =>
+const isAi = (host: string) =>
   AI_HOSTS.some((ai) => host === ai || host.endsWith(`.${ai}`));
 
 // The package manager is let through: a prototype installs its packages
 // before it starts, and so does a package's own install script.
-function installsPackages() {
+function installsPackages(): boolean {
   if (/^(pre|post)?install$/.test(env.npm_lifecycle_event ?? "")) return true;
   let script = process.argv[1] ?? "";
   try {
@@ -88,13 +92,15 @@ function installsPackages() {
 }
 
 // Where a connect call goes; none for a socket file on this computer.
-function target(args) {
+function target(args: unknown[]): { host: string; port: unknown } | null {
   // Node's own callers pass the arguments already gathered in a list.
-  const [first, second] = Array.isArray(args[0]) ? args[0] : args;
-  if (typeof first === "object" && first !== null)
-    return first.path
-      ? null
-      : { host: first.host || "localhost", port: first.port };
+  const [first, second] = (
+    Array.isArray(args[0]) ? args[0] : args
+  ) as unknown[];
+  if (typeof first === "object" && first !== null) {
+    const to = first as { path?: string; host?: string; port?: unknown };
+    return to.path ? null : { host: to.host || "localhost", port: to.port };
+  }
   if (typeof first === "string" && !/^\d+$/.test(first)) return null;
   return {
     host: typeof second === "string" ? second : "localhost",
@@ -104,20 +110,25 @@ function target(args) {
 
 // Which name a number was looked up for: a library that looks the address up
 // itself (Nodemailer) connects by number, and the refusal names the service.
-const names = new Map();
+const names = new Map<string, string>();
 
-function rememberNames(method) {
-  const real = dns.Resolver.prototype[method];
-  dns.Resolver.prototype[method] = function (name, ...rest) {
-    const done = rest.pop();
-    return real.call(this, name, ...rest, (error, found) => {
+type Looked = (error: unknown, found: string[] | undefined) => void;
+type Lookup = (this: unknown, name: string, ...rest: unknown[]) => void;
+
+function rememberNames(method: "resolve4" | "resolve6") {
+  const resolvers = dns.Resolver.prototype as unknown as Record<string, Lookup>;
+  const real = resolvers[method];
+  resolvers[method] = function (name, ...rest) {
+    const done = rest.pop() as Looked;
+    const heard: Looked = (error, found) => {
       for (const address of found ?? []) names.set(address, name);
       done(error, found);
-    });
+    };
+    real?.call(this, name, ...rest, heard);
   };
 }
 
-function sentence({ host: called, port }) {
+function sentence({ host: called, port }: { host: string; port: unknown }) {
   const host = names.get(called) ?? called;
   const twin = existsSync(join(process.cwd(), "src", "outside", "email.ts"))
     ? "src/outside/email.ts"
@@ -131,15 +142,21 @@ function sentence({ host: called, port }) {
 function guard() {
   // A proxy on this computer would pass everything on.
   for (const name of ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY"]) {
-    delete env[name];
-    delete env[name.toLowerCase()];
+    forget(name);
+    forget(name.toLowerCase());
   }
   delete env.NODE_USE_ENV_PROXY;
   rememberNames("resolve4");
   rememberNames("resolve6");
   const said = new Set();
-  const connect = net.Socket.prototype.connect;
-  net.Socket.prototype.connect = function (...args) {
+  const connect = Reflect.get(net.Socket.prototype, "connect") as (
+    this: net.Socket,
+    ...args: unknown[]
+  ) => net.Socket;
+  net.Socket.prototype.connect = function (
+    this: net.Socket,
+    ...args: unknown[]
+  ) {
     const to = target(args);
     if (!to || isLocal(to.host) || (realAi && isAi(to.host)))
       return connect.apply(this, args);

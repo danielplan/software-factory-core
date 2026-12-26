@@ -211,9 +211,7 @@ export class TryIts {
     if (isCancelled(entry)) return;
     entry.view.commit = copy.commit;
     this.step(number, entry, "start");
-    // The check says so when how the AI behaves is what is tried.
-    if (REAL_AI.test(tryWithOf(copy.folder, number)?.setUp ?? ""))
-      setRealAi(copy.folder, true);
+    switchAiOn(copy.folder, number);
     const parts = tryParts(copy.folder, available, number, copy.commit);
     const root = join(copy.folder, FACTORY_FOLDER);
     const open = await (using?.open ?? openScreens)(root, parts, () => {});
@@ -233,6 +231,11 @@ export class TryIts {
     entry.view.state = "running";
     entry.view.step = null;
   }
+}
+
+// The check says so when how the AI behaves is what is tried.
+function switchAiOn(copy: string, number: number): void {
+  if (REAL_AI.test(tryWithOf(copy, number)?.setUp ?? "")) setRealAi(copy, true);
 }
 
 const isCancelled = (entry: Entry): boolean => entry.cancelled;

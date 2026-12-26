@@ -115,7 +115,7 @@ test("a prototype gets what it needs, never the owner's keys or sign-ins", () =>
     AWS_SECRET_ACCESS_KEY: "aws",
     DATABASE_URL: "postgres://owner@db.example.com/shop",
     "npm_config_//registry.npmjs.org/:_authToken": "npm",
-    SSH_AUTH_SOCK: "/tmp/agent",
+    SSH_AUTH_SOCK: "agent.sock",
     ANTHROPIC_API_KEY: "sk-ant",
     HTTPS_PROXY: "http://proxy.example.com",
   };
@@ -123,7 +123,7 @@ test("a prototype gets what it needs, never the owner's keys or sign-ins", () =>
   assert.equal(env.PATH, "/bin");
   assert.equal(env.FACTORY_IDEA, "X-1");
   assert.equal(env.FACTORY_OUTSIDE, "made-up");
-  assert.match(env.NODE_OPTIONS ?? "", /guard\.mjs$/);
+  assert.match(env.NODE_OPTIONS ?? "", /guard\.ts$/);
   for (const name of Object.keys(computer))
     if (!["PATH", "HOME"].includes(name)) assert.equal(env[name], undefined);
 
@@ -136,12 +136,10 @@ test("a prototype gets what it needs, never the owner's keys or sign-ins", () =>
 });
 
 test("the guard is added once, after what was asked of Node already", () => {
-  const first = closedEnv("/copy", { NODE_OPTIONS: "--no-warnings" });
+  const copy = copyFolder();
+  const first = closedEnv(copy, { NODE_OPTIONS: "--no-warnings" });
   assert.match(first.NODE_OPTIONS ?? "", /^--no-warnings --import=/);
-  assert.equal(
-    closedEnv("/copy", first).NODE_OPTIONS,
-    first.NODE_OPTIONS ?? "",
-  );
+  assert.equal(closedEnv(copy, first).NODE_OPTIONS, first.NODE_OPTIONS ?? "");
 });
 
 // A name server on this computer that answers every question with one

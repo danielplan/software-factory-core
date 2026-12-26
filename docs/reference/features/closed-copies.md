@@ -11,7 +11,7 @@ starts to try them: for Build, the Try it step and the owner's **Try it**
 ## What is refused
 
 Only this computer can be reached. Kobble gives every process it starts there
-`NODE_OPTIONS=--import=…/guard.mjs` (`packages/server/src/outside/`,
+`NODE_OPTIONS=--import=…/guard.js` (`packages/server/src/outside/`,
 `closedEnv`), so each Node program and its libraries are refused at the one
 place a TCP or TLS connection starts. The refusal is one sentence: which
 service, that it needs a made-up twin, and the example to copy

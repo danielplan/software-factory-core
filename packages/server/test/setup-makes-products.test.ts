@@ -53,10 +53,9 @@ function starter(name: string, more: Record<string, string> = {}): string {
     mkdirSync(join(folder, file, ".."), { recursive: true });
     writeFileSync(join(folder, file), text);
   }
-  const scripts = more.scripts ? JSON.parse(more.scripts) : undefined;
   writeFileSync(
     join(folder, "package.json"),
-    JSON.stringify({ name, ...(scripts ? { scripts } : {}) }),
+    `{ "name": "${name}", "scripts": ${more.scripts ?? "{}"} }`,
   );
   writeFileSync(
     join(folder, "src", "main.ts"),

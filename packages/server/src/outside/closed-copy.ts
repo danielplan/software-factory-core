@@ -1,13 +1,17 @@
 // What a prototype and a trial copy are told, so nothing made up reaches the
 // outside (decision 0993): the guard every Node program in it loads
-// (guard.mjs), and FACTORY_OUTSIDE, by which a product picks its made-up
+// (guard.ts), and FACTORY_OUTSIDE, by which a product picks its made-up
 // twins. A prototype also gets only the settings it needs, never the
 // owner's keys and sign-ins.
 
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-const GUARD = new URL("guard.mjs", import.meta.url).href;
+// The source's own TypeScript, or the JavaScript an installed Kobble has.
+const GUARD = new URL(
+  `guard${import.meta.url.endsWith(".ts") ? ".ts" : ".js"}`,
+  import.meta.url,
+).href;
 
 type Env = Record<string, string | undefined>;
 
@@ -23,6 +27,23 @@ export function closedEnv(copy: string, env: Env): Record<string, string> {
     EXPO_OFFLINE: "1",
   };
 }
+
+// The parts that run, closed: a copy's products as they are started.
+export const closedParts = <T extends { run?: unknown; env?: Env }>(
+  parts: T[],
+  copy: string,
+): T[] =>
+  parts.map((part) =>
+    part.run
+      ? {
+          ...part,
+          env: {
+            ...part.env,
+            ...closedEnv(copy, { ...process.env, ...part.env }),
+          },
+        }
+      : part,
+  );
 
 // What a program needs from this computer to run: where things are, its
 // language and terminal, and the settings of its tools. No key or sign-in.

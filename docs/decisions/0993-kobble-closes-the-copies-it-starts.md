@@ -26,7 +26,7 @@ touched it. Where does the protection belong, and when is the AI real?
 ## Decision Outcome
 
 Chosen: Kobble closes every copy it starts, with a preload
-(`outside/guard.mjs`). It covers products that exist and libraries that call
+(`outside/guard.ts`). It covers products that exist and libraries that call
 out by themselves. The permission model allows or refuses all of the network,
 so it cannot let this computer through. A proxy setting would miss what
 ignores it, such as SMTP.

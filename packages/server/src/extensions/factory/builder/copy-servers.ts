@@ -23,7 +23,7 @@ import {
 } from "@software-factory/core";
 import { Launcher, type PartView } from "@software-factory/launcher";
 
-import { closedEnv } from "../../../outside/closed-copy.ts";
+import { closedParts } from "../../../outside/closed-copy.ts";
 import { placeOf } from "./copy-env.ts";
 import { isScreen, movable, onOwnPorts } from "./copy-ports.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
@@ -55,23 +55,9 @@ export function copyParts(
   const moved = place ? onOwnPorts(loaded.parts, place.port) : loaded.parts;
   const parts = withCopyEnv(moved, loaded.products, copy);
   return options.standIns
-    ? closed(withStandIns(parts, loaded.products, copy), copy)
+    ? closedParts(withStandIns(parts, loaded.products, copy), copy)
     : parts;
 }
-
-// A copy that is tried reaches only this computer (outside/closed-copy.ts).
-const closed = (parts: Part[], copy: string): Part[] =>
-  parts.map((part) =>
-    part.run
-      ? {
-          ...part,
-          env: {
-            ...part.env,
-            ...closedEnv(copy, { ...process.env, ...part.env }),
-          },
-        }
-      : part,
-  );
 
 // What each product's stand-ins are, for the step that tries them: the
 // products that declare some, with what they stand in for and the made-up
