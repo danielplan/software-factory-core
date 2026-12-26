@@ -188,17 +188,24 @@ test("after the owner's Merge, Try it asks for changes: Review, with them", asyn
   assert.equal(reviewedIn(card.comments)?.word, "broken");
 });
 
-test("after the owner's Merge, Try it finds something newly open: Review", async () => {
+const TWO = [
+  proven("It greets."),
+  notProven("The page on a phone.", "Not opened."),
+];
+
+test("after the owner's Merge, Try it finds something newly open and still says works: merged", async () => {
   const { card } = await ownersMerge(CLASH, {
-    again: found({
-      promises: [
-        proven("It greets."),
-        notProven("The page on a phone.", "Not opened."),
-      ],
-    }),
+    again: found({ promises: TWO }),
+  });
+  assert.equal(card.stage, "done");
+});
+
+test("after the owner's Merge, Try it says it needs a person: Review", async () => {
+  const { card } = await ownersMerge(CLASH, {
+    again: found({ promises: TWO }, "needs-you"),
   });
   assert.equal(card.stage, "review");
-  assert.match(card.comments.at(-1)?.body ?? "", /The page on a phone/);
+  assert.match(card.comments.at(-1)?.body ?? "", /no longer says it works/);
 });
 
 test("a card straight through: all tests run once, Try it once", async () => {

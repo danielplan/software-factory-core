@@ -20,7 +20,7 @@ export const NOTES = [
   "progress",
   "moved-back",
   "review-ready",
-  // Merged by the builder: everything proven, or the owner pressed Merge.
+  // Merged by the builder: Try it says it works, or the owner pressed Merge.
   "merged",
   // Written by earlier releases when main had moved on and the card went
   // back to To do; still read on those cards, never written now.

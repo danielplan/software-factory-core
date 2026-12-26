@@ -5,8 +5,8 @@ import { describe, it } from "node:test";
 
 import { readQuestion } from "../src/extensions/factory/builder/ask.ts";
 import {
-  allProven,
   provenOf,
+  someProven,
   readPage,
 } from "../src/extensions/factory/builder/page.ts";
 
@@ -55,11 +55,11 @@ describe("a card's page", () => {
       total: 2,
       open: ["It also works on a phone"],
     });
-    assert.equal(allProven(readPage(PAGE)), false);
-    assert.equal(allProven(readPage("- [x] Yes\n- [X] Also")), true);
+    assert.equal(someProven(readPage(PAGE)), true);
+    assert.equal(someProven(readPage("- [ ] Yes\n- [ ] Also")), false);
     for (const text of ["", "It works, I looked.", "- a list\n- [?] odd"]) {
       assert.equal(provenOf(readPage(text)), null, text);
-      assert.equal(allProven(readPage(text)), false, text);
+      assert.equal(someProven(readPage(text)), false, text);
     }
   });
 });

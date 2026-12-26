@@ -1,7 +1,6 @@
-// Merge from the opened card: the call, the ask that comes first when the
-// card's answer says to look before merging, and the server's refusal. Used
-// by the answer on top (review-answer.tsx) and by the pull request's own
-// button on a card with no answer (pull-request.tsx).
+// Merge from a card: the call, the ask that comes first when Try it's word
+// says to look before merging (verdict-sign.ts), and the server's refusal.
+// Used by the card in Review and by its opened panel (review-box.tsx).
 
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -9,10 +8,12 @@ import { useTranslation } from "react-i18next";
 import { messageOf, post } from "@/api/client";
 import { Button } from "@/components/ui/button";
 
-// `asks`: the lines Merge says before it merges, none when it merges at once.
+import type { Ask } from "./verdict-sign";
+
+// `ask`: what Merge says before it merges; null when it merges at once.
 export function useMerge(
   number: number,
-  asks: string[],
+  ask: Ask | null,
   onMerged: () => unknown,
 ) {
   const [problem, setProblem] = useState<string | null>(null);
@@ -42,44 +43,46 @@ export function useMerge(
   return {
     busy,
     press: () => {
-      if (asks.length > 0) setAsking(true);
+      if (ask) setAsking(true);
       else merge(false);
     },
-    ask: asking ? (
-      <MergeAsk
-        lines={asks}
-        onYes={() => {
-          merge(true);
-        }}
-        onCancel={() => {
-          setAsking(false);
-        }}
-      />
-    ) : null,
+    ask:
+      asking && ask ? (
+        <MergeAsk
+          ask={ask}
+          onYes={() => {
+            merge(true);
+          }}
+          onCancel={() => {
+            setAsking(false);
+          }}
+        />
+      ) : null,
     problem,
   };
 }
 
-// What Merge asks while something is not proven: the lines, then Merge anyway
-// or Cancel.
+// What Merge asks first: why, then Merge anyway or Cancel.
 function MergeAsk({
-  lines,
+  ask,
   onYes,
   onCancel,
-}: Readonly<{ lines: string[]; onYes: () => void; onCancel: () => void }>) {
+}: Readonly<{ ask: Ask; onYes: () => void; onCancel: () => void }>) {
   const t = useTranslation().t;
   return (
     <div
       role="alertdialog"
-      aria-label={t("factory.proof.ask")}
+      aria-label={ask.title}
       className="grid gap-2 rounded-xl border border-warning/40 bg-warning/[0.07] p-3 text-[13px]"
     >
-      <p className="font-medium">{t("factory.proof.ask")}</p>
-      <ul className="list-disc pl-5">
-        {lines.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
+      <p className="font-medium">{ask.title}</p>
+      {ask.lines.length > 0 && (
+        <ul className="list-disc pl-5">
+          {ask.lines.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      )}
       <div className="flex gap-2">
         <Button size="pill" onClick={onYes}>
           {t("factory.proof.anyway")}

@@ -16,9 +16,8 @@ import {
   readNote,
   stripMarker,
 } from "./builder/protocol.ts";
-import { provenOf } from "./builder/page.ts";
-import { reviewedIn } from "./builder/review-note.ts";
-import type { Page, Proven } from "../../page-view.ts";
+import { reviewedIn, shownOf } from "./builder/review-note.ts";
+import type { Page, Proven, TryWord } from "../../page-view.ts";
 import { type PullRequests } from "../../code-host.ts";
 import {
   aboutOf,
@@ -73,11 +72,11 @@ export type CardPanel = {
     at: string;
   }[];
   // In Review and Done: the page as the last review-ready note holds it, how
-  // much of it is proven (none when nothing is ticked). Merge asks first when
-  // something is open.
+  // much of it is ticked, and Try it's word. Merge asks first when the word
+  // is "needs you" or "broken".
   page: Page | null;
   proven: Proven | null;
-  broken: boolean;
+  verdict: TryWord | null;
   pullRequest: {
     url: string;
     state: string;
@@ -243,14 +242,10 @@ function panelOf(
 function reviewPart(
   card: CardDetail,
   comments: CardDetail["comments"],
-): Pick<CardPanel, "page" | "proven" | "broken"> {
+): Pick<CardPanel, "page" | "proven" | "verdict"> {
   const shown = card.stage === "review" || card.stage === "done";
-  const reviewed = shown ? reviewedIn(comments) : null;
-  return {
-    page: reviewed?.page ?? null,
-    proven: provenOf(reviewed?.page ?? null),
-    broken: reviewed?.word === "broken",
-  };
+  const thread = shown ? comments : [];
+  return { page: reviewedIn(thread)?.page ?? null, ...shownOf(thread) };
 }
 
 // A card waits for a pause to end in Building, or in To do before it is

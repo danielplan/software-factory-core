@@ -14,6 +14,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { markDemo } from "./demo-case/demo.ts";
+import { pretendEnv } from "./demo-case/pretend.ts";
 
 const repo = dirname(dirname(fileURLToPath(import.meta.url)));
 const folder = `${repo}-demo-server`;
@@ -134,7 +135,12 @@ const server = spawn(
     process.env.PORT ?? "4300",
     "--no-open",
   ],
-  { cwd: repo, stdio: "inherit" },
+  {
+    cwd: repo,
+    stdio: "inherit",
+    // The failures `npm run demo:case` pretends.
+    env: { ...process.env, ...pretendEnv(folder) },
+  },
 );
 for (const signal of ["SIGINT", "SIGTERM"])
   process.on(signal, () => server.kill(signal));

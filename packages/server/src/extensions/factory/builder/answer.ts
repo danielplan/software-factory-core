@@ -46,6 +46,11 @@ export function answerOf(
     case "ready":
       return { status: "done", text: page() };
     default:
-      return { status: "done", text: page(), word: ended.word };
+      return {
+        status: "done",
+        text: page(),
+        word: ended.word,
+        ...(ended.sentence ? { sentence: ended.sentence } : {}),
+      };
   }
 }
