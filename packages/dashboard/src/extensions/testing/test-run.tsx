@@ -7,7 +7,6 @@
 
 import { Link } from "react-router";
 import { ChevronLeft, Send } from "lucide-react";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { TestMoment, TestPage } from "@/api/client";
@@ -16,7 +15,6 @@ import { NoPage } from "@/components/layout/no-page";
 import { ProblemBox } from "@/components/layout/problem-box";
 import { Button } from "@/components/ui/button";
 import { CARD } from "@/components/page-bits";
-import { Markdown } from "@/components/markdown";
 import { NameTag } from "@/components/meet/name-tag";
 import { useRead } from "@/api/query";
 import { testPageSchema } from "@/api/schemas/testing";
@@ -26,7 +24,8 @@ import { testWords } from "@/lib/signals-view";
 import { cn } from "@/lib/utils";
 import { listIn } from "@/i18n/format";
 import { useLocale } from "@/i18n/use-t";
-import { useLocale } from "@/i18n/use-t";
+
+import { Story } from "./story";
 import { momentIn } from "@/i18n/format";
 
 import { Found, Moment, Slider } from "./moment-card";
@@ -237,31 +236,6 @@ function Going({ test }: Readonly<{ test: Test }>) {
       <StatusIcon status={test.status} />
       {test.status === "queued" ? t("testing.run.waiting") : testWords(test, t)}
     </p>
-  );
-}
-
-// The story's first paragraph, and the rest on Show the whole story.
-function Story({ text }: Readonly<{ text: string }>) {
-  const t = useTranslation().t;
-  const [open, setOpen] = useState(false);
-  const parts = text.trim().split(/\n\s*\n/);
-  const more = parts.length > 1;
-  return (
-    <div className="mt-1.5 grid max-w-[640px] justify-items-start gap-1 text-foreground-2">
-      <Markdown text={open ? text : (parts[0] ?? "")} />
-      {more && (
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => {
-            setOpen(!open);
-          }}
-          className="text-[13px] font-semibold text-blue"
-        >
-          {open ? t("testing.run.less") : t("testing.run.more")}
-        </button>
-      )}
-    </div>
   );
 }
 

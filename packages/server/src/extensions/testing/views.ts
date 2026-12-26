@@ -64,7 +64,7 @@ export type TestPage = {
       dayTitles: string[];
       stuck: number | null;
     }[];
-    errors: { day: number; text: string; persona?: string | undefined }[];
+    errors: { day: number; text: string; persona?: string }[];
   };
   moments: TestMoment[];
   // Signals filed for the whole test, not at a moment.

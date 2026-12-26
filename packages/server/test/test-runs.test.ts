@@ -259,7 +259,11 @@ test("a persona stuck on a day lives no more days; what the browser reported goe
   assert.equal(done?.status, "done");
   assert.equal(done.stuck, 1);
   assert.deepEqual(done.errors, [
-    { day: 1, text: "Failed to load resource: 401 @ /api/sign-in" },
+    {
+      day: 1,
+      persona: "mia",
+      text: "Failed to load resource: 401 @ /api/sign-in",
+    },
   ]);
   // Day 1 and the analyst: Tuesday was not lived.
   assert.equal(prompts.length, 2);
