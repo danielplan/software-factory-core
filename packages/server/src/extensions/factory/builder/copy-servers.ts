@@ -42,15 +42,17 @@ export type Started = {
 };
 
 // The copy's parts, its products on the copy's own ports; none when its
-// factory cannot be read. With `standIns`, the settings that switch each
+// factory cannot be read. With `written`, on the ports the project's files
+// name instead. With `standIns`, the settings that switch each
 // product's stand-ins on are added (the products started for Implement and the feature check).
 export function copyParts(
   copy: string,
   available: Available,
-  options: { standIns?: boolean } = {},
+  options: { standIns?: boolean; written?: boolean } = {},
 ): Part[] {
   const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
   if ("problem" in loaded) return [];
+  if (options.written) return loaded.parts;
   const place = placeOf(copy);
   const moved = place ? onOwnPorts(loaded.parts, place.port) : loaded.parts;
   const parts = withCopyEnv(moved, loaded.products, copy);
