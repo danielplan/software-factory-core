@@ -64,7 +64,7 @@ function pass(
   response: ServerResponse,
 ): void {
   // Expo Go asks at the code's address, or at a page of the app under it.
-  const path = new URL(asked.url ?? "/", "http://door").pathname;
+  const [path = ""] = (asked.url ?? "/").split("?");
   if (asked.method !== "GET" || !/^\/($|--\/)/.test(path)) {
     response.writeHead(404);
     response.end();
