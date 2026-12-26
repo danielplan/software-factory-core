@@ -16,6 +16,8 @@ export type StartAsked = {
   basedOn?: string[];
   opens?: string;
   change?: string;
+  // The real AI in this copy, when it is what is being tried.
+  realAi?: boolean;
 };
 
 // A prototype's copy, ready for Doodle to build in: its key, its folder and branch, and

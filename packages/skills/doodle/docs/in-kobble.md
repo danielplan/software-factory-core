@@ -9,6 +9,7 @@
 **The app**
 
 - It runs in a copy: nothing changes in their real product. Call it ready only when you have opened each address yourself and it works.
+- Nothing reaches the outside from the copy: when something is refused, make it up, without asking them.
 - Use made-up data. Their real material only when they agree.
 
 **The plan**

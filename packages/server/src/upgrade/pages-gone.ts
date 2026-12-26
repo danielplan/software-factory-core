@@ -73,6 +73,7 @@ const PAGES: [guide: string, page: string, shipped: string[]][] = [
     [
       "0f11bf5142ecd003be7c69fef7eec0712a74752e4585df26759fcae4d8b3c8e8",
       "de8521683a018434cb296b027fde163ae54ed28c9eee14c38e4caea6f78b7f88",
+      "e933830429d03c10730f1630ad0056a04e53cb1d592fa13f4f19703512a37746",
     ],
   ],
   [

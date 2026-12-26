@@ -25,8 +25,10 @@ import { shellWithin } from "../builder/shell.ts";
 import { makeTryCopy, removeTryCopy } from "./copy.ts";
 import { tryWithOf } from "../builder/page-file.ts";
 import { TRIAL_ENV } from "../../../feedback/trial-board.ts";
+import { closedEnv, setRealAi } from "../../../outside/closed-copy.ts";
 
 const HOUR_MS = 60 * 60_000;
+const REAL_AI = /\breal AI\b/i;
 const SITUATION_MS = 3 * 60_000;
 
 // What it is doing while it starts: the page words each.
@@ -209,6 +211,7 @@ export class TryIts {
     if (isCancelled(entry)) return;
     entry.view.commit = copy.commit;
     this.step(number, entry, "start");
+    switchAiOn(copy.folder, number);
     const parts = tryParts(copy.folder, available, number, copy.commit);
     const root = join(copy.folder, FACTORY_FOLDER);
     const open = await (using?.open ?? openScreens)(root, parts, () => {});
@@ -228,6 +231,11 @@ export class TryIts {
     entry.view.state = "running";
     entry.view.step = null;
   }
+}
+
+// The check says so when how the AI behaves is what is tried.
+function switchAiOn(copy: string, number: number): void {
+  if (REAL_AI.test(tryWithOf(copy, number)?.setUp ?? "")) setRealAi(copy, true);
 }
 
 const isCancelled = (entry: Entry): boolean => entry.cancelled;
@@ -302,6 +310,7 @@ export async function makeSituation(tools: {
     product.folder,
     product.tryIt.situation,
     {
+      ...closedEnv(tools.copy, process.env),
       ...addresses,
       FACTORY_TRY_CARD: String(tools.number),
       FACTORY_TRY_COMMIT: tools.commit,

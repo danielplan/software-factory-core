@@ -54,15 +54,3 @@ Traps met in NestJS servers, and what to do about them.
 - Several backends on one computer share one database server, each with
   databases of its own, rather than a server (or a container) each: they
   then never fight over a port.
-- **Give the product stand-ins the feature check can switch on.** The check
-  runs in a copy without the owner's keys, and a flow behind an AI service
-  or the code host cannot be clicked through without an answer. Where the
-  product talks to one, let it read one setting that swaps the real client
-  for a pretend one (the same pretend answers its tests use), and declare it
-  in `product.json`: `"standIns": { "about": "…", "env": { "PRETEND_AI": "1" } }`.
-  Never switch it on by default or by anything but that setting.
-  A feature behind sign-in needs a made-up login the check can use, since its copy has no account:
-  declare `"signIn": { "user": "…", "password": "…" }` inside `standIns`,
-  and let the product create that user itself when the stand-in setting is on (a seed step at start).
-  Add it in the card that builds the first feature behind sign-in.
-  An AI the copy reaches with no key of its own (such as the computer's signed-in `claude`) needs no pretend one: declare `realAi` (`about`, `how`) and the check uses it for real.

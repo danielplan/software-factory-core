@@ -23,7 +23,7 @@ step it is on while it starts, `GET /api/kobble/factory/try-it`):
    runs is checked against the branch's.
 2. **Its products, started the way the Try it step starts them** (`openScreens`
    in `builder/copy-servers.ts`, the one start; there is no second way): on the
-   copy's own ports, with the demo data, the stand-ins on and the real AI there.
+   copy's own ports, with the demo data, the stand-ins on, [closed](closed-copies.md) to the outside; the AI is real when the step's `set_up` says so.
    Every product is told whose version runs (`FACTORY_TRY_CARD`,
    `FACTORY_TRY_COMMIT`) and gets a home folder of its own
    (`SOFTWARE_FACTORY_HOME=<copy>-home`), so the owner's list of projects, app

@@ -18,6 +18,8 @@ the demo of its prototype setup, which the tests that cross parts run in.
   (`packages/server/src/environment/`), so they follow the kits. A file here
   that copies one of the starter's fails the tests. Orders starts with
   `pretend-orders.mjs` (no Docker, no database), so System can start it.
+  It shows the outside made up: `POST /api/orders` writes an email that is
+  read on `/api/outside`, and `POST /api/situation/sold-out` sells everything.
 - `prototype-start.mjs` starts the Shop's live prototype.
 - `live-export.json` is a made-up export of the live shop, to try the Signals
   page without a live app (see [the live export](../../docs/reference/live-export.md)).

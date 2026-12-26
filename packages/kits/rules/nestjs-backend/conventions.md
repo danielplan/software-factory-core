@@ -21,6 +21,7 @@ the core's checks refuse one that is not.
 | Checking input | **class-validator** classes through the global ValidationPipe (`class-validator`, `class-transformer`)                               | Nest's own way                                                                         |
 | Settings       | **@nestjs/config** (`@nestjs/config`)                                                                                                | every setting listed and checked at start-up                                           |
 | The database   | **Drizzle** with **PostgreSQL** (`drizzle-orm`, `drizzle-kit`, `pg`)                                                                 | typed queries and generated migrations, never SQL built from strings                   |
+| Email          | **Nodemailer** (`nodemailer`), over the SMTP server the settings name                                                                | sends through any provider, nothing to lock in                                         |
 | Transactions   | **nestjs-cls** with its Drizzle adapter (`nestjs-cls`, `@nestjs-cls/*`)                                                              | one transaction across services without passing it by hand                             |
 | Tests          | **Vitest** or Jest, with requests sent without opening a port (development only)                                                     | see How we test                                                                        |
 
@@ -36,6 +37,7 @@ src/
 │   ├─ <topic>.repository.ts the feature's database reads and writes
 │   └─ <topic>.rules.ts      pure business rules: no Nest, HTTP or database
 ├─ common/                   errors, settings, access decorators
+├─ outside/                  each outside service: the real one and its made-up twin
 ├─ database/                 connection, schema, health check
 ├─ setup-app.ts              Express settings shared by the server and the tests
 └─ main.ts                   start-up
@@ -126,10 +128,7 @@ with the owner's agreement.
 ## The starter
 
 A new NestJS backend starts as a copy of the kit's starter
-(`starters/nestjs-backend` in the kits): settings checked at start, a
-database connection with migrations, a health route, routes under `/api`
-with the access decorator and its guard, the refusal codes with their check,
-a made-up world with its check, a local database server, the checks above
-in `npm run verify` and a `BLUEPRINT.md`, without features or sign-in. Which
-database server it uses is a setting (`DATABASE_URL` in `.env`), the
+(`starters/nestjs-backend` in the kits): all of the above already wired, with
+a local database server and a `BLUEPRINT.md`, without features or sign-in.
+Which database server it uses is a setting (`DATABASE_URL` in `.env`), the
 product's or the company's decision, not the kit's.

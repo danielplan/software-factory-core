@@ -32,6 +32,7 @@ Behavior, code and checks. Test names refer to `packages/server/test/`.
 | [Sketch notes](sketch-notes.md)                                  | new, open                                                                                    |                |                      |
 | [The real environment](environment.md)                           | every factory's real, running copy of its product that cross-part tests use (Kobble's: Acme) | Factory        | `npm run acme`       |
 | [Prototypes and made-up worlds](prototypes.md)                   | Doodle's build, variants, the made-up world and its states                                   | Explorations   | `/explorations/<id>` |
+| [Closed copies](closed-copies.md)                                | Prototypes and trial copies reach only this computer; the AI made up; situations             | the core       | none                 |
 | [Prototype versions](prototype-versions.md)                      | Every version kept, going back, what Doodle knows                                            | Explorations   | `/explorations/<id>` |
 | [Bigger](prototype-bigger.md)                                    | A prototype over the board at a device's size                                                | Explorations   | `/explorations/<id>` |
 | [Its address](prototype-address.md)                              | A prototype keeps its address across a restart; Doodle can set it                            | Explorations   | `/explorations/<id>` |

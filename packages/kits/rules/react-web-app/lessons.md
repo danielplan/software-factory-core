@@ -52,18 +52,6 @@ Traps met in React web apps, and what to do about them.
 - Some embedded browsers (inside desktop apps) block service workers, so the
   prototype's pretend backend (MSW) cannot start there: open the prototype in
   a full browser.
-- **Give the product stand-ins the feature check can switch on.** The check
-  runs in a copy without the owner's keys, and a flow behind an AI service
-  or the code host cannot be clicked through without an answer. Where the
-  product talks to one, let it read one setting that swaps the real client
-  for a pretend one (the same pretend answers its tests use), and declare it
-  in `product.json`: `"standIns": { "about": "…", "env": { "PRETEND_AI": "1" } }`.
-  Never switch it on by default or by anything but that setting.
-  A feature behind sign-in needs a made-up login the check can use, since its copy has no account:
-  declare `"signIn": { "user": "…", "password": "…" }` inside `standIns`,
-  and let the product create that user itself when the stand-in setting is on (a seed step at start).
-  Add it in the card that builds the first feature behind sign-in.
-  An AI the copy reaches with no key of its own (such as the computer's signed-in `claude`) needs no pretend one: declare `realAi` (`about`, `how`) and the check uses it for real.
 - Every button that starts work which takes a while (saving, sending, merging)
   shows a spinner and takes no second press until it is done. Make the shared
   Button do it from the promise its click returns, so a hook or handler must
