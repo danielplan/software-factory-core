@@ -71,3 +71,12 @@
 - **A made-up page must keep what was done to it.** An eval page whose deleted
   data came back on reload was rightly called broken; the fault was the page's
   ([card 1041](../../../factory/runs/issue-1041-try-its-word-decides.md)).
+- **Expo builds the `.env` files into the app, not only what its program was
+  told** (#995). Settings given to `expo start` in its environment reach the
+  bundle beside the files' values, which stay in it. To change what a copy's app
+  gets, also write the copy's own `.env.development.local`. Only a real start
+  and a look into the bundle showed this; the tests of the settings passed.
+- **A real Try it of a scratch project inside a copy needs a port place of its
+  own** (#995): `KOBBLE_COPY_PLACES` in `factory/scratch/`, with a high number
+  holding the try folder. Without it the trial takes the copy's own ports and
+  refuses to start beside the copy's running products.

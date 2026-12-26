@@ -6,7 +6,7 @@ import type { Part } from "@software-factory/core";
 import { newPartLight, phoneOf } from "@software-factory/launcher";
 import { resolve } from "node:path";
 
-import { lanAddress } from "../../../app/reach.ts";
+import { lanAddress } from "../../../lan-address.ts";
 import { type Qr, qrOf } from "../../../qr.ts";
 import type { Started } from "../builder/copy-servers.ts";
 import { needsOwnBuild } from "./expo-go.ts";

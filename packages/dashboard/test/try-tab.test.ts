@@ -88,11 +88,11 @@ test("a phone app's tab stays, with the phone's address and the web version", ()
 });
 
 test("the web version's address is this computer's for a device on the network", () => {
-  const url = "http://127.0.0.1:20099/orders";
+  const url = "https://127.0.0.1:20099/orders";
   assert.equal(webAddress(url, "127.0.0.1"), url);
   assert.equal(webAddress(url, "localhost"), url);
   assert.equal(
-    webAddress(url, "192.168.1.5"),
-    "http://192.168.1.5:20099/orders",
+    webAddress(url, "kobble.local"),
+    "https://kobble.local:20099/orders",
   );
 });
