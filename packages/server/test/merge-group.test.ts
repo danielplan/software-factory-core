@@ -163,3 +163,18 @@ test("main moved by another computer while they were tested: again from the newe
   assert.equal(stage.trees.length, 3);
   assert.equal(await mainTree(stage.folder), stage.trees[2]);
 });
+
+test("cards with no working copy on this computer are still tested together", async () => {
+  const stage = await waiting();
+  const git = (...args: string[]) =>
+    run("git", ["-C", join(stage.folder, "project"), ...args]);
+  const listed = await git("worktree", "list", "--porcelain");
+  for (const line of listed.split("\n")) {
+    const path = /^worktree (.*card-[345])$/.exec(line)?.[1];
+    if (path) await git("worktree", "remove", "--force", path);
+  }
+  await through(stage);
+
+  assert.deepEqual(stages(stage), ["done", "done", "done", "done"]);
+  assert.equal(stage.trees.length, 2);
+});

@@ -26,6 +26,14 @@ export async function openOnly(
   return open;
 }
 
+// The card's working copy on its branch, made when this computer has none
+// (merged by hand, built elsewhere): the group is put together in it.
+export async function groupCopy({ options }: MergeParts, number: number) {
+  const copy = await options.copies.build(number);
+  await copy.prepareSharedBranch(branchOf(number));
+  return copy;
+}
+
 // Each card that clashes with main is settled on its own branch.
 export async function settleClashes(
   parts: MergeParts,
@@ -34,7 +42,7 @@ export async function settleClashes(
 ): Promise<{ members: BoardCard[] } | { retryAt: Date }> {
   const last = members.at(-1);
   if (!last) return { members };
-  const copy = await parts.options.copies.build(last.number);
+  const copy = await groupCopy(parts, last.number);
   const base = await parts.options.codeHost.baseBranch();
   await fetch(copy.path);
   const stopIfAsked = () => {

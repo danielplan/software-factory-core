@@ -27,7 +27,7 @@ import { cardClaim, claimAll } from "./job-claims.ts";
 import { noteLeft, noteMerged, noteStopped } from "./group-notes.ts";
 import type { GroupRan, MergeJob } from "./merge-queue.ts";
 import type { MergeParts, MergeWatch } from "./merge-run.ts";
-import { openOnly, settleClashes } from "./group-members.ts";
+import { groupCopy, openOnly, settleClashes } from "./group-members.ts";
 import { TakenOver } from "./owned.ts";
 import { waitedOn } from "./stopped-step.ts";
 import { Paused, pauseOf } from "./usage-limit.ts";
@@ -164,7 +164,7 @@ class Group {
   private async rounds(members: BoardCard[]): Promise<GroupRan> {
     const last = members.at(-1);
     if (!last) return this.alone(members);
-    const copy = await this.parts.options.copies.build(last.number);
+    const copy = await groupCopy(this.parts, last.number);
     const { options, now } = this.parts;
     this.records = members.flatMap((card) =>
       options.runs
