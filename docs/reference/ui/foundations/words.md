@@ -18,5 +18,5 @@
 - Long text wraps, it is never cut off.
 - No middle dot between words: use a space and a lighter weight, or a sentence.
 - An explanation sits inside its picture, not in a caption below.
-- The same thing has the same name everywhere: Signals, Explorations, Factory, Releases, Personas; hand off, dismiss, explore.
+- The same thing has the same name everywhere: Signals, Planning, Factory, Testing, Shipping; hand off, dismiss, explore. (An item in Planning is still an exploration.)
 - Every word comes in three languages: [languages](../../languages.md).

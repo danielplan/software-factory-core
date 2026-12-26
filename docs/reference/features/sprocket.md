@@ -18,7 +18,7 @@ While Kobble is set up, the same bar is the setup coach's: it says what the
 coach does, and opened it holds that conversation ([setup](setup.md)).
 
 - **Taking people somewhere** needs no yes: `go_to` a page, or what is open
-  in it (`/explorations/X-3`). Every hand-off also takes them where that kobold
+  in it (`/planning/X-3`). Every hand-off also takes them where that kobold
   works.
 - **Handing work on** always does: Sprocket says back in a line what it will
   hand to whom, and hands it on once they agree, only once.
@@ -37,7 +37,8 @@ coach does, and opened it holds that conversation ([setup](setup.md)).
   sends it on its own when it finds it while helping, and when asked, and
   says so in one line with the link; a post that says the same gets a 👍
   instead. The team's names, paths and secrets are taken out first. Where
-  the team switched Kobble's problems off (Retrospectives), it asks first.
+  the team switched Kobble's problems off (Settings, Looking back), it asks
+  first.
 - **A release and a setting** stay the team's to do on their page:
   Sprocket takes them there and says what to press.
 - **Something Kobble cannot do**, which would be an extension, is handed on
@@ -75,14 +76,14 @@ would do, Sprocket says so and takes them to the Marketplace.
 | Testing      | `start_test`                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | Signals      | `send_signal` (to the builder or Doodle), `list_new_signals`; buttons `dismiss_signal`, `sort_signals`                                                                                                                                                                                                                                                                                                                               |
 | Factory      | `look_at_card` (the card, and on its branch the commits, changed files and run file), `answer_card` (the agreed answer on a stuck card); `move_card`, `clear_stuck_mark`, `comment_on_card` where the board and the tracker disagree; buttons `pause_card`, `resume_card`, `back_to_todo`, `take_back_card`, `close_card`, `merge_card`, `resolve_conflict`, `ask_for_change`, `set_card_type`, `read_board_again`, `switch_builder` |
-| Releases     | what Sprocket should know about releases                                                                                                                                                                                                                                                                                                                                                                                             |
+| Releases     | what Sprocket should know about shipping                                                                                                                                                                                                                                                                                                                                                                                             |
 
 A team's own extension can bring Sprocket a guide (`"agent": "support"`).
 
 **New persona** and **New exploration** open Sprocket's conversation instead
 of a form. A persona Sprocket proposes shows in the conversation as its own card,
 the way Coval shows a change: a head ("Persona to add"), the persona exactly
-as the Personas page will show it (kobold, first name, who they are and
+as the Testing page will show it (kobold, first name, who they are and
 where, about), and a strip with **Add** and **Change something** that, once
 answered, says whether it was added. Sprocket writes it as a `persona` block
 (name, place, about). A persona always has a made-up first name, never a
