@@ -16,7 +16,7 @@ export const releases: PageModule = {
       sidebar: {
         group: "work",
         icon: <Tag aria-hidden />,
-        color: "var(--build)",
+        color: "var(--stage-shipping)",
       },
     },
   ],

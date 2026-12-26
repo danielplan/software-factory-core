@@ -8,6 +8,7 @@ import {
   type KobblePersona,
   type KobbleSignal,
   type KobbleStore,
+  peopleOf,
   type PersonaTest,
   type TestStep,
 } from "@software-factory/core";
@@ -30,6 +31,11 @@ export type TestRow = {
   id: string;
   title: string;
   persona: TestPersona | null;
+  // Everyone in it, the first one first.
+  people: TestPersona[];
+  // What the team wanted to find out, and the answer the days gave.
+  question: string | null;
+  answer: string | null;
   status: PersonaTest["status"];
   on: string;
   started: string | null;
@@ -50,8 +56,14 @@ export type TestMoment = TestStep & {
 
 export type TestPage = {
   test: TestRow & {
-    story: string;
-    dayTitles: string[];
+    // Each person's story, the titles of their days and the day they got
+    // stuck on.
+    stories: {
+      persona: string;
+      story: string;
+      dayTitles: string[];
+      stuck: number | null;
+    }[];
     errors: { day: number; text: string }[];
   };
   moments: TestMoment[];
@@ -96,13 +108,18 @@ function rowOf(
     id: test.id,
     title: test.title,
     persona: personaOf(personas.find((one) => one.id === test.persona)),
+    people: peopleOf(test).flatMap(
+      (one) => personaOf(personas.find((p) => p.id === one.persona)) ?? [],
+    ),
+    question: test.question ?? null,
+    answer: test.answer ?? null,
     status: test.status,
     on: test.on,
     started: test.started,
     ended: test.ended,
     doing: test.doing ?? null,
     problem: test.problem,
-    days: test.days.length,
+    days: Math.max(...peopleOf(test).map((one) => one.days.length)),
     stuck: test.stuck ?? null,
     moments: test.steps.map((step, index) => kindAt(step, index + 1, filed)),
     counts: {
@@ -121,20 +138,22 @@ export function testsNow(
   return store
     .all("tests")
     .filter(going)
-    .flatMap((test) => {
-      const persona = personas.find((one) => one.id === test.persona);
-      if (!persona) return [];
-      return [
-        {
-          id: test.id,
-          persona: persona.id,
-          name: persona.name,
-          face: faceOf(persona),
-          status: test.status,
-          doing: test.doing ?? null,
-        },
-      ];
-    });
+    .flatMap((test) =>
+      peopleOf(test).flatMap(({ persona: id }) => {
+        const persona = personas.find((one) => one.id === id);
+        if (!persona) return [];
+        return [
+          {
+            id: test.id,
+            persona: persona.id,
+            name: persona.name,
+            face: faceOf(persona),
+            status: test.status,
+            doing: test.doing ?? null,
+          },
+        ];
+      }),
+    );
 }
 
 // Every test, the last one first, and the personas there are (to start
@@ -166,8 +185,12 @@ export function testPage(
   return {
     test: {
       ...rowOf(test, personas, signals),
-      story: test.story,
-      dayTitles: test.days.map((day) => day.title),
+      stories: peopleOf(test).map((one) => ({
+        persona: one.persona,
+        story: one.story,
+        dayTitles: one.days.map((day) => day.title),
+        stuck: one.stuck ?? null,
+      })),
       errors: test.errors ?? [],
     },
     moments: test.steps.map((step, index) => ({

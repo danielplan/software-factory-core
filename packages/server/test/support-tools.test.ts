@@ -112,7 +112,7 @@ test("Sprocket hands work on to the other kobolds and takes the person there, or
             idea: "Bakers run out of flour before they reorder.",
           },
         ],
-        ["go_to", { place: "/releases" }],
+        ["go_to", { place: "/shipping" }],
         ["go_to", { place: "somewhere else" }],
         ["tell_doodle", { exploration: "X-1", words: "Keep it to one tap." }],
         ["send_signal", { id: "S-0002", to: "doodle" }],
@@ -162,18 +162,18 @@ test("Sprocket hands work on to the other kobolds and takes the person there, or
     );
     assert.equal(view.joined?.exploration, idea.id);
     assert.equal(view.joined.n, 1);
-    assert.match(answers[3] ?? "", /now at \/releases/);
+    assert.match(answers[3] ?? "", /now at \/shipping/);
     assert.match(answers[4] ?? "", /not a place in Kobble/);
     assert.match(
       answers[5] ?? "",
-      /Told Doodle\. They are now at \/explorations\/X-1/,
+      /Told Doodle\. They are now at \/planning\/X-1/,
     );
     assert.equal(store.get("signals", "S-0002")?.status, "explored");
     // The page follows each move once: the last one, counted.
     const { went } = view;
     assert.ok(went);
     assert.equal(went.n, 3);
-    assert.match(went.to, /^\/explorations\/X-\d+$/);
+    assert.match(went.to, /^\/planning\/X-\d+$/);
   } finally {
     staged.session.close();
     staged.server.close();

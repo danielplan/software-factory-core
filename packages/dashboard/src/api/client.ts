@@ -33,19 +33,14 @@ export type {
   SyncView,
 } from "./schemas/signals.ts";
 export type {
-  PersonaPage as KobblePersonaPage,
-  PersonaRow,
-} from "./schemas/personas.ts";
-export type {
-  TestDraft,
   TestMoment,
   TestPage,
   TestPersona,
+  TestPlan,
   TestRow,
 } from "./schemas/testing.ts";
 export type { TestNow } from "./schemas/signals.ts";
 export type { ReleasesView } from "./schemas/releases.ts";
-export type { Finding, RetrospectivesView } from "./schemas/retrospectives.ts";
 export type { FactoryCard, FactoryView } from "./schemas/factory.ts";
 export type {
   ExplorationPage,

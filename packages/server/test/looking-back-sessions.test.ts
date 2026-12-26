@@ -15,7 +15,7 @@ import {
   sessionFolders,
   sessionsFolderOf,
   sessionsOf,
-} from "../src/extensions/retrospectives/traces.ts";
+} from "../src/extensions/factory/looking-back/traces.ts";
 
 // Which of the Claude Code sessions in a copy belong to a card's run: the
 // ones that began while it lasted, on its card's branch.

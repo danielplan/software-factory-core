@@ -6,6 +6,8 @@ import {
   noPageWhy,
   PAGES,
   personaPath,
+  movedTo,
+  pagePath,
   placeOf,
   placeShown,
   testingPath,
@@ -15,9 +17,12 @@ import {
 // shows; the page reads it from the path, never from a #.
 
 test("a persona has its own address", () => {
-  assert.deepEqual(placeOf("/personas/mia"), { page: "personas", open: "mia" });
-  assert.equal(personaPath(), "/personas");
-  assert.equal(personaPath("gift buyer"), "/personas/gift%20buyer");
+  assert.deepEqual(placeOf("/testing/persona/mia"), {
+    page: "testing",
+    open: "persona/mia",
+  });
+  assert.equal(personaPath(), "/testing");
+  assert.equal(personaPath("gift buyer"), "/testing/persona/gift%20buyer");
 });
 
 test("Testing has its tests and a new test at their own addresses", () => {
@@ -27,13 +32,15 @@ test("Testing has its tests and a new test at their own addresses", () => {
   });
   assert.equal(testingPath(), "/testing");
   assert.equal(testingPath({ test: "T-0001" }), "/testing/T-0001");
-  assert.equal(testingPath({ new: null }), "/testing/new");
-  assert.equal(testingPath({ new: "gift buyer" }), "/testing/new/gift%20buyer");
+  assert.equal(
+    testingPath({ with: "gift buyer" }),
+    "/testing?with=gift%20buyer",
+  );
 });
 
 test("each page's normal address opens that page, with what is open in it", () => {
   for (const page of PAGES)
-    assert.deepEqual(placeOf(`/${page}`), { page, open: null });
+    assert.deepEqual(placeOf(pagePath(page)), { page, open: null });
   assert.deepEqual(placeOf("/explore/X-17"), { page: "explore", open: "X-17" });
   assert.deepEqual(placeOf("/build"), { page: "build", open: null });
   assert.deepEqual(placeOf("/explore/"), { page: "explore", open: null });
@@ -68,7 +75,7 @@ test("the page of an extension that is not installed has no place", () => {
   const pages = [{ id: "explore" }];
   const shown = (path: string) => placeShown(placeOf(path), pages, []);
   assert.deepEqual(shown("/explore/X-1"), { page: "explore", open: "X-1" });
-  assert.equal(shown("/personas/mia"), null);
+  assert.equal(shown("/testing/persona/mia"), null);
   assert.deepEqual(shown("/settings/updates"), {
     page: "settings",
     open: "updates",
@@ -80,7 +87,7 @@ test("the page of an extension that is not installed has no place", () => {
 
 test("a missing page says why: its extension is gone, or the link may be wrong", () => {
   const pages = [{ id: "explore" }];
-  assert.equal(noPageWhy("/personas/mia", pages), "extension");
+  assert.equal(noPageWhy("/testing", pages), "extension");
   assert.equal(noPageWhy("/team/board", pages), "extension");
   assert.equal(noPageWhy("/nowhere", pages), "link");
   assert.equal(noPageWhy("/explore/X-999", pages), "link");
@@ -90,10 +97,32 @@ test("a missing page says why: its extension is gone, or the link may be wrong",
 test("an address is the page's name in the sidebar, and the old one still finds it", () => {
   for (const [address, page] of [
     ["/factory", "build"],
+    ["/planning", "explore"],
     ["/explorations", "explore"],
+    ["/shipping", "releases"],
+    ["/releases", "releases"],
     ["/marketplace", "extensions"],
     ["/build", "build"],
   ] as const)
     assert.equal(placeOf(address)?.page, page);
   assert.equal(cardPath(12), "/factory?open=12");
+});
+
+test("old addresses lead to the new places, also with an id behind them", () => {
+  for (const [old, to] of [
+    ["/explorations", "/planning"],
+    ["/explorations/X-3", "/planning/X-3"],
+    ["/explore/X-3", "/planning/X-3"],
+    ["/releases", "/shipping"],
+    ["/releases/0.3.0", "/shipping/0.3.0"],
+    ["/retrospectives", "/factory"],
+    ["/retrospectives/R-0001", "/factory"],
+    ["/personas", "/testing"],
+    ["/personas/mia", "/testing/persona/mia"],
+    ["/personas/mia/tests", "/testing/persona/mia"],
+    ["/personas/mia/tests/T-0002", "/testing/T-0002"],
+  ] as const)
+    assert.equal(movedTo(old), to);
+  assert.equal(movedTo("/testing"), null);
+  assert.equal(movedTo("/constructor"), null);
 });

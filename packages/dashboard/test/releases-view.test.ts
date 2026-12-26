@@ -39,8 +39,8 @@ const ready = (over: Partial<Ready["coming"]>, last: string | null): Ready => ({
 });
 
 test("the page is in the menu's address list and has its words", () => {
-  assert.deepEqual(placeOf("/releases"), { page: "releases", open: null });
-  assert.equal(ENGLISH("shell.pages.releases"), "Releases");
+  assert.deepEqual(placeOf("/shipping"), { page: "releases", open: null });
+  assert.equal(ENGLISH("shell.pages.releases"), "Shipping");
   assert.equal(
     ENGLISH("releases.releaseNow", { number: "1.4.3" }),
     "Release 1.4.3",

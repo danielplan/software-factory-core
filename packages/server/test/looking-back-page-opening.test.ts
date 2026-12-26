@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { sessionDigest } from "../src/extensions/retrospectives/traces.ts";
+import { sessionDigest } from "../src/extensions/factory/looking-back/traces.ts";
 
 // The digest cut a refused page opening off before it said why (#722).
 test("a page the browser would not open keeps its whole reason in the digest", () => {

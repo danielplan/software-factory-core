@@ -21,7 +21,7 @@
   },
   "where": {
     "support": "Jede Seite, in der Leiste unten",
-    "explorer": "Erkundungen, auf dem Board und im Gespräch daneben",
+    "explorer": "Planung, auf dem Board und im Gespräch daneben",
     "builder": "Factory, auf der Karte, an der er arbeitet",
     "tester": "Testing, bei jedem Test",
     "sorter": "Signale, sobald sie hereinkommen"

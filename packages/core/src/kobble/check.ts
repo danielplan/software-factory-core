@@ -4,6 +4,7 @@
 // situations (situations.ts), with the situation each persona names. Each
 // problem starts with where it is.
 
+import { peopleOf } from "./persona-tests.ts";
 import { existsSync } from "node:fs";
 
 import { findProducts } from "../products/find-products.ts";
@@ -77,7 +78,7 @@ function recordProblems(store: KobbleStore, products: Product[]): string[] {
     })),
     ...tests.map((one) => ({
       where: `tests/${one.id}.json`,
-      personas: [one.persona],
+      personas: peopleOf(one).map((person) => person.persona),
       missing: [],
     })),
   ];

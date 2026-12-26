@@ -71,10 +71,10 @@
   },
   "stages": {
     "build": "Fabbrica",
-    "explore": "Esplorazioni",
+    "explore": "Pianificazione",
     "signals": "Segnali",
     "done": "Fatto",
-    "release": "Release"
+    "release": "Rilascio"
   },
   "blocks": {
     "status": "Stato del prodotto",
@@ -100,7 +100,7 @@
       "about": "La bacheca dove il lavoro viene costruito, da fare a fatto."
     },
     "explorations": {
-      "name": "Esplorazioni",
+      "name": "Pianificazione",
       "about": "Esplora un'idea con il kobold prima di costruire qualcosa."
     },
     "signals": {
@@ -116,7 +116,7 @@
       "about": "Le personas vivono qualche giorno nell'app e ti dicono cosa non va."
     },
     "releases": {
-      "name": "Release",
+      "name": "Rilascio",
       "about": "Numeri e note per ogni release del tuo prodotto."
     },
     "github": {
@@ -130,10 +130,6 @@
     "local": {
       "name": "Questo computer",
       "about": "Schede e codice tenuti solo su questo computer, senza nessun account."
-    },
-    "retrospectives": {
-      "name": "Retrospettive",
-      "about": "Ripercorre come è stata costruita ogni card e segnala ciò che è andato storto."
     }
   },
   "staysIn": {

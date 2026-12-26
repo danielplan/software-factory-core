@@ -21,7 +21,7 @@
   },
   "where": {
     "support": "Every page, in the bar at the bottom",
-    "explorer": "Explorations, on the board and in the talk beside it",
+    "explorer": "Planning, on the board and in the talk beside it",
     "builder": "Factory, on the card it works on",
     "tester": "Testing, on each test",
     "sorter": "Signals, as they arrive"

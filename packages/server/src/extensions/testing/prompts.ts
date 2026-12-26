@@ -1,6 +1,6 @@
-// What Mimic is asked in each part of a test, and how its answers are read:
-// the story and the days (Part 0), one day lived as the persona (Part 1),
-// and the analyst's signals (Part 2). The method is the persona-test skill.
+// What Mimic is asked while a test runs, and how its answers are read: one
+// day lived as the persona (Part 1) and the analyst's signals (Part 2). The
+// plan (Part 0) is plan.ts. The method is the persona-test skill.
 
 import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
@@ -15,23 +15,12 @@ import type {
 import { skillsFolder } from "@software-factory/skills";
 import { z } from "zod";
 
-import { type App, TestProblem } from "../../kobble/browser.ts";
+import { TestProblem } from "../../kobble/browser.ts";
 import type { NewSignal } from "../../plugs/signals.ts";
-import { Refused } from "../../refused.ts";
-import type { TestDraft } from "./new-test.ts";
 
 export const daySchema = z.object({
   title: z.string(),
   situations: z.array(z.string().trim().min(1)).min(1),
-});
-
-const draftSchema = z.object({
-  app: z.string().nullable().optional(),
-  title: z.string().trim().min(1),
-  story: z.string().trim().min(1),
-  locale: z.string().nullable().optional(),
-  timeZone: z.string().nullable().optional(),
-  days: z.array(daySchema).min(1),
 });
 
 const diarySchema = z.object({
@@ -51,6 +40,8 @@ const diarySchema = z.object({
 });
 
 const findingsSchema = z.object({
+  // What the days answered to the team's question; null: they did not.
+  answer: z.string().trim().nullable().optional(),
   signals: z.array(
     z.object({
       type: z.enum(["bug", "idea", "question"]),
@@ -89,46 +80,34 @@ const STEP_LINE = /^Step (\d+):(.*)$/gm;
 
 const lines = (items: string[]) => items.map((one) => `- ${one}`).join("\n");
 
-// Part 0: who the persona is, the apps there are and their tests before.
-export function draftPrompt(
-  persona: KobblePersona,
-  apps: App[],
-  before: string[],
-): string {
-  const listed = apps.map((app) => `${app.id}: ${app.name}, ${app.does}`);
-  return [
-    "Part 0: write the story and the days.",
-    who(persona),
-    apps.length > 0 ? `The apps:\n${lines(listed)}` : "There is one app.",
-    before.length > 0
-      ? `Their tests before:\n${lines(before)}`
-      : "This is their first test.",
-  ].join("\n\n");
-}
-
 // Part 1: one day, with the story, what happens in it, what they did on
 // the days before, and where the app runs.
 export function dayPrompt(today: {
-  test: PersonaTest;
+  story: string;
+  // How many days this person lives.
+  of: number;
   persona: KobblePersona;
   app: string;
   // The folder the screenshots go to, as a whole path: the browser saves
   // a bare name beside the agent's own folder, not there.
   shots: string;
   number: number;
+  // Which person of the test, from 0: their pictures have their own names.
+  person: number;
   day: TestDay;
   before: TestStep[];
 }): string {
-  const { test, persona, app, shots, number, day, before } = today;
-  const name = `d${String(number)}`;
+  const { story, of, persona, app, shots, number, day, before } = today;
+  const own = today.person > 0 ? `p${String(today.person + 1)}-` : "";
+  const name = `${own}d${String(number)}`;
   const where = join(shots, `${name}-<step>.png`);
   const kind = day.title ? `: ${day.title}` : "";
   const done = before.map((step) => `Day ${String(step.day)}: ${step.did}`);
   return [
     "Part 1: live the day as the persona.",
     who(persona),
-    `Your story:\n${test.story}`,
-    `Day ${String(number)} of ${String(test.days.length)}${kind}. What happens:\n${lines(day.situations)}`,
+    `Your story:\n${story}`,
+    `Day ${String(number)} of ${String(of)}${kind}. What happens:\n${lines(day.situations)}`,
     before.length > 0
       ? `What you did on the days before:\n${lines(done)}`
       : "This is your first day with the app.",
@@ -136,11 +115,11 @@ export function dayPrompt(today: {
   ].join("\n\n");
 }
 
-// Part 2: the diary of all the days, its moments numbered from 1, and the
-// requests that failed meanwhile ("Moment 5: POST … → 400: …").
+// Part 2: the diary of all the days of everyone, its moments numbered from
+// 1, and the requests that failed meanwhile ("Moment 5: POST … → 400: …").
 export function analystPrompt(
   test: PersonaTest,
-  persona: KobblePersona,
+  people: { persona: KobblePersona; story: string }[],
   steps: TestStep[],
   failed: string[] = [],
 ): string {
@@ -149,8 +128,15 @@ export function analystPrompt(
   );
   return [
     "Part 2: the analyst.",
-    who(persona),
-    `Their story:\n${test.story}`,
+    ...people.map(
+      ({ persona, story }) =>
+        `${who(persona)}\nTheir story (persona ${persona.id}):\n${story}`,
+    ),
+    ...(test.question
+      ? [
+          `The team wanted to find out: ${test.question}\nAdd \`answer\`: one sentence from what the diary shows, or null when the days did not show it.`,
+        ]
+      : []),
     `The diary, its moments numbered from 1 over all the days:\n${JSON.stringify({ steps }, null, 2)}`,
     errors.length > 0
       ? `What the browser reported as errors meanwhile:\n${lines(errors)}`
@@ -161,36 +147,19 @@ export function analystPrompt(
   ].join("\n\n");
 }
 
-// Mimic's story and days, with the app it chose (the first when it named
-// none there is).
-export function draftOf(said: string, apps: App[]): TestDraft {
-  const draft = answerOf(said, draftSchema, "story", Refused);
-  const app = apps.find((one) => one.id === draft.app) ?? apps[0];
-  return {
-    title: draft.title,
-    story: draft.story,
-    days: draft.days,
-    product: app?.id ?? null,
-    app: app?.name ?? null,
-    locale: draft.locale ?? null,
-    timeZone: draft.timeZone ?? null,
-  };
-}
-
 // The analyst's signals, each at its moment when the diary has it; a bug
 // with how to reproduce it, when there is a recording.
 export function findingsOf(
   said: string,
   of: {
     test: PersonaTest;
-    persona: KobblePersona;
     steps: TestStep[];
     at: string;
     repro?: (moment: number) => Repro | null;
   },
-): NewSignal[] {
-  const { signals } = answerOf(said, findingsSchema, "signals");
-  return signals.map((signal) => {
+): { signals: NewSignal[]; answer: string | null } {
+  const read = answerOf(said, findingsSchema, "signals");
+  const signals = read.signals.map((signal): NewSignal => {
     const step = signal.step ? of.steps[signal.step - 1] : undefined;
     const repro =
       signal.type === "bug" && step && signal.step
@@ -201,7 +170,7 @@ export function findingsOf(
       source: "test" as const,
       sourceId: null,
       customer: null,
-      persona: of.persona.id,
+      persona: step?.persona ?? of.test.persona,
       at: of.at,
       text: signal.text,
       status: "new" as const,
@@ -212,6 +181,7 @@ export function findingsOf(
       to: null,
     };
   });
+  return { signals, answer: of.test.question ? read.answer || null : null };
 }
 
 // The persona-test skill, as the agents read it.

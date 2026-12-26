@@ -26,7 +26,7 @@ import type { ExplorationPrototypes } from "./prototypes.ts";
 
 export const extension = defineExtension({
   id: "explorations",
-  name: "Explorations",
+  name: "Planning",
   about: "Explore an idea before building.",
   core: true,
   needs: ["factory"],
@@ -42,7 +42,7 @@ export const extension = defineExtension({
   stages: [
     {
       id: "explore",
-      name: "Explorations",
+      name: "Planning",
       after: ["signals"],
       before: ["build", "done"],
     },

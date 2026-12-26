@@ -131,7 +131,7 @@ function pressing(on: boolean | null) {
   const pressed: { route: string; body: unknown }[] = [];
   const press: Press = (route, body) => {
     pressed.push({ route, body });
-    if (route === "GET /api/kobble/retrospectives")
+    if (route === "GET /api/kobble/looking-back")
       return on === null
         ? Promise.reject(new Error("not there"))
         : Promise.resolve({ sendToKobble: on });
@@ -153,9 +153,15 @@ const input = {
   expected: "",
 };
 
-test("Sprocket sends on its own while sending is on, or when nobody chose, and says where", async () => {
-  for (const on of [true, null]) {
-    const { press, pressed } = pressing(on);
+test("Sprocket sends on its own only while sending is on, and says where", async () => {
+  const unknown = pressing(null);
+  const held = await sendToKobble(unknown.press).run({
+    ...input,
+    asked: false,
+  });
+  assert.match(held.said, /switched off/);
+  {
+    const { press, pressed } = pressing(true);
     const done = await sendToKobble(press).run({ ...input, asked: false });
     assert.match(done.said, /Sent to Kobble as #90/);
     assert.match(done.said, /https:\/\/example\.test\/90/);

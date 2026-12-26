@@ -72,7 +72,7 @@
     "fixed": "{{id}} è in Da fare della fabbrica",
     "dismissed": "Scartato",
     "added": "Aggiunto a {{id}}",
-    "waiting": "{{id}} aspetta in Esplorazioni"
+    "waiting": "{{id}} aspetta in Pianificazione"
   },
   "form": {
     "needed": "Scrivi qualcosa qui.",

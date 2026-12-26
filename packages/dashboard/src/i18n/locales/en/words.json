@@ -71,7 +71,7 @@
     "fixed": "{{id}} is in the factory's To do",
     "dismissed": "Dismissed",
     "added": "Added to {{id}}",
-    "waiting": "{{id}} is waiting in Explorations"
+    "waiting": "{{id}} is waiting in Planning"
   },
   "form": {
     "needed": "Write something here.",

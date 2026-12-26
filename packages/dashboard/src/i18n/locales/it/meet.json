@@ -21,7 +21,7 @@
   },
   "where": {
     "support": "Ogni pagina, nella barra in basso",
-    "explorer": "Esplorazioni, sulla lavagna e nella chat accanto",
+    "explorer": "Pianificazione, sulla lavagna e nella chat accanto",
     "builder": "Factory, sulla scheda su cui lavora",
     "tester": "Test, su ogni test",
     "sorter": "Segnali, man mano che arrivano"

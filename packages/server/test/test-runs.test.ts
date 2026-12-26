@@ -319,7 +319,7 @@ test("a test needs a persona and what happens on their days; one at a time for e
     () => runs.start({ persona: "mia", days: [] }),
     /Say what happens to the persona on their days\./,
   );
-  assert.throws(() => runs.start("nonsense"), /There is no persona “”\./);
+  assert.throws(() => runs.start("nonsense"), /Say who is tested/);
   const one = runs.start({ persona: "mia", task: "Pay" });
   // A task alone is a test of one day, titled by it, with who they are as
   // the story.

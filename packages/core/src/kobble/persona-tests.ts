@@ -21,6 +21,9 @@ export const testStepSchema = z.strictObject({
   asExpected: z.boolean(),
   note: z.string().optional(),
   shot: z.string().nullable().optional(),
+  // Who lived this moment, in a test of several people; absent: the test's
+  // first persona.
+  persona: fileId.optional(),
 });
 
 // A day of a test: what kind of day it is ("Monday evening", "An ordinary
@@ -29,6 +32,16 @@ export const testStepSchema = z.strictObject({
 export const testDaySchema = z.strictObject({
   title: z.string(),
   situations: z.array(text).min(1),
+});
+
+// Someone else in the same test, with their own story and days.
+export const testPersonSchema = z.strictObject({
+  persona: fileId,
+  story: z.string(),
+  days: z.array(testDaySchema).min(1),
+  locale: z.string().nullable().optional(),
+  timeZone: z.string().nullable().optional(),
+  stuck: z.number().int().positive().nullable().optional(),
 });
 
 // A test: a persona lives a few days in the app, following a story written
@@ -43,6 +56,13 @@ export const personaTestSchema = z.preprocess(
     title: text,
     story: z.string(),
     days: z.array(testDaySchema).min(1),
+    // Others who live their own days in the same test (persona, story and
+    // days above are the first one's).
+    others: z.array(testPersonSchema).optional(),
+    // What the team wanted to find out, and what the days answered; an
+    // answer of null: the days did not show it.
+    question: z.string().optional(),
+    answer: z.string().nullable().optional(),
     // What it ran on: the app as it is now (main), or a prototype's branch.
     on: z.union([z.literal("main"), z.string().regex(PROTOTYPE_BRANCH)]),
     // The product (app) it tried, when the factory has more than one; none
@@ -75,3 +95,18 @@ export const personaTestSchema = z.preprocess(
 export type PersonaTest = z.infer<typeof personaTestSchema>;
 export type TestStep = z.infer<typeof testStepSchema>;
 export type TestDay = z.infer<typeof testDaySchema>;
+export type TestPersonDays = z.infer<typeof testPersonSchema>;
+
+// Everyone in a test, the first one first.
+export function peopleOf(
+  test: Pick<
+    PersonaTest,
+    "persona" | "story" | "days" | "others" | "locale" | "timeZone" | "stuck"
+  >,
+): TestPersonDays[] {
+  const { persona, story, days, locale, timeZone, stuck } = test;
+  return [
+    { persona, story, days, locale, timeZone, stuck },
+    ...(test.others ?? []),
+  ];
+}

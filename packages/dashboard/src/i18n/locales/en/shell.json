@@ -8,19 +8,16 @@
     "home": "Home",
     "system": "System",
     "signals": "Signals",
-    "explore": "Explorations",
+    "explore": "Planning",
     "build": "Factory",
     "testing": "Testing",
-    "releases": "Releases",
-    "personas": "Personas",
+    "releases": "Shipping",
     "extensions": "Marketplace",
     "settings": "Settings",
-    "team": "Your team",
-    "retrospectives": "Retrospectives"
+    "team": "Your team"
   },
   "groups": {
     "work": "Work",
-    "customers": "Customers",
     "team": "Your team"
   },
   "openMenu": "Open the menu",

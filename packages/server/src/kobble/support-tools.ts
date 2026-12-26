@@ -49,13 +49,13 @@ const OWN_PAGES = [
 const SHOWN_PAGES = ["home", "system", "extensions", "settings"];
 
 // A place in Kobble: one of its pages (Kobble's own, or one an installed
-// extension brings), or something open in it (/explore/X-3).
+// extension brings), or something open in it (/planning/X-3).
 export function placeIn(to: string, pages: string[]): string {
   const place = to.trim();
   const page = /^\/([a-z-]+)(\/[\w.~%/-]*)?$/.exec(place)?.[1];
   if (!page || ![...OWN_PAGES, ...pages].includes(page))
     throw new Refused(
-      `“${to}” is not a place in Kobble now: say a page that is there, like /home or /settings, or /explore/<id> while Explorations is installed.`,
+      `“${to}” is not a place in Kobble now: say a page that is there, like /home or /settings, or /planning/<id> while Planning is installed.`,
     );
   return place;
 }
@@ -69,11 +69,11 @@ function serverFor(on: SupportTools): McpServer {
   server.registerTool(
     "go_to",
     {
-      description: `Takes the person to a place in Kobble: a page (${listed}) or something open in it (/explore/X-3, /personas/ana).`,
+      description: `Takes the person to a place in Kobble: a page (${listed}) or something open in it (/planning/X-3, /testing/persona/ana).`,
       inputSchema: {
         place: z
           .string()
-          .describe("The address, with its / first: /settings, /explore/X-3."),
+          .describe("The address, with its / first: /settings, /planning/X-3."),
       },
     },
     (args) =>

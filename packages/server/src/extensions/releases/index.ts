@@ -11,7 +11,7 @@ import { releasesPlug } from "./support.ts";
 
 export const extension = defineExtension({
   id: "releases",
-  name: "Releases",
+  name: "Shipping",
   about: "Numbers and notes for each release.",
   core: true,
   needs: ["factory"],

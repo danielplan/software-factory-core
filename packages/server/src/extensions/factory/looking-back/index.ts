@@ -1,19 +1,16 @@
-// Retrospectives: after the builder finishes a card, a kobold looks back at
-// what its agents did and names what went oddly; the app's problems become
-// signals, the factory's go to Kobble (retrospectives.ts). An add-on: the
-// team installs it in the Marketplace. It looks every few minutes for runs
-// the builder finished, and when the team asks.
+// Looking back, as the Factory serves it: every few minutes it looks back at
+// the runs the builder finished (looking-back.ts).
 
 import { execFile } from "node:child_process";
 import { join } from "node:path";
 
-import { CORE_VERSION, defineExtension } from "@software-factory/core";
+import { CORE_VERSION } from "@software-factory/core";
 
-import { FeedbackBoard } from "../../feedback/board.ts";
-import type { Host, Served } from "../../plugs/extension.ts";
-import { teamWordsOf } from "../../feedback/team-words.ts";
-import { Retrospectives } from "./retrospectives.ts";
-import { retrospectivesRoutes } from "./routes.ts";
+import { FeedbackBoard } from "../../../feedback/board.ts";
+import { teamWordsOf } from "../../../feedback/team-words.ts";
+import type { Host } from "../../../plugs/extension.ts";
+import { LookingBack } from "./looking-back.ts";
+import { lookingBackRoutes } from "./routes.ts";
 import {
   claudeHome,
   copiesOf,
@@ -23,24 +20,18 @@ import {
   type Slept,
 } from "./traces.ts";
 
-export const extension = defineExtension({
-  id: "retrospectives",
-  name: "Retrospectives",
-  about: "Looks back at how each card was built and reports what went oddly.",
-  needs: ["factory"],
-  brings: { pages: ["retrospectives"] },
-});
-
 const EVERY_MS = 10 * 60_000;
 
-export function serve(host: Host): Served {
+export function lookingBackOf(host: Host) {
   const copies = copiesOf(host.project);
   const board = new FeedbackBoard(
     host.kobbleHome(),
     join(host.factory, "settings", "feedback-sent.json"),
   );
-  const retrospectives = new Retrospectives({
+  const lookingBack = new LookingBack({
+    // The file Retrospectives kept: what was found before is still there.
     file: join(host.factory, "settings", "retrospectives.json"),
+    teamFile: join(host.factory, "looking-back.json"),
     runs: () => readRuns(copies),
     folders: () => sessionFolders(copies, claudeHome()),
     slept: macSleep,
@@ -51,20 +42,18 @@ export function serve(host: Host): Served {
     teamWords: () => teamWordsOf(host.project, host.factory),
     version: CORE_VERSION,
     changed: () => {
-      host.changed("retrospectives");
+      host.changed("looking-back");
     },
   });
   let timer: ReturnType<typeof setInterval> | null = null;
   return {
-    routes: retrospectivesRoutes(retrospectives),
-    offers: {
-      kobbleSending: {
-        byItself: () => retrospectives.view().sendToKobble,
-      },
-    },
+    routes: lookingBackRoutes(lookingBack),
+    sends: () => lookingBack.sends(),
     start: () => {
+      // What waits goes on at once; the runs are looked at later.
+      setTimeout(() => void lookingBack.settle(), 0).unref();
       timer = setInterval(() => {
-        void retrospectives.lookBack().catch(() => undefined);
+        void lookingBack.lookBack().catch(() => undefined);
       }, EVERY_MS);
       timer.unref();
     },

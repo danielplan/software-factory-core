@@ -1,105 +1,20 @@
 import assert from "node:assert/strict";
-import { cpSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
 import type { Claude } from "@software-factory/core";
 
 import { standIn } from "./pretend-claude.ts";
-import type { TestPage, TestRow } from "../src/extensions/testing/views.ts";
-import { stage } from "./stage.ts";
+import type { TestRow } from "../src/extensions/testing/views.ts";
+import { DIARY, NOAH, PLAN, plans, testFactory } from "./testing-factory.ts";
 
 // Testing through its routes: Mimic writes a persona's story and days, the
 // persona lives them through a browser only and keeps a diary, and the
 // analyst turns it into signals, each at its moment. A stand-in Claude Code
 // answers each part, and stand-ins give the app and the browser.
 
-const ACME = join(import.meta.dirname, "..", "..", "..", "examples", "acme");
-
-const DIARY = {
-  steps: [
-    {
-      time: "19:00",
-      did: "Opened the size guide",
-      expected: "It shows the sizes",
-      asExpected: false,
-      note: "Nothing happened.",
-      shot: "d1-1.png",
-    },
-    { did: "Went back", expected: "The shoes again", asExpected: true },
-  ],
-};
-
-const DRAFT = {
-  app: "office",
-  title: "Noah's first week",
-  story: "Noah runs in the mountains and buys his shoes online.",
-  locale: "de-DE",
-  timeZone: "Europe/Berlin",
-  days: [{ title: "Saturday", situations: ["Needs new trail shoes"] }],
-};
-
-async function testFactory(
-  claudeOf: (root: () => string) => Claude,
-  app: (product: string | null) => Promise<string> = () =>
-    Promise.resolve("http://localhost:5173"),
-) {
-  let root = "";
-  let closed = 0;
-  const staged = await stage(
-    claudeOf(() => root),
-    {},
-    undefined,
-    [],
-    {
-      apps: () => [
-        { id: "shop", name: "Shop", does: "Where customers order" },
-        {
-          id: "office",
-          name: "Back office",
-          does: "Where the team keeps the shop",
-        },
-      ],
-      app,
-      browser: () =>
-        Promise.resolve({
-          url: "http://localhost:9/mcp",
-          close: () => {
-            closed += 1;
-          },
-        }),
-    },
-    // Kobble's own extensions, Testing among them.
-    true,
-  );
-  root = staged.session.createCompany({ name: "Acme", about: "" });
-  cpSync(join(ACME, "factory", "kobble"), join(root, "kobble"), {
-    recursive: true,
-  });
-  const read = async <T>(path: string) =>
-    (await (await fetch(`${staged.base}${path}`)).json()) as T;
-  const finished = async (id: string) => {
-    for (;;) {
-      const page = await read<TestPage>(`/api/kobble/testing/test?id=${id}`);
-      if (["done", "failed"].includes(page.test.status)) return page;
-      await new Promise((resolve) => setTimeout(resolve, 10));
-    }
-  };
-  const start = async (body: unknown) => {
-    const response = await staged.post("/api/kobble/testing", body);
-    return {
-      status: response.status,
-      body: (await response.json()) as { test: { id: string }; error: string },
-    };
-  };
-  const close = () => {
-    staged.session.close();
-    staged.server.close();
-  };
-  return { ...staged, read, finished, start, close, closed: () => closed };
-}
-
-test("Mimic writes the story; the persona lives it and files what surprised them, each at its moment", async () => {
+test("Mimic plans the run; the persona lives it and files what surprised them, each at its moment", async () => {
   const seen: Parameters<Claude["run"]>[0][] = [];
   const asked: (string | null)[] = [];
   const factory = await testFactory(
@@ -108,7 +23,7 @@ test("Mimic writes the story; the persona lives it and files what surprised them
         seen.push(options);
         const part = options.prompt.slice(0, 6);
         if (part === "Part 0")
-          return Promise.resolve({ ok: true, text: JSON.stringify(DRAFT) });
+          return Promise.resolve({ ok: true, text: JSON.stringify(PLAN) });
         if (part === "Part 1") {
           options.onText?.("Step 1: Opening the size guide");
           writeFileSync(
@@ -141,30 +56,31 @@ test("Mimic writes the story; the persona lives it and files what surprised them
     },
   );
   try {
-    const { draft } = await factory.read<{
-      draft: { product: string; app: string; title: string };
-    }>("/api/kobble/testing/draft?persona=noah");
-    assert.deepEqual(draft, {
-      title: "Noah's first week",
-      story: "Noah runs in the mountains and buys his shoes online.",
-      days: DRAFT.days,
-      product: "office",
-      app: "Back office",
-      locale: "de-DE",
-      timeZone: "Europe/Berlin",
-    });
-    assert.match(seen[0]?.prompt ?? "", /^Part 0: write the story/);
-    assert.match(seen[0]?.prompt ?? "", /You are Noah/);
+    const { plan } = await plans(factory, {});
+    assert.equal(plan.title, "Noah's first week");
+    assert.equal(plan.question, "");
+    assert.equal(plan.product, "office");
+    assert.equal(plan.app, "Back office");
+    assert.deepEqual(
+      plan.people.map((one) => [one.id, one.name, one.days]),
+      [["noah", "Noah", NOAH.days]],
+    );
+    assert.match(seen[0]?.prompt ?? "", /^Part 0: plan the run/);
+    assert.match(seen[0]?.prompt ?? "", /- noah: You are Noah/);
     assert.match(seen[0]?.prompt ?? "", /- office: Back office/);
+    assert.match(seen[0]?.prompt ?? "", /No question: ordinary days\./);
 
-    const started = await factory.start({ persona: "noah", ...draft });
+    const started = await factory.start(plan);
     assert.equal(started.status, 200);
     assert.equal(started.body.test.id, "T-0004");
     const page = await factory.finished("T-0004");
     assert.equal(page.test.status, "done");
     assert.equal(page.test.problem, null);
     assert.equal(page.test.title, "Noah's first week");
-    assert.deepEqual(page.test.dayTitles, ["Saturday"]);
+    assert.deepEqual(
+      page.test.stories.map((one) => one.dayTitles),
+      [["Sat"]],
+    );
     assert.equal(page.test.persona?.name, "Noah");
     assert.deepEqual(page.test.moments, ["bug", "ok"]);
     assert.deepEqual(page.test.counts, { bug: 1, idea: 0, question: 1 });
@@ -295,28 +211,22 @@ test("without an app to test, the test fails plainly", async () => {
   }
 });
 
-test("a story Mimic cannot write says so", async () => {
-  const factory = await testFactory(
-    () => standIn(["not a story", null]).claude,
-  );
+test("a plan Mimic cannot write says so", async () => {
+  const factory = await testFactory(() => standIn(["not a plan", null]).claude);
   try {
-    const unread = await fetch(
-      `${factory.base}/api/kobble/testing/draft?persona=mia`,
-    );
+    const plan = (body: object) =>
+      factory.post("/api/kobble/testing/plan", body);
+    const unread = await plan({ persona: "mia" });
     assert.equal(unread.status, 409);
     assert.deepEqual(await unread.json(), {
-      error: "The kobold's story could not be read.",
+      error: "The kobold's plan could not be read.",
     });
-    const failed = await fetch(
-      `${factory.base}/api/kobble/testing/draft?persona=mia`,
-    );
+    const failed = await plan({});
     assert.match(
       ((await failed.json()) as { error: string }).error,
       /^Claude Code could not run the test/,
     );
-    const nobody = await fetch(
-      `${factory.base}/api/kobble/testing/draft?persona=zoe`,
-    );
+    const nobody = await plan({ persona: "zoe" });
     assert.deepEqual(await nobody.json(), {
       error: "There is no persona “zoe”.",
     });

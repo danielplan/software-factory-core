@@ -20,7 +20,6 @@ export const extension = defineExtension({
   about: "The real customers the app is for.",
   core: true,
   needs: ["signals"],
-  brings: { pages: ["personas"] },
 });
 
 // The personas, as other extensions reach them.
