@@ -7,7 +7,7 @@ import type { ActivityView } from "../../../api.ts";
 import type { Card, Cards } from "../../../cards/cards.ts";
 import type { BoardCard } from "./decide.ts";
 import type { Jobs } from "./jobs.ts";
-import { MergeQueue } from "./merge-queue.ts";
+import { type MergeJob, MergeQueue, type MergeRun } from "./merge-queue.ts";
 import type { Pause } from "./usage-limit.ts";
 
 // How many of a job's last lines the card's panel shows.
@@ -27,7 +27,7 @@ export type MergeWiring = {
 };
 
 export function mergeQueueFor(wiring: MergeWiring): MergeQueue {
-  const { jobs, cards } = wiring;
+  const { jobs } = wiring;
   const { runs } = jobs.options;
   const queue = new MergeQueue({
     file: runs ? join(dirname(runs), "merge-jobs.json") : undefined,
@@ -37,24 +37,18 @@ export function mergeQueueFor(wiring: MergeWiring): MergeQueue {
     onChange: wiring.onChange,
     now: wiring.now,
     run: async (job, on) => {
-      const listed = await cards.list();
-      const found = listed.find((card) => card.number === job.number);
-      const [card] = found ? await wiring.snapshot([found]) : [];
+      const [card] = await cardsOf(wiring, [job]);
       if (!card) return {};
-      const steps: string[] = [];
       try {
-        return await jobs.merge(job, card, {
-          ...on,
-          onPause: wiring.onPause,
-          onActivity: (line) => {
-            steps.push(line);
-            wiring.onActivity?.({
-              number: job.number,
-              activity: line,
-              steps: steps.slice(-STEPS),
-            });
-          },
-        });
+        return await jobs.merge(job, card, watched(wiring, [job], on));
+      } finally {
+        wiring.refresh();
+      }
+    },
+    runGroup: async (group, on) => {
+      const found = await cardsOf(wiring, group);
+      try {
+        return await jobs.mergeGroup(group, found, watched(wiring, group, on));
       } finally {
         wiring.refresh();
       }
@@ -68,4 +62,34 @@ export function mergeQueueFor(wiring: MergeWiring): MergeQueue {
     return true;
   };
   return queue;
+}
+
+// The jobs' cards as the board reads them, in the jobs' order.
+async function cardsOf(
+  wiring: MergeWiring,
+  jobs: MergeJob[],
+): Promise<BoardCard[]> {
+  const listed = await wiring.cards.list();
+  const found = jobs.flatMap(
+    (job) => listed.find((card) => card.number === job.number) ?? [],
+  );
+  return found.length > 0 ? await wiring.snapshot(found) : [];
+}
+
+// What a job says goes on each of its cards.
+function watched(wiring: MergeWiring, jobs: MergeJob[], on: MergeRun) {
+  const steps: string[] = [];
+  return {
+    ...on,
+    onPause: wiring.onPause,
+    onActivity: (line: string, only?: number) => {
+      steps.push(line);
+      for (const { number } of only === undefined ? jobs : [{ number: only }])
+        wiring.onActivity?.({
+          number,
+          activity: line,
+          steps: steps.slice(-STEPS),
+        });
+    },
+  };
 }

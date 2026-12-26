@@ -149,7 +149,7 @@ test("with the builder off, waiting to restart and no free place, the merge runs
   assert.equal(stage.work.busy(), false);
 });
 
-test("three merges pressed at once: one after the other, all merged, main passes its tests", async () => {
+test("three merges pressed at once: the first alone, the two behind it together, main passes its tests", async () => {
   const stage = await inReview({ cards: [2, 3, 4], places: 3 });
   await mainMoves(stage.folder);
   const gate = stage.gates.close("tests");
@@ -169,7 +169,7 @@ test("three merges pressed at once: one after the other, all merged, main passes
     assert.equal(stage.kept.get(number)?.stage, "done");
     assert.ok(await onMain(stage.folder, `app/HELLO-${String(number)}.md`));
   }
-  assert.equal(stage.trees.length, 3);
+  assert.equal(stage.trees.length, 2);
   assert.equal(stage.trees.at(-1), await mainTree(stage.folder));
 });
 

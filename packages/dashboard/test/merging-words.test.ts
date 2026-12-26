@@ -38,3 +38,14 @@ test("a waiting one says what it waits for", () => {
     "factory.merging.waitingMerge",
   );
 });
+
+test("a card tested with others, or red with them, says so", () => {
+  assert.equal(
+    said({ phase: "tests", with: [12, 14], resolve: false }),
+    'factory.merging.testsWith {"cards":["#12","#14"]}',
+  );
+  assert.equal(
+    said({ phase: "waiting", redWith: [12], after: 12, resolve: false }),
+    'factory.merging.redWith {"cards":["#12"]}',
+  );
+});

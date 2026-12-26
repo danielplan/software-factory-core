@@ -304,6 +304,8 @@
     "resolvesAfter": "Konflikt wird nach #{{card}} gelöst",
     "waitingMerge": "Wartet aufs Zusammenführen",
     "waitingResolve": "Wartet aufs Lösen",
+    "testsWith": "Alle Tests laufen, zusammen mit {{cards, list}}",
+    "redWith": "Rot zusammen mit {{cards, list}}, wird jetzt einzeln getestet",
     "stop": "Anhalten"
   },
   "review": {

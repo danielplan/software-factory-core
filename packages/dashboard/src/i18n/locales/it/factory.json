@@ -309,6 +309,8 @@
     "resolvesAfter": "Si risolve dopo #{{card}}",
     "waitingMerge": "In attesa di unire",
     "waitingResolve": "In attesa di risolvere",
+    "testsWith": "Eseguo tutti i test, insieme a {{cards, list}}",
+    "redWith": "Test rossi insieme a {{cards, list}}: ora si prova da sola",
     "stop": "Ferma"
   },
   "review": {

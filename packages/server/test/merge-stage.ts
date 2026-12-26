@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { run } from "@software-factory/core";
 
 import { withPlan } from "../src/cards/cards.ts";
+import type { Together } from "../src/code-host.ts";
 import {
   type Kept,
   pretendClaude,
@@ -101,7 +102,27 @@ export function merging(
     pr.state = "MERGED";
     return (await git("rev-parse", "HEAD")).trim();
   };
-  return { prs, codeHost: { ...prs.pullRequests, merge } };
+  // Several tested together: main goes straight to the tested commit.
+  const together = {
+    possible: () => Promise.resolve(true),
+    merge: async (group: Together) => {
+      await before();
+      await run("git", [
+        "-C",
+        group.folder,
+        "push",
+        "--quiet",
+        "--no-verify",
+        "origin",
+        `${group.head}:refs/heads/${group.base}`,
+      ]);
+      for (const one of group.requests) {
+        const pr = prs.made.find((made) => made.number === one.number);
+        if (pr) pr.state = "MERGED";
+      }
+    },
+  };
+  return { prs, codeHost: { ...prs.pullRequests, merge, together } };
 }
 
 // The products' checks: green unless `red` says otherwise; `then` runs as

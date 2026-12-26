@@ -1,26 +1,50 @@
-// Merges and Resolves, one at a time, outside the builder's places: they run
-// while the builder is switched off or waits to restart. What is asked is kept
-// in a file beside the runs, so it carries on after a restart. Stop takes a
+// Merges and Resolves, one job at a time, outside the builder's places: they
+// run while the builder is switched off or waits to restart. When more than one
+// card waits to be merged, they go as one group, tested together
+// (merge-group.ts); a red group is dissolved and its cards go one by one. What
+// is asked is kept in a file beside the runs, groups too, so it carries on
+// after a restart. Stop takes a
 // job out of the line, or ends it at its next safe point, until the merge
 // itself. A stopped job runs once more, as stopped, beside the line: a card
 // that merges by itself is still in In progress then, and is taken to Review
 // before the builder may take it (it stays in the line until then).
 
-import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { renameSync, writeFileSync } from "node:fs";
 
 import type { MergePhase, Merging } from "../../../api-merging.ts";
 import { Refused } from "../../../refused.ts";
+import { numbersOf, readJobs, setGroup, shown } from "./merge-jobs.ts";
 
-export type MergeJob = { number: number; merge: boolean; stopped?: boolean };
+export type MergeJob = {
+  number: number;
+  merge: boolean;
+  stopped?: boolean;
+  // The cards it is tested with, while they are.
+  group?: number[];
+  // The cards it was red with: it goes alone from then on.
+  redWith?: number[];
+  // Only its clash with main is settled, for a group (not kept).
+  settle?: boolean;
+};
 
 export type MergeRun = {
-  // The job is at this step.
-  phase: (phase: MergePhase, files?: number) => void;
-  // Whether Stop was pressed.
-  stopped: () => boolean;
+  // The job is at this step; in a group, `only` names the card it is about.
+  phase: (phase: MergePhase, files?: number, only?: number) => void;
+  // Whether Stop was pressed (in a group: on any of its cards, or on one).
+  stopped: (number?: number) => boolean;
 };
 
 export type Ran = { retryAt?: Date; resolved?: boolean };
+
+// How a group ended: the cards that are through (merged, or out of the line),
+// and the ones that go alone now, red together (`red`) or because no group
+// could be made of them. The others stay in line.
+export type GroupRan = {
+  done: number[];
+  alone?: number[];
+  red?: boolean;
+  retryAt?: Date;
+};
 
 export type MergeQueueOptions = {
   // Where the jobs are kept; none: not kept.
@@ -28,15 +52,18 @@ export type MergeQueueOptions = {
   // Runs one job; `retryAt` when it only waits (a usage limit), `resolved`
   // when a Resolve got through.
   run: (job: MergeJob, on: MergeRun) => Promise<Ran>;
+  // Runs cards tested together, in the line's order; none: one by one.
+  runGroup?: (jobs: MergeJob[], on: MergeRun) => Promise<GroupRan>;
   // Ends the job's session and stops it at its next step (holds.ts).
   interrupt: (number: number) => void;
   onChange: () => void;
   now?: () => Date;
 };
 
-type Current = {
-  job: MergeJob;
+export type Current = {
+  jobs: MergeJob[];
   phase: MergePhase;
+  only?: number;
   files?: number;
   stopped: boolean;
 };
@@ -58,7 +85,7 @@ export class MergeQueue {
 
   constructor(options: MergeQueueOptions) {
     this.options = options;
-    this.jobs = read(options.file);
+    this.jobs = readJobs(options.file);
   }
 
   // Carries on with what was asked before a restart.
@@ -105,7 +132,7 @@ export class MergeQueue {
       if (this.has(number)) return;
       throw new Refused(`#${String(number)} is not being merged.`);
     }
-    const current = this.current?.job === job ? this.current : null;
+    const current = this.current?.jobs.includes(job) ? this.current : null;
     if (current?.phase === "merging")
       throw new Refused(`#${String(number)} is being merged right now.`);
     // Waiting for a limit to reset: the next one does not wait for it.
@@ -144,16 +171,15 @@ export class MergeQueue {
 
   of(number: number): Merging | null {
     const current = this.current;
-    if (current?.job.number === number) {
-      const { phase, files, job } = current;
-      return { phase, resolve: !job.merge, ...(files ? { files } : {}) };
-    }
+    const running = current?.jobs.find((job) => job.number === number);
+    if (current && running) return shown(current, running);
     const job = this.live(number);
     if (!job) return null;
     const after = this.after(number);
     return {
       phase: "waiting",
       resolve: !job.merge,
+      ...(job.redWith ? { redWith: job.redWith } : {}),
       ...(after ? { after } : {}),
     };
   }
@@ -178,7 +204,7 @@ export class MergeQueue {
     for (const job of this.jobs)
       if (
         job.stopped &&
-        this.current?.job !== job &&
+        !this.current?.jobs.includes(job) &&
         this.now().getTime() >= (this.notBefore.get(job) ?? 0)
       )
         this.leave(job);
@@ -213,31 +239,95 @@ export class MergeQueue {
     this.keep();
   }
 
-  private pump(): void {
-    const job = this.head();
-    if (!job || this.current || this.timer) return;
-    const current: Current = { job, phase: "main", stopped: false };
-    this.current = current;
-    this.options.onChange();
-    const asked = { ...job };
-    void this.options
-      .run(asked, {
-        phase: (phase, files) => {
-          current.phase = phase;
-          if (files === undefined) delete current.files;
-          else current.files = files;
-          this.options.onChange();
-        },
-        stopped: () => current.stopped,
-      })
-      .catch((): Ran => ({}))
-      .then((ran) => {
-        this.ended(current, asked, ran);
-      });
+  // The cards that go together from the head of the line: the group kept
+  // with it, else every card waiting to be merged (but those red together
+  // before). Only the head when there is no such group.
+  private together(head: MergeJob): MergeJob[] {
+    if (!this.options.runGroup || !head.merge || head.redWith) return [head];
+    const kept = head.group;
+    const members = this.jobs.filter(
+      (job) =>
+        !job.stopped &&
+        job.merge &&
+        !job.redWith &&
+        (kept === undefined || kept.includes(job.number)),
+    );
+    return members.length > 1 ? members : [head];
   }
 
-  private ended(current: Current, asked: MergeJob, ran: Ran): void {
-    const { job } = current;
+  private pump(): void {
+    const head = this.head();
+    if (!head || this.current || this.timer) return;
+    const jobs = this.together(head);
+    const current: Current = { jobs, phase: "main", stopped: false };
+    this.current = current;
+    this.keepGroup(jobs);
+    this.options.onChange();
+    const on: MergeRun = {
+      phase: (phase, files, only) => {
+        current.phase = phase;
+        if (files === undefined) delete current.files;
+        else current.files = files;
+        if (only === undefined) delete current.only;
+        else current.only = only;
+        this.options.onChange();
+      },
+      stopped: (number) =>
+        number === undefined
+          ? current.stopped
+          : jobs.some((job) => job.number === number && job.stopped === true),
+    };
+    const asked = { ...head };
+    const run =
+      jobs.length > 1 && this.options.runGroup
+        ? this.options
+            .runGroup(
+              jobs.map((job) => ({ ...job })),
+              on,
+            )
+            .catch((): GroupRan => ({ done: [], alone: numbersOf(jobs) }))
+            .then((ran) => {
+              this.groupEnded(current, ran);
+            })
+        : this.options
+            .run(asked, on)
+            .catch((): Ran => ({}))
+            .then((ran) => {
+              this.ended(current, head, asked, ran);
+            });
+    void run;
+  }
+
+  // A group is kept with its jobs, so it is the same one after a restart.
+  private keepGroup(jobs: MergeJob[]): void {
+    const group = jobs.length > 1 ? numbersOf(jobs) : undefined;
+    for (const job of jobs) setGroup(job, group);
+    this.keep();
+  }
+
+  private groupEnded(current: Current, ran: GroupRan): void {
+    this.current = null;
+    const { done, alone = [], red, retryAt } = ran;
+    for (const job of current.jobs) {
+      if (done.includes(job.number)) this.remove(job);
+      // Stopped while the others ran: it leaves its card, alone.
+      else if (job.stopped) this.leave(job);
+      else if (alone.includes(job.number))
+        job.redWith = red ? alone.filter((other) => other !== job.number) : [];
+      if (!retryAt) setGroup(job, undefined);
+    }
+    this.keep();
+    if (retryAt) this.wait(current, retryAt);
+    this.options.onChange();
+    this.pump();
+  }
+
+  private ended(
+    current: Current,
+    job: MergeJob,
+    asked: MergeJob,
+    ran: Ran,
+  ): void {
     const { retryAt } = ran;
     this.current = null;
     if (retryAt && current.stopped) this.leave(job);
@@ -272,15 +362,5 @@ export class MergeQueue {
     const pending = `${file}.${String(process.pid)}.pending`;
     writeFileSync(pending, JSON.stringify({ jobs: this.jobs }) + "\n");
     renameSync(pending, file);
-  }
-}
-
-function read(file: string | undefined): MergeJob[] {
-  if (!file || !existsSync(file)) return [];
-  try {
-    const kept = JSON.parse(readFileSync(file, "utf8")) as { jobs?: unknown };
-    return Array.isArray(kept.jobs) ? (kept.jobs as MergeJob[]) : [];
-  } catch {
-    return [];
   }
 }

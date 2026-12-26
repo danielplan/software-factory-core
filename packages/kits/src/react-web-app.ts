@@ -87,7 +87,11 @@ export const reactWebApp = defineKit({
       { name: "duplicates", command: "npm run duplicates" },
       { name: "format", command: "npm run format:check" },
       { name: "build", command: "npm run build" },
-      { name: "prototypes", command: "npm run check:prototypes", after: "build" },
+      {
+        name: "prototypes",
+        command: "npm run check:prototypes",
+        after: "build",
+      },
     ],
   },
   starter: starterFolder("react-web-app"),

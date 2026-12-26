@@ -304,6 +304,8 @@
     "resolvesAfter": "Resolves after #{{card}}",
     "waitingMerge": "Waiting to merge",
     "waitingResolve": "Waiting to resolve",
+    "testsWith": "Running all tests, together with {{cards, list}}",
+    "redWith": "Red together with {{cards, list}}, now tested alone",
     "stop": "Stop"
   },
   "review": {

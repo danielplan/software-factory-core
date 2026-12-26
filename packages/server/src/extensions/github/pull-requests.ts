@@ -8,6 +8,7 @@
 // GitHub little (several factories share one account's hourly limit).
 
 import type { Message, PullRequest, PullRequests } from "../../code-host.ts";
+import { mergesCommits, mergeTogether } from "./merge-together.ts";
 import { answer, type Cli } from "../../github-cli.ts";
 import { openOn } from "./open-pull-request.ts";
 
@@ -63,6 +64,10 @@ export function githubPullRequests(
     said: look.said,
     merge: (number) =>
       look.changing(merge(gh, json, [String(number), ...repo])),
+    together: {
+      possible: () => mergesCommits(json, repository),
+      merge: (group) => look.changing(mergeTogether(gh, repo, group)),
+    },
   };
 }
 

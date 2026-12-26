@@ -37,8 +37,9 @@ import { type Pause, Paused, pauseOf } from "./usage-limit.ts";
 import { StatusKeeper } from "./status-keeper.ts";
 import { type Place, Stopping } from "./stopping.ts";
 import { lookingAt, waitForTools, withTools } from "./tools-pause.ts";
-import type { MergeJob, Ran } from "./merge-queue.ts";
-import { type MergeWatch, runMerge } from "./merge-run.ts";
+import type { MergeJob, Ran, GroupRan } from "./merge-queue.ts";
+import { runGroup } from "./merge-group.ts";
+import { type MergeParts, type MergeWatch, runMerge } from "./merge-run.ts";
 import { endStoppedStep, type Waiting, waitedOn } from "./stopped-step.ts";
 
 export type { JobsOptions } from "./jobs-options.ts";
@@ -140,20 +141,28 @@ export class Jobs {
   // A merge or Resolve the owner asked for, or one a build handed on
   // (merge-run.ts).
   async merge(job: MergeJob, card: BoardCard, on: MergeWatch): Promise<Ran> {
-    return await runMerge(
-      {
-        options: this.options,
-        holds: this.holds,
-        status: this.status,
-        owned: this.owned,
-        now: () => this.now(),
-        agent: (c, at, onActivity) => this.agentFor(c, at, onActivity),
-        inMergeTurn: (work) => this.merges.run("main", work),
-      },
-      job,
-      card,
-      on,
-    );
+    return await runMerge(this.mergeParts(), job, card, on);
+  }
+
+  // Cards that wait to be merged, tested together (merge-group.ts).
+  async mergeGroup(
+    jobs: MergeJob[],
+    cards: BoardCard[],
+    on: MergeWatch,
+  ): Promise<GroupRan> {
+    return await runGroup(this.mergeParts(), jobs, cards, on);
+  }
+
+  private mergeParts(): MergeParts {
+    return {
+      options: this.options,
+      holds: this.holds,
+      status: this.status,
+      owned: this.owned,
+      now: () => this.now(),
+      agent: (c, at, onActivity) => this.agentFor(c, at, onActivity),
+      inMergeTurn: (work) => this.merges.run("main", work),
+    };
   }
 
   private async waited(card: BoardCard, error: unknown, job: Waiting) {

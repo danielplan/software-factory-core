@@ -15,6 +15,7 @@ import { claimAll, cardClaim } from "./job-claims.ts";
 import type { JobsOptions } from "./jobs-options.ts";
 import type { LineTools } from "./line-tools.ts";
 import { mergeLine } from "./merge-line.ts";
+import { pushed, settling } from "./merge-settle.ts";
 import { mergeTools, short } from "./merge-tools.ts";
 import type { MergeJob, MergeRun, Ran } from "./merge-queue.ts";
 import { type Owned, TakenOver } from "./owned.ts";
@@ -42,7 +43,8 @@ export type MergeParts = {
 };
 
 export type MergeWatch = MergeRun & {
-  onActivity: (line: string) => void;
+  // In a group, `only` names the card the line is about.
+  onActivity: (line: string, only?: number) => void;
   onPause: (pause: Pause) => void;
 };
 
@@ -155,10 +157,12 @@ async function walk(
     record,
   });
   const line = new BuildLine(tools);
-  const flow = mergeLine(
+  const whole = mergeLine(
     options.flow?.(card.labels) ?? FACTORY_LINE,
     job.merge,
   );
+  // Before a group is tested, only a clash with main is settled.
+  const flow = job.settle ? settling(whole) : whole;
   try {
     if (!(await stillOpen(parts, number))) {
       await inReview(card, line, "the merge has nothing to merge");
@@ -170,7 +174,7 @@ async function walk(
       flow,
       stepRunner(parts, card, on, line, record),
     );
-    return await ended({ parts, job, card, line, changed }, walked);
+    return await ended({ parts, job, card, line, changed, at }, walked);
   } catch (error) {
     if (error instanceof Held) await stopped(parts, card, line, record);
     else if (!(error instanceof TakenOver) && !(error instanceof Paused)) {
@@ -266,14 +270,20 @@ type Walk = {
   card: BoardCard;
   line: BuildLine;
   changed: string[];
+  at: LineTools["at"];
 };
 
 async function ended(
-  { parts, job, card, line, changed }: Walk,
+  { parts, job, card, line, changed, at }: Walk,
   walked: Walked,
 ): Promise<boolean> {
   const { number } = card;
   if (walked.kind === "end" || walked.kind === "left") return false;
+  if (walked.kind === "done" && job.settle)
+    return await pushed(at, card, async (refused) => {
+      await inReview(card, line, "the settled branch could not be pushed");
+      await say(parts, number, `Nothing was merged. ${refused}`, "failed");
+    });
   if (walked.kind === "done") {
     if (job.merge) return false;
     await inReview(card, line, "main was brought in");

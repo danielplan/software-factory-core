@@ -37,6 +37,8 @@ export const mergingSchema = z.object({
   phase: z.enum(["waiting", "main", "settling", "tests", "fixing", "merging"]),
   files: z.number().optional(),
   after: z.number().optional(),
+  with: z.array(z.number()).optional(),
+  redWith: z.array(z.number()).optional(),
   resolve: z.boolean(),
 });
 

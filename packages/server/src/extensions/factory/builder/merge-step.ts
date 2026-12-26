@@ -95,8 +95,8 @@ export async function mergeCard(
 // The page and Try it's word for the merged note: a card that merged by
 // itself has no review note to keep them. Tried on another computer, or
 // before this run, the word is the one Review said.
-async function keptPage(
-  { card, codeHost, word }: MergeStepTools,
+export async function keptPage(
+  { card, codeHost, word }: Pick<MergeStepTools, "card" | "codeHost" | "word">,
   copy: string,
 ): Promise<string> {
   const page = await linkedPage(copy, card.number, codeHost);
@@ -130,8 +130,8 @@ export async function holdsNewestMain(
 // The code merged, compared with the code that was checked: when they
 // differ, another merge came in between, and a card says so. Nothing is run
 // and the card stays merged.
-async function comparedWithChecked(
-  tools: MergeStepTools,
+export async function comparedWithChecked(
+  tools: Pick<MergeStepTools, "cards" | "card">,
   copy: string,
   commit: string,
   url: string,

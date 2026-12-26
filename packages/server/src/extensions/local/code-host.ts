@@ -4,7 +4,11 @@
 // into main in the home and closes its card. Releases are not made here:
 // they are published on GitHub.
 
-import type { KobbleStore, LocalRequest } from "@software-factory/core";
+import {
+  type KobbleStore,
+  type LocalRequest,
+  run,
+} from "@software-factory/core";
 
 import { branchOf } from "../../cards/cards.ts";
 import type {
@@ -112,6 +116,7 @@ function localPullRequests(
       }));
     },
     ...mergeAndRevert(home, store, get, put),
+    together: mergedTogether(store, get, put),
   };
 }
 
@@ -154,6 +159,36 @@ function mergeAndRevert(
         `Take back #${String(number)}: ${request.title}`,
       );
       put({ ...request, revert });
+    },
+  };
+}
+
+// A group tested together: main moves to it (refused when main moved
+// meanwhile, as it is then no descendant of main), and each request counts as
+// merged by its own merge commit, so one can still be taken back by itself.
+function mergedTogether(
+  store: () => KobbleStore,
+  get: (number: number) => LocalRequest,
+  put: (request: LocalRequest) => LocalRequest,
+): NonNullable<CodeHost["together"]> {
+  return {
+    possible: () => Promise.resolve(true),
+    merge: async ({ folder, base, head, requests }) => {
+      await run("git", [
+        "-C",
+        folder,
+        "push",
+        "--quiet",
+        "--no-verify",
+        "origin",
+        `${head}:refs/heads/${base}`,
+      ]);
+      for (const one of requests) {
+        const request = get(one.number);
+        put({ ...request, state: "MERGED", draft: false, merge: one.commit });
+        const card = cardOfBranch(request.branch);
+        if (card !== null) new LocalCards(store).close(card);
+      }
     },
   };
 }

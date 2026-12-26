@@ -65,6 +65,24 @@ export type PullRequests = {
   // Merges the pull request into the main branch; the commit that brought
   // it in. A host without it cannot merge by itself.
   merge?: (number: number) => Promise<string>;
+  // Merges a tested group in one step, the branches it holds with it, when
+  // `possible`. Without it, cards are merged one by one.
+  together?: {
+    possible: () => Promise<boolean>;
+    merge: (group: Together) => Promise<void>;
+  };
+};
+
+// Cards tested together: `head`, a commit in the working copy `folder`,
+// holds a merge commit for each on top of the newest main, in order; main
+// goes from its tested state straight to it.
+export type Together = {
+  folder: string;
+  base: string;
+  head: string;
+  // Each card's request, branch and merge commit; the last one's branch may
+  // carry the whole group.
+  requests: { number: number; branch: string; commit: string }[];
 };
 
 // A release on the code host: a tag and the notes on it.

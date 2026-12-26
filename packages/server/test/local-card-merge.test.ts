@@ -21,7 +21,7 @@ import {
 } from "../src/extensions/local/code-host.ts";
 import { localAddOn } from "../src/extensions/local/index.ts";
 import { slotFillers } from "../src/plugs/extension.ts";
-import { build, hostOf, project } from "./local-stage.ts";
+import { build, git, hostOf, project } from "./local-stage.ts";
 import { pretendQueue } from "./merge-stage.ts";
 
 test("where Kobble merges itself, the card's panel offers Merge and it merges", async () => {
@@ -122,4 +122,57 @@ test("a Done card's panel still shows its page", async () => {
     new URL("http://kobble.test/x?number=1"),
   )) as { page: { intro: string } | null };
   assert.equal(panel.page?.intro, "The notes are changed.");
+});
+
+test("cards tested together: main goes to the tested commit, each request merged and its card Done", async () => {
+  const { folder, factory } = project();
+  const { told, call } = hostOf(folder, factory);
+  await call("POST /api/add-ons/local/connect");
+  const { home } = told.entry as { home: string };
+  const host = localCodeHost(home, () => new KobbleStore(factory));
+  const cards = localCards(() => new KobbleStore(factory));
+  const requests = [];
+  for (const [number, file] of [
+    [1, "a.md"],
+    [2, "b.md"],
+  ] as const) {
+    await cards.create(`Card ${String(number)}`, "", "review");
+    const branch = `factory/issue-${String(number)}`;
+    build(folder, branch, file, "x\n");
+    await host.open({
+      branch,
+      base: "main",
+      title: file,
+      body: "",
+      draft: false,
+    });
+    requests.push({ number, branch });
+  }
+  // What a group is: a merge commit per card on top of main.
+  const tree = build(folder, "group", "c.md", "c\n");
+  git(tree, "checkout", "-q", "--detach", "origin/main");
+  const commits = requests.map(({ branch }) => {
+    git(tree, "merge", "-q", "--no-ff", "-m", branch, `origin/${branch}`);
+    return git(tree, "rev-parse", "HEAD");
+  });
+  assert.ok(await host.together?.possible());
+  await host.together?.merge({
+    folder: tree,
+    base: "main",
+    head: commits.at(-1) ?? "",
+    requests: requests.map((one, i) => ({
+      ...one,
+      commit: commits[i] ?? "",
+    })),
+  });
+
+  assert.equal(git(home, "rev-parse", "main"), commits.at(-1));
+  for (const { number, branch } of requests) {
+    assert.equal((await host.find(branch))?.state, "MERGED");
+    assert.equal((await cards.show(number)).stage, "done");
+  }
+  // One card can still be taken back by itself.
+  await host.revert(1);
+  assert.ok(!git(home, "ls-tree", "--name-only", "main").includes("a.md"));
+  assert.ok(git(home, "ls-tree", "--name-only", "main").includes("b.md"));
 });

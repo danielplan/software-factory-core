@@ -105,6 +105,8 @@ export type StageOptions = {
   cards?: number[];
   // Tests run number `n` (from 1, after the cards were built) is red.
   red?: (n: number) => boolean;
+  // Or red by what the copy holds.
+  redIn?: (cwd: string) => boolean;
   cannotSettle?: boolean | string;
   // Runs as each of those test runs does (main moving, say).
   during?: (n: number, folder: string) => Promise<void>;
@@ -139,7 +141,8 @@ export async function inReview(options: StageOptions = {}) {
     trees.push(await treeOf(cwd, "HEAD"));
     await options.during?.(n, folder);
     await gates.pass("tests");
-    return { ok: !options.red?.(n), output: "1 test failed" };
+    const failed = Boolean(options.red?.(n) || options.redIn?.(cwd));
+    return { ok: !failed, output: "1 test failed" };
   };
   const stage = setUp(
     kept,
