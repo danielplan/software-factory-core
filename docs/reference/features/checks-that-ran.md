@@ -50,3 +50,29 @@ The server's `product.json` runs the whole `npm run verify:all` and names the
 shared packages, the page, `scripts`, `examples` and the root settings in
 `alsoChecks`, so a card that changes any of them is checked. A card that
 changes only `docs/` or `factory/` runs no product's check, and says so.
+
+## A check of parts
+
+`verify` under `commands` in a `product.json` is one command, or a list of
+named parts that run side by side ([decision 1053](../../decisions/1053-merging-does-not-hold-up-the-factory.md)):
+
+```json
+"verify": [
+  { "name": "tests", "command": "npm run test:coverage", "after": "build" },
+  { "name": "lint", "command": "npm run lint" },
+  { "name": "build", "command": "npm run build" }
+]
+```
+
+`after` names an earlier part that must end first; only a part that reads
+what another writes needs it, so list `build` before anything that says
+`after: "build"` and put the longest part first among the free ones. All parts
+run to the end, also when one is red, and each red one is named with its own
+output. How many run at once follows the computer's cores (half of them, at
+most four; `packages/core/src/products/verify-parts.ts`, one runner for the
+factory, `software-factory verify` and the push hook). A product with one
+command works as before; an existing product changes to parts by writing the
+list in its `product.json` (no upgrade does it). A new product made from a
+starter has them. Kobble's own `verify:all` runs its parts side by side itself
+(`scripts/verify-all.mjs`), as its `product.json` stays one command until a
+release with parts is the one that builds Kobble.

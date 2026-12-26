@@ -68,8 +68,11 @@ What passed the tests is kept with the card's run as a fingerprint of the
 code, without the runs folder (`builder/kept.ts`): the run file, the page and
 pictures are not code. **Open the pull request** and **Merge** ask whether all tests
 passed on exactly this code (Merge also: with the newest main in it); if not,
-the card goes back to **All tests**, three times at most. A word Try it fixed
-in the product is tested again; its page and pictures are only pushed.
+the card goes back to **All tests**, three times at most (a normal step of the
+run, not a failed one). A word Try it fixed in the product is tested again
+once: for a card that merges by itself in the merge line, for one that waits
+in Review before it is pushed ([merging](merging.md)). Its page and pictures
+are only pushed. A card says "every check passes" only when it was tested.
 
 **Try it** is not made again when the card only goes back for the tests,
 unless the product was changed for the card since it was tried (Fix the

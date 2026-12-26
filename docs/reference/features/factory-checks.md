@@ -4,7 +4,8 @@
 
 **Type:** Reference · Answers: how does the builder run a card's checks, and what does it say when the work is not pushed?
 
-Which checks run, and what a card says when none: [checks that ran](checks-that-ran.md).
+Which checks run, their parts side by side, and what a card says when none:
+[checks that ran](checks-that-ran.md).
 
 The checks are the build line's **All tests**, run before the feature is
 tried, and not twice on the same code ([the build line](build-line.md)). A
@@ -98,7 +99,7 @@ instead of waiting.
 
 When the checks are red, the builder fixes them and the factory checks again,
 up to three rounds. A round after a fix runs only what failed: each failed
-product with its `recheck` command from `product.json` (only the tests that
+part and what it comes after, or each failed product with its `recheck` command from `product.json` (only the tests that
 failed, such as Playwright's `--last-failed`; its `verify` when it has none),
 and in full only the products changed since the round before (the fix, or the
 newest main brought in). Products that passed and did not change are not run
