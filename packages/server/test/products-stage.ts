@@ -49,8 +49,8 @@ export function factoryWithProducts() {
   return { project, app, server, plain };
 }
 
-export function said(
-  check: (out: (line: string) => void, shell: Shell) => number,
+export async function said(
+  check: (out: (line: string) => void, shell: Shell) => Promise<number>,
   fails: string[] = [],
 ) {
   const ran: string[] = [];
@@ -59,6 +59,6 @@ export function said(
     ran.push(`${cwd.split(/[\\/]/).pop() ?? ""}: ${command}`);
     return !fails.includes(command);
   };
-  const code = check((line) => lines.push(line), shell);
+  const code = await check((line) => lines.push(line), shell);
   return { code, ran, said: lines.join("\n") };
 }

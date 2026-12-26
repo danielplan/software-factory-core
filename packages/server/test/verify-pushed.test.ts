@@ -13,7 +13,7 @@ import { factoryWithProducts, kit, said } from "./products-stage.ts";
 // The git hook before a push: what the commits no remote has yet change is
 // checked, and what the factory has just checked is not checked again.
 
-test("before a push, verify checks only the products the commits no remote has yet change", () => {
+test("before a push, verify checks only the products the commits no remote has yet change", async () => {
   const { project } = factoryWithProducts();
   const git = (...args: string[]) =>
     execFileSync(GIT, args, { cwd: project, encoding: "utf8" }).trim();
@@ -32,7 +32,7 @@ test("before a push, verify checks only the products the commits no remote has y
   git("commit", "-qm", "A page");
   const sha = git("rev-parse", "HEAD");
   const zeros = "0".repeat(40);
-  const pushed = said((out, shell) =>
+  const pushed = await said((out, shell) =>
     verifyPushed(
       project,
       `refs/heads/change ${sha} refs/heads/change ${zeros}\n`,
@@ -44,7 +44,7 @@ test("before a push, verify checks only the products the commits no remote has y
   assert.equal(pushed.code, 0);
   assert.deepEqual(pushed.ran, ["app: npm run verify"]);
   // The commit the factory has just checked is not checked again.
-  const checked = said((out, shell) =>
+  const checked = await said((out, shell) =>
     verifyPushed(
       project,
       `refs/heads/change ${sha} refs/heads/change ${zeros}\n`,
@@ -61,7 +61,7 @@ test("before a push, verify checks only the products the commits no remote has y
   git("add", "-A");
   git("commit", "-qm", "A note");
   const later = git("rev-parse", "HEAD");
-  const since = said((out, shell) =>
+  const since = await said((out, shell) =>
     verifyPushed(
       project,
       `refs/heads/change ${later} refs/heads/change ${zeros}\n`,
@@ -72,7 +72,7 @@ test("before a push, verify checks only the products the commits no remote has y
   );
   assert.deepEqual([since.code, since.ran], [0, []]);
   // A branch deleted, or nothing pushed: nothing to check.
-  const deleted = said((out, shell) =>
+  const deleted = await said((out, shell) =>
     verifyPushed(
       project,
       `(delete) ${zeros} refs/heads/old ${sha}\n`,

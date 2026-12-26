@@ -77,6 +77,19 @@ export const reactWebApp = defineKit({
       },
     ];
   },
+  // What `npm run verify` of the starter runs, side by side: the longest first.
+  starterCommands: {
+    verify: [
+      { name: "tests", command: "npm run test:coverage" },
+      { name: "lint", command: "npm run lint" },
+      { name: "types", command: "npm run typecheck" },
+      { name: "deadcode", command: "npm run deadcode" },
+      { name: "duplicates", command: "npm run duplicates" },
+      { name: "format", command: "npm run format:check" },
+      { name: "build", command: "npm run build" },
+      { name: "prototypes", command: "npm run check:prototypes", after: "build" },
+    ],
+  },
   starter: starterFolder("react-web-app"),
   create: installIn,
 });

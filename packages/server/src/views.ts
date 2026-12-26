@@ -1,6 +1,7 @@
 // The factory as the page shows it: its products, kits and add-ons.
 
 import {
+  commandWords,
   courseOf,
   type Extension,
   type Factory,
@@ -110,10 +111,12 @@ function productView(product: Factory["products"][number]): ProductView {
     about: product.about,
     folder: product.folder,
     port: product.port ?? null,
+    // A check of parts is shown as the commands it runs.
     commands: Object.fromEntries(
-      Object.entries(product.commands).filter(
-        (entry): entry is [string, string] => typeof entry[1] === "string",
-      ),
+      Object.entries(product.commands).map(([name, command]) => [
+        name,
+        commandWords(command),
+      ]),
     ),
     users: product.users,
     setup: keysOf(product),

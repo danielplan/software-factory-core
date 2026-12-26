@@ -161,6 +161,9 @@ export const kitSchema = z.object({
   kind: id,
   // The commands a product of this kind usually has; the product's own win.
   commands: productSchema.shape.commands,
+  // What a product made from the kit's starter is described with instead of
+  // what the kit finds in its code: its check as parts that run side by side.
+  starterCommands: productSchema.shape.commands,
   // The rules for working on such a product: Markdown files the agents read
   // (conventions and lessons for the kind).
   rules: z.array(z.string().min(1)).default([]),

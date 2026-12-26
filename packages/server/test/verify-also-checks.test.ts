@@ -27,17 +27,19 @@ function alsoChecking(folders: string[]) {
   return project;
 }
 
-test("verify runs a product's command for a file in a folder it also checks", () => {
+test("verify runs a product's command for a file in a folder it also checks", async () => {
   const project = alsoChecking(["shared"]);
   const run = (files: string[]) =>
     said((out, shell) => verifyHere(project, files, [kit], out, shell));
-  assert.deepEqual(run(["shared/words.ts"]).ran, ["app: npm run verify"]);
+  assert.deepEqual((await run(["shared/words.ts"])).ran, [
+    "app: npm run verify",
+  ]);
   // Once, with a file in the product too.
-  assert.deepEqual(run(["shared/words.ts", "app/page.ts"]).ran, [
+  assert.deepEqual((await run(["shared/words.ts", "app/page.ts"])).ran, [
     "app: npm run verify",
   ]);
   // Not a folder that only starts with the same letters.
-  assert.deepEqual(run(["shared-notes/a.md"]).ran, []);
+  assert.deepEqual((await run(["shared-notes/a.md"])).ran, []);
 });
 
 test("the builder checks a product for a change in what it also checks", () => {

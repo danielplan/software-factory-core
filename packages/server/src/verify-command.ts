@@ -2,13 +2,15 @@
 // product.json's, or its kit's usual one), run in its folder; with files,
 // only the products they are in; with --pushed, the products a push
 // changes.
+// A verify command that is a list of named parts runs them side by side
+// (core: verify-parts.ts), each part's output shown when it ends.
 // software-factory check-format [file…]: the format check of each product a
 // file is in (its own `npm run format:check`, when it has one). They are the
 // project's own checks: `npm run verify` at the top of a project and its git
 // hooks run them (project-files.ts). Each product's output is shown as it
 // runs; the command fails when one check failed.
 
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 
@@ -17,6 +19,9 @@ import {
   findProducts,
   type Kit,
   type Product,
+  runParts,
+  type Verify,
+  type VerifyPart,
 } from "@software-factory/core";
 import { GIT } from "@software-factory/knowledge-base";
 
@@ -37,13 +42,38 @@ const GIT_HOOK_VARIABLES = [
   "GIT_ALTERNATE_OBJECT_DIRECTORIES",
 ];
 
-const realShell: Shell = (command, cwd) => {
+function checkEnv(): NodeJS.ProcessEnv {
   const env = { ...process.env };
   for (const name of GIT_HOOK_VARIABLES) Reflect.deleteProperty(env, name);
-  return (
-    spawnSync(command, { cwd, env, shell: true, stdio: "inherit" }).status === 0
-  );
-};
+  return env;
+}
+
+const realShell: Shell = (command, cwd) =>
+  spawnSync(command, { cwd, env: checkEnv(), shell: true, stdio: "inherit" })
+    .status === 0;
+
+// Runs a command line in a folder beside others, its output kept.
+const partShell = (command: string, cwd: string) =>
+  new Promise<{ ok: boolean; output: string }>((resolve) => {
+    const child = spawn(command, {
+      cwd,
+      env: checkEnv(),
+      shell: true,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let output = "";
+    const collect = (chunk: Buffer) => {
+      output += chunk.toString();
+    };
+    child.stdout.on("data", collect);
+    child.stderr.on("data", collect);
+    child.on("error", (error) => {
+      resolve({ ok: false, output: `${output}\n${error.message}` });
+    });
+    child.on("close", (code) => {
+      resolve({ ok: code === 0, output });
+    });
+  });
 
 export function verifyHere(
   from: string,
@@ -51,16 +81,16 @@ export function verifyHere(
   kits: Kit[],
   out: Out,
   shell: Shell = realShell,
-): number {
-  return checkEach(from, files, out, shell, (product) => {
+): Promise<number> {
+  return checkEach(from, files, out, shell, (product): Verify[] => {
     const kit = kits.find((one) => one.kind === product.kind);
     const command = product.commands.verify ?? kit?.commands.verify;
-    if (command) return command;
+    if (command) return [command];
     if (kit) {
       out(
         `${product.id}: no verify command in its product.json, so nothing checks it.`,
       );
-      return undefined;
+      return [];
     }
     return ownScriptOf(product, out);
   });
@@ -69,16 +99,16 @@ export function verifyHere(
 // A product whose kit is none of Kobble's (an app that embeds the factory
 // brings it): its own `npm run verify`, when it has one; the kit's checks
 // run only inside that app.
-function ownScriptOf(product: Product, out: Out): string | undefined {
+function ownScriptOf(product: Product, out: Out): string[] {
   const inside = `its kit for a ${product.kind} is not one of Kobble's, so the kit's checks run only inside the app that brings it`;
   if (scriptsOf(product.folder).includes("verify")) {
     out(`${product.id}: ${inside}; here its own npm run verify runs.`);
-    return "npm run verify";
+    return ["npm run verify"];
   }
   out(
     `${product.id}: no verify command in its product.json or its package.json, and ${inside}.`,
   );
-  return undefined;
+  return [];
 }
 
 // The commit the factory's builder has just checked, named to the push
@@ -101,13 +131,13 @@ export function verifyPushed(
     shell = realShell,
     checked = process.env[CHECKED_COMMIT],
   }: { shell?: Shell; checked?: string } = {},
-): number {
+): Promise<number> {
   const shas = pushedShas(input);
   const unchecked = shas.filter((sha) => sha !== checked);
   if (unchecked.length < shas.length)
     out("The factory has just checked this commit: not checking it again.");
   const files = pushedFiles(from, unchecked, checked);
-  if (files.length === 0) return 0;
+  if (files.length === 0) return Promise.resolve(0);
   return verifyHere(from, files, kits, out, shell);
 }
 
@@ -159,23 +189,25 @@ export function checkFormatHere(
   files: string[],
   out: Out,
   shell: Shell = realShell,
-): number {
+): Promise<number> {
   return checkEach(from, files, out, shell, (product) =>
     scriptsOf(product.folder).includes("format:check")
-      ? "npm run format:check"
-      : undefined,
+      ? ["npm run format:check"]
+      : [],
   );
 }
 
-// Runs the command each product (each one a file is in, when files are
-// given) has for the check, in its folder; fails when any failed.
-function checkEach(
+type Failed = { product: Product; name: string; command: string };
+
+// Runs the check each product (each one a file is in, when files are
+// given) has, in its folder; fails when any failed.
+async function checkEach(
   from: string,
   files: string[],
   out: Out,
   shell: Shell,
-  commandOf: (product: Product) => string | undefined,
-): number {
+  commandOf: (product: Product) => Verify[],
+): Promise<number> {
   const root = findFactory(resolve(from));
   if (!root) {
     out("There is no factory here: run it in a project.");
@@ -184,29 +216,53 @@ function checkEach(
   const paths = files.map((file) => resolve(from, file));
   // The folder the factory's folder is in: where `alsoChecks` start from.
   const project = dirname(root);
-  const failed = findProducts(root)
-    .products.filter(
-      (p) =>
-        files.length === 0 ||
-        holdsAny(
-          [p.folder, ...(p.alsoChecks ?? []).map((f) => resolve(project, f))],
-          paths,
-        ),
-    )
-    .flatMap((product) => {
-      const command = commandOf(product);
-      if (!command) return [];
-      out(`▶ ${product.id}: ${command}`);
-      return shell(command, product.folder) ? [] : [{ product, command }];
-    });
+  const products = findProducts(root).products.filter(
+    (p) =>
+      files.length === 0 ||
+      holdsAny(
+        [p.folder, ...(p.alsoChecks ?? []).map((f) => resolve(project, f))],
+        paths,
+      ),
+  );
+  const failed: Failed[] = [];
+  for (const product of products) {
+    const [command] = commandOf(product);
+    if (command === undefined) continue;
+    if (typeof command !== "string") {
+      failed.push(...(await checkParts(product, command, out)));
+      continue;
+    }
+    out(`▶ ${product.id}: ${command}`);
+    if (!shell(command, product.folder))
+      failed.push({ product, name: product.id, command });
+  }
   if (failed.length === 0) return 0;
   out("\nThese checks failed:");
-  for (const { product, command } of failed)
+  for (const { product, name, command } of failed)
     out(
-      `  ✗ ${product.id}: ${command} (in ${relative(from, product.folder) || "."})`,
+      `  ✗ ${name}: ${command} (in ${relative(from, product.folder) || "."})`,
     );
   out("Fix them and try again. Never skip the checks with --no-verify.");
   return 1;
+}
+
+// A product's parts side by side, all to the end; the ones that failed.
+async function checkParts(
+  product: Product,
+  parts: VerifyPart[],
+  out: Out,
+): Promise<Failed[]> {
+  const ran = await runParts(parts, async (part) => {
+    const name = `${product.id}: ${part.name}`;
+    const started = Date.now();
+    out(`▶ ${name}: ${part.command}`);
+    const { ok, output } = await partShell(part.command, product.folder);
+    const took = String(Math.round((Date.now() - started) / 1000));
+    out(`${ok ? "✓" : "✘"} ${name} (${took} s)`);
+    if (output.trim() !== "") out(output.trimEnd());
+    return ok ? null : { product, name, command: part.command };
+  });
+  return ran.flatMap((one) => (one ? [one] : []));
 }
 
 function holdsAny(folders: string[], paths: string[]): boolean {

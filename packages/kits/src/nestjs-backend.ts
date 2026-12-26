@@ -82,6 +82,20 @@ export const nestjsBackend = defineKit({
       },
     ];
   },
+  // What `npm run verify` of the starter runs, side by side: the longest first.
+  starterCommands: {
+    verify: [
+      { name: "tests", command: "npm run test:coverage" },
+      { name: "lint", command: "npm run lint" },
+      { name: "types", command: "npm run typecheck" },
+      { name: "deadcode", command: "npm run deadcode" },
+      { name: "duplicates", command: "npm run duplicates" },
+      { name: "format", command: "npm run format:check" },
+      { name: "db schema", command: "npm run db:check" },
+      { name: "error codes", command: "npm run codes:check" },
+      { name: "build", command: "npm run build" },
+    ],
+  },
   starter: starterFolder("nestjs-backend"),
   create: installIn,
 });

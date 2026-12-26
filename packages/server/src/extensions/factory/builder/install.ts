@@ -14,7 +14,7 @@ import {
 import { join } from "node:path";
 
 import { oneAtATime } from "../../../one-at-a-time.ts";
-import type { Check, Shell } from "./checks.ts";
+import type { Shell } from "./checks.ts";
 import {
   bringFromProject,
   type DonorTools,
@@ -117,16 +117,7 @@ export function installProblem(output: string): string {
 }
 
 // A shell's words for a command it could not find (exit 127): a package
-// whose program it is was missing from the copy.
+// whose program it is was missing from the copy, which is then installed
+// afresh (#353).
 const NOT_FOUND = /command not found|: not found\b|is not recognized as/i;
-
-// The check's command; when a command of its packages is missing, the
-// copy's packages are installed afresh and it runs once more (#353).
-export async function runOnce(copy: string, check: Check, shell: Shell) {
-  const first = await shell(check.folder, check.command, check.env);
-  if (first.ok || !NOT_FOUND.test(first.output)) return first;
-  const installed = await installIfStale(copy, check.folder, shell, true);
-  return installed.ok
-    ? await shell(check.folder, check.command, check.env)
-    : first;
-}
+export const commandNotFound = (output: string) => NOT_FOUND.test(output);

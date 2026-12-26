@@ -12,6 +12,7 @@ import { z } from "zod";
 
 import { PART_TYPES } from "../parts/part.ts";
 import { SCREENS } from "./screens.ts";
+import { verifySchema } from "./verify-parts.ts";
 
 const command = z.string().min(1);
 
@@ -75,7 +76,8 @@ export const productSchema = z.object({
   // usual ones for its kind, the product says only what differs.
   commands: z
     .object({
-      verify: command,
+      // One command, or named parts that run side by side (verify-parts.ts).
+      verify: verifySchema,
       // Checks again after a round with red checks: only what failed last
       // time (a test tool's --last-failed), so a fix does not run the whole
       // suite again. The verify command when there is none.

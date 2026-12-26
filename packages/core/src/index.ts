@@ -125,6 +125,7 @@ export {
   type ProductFile,
 } from "./products/product.ts";
 export type { Screen } from "./products/screens.ts";
+export * from "./products/verify-parts.ts";
 export {
   changeEnvText,
   checkChanges,

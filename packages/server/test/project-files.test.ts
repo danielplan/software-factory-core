@@ -249,9 +249,11 @@ test("a package.json that cannot be read is said, not taken for the core's", () 
   ]);
 });
 
-test("verify runs each product's verify command, or only those of the products the files are in", () => {
+test("verify runs each product's verify command, or only those of the products the files are in", async () => {
   const { project, app } = factoryWithProducts();
-  const all = said((out, shell) => verifyHere(project, [], [kit], out, shell));
+  const all = await said((out, shell) =>
+    verifyHere(project, [], [kit], out, shell),
+  );
   assert.equal(all.code, 0);
   // The product's own command, else its kit's.
   assert.deepEqual(all.ran, [
@@ -259,16 +261,16 @@ test("verify runs each product's verify command, or only those of the products t
     "server: npm run kit-verify",
     "plain: npm run kit-verify",
   ]);
-  const some = said((out, shell) =>
+  const some = await said((out, shell) =>
     verifyHere(project, ["app/src/main.ts", "docs/index.md"], [], out, shell),
   );
   assert.deepEqual(some.ran, ["app: npm run verify"]);
-  const none = said((out, shell) =>
+  const none = await said((out, shell) =>
     verifyHere(project, ["server/x.ts"], [], out, shell),
   );
   assert.equal(none.code, 0);
   assert.match(none.said, /server: no verify command/);
-  const failed = said(
+  const failed = await said(
     (out, shell) => verifyHere(app, [], [kit], out, shell),
     ["npm run verify"],
   );
@@ -277,20 +279,20 @@ test("verify runs each product's verify command, or only those of the products t
     failed.said,
     /These checks failed:\n {2}✗ app: npm run verify \(in \.\)/,
   );
-  const outside = said((out, shell) =>
+  const outside = await said((out, shell) =>
     verifyHere(mkdtempSync(join(tmpdir(), "none-")), [], [kit], out, shell),
   );
   assert.equal(outside.code, 1);
   assert.match(outside.said, /no factory here/);
 });
 
-test("verify runs a product's own verify script when its kit is an embedding app's, and says where the kit's checks run", () => {
+test("verify runs a product's own verify script when its kit is an embedding app's, and says where the kit's checks run", async () => {
   const { project, plain } = factoryWithProducts();
   writeFileSync(
     join(plain, "package.json"),
     JSON.stringify({ scripts: { verify: "node check.js" } }),
   );
-  const run = said((out, shell) =>
+  const run = await said((out, shell) =>
     verifyHere(project, ["plain/a.ts", "server/b.ts"], [], out, shell),
   );
   assert.equal(run.code, 0);
@@ -305,14 +307,18 @@ test("verify runs a product's own verify script when its kit is an embedding app
   );
   // A product with a command of its own runs it, whatever its kit.
   assert.deepEqual(
-    said((out, shell) => verifyHere(project, ["app/x.ts"], [], out, shell)).ran,
+    (
+      await said((out, shell) =>
+        verifyHere(project, ["app/x.ts"], [], out, shell),
+      )
+    ).ran,
     ["app: npm run verify"],
   );
 });
 
-test("check-format runs the format check of each product a file is in, when it has one", () => {
+test("check-format runs the format check of each product a file is in, when it has one", async () => {
   const { project } = factoryWithProducts();
-  const staged = said((out, shell) =>
+  const staged = await said((out, shell) =>
     checkFormatHere(
       project,
       ["app/a.ts", "server/b.ts", "plain/c"],
@@ -324,7 +330,7 @@ test("check-format runs the format check of each product a file is in, when it h
   assert.deepEqual(staged.ran, ["app: npm run format:check"]);
 });
 
-test("the checks run for real, in the product's folder, and a failing one fails the command", () => {
+test("the checks run for real, in the product's folder, and a failing one fails the command", async () => {
   const { project, app } = factoryWithProducts();
   const file = join(app, "product.json");
   const described = JSON.parse(readFileSync(file, "utf8")) as {
@@ -335,7 +341,7 @@ test("the checks run for real, in the product's folder, and a failing one fails 
   writeFileSync(file, JSON.stringify(described));
   const lines: string[] = [];
   assert.equal(
-    verifyHere(project, ["app/x"], [], (line) => lines.push(line)),
+    await verifyHere(project, ["app/x"], [], (line) => lines.push(line)),
     1,
   );
   assert.match(lines.join("\n"), /✗ app:/);

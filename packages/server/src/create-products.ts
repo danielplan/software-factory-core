@@ -113,7 +113,7 @@ async function makeOne(
     : usedAsItIs(product, log);
   if (!existsSync(product.folder)) return false;
   try {
-    const taken = fresh ? withStarterSettings(product) : product;
+    const taken = fresh ? withStarterSettings(product, kit) : product;
     await described(taken, kit, describe, log);
   } catch (error) {
     log(error instanceof Error ? error.message : String(error));
@@ -154,7 +154,7 @@ function settingsFromExample(folder: string, log: Log): void {
 // brings: its made-up world (a prototype-world/ folder), and a database of
 // its own in each working copy when its settings name DATABASE_NAME (named
 // after the product and the copy's own port).
-function withStarterSettings(product: SetupProduct): SetupProduct {
+function withStarterSettings(product: SetupProduct, kit: Kit): SetupProduct {
   const { folder, id } = product;
   const world = existsSync(join(folder, WORLD_FOLDER)) ? WORLD_FOLDER : null;
   const example = join(folder, ".env.example");
@@ -163,6 +163,9 @@ function withStarterSettings(product: SetupProduct): SetupProduct {
     /^DATABASE_NAME=/m.test(readFileSync(example, "utf8"));
   return {
     ...product,
+    ...(kit.starter
+      ? { commands: { ...kit.starterCommands, ...product.commands } }
+      : {}),
     ...(world && !product.world ? { world } : {}),
     ...(hasSituationCommand(folder)
       ? {

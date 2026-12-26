@@ -12,9 +12,7 @@ import { join } from "node:path";
 import type { Disk } from "./disk-pause.ts";
 import { checkEnvOf, envOfCopy } from "./copy-env.ts";
 import { type MainOptions, pastMainFailures } from "./main-fails.ts";
-import { installIfStale, runOnce } from "./install.ts";
 import { pastUnreliable } from "./unreliable.ts";
-import { reportOf } from "./check-report.ts";
 import { alsoFolders, counts, touchesAny } from "./touches.ts";
 import {
   extensionsReport,
@@ -24,12 +22,16 @@ import {
 import { buildShared } from "./shared-builds.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
 import { recordsNamedReport, recordsNotNamed } from "./record-named.ts";
+import { runChecks } from "./run-checks.ts";
 import { realShell } from "./shell.ts";
+
+export { runChecks };
 import {
   type Available,
   FACTORY_FOLDER,
   loadFactory,
   run,
+  type VerifyPart,
 } from "@software-factory/core";
 
 import type { Cards } from "../../../cards/cards.ts";
@@ -45,12 +47,21 @@ export type Check = {
   // Set on a check that runs its recheck command: the full command to run
   // instead when the recheck has no tests to run.
   full?: string;
+  // Set on a named part of a product's check: the product its parts run
+  // side by side with, and the part that has to run first.
+  product?: string;
+  after?: Check;
   // Runs one test file again alone, `{file}` in it (unreliable.ts).
   testFile?: string;
   // What the check is told about the copy it runs in (copy-env.ts).
   env?: Record<string, string>;
 };
-export type CheckResult = Check & { ok: boolean; output: string };
+export type CheckResult = Check & {
+  ok: boolean;
+  output: string;
+  // How long it took.
+  ms?: number;
+};
 export type Shell = (
   cwd: string,
   command: string,
@@ -178,25 +189,47 @@ export function checksFor(
   if ("problem" in loaded) return [];
   return loaded.products.flatMap((product) => {
     const command = product.commands.verify;
-    return counts(copy, product, changed) && command
-      ? [
-          {
-            name: product.name,
-            folder: product.folder,
-            ...(product.alsoChecks?.length
-              ? { also: alsoFolders(copy, product) }
-              : {}),
-            command,
-            env: envOfCopy(copy, [checkEnvOf(product)]),
-            ...(product.commands.recheck
-              ? { recheck: product.commands.recheck }
-              : {}),
-            ...(product.commands.testFile
-              ? { testFile: product.commands.testFile }
-              : {}),
-          },
-        ]
-      : [];
+    if (!command || !counts(copy, product, changed)) return [];
+    const { recheck, testFile } = product.commands;
+    const own = {
+      folder: product.folder,
+      ...(product.alsoChecks?.length
+        ? { also: alsoFolders(copy, product) }
+        : {}),
+      env: envOfCopy(copy, [checkEnvOf(product)]),
+      ...(testFile ? { testFile } : {}),
+    };
+    if (typeof command === "string")
+      return [
+        {
+          ...own,
+          name: product.name,
+          command,
+          ...(recheck ? { recheck } : {}),
+        },
+      ];
+    return partChecks(product.name, command, own);
+  });
+}
+
+// A check of parts: one check each, so each has a result of its own.
+function partChecks(
+  product: string,
+  parts: VerifyPart[],
+  own: Omit<Check, "name" | "command">,
+): Check[] {
+  const made = new Map<string, Check>();
+  return parts.map((part) => {
+    const after = part.after === undefined ? undefined : made.get(part.after);
+    const check = {
+      ...own,
+      name: `${product}: ${part.name}`,
+      command: part.command,
+      product,
+      ...(after ? { after } : {}),
+    };
+    made.set(part.name, check);
+    return check;
   });
 }
 
@@ -252,43 +285,4 @@ export async function changedFiles(
     `origin/${base}...HEAD`,
   ]);
   return out.split("\n").filter((line) => line.trim() !== "");
-}
-
-// What a test tool says when it has no tests to run (Playwright's
-// `--last-failed` after a run that passed everything).
-const NO_TESTS = /\bno tests found\b/i;
-
-// Runs the checks, each after its packages are there; never throws. A
-// recheck with no tests to run is no failure: the full check runs instead.
-export async function runChecks(
-  copy: string,
-  checks: Check[],
-  shell: Shell = realShell,
-  onStep: (check: Check) => void = () => undefined,
-): Promise<CheckOutcome> {
-  const results: CheckResult[] = [];
-  for (const check of checks) {
-    onStep(check);
-    const install = await installIfStale(copy, check.folder, shell);
-    if (!install.ok) {
-      results.push({ ...check, ...install });
-      continue;
-    }
-    const first = await runOnce(copy, check, shell);
-    if (!first.ok && check.full !== undefined && NO_TESTS.test(first.output)) {
-      const { full, ...rest } = check;
-      results.push({
-        ...rest,
-        command: full,
-        ...(await shell(check.folder, full, check.env)),
-      });
-    } else results.push({ ...check, ...first });
-  }
-  const failed = results.filter((r) => !r.ok);
-  return {
-    passed: failed.length === 0,
-    report: reportOf(failed),
-    failed: failed.map((r) => r.name),
-    results,
-  };
 }

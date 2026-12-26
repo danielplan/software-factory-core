@@ -11,7 +11,11 @@ export const FAILING = /✘|✖|×|\bfail(ed|ing|s|ure)?\b|\berror\b|\bnot ok\b/
 export function reportOf(failed: CheckResult[]): string {
   return failed
     .map((r) => {
-      return `### ${r.name}: \`${r.command}\` failed\n\n\`\`\`\n${shownOutput(r.output)}\n\`\`\``;
+      const took =
+        r.ms !== undefined && r.ms >= 1000
+          ? ` (${String(Math.round(r.ms / 1000))} s)`
+          : "";
+      return `### ${r.name}: \`${r.command}\` failed${took}\n\n\`\`\`\n${shownOutput(r.output)}\n\`\`\``;
     })
     .join("\n\n");
 }

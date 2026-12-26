@@ -219,12 +219,16 @@ async function runOnMain(
 ): Promise<{ passed: boolean; output: string; root: string }> {
   const { copy, available, shell } = options;
   const main = await mainCopy(copy, sha);
-  const check: Check = {
-    name: failed.name,
-    folder: join(main, relative(copy, failed.folder)),
-    command: failed.full ?? failed.command,
-    ...(failed.env ? { env: failed.env } : {}),
-  };
+  // The check and what it comes after, in main's copy.
+  const inMain = (one: Check): Check => ({
+    name: one.name,
+    folder: join(main, relative(copy, one.folder)),
+    command: one.full ?? one.command,
+    ...(one.env ? { env: one.env } : {}),
+    ...(one.product ? { product: one.product } : {}),
+    ...(one.after ? { after: inMain(one.after) } : {}),
+  });
+  const check = inMain(failed);
   await buildShared(main, available, shell ?? realShell, () => undefined);
   const ran = await options.runIn(main, [check]);
   return {

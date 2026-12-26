@@ -222,27 +222,7 @@ export type State =
       onboarding: boolean;
     };
 
-// A product to describe in the new factory: found in existing code, or new
-// (made with its kit's starter in `folder`).
-export type SetupProduct = {
-  id: string;
-  name: string;
-  kind: string;
-  folder: string;
-  about: string;
-  port?: number;
-  commands?: Record<string, string>;
-  isNew: boolean;
-  users?: { who: string; does: string }[];
-  dependsOn?: string[];
-  // Its first blueprint, drafted from its code.
-  blueprint?: string;
-  // Its made-up world's folder and its settings in a working copy, from
-  // its kit's starter (create-products.ts).
-  world?: string;
-  copyEnv?: Record<string, string>;
-  tryIt?: { about: string; situation: string };
-};
+export type { SetupProduct } from "./api-setup.ts";
 
 // The map the setup coach draws with the owner: how the project works, in
 // small cards framed in areas and joined by arrows. It is only a picture to
