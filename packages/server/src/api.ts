@@ -4,7 +4,7 @@
 
 import type { Merging } from "./api-merging.ts";
 import type { BuildSign, StartedOn } from "./build-sign-view.ts";
-import type { Proven } from "./page-view.ts";
+import type { Proven, TryWord } from "./page-view.ts";
 import type { Asking, StuckView } from "./asking-view.ts";
 import type { FlowView } from "./flow-view.ts";
 import type {
@@ -79,6 +79,8 @@ export type CardView = {
   // In Review: how much of its page is ticked, and what is open. None when
   // its page ticks nothing.
   proven?: Proven | null;
+  // In Review and Done: Try it's word on it.
+  verdict?: TryWord | null;
   // Who builds it now, while it is in In progress: the account of the
   // factory that took it, and whether that factory is this one.
   builtBy?: { who: string; here: boolean } | null;
@@ -239,6 +241,7 @@ export type SetupProduct = {
   // its kit's starter (create-products.ts).
   world?: string;
   copyEnv?: Record<string, string>;
+  tryIt?: { about: string; situation: string };
 };
 
 // The map the setup coach draws with the owner: how the project works, in

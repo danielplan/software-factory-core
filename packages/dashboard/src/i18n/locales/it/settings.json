@@ -1,5 +1,9 @@
 {
   "about": "Come lavora qui la fabbrica: dove si traccia il lavoro, l'ordine del lavoro, aggiornamenti e le impostazioni delle sue parti.",
+  "usage": {
+    "about": "Un registro di cosa succede nelle tue esplorazioni, per uno studio: cosa dite tu, Doodle e l’Esperto, le schede, i tuoi tocchi, disegni e file, il piano, cosa viene inviato, ogni modifica dell’app in esecuzione con le immagini, e i file della squadra per Doodle e l’Esperto. Si attiva o disattiva per tutta la squadra; ogni computer tiene il suo, e non viene inviato niente.",
+    "help": "Attivo (la scelta normale): cosa succede in ogni esplorazione viene annotato, sul computer di ognuno."
+  },
   "tabs": {
     "connections": "Collegamenti",
     "stages": "Fasi",

@@ -11,6 +11,7 @@ import type { Browser, BrowserWish } from "../../../kobble/browser.ts";
 import { copyParts, type Started } from "./copy-servers.ts";
 import {
   realAiSection,
+  situationsLine,
   standInsSection,
   tryItSection,
 } from "./copy-stand-ins.ts";
@@ -59,7 +60,7 @@ export function productsSection(
 ${intro} These are the addresses: never read the factory's settings or list the computer's programs and ports to find them.
 
 ${lines.join("\n")}
-${standInsSection(copy, available, started)}${realAiSection(copy, available, started)}${trying ? tryItSection(copy, available, started) : ""}
+${standInsSection(copy, available, started)}${realAiSection(copy, available, started)}${trying ? tryItSection(copy, available, started) : ""}${situationsLine(copy, available)}
 An address not listed here (the owner's app at its usual port, another card's) is not your copy's: do not check the feature there; say on the page what you could not try and why.`;
 }
 

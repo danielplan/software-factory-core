@@ -3,7 +3,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import { applyUpdates } from "../scripts/database.ts";
 import * as schema from "../src/database/schema.js";
-import { seed, situationsIn, tablesOf } from "./world.js";
+import { seed, situationsIn, tablesOf } from "../src/database/situations.js";
 
 // Each situation of the made-up world, written into the test database in a
 // transaction that is then undone: the database's own checks (types, unique

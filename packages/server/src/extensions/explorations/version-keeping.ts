@@ -162,6 +162,7 @@ export class VersionKeeping {
         version: number,
         from,
         to: went.commit,
+        by: "person",
       },
     ]);
     await this.startAgain(exploration, key);

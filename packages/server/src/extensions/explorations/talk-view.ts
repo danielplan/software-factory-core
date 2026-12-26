@@ -8,6 +8,7 @@ import type { DoingKind, KobbleStore, Said } from "@software-factory/core";
 import type { CoachMessage } from "../../api.ts";
 import type { Step, Talk } from "../../coach/talk.ts";
 import { unmarked } from "../../coach/talk-parts.ts";
+import { saidSoFar } from "../../kobble/logged-store.ts";
 
 // A message as the page shows it; the owner's words are marked while the
 // kobold has not taken them in.
@@ -78,6 +79,22 @@ export function keptAs(message: CoachMessage): Spoken {
 
 export function inTalk(message: Said): CoachMessage {
   return { ...message, from: IN_TALK[message.from] };
+}
+
+// The team's words are in the usage log when said, not once the turn is over:
+// shown to the log whenever a talk under way has a new line.
+export function saidLogger(store: () => KobbleStore) {
+  const shown = new Map<string, number>();
+  return (id: string, talk: Talk): void => {
+    const said = [...talk.messages, ...talk.after];
+    if (shown.get(id) === said.length) return;
+    shown.set(id, said.length);
+    saidSoFar(
+      store(),
+      id,
+      said.map((one) => keptAs(unmarked(one))),
+    );
+  };
 }
 
 // The talk kept in the exploration's conversation, with Claude Code's id to

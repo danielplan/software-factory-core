@@ -185,7 +185,7 @@ export const VERBS: Record<string, Verb | undefined> = {
     usage: `software-factory card merge <number> [--anyway]
                                              the owner's Merge: the running factory brings
                                              main in, settles a clash, runs all tests and
-                                             merges (--anyway: with something not proven)`,
+                                             merges (--anyway: a card that needs you or is broken)`,
     options: { anyway: { type: "boolean" } },
     run: async (rest, options, { project, out }) => {
       await pressMerge(

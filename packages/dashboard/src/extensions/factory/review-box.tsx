@@ -1,7 +1,7 @@
-// On top of an opened card in Review: how much was proven, and the three
-// things to do with it: Merge, Try it (the card's version running in a copy,
-// try-it.tsx) and Ask for a change (its field opens right here). Merge asks
-// first while something is open; a broken card is not merged.
+// On top of an opened card in Review: Try it's word, what the person should
+// decide, and the three things to do with it: Merge, Try it (the card's
+// version running in a copy, try-it.tsx) and Ask for a change (its field opens
+// right here). Merge asks first for a card that needs a person or is broken.
 
 import {
   CircleAlert,
@@ -24,13 +24,14 @@ import { cn } from "@/lib/utils";
 import { TryItStatus } from "./try-it";
 import { useMerge } from "./use-merge";
 import { useTryIt } from "./use-try-it";
+import { askBeforeMerge, reviewSign, type Sign } from "./verdict-sign";
 
 const LOOK = {
-  open: {
+  look: {
     frame: "border-warning/40 bg-warning/[0.07]",
     Icon: CircleQuestionMark,
   },
-  all: { frame: "border-success/40 bg-success/[0.07]", Icon: CircleCheck },
+  good: { frame: "border-success/40 bg-success/[0.07]", Icon: CircleCheck },
   none: { frame: "border-border bg-ground", Icon: CircleQuestionMark },
   broken: { frame: "border-type-bug/40 bg-type-bug/[0.06]", Icon: CircleAlert },
 } as const;
@@ -40,22 +41,19 @@ export function ReviewBox({
   onSent,
 }: Readonly<{ panel: CardPanel; onSent: () => unknown }>) {
   const t = useTranslation().t;
-  const { number, proven, broken } = panel;
-  const open = proven?.open ?? [];
+  const { number, proven, verdict } = panel;
   const tryIt = useTryIt(number, true);
-  const merge = useMerge(number, open, onSent);
+  const merge = useMerge(number, askBeforeMerge(t, proven, verdict), onSent);
   const [changing, setChanging] = useState(false);
-  const look = LOOK[lookOf(broken, proven)];
-  const canMerge = panel.pullRequest?.canMerge === true && !broken;
+  const sign = reviewSign(t, proven, verdict);
+  const look = LOOK[sign?.tone ?? "none"];
+  const canMerge = panel.pullRequest?.canMerge === true;
   return (
     <section
       aria-label={t("factory.review.title")}
       className={cn("grid gap-3 rounded-xl border p-4", look.frame)}
     >
-      <h3 className="flex items-center gap-2 text-base font-semibold">
-        <look.Icon aria-hidden className="size-5 flex-none" />
-        <Heading proven={proven} broken={broken} />
-      </h3>
+      <Word Icon={look.Icon} sign={sign} verdict={verdict} />
       <div className="flex flex-wrap items-center gap-2">
         {canMerge && (
           <Button size="pill" busy={merge.busy} onClick={merge.press}>
@@ -91,26 +89,26 @@ export function ReviewBox({
   );
 }
 
-function lookOf(
-  broken: boolean,
-  proven: CardPanel["proven"],
-): keyof typeof LOOK {
-  if (broken) return "broken";
-  if (!proven) return "none";
-  return proven.open.length > 0 ? "open" : "all";
-}
-
-function Heading({
-  proven,
-  broken,
-}: Readonly<{ proven: CardPanel["proven"]; broken: boolean }>) {
+// Try it's word, and with "needs you" what the person should decide.
+function Word({
+  Icon,
+  sign,
+  verdict,
+}: Readonly<{
+  Icon: typeof CircleCheck;
+  sign: Sign | null;
+  verdict: CardPanel["verdict"];
+}>) {
   const t = useTranslation().t;
-  if (broken) return t("factory.review.broken");
-  if (!proven) return t("factory.review.yours");
-  const open = proven.open.length;
-  return open > 0
-    ? t("factory.review.notProven", { count: open, of: proven.total })
-    : t("factory.review.allProven", { count: proven.total });
+  return (
+    <>
+      <h3 className="flex items-center gap-2 text-base font-semibold">
+        <Icon aria-hidden className="size-5 flex-none" />
+        {sign?.words ?? t("factory.review.yours")}
+      </h3>
+      {verdict?.say && <p className="text-[13px] break-words">{verdict.say}</p>}
+    </>
+  );
 }
 
 // The owner's words for a change: the card goes back to To do with them.

@@ -12,7 +12,7 @@ import type {
   StuckView,
   WorkView,
 } from "../../api.ts";
-import type { Proven } from "../../page-view.ts";
+import type { Proven, TryWord } from "../../page-view.ts";
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import type { SignalsPlug } from "../../plugs/signals.ts";
 
@@ -49,6 +49,7 @@ export type FactoryCard = {
   // could not show): a yellow mark that says how much and what, and Merge
   // asks first.
   proven: Proven | null;
+  verdict: TryWord | null;
   answered: string | null;
   // A merge or Resolve on it: where it is, or which one it waits for.
   merging: CardView["merging"] | null;
@@ -220,8 +221,12 @@ function ordered(column: Column, cards: FactoryCard[]): FactoryCard[] {
   return column === "done" ? cards.sort((a, b) => b.number - a.number) : cards;
 }
 
-// What a card in Review or being settled shows: a clash with main (Resolve),
-// the builder settling it, and how much of its page is proven.
+const showsWord = (column: Column | null) =>
+  column === "review" || column === "done";
+
+// What a card in Review, Done or being settled shows: a clash with main
+// (Resolve), the builder settling it, how much of its page is ticked and Try
+// it's word.
 function marksOf(card: CardView, column: Column | null) {
   const clashes = card.conflict ?? false;
   const merging = card.merging ?? null;
@@ -229,7 +234,8 @@ function marksOf(card: CardView, column: Column | null) {
     merging,
     conflict: clashes && column === "review" && !merging,
     resolving: clashes && (column === "todo" || column === "building"),
-    proven: column === "review" ? (card.proven ?? null) : null,
+    proven: showsWord(column) ? (card.proven ?? null) : null,
+    verdict: showsWord(column) ? (card.verdict ?? null) : null,
   };
 }
 

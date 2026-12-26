@@ -38,7 +38,8 @@ export type { Answer, Conversation, LineTools };
 const passed = (): Outcome => ({ kind: "pass" });
 
 // The end of the line (hand-over.ts, proven-step.ts, merge-step.ts).
-type EndTools = LineTools & Pick<ProvenTools, "tested" | "word" | "triedAgain">;
+type EndTools = LineTools &
+  Pick<ProvenTools, "tested" | "word" | "sentence" | "triedAgain">;
 type EndStep = (
   tools: EndTools,
   said: Said,
@@ -82,6 +83,7 @@ export class BuildLine {
       ...tools,
       tested: () => this.keeping.kept.tested,
       word: () => this.keeping.kept.word,
+      sentence: () => this.keeping.kept.sentence,
       triedAgain: () => this.keeping.kept.again,
     };
     this.ownSteps = new OwnSteps(this.tools, this.keeping);
@@ -218,7 +220,12 @@ export class BuildLine {
     }
     if (answer.status === "done") {
       // What it built now is tried afresh.
-      if (changed) this.keeping.set({ tried: undefined, word: undefined });
+      if (changed)
+        this.keeping.set({
+          tried: undefined,
+          word: undefined,
+          sentence: undefined,
+        });
       this.keeping.set({ built: true, since });
     }
     return outcomeOf(answer);

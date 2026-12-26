@@ -44,13 +44,30 @@ and the made-up world's tables, so the Shop behind it starts too.
 
 Its made-up cards have no code. `npm run demo:case -- <name>` adds a real one
 while it runs: ready to merge, main moved on, clashes, red tests or
-unfinished work (with no name it lists them). Each has its own files in the
+unfinished work, or a card interrupted in the middle (with no name it lists
+them). Each has its own files in the
 made-up product `till`, which `scripts/make-environment.ts` adds, and Merge
 and the builder treat it as any card. It works only in a project that script
 marked as a demo, with its code host inside it, and takes back all it made
 when a step fails (`scripts/demo-case/`,
 `packages/server/test/demo-case.test.ts`,
 [card 991](../../../factory/runs/issue-991-demo-cases.md)).
+
+The same command makes things fail, so whoever tries a card can see what
+Kobble does then: `no-internet` (Claude can't be reached), `full-disk` and
+`failing-step` (every step fails). They are pretended in the demo only, never
+on the computer (`scripts/demo-case/pretend.ts`), and `npm run demo:case --
+end` ends them all. A card waiting for the full disk carries on at the time it
+names.
+
+`npm run demo:case -- real-github` connects the demo to a real GitHub project,
+for what a made-up board can't show. It works with one project only, private
+and kept for this, which the computer names in
+`~/.software-factory/real-github.json`:
+`{"repository": "owner/name", "board": 3}`. Every other one is refused, and
+`end` takes away only what that run made (`scripts/demo-case/real-github.ts`).
+Without that file the case says so. Everything else in the demo never reaches
+GitHub.
 
 ## How it is made and checked
 

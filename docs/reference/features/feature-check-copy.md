@@ -2,10 +2,11 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [Try it, the step](feature-check.md)
 
-**Type:** Reference · Answers: what does Try it's copy have where the owner's keys and accounts are missing (stand-ins for the outside world, the real AI), and why is the AI never a pretend one?
+**Type:** Reference · Answers: what does Try it's copy have where the owner's keys and accounts are missing (stand-ins for the outside world, the real AI), and when is the AI real?
 
-Try it's copy has none of the owner's keys. What a product cannot reach
-there is either made up (a stand-in) or, for the AI, used for real.
+Try it's copy has none of the owner's keys and reaches only this computer
+([closed copies](closed-copies.md)). What a product cannot reach there is made
+up (a stand-in); the AI too, unless it is what is tried.
 
 ## Stand-ins
 
@@ -16,7 +17,7 @@ filled in). The factory adds those settings only when it starts the product for
 [Build](step-products.md) or Try it (`copyParts(…, { standIns: true })`
 in `builder/copy-servers.ts`); the owner's app and a command an agent runs
 itself never get them. The step's prompt lists the stand-ins that run. The
-kits' lessons say how a product makes one.
+backend starter shows how a product makes one (`src/outside/`).
 
 ### A stand-in sign-in
 
@@ -39,12 +40,10 @@ A product may also say how a situation is made for the owner's **Try it**
 
 ## The real AI
 
-Where the copy reaches an AI without a key of its own, Try it uses it for
-real. A pretend AI answers what it was told to answer, so it can never show
-what the real one does: two cards ended "Not proven" on a guess that the AI
-could not be tried, while the demo project reaches the computer's signed-in
-`claude` (Doodle answered a technical idea for real, and the builder worked a
-small card on the demo's own board and local git in about a minute).
+A pretend AI answers what it was told to answer, so it can never show what the
+real one does: when how the AI behaves is what a card promises, the real one is
+used, switched on for that one copy ([the switch](closed-copies.md#the-ai)).
+Where the copy reaches an AI without a key of its own:
 
 - **A product says so** as `realAi` in its `product.json`: `about` (which AI,
   what stays in the copy) and `how` (how to bring it into a situation that shows
@@ -58,9 +57,8 @@ small card on the demo's own board and local git in about a minute).
   #671's check was never told that Doodle's real AI was there and took the
   builder's word that it "needs a live AI key" (#686). The launcher passes the whole environment on, so
   a server the factory starts reaches `claude` as one started by hand.
-- **Try it does the rest**: it makes the situation in the copy's own project
-  and uses the AI as a person would. Only the outside world is made up, never
-  the AI.
+- **Try it does the rest**: it switches the AI on, makes the situation in the
+  copy's own project and uses the AI as a person would.
 - **Small and safe.** No AI run for a card that does not touch the AI, and none
   in the normal test suite. Everything stays in the copy (its own board, its
   local git, its own home folder), and Try it stops what it started. A usage

@@ -11,6 +11,7 @@ import { resolve } from "node:path";
 import { Codex, WarmClaude, type Claude } from "@software-factory/core";
 import { checkerCases } from "../src/app/agent-evals/checker.ts";
 import { recheckCase } from "../src/app/agent-evals/recheck.ts";
+import { wordCases } from "../src/app/agent-evals/word.ts";
 import { conversationCases } from "../src/app/agent-evals/conversations.ts";
 import { MAX_TRIALS, runAgentEvals } from "../src/evals/runner.ts";
 
@@ -38,6 +39,7 @@ async function main() {
   const cases = [
     ...checkerCases(agent, values.model),
     recheckCase(agent, values.model),
+    ...wordCases(agent, values.model),
     ...conversationCases(agent, values.model),
   ];
   if (values.help) {

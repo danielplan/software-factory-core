@@ -23,7 +23,8 @@
       "project": ["src/**/*.ts", "test/**/*.ts"],
     },
     "packages/server": {
-      "entry": ["bin/*.ts", "test/**/*.ts"],
+      // guard.ts is loaded by NODE_OPTIONS into copies, never imported.
+      "entry": ["bin/*.ts", "test/**/*.ts", "src/outside/guard.ts"],
       "project": ["src/**/*.ts", "bin/**/*.ts", "test/**/*.ts"],
     },
     "packages/dashboard": {

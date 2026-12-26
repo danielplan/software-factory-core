@@ -11,7 +11,7 @@ Three things, and nothing else
 
 - **The word a step ends with**, given with `done`: Build says `ready` or
   `nothing to do`, Try it says `works`, `broken` or `needs you`.
-- **The ticks** on the card's page: `- [x]` is proven, `- [ ]` is not.
+- **The ticks** on the card's page: `- [x]` was tried, `- [ ]` was not.
 - **A question** asked with `ask` ([stuck cards](stuck-cards.md)).
 
 ## The tools of a step
@@ -24,7 +24,7 @@ Kobble's, served on this computer for that session only
 | ---------- | ------------------------------------------------------------------------------------- |
 | `note`     | Writes the card's one page, replacing what it held                                    |
 | `ask`      | Stops and asks a person: the question, and its kind (`decide`, `need`, `cant`)        |
-| `done`     | Ends the step with one word                                                           |
+| `done`     | Ends the step with one word; with `needs you`, also what to decide (`to_decide`)      |
 | `wait_for` | Comes back when words show on the page, a card reaches a column or an address answers |
 
 `done` is never refused over a text. A session that ends without `done` or
@@ -47,28 +47,30 @@ large. The page opens the pull request; a card built again gets the new page as
 a comment there. A card that merged by itself keeps its page on the note that
 says it merged, so Done shows it too.
 
-A page with no ticks says nothing about what was proven: the card shows no
-number, waits in Review and can be merged. A page Try it did not write is asked
+A page with no ticks says nothing about what was tried: the card waits in
+Review and can be merged. A page Try it did not write is asked
 for once; then the card goes on without it.
 
 ## In Review
 
-On the board a card shows how much is proven ("2 of 9 not proven" in amber,
-"All 7 proven" in green), the open lines by name and a small **Merge**. The
-pull request link is on the opened card only.
+On the board a card shows Try it's word: "Works" (green, or "Works, 2 not
+tried"), "Needs you" (amber) with the sentence saying what to decide or look at,
+or "Broken" (red), with the open lines by name and a small **Merge**. A card in
+Done that merged with lines open says "Works, 2 not tried"; a click opens them
+with why. The pull request link is on the opened card only.
 
 The opened card's **Card** tab starts with a box with that heading and three
 buttons (`review-box.tsx`):
 
-- **Merge** merges the pull request ([merging](merging.md)). While a line is
-  open it asks first; the server refuses a merge without `anyway` and names the
-  open lines. A card Try it says is broken has no Merge.
+- **Merge** merges the pull request ([merging](merging.md)). When the word is
+  `needs you` or `broken` it asks first; the server refuses such a merge without
+  `anyway`.
 - **Try it** runs the card's version in a copy ([Try it](try-it.md)).
 - **Ask for a change** opens a field. The card goes back to To do with the
   words, and the builder changes it on the same branch and pull request.
 
 Below the box is the page as written, pictures opening large on a tap, then
-**Not proven** and **Proven**, each line opening what is under it
+**Not tried** and **Tried**, each line opening what is under it
 (`page-view.tsx`). The pull request is the last row.
 
 The page and the word ride on the card's review-ready note as a hidden mark, so

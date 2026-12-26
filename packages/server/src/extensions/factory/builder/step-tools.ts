@@ -29,7 +29,8 @@ export type Word = (typeof WORDS)[StepKind][number];
 export type KobbleWords = { title: string; what: string; expected: string };
 
 export type Ended =
-  { word: Word } | { word: "ask"; ask: Ask; kobble?: KobbleWords };
+  | { word: Word; sentence?: string }
+  | { word: "ask"; ask: Ask; kobble?: KobbleWords };
 
 export type StepTools = {
   mcp: Mcp;
@@ -154,8 +155,9 @@ function waiting(tools: McpServer, watched: Watched): void {
   );
 }
 
-// `done`, with one word; for Try it, also the situation its Try it button
-// makes, when a product can make one.
+// `done`, with one word; for Try it, also the sentence for the person when it
+// needs one, and the situation its Try it button makes, when a product can
+// make one.
 function ending(
   tools: McpServer,
   { step, copy, card, situations }: StepSession,
@@ -171,18 +173,33 @@ function ending(
         ),
       }
     : {};
+  const person: Record<string, ReturnType<typeof optional>> = step === "try"
+    ? {
+        to_decide: optional(
+          "With `needs you`: one sentence saying what the person should decide or look at.",
+        ),
+      }
+    : {};
   tools.registerTool(
     "done",
     {
       description: `Ends the step, as your last act, with one word: ${quoted(words)}.`,
-      inputSchema: { word: z.enum<readonly Word[]>(words), ...situation },
+      inputSchema: {
+        word: z.enum<readonly Word[]>(words),
+        ...person,
+        ...situation,
+      },
     },
     (args: Record<string, unknown>) =>
       toolAnswer(() => {
         const said = (one: unknown) => (typeof one === "string" ? one : "");
         const tryWith = { open: said(args.open), setUp: said(args.set_up) };
         if (tryWith.open || tryWith.setUp) writeTryWith(copy, card, tryWith);
-        return end({ word: args.word as Word });
+        const sentence = said(args.to_decide).replace(/\s+/g, " ").trim();
+        return end({
+          word: args.word as Word,
+          ...(sentence && args.word === "needs you" ? { sentence } : {}),
+        });
       }),
   );
 }

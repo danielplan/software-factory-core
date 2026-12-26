@@ -20,6 +20,7 @@ import {
 import type { Talk } from "../../coach/talk.ts";
 import type { Act } from "./board-acts.ts";
 import { ChatNews } from "./chat-news.ts";
+import { logged } from "../../kobble/logged-store.ts";
 import { ExpertAsks } from "./expert-asks.ts";
 import { withOptionNotes } from "./expert-options.ts";
 import {
@@ -99,7 +100,10 @@ export class ExpertInChat {
   }
 
   // Asked, by the team (@Expert) or by Doodle: it answers.
-  ask(id: string, asked: string): void {
+  ask(id: string, asked: string, by: "person" | "kobold"): void {
+    logged(this.on.store(), id, () => [
+      { event: "expert-called", by, asked: asked.trim() },
+    ]);
     this.whenQuiet(id, () => {
       void this.look(id, { kind: "asked", asked: asked.trim() });
     });
@@ -165,6 +169,13 @@ export class ExpertInChat {
       const pointed = this.exploring(id)
         ? this.post(id, moment, answer)
         : false;
+      logged(this.on.store(), id, () => [
+        {
+          event: "expert-looked",
+          asked: moment.asked,
+          outcome: outcomeOf(answer, pointed),
+        },
+      ]);
       this.on.onChange();
       const after = this.afterLooks.get(id) ?? [];
       this.afterLooks.delete(id);
@@ -227,6 +238,12 @@ export class ExpertInChat {
     const noted = withOptionNotes(store.board(id), notes);
     if (noted) store.saveBoard(id, noted);
   }
+}
+
+// How a look ended, for the usage log.
+function outcomeOf(answer: ExpertAnswer | null, pointed: boolean): string {
+  if (!answer) return "failed";
+  return pointed ? "point" : "nothing";
 }
 
 // The example's steps that have words, when there are any.

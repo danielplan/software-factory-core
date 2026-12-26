@@ -4,7 +4,9 @@
 
 **Type:** Reference · Answers: can a copy's Kobble use the real AI, and what did trying Doodle and the builder there show?
 
-- **The demo's Doodle is the real one.** The copy's server uses the computer's
+- **Switch the AI on first** ([closed copies](../features/closed-copies.md#the-ai)):
+  create `factory/scratch/real-ai` in the copy and restart the server.
+- **The demo's Doodle is then the real one.** The copy's server uses the computer's
   own signed-in `claude` (`WarmClaude`, started with `CLAUDE_PATH` or `claude`;
   the launcher passes the environment on), so a message gets a real answer
   within a couple of minutes, and every run counts against the owner's Claude

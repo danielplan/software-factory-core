@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
@@ -112,7 +112,8 @@ test("the check is told when a product's copy has the real AI, and how to bring 
     { id: "shop", address: "http://127.0.0.1:20099/", screen: true },
   ];
   const running = productsSection(copy, available, started);
-  assert.match(running, /real AI/);
+  assert.match(running, /The AI is made up in your copy/);
+  assert.ok(running.includes(join(copy, "factory", "scratch", "real-ai")));
   assert.match(running, /The assistant is the computer's own claude\./);
   assert.ok(
     running.includes(
@@ -127,5 +128,35 @@ test("the check is told when a product's copy has the real AI, and how to bring 
   assert.doesNotMatch(
     productsSection(copyWithShop(), available, started),
     /real AI/,
+  );
+});
+
+test("the situations a product has are one line in the first message", () => {
+  const copy = copyWithShop();
+  assert.doesNotMatch(productsSection(copy, available), /start with/);
+  writeFileSync(
+    join(copy, "shop", "product.json"),
+    JSON.stringify({
+      id: "shop",
+      name: "Shop",
+      kind: "react-web-app",
+      world: "world",
+    }),
+  );
+  mkdirSync(join(copy, "shop", "world"));
+  for (const key of ["sold-out", "normal-day"])
+    writeFileSync(
+      join(copy, "shop", "world", `${key}.json`),
+      JSON.stringify({
+        name: key,
+        about: "",
+        clock: "2026-01-05T09:00:00.000Z",
+        signed_in: {},
+        tables: {},
+      }),
+    );
+  assert.match(
+    productsSection(copy, available),
+    /You can start with: normal day, sold out\./,
   );
 });

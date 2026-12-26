@@ -21,8 +21,11 @@ const USAGE_DEFAULT = "on";
 export const usageSettings: SettingGroup = {
   id: "usage-log",
   name: "Usage log",
-  about:
-    "A record of how the factory is used, for a study: every change to an exploration and each prototype with its change and a picture. Switched on or off for the whole team; each computer keeps its own, and nothing is sent anywhere.",
+  about: [
+    "A record of what happens in your explorations, for a study: what you, Doodle and the Expert say, the cards, your taps, drawings and files, the plan,",
+    "what is sent, each change of the running app with pictures, and your team's own files for Doodle and the Expert.",
+    "Switched on or off for the whole team; each computer keeps its own, and nothing is sent anywhere.",
+  ].join(" "),
   file: TEAM_FILE,
   formerly: PERSONAL_FILE,
   usedBy: [],
@@ -30,7 +33,7 @@ export const usageSettings: SettingGroup = {
     {
       key: USAGE_KEY,
       label: "Keep a usage log",
-      help: "On (the standard): every change to an exploration is written down, on each teammate's computer.",
+      help: "On (the standard): what happens in each exploration is written down, on each teammate's computer.",
       kind: "choice",
       default: USAGE_DEFAULT,
       choices: [

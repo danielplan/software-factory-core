@@ -28,6 +28,12 @@ const cardTypeSchema = z.enum(["bug", "feature", "improvement"]);
 // How many of a card's page lines are ticked, and which are open.
 const provenSchema = z.object({ total: z.number(), open: z.array(z.string()) });
 
+// Try it's word, and with "needs you" the sentence for the person.
+const verdictSchema = z.object({
+  word: z.enum(["works", "broken", "needs you"]),
+  say: z.string(),
+});
+
 const factoryCardSchema = z.object({
   number: z.number(),
   title: z.string(),
@@ -46,11 +52,10 @@ const factoryCardSchema = z.object({
   pullRequest: z.string().nullable(),
   pullRequestState: z.enum(["open", "draft", "merged", "closed"]).nullable(),
   conflict: z.boolean(),
-  // In Review with a feature check or something not seen: how many were not
-  // seen, of how many promises (null without a proof list), the first one's
-  // words, and what to do next (null for a card with no feature check).
-  // In Review: how much of the card's page is ticked, and what is open.
+  // In Review and Done: how much of the card's page is ticked, what is open,
+  // and Try it's word.
   proven: provenSchema.nullable(),
+  verdict: verdictSchema.nullable(),
   merging: mergingSchema.nullable(),
   resolving: z.boolean(),
   hint: z.boolean(),
@@ -192,7 +197,7 @@ export const cardPanelSchema = z.object({
     })
     .nullable(),
   proven: provenSchema.nullable(),
-  broken: z.boolean(),
+  verdict: verdictSchema.nullable(),
   said: z.array(
     z.object({
       by: z.enum(["factory", "person"]),

@@ -1,14 +1,12 @@
-// The build line's "Can it be merged?" step: the card goes on to Merge only
-// when Try it said it works, every line on its page is ticked and the team
-// chose Auto-merge; the owner's own Merge counts as that yes, but never for a
-// broken card, nor for what a second look found after their Merge (the
-// product changed: try-step.ts). Else the card waits in Review. Kobble reads
-// the word and the ticks, and nothing else.
+// The build line's "Can it be merged?" step: Try it's word decides. The card
+// goes on to Merge when it says it works (also with lines still open) and the
+// team chose Auto-merge; the owner's own Merge counts as that yes, but never
+// for a broken card. A page with nothing ticked is not merged by itself. Else
+// the card waits in Review.
 
 import { branchOf } from "../../../cards/cards.ts";
-import type { Page, Verdict } from "../../../page-view.ts";
+import type { Proven, Verdict } from "../../../page-view.ts";
 import { changedFiles } from "./checks.ts";
-import type { BoardCard } from "./decide.ts";
 import {
   type HandOverCalls,
   type HandOverTools,
@@ -16,14 +14,16 @@ import {
 } from "./hand-over.ts";
 import { builtWords, uncheckedReason } from "./no-checks.ts";
 import { pageOf } from "./page-file.ts";
-import { allProven, provenOf, readPage } from "./page.ts";
+import { provenOf, readPage, someProven } from "./page.ts";
 import { askedToMerge } from "./pull-requests.ts";
-import { pageMark, reviewedIn } from "./review-note.ts";
+import { pageMark } from "./review-note.ts";
 import type { Outcome } from "./walk.ts";
 
 export type ProvenTools = HandOverTools & {
   // Try it's word on the card.
   word?: () => Verdict | undefined;
+  // Its sentence for the person, with "needs you".
+  sentence?: () => string | undefined;
   // What Try it found when it looked again in this job or one cut off.
   triedAgain?: () => { changes?: string } | undefined;
   // Whether the team chose Auto-merge, read when the question is asked.
@@ -32,8 +32,8 @@ export type ProvenTools = HandOverTools & {
 
 const LOOKED_AGAIN_CHANGES =
   "Try it looked again after the product changed and says it is broken";
-const LOOKED_AGAIN_OPEN =
-  "Try it looked again after the product changed, and something is open that was not when you pressed Merge";
+const LOOKED_AGAIN_ASKS =
+  "Try it looked again after the product changed and no longer says it works";
 
 export async function askIfProven(
   tools: ProvenTools,
@@ -51,29 +51,20 @@ export async function askIfProven(
 
 // Why the card waits in Review ("" when nothing more needs saying); null: it
 // is merged. `again`: Try it looked again after the owner's last word, so
-// their Merge does not cover what that look found open.
+// their Merge covers it only while the word is still "works".
 async function whyOpen(
   tools: ProvenTools,
   again: boolean,
 ): Promise<string | null> {
   const word = tools.word?.();
   if (word === "broken") return "";
+  if (askedToMerge(tools.card))
+    return again && word !== "works" ? LOOKED_AGAIN_ASKS : null;
+  if (word !== "works" || !tools.mergeOnGreen?.()) return "";
   const copy = (await tools.at.build()).path;
-  const page = pageOf(copy, tools.card.number);
-  const asked = askedToMerge(tools.card);
-  if (asked && !(again && newlyOpen(page, tools.card))) return null;
-  if (asked) return LOOKED_AGAIN_OPEN;
-  return tools.mergeOnGreen?.() && word === "works" && allProven(page)
+  return someProven(pageOf(copy, tools.card.number))
     ? null
-    : "";
-}
-
-// Whether something is open that the owner did not see on the card's last
-// note in Review.
-function newlyOpen(page: Page, card: Pick<BoardCard, "thread">): boolean {
-  const seen = provenOf(reviewedIn(card.thread)?.page ?? null);
-  const known = new Set(seen?.open ?? []);
-  return (provenOf(page)?.open ?? []).some((one) => !known.has(one));
+    : "Nothing on its page is ticked";
 }
 
 // The card ends in Review: its note says how much was proven, and carries
@@ -96,10 +87,11 @@ export async function toReview(
     uncheckedReason(copy, tools.available, changed),
   );
   const proven = provenOf(page);
+  const sentence = word === "needs you" ? (tools.sentence?.() ?? "") : "";
   const note = [
-    `${says}: ${made?.url ?? "The pull request"} is ready for your review. ${summaryLine(proven)}${waits(word, why, tools.mergeOnGreen?.() === true)}${advice}`,
+    `${says}: ${made?.url ?? "The pull request"} is ready for your review. ${summaryLine(word, proven)}${waits(word, sentence, why, tools.mergeOnGreen?.() === true)}${advice}`,
     text,
-    pageMark({ page, word }),
+    pageMark({ page, word, ...(sentence ? { say: sentence } : {}) }),
   ];
   await call(() =>
     tools.say(note.filter(Boolean).join("\n\n"), "review-ready"),
@@ -107,17 +99,33 @@ export async function toReview(
   await call(() => cards.move(card.number, "review"));
 }
 
-function summaryLine(proven: ReturnType<typeof provenOf>): string {
-  if (!proven) return "Its page does not say what was proven.";
-  const { total, open } = proven;
-  return open.length === 0
-    ? `All ${String(total)} proven.`
-    : `${String(open.length)} of ${String(total)} not proven.`;
+const WORDS: Record<Verdict, string> = {
+  works: "Works",
+  "needs you": "Needs you",
+  broken: "Broken",
+};
+
+function summaryLine(word: Verdict | null, proven: Proven | null): string {
+  if (!proven) return "Its page does not say what was tried.";
+  const open = proven.open.length;
+  const tried =
+    open === 0
+      ? `all ${String(proven.total)} tried`
+      : `${String(open)} not tried`;
+  return word
+    ? `${WORDS[word]}, ${tried}.`
+    : `${tried[0]?.toUpperCase() ?? ""}${tried.slice(1)}.`;
 }
 
-function waits(word: Verdict | null, why: string, auto: boolean): string {
+function waits(
+  word: Verdict | null,
+  sentence: string,
+  why: string,
+  auto: boolean,
+): string {
   if (why) return ` ${why}, so it waits for you.`;
-  if (word === "needs you") return " A person has to look before it is merged.";
+  if (word === "needs you")
+    return ` ${sentence || "A person has to look before it is merged."}`;
   if (word === "broken") return " Try it says it is broken.";
   return auto ? "" : " Auto-merge is off, so it waits for you.";
 }

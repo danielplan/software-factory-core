@@ -4,7 +4,7 @@
 // read it here. A copy with its packages is a gigabyte or more, and a full
 // disk breaks the whole computer, not only Kobble.
 
-import { statfsSync } from "node:fs";
+import { existsSync, readFileSync, statfsSync } from "node:fs";
 import { dirname } from "node:path";
 
 // Below this much free space nothing new is made before old copies are
@@ -14,11 +14,13 @@ export const ENOUGH_ROOM_BYTES = 10 * 1024 ** 3;
 // The free space on the disk a folder is on (a folder not made yet: the
 // first one above it that is there); unlimited when the disk cannot say.
 // The tests give one figure of their own (KOBBLE_FREE_BYTES,
-// scripts/test-setup.mjs), so they pass on a computer with a full disk.
+// scripts/test-setup.mjs), so they pass on a computer with a full disk. A
+// demo of Kobble gives it in a file (KOBBLE_FREE_BYTES_FILE, while that file
+// is there), to pretend a full disk (scripts/demo-case/pretend.ts).
 export const freeOn =
   (folder: string): (() => number) =>
   (): number => {
-    const given = process.env.KOBBLE_FREE_BYTES;
+    const given = pretended() ?? process.env.KOBBLE_FREE_BYTES;
     if (given) return Number(given);
     for (let at = folder; ; at = dirname(at)) {
       try {
@@ -29,6 +31,11 @@ export const freeOn =
       }
     }
   };
+
+function pretended(): string | undefined {
+  const file = process.env.KOBBLE_FREE_BYTES_FILE;
+  return file && existsSync(file) ? readFileSync(file, "utf8") : undefined;
+}
 
 export function gigabytes(bytes: number): string {
   return `${(bytes / 1024 ** 3).toFixed(1)} GB`;

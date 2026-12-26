@@ -39,3 +39,12 @@ told. Found = runs of five that reported it.
   one sentence, or said the days did not show it.
 - A side effect: a double press on a button that adds one item adds two, and
   Mimic files that as a bug when the app barely showed the first press.
+
+## Later
+
+- `docs/decisions/index.md` and `docs/reference/features/index.md` clashed with
+  main's #993 and #1005 (both sides added rows). Every card adds to them: a
+  candidate to split.
+- `npm run test:file` runs its files in one process, where `trial-board.test.ts`
+  leaks `KOBBLE_TRIAL` into `support-kobble.test.ts` (on main too; the full
+  run gives each file its own process).

@@ -8,6 +8,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -286,7 +287,55 @@ async function unfinished(
         withBuilder("The builder started on this card.", builder),
         "started",
       ),
-      markComment(heldText(number, "Build"), "held"),
+      ...(one.interrupted
+        ? []
+        : [markComment(heldText(number, "Build"), "held")]),
     ],
   });
+  if (one.interrupted) keepMade(project, number);
+}
+
+// The interrupted cards made, so `end` can take them away again.
+const madeFile = (project: string) =>
+  join(project, ".git", "kobble-demo-made.json");
+
+const madeIn = (project: string): number[] =>
+  existsSync(madeFile(project))
+    ? (JSON.parse(readFileSync(madeFile(project), "utf8")) as number[])
+    : [];
+
+function keepMade(project: string, number: number): void {
+  writeFileSync(
+    madeFile(project),
+    JSON.stringify([...madeIn(project), number]),
+  );
+}
+
+// Takes the interrupted cards away, with their copies and claims.
+export async function endInterrupted(project: string): Promise<number[]> {
+  const { home } = await demoAt(project);
+  const store = new KobbleStore(join(project, "factory"));
+  const copies = copiesFolder(project);
+  const builder = builderIdIn(copies);
+  const claims = new Claims(project, () => ({
+    builder,
+    computer: computerName(join(project, "factory")),
+  }));
+  const numbers = madeIn(project);
+  for (const number of numbers) {
+    const copy = await copyMaker(
+      project,
+      copies,
+      localCodeHost(home, () => store),
+    )(`card-${String(number)}`);
+    rmSync(copy.path, { recursive: true, force: true });
+    await git(project, "worktree", "prune");
+    await git(project, "branch", "--quiet", "-D", branchOf(number)).catch(
+      () => "",
+    );
+    await claims.release(number);
+    store.remove("cards", String(number));
+  }
+  rmSync(madeFile(project), { force: true });
+  return numbers;
 }

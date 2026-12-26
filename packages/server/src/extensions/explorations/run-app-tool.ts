@@ -76,6 +76,12 @@ const input = {
       "start, again: what the team asked, in their words (kept with the versions). Call it before every change you build.",
     ),
   opens: page.optional(),
+  realAi: z
+    .boolean()
+    .optional()
+    .describe(
+      "start: the real AI in this copy, only when how the AI behaves is what is being tried; say so in the talk. Made up otherwise, as email and payments are.",
+    ),
   addresses: z
     .array(
       z.object({
@@ -118,6 +124,7 @@ export function startOf(args: Args): StartAsked {
     ...(args.basedOn ? { basedOn: args.basedOn } : {}),
     ...(args.opens ? { opens: args.opens } : {}),
     ...(args.change ? { change: args.change } : {}),
+    ...(args.realAi === undefined ? {} : { realAi: args.realAi }),
   };
 }
 

@@ -35,6 +35,24 @@ const PATTERNS: [RegExp, (t: TFunction, found: string[]) => string][] = [
   ],
 ];
 
+// The usage log's setting, which says what is recorded: its words as core
+// writes them (agents/usage-settings.ts).
+const SETTINGS: [string, "settings.usage.about" | "settings.usage.help"][] = [
+  [
+    "A record of what happens in your explorations, for a study:",
+    "settings.usage.about",
+  ],
+  [
+    "On (the standard): what happens in each exploration is written down",
+    "settings.usage.help",
+  ],
+];
+
+export function settingWords(words: string, t: TFunction): string {
+  const found = SETTINGS.find(([start]) => words.startsWith(start));
+  return found ? t(found[1]) : words;
+}
+
 // The steps of an update and why a folder cannot take one, as the server
 // says them (updates/served.ts, project-updates.ts).
 const STEPS: Record<string, "install" | "factory" | "products"> = {

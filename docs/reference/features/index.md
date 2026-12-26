@@ -32,6 +32,7 @@ Behavior, code, checks; tests are in `packages/server/test/`.
 | [Sketch notes](sketch-notes.md)                                  | new, open                                                                                    |              |                     |
 | [The real environment](environment.md)                           | every factory's real, running copy of its product that cross-part tests use (Kobble's: Acme) | Factory      | `npm run acme`      |
 | [Prototypes and made-up worlds](prototypes.md)                   | Doodle's build, variants, the made-up world and its states                                   | Explorations | `/planning/<id>`    |
+| [Closed copies](closed-copies.md)                                | Prototypes and trial copies reach only this computer; the AI made up; situations             | the core     | none                |
 | [Prototype versions](prototype-versions.md)                      | Every version kept, going back, what Doodle knows                                            | Explorations | `/planning/<id>`    |
 | [Bigger](prototype-bigger.md)                                    | A prototype over the board at a device's size                                                | Explorations | `/planning/<id>`    |
 | [Its address](prototype-address.md)                              | An address kept across restarts                                                              | Explorations | `/planning/<id>`    |
@@ -62,6 +63,7 @@ Behavior, code, checks; tests are in `packages/server/test/`.
 | [The Marketplace and extensions](marketplace-and-extensions.md)  | Extensions, connections, kits, stages                                                        | the core     | `/marketplace`      |
 | [Projects](projects.md)                                          | One Kobble for several projects: the picker, adding one                                      | the core     | the sidebar         |
 | [Settings and updates](settings-and-updates.md)                  | Settings, updates, the usage log                                                             | the core     | `/settings`         |
+| [The usage log](usage-log.md)                                    | What is recorded of an exploration, for a study                                              | the core     | `/settings`         |
 | [Kobble's upgrades](kobble-upgrades.md)                          | Its pull request                                                                             | the core     | `/settings`         |
 | [Setup](setup.md)                                                | Setting up with the coach                                                                    | the core     | before a factory    |
 | [Steering a kobold](steering.md)                                 | Words said while a kobold works                                                              | the core     | every chat          |

@@ -117,7 +117,7 @@
     "cards": "Cards at once",
     "cardsText": "How many cards each computer builds at the same time.",
     "usage": "Usage log",
-    "usageText": "Writes down how Kobble is used, for a study. Kept on each person’s computer."
+    "usageText": "Writes down what happens in explorations (what is said, the cards, the plan, the app), for a study. Kept on each person’s computer."
   },
   "done": {
     "title": "Kobble is set up",
