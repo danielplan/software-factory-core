@@ -2,9 +2,11 @@
 // where the guard of a closed copy (outside/guard.ts) does not reach, so
 // every address in the settings Expo builds into it (EXPO_PUBLIC_…) points
 // at the copy's own products, at this computer's address on the network, or
-// nowhere.
+// nowhere. They are told twice: to the program, and in a settings file of the
+// copy's own, because Expo builds what the files say into the app, whatever
+// its program was told.
 
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { networkInterfaces } from "node:os";
 import { join, resolve } from "node:path";
 import { parseEnv } from "node:util";
@@ -18,13 +20,10 @@ import {
 
 // Nothing listens there, on this computer or on the phone.
 const NOWHERE = "http://127.0.0.1:9";
+// The copy's own file, which Expo reads over every other.
+const OWN_FILE = ".env.development.local";
 // Expo's order: a later file says it over an earlier one.
-const FILES = [
-  ".env",
-  ".env.development",
-  ".env.local",
-  ".env.development.local",
-];
+const FILES = [".env", ".env.development", ".env.local", OWN_FILE];
 const PUBLIC = "EXPO_PUBLIC_";
 // A setting that names the app's backend.
 const BACKEND = /API|BACKEND|SERVER/;
@@ -69,12 +68,29 @@ export function phoneSettings(
     };
     const env = envOf(part, parts, root) ?? {};
     const folder = resolve(root, part.folder ?? ".");
-    const told = Object.entries(publicSettings(folder, env)).map(
-      ([key, value]) => [key, pointed(key, value, own)] as const,
+    const told = Object.fromEntries(
+      Object.entries(publicSettings(folder, env)).flatMap(([key, value]) => {
+        const to = pointed(key, value, own);
+        return to === value ? [] : [[key, to] as const];
+      }),
     );
-    return { ...part, env: { ...env, ...Object.fromEntries(told) } };
+    writeOwnFile(folder, told);
+    return { ...part, env: { ...env, ...told } };
   });
 }
+
+// What was changed, added to the copy's own file.
+function writeOwnFile(folder: string, told: Record<string, string>): void {
+  if (Object.keys(told).length === 0) return;
+  const file = join(folder, OWN_FILE);
+  const all = { ...(existsSync(file) ? settingsIn(file) : {}), ...told };
+  const lines = Object.entries(all).map(
+    ([key, value]) => `${key}='${value ?? ""}'\n`,
+  );
+  writeFileSync(file, lines.join(""));
+}
+
+const settingsIn = (file: string) => parseEnv(readFileSync(file, "utf8"));
 
 function portsOf(parts: Part[], root: string): Set<string> {
   return new Set(
@@ -115,7 +131,7 @@ function publicSettings(
 ): Record<string, string> {
   const files = FILES.map((name) => join(folder, name))
     .filter((file) => existsSync(file))
-    .map((file) => parseEnv(readFileSync(file, "utf8")));
+    .map(settingsIn);
   const all = Object.assign({}, ...files, process.env, env) as Record<
     string,
     string | undefined

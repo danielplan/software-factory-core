@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -186,8 +186,13 @@ test("every address in the app's settings points at the copy, at this computer's
     EXPO_PUBLIC_API_IOS_URL: `http://${LAN}:20098/`,
     EXPO_PUBLIC_ERRORS: "http://127.0.0.1:9",
     EXPO_PUBLIC_STORE_URL: "http://127.0.0.1:9",
-    EXPO_PUBLIC_NAME: "Shop",
   });
+  // Expo builds the files' values into the app: the copy's own file says
+  // the new ones.
+  assert.match(
+    readFileSync(join(copy, "app", ".env.development.local"), "utf8"),
+    /^EXPO_PUBLIC_ERRORS='http:\/\/127\.0\.0\.1:9'$/m,
+  );
   // Devices not let in: still only the copy, on this computer.
   const [local] = phoneSettings(
     copy,
