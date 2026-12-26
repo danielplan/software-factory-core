@@ -29,7 +29,7 @@ import {
 import { found } from "./pretend-finish.ts";
 import { isTry } from "./step-prompts.ts";
 
-// The end of the line: merged only when everything is proven and the checked
+// The end of the line: merged only when Try it says it works and the checked
 // branch holds the newest main, else Review or back to the checks, and
 // nothing runs after the merge.
 

@@ -67,6 +67,9 @@ planned. Reasons and numbers: decision 1041.
 - A merge of a card this computer never ran Try it for saved no word, so Done
   lost "Works". The merged note now takes the word Review showed
   (`keptPage`, merge-step.ts). Seen in the demo; no test of its own.
+- Settings, AI models, "When a card passes its checks" still said a card
+  merges only when everything is proven. It now says what decision 1041 says.
+  ![settings](issue-1041-try-settings.png)
 
 ### Later (not this card)
 
