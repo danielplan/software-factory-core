@@ -35,11 +35,14 @@ import { Paused, pauseOf } from "./usage-limit.ts";
 // The group's own end for a card whose turn came out otherwise than planned.
 type Round = GroupRan | "moved";
 
+const listed = new Intl.ListFormat("en-GB", { type: "conjunction" });
+
 const others = (cards: BoardCard[], card: BoardCard) =>
-  cards
-    .filter((one) => one.number !== card.number)
-    .map((one) => `#${String(one.number)}`)
-    .join(" and ");
+  listed.format(
+    cards
+      .filter((one) => one.number !== card.number)
+      .map((one) => `#${String(one.number)}`),
+  );
 
 export async function runGroup(
   parts: MergeParts,
