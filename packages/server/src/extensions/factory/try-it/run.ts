@@ -25,6 +25,7 @@ import { shellWithin } from "../builder/shell.ts";
 import { makeTryCopy, removeTryCopy } from "./copy.ts";
 import { tryWithOf } from "../builder/page-file.ts";
 import { TRIAL_ENV } from "../../../feedback/trial-board.ts";
+import { closedEnv } from "../../../outside/closed-copy.ts";
 
 const HOUR_MS = 60 * 60_000;
 const SITUATION_MS = 3 * 60_000;
@@ -302,6 +303,7 @@ export async function makeSituation(tools: {
     product.folder,
     product.tryIt.situation,
     {
+      ...closedEnv(tools.copy, process.env),
       ...addresses,
       FACTORY_TRY_CARD: String(tools.number),
       FACTORY_TRY_COMMIT: tools.commit,
