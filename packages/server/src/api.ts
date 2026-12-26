@@ -239,6 +239,7 @@ export type SetupProduct = {
   // its kit's starter (create-products.ts).
   world?: string;
   copyEnv?: Record<string, string>;
+  tryIt?: { about: string; situation: string };
 };
 
 // The map the setup coach draws with the owner: how the project works, in

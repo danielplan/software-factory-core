@@ -6,7 +6,9 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 
-const [asked = process.env.FACTORY_TRY_SETUP, address] = process.argv.slice(2);
+// "sold out, real AI": the last words are the factory's, not the situation's.
+const [named = process.env.FACTORY_TRY_SETUP, address] = process.argv.slice(2);
+const [asked] = (named ?? "").split(",");
 const known = readdirSync(join(import.meta.dirname, "..", "prototype-world"))
   .map((file) => file.replace(/\.json$/, ""))
   .join(", ");

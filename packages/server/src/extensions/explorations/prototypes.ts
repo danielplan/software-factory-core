@@ -27,6 +27,7 @@ import { keepAllOf } from "./keeping.ts";
 import { StartUp } from "./starting-up.ts";
 import { copyOfVersion } from "./version-copy.ts";
 import type { StartAsked, Started } from "./makers.ts";
+import { setRealAi } from "../../outside/closed-copy.ts";
 import { addressWhenUp, beingMadeIn, released, stopRuns } from "./looks.ts";
 import { NOBODY_TOLD, type Told } from "./made.ts";
 import { type Building, pickUpCutOff, finishTurn } from "./finishing.ts";
@@ -150,7 +151,7 @@ export class ExplorationPrototypes {
     );
     const { opens } = asked;
     if (opens) this.mark(exploration.id, key, { opens });
-    return await this.begin(exploration, key, change, fresh);
+    return await this.begin(exploration, key, change, fresh, asked.realAi);
   }
 
   // Go back to an earlier version: its code again as a new version on top
@@ -179,6 +180,7 @@ export class ExplorationPrototypes {
     key: string,
     change: string | undefined,
     fresh: boolean,
+    realAi: boolean | undefined,
   ): Promise<Started> {
     const { project, store } = this.options;
     const made = prototypeOf(store().board(exploration.id), key);
@@ -203,6 +205,9 @@ export class ExplorationPrototypes {
       this.told.started?.(exploration.id, key, change);
     }
     await versionWorkspace(project, copy);
+    // Switched: what runs starts again, to be told.
+    if (realAi !== undefined && setRealAi(copy.folder, realAi))
+      await this.mode.stop(exploration.id, key);
     keepScreenFor(this.options, exploration, made, change);
     void this.open(exploration.id, key).catch(() => undefined);
     const address = await addressWhenUp(

@@ -53,7 +53,11 @@ function starter(name: string, more: Record<string, string> = {}): string {
     mkdirSync(join(folder, file, ".."), { recursive: true });
     writeFileSync(join(folder, file), text);
   }
-  writeFileSync(join(folder, "package.json"), JSON.stringify({ name }));
+  const scripts = more.scripts ? JSON.parse(more.scripts) : undefined;
+  writeFileSync(
+    join(folder, "package.json"),
+    JSON.stringify({ name, ...(scripts ? { scripts } : {}) }),
+  );
   writeFileSync(
     join(folder, "src", "main.ts"),
     `export const app = "${name}";\n`,
@@ -87,6 +91,7 @@ test("configure makes each new product from its kit's starter, then describes it
             ".env.example":
               "DATABASE_URL=postgres://here/new-server\nDATABASE_NAME=\n",
             "prototype-world/start.json": "{}",
+            scripts: '{ "situation": "node scripts/situation.ts" }',
           }),
         ),
       ],
@@ -159,6 +164,10 @@ test("configure makes each new product from its kit's starter, then describes it
       readFileSync(join(server, "product.json"), "utf8"),
     ) as { copyEnv: object; world?: string };
     assert.equal(backend.world, "prototype-world");
+    assert.equal(
+      (backend as { tryIt?: { situation: string } }).tryIt?.situation,
+      "npm run situation",
+    );
     assert.deepEqual(backend.copyEnv, {
       DATABASE_NAME: "booking-server-{port:booking-server}",
     });

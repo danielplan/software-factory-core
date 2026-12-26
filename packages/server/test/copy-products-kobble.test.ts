@@ -38,7 +38,8 @@ test("a card that touches Doodle: the check is told the server's real AI and sta
     ],
   );
   const told = productsSection(REPO, available, started, true);
-  assert.match(told, /The real AI is there in these products/);
+  assert.match(told, /The AI is made up in your copy/);
+  assert.match(told, /factory\/scratch\/real-ai/);
   assert.match(told, /Doodle, the Expert and the builder answer for real/);
   assert.match(told, /Stand-ins are switched on/);
   assert.match(told, /Kobble's server/);
@@ -68,6 +69,6 @@ test("a server that is not running is not told as running", () => {
   );
   assert.doesNotMatch(
     productsSection(REPO, available, started),
-    /real AI is there/,
+    /AI is made up/,
   );
 });

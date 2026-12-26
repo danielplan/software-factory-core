@@ -99,6 +99,7 @@ export function describeProduct(root: string, product: SetupProduct): string[] {
       ...(product.port ? { port: product.port } : {}),
       ...(product.world ? { world: product.world } : {}),
       ...(product.copyEnv ? { copyEnv: product.copyEnv } : {}),
+      ...(product.tryIt ? { tryIt: product.tryIt } : {}),
     },
     product.blueprint,
   );

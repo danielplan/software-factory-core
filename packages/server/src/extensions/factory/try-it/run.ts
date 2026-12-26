@@ -25,9 +25,10 @@ import { shellWithin } from "../builder/shell.ts";
 import { makeTryCopy, removeTryCopy } from "./copy.ts";
 import { tryWithOf } from "../builder/page-file.ts";
 import { TRIAL_ENV } from "../../../feedback/trial-board.ts";
-import { closedEnv } from "../../../outside/closed-copy.ts";
+import { closedEnv, setRealAi } from "../../../outside/closed-copy.ts";
 
 const HOUR_MS = 60 * 60_000;
+const REAL_AI = /\breal AI\b/i;
 const SITUATION_MS = 3 * 60_000;
 
 // What it is doing while it starts: the page words each.
@@ -210,6 +211,9 @@ export class TryIts {
     if (isCancelled(entry)) return;
     entry.view.commit = copy.commit;
     this.step(number, entry, "start");
+    // The check says so when how the AI behaves is what is tried.
+    if (REAL_AI.test(tryWithOf(copy.folder, number)?.setUp ?? ""))
+      setRealAi(copy.folder, true);
     const parts = tryParts(copy.folder, available, number, copy.commit);
     const root = join(copy.folder, FACTORY_FOLDER);
     const open = await (using?.open ?? openScreens)(root, parts, () => {});

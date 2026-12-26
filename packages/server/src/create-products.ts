@@ -164,10 +164,28 @@ function withStarterSettings(product: SetupProduct): SetupProduct {
   return {
     ...product,
     ...(world && !product.world ? { world } : {}),
+    ...(hasSituationCommand(folder)
+      ? {
+          tryIt: {
+            about: `\`set_up\` is one situation's name: a file in ${WORLD_FOLDER}/ (normal-day).`,
+            situation: "npm run situation",
+          },
+        }
+      : {}),
     ...(database
       ? { copyEnv: { DATABASE_NAME: `${id}-{port:${id}}`, ...product.copyEnv } }
       : {}),
   };
+}
+
+// Whether the starter brought `npm run situation`.
+function hasSituationCommand(folder: string): boolean {
+  const file = join(folder, "package.json");
+  if (!existsSync(file)) return false;
+  const { scripts } = JSON.parse(readFileSync(file, "utf8")) as {
+    scripts?: Record<string, string>;
+  };
+  return scripts?.situation !== undefined;
 }
 
 // The kit's starter copied into the product's folder, as the product; a

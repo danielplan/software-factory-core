@@ -39,8 +39,7 @@ const NOWHERE = "http://127.0.0.1:9";
 // What the program and everything it starts is told about the AI.
 if (realAi) {
   env.FACTORY_REAL_AI = "1";
-  for (const name of AI_ADDRESSES)
-    if (env[name] === NOWHERE) delete env[name];
+  for (const name of AI_ADDRESSES) if (env[name] === NOWHERE) delete env[name];
 } else {
   delete env.FACTORY_REAL_AI;
   for (const name of AI_ADDRESSES)
