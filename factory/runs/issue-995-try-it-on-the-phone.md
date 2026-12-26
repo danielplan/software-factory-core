@@ -22,6 +22,16 @@ prototypes and System page use, in three languages.
   Expo Go open it), `run.ts` (`TryView.phone`).
 - `dashboard/src/extensions/factory/phone-try.tsx`, `try-page.tsx`, `try-tab.ts`.
 
+## Second round (after the feature check)
+
+- The trial's backends take `HOST=0.0.0.0` when devices are let in
+  (`phone-settings.ts`, `reachable`).
+- The page links every web version by name, the app's first (`TryPhone.screens`).
+- `phone-door.ts` adds the signed-in Expo account to the manifest, since the
+  closed copy runs `EXPO_OFFLINE=1`. The guard is not loosened.
+- Real run: an Expo starter with a made-up backend in `factory/scratch`, port
+  places in `KOBBLE_COPY_PLACES`; door, bundle and backend answered.
+
 ## Reach
 
 - `TryView` is read by the try tab and the card's box (`use-try-it.ts`); the

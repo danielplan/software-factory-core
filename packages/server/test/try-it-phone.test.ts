@@ -345,7 +345,13 @@ test("the phone is told who is signed in to Expo here, which the closed copy's E
     );
     // Changed, so the signature no longer holds.
     assert.equal(signed, false);
+    // Only the app's description: Expo keeps other addresses for this
+    // computer, and the door would ask them as this computer.
     const door = view.phone.url;
+    const http = door.replace("exp:", "http:");
+    assert.equal((await fetch(`${http}/open-stack-frame`)).status, 404);
+    assert.equal((await fetch(http, { method: "POST" })).status, 404);
+    assert.equal((await manifestAt(`${door}/--/orders`)).signed, false);
     await tries.stopAll();
     await assert.rejects(manifestAt(door));
   } finally {

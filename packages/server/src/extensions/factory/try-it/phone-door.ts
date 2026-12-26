@@ -3,7 +3,8 @@
 // copy's Expo never says so (it runs offline, outside/closed-copy.ts), so the
 // code leads here: the copy's Expo is asked for the app's description, the
 // account's name is added, and the phone goes on to the copy itself for
-// everything the description names.
+// everything the description names. Nothing else comes in: Expo keeps some
+// addresses for this computer, and the door asks as this computer.
 
 import { readFileSync } from "node:fs";
 import {
@@ -62,6 +63,13 @@ function pass(
   asked: IncomingMessage,
   response: ServerResponse,
 ): void {
+  // Expo Go asks at the code's address, or at a page of the app under it.
+  const path = new URL(asked.url ?? "/", "http://door").pathname;
+  if (asked.method !== "GET" || !/^\/($|--\/)/.test(path)) {
+    response.writeHead(404);
+    response.end();
+    return;
+  }
   const headers = {
     ...asked.headers,
     // So the description names the copy's Expo at its network address.
@@ -72,7 +80,7 @@ function pass(
   };
   Reflect.deleteProperty(headers, "expo-expect-signature");
   const on = request(
-    { host: "127.0.0.1", port: to.port, path: asked.url, headers },
+    { host: "127.0.0.1", port: to.port, path: "/", headers },
     (answer) => {
       let text = "";
       answer.setEncoding("utf8");
@@ -92,7 +100,7 @@ function pass(
     response.writeHead(502);
     response.end();
   });
-  asked.pipe(on);
+  on.end();
 }
 
 // The app's description with the account's name; anything else as it is.

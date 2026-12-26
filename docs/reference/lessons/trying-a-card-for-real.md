@@ -80,3 +80,9 @@
   own** (#995): `KOBBLE_COPY_PLACES` in `factory/scratch/`, with a high number
   holding the try folder. Without it the trial takes the copy's own ports and
   refuses to start beside the copy's running products.
+- **A closed copy's Expo never says who is signed in** (#995): with
+  `EXPO_OFFLINE=1` the manifest has no `developer.username`, which Expo Go 57
+  compares with its own account. Read in Expo's code, not seen on a phone. Try
+  it adds the name in `try-it/phone-door.ts`; prototypes on a phone do not yet.
+- **A backend on `127.0.0.1` is out of a phone's reach** (#995): rewriting the
+  app's address is not enough, connect to it at the network address.

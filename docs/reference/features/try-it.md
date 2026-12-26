@@ -64,7 +64,8 @@ tab, the card starts the copy and offers **Open it again**.
 For a product whose kit says it opens in Expo Go (`phone: "expo-go"`), the tab
 stays once the copy runs: a QR code with "Scan it with your phone's camera", or,
 on a phone or tablet, a button that opens Expo Go, and **Open in the browser**
-for the web version (`phone-try.tsx`). The address is the copy's own
+for the web version, one link named after each product when there are several,
+the app's first (`phone-try.tsx`). The address is the copy's own
 (`exp://<this computer's network address>:<the copy's port>`, `try-it/phone.ts`,
 as the System tab's "On your phone" gives it), with the page Try it names after
 `/--`. In place of the code it says why there is none:
@@ -82,9 +83,21 @@ address and the copy's ports; a setting that names the backend (`API`,
 nowhere (`http://127.0.0.1:9`). The new values are also written to the copy's
 `.env.development.local`. This also holds for the web version.
 
+With devices let in, each backend the app depends on is told `HOST=0.0.0.0`, so
+the phone reaches it: the trial backend, with made-up data, is then visible on
+the local network.
+
+Expo Go (since 57) opens an app only when the program serving it names the Expo
+account signed in there. The copy's Expo runs offline and never does, so with
+someone signed in on this computer (`npx expo login`) the code leads to a door
+of Kobble's (`try-it/phone-door.ts`) on a port of its own. It asks the copy's
+Expo for the app's description, adds the account's name (read from
+`~/.expo/state.json`) and answers nothing else; it closes with the copy.
+
 It does not cover an address written in the code or in `app.json`, a host name
 without `http(s)://` or `ws(s)://`, or a service reached by a key alone. A
-backend that listens on this computer only cannot be reached by the phone.
+backend that takes no `HOST` setting and listens on this computer only cannot
+be reached by the phone.
 When the copy stops, Expo Go says by itself that it cannot connect: Kobble
 sends the phone no message of its own. Using the app on the phone does not
 start the hour again.
