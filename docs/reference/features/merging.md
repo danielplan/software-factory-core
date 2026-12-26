@@ -2,14 +2,15 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [The Factory](factory.md)
 
-**Type:** Reference · Answers: when does a card's work go into main: on **Merge**, or by itself once everything is proven, and what happens when it clashes?
+**Type:** Reference · Answers: when does a card's work go into main: on **Merge**, or by itself once Try it says it works, and what happens when it clashes?
 
 The build line ends with **Open the pull request**, **Can it be merged?** and
 **Merge** ([decision 0113](../../decisions/0113-the-drawn-line-is-the-whole-logic.md)),
 and nothing runs after it. A card merges by itself only when **Auto-merge** is
-on, Try it said `works` and every line on the card's page is ticked
-(`builder/proven-step.ts`, [a card's page](card-page.md)). Anything else waits
-in Review for **Merge**, and the card says why.
+on, Try it said `works` and at least one line on the card's page is ticked
+(`builder/proven-step.ts`, [a card's page](card-page.md)). Open lines stop
+nothing ([decision 1041](../../decisions/1041-try-its-word-decides-a-merge.md)).
+Anything else waits in Review for **Merge**, and the card says why.
 
 The switch stands at the head of Review beside the column's name, a label
 "Auto-merge" and a small switch (`auto-merge.tsx`, also on the decision step of
@@ -58,13 +59,15 @@ ready for review, grey as a draft or closed (closed is struck through), purple
 once merged, red when it clashes with main, with **Resolve** and **Merge**
 under it (`conflict-box.tsx`).
 
-## When something is not proven
+## Before a person's Merge
 
-The card shows how much is open and which lines ([a card's
-page](card-page.md#in-review)). **Merge** then asks first and lists them
-("Merge anyway" or Cancel). The server refuses a merge without `anyway` and
-answers with the lines (`merge-routes.ts`), so the page's ask is not the only
-guard. Sprocket's `merge_card` and `card merge` get the same refusal, tell the
-team what is not proven, and press again with `anyway` (`--anyway`) only after
-their yes. A card Try it says is `broken` is not merged at all: ask for a
-change.
+A card Try it says `works` merges on **Merge** with nothing asked, whatever is
+open. When the word is `needs you` or `broken`, **Merge** asks first, saying
+what to look at or that it is broken, with the open lines ("Merge anyway" or
+Cancel). The server refuses such a merge without `anyway` and answers with the
+same (`merge-routes.ts`), so the page's ask is not the only guard. Sprocket's
+`merge_card` and `card merge` get the refusal, tell the team, and press again
+with `anyway` (`--anyway`) only after their yes.
+
+A branch that changed after Try it looked (main brought in, a clash settled)
+is looked at again, and after that only the word counts.

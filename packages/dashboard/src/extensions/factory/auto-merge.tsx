@@ -2,7 +2,7 @@
 // it be merged?" step of How it builds: the team's choice of what happens when
 // a card passes its checks, the builder's setting of the same name in Settings
 // (merge-switch.ts, decision 0022). On, the builder merges a card's pull
-// request when everything is proven and its checks pass on the newest main;
+// request when Try it says it works and its checks pass on the newest main;
 // off, the pull request waits here for Merge (decision 0070). It changes what
 // happens to cards that pass from now on; the ones already waiting here stay
 // for Merge.

@@ -289,11 +289,15 @@ test("a run that failed never tried the clash: a failure, not a question", async
 });
 
 // A card whose last note has this page, with Try it's word: Merge asks
-// first when a line is open.
-function reviewedBoard(page: string, word: "works" | "broken" | "needs you") {
+// first when the word is "needs you" or "broken".
+function reviewedBoard(
+  page: string,
+  word: "works" | "broken" | "needs you",
+  say?: string,
+) {
   const { cards, said, moved } = board();
   const note = markComment(
-    `Built.\n\n${pageMark({ page: readPage(page), word })}`,
+    `Built.\n\n${pageMark({ page: readPage(page), word, ...(say ? { say } : {}) })}`,
     "review-ready",
   );
   const shown = {
@@ -305,45 +309,47 @@ function reviewedBoard(page: string, word: "works" | "broken" | "needs you") {
   return { cards: { ...cards, ...shown } as unknown as Cards, said, moved };
 }
 
-test("Merge: a card Try it says is broken is never merged, anyway or not", async () => {
-  const { cards, moved } = reviewedBoard("- [ ] It saves.", "broken");
-  const { pullRequests, merged } = host({});
-  await assert.rejects(
-    mergeOne(merging(cards, pullRequests), 4, true),
-    /broken/,
-  );
-  assert.deepEqual(merged, []);
-  assert.deepEqual(moved, []);
-});
-
-test("Merge: a page that ticks nothing is merged without asking", async () => {
-  const { cards } = reviewedBoard("Looked at it.", "needs you");
-  const { pullRequests } = host({});
-  assert.deepEqual(await mergeOne(merging(cards, pullRequests), 4), {
-    merged: 9,
+for (const [word, say, why] of [
+  ["broken", undefined, /says #4 is broken\./],
+  [
+    "needs you",
+    "Decide whether old orders are deleted.",
+    /needs you: Decide whether old orders are deleted\./,
+  ],
+  ["needs you", undefined, /needs you: a person has to look\./],
+] as const) {
+  test(`Merge: "${word}"${say ? " with its sentence" : ""} is asked about first, and merged anyway when the person says so`, async () => {
+    const { cards, moved } = reviewedBoard("- [x] It saves.", word, say);
+    const { pullRequests, merged } = host({});
+    await assert.rejects(mergeOne(merging(cards, pullRequests), 4), why);
+    assert.deepEqual(merged, []);
+    assert.deepEqual(moved, []);
+    assert.deepEqual(await mergeOne(merging(cards, pullRequests), 4, true), {
+      merged: 9,
+    });
   });
-});
+}
 
-test("Merge: a card with something not proven is refused with the line, and merged anyway when the person says so", async () => {
-  const { cards, moved } = reviewedBoard(
-    "- [ ] The data changes on screen.",
-    "works",
-  );
-  const { pullRequests, merged } = host({});
-  await assert.rejects(
-    mergeOne(merging(cards, pullRequests), 4),
-    /The data changes on screen\./,
-  );
-  assert.deepEqual(merged, []);
-  assert.deepEqual(moved, []);
-  assert.deepEqual(await mergeOne(merging(cards, pullRequests), 4, true), {
-    merged: 9,
+for (const [name, page] of [
+  ["open lines", "- [x] It saves.\n- [ ] The data changes on screen."],
+  ["nothing ticked", "- [ ] The data changes on screen."],
+  ["no ticks at all", "Looked at it."],
+] as const) {
+  test(`Merge: it works with ${name}: merged without asking`, async () => {
+    const { cards } = reviewedBoard(page, "works");
+    const { pullRequests } = host({});
+    assert.deepEqual(await mergeOne(merging(cards, pullRequests), 4), {
+      merged: 9,
+    });
   });
-  assert.deepEqual(merged, [9]);
-});
+}
 
-test("Merge on a card already in line for a Resolve still asks about what is not proven", async () => {
-  const { cards } = reviewedBoard("- [ ] The data changes on screen.", "works");
+test("Merge on a card already in line for a Resolve still asks when it needs a person", async () => {
+  const { cards } = reviewedBoard(
+    "- [x] It saves.",
+    "needs you",
+    "The data changes on screen.",
+  );
   const { pullRequests, merged } = host({});
   const { queue, take, added } = pretendQueue();
   queue.add(4, false);

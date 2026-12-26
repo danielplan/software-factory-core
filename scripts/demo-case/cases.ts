@@ -27,8 +27,10 @@ export type Case = {
       after?: (card: number) => Files;
     }
   | {
-      // A card in In progress, paused, with its copy on this computer.
+      // A card in In progress with its copy on this computer: paused, or
+      // cut off in the middle, so the builder carries on with it.
       stage: "doing";
+      interrupted?: true;
       // Committed in the copy and not pushed.
       commit: (card: number) => Files;
       // In the copy and not committed.
@@ -65,7 +67,7 @@ const built = (card: number): Files => ({
 export const CASES: Case[] = [
   {
     name: "ready-to-merge",
-    about: "a card in Review with code and a pull request, everything proven",
+    about: "a card in Review with code and a pull request, everything tried",
     title: "Deliver an order in two days",
     stage: "review",
     work: built,
@@ -110,6 +112,16 @@ export const CASES: Case[] = [
       "a card with a copy holding a commit not pushed and changes not committed",
     title: "Deliver an order in two days",
     stage: "doing",
+    commit: (card) => days(card, 3),
+    leave: (card) => ({ ...days(card, 2), ...tested(card, 2) }),
+  },
+  {
+    name: "interrupted",
+    about:
+      "a card cut off in the middle of its build, which the builder carries on with",
+    title: "Deliver an order in two days",
+    stage: "doing",
+    interrupted: true,
     commit: (card) => days(card, 3),
     leave: (card) => ({ ...days(card, 2), ...tested(card, 2) }),
   },

@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: partly superseded by 1041
 date: 2026-12-25
 decision-makers: the maintainer
 ---
@@ -37,6 +37,8 @@ Chosen: the second. The steps and their order stay
   pictures. It shows in Review and opens the pull request.
 - A card merges by itself only when Try it says `works`, every line is ticked
   and Auto-merge is on. An open line is no fault: the card waits in Review.
+  [Decision 1041](1041-try-its-word-decides-a-merge.md) replaces this: the
+  word decides, and open lines stop nothing.
 - Something that went wrong is tried again, after one and after five minutes.
   A person is asked when there is something to decide or to grant, the same
   thing failed three times, or the builder used its sessions up.

@@ -15,7 +15,7 @@ begins), grey when another computer builds it; **Waiting**, **Hint
 sent**, **Clash** (red border), or a pause or question from the status sign.
 A started card says on which computer it is, and the one this computer is
 building has a blue edge and Bolt at work ([where a card is
-built](building-status.md#on-the-card)). In Review a card says how much was proven, the open lines by name and has a
+built](building-status.md#on-the-card)). In Review a card says Try it's word, the open lines by name and has a
 small **Merge** ([a card's page](card-page.md#in-review)); its pull request is
 linked on the opened card only. Elsewhere a pull request shows as a link,
 **Merged** once merged. An answered card says "Your answer is with Bolt: …".

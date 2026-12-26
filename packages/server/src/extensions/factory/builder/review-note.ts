@@ -5,12 +5,23 @@
 // read as lines with ticks.
 
 import type { Message } from "../../../code-host.ts";
-import type { Page, PageLine, Proven, Verdict } from "../../../page-view.ts";
+import type {
+  Page,
+  PageLine,
+  Proven,
+  TryWord,
+  Verdict,
+} from "../../../page-view.ts";
 import { VERDICTS } from "../../../page-view.ts";
 import { provenOf } from "./page.ts";
 import { readNote } from "./protocol.ts";
 
-export type Reviewed = { page: Page; word: Verdict | null };
+export type Reviewed = {
+  page: Page;
+  word: Verdict | null;
+  // With "needs you": what the person should decide or look at.
+  say?: string;
+};
 
 type Thread = readonly Pick<Message, "body">[];
 
@@ -54,6 +65,7 @@ function read(value: unknown): Reviewed | null {
   const found = value as {
     page?: Record<string, unknown>;
     word?: unknown;
+    say?: unknown;
   } | null;
   if (!found?.page) return null;
   const { page } = found;
@@ -65,6 +77,7 @@ function read(value: unknown): Reviewed | null {
       after: text(page.after),
     },
     word: VERDICTS.find((one) => one === found.word) ?? null,
+    ...(text(found.say) ? { say: text(found.say) } : {}),
   };
 }
 
@@ -108,6 +121,16 @@ export function reviewedIn(thread: Thread): Reviewed | null {
   return note ? reviewedOf(note.body) : null;
 }
 
-export function provenIn(thread: Thread): Proven | null {
-  return provenOf(reviewedIn(thread)?.page ?? null);
+// What a card shows of its last note: how much of its page is ticked, and
+// Try it's word with its sentence.
+export type Shown = { proven: Proven | null; verdict: TryWord | null };
+
+export function shownOf(thread: Thread): Shown {
+  const reviewed = reviewedIn(thread);
+  return {
+    proven: provenOf(reviewed?.page ?? null),
+    verdict: reviewed?.word
+      ? { word: reviewed.word, say: reviewed.say ?? "" }
+      : null,
+  };
 }
