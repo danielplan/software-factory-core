@@ -39,3 +39,40 @@ planned. Reasons and numbers: decision 1041.
 - `real-github` refused without a settings file. It never reached GitHub: this
   computer names no project. Tests use a pretend `gh` and a folder.
 - Codex was not tried: not installed.
+
+## Feature check (26 December)
+
+### Journeys
+
+1. **The board's Review and Done cards** (made-up #899 to #905, computer and
+   phone, en/it/de): Works, Works with lines not tried, Needs you with its
+   sentence, Broken. A merged card shows "Works, 2 not tried"; a click on a
+   line says why. Nothing cut off, no console errors.
+   ![Review](issue-1041-try-review-column.png) ![why](issue-1041-try-done-why.png)
+2. **A real build with the real AI** (#920, Auto-merge on): one line left open,
+   merged by itself, Done says "Works, 1 not tried". #922 with Auto-merge off
+   waited in Review and said so.
+   ![merged](issue-1041-try-live-merged.png)
+3. **A person's Merge** (#918, #919, #926): asks only for Needs you and Broken.
+   ![ask](issue-1041-try-panel-needs-ask.png)
+4. **demo:case**: full disk (the card waits and says why), no internet ("Claude
+   could not..." on the card), failing step (third failure: the card is in
+   Stuck), interrupted (the builder carries on), each ended. real-github
+   refused: no project named.
+   ![stuck](issue-1041-try-failing-asks.png)
+5. `npm run eval:agents`, the three word cases once each: all three right.
+
+### Fixed while checking
+
+- A merge of a card this computer never ran Try it for saved no word, so Done
+  lost "Works". The merged note now takes the word Review showed
+  (`keptPage`, merge-step.ts). Seen in the demo; no test of its own.
+
+### Later (not this card)
+
+- A card whose files are in no product, with main moving while it is built,
+  fails "Main moved on" four times within seconds and waits (seen on #916).
+- A card in To do waiting for disk room shows no reason on the board, has no
+  Carry on now, and the card behind it waited too.
+- "two cards check at the same time" (merge-step.test.ts) failed once, then
+  passed twice, while the demo's builder was running.

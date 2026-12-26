@@ -22,7 +22,7 @@ import type { LineTools } from "./line-tools.ts";
 import { builtWords, uncheckedReason } from "./no-checks.ts";
 import { readPage } from "./page.ts";
 import { type ProvenTools, toReview } from "./proven-step.ts";
-import { pageMark } from "./review-note.ts";
+import { pageMark, reviewedIn } from "./review-note.ts";
 import type { Outcome } from "./walk.ts";
 
 export type MergeStepTools = ProvenTools &
@@ -70,11 +70,7 @@ export async function mergeCard(
       return await leave(`${codeHost.name} did not merge it (${message})`);
     }
     const note = await comparedWithChecked(tools, copy, commit, pr.url);
-    // A card that merged by itself has no review note to keep its page.
-    const page = await linkedPage(copy, card.number, codeHost);
-    const kept = page
-      ? pageMark({ page: readPage(page), word: tools.word?.() ?? null })
-      : "";
+    const kept = await keptPage(tools, copy);
     await calls.call(() => tools.cards.move(card.number, "done"));
     await calls.call(() =>
       tools.say(
@@ -91,6 +87,19 @@ export async function mergeCard(
     );
     return { kind: "end", to: "done" };
   });
+}
+
+// The page and Try it's word for the merged note: a card that merged by
+// itself has no review note to keep them. Tried on another computer, or
+// before this run, the word is the one Review said.
+async function keptPage(
+  { card, codeHost, word }: MergeStepTools,
+  copy: string,
+): Promise<string> {
+  const page = await linkedPage(copy, card.number, codeHost);
+  if (!page) return "";
+  const said = word?.() ?? reviewedIn(card.thread)?.word ?? null;
+  return pageMark({ page: readPage(page), word: said });
 }
 
 // Whether main has no commit the checked branch (`ref`) lacks.
