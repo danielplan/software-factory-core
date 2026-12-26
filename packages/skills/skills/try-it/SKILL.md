@@ -33,12 +33,12 @@ Kobble needs only one thing from it: tick what you saw, and leave open what you 
   Why you couldn't see it, and how they could.
 ```
 
-The text under a line opens when they click it. Leave a line open only when you really couldn't see it, not because it takes longer. A tick for something you didn't see is not.
+The text under a line opens when they click it. Leave a line open only when you really couldn't see it, not because it takes longer. A tick for something you didn't see is not. An open line doesn't stop the card: your word does.
 
 **Then end with one of these:**
 
 - **Works.** It does what the card asks, as far as you could see.
 - **Broken.** Say what happens, how to see it, and what should happen. It goes back to Build.
-- **Needs you.** A person has to look or decide before it is merged. Only when a mistake would do real harm, or when you couldn't look at the main thing at all.
+- **Needs you.** A person has to look or decide before it is merged. Only when a mistake would do real harm, when you couldn't look at the main thing at all, or when it raises a choice nobody has made yet: end with this word, don't ask.
 
 `docs/our-way.md` is how this team wants it. It always wins. The other pages in `docs/` are advice for when you need it.

@@ -128,7 +128,7 @@ export class OwnSteps {
       if (answer.word && missing()) emptyPage(copy, number);
     }
     const word = VERDICTS.find((one) => one === answer.word);
-    if (word) this.keeping.set({ word });
+    if (word) this.keeping.set({ word, sentence: answer.sentence });
     return answer;
   }
 

@@ -156,6 +156,11 @@ function ownEnv() {
 packages();
 const folder = demo();
 const port = await ports();
+// The failures `npm run demo:case` pretends, where the copy has them.
+const pretending = join(copy, "scripts", "demo-case", "pretend.ts");
+const pretendEnv = existsSync(pretending)
+  ? (await import(pathToFileURL(pretending).href)).pretendEnv(folder)
+  : {};
 // Where this demo answers, so `npm run demo:case` can have a new card shown
 // at once; a copy made before there were cases has no mark to write.
 const marking = join(copy, "scripts", "demo-case", "demo.ts");
@@ -183,6 +188,7 @@ const children = [
       stdio: "inherit",
       env: {
         ...ownEnv(),
+        ...pretendEnv,
         KOBBLE_DEV_PAGE: join(copy, "packages/dashboard"),
       },
     },

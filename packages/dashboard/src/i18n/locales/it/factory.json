@@ -201,7 +201,8 @@
     "name": "Unisci da sé"
   },
   "proof": {
-    "ask": "Non tutto su questa scheda è stato visto funzionare. Unirla comunque?",
+    "askNeedsYou": "La prova dice che serve una persona. Unire comunque?",
+    "askBroken": "La prova dice che non funziona. Unire comunque?",
     "anyway": "Unisci comunque",
     "cancel": "Annulla"
   },
@@ -281,7 +282,7 @@
       "checks": "Esegue tutti i test e i controlli su ciò che la scheda ha cambiato, mai due volte sullo stesso codice.",
       "fix-checks": "Corregge alla radice ciò che i controlli hanno trovato rosso.",
       "pull-request": "Apre la pull request, con ciò che è ancora aperto.",
-      "proven": "Si basa sulla parola con cui è finita la prova e sulle spunte della pagina della scheda.",
+      "proven": "Segue il verdetto della prova: una card che funziona viene unita, anche con righe ancora aperte.",
       "merge": "Unisce quando tutti i test sono passati su questo esatto codice con l'ultimo main, e la scheda è Fatta."
     }
   },
@@ -311,16 +312,21 @@
     "stop": "Ferma"
   },
   "review": {
-    "title": "Cosa è stato provato",
-    "notProven_one": "{{count}} di {{of}} non provato",
-    "notProven_other": "{{count}} di {{of}} non provati",
-    "allProven_one": "{{count}} di {{count}} provato",
-    "allProven_other": "Tutti e {{count}} provati",
-    "yours": "Da guardare",
-    "broken": "La prova dice che non funziona",
+    "title": "Il verdetto della prova",
+    "works": "Funziona",
+    "worksNotTried_one": "Funziona, {{count}} non provato",
+    "worksNotTried_other": "Funziona, {{count}} non provati",
+    "worksNotTried_many": "Funziona, {{count}} non provati",
+    "needsYou": "Serve una persona",
+    "brokenShort": "Non funziona",
+    "notTried_one": "{{count}} non provato",
+    "notTried_other": "{{count}} non provati",
+    "notTried_many": "{{count}} non provati",
+    "allTried_one": "{{count}} di {{count}} provato",
+    "allTried_other": "Tutti e {{count}} provati",
+    "allTried_many": "Tutti e {{count}} provati",
+    "yours": "Pronta: tocca a te",
     "openTitle": "Non provato",
-    "provenTitle": "Provato",
-    "notProven_many": "{{count}} di {{of}} non provati",
-    "allProven_many": "Tutti e {{count}} provati"
+    "provenTitle": "Provato"
   }
 }

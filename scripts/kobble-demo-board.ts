@@ -126,6 +126,8 @@ const reviewed: {
   intro: string;
   lines: PageLine[];
   word: Verdict;
+  // With "needs you": what the person should decide.
+  say?: string;
 }[] = [
   {
     title: "Show the delivery date in the basket",
@@ -141,6 +143,7 @@ const reviewed: {
       ),
     ],
     word: "needs you",
+    say: "Decide whether the basket may show a date the shipping option can still change.",
   },
   {
     title: "Let a shopper save a wish list that follows them to another device",
@@ -166,6 +169,7 @@ const reviewed: {
       line(true, "The wish list fits a phone's width."),
     ],
     word: "needs you",
+    say: "Look at the wish list on a second device: losing it would lose a shopper's saved products.",
   },
   {
     title: "Round prices to the cent",
@@ -222,10 +226,39 @@ store.put("cards", {
   closed: true,
   onBoard: true,
   waitsFor: [],
-  comments: [],
+  comments: [
+    {
+      author: "acme-owner",
+      body: markComment(
+        `Built, and every check passes. Merged.\n\n${pageMark({
+          word: "works",
+          page: {
+            title: "The basket total is off by one cent",
+            intro: "The total now adds up the rounded prices.",
+            lines: [
+              line(true, "The total matches the lines in the basket."),
+              line(
+                false,
+                "It also matches with a discount code.",
+                "The demo has no discount codes. Enter one in the basket and add up the lines.",
+              ),
+              line(
+                false,
+                "It matches in other currencies.",
+                "The demo sells in one currency only.",
+              ),
+            ],
+            after: "",
+          },
+        })}`,
+        "merged",
+      ),
+      at: ago(2),
+    },
+  ],
   at: ago(9),
 });
-reviewed.forEach(({ title, intro, lines, word }, index) => {
+reviewed.forEach(({ title, intro, lines, word, say }, index) => {
   // Numbers of their own, so the example's own cards stay.
   const number = 900 + index;
   const page = { title, intro, lines, after: "" };
@@ -233,7 +266,7 @@ reviewed.forEach(({ title, intro, lines, word }, index) => {
   const note = [
     "Built, and every check passes.",
     open ? `${String(open)} of ${String(lines.length)} not proven.` : "",
-    pageMark({ page, word }),
+    pageMark({ page, word, ...(say ? { say } : {}) }),
   ];
   store.put("cards", {
     id: String(number),

@@ -26,4 +26,5 @@
 - **The same mark can mean three different things.** Cards all said "Not
   proven" when one needed only a merge and one a real second look. Keep: the
   card says how much is open and names each line, and Try it says `needs you`
-  when a person has to look.
+  when a person has to look. Only that word holds a card back
+  ([decision 1041](../../decisions/1041-try-its-word-decides-a-merge.md)).

@@ -14,7 +14,6 @@ import { codeOf } from "./builder/kept.ts";
 import { holdsNewestMain } from "./builder/merge-step.ts";
 import type { MergeQueue } from "./builder/merge-queue.ts";
 import { reviewedIn } from "./builder/review-note.ts";
-import { provenOf } from "./builder/page.ts";
 
 type Started = { merged: number } | { merging: true; after: number | null };
 
@@ -67,10 +66,6 @@ function numberOf(body: unknown): number {
   return number;
 }
 
-// The open lines, each ended by a full stop, as one text.
-const sentences = (lines: string[]) =>
-  lines.map((line) => line.replace(/[.:;!?]$/, "") + ".").join(" ");
-
 // The card's open pull request, ready to be worked on.
 async function openPullRequest(
   { cards, host }: Merges,
@@ -85,23 +80,23 @@ async function openPullRequest(
   return { number: pr.number, conflicting: pr.conflicting ?? false };
 }
 
-// Refused for a card Try it says is broken; with something open on its page,
-// only the person who says so anyway merges it.
+// A card Try it does not say works is merged only by a person who says so
+// anyway, after hearing why.
 async function mayMerge(
   cards: Merges["cards"],
   number: number,
   anyway: boolean,
 ): Promise<void> {
+  if (anyway) return;
   const reviewed = reviewedIn((await cards.show(number)).comments);
-  if (reviewed?.word === "broken")
-    throw new Refused(
-      `Try it says #${String(number)} is broken: ask for a change.`,
-    );
-  const open = provenOf(reviewed?.page ?? null)?.open ?? [];
-  if (!anyway && open.length > 0)
-    throw new Refused(
-      `#${String(number)} has something not proven: ${sentences(open)} Look at it yourself, then merge it anyway.`,
-    );
+  if (reviewed?.word !== "needs you" && reviewed?.word !== "broken") return;
+  const why =
+    reviewed.word === "broken"
+      ? "is broken."
+      : `needs you: ${reviewed.say ?? "a person has to look."}`;
+  throw new Refused(
+    `Try it says #${String(number)} ${why} Look at it yourself, then merge it anyway.`,
+  );
 }
 
 // One card: merged now, or a merge job started.

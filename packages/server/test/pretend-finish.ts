@@ -14,6 +14,8 @@ import {
 import { type Found, linesOf, proven } from "./check-stage.ts";
 
 const FOUND = "FOUND: ";
+// With "needs you": the sentence for the person.
+export const DECIDE = "DECIDE: ";
 
 // The words of a pretend Try it that found this, ending as said.
 export const found = (result: Found, status = "done"): string =>
@@ -25,11 +27,13 @@ function read(said: string) {
   const lines = said.trimEnd().split("\n");
   const status = /^STATUS: ([a-z-]+)$/.exec(lines.at(-1) ?? "")?.[1];
   const result = lines.find((line) => line.startsWith(FOUND));
+  const decide = lines.find((line) => line.startsWith(DECIDE));
   return {
     status: status ?? null,
+    decide: decide ? { to_decide: decide.slice(DECIDE.length) } : {},
     text: lines
       .slice(0, -1)
-      .filter((line) => line !== result)
+      .filter((line) => line !== result && line !== decide)
       .join("\n")
       .trim(),
     found: result ? (JSON.parse(result.slice(FOUND.length)) as Found) : null,
@@ -89,7 +93,7 @@ export async function finishLike(
   options: RunOptions,
   said: string,
 ): Promise<void> {
-  const { text, status, found: seen } = read(said);
+  const { text, status, found: seen, decide } = read(said);
   if (!status || status === "continue") return;
   if (!["done", "back", "needs-you", "already-done"].includes(status)) {
     await callTool(options, "ask", asked(text));
@@ -98,7 +102,8 @@ export async function finishLike(
   // Which words the session takes tells whether it is Try it: its own are
   // refused elsewhere.
   const own = TRY_WORDS.get(status) ?? "works";
-  const trying = (await callTool(options, "done", { word: own })) === null;
+  const trying =
+    (await callTool(options, "done", { word: own, ...decide })) === null;
   const lines = seen ?? (trying && status === "done" ? PROVEN : null);
   const page = [text, lines ? linesOf(lines) : ""].filter(Boolean).join("\n\n");
   if (page) await callTool(options, "note", { page });

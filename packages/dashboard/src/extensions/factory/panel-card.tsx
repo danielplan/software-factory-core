@@ -29,6 +29,7 @@ import { Heading, ICON, STEP } from "./card-history";
 import { MergingLine } from "./merging-line";
 import { openAsk, type Place, statusOf, type Where } from "./card-view";
 import { PageView } from "./page-view";
+import { ProvenSign } from "./proven-sign";
 import { ReviewBox } from "./review-box";
 import { StageLine } from "./stage-row";
 import { PullRequest } from "./pull-request";
@@ -101,6 +102,9 @@ export function CardTab({
       )}
       {place === "review" && !card?.merging && (
         <ReviewBox panel={panel} onSent={onSent} />
+      )}
+      {place === "done" && (
+        <ProvenSign proven={panel.proven} verdict={panel.verdict} done />
       )}
       {panel.page && <PageView page={panel.page} />}
       {panel.about && (
