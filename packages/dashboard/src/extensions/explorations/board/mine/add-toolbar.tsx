@@ -1,15 +1,16 @@
-// The toolbar for adding to the board: pen, file, link, floating
-// centred at the bottom (clear of the zoom buttons bottom-left). The file
-// tool opens a picker (pictures and any other file); the link tool asks for
-// the address. No note: the board is not typed on, words go in the chat
+// The toolbar for adding to the board: the pen and Add, floating centred at
+// the bottom (clear of the zoom buttons bottom-left). Add offers a file
+// (a picker: pictures and any other file) or a link (asks for the address).
+// No note: the board is not typed on, words go in the chat
 // (decision 0068); notes from older boards still show.
 
 import { Panel } from "@xyflow/react";
-import { Link2, Paperclip, Pencil } from "lucide-react";
+import { Link2, Paperclip, Pencil, Plus } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 import { typedAddress } from "./address";
 import type { Tool } from "./tool-layer";
@@ -124,6 +125,38 @@ function ToolButton({
   );
 }
 
+// What Add offers. Kept while closed: the file picker is its input.
+function AddChoices({
+  open,
+  onFiles,
+  onClose,
+  onAskLink,
+}: Readonly<{
+  open: boolean;
+  onFiles: (files: File[]) => void;
+  onClose: () => void;
+  onAskLink: () => void;
+}>) {
+  const t = useTranslation().t;
+  return (
+    <div
+      className={cn(
+        "absolute bottom-full left-0 mb-2 flex gap-1 rounded-xl bg-card p-1",
+        FLOATING,
+        !open && "hidden",
+      )}
+    >
+      <FileTool onFiles={onFiles} onBefore={onClose} />
+      <ToolButton
+        title={t("explore.board.mine.linkHint")}
+        icon={<Link2 aria-hidden />}
+        label={t("explore.board.mine.link")}
+        onClick={onAskLink}
+      />
+    </div>
+  );
+}
+
 export function AddToolbar({
   tool,
   onTool,
@@ -137,6 +170,7 @@ export function AddToolbar({
 }>) {
   const t = useTranslation().t;
   const [linking, setLinking] = useState(false);
+  const [adding, setAdding] = useState(false);
   const toggle = (now: Exclude<Tool, null>) => {
     setLinking(false);
     onTool(tool === now ? null : now);
@@ -157,21 +191,26 @@ export function AddToolbar({
             toggle("pen");
           }}
         />
-        <FileTool
-          onFiles={onFiles}
-          onBefore={() => {
-            setLinking(false);
-            onTool(null);
-          }}
-        />
         <ToolButton
-          on={linking}
-          title={t("explore.board.mine.linkHint")}
-          icon={<Link2 aria-hidden />}
-          label={t("explore.board.mine.link")}
+          on={adding || linking}
+          title={t("explore.board.mine.addHint")}
+          icon={<Plus aria-hidden />}
+          label={t("explore.board.mine.add")}
           onClick={() => {
             onTool(null);
-            setLinking((now) => !now);
+            setAdding(!adding && !linking);
+            setLinking(false);
+          }}
+        />
+        <AddChoices
+          open={adding}
+          onFiles={onFiles}
+          onClose={() => {
+            setAdding(false);
+          }}
+          onAskLink={() => {
+            setAdding(false);
+            setLinking(true);
           }}
         />
         {tool && (

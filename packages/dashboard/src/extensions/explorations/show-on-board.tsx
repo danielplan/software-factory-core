@@ -13,6 +13,7 @@ import {
 } from "react";
 
 import type { ExplorationPage } from "@/api/client";
+import { runsApp } from "./running.ts";
 
 type Pointed = { thing: string; times: number } | null;
 
@@ -62,7 +63,7 @@ export function prototypeThing(
   key: string,
 ): string | null {
   const thing = page.board.things.find(
-    (one) => one.kind === "prototype" && one.key === key,
+    (one) => runsApp(one) && one.key === key,
   );
   return thing?.id ?? null;
 }

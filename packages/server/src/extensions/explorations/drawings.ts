@@ -158,21 +158,6 @@ function wayPicked(
   };
 }
 
-// Ways side by side that wait for the team to pick one. A way picked earlier
-// is the baseline now, not one of them.
-export function waysWaiting(board: Board): string | null {
-  const waiting = (technical: boolean) =>
-    board.things.filter(
-      (one) =>
-        one.kind === "drawing" &&
-        one.reaction !== "yes" &&
-        !one.ownWords &&
-        inSet(one, technical),
-    ).length >= 2;
-  if (waiting(false)) return "the ways side by side";
-  return waiting(true) ? "the technical ways side by side" : null;
-}
-
 // What the team said to a drawing, said in the conversation:
 // "Yes to “When reminders go out”." / "Change “…”: only after 14 days."
 export function reactionWords(

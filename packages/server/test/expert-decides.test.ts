@@ -1,3 +1,4 @@
+import { asCard } from "./as-card.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
@@ -10,7 +11,7 @@ import { explorationsFactory } from "./explorations-factory.ts";
 
 // What the team does with the Expert's points in the chat: Do it has the
 // Expert make the change (a change to a prototype goes to Doodle, who
-// builds it), Why? answers in the chat, Leave it may become a
+// builds it), Leave it may become a
 // house rule; a point with no change is a remark with no Do it.
 
 const lookAt = (point: object, said = "") =>
@@ -47,48 +48,37 @@ const ANSWER = lookAt({
   rule: "WCAG 1.4.11",
 });
 
-const EXPLAINED = `Imagine Tom on the shop floor in bright light.
-
-He sees Monday: three red slots and two green ones, and cannot tell them apart.
-
-Nielsen's "visibility of system status" says what the screen knows, it shows in words.`;
-
-test("Do it has the Expert ask Doodle for the change; Why? answers as a reply; Leave it with why proposes a house rule the team confirms", async () => {
-  const factory = await explorationsFactory(
-    [
-      { calls: [], reply: POINT },
-      { calls: [], reply: ANSWER },
-      { calls: [], reply: EXPLAINED },
-      {
-        calls: [
-          ["change_prototype", { change: "Write Full on the full slots." }],
+test("Do it has the Expert ask Doodle for the change; Leave it with why proposes a house rule the team confirms", async () => {
+  const factory = await explorationsFactory([
+    { calls: [], reply: POINT },
+    { calls: [], reply: ANSWER },
+    {
+      calls: [
+        ["change_prototype", { change: "Write Full on the full slots." }],
+      ],
+      reply: "Asked Doodle.",
+    },
+    {
+      calls: [
+        [
+          "run_app",
+          {
+            action: "start",
+            card: "prototype-a",
+            change: "Write Full on the full slots.",
+          },
         ],
-        reply: "Asked Doodle.",
-      },
-      {
-        calls: [
-          [
-            "prototype",
-            {
-              action: "start",
-              prototype: "A",
-              change: "Write Full on the full slots.",
-            },
-          ],
-        ],
-        reply: "Wrote full on the full slots.",
-      },
-      { calls: [], reply: "Plan card updated." },
-      {
-        calls: [],
-        reply:
-          '```json\n{"proposals": [{"by": "screens", "text": "Shown in shops, in daylight", "from": ["D-2"]}]}\n```',
-      },
-    ],
-    undefined,
-    true,
-  );
+      ],
+      reply: "Wrote full on the full slots.",
+    },
+    {
+      calls: [],
+      reply:
+        '```json\n{"proposals": [{"by": "screens", "text": "Shown in shops, in daylight", "from": ["D-2"]}]}\n```',
+    },
+  ]);
   try {
+    asCard(factory.store, "X-1", "prototype-a");
     await factory.press("/say", { id: "X-1", text: "@Expert colours ok?" });
     await until(
       () => said(factory),
@@ -103,28 +93,6 @@ test("Do it has the Expert ask Doodle for the change; Why? answers as a reply; L
     );
     const first = both[0]?.point?.id ?? "";
     const second = both[1]?.point?.id ?? "";
-    // Why?: the Expert explains, as a reply quoting the point: a turn of its
-    // own that opens nothing, and not the point's own line again.
-    await factory.press("/expert/why", { id: "X-1", point: first });
-    const why = experts(
-      await until(
-        () => said(factory),
-        (now) => experts(now).length === 3,
-      ),
-    ).at(-1);
-    assert.equal(why?.reply?.point, first);
-    assert.equal(why.reply.quote, "Free and full slots differ only by colour.");
-    assert.match(why.text, /^Imagine Tom on the shop floor/);
-    assert.doesNotMatch(why.text, /one in twelve men/);
-    const explaining = factory.seen[2];
-    assert.ok(explaining);
-    assert.deepEqual(explaining.tools, []);
-    assert.match(explaining.prompt, /pressed Why\? on your point/);
-    assert.match(
-      explaining.prompt,
-      /The line they have read: About one in twelve/,
-    );
-    assert.match(explaining.instructions ?? "", /When they press Why\?/);
     // A remark has no Do it.
     const remark = await factory.press("/expert/do", {
       id: "X-1",
@@ -143,7 +111,7 @@ test("Do it has the Expert ask Doodle for the change; Why? answers as a reply; L
     );
     assert.ok(done.some((one) => one.from === "kobold"));
     assert.match(
-      factory.seen[4]?.prompt ?? "",
+      factory.seen[3]?.prompt ?? "",
       /Write Full on the full slots\. \(The Expert's point: Free and full/,
     );
     // Decided once only.
@@ -175,30 +143,25 @@ test("Do it has the Expert ask Doodle for the change; Why? answers as a reply; L
     assert.equal(rules[0]?.state, "proposed");
     await factory.press("/house-rule", { rule: "H-1", act: "confirm" });
     assert.equal(houseRulesOf(factory.store).rules[0]?.state, "confirmed");
-    // Doodle's build also updates the plan card before the rule proposal.
-    assert.match(factory.seen[5]?.prompt ?? "", /Bring the plan card/);
-    assert.equal(factory.seen.length, 7);
+    assert.equal(factory.seen.length, 5);
   } finally {
     await factory.close();
   }
 });
 
 test("when Doodle could not make the change, the step says so, nothing counts as changed, and Do it can be pressed again", async () => {
-  const factory = await explorationsFactory(
-    [
-      { calls: [], reply: POINT },
-      {
-        calls: [
-          ["change_prototype", { change: "Write Full on the full slots." }],
-        ],
-        reply: "Asked Doodle.",
-      },
-      // No turn for Doodle: its run fails.
-    ],
-    undefined,
-    true,
-  );
+  const factory = await explorationsFactory([
+    { calls: [], reply: POINT },
+    {
+      calls: [
+        ["change_prototype", { change: "Write Full on the full slots." }],
+      ],
+      reply: "Asked Doodle.",
+    },
+    // No turn for Doodle: its run fails.
+  ]);
   try {
+    asCard(factory.store, "X-1", "prototype-a");
     await factory.press("/say", { id: "X-1", text: "@Expert colours ok?" });
     const [raised] = experts(
       await until(
@@ -224,7 +187,7 @@ test("when Doodle could not make the change, the step says so, nothing counts as
     assert.equal(after.filter((one) => one.changed).length, 0);
     const prototype = factory.store
       .board("X-1")
-      .things.find((one) => one.kind === "prototype" && one.key === "A");
+      .things.find((one) => one.kind === "card" && one.key === "A");
     assert.equal(prototype?.expert, undefined);
     await factory.press("/say", { id: "X-1", text: "Hm" });
     await until(
@@ -238,33 +201,6 @@ test("when Doodle could not make the change, the step says so, nothing counts as
     // It can be tried again.
     const again = await factory.press("/expert/do", { id: "X-1", point });
     assert.equal(again.status, 200);
-  } finally {
-    await factory.close();
-  }
-});
-
-test("when its explanation cannot be made, Why? answers with the point's own line", async () => {
-  const factory = await explorationsFactory(
-    [{ calls: [], reply: POINT }],
-    undefined,
-    true,
-  );
-  try {
-    await factory.press("/say", { id: "X-1", text: "@Expert colours ok?" });
-    const [point] = experts(
-      await until(
-        () => said(factory),
-        (now) => experts(now).length === 1,
-      ),
-    );
-    await factory.press("/expert/why", { id: "X-1", point: point?.point?.id });
-    const why = experts(
-      await until(
-        () => said(factory),
-        (now) => experts(now).length === 2,
-      ),
-    ).at(-1);
-    assert.match(why?.text ?? "", /one in twelve men/);
   } finally {
     await factory.close();
   }

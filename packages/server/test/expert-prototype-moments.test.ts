@@ -32,12 +32,21 @@ const POINT = [
   "```",
 ].join("\n");
 
-const changeTurn = (bigger: boolean) => ({
+// Doodle changes the prototype, then asks the Expert as its own words say.
+const changeTurn = (ask: boolean) => ({
   calls: [
     [
-      "prototype",
-      { action: "start", prototype: "A", change: "Slots as a week", bigger },
+      "run_app",
+      { action: "start", card: "prototype-a", change: "Slots as a week" },
     ] as [string, Record<string, unknown>],
+    ...(ask
+      ? [
+          ["call_expert", { asked: "The app runs" }] as [
+            string,
+            Record<string, unknown>,
+          ],
+        ]
+      : []),
   ],
   reply: "Made the week view.",
 });
@@ -50,17 +59,12 @@ const builtDone = async (factory: Factory) => {
   );
 };
 
-test("a bigger change is a moment: the Expert posts one point, the rest folded, and Doodle takes no turn for it", async () => {
-  const factory = await explorationsFactory(
-    [
-      changeTurn(true),
-      { calls: [], reply: POINT },
-      { calls: [], reply: "Plan card updated." },
-      { calls: [], reply: "Good point." },
-    ],
-    undefined,
-    true,
-  );
+test("asked after a change, the Expert posts one point, the rest folded, and Doodle takes no turn for it", async () => {
+  const factory = await explorationsFactory([
+    changeTurn(true),
+    { calls: [], reply: POINT },
+    { calls: [], reply: "Good point." },
+  ]);
   try {
     await factory.press("/say", { id: "X-1", text: "Show a week" });
     const messages = await until(
@@ -80,15 +84,9 @@ test("a bigger change is a moment: the Expert posts one point, the rest folded, 
     assert.equal(look?.readOnly, true);
     assert.ok(look.deny?.includes("Bash(git push:*)"));
     assert.match(look.instructions ?? "", /# The Expert/);
-    assert.match(look.prompt, /changed prototype A with a new screen/);
+    assert.match(look.prompt, /You are asked, in the chat: "The app runs"/);
     assert.match(look.prompt, /proto\/X-1-a/);
-    // The plan card is updated after the prototype; Doodle does not answer
-    // the Expert point itself.
-    await until(
-      async () => factory.seen.length,
-      (length) => length >= 3,
-    );
-    assert.match(factory.seen[2]?.prompt ?? "", /Bring the plan card/);
+    // Doodle does not answer the Expert's point itself.
     assert.equal(messages.at(-1)?.from, "expert");
     assert.equal((await factory.page("X-1")).expert.thinking, false);
     // Doodle hears of it with the team's next words, and teaches with a
@@ -99,8 +97,8 @@ test("a bigger change is a moment: the Expert posts one point, the rest folded, 
       (now) => now.at(-1)?.from === "kobold",
     );
     assert.match(
-      factory.seen[3]?.prompt ?? "",
-      /the Expert posted in the chat \(screens\): Free and full .*; it would change: I'd write Full on the full slots\..*Do it, Leave it or Why\?.*explain that idea in a drawing/,
+      factory.seen[2]?.prompt ?? "",
+      /the Expert, asked "The app runs", posted in the chat \(screens\): Free and full .*; it would change: I'd write Full on the full slots\..*Do it or Leave it, or answers in the talk.*explain that idea in a drawing/,
     );
     // Kept in conversation.md with its point.
     assert.equal(
@@ -112,12 +110,8 @@ test("a bigger change is a moment: the Expert posts one point, the rest folded, 
   }
 });
 
-test("a small fix does not wake the Expert; the plan card is still updated", async () => {
-  const factory = await explorationsFactory(
-    [changeTurn(false), { calls: [], reply: "Plan card updated." }],
-    undefined,
-    true,
-  );
+test("a change built wakes no Expert by itself", async () => {
+  const factory = await explorationsFactory([changeTurn(false)]);
   try {
     await factory.press("/say", { id: "X-1", text: "Make it green" });
     await builtDone(factory);
@@ -126,8 +120,7 @@ test("a small fix does not wake the Expert; the plan card is still updated", asy
     assert.equal(page.talk.messages.at(-1)?.from, "kobold");
     assert.match(page.talk.messages.at(-1)?.text ?? "", /Made/);
     await new Promise((resolve) => setTimeout(resolve, 100));
-    assert.equal(factory.seen.length, 2);
-    assert.match(factory.seen[1]?.prompt ?? "", /Bring the plan card/);
+    assert.equal(factory.seen.length, 1);
   } finally {
     await factory.close();
   }

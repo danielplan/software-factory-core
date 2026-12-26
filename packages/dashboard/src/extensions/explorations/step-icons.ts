@@ -21,6 +21,7 @@ import {
 const ICONS: Record<string, LucideIcon> = {
   read: BookOpen,
   look_at_board: Eye,
+  look: Eye,
   look_at_prototype: Eye,
   point_at: Eye,
   draw: PenLine,
@@ -33,6 +34,7 @@ const ICONS: Record<string, LucideIcon> = {
   drop: Trash2,
   arrange: GitBranch,
   plan: ClipboardList,
+  card: StickyNote,
   add_note: StickyNote,
   add_diagram: Workflow,
   add_choice: ListChecks,

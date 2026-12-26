@@ -21,7 +21,7 @@ import {
 } from "../../kobble/usage-pictures.ts";
 import { withThing } from "./board-things.ts";
 import { keepScreen } from "./prototype-screen.ts";
-import { prototypeOf, shownAddress } from "./versions.ts";
+import { type Made, prototypeOf, shownAddress } from "./versions.ts";
 
 // The pictures of a version, on this computer.
 export function picturesFolder(root: string, exploration: string): string {
@@ -81,6 +81,12 @@ export async function seeVersion(
 // The size a version is photographed at: a computer's screen, or a phone's.
 export const SIZES = { desktop: "1440,900", phone: "390,844" } as const;
 
+// As the card opens it: on its first address, when it lists any.
+function asOpened(made: Made): Made {
+  const opens = made.moments?.[0]?.opens;
+  return opens ? { ...made, opens } : made;
+}
+
 // Each variant of a version, photographed as it runs; nothing when it
 // cannot be (no browser, it stopped).
 async function photographVersion(
@@ -106,7 +112,7 @@ async function photographVersion(
     try {
       const file = join(folder, pictureName(key, commit, variant));
       await take(
-        shownAddress(url, { ...made, variant }),
+        shownAddress(url, { ...asOpened(made), variant }),
         file,
         SIZES[made.screen ?? "desktop"],
       );

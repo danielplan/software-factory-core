@@ -4,12 +4,14 @@
 // was said is kept in the exploration's conversation.md once each turn is
 // over, with Claude Code's conversation id to go on with it.
 
+import type { SendingOn } from "./last-read.ts";
 import { randomUUID } from "node:crypto";
 
 import type { Claude, KobbleStore, Refusal } from "@software-factory/core";
 
 import { OPENING } from "./opening.ts";
 import { InWindow, WINDOW_START } from "./in-window.ts";
+import { ownPagesNow } from "./doodle-files.ts";
 import { doodleInstructions, rightsFor, turnPrompt } from "./turn-prompt.ts";
 import type { CardSources } from "./talk-card.ts";
 import { boardToolsOf } from "./talk-tools-of.ts";
@@ -111,10 +113,22 @@ export class ExplorationTalks {
     });
   }
 
+  // What the read before a send needs (last-read.ts).
+  sendingOn(): SendingOn {
+    return {
+      ...this.options,
+      root: this.options.root ?? "",
+      talk: (id) => this.talk(id),
+      news: this.expert.news,
+      thinking: (id, work) => this.expert.whileThinking(id, work),
+    };
+  }
+
   // What the Expert's buttons need (expert-acts.ts).
   pointActs(): PointActs {
     return {
       ...this.options,
+      root: this.options.root ?? "",
       talk: (id) => this.talk(id),
       news: this.expert.news,
       thinking: (id, work) => this.expert.whileThinking(id, work),
@@ -213,6 +227,7 @@ export class ExplorationTalks {
         talk: this.talk(id),
         asking: this.asking,
         expert: this.expert,
+        sending: this.sendingOn(),
         makers: () => this.makers(),
         act: (act) => this.act(id, act, "kobold"),
         look: () => this.look(id),
@@ -276,7 +291,6 @@ export class ExplorationTalks {
     const store = this.options.store();
     const news = this.news.take(id);
     const expert = this.expert.news.take(id);
-    const cardBefore = JSON.stringify(store.card(id));
     const prompt = turnPrompt(
       store,
       id,
@@ -286,6 +300,7 @@ export class ExplorationTalks {
         making: this.maker?.making(id) ?? [],
         notStarting: this.maker?.notStarting?.(id) ?? [],
         situations: situationsNote(this.options.worlds.situationsOf(id)),
+        ourWay: ownPagesNow(this.options.root ?? ""),
         ...(spokenIn ? { spokenIn } : {}),
       },
     );
@@ -307,7 +322,7 @@ export class ExplorationTalks {
         does: this.does,
         asking: this.asking,
       },
-      { id, talk, answered, cardBefore },
+      { id, talk, answered },
     );
     if (answered) {
       if (takenIn(store, id, news.things)) this.options.onChange();

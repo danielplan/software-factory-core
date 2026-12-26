@@ -11,13 +11,13 @@ import { ASK_SHOWN, Asking } from "../src/extensions/explorations/asks.ts";
 
 const chips = (...labels: string[]) => labels.map((label) => ({ label }));
 
-test("one question waits at a time: none in the chat while a choice waits on the board, no choice while a question waits", () => {
+test("one question waits at a time in the chat; an open choice of before holds nothing", () => {
   const choice = {
     id: "choice-1",
     kind: "choice",
     title: "Where the overview gets its projects",
     options: [],
-    chosen: null as string | null,
+    chosen: null,
   };
   const talk = { messages: [], after: [] } as unknown as Talk;
   const asking = new Asking({
@@ -34,11 +34,6 @@ test("one question waits at a time: none in the chat while a choice waits on the
     question: "Which way comes closest?",
     chips: chips("The list", "The cards"),
   };
-  assert.throws(
-    () => asking.ask("X-6", question),
-    /Where the overview gets its projects.*still waiting/,
-  );
-  choice.chosen = "B";
   assert.equal(asking.ask("X-6", question), ASK_SHOWN);
   assert.throws(() => {
     asking.noQuestionWaiting("X-6");

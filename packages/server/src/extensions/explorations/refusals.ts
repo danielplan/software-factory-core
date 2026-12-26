@@ -1,7 +1,7 @@
 // A refusal Doodle's permissions still give it while it builds is a bug in
 // Kobble's rules for it, not something the team can settle: it is filed as a
 // signal (the tool and the path), through Signals' plug, and Doodle is told
-// never to bring it to the team (exploration-prototype.md). None is filed
+// never to bring it to the team (Doodle's the-app.md). None is filed
 // while Signals is not installed. The same refusal in the same exploration
 // is filed once. A refusal that is the protection working is not a bug and
 // is not filed: a command naming the product's main folder, a `.env` file, a

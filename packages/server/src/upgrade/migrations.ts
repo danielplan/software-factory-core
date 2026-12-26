@@ -5,7 +5,6 @@
 // alone, it leaves to the owner, said in a line.
 
 import { spawnSync } from "node:child_process";
-
 import { join, relative } from "node:path";
 
 import {
@@ -27,7 +26,14 @@ import { decisionNumbers } from "./decision-numbers.ts";
 import { cardPageSaid } from "./card-page-said.ts";
 import { lessonsNotAsked } from "./lessons-not-asked.ts";
 import { designPagesNamed } from "./design-pages.ts";
-import { addAfter, nothing, replacedOrLeft, replaceIn } from "./file-edits.ts";
+import { expertSwitchSaid } from "./expert-switch.ts";
+import {
+  addAfter,
+  joined,
+  nothing,
+  replacedOrLeft,
+  replaceIn,
+} from "./file-edits.ts";
 import { kindsKitsNowKnow } from "./kinds-kits.ts";
 import { knowledgeShape } from "./knowledge-shape.ts";
 import { retiredStepsLeftOut } from "./lines-steps.ts";
@@ -240,14 +246,13 @@ export const MIGRATIONS: Migration[] = [
       "Build and Try it have fewer pages: your unchanged copies of the ones that went are removed",
     run: ({ root }) => pagesGone(root),
   },
+  {
+    version: "0.16.8",
+    about:
+      "The Expert's switch is gone: a team that had it off keeps that, in words",
+    run: ({ root }) => expertSwitchSaid(root),
+  },
 ];
-
-function joined(...all: Migrated[]): Migrated {
-  return {
-    done: all.flatMap((m) => m.done),
-    left: all.flatMap((m) => m.left),
-  };
-}
 
 // The factory's .gitignore names the signal files' folder; signal files
 // already in git are left to the owner, with the command that takes them out.

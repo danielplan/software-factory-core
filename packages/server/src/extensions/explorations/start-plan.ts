@@ -7,7 +7,8 @@ import type { Exploration, KobbleStore } from "@software-factory/core";
 import { Refused } from "../../refused.ts";
 import { keepChangeAsked } from "./change-asked.ts";
 import type { StartAsked } from "./makers.ts";
-import { plannedFrom } from "./one-way.ts";
+import { appCard } from "./app-card.ts";
+import { keyOfRunning } from "./run-app-acts.ts";
 import { withOwnBranch } from "./own-branch.ts";
 
 export type StartPlan = {
@@ -25,8 +26,8 @@ export function startPlan(
 ): StartPlan {
   const { store } = on;
   const change = asked.change?.trim() || undefined;
-  if (asked.prototype) {
-    const key = asked.prototype.trim().toUpperCase();
+  if (asked.card) {
+    const key = keyOfRunning(store.board(exploration.id).things, asked.card);
     workable(key);
     keepChangeAsked(
       store,
@@ -34,21 +35,14 @@ export function startPlan(
       key,
       asked.basedOn,
       change ?? "changed",
-      asked.variant,
     );
     return { key, change, fresh: false };
   }
-  if (!asked.from) throw new Refused("Give a choice, a way, or the prototype.");
-  const planned = plannedFrom(store.board(exploration.id), exploration.id, {
+  if (!asked.title) throw new Refused("Give a title, or the card.");
+  const planned = appCard(store.board(exploration.id), exploration.id, {
     ...asked,
-    from: asked.from,
-    keys: asked.options,
+    title: asked.title,
   });
-  if (planned.change) {
-    workable(planned.key);
-    store.saveBoard(exploration.id, planned.board);
-    return { key: planned.key, change: planned.change, fresh: false };
-  }
   store.saveBoard(
     exploration.id,
     withOwnBranch(on.project, planned.board, planned.key),

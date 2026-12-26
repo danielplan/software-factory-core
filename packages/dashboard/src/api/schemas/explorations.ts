@@ -15,6 +15,7 @@ import {
   expertPointSchema,
   expertQuestionSchema,
   expertReplySchema,
+  sendingSchema,
   wrapSchema,
   tinkerJobSchema,
 } from "../../../../core/src/kobble/conversation.ts";
@@ -53,9 +54,6 @@ const thingKindSchema = z.enum(
   thingSchema.options.map((one) => one.shape.kind.value),
 );
 
-// How far a part of the plan card is.
-const areaStateSchema = z.enum(["missing", "proposed", "agreed"]);
-
 const explorationRowSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -87,11 +85,7 @@ const explorationRowSchema = z.object({
       since: z.string().nullable(),
     })
     .nullable(),
-  areas: z.object({
-    product: areaStateSchema,
-    uiux: areaStateSchema,
-    tech: areaStateSchema,
-  }),
+  planned: z.boolean(),
 }) satisfies z.ZodType<ServedRow>;
 
 export const explorationsViewSchema = z.object({
@@ -160,6 +154,7 @@ const saidSchema = z.object({
   point: expertPointSchema.optional(),
   reply: expertReplySchema.optional(),
   question: expertQuestionSchema.optional(),
+  sending: sendingSchema.optional(),
   changed: expertChangedSchema.optional(),
   ask: askSchema.optional(),
   wrap: wrapSchema.optional(),
@@ -208,8 +203,9 @@ export const explorationPageSchema = z.object({
   handingOff: z.boolean(),
   unmade: z.array(z.string()),
   card: planCardSchema.nullable(),
+  plan: z.string(),
   spec: z.string().nullable(),
-  expert: z.object({ jumpsIn: z.boolean(), thinking: z.boolean() }),
+  expert: z.object({ thinking: z.boolean() }),
   rules: z.array(houseRuleSchema),
   canTest: z.boolean(),
   look: z.record(z.string(), z.string()).default({}),

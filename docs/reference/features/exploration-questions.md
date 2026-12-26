@@ -8,8 +8,7 @@
 
 Each question is asked once
 ([decision 0110](../../decisions/0110-each-question-once-and-controls-made-on-demand.md)):
-`ask` makes it. One a tap answers is tapped in the chat, or on the sketches or
-[comparison table](interactive-sketches.md) it `shows`; one that takes more
+`ask` makes it. One a tap answers is tapped in the chat, or on a card; one that takes more
 is answered only in an interactive sketch.
 
 - **In the chat** (Doodle's `ask` tool, `asks.ts`): which of two or three
@@ -22,8 +21,9 @@ is answered only in an interactive sketch.
   the question shown above them, the recommended one marked, and **Or say it in
   your own words** set apart; and **ready**, two to four lines of
   what they will get with **Hand off** and **Change something** (refused
-  while a choice is open;
-  [what you'll get](what-you-will-get.md)). Boards from before may hold
+  while a choice is open). Below a question are **What do you mean?** and
+  **What would you do?**: each asks Doodle that, and its answer comes with
+  **Do that** (`ask-helps.tsx`). Boards from before may hold
   **confirm** and **result** cards; they show as they were
   ([decision 0044](../../decisions/0044-one-set-of-chat-parts.md)). A
   question longer or with more answers than that is refused, so Doodle says
@@ -37,19 +37,15 @@ is answered only in an interactive sketch.
   ([decision 0098](../../decisions/0098-doodles-question-stands-alone-and-technical-ideas-are-clues.md)).
 - **No technical quiz**: Doodle asks about the how only when the answer changes
   something the person would notice, and describes that difference, not the
-  code; a technical idea from the team is taken as a clue to a problem it looks
-  for in the code (`exploration-technical-ideas.md`).
-- **One question at a time**: while one is open, in the chat or on the board
-  (an unsent [interactive sketch](interactive-sketches.md) is one),
+  code.
+- **One question at a time**: while one is open in the chat,
   `ask` is refused and so is the hand-off. It is tapped in either place, both
-  show the pick and Doodle hears it once; their own words answer it too. Ways
-  the team never tapped, because it went on past them, are not asked about:
-  Doodle settles them with `pick_way` and says so in one line. A refused `ask`
+  show the pick and Doodle hears it once; their own words answer it too. A refused `ask`
   is not shown, so Doodle asks in words. A real question to the team drawn in
   a picture with `data-say="…"` says those words as the team's message when
   clicked ([drawings](drawings.md)).
-- **On the board**: sketched ways, comparison tables, prototypes, diagrams;
-  choice cards made before decision 0110.
+- **On the board**: a card's taps become words in the talk; choices made
+  before are still tapped where they are.
 - **A tap is the person's own message** ("Who it's for: When to refill",
   "Yes, that's it", in their language), so the chat, `conversation.md`,
   Doodle's memory and the usage log stay plain words

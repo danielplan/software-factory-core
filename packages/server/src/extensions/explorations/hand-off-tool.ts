@@ -1,14 +1,13 @@
-// Doodle's `hand_off` tool: hands the exploration off on the team's yes, as
+// Doodle's `send` tool: hands the exploration off on the team's yes, as
 // the Hand off button does, or split into smaller cards (split.ts).
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { Board, KobbleStore } from "@software-factory/core";
+import { type Board, type KobbleStore, runsApp } from "@software-factory/core";
 import { z } from "zod";
 
 import { toolAnswer } from "../../mcp.ts";
 import { Refused } from "../../refused.ts";
 import type { Act } from "./board-acts.ts";
-import { ideasHeldBack } from "./card.ts";
 
 export type HandOff = (asked: {
   split: boolean;
@@ -20,7 +19,7 @@ export type HandOff = (asked: {
 // there are several prototypes). None when the board has no prototype: a
 // prototype is never a condition for the hand-off.
 export function builtAct(board: Board, variant?: string): Act | null {
-  const made = board.things.filter((one) => one.kind === "prototype");
+  const made = board.things.filter(runsApp);
   const one = made.find((thing) => thing.agreed) ?? made.at(-1);
   if (!one) return null;
   const several = (one.variants?.length ?? 0) > 1;
@@ -35,8 +34,7 @@ export function builtAct(board: Board, variant?: string): Act | null {
 }
 
 // The hand-off with the prototype on the board agreed first, the variant
-// named when one is. Refused while the plan holds lines that are Doodle's
-// idea, not yet answered by the team (card.ts).
+// named when one is.
 export function handingOff(
   on: {
     store: () => KobbleStore;
@@ -49,8 +47,6 @@ export function handingOff(
 ): HandOff {
   return async ({ split, variant }) => {
     await on.before?.();
-    const held = ideasHeldBack(on.store().card(on.id));
-    if (held) throw new Refused(held);
     const act = builtAct(on.store().board(on.id), variant);
     if (act) agree(act);
     return hand({ split });
@@ -59,10 +55,13 @@ export function handingOff(
 
 export function addHandOffTool(server: McpServer, handOff: HandOff) {
   server.registerTool(
-    "hand_off",
+    "send",
     {
-      description:
-        "Hand the exploration off on the team's yes: the plan, and the prototype agreed, becomes a card in To do and the exploration closes. Refused while a choice is open, or while the plan holds a line that is your idea and the team has not answered. Over the team's limit no card is made: ask whether to build it now (call again) or make it smaller. Cards exist only once this answers with their numbers.",
+      description: [
+        "Send the plan to be built, only when a person said so: the plan and the running app become a card in To do and the exploration closes.",
+        "Over the team's limit no card is made: ask whether to build it now (call again) or make it smaller.",
+        "Cards exist only once this answers with their numbers.",
+      ].join(" "),
       inputSchema: {
         variant: z
           .string()

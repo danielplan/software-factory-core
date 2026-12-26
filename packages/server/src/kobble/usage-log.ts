@@ -19,8 +19,9 @@ import {
   type Conversation,
   type Decision,
   type Exploration,
-  type ExpertSettings,
   type HouseRules,
+  runsApp,
+  type Running,
 } from "@software-factory/core";
 
 export type UsageEvent = { event: string } & Record<string, unknown>;
@@ -125,7 +126,7 @@ export function askAnsweredEvent(
   };
 }
 
-type Prototype = Extract<Board["things"][number], { kind: "prototype" }>;
+type Prototype = Running;
 
 // A board that changed, as it is now; and each prototype asked for, made
 // (the kobold's last words came) or agreed.
@@ -201,18 +202,6 @@ export function houseRuleEvents(
     }));
 }
 
-// Whether the Expert jumps in by itself, when the team switched it.
-export function expertSettingEvents(
-  before: ExpertSettings,
-  after: ExpertSettings,
-): UsageEvent[] {
-  return before.speakUp === after.speakUp
-    ? []
-    : [{ event: "expert-jumps-in", on: after.speakUp }];
-}
-
 export function prototypesOf(board: Board): Prototype[] {
-  return board.things.filter(
-    (thing): thing is Prototype => thing.kind === "prototype",
-  );
+  return board.things.filter(runsApp);
 }

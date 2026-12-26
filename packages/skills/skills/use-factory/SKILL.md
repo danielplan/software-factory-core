@@ -58,6 +58,7 @@ A bug the owner reports is tried out first (the `try-out` skill); the card is wr
   Look on the board first for a card that already covers it (`card list`).
 
 - **From an exploration:** `npx software-factory kobble hand-off X-7`, on the owner's go.
+  The Expert reads the plan first and may say what is still open: settle it with the owner (`kobble say`), or hand off again to leave it to the builder.
 
 **"You decide" is not a blank cheque.**
 Before `card agree`, show the owner **what they will get**:

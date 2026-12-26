@@ -11,6 +11,7 @@ import { Face } from "@/components/meet/face";
 import { KOBOLDS } from "@/lib/kobolds";
 import { cn } from "@/lib/utils";
 
+import { AgentName } from "./agent-name";
 import { useDoing } from "./use-doing";
 
 // What the explorer does now, in a few words: answering or a step of its
@@ -53,9 +54,12 @@ export function Who({ page }: Readonly<{ page: ExplorationPage }>) {
       </Face>
       <span className="grid min-w-0 flex-1 overflow-hidden">
         <span className="flex min-w-0 items-baseline gap-2 whitespace-nowrap">
-          <span className="text-[15px] font-semibold tracking-[-0.01em]">
+          <AgentName
+            agent="doodle"
+            className="text-[15px] font-semibold tracking-[-0.01em]"
+          >
             {explorer?.name}
-          </span>
+          </AgentName>
           <span className="truncate text-xs text-muted-foreground">
             {t("explore.talk.yourExplorer")}
           </span>

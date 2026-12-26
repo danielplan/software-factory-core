@@ -1,4 +1,5 @@
-// The folders an agent works from (Sieve's, Build's, Try it's): Kobble's own
+// The folders an agent works from (Sieve's, Doodle's, the Expert's, Build's,
+// Try it's): Kobble's own
 // files (the skills package), and a project's in factory/<name>/, where a
 // file replaces Kobble's of the same name and a new file is added. So
 // docs/our-way.md is the team's as soon as it writes one. An upgrade never
@@ -16,6 +17,8 @@ import { dirname, join, relative, sep } from "node:path";
 
 import {
   buildFolder,
+  doodleFolder,
+  expertFolder,
   sieveFolder,
   tryItFolder,
 } from "@software-factory/skills";
@@ -24,15 +27,20 @@ export const GUIDE_FOLDERS = {
   build: buildFolder,
   "try-it": tryItFolder,
   sieve: sieveFolder,
+  doodle: doodleFolder,
+  expert: expertFolder,
 } as const;
 export type GuideName = keyof typeof GUIDE_FOLDERS;
 
 export type GuideFile = { name: string; text: string; own: boolean };
 
+// Pages, and the example cards beside them.
+const READ = /\.(md|html)$/;
+
 function pagesIn(folder: string): string[] {
   if (!existsSync(folder)) return [];
   return readdirSync(folder, { recursive: true, withFileTypes: true })
-    .filter((one) => one.isFile() && one.name.endsWith(".md"))
+    .filter((one) => one.isFile() && READ.test(one.name))
     .map((one) =>
       relative(folder, join(one.parentPath, one.name)).split(sep).join("/"),
     );

@@ -14,7 +14,7 @@ export function pointNote(what: string, point: ExpertPoint): string {
     : "; it is a remark, with nothing for it to change";
   return [
     `the Expert${asked} posted in the chat (${point.area}): ${what} → ${point.todo}${change}.`,
-    "The team decides with Do it, Leave it or Why?:",
+    "The team decides with Do it or Leave it, or answers in the talk:",
     "do not repeat the point, and do not make its change yourself.",
     "When it depends on an idea the team may not know,",
     "explain that idea in a drawing on the board",
@@ -56,13 +56,4 @@ export function doneNote(what: string, work: readonly ExpertWork[]): string {
     return `${DID[one.act]} ${one.thing ?? one.name}${what}`;
   });
   return `the team pressed Do it on the Expert's point "${what}", and the Expert made the change itself: ${did.join("; ")}. It labelled ${String(touched(made).length)} things on the board, which the team keeps or undoes from the label. Do not redo it or pass it on; build on it`;
-}
-
-// The team undid one of the Expert's changes, or kept it.
-export function decidedNote(
-  how: "kept" | "undone",
-  work: ExpertWork,
-  what: string,
-): string {
-  return `the team ${how === "kept" ? "kept" : "undid"} the Expert's change to ${work.kind ?? "thing"} ${work.thing ?? work.name} (its point "${what}")${how === "undone" ? ": it is as it was; do not make that change again" : ""}`;
 }

@@ -69,8 +69,8 @@ export class StatesHeld {
     const { mode, store, root } = this.on;
     const made = prototypeOf(store().board(exploration), key);
     const moments = made?.moments ?? [];
-    if (!made || moments.length === 0 || !mode.runOf(exploration, key).url)
-      return null;
+    if (!made || !mode.runOf(exploration, key).url) return null;
+    if (moments.length === 0) return made.kind === "card" ? noAddress() : null;
     // The pictures are this computer's, not the repository's.
     addToGitignore(root, IGNORED_LOOKS);
     const { data } = this.on;
@@ -96,11 +96,11 @@ export class StatesHeld {
     if (!made) throw new Refused(`There is no prototype ${key} on the board.`);
     if (!made.moments?.length)
       throw new Refused(
-        `Prototype ${key} has no states yet: set them first (action states).`,
+        "The card lists no address yet: give them first (run_app, addresses).",
       );
     if (!this.on.mode.runOf(exploration, key).url)
       throw new Refused(
-        `Prototype ${key} does not run now: start it (action start, again) and check again.`,
+        `It does not run now: start it (run_app, start) and check again.`,
       );
     const checked = await this.opened(exploration, key);
     return checked ? statesReport(checked) : "Nothing to open.";
@@ -125,13 +125,13 @@ export class StatesHeld {
       this.settled(exploration, key);
       return {
         ready: false,
-        problem: `The states are not right: ${checked.problems.join(" ")}`,
+        problem: `Its addresses are not right: ${checked.problems.join(" ")}`,
       };
     }
     this.rounds.set(exploration, rounds + 1);
     this.waiting.set(exploration, [
       ...(this.waiting.get(exploration) ?? []),
-      `Prototype ${key}:\n${text}`,
+      `The card with the copy ${key}:\n${text}`,
     ]);
     this.again.set(
       exploration,
@@ -168,13 +168,24 @@ export class StatesHeld {
   }
 }
 
+// A card is ready only when every address on it opened and works: one that
+// lists none has nothing that was opened.
+function noAddress(): StatesChecked {
+  return {
+    pictures: [],
+    problems: [
+      "The card lists no address yet: give every address it can open, each with a plain name (run_app, addresses).",
+    ],
+  };
+}
+
 // What Doodle hears when the factory found its states wrong.
 export function sentBack(lines: string[]): string {
   return [
-    "(The factory opened the states of your prototype before calling it ready, and it is not:",
+    "(The factory opened every address of the card before calling it ready, and it is not:",
     "",
     ...lines,
     "",
-    "Fix it now, as your guide says, and answer in a line or two for the team. Do not say it is ready until the states open.)",
+    "Fix it now, and answer in a line or two for the team. Do not say it is ready until every address opens.)",
   ].join("\n");
 }

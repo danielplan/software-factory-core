@@ -225,6 +225,7 @@ export {
   type LiveExport,
 } from "./kobble/live.ts";
 export * from "./kobble/exports.ts";
+export { type Running, runningName, runsApp } from "./kobble/running.ts";
 export {
   type Already,
   type Board,

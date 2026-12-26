@@ -304,12 +304,7 @@ test("once Doodle built a prototype it runs, without anyone opening it, and coun
   const factory = await explorationsFactory(
     [
       {
-        calls: [
-          [
-            "prototype",
-            { action: "start", choice: "choice-1", options: ["C"] },
-          ],
-        ],
+        calls: [["run_app", { action: "start", title: "Option C" }]],
         reply: "Built it.",
       },
     ],
@@ -320,12 +315,12 @@ test("once Doodle built a prototype it runs, without anyone opening it, and coun
     await factory.settled("X-1");
     await until(async () => {
       const run = (await factory.page("X-1")).runs.find(
-        (one) => one.version === "C",
+        (one) => one.version === "A2",
       );
       return run?.making === false && run.state === "running";
     });
     assert.ok(
-      existsSync(`${versionCopy(factory.project, "X-1", "C").folder}.used`),
+      existsSync(`${versionCopy(factory.project, "X-1", "A2").folder}.used`),
     );
   } finally {
     await factory.close();

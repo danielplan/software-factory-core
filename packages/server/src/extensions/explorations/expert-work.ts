@@ -4,16 +4,18 @@
 // put it back), the label each thing carries on the board, and keeping or
 // undoing one. Pure: the board and the point in, the new ones out.
 
-import type {
-  Board,
-  ExpertPoint,
-  ExpertWork,
-  Thing,
+import {
+  type Board,
+  type ExpertPoint,
+  type ExpertWork,
+  type Thing,
+  runsApp,
+  runningName,
 } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
 import type { Act } from "./board-acts.ts";
-import { thingOf, withoutThing, withThing } from "./board-things.ts";
+import { thingOf, withThing } from "./board-things.ts";
 
 // A thing in a few words: its note, its title, its name.
 export function nameOf(thing: Thing): string {
@@ -23,7 +25,7 @@ export function nameOf(thing: Thing): string {
 
 function wordsOf(thing: Thing): string {
   if (thing.kind === "note") return thing.text;
-  if (thing.kind === "prototype") return thing.name;
+  if (runsApp(thing)) return runningName(thing);
   return "title" in thing ? thing.title : thing.id;
 }
 
@@ -34,7 +36,7 @@ export function aboutThings(board: Board, point: ExpertPoint): string[] {
     one.act === "add" && one.thing ? [one.thing] : [],
   );
   const prototype = board.things.find(
-    (one) => one.kind === "prototype" && one.key === point.prototype,
+    (one) => runsApp(one) && one.key === point.prototype,
   );
   return [point.on, prototype?.id, ...own].flatMap((id) => (id ? [id] : []));
 }
@@ -53,7 +55,10 @@ export function checkScope(board: Board, point: ExpertPoint, act: Act): void {
 // The things an act changes (an arrow's ends too); none for one that only
 // adds.
 function namedIn(act: Act): string[] | null {
-  if (act.act === "change" || act.act === "remove") return [act.id];
+  if (act.act === "change" || act.act === "remove" || act.act === "version")
+    return [act.id];
+  if (act.act === "card") return act.id ? [act.id] : null;
+  if (act.act === "away" || act.act === "back") return act.ids;
   if (act.act === "link" || act.act === "unlink") return [act.from, act.to];
   return null;
 }
@@ -79,6 +84,8 @@ export function recorded(
     };
   if (act.act === "remove") return removed(work, act.id, before, after);
   if (act.act === "change")
+    return changedOn(point, work, act.id, before, after);
+  if (act.act === "card" && act.id)
     return changedOn(point, work, act.id, before, after);
   const fresh = after.things.find(
     (one) => !before.things.some((was) => was.id === one.id),
@@ -108,7 +115,7 @@ export function labelled(
   const did = (point.change ?? point.todo).slice(0, 160);
   return withThing(board, {
     ...thing,
-    ...(thing.kind === "prototype" ? {} : { by: "expert" as const }),
+    ...(runsApp(thing) ? {} : { by: "expert" as const }),
     expert: { point: point.id, act: how, did },
   });
 }
@@ -192,48 +199,4 @@ function changedOn(
       entry.act === "add" ? "added" : "changed",
     ),
   };
-}
-
-// The board with the Expert's change to a thing kept: its label goes.
-export function keptOn(board: Board, id: string): Board {
-  const thing = board.things.find((one) => one.id === id);
-  if (!thing?.expert) return board;
-  return withThing(board, {
-    ...thing,
-    expert: { ...thing.expert, kept: true },
-  });
-}
-
-// The board with the Expert's change put back: what it added taken off with
-// its arrows, what it changed or took off as it was.
-export function undoneOn(board: Board, entry: ExpertWork): Board {
-  const id = entry.thing ?? "";
-  const now = board.things.find((one) => one.id === id);
-  if (entry.act === "add") return now ? withoutThing(board, id) : board;
-  if (!entry.before) throw new Refused("There is nothing to put back here.");
-  if (entry.act === "remove")
-    return now ? board : withThing(board, entry.before);
-  // Where the team moved it since stays.
-  return now
-    ? withThing(board, { ...entry.before, place: now.place })
-    : withThing(board, entry.before);
-}
-
-// What can be put back one by one: things it added, changed or took off.
-export function undoable(entry: ExpertWork): boolean {
-  return (
-    !entry.decided &&
-    entry.done &&
-    (entry.act === "add" ||
-      ((entry.act === "change" || entry.act === "remove") && !!entry.before))
-  );
-}
-
-// The point's state once its work is decided: undone when everything it did
-// was put back.
-export function stateAfter(work: readonly ExpertWork[]): ExpertPoint["state"] {
-  const things = work.filter((one) => one.thing && one.act !== "prototype");
-  return things.length > 0 && things.every((one) => one.decided === "undone")
-    ? "undone"
-    : "done";
 }

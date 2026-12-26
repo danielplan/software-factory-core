@@ -4,7 +4,7 @@
 // a hand-off leaves them out (actions.ts) and the Hand off button does not
 // wait for them to be agreed.
 
-import type { Board } from "@software-factory/core";
+import { type Board, runsApp } from "@software-factory/core";
 
 import { git } from "../../prototypes/copies.ts";
 
@@ -23,9 +23,7 @@ function hasBranch(project: string, branch: string): boolean {
 
 export function unmadeIn(project: string, board: Board): string[] {
   return board.things.flatMap((thing) =>
-    thing.kind === "prototype" &&
-    !thing.making &&
-    !hasBranch(project, thing.branch)
+    runsApp(thing) && !thing.making && !hasBranch(project, thing.branch)
       ? [thing.key]
       : [],
   );

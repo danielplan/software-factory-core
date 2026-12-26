@@ -2,7 +2,11 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md)
 
-**Type:** Reference · Answers: what are the drawings Doodle puts on an exploration's board, and how does the team answer them?
+**Type:** Reference · Answers: what are the drawings on a board made before cards, and how does the team answer them?
+
+Doodle now draws on [cards](explorations.md#the-whiteboard)
+([decision 0985](../../decisions/0985-explore-is-one-open-talk.md)) and no
+longer makes drawings: what follows is how the ones on older boards open.
 
 ## What it does
 
@@ -65,7 +69,7 @@ a price, a limit or a count matters it says in the chat where it comes from.
 
 ## Answering a drawing
 
-The board is only clicked: Looks right, open spots, tapped answers and spots that say something ([answering a drawing](drawing-answers.md)).
+Today they are only read: nothing in them is tapped or sent.
 
 **Ways, stacked.** Doodle proposes prototypes, not only sketches: the ways of
 an exploration are variants of a prototype (`prototype` `start`, then
@@ -97,4 +101,4 @@ out).
 - The record: `drawing` in the board's things (`packages/core/src/kobble/drawing.ts`, `schemas.ts`).
 - Doodle's tool and the answers: `packages/server/src/extensions/explorations/draw-tool.ts` and `drawing-html.ts` (the checks), `drawings.ts`, its line on the board Doodle reads in `drawing-words.ts`.
 - The card: `packages/dashboard/src/extensions/explorations/board/drawing-node.tsx`, `drawing-html.tsx` (the frame) and `drawing-forms.tsx`. Screens in a drawing use the product's device, in a row too.
-- When Doodle draws: the guide (`packages/skills/guides/exploration-coach.md`).
+- When Doodle draws: Doodle's page `packages/skills/doodle/docs/showing.md`.

@@ -10,14 +10,14 @@ which is the core's. Their names, hats and colours are in
 `packages/dashboard/src/lib/kobolds.ts`; how they are drawn is in
 [faces](ui/components/face.md).
 
-| Name     | Job                                                                          | Id         | Brought by   | Hat             | Guide or skill                                                                                      | Its tools                                                                                                                                  |
-| -------- | ---------------------------------------------------------------------------- | ---------- | ------------ | --------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Sprocket | the guide, at the bottom of every page                                       | `support`  | the core     | blue floppy cap | `packages/skills/guides/support-kobold.md`                                                          | `go_to`, `factory_health`, the page's buttons and the hand-offs plugged in                                                                 |
-| Doodle   | the explorer, on an exploration's whiteboard, who also builds its prototypes | `explorer` | Explorations | beret           | `packages/skills/guides/exploration-coach.md` and `packages/skills/guides/exploration-prototype.md` | the board's tools (`packages/server/src/extensions/explorations/board-tools.ts`), the `prototype` tool and a browser to try the prototypes |
-| Expert   | asks before the drawing, speaks up when it matters                           | —          | Explorations | round glasses   | `packages/skills/guides/expert.md`                                                                  | while it looks: none, it reads (`expert.ts`); on Do it: the board's tools and `change_prototype` (`expert-tools.ts`)                       |
-| Bolt     | the builder, who builds the cards in To do                                   | `builder`  | Factory      | trucker cap     | the `build` and `try-it` pages                                                                      | the project's own, in a copy of its own                                                                                                    |
-| Mimic    | the tester, who lives a few days in the app as a persona                     | `tester`   | Testing      | cap             | the `persona-test` skill                                                                            | a browser (Playwright's MCP server)                                                                                                        |
-| Sieve    | the sorter of what comes in                                                  | `sorter`   | Signals      | headphones      | `packages/skills/sieve/`                                                                            | its own tickets tools (`packages/server/src/extensions/signals/sieve-mcp.ts`)                                                              |
+| Name     | Job                                                                 | Id         | Brought by   | Hat             | Guide or skill                             | Its tools                                                                                                            |
+| -------- | ------------------------------------------------------------------- | ---------- | ------------ | --------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Sprocket | the guide, at the bottom of every page                              | `support`  | the core     | blue floppy cap | `packages/skills/guides/support-kobold.md` | `go_to`, `factory_health`, the page's buttons and the hand-offs plugged in                                           |
+| Doodle   | the explorer, on an exploration's whiteboard, who also runs the app | `explorer` | Explorations | beret           | `packages/skills/doodle/`                  | the board's tools (`packages/server/src/extensions/explorations/board-tools.ts`), `run_app` and a browser to try it  |
+| Expert   | asks before the drawing, speaks up when it matters                  | —          | Explorations | round glasses   | `packages/skills/guides/expert.md`         | while it looks: none, it reads (`expert.ts`); on Do it: the board's tools and `change_prototype` (`expert-tools.ts`) |
+| Bolt     | the builder, who builds the cards in To do                          | `builder`  | Factory      | trucker cap     | the `build` and `try-it` pages             | the project's own, in a copy of its own                                                                              |
+| Mimic    | the tester, who lives a few days in the app as a persona            | `tester`   | Testing      | cap             | the `persona-test` skill                   | a browser (Playwright's MCP server)                                                                                  |
+| Sieve    | the sorter of what comes in                                         | `sorter`   | Signals      | headphones      | `packages/skills/sieve/`                   | its own tickets tools (`packages/server/src/extensions/signals/sieve-mcp.ts`)                                        |
 
 The skills are listed in [the skills](skills.md). A team can give its factory's
 kobold its own name; Sprocket then carries it (`packages/dashboard/src/lib/brand.ts`).
@@ -58,7 +58,7 @@ nothing and reports a live line and what it did last
 into another. How the lines are worded is in
 `packages/dashboard/src/lib/meet-view.ts`. The Expert is a member of each
 exploration's chat, so Doodle names it "the Expert" to the team (its guide,
-`exploration-coach.md`). The Expert has no
+`doodle/SKILL.md`). The Expert has no
 place in the sidebar: it lives only in the chat, its face drawn there
 (`packages/dashboard/src/extensions/explorations/expert/`).
 

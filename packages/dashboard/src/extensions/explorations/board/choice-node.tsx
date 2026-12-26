@@ -16,13 +16,14 @@ import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
 
-import { AskExpert, OnOption } from "../expert/ask-expert";
+import { OnOption } from "../expert/ask-expert";
 import { choiceOpen } from "../hand-off-needs";
 import { ChoiceAnswer, ChoiceFoot } from "./choice-answers";
 import { Frame, useBoardDo } from "./frame";
 import { RecommendedBadge } from "./recommended-badge";
 import type { ThingNode } from "./nodes";
 import { questionOf } from "./question";
+import { runsApp } from "../running.ts";
 
 type Choice = Extract<ThingNode["data"]["thing"], { kind: "choice" }>;
 type Option = Choice["options"][number];
@@ -50,7 +51,7 @@ export function ChoiceNode({ data }: NodeProps<ThingNode>) {
     page.board.links.flatMap((link) => {
       if (link.from !== thing.id) return [];
       const to = page.board.things.find((one) => one.id === link.to);
-      if (to?.kind !== "prototype") return [];
+      if (!to || !runsApp(to)) return [];
       return to.variants?.map((one) => one.key) ?? [link.label];
     }),
   );
@@ -73,25 +74,19 @@ export function ChoiceNode({ data }: NodeProps<ThingNode>) {
       title={thing.title}
       kindAs={table ? t("explore.board.comparison") : undefined}
       waiting={table ? stateOf(thing) : undefined}
-      action={
-        thing.chosen === null ? (
-          <AskExpert
-            id={page.exploration.id}
-            thing={thing.id}
-            about={thing.title}
-          />
-        ) : undefined
-      }
     >
-      {own && <ChoiceAnswer thing={thing} act={act} />}
-      {!own &&
-        (thing.points?.length ? (
-          <ChoiceTable {...shown} />
-        ) : (
-          thing.options.map((option) => (
-            <OptionRow key={option.key} option={option} {...shown} />
-          ))
-        ))}
+      {/* A choice of before is only read. */}
+      <div inert className="contents [&_[data-slot=button]]:hidden">
+        {own && <ChoiceAnswer thing={thing} act={act} />}
+        {!own &&
+          (thing.points?.length ? (
+            <ChoiceTable {...shown} />
+          ) : (
+            thing.options.map((option) => (
+              <OptionRow key={option.key} option={option} {...shown} />
+            ))
+          ))}
+      </div>
       <ChoiceFoot thing={thing} />
     </Frame>
   );

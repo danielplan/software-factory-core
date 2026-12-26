@@ -18,15 +18,18 @@ import { EXPERT } from "../expert/expert-face";
 import { useExpertLooksAt } from "../expert/expert-looking";
 import { KINDS } from "../kinds";
 import { BoardProblem } from "./board-problem";
+import { BoardClosed } from "./closed.ts";
 import { ExpertLabel } from "./expert-label";
-import { TakenIn, YoursTag } from "./mine/tags";
 import { droppedCard, type ThingData } from "./nodes";
 import { type Waiting, waitingWords } from "./question";
 
 // What a person does on the board; why it did not work is said.
 export function useBoardDo(exploration: string) {
   const say = use(BoardProblem);
+  const closed = use(BoardClosed);
   return (path: string, body: Record<string, unknown>) => {
+    // Read only: a tap on a finished board changes nothing.
+    if (closed) return Promise.resolve();
     say(null);
     return post(`/api/kobble/explorations/${path}`, {
       id: exploration,
@@ -55,7 +58,8 @@ function RemoveButton({ data }: Readonly<{ data: ThingData }>) {
   const t = useTranslation().t;
   const { thing, page } = data;
   const act = useBoardDo(page.exploration.id);
-  if (thing.by !== "person" || !droppedCard(thing)) return null;
+  const closed = use(BoardClosed);
+  if (closed || thing.by !== "person" || !droppedCard(thing)) return null;
   return (
     <button
       type="button"
@@ -80,6 +84,7 @@ export function Frame({
   width,
   kindAs,
   waiting,
+  bar,
   children,
 }: Readonly<{
   data: ThingData;
@@ -98,6 +103,8 @@ export function Frame({
   kindAs?: string;
   // It shows a question: waiting for the team, or answered.
   waiting?: Waiting;
+  // A bar of its own in place of the kind's (a card has no kind).
+  bar?: ReactNode;
   children: ReactNode;
 }>) {
   const t = useTranslation().t;
@@ -119,14 +126,15 @@ export function Frame({
     >
       {looked && <ExpertReading />}
       <Handle type="target" position={Position.Left} className="opacity-0" />
-      <FrameBar
-        data={data}
-        tag={tag}
-        kindAs={kindAs}
-        yours={yours}
-        action={action}
-        waiting={waiting}
-      />
+      {bar ?? (
+        <FrameBar
+          data={data}
+          tag={tag}
+          kindAs={kindAs}
+          action={action}
+          waiting={waiting}
+        />
+      )}
       {title && (
         <div className="text-[13.5px] font-semibold leading-snug">{title}</div>
       )}
@@ -186,14 +194,12 @@ function FrameBar({
   data,
   tag,
   kindAs,
-  yours,
   action,
   waiting,
 }: Readonly<{
   data: ThingData;
   tag?: string;
   kindAs?: string;
-  yours: boolean;
   action?: ReactNode;
   waiting?: Waiting;
 }>) {
@@ -206,9 +212,7 @@ function FrameBar({
         className="-ml-1 size-3.5 flex-none text-faint opacity-0 transition-opacity group-hover/thing:opacity-100"
       />
       <KindBadge kind={thing.kind} tag={tag} name={kindAs} />
-      {yours && <YoursTag />}
       <span className="ml-auto flex items-center gap-1">
-        {yours && thing.taken === true && <TakenIn />}
         {waiting && (
           <b
             className={cn(

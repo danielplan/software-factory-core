@@ -9,6 +9,7 @@ import {
   type KobbleStore,
   SENT_STATE_MAX,
   SENT_WORDS_MAX,
+  type Thing,
 } from "@software-factory/core";
 import { z } from "zod";
 
@@ -25,6 +26,29 @@ export const sendActSchema = z.object({
   picture: z.string().max(HTML_DRAWING_MAX).optional(),
 });
 
+// A card stopped by its frame (a script error, or gone silent): Doodle hears
+// it once for that version, with the next words, and can repair it.
+export const brokeActSchema = z.object({
+  act: z.literal("broke"),
+  id: z.string(),
+});
+
+export function cardBroke(
+  store: KobbleStore,
+  talks: ExplorationTalks,
+  id: string,
+  card: string,
+): void {
+  const board = store.board(id);
+  const thing = thingOf(board, card);
+  if (thing.kind !== "card" || thing.broke === thing.shown) return;
+  store.saveBoard(id, withThing(board, { ...thing, broke: thing.shown }));
+  talks.personDid(
+    id,
+    `the card “${thing.title}” (${card}) stopped working, so repair it`,
+  );
+}
+
 // The picture as it may be kept: no script, nothing from outside; else none.
 function kept(picture: string | undefined): string | undefined {
   if (!picture) return undefined;
@@ -35,6 +59,22 @@ function kept(picture: string | undefined): string | undefined {
   }
 }
 
+// A tap on a card is said once, as the team's own words: the same answer
+// again is not heard twice.
+function cardSent(
+  store: KobbleStore,
+  talks: ExplorationTalks,
+  id: string,
+  card: Extract<Thing, { kind: "card" }>,
+  act: z.infer<typeof sendActSchema>,
+): void {
+  if (card.sent?.words === act.words && card.sent.state === act.state) return;
+  const sent = { words: act.words, state: act.state };
+  store.saveBoard(id, withThing(store.board(id), { ...card, sent }));
+  talks.asking.personSaid(id);
+  void talks.say(id, `On “${card.title}”: ${act.words}.`);
+}
+
 export function sketchSent(
   store: KobbleStore,
   talks: ExplorationTalks,
@@ -43,6 +83,10 @@ export function sketchSent(
 ): void {
   const board = store.board(id);
   const thing = thingOf(board, act.id);
+  if (thing.kind === "card") {
+    cardSent(store, talks, id, thing, act);
+    return;
+  }
   if (
     thing.kind !== "drawing" ||
     thing.drawing.form !== "html" ||

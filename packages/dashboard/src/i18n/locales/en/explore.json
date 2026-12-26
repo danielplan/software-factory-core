@@ -27,14 +27,13 @@
   "starting": "Starting…",
   "drop": "Drop",
   "dropping": "Dropping…",
-  "handOff": "Hand off {{key}}",
+  "handOff": "Send {{key}} to be built",
   "handOffAgain": "Hand off again",
   "handOffUnfinished": "The last hand-off did not finish: its cards wait on the board, marked “Hand-off not finished”. Hand off again to finish it.",
-  "handOffBoard": "Hand off",
+  "handOffBoard": "Send it to be built",
   "handOffMissing": {
     "prototype": "Several prototypes are on the board: tell Doodle which one to build.",
-    "variant": "The prototype is agreed, but not which variant to build: choose one.",
-    "choice": "A choice is still open on the board: decide it first."
+    "variant": "The prototype is agreed, but not which variant to build: choose one."
   },
   "handingOff": "Handing off…",
   "handOffNotOnBoard": "Issue #{{number}} was made, but it is not on the board after waiting for GitHub to add it. Add it to the board by hand, or hand off again: it carries on with that issue.",
@@ -64,7 +63,8 @@
     "sketch": "Drawing",
     "mark": "Mark",
     "concept": "Concept",
-    "drawing": "Sketch"
+    "drawing": "Sketch",
+    "card": "Card"
   },
   "talk": {
     "role": "Thinks it through with you and draws on the board",
@@ -74,6 +74,7 @@
     "yourExplorer": "your explorer",
     "talking": "Talking with you",
     "outLoud": "Talk out loud",
+    "about": "About: {{text}}",
     "takeOff": "Take it off",
     "tryAgain": "Try again",
     "picture": "Picture {{n}}"
@@ -157,10 +158,9 @@
       "pageLive": "The page on {{site}}, live",
       "pageRefusesFrame": "{{site}} doesn't let other sites show it live, so this is a photo of the page. Open it to use it.",
       "yours": "Yours",
-      "yoursHint": "You put this here: you can move it and take it off. Doodle can move it, never rewrite or delete it.",
-      "takenIn": "Taken in",
-      "takenInHint": "Doodle has taken this in. It can move it, but never rewrites or deletes it: only you can.",
-      "remove": "Take it off the board (only you can)"
+      "remove": "Take it off the board (only you can)",
+      "add": "Add",
+      "addHint": "Add a file, a picture or a link"
     },
     "onlyFilesAndLinks": "Only files and web addresses can go on the board.",
     "scope": {
@@ -243,44 +243,32 @@
     "run": "Working on it"
   },
   "card": {
-    "title": "The plan so far",
-    "areas": {
-      "product": "Product",
-      "uiux": "UI/UX",
-      "tech": "Tech",
-      "testing": "Testing"
-    },
-    "state": {
-      "agreed": "Agreed",
-      "proposed": "Proposed so far",
-      "missing": "Not talked about yet"
-    },
-    "stateSr": ", {{state}}",
-    "testingNote": "Doodle writes this",
-    "testingEmpty": "Doodle adds how the builder checks it.",
-    "missing": "Nothing yet: Doodle asks about it.",
-    "proposed": "Doodle’s idea",
-    "questioned": "Waiting for Doodle",
-    "ideas_one": "{{count}} idea of Doodle’s to go through",
-    "ideas_other": "{{count}} ideas of Doodle’s to go through",
-    "handedOver": "Left to Doodle",
     "noEstimate": "No estimate yet: Doodle gives one as the card takes shape.",
     "estimate": "About {{span}} of building.",
     "open": "Plan",
-    "about": "What the builder will get. Doodle writes it while you talk; click a line to change it.",
-    "looksRight": "Looks right",
-    "close": "Close",
-    "fine": "Fine",
-    "change": "Change",
-    "ask": "Ask Doodle",
-    "send": "Submit",
     "cancel": "Cancel",
-    "changeLabel": "How should it change?",
     "back": "Board",
     "copy": "Copy for GitHub",
     "copied": "Copied",
-    "decisions": "Decisions",
-    "pictureProblem": "This picture could not be drawn; here is its text."
+    "bigger": "Bigger",
+    "biggerAbout": "This card, large.",
+    "show": "Show",
+    "versionBefore": "The version before",
+    "notRunning": "The app is not running any more.",
+    "versionAfter": "The newer version",
+    "version": "{{at}} of {{of}}",
+    "bringBack": "Bring back",
+    "hideOthers": "Put the others away",
+    "others_one": "1 other, show it",
+    "others_other": "{{count}} others, show them",
+    "written": "Something was written in the plan",
+    "edit": "Edit",
+    "editLabel": "The plan's text",
+    "save": "Save",
+    "emptySent": "Nothing was written in the plan.",
+    "empty": "Nothing written yet. Doodle writes the plan while you talk.",
+    "pictureOf": "Picture: {{caption}}",
+    "forBolt": "The same, exact, for Bolt"
   },
   "phone": {
     "open": "On your phone",
@@ -322,5 +310,17 @@
     "found": "What was found",
     "suggested": "Suggested answer",
     "agree": "Agree, and go on"
+  },
+  "agents": {
+    "doodle": "Works out with you what you want, before it gets built.",
+    "expert": "Looks for what could go wrong, before it gets built.",
+    "expertName": "Expert"
+  },
+  "sending": {
+    "cannotRead": "I couldn't read the plan through. You can still send it.",
+    "settle": "Let's settle it",
+    "bolt": "Let Bolt decide",
+    "anyway": "Send it anyway",
+    "showMe": "Show me"
   }
 }

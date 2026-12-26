@@ -1,8 +1,7 @@
 // What the Expert learns from the team, kept for the whole factory in
 // kobble/reviewers/ (the reviewers' folder, kept as it was): what the team
-// decided about its points (decisions.json, only ever added to), the house
-// rules (house-rules.json) and whether it jumps in by itself
-// (settings.json). Written whole each time, through a file beside it, so a
+// decided about its points (decisions.json, only ever added to) and the
+// house rules (house-rules.json). Written whole each time, through a file beside it, so a
 // half-written file is never read; each change also goes to the usage log
 // when it is on.
 
@@ -19,8 +18,6 @@ import {
   type Decision,
   type Decisions,
   decisionsSchema,
-  type ExpertSettings,
-  expertSettingsSchema,
   type HouseRules,
   houseRulesSchema,
   type KobbleStore,
@@ -28,11 +25,7 @@ import {
 import { z } from "zod";
 
 import { logged } from "../../kobble/logged-store.ts";
-import {
-  decisionEvent,
-  expertSettingEvents,
-  houseRuleEvents,
-} from "../../kobble/usage-log.ts";
+import { decisionEvent, houseRuleEvents } from "../../kobble/usage-log.ts";
 import { Refused } from "../../refused.ts";
 
 const reviewersFile = (store: KobbleStore, name: string) =>
@@ -85,29 +78,6 @@ export function saveHouseRules(
     "The house rules",
   );
   logged(store, null, () => houseRuleEvents(before, saved));
-  return saved;
-}
-
-// How the Expert works for this factory; it jumps in by itself unless the
-// team switched it off.
-export function expertSettingsOf(store: KobbleStore): ExpertSettings {
-  return readOr(reviewersFile(store, "settings.json"), expertSettingsSchema, {
-    speakUp: true,
-  });
-}
-
-export function saveExpertSettings(
-  store: KobbleStore,
-  settings: ExpertSettings,
-): ExpertSettings {
-  const before = expertSettingsOf(store);
-  const saved = write(
-    reviewersFile(store, "settings.json"),
-    expertSettingsSchema,
-    settings,
-    "The Expert's settings",
-  );
-  logged(store, null, () => expertSettingEvents(before, saved));
   return saved;
 }
 

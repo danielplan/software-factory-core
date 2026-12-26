@@ -13,6 +13,8 @@ import { inEnvironment } from "./environment.ts";
 test("handing off an exploration makes its card on Acme's board and keeps what was agreed", async () => {
   const env = await inEnvironment();
   try {
+    // Here the Expert cannot read the plan: it says so, the next press sends.
+    await env.press("/api/kobble/explorations/hand-off", { id: "X-1" });
     const handed = await env.press("/api/kobble/explorations/hand-off", {
       id: "X-1",
     });

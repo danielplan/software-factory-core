@@ -3,7 +3,7 @@
 // product, and only one open at a time. The tools refuse the rest with why,
 // so the guide does not have to say it twice.
 
-import type { Board, Thing } from "@software-factory/core";
+import { type Board, type Thing, runsApp } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
 import { answerWords } from "./choice-modes.ts";
@@ -15,7 +15,7 @@ export const WAYS = { min: 2, max: 3 };
 
 // The choice nobody answered yet, on the board or in their own words, if
 // there is one.
-export function openChoice(board: Board): Choice | undefined {
+function openChoice(board: Board): Choice | undefined {
   return board.things.find(
     (one): one is Choice =>
       one.kind === "choice" && !one.ownWords && answerWords(one) === null,
@@ -53,11 +53,7 @@ export function waysChanged(
   change: { options?: Partial<Option>[]; removeOptions?: string[] },
 ): Option[] {
   const off = change.removeOptions ?? [];
-  if (
-    board.things.some(
-      (one) => one.kind === "prototype" && off.includes(one.key),
-    )
-  )
+  if (board.things.some((one) => runsApp(one) && off.includes(one.key)))
     throw new Refused("An option with a prototype stays.");
   const ways = withOptions(
     options.filter((one) => !off.includes(one.key)),

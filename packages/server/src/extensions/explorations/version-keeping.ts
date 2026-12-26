@@ -1,10 +1,9 @@
-// What a prototype's versions keep, beside its making (prototypes.ts): each
-// version Doodle made, with a picture of each variant once it runs; each
-// variant chosen over the others; and going back to an earlier version, in
-// its copy, with the prototype started again on it. A variant chosen and a
-// version gone back to are in the usage log too.
+// What a running app's versions keep, beside its making (prototypes.ts):
+// each version Doodle made, with a picture once it runs, and going back to an
+// earlier version, in its copy, with the app started again on it. A version
+// gone back to is in the usage log too.
 
-import type { Exploration, KobbleStore } from "@software-factory/core";
+import type { KobbleStore } from "@software-factory/core";
 
 import { logged } from "../../kobble/logged-store.ts";
 import type { PrototypeMode } from "../../prototypes/mode.ts";
@@ -12,12 +11,9 @@ import type { Photograph } from "../../kobble/usage-pictures.ts";
 import { withThing } from "./board-things.ts";
 import { goBackTo } from "./going-back.ts";
 import { samePictures, seeVersion } from "./version-pictures.ts";
-import { keptIn, type VariantWay } from "./deeper.ts";
 import {
   asAt,
-  choiceNote,
   fromCurrent,
-  chosenOn,
   goBackAsked,
   goBackIn,
   madeVersion,
@@ -27,13 +23,7 @@ import {
 import { Refused } from "../../refused.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import { MainCatchUp } from "./main-catch-up.ts";
-import {
-  freeVariant,
-  type Made,
-  prototypeOf,
-  withBasis,
-  withVariant,
-} from "./versions.ts";
+import { prototypeOf } from "./versions.ts";
 
 type KeepingOptions = {
   project: string;
@@ -46,10 +36,6 @@ type KeepingOptions = {
   // Doodle hears a line (the newest main could not be brought in).
   heard: (exploration: string, line: string) => void;
 };
-
-// Who chose a variant: a person on the board, Doodle on the team's word,
-// or the factory, the one the team worked on alone (worked-variants.ts).
-export type ChosenBy = "person" | "kobold" | "factory";
 
 export class VersionKeeping {
   private readonly options: KeepingOptions;
@@ -85,51 +71,6 @@ export class VersionKeeping {
     void seeVersion(this.options, exploration, key, made);
   }
 
-  // Another way: a variant added to the prototype, to build in its copy
-  // beside the others; the new variant's letter.
-  another(
-    exploration: Exploration,
-    key: string,
-    way: VariantWay,
-  ): { key: string } {
-    const { board, made } = this.free(exploration.id, key);
-    const added = withVariant(fromCurrent(made), {
-      key: freeVariant(board, made),
-      name: way.name,
-      difference: way.difference,
-    });
-    this.options
-      .store()
-      .saveBoard(
-        exploration.id,
-        withBasis(withThing(board, added.made), key, way.basedOn),
-      );
-    return { key: added.key };
-  }
-
-  // Keep a variant as the baseline: the others are chosen against, a note in
-  // the prototype's history. The letters of the variants that go.
-  keep(
-    exploration: Exploration,
-    key: string,
-    keep: string,
-    by: ChosenBy = "kobold",
-  ): string[] {
-    const { board, made } = this.free(exploration.id, key);
-    const kept = keptIn(fromCurrent(made), keep);
-    this.options.store().saveBoard(exploration.id, withThing(board, kept.made));
-    this.chose(exploration.id, made, kept.made.variant ?? keep, by);
-    return kept.gone;
-  }
-
-  // The board and a prototype on it.
-  private free(exploration: string, key: string) {
-    const board = this.options.store().board(exploration);
-    const made = prototypeOf(board, key);
-    if (!made) throw new Refused(`There is no prototype ${key} on the board.`);
-    return { board, made };
-  }
-
   // What keeps the version Doodle builds, once it is built.
   // On: the version it is made on.
   whenMade(
@@ -144,30 +85,6 @@ export class VersionKeeping {
         ...(made.on ? { on: made.on } : {}),
       });
     };
-  }
-
-  // A variant chosen over the others: a note in the history, the choice
-  // its variants answer marked with it, and a line in the usage log.
-  private chose(
-    exploration: string,
-    made: Made,
-    keep: string,
-    by: ChosenBy,
-  ): void {
-    const note = choiceNote(made, keep);
-    if (!note) return;
-    const store = this.options.store();
-    const board = chosenOn(store.board(exploration), made, keep);
-    store.saveBoard(exploration, withVersion(board, made.key, note));
-    logged(store, exploration, () => [
-      {
-        event: "variant-chosen",
-        key: made.key,
-        kept: note.kept,
-        over: note.over,
-        by,
-      },
-    ]);
   }
 
   // What going back to a version asks.

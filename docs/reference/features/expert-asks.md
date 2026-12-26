@@ -1,4 +1,4 @@
-# The Expert asks before the drawing, and Why? explains
+# The Expert asks before the drawing
 
 > **Switched off (21 Dec 2026).**
 > The Expert teaches and gives its opinion on the interface and the technology.
@@ -8,7 +8,7 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md)
 
-**Type:** Reference · Answers: when does the Expert ask the team a question, how does the team answer it, and what does Why? give?
+**Type:** Reference · Answers: when does the Expert ask the team a question, and how does the team answer it?
 
 ## What it does
 
@@ -23,16 +23,15 @@ the Expert's points (`expert.md`, [the Expert does its point](expert-does.md)).
 ## The journey
 
 1. **When it asks** (`expert-asks.ts`, `ExpertAsks.gate`). Doodle's first
-   drawing is the moment: a drawing or a comparison table (the `draw`
-   tool), or a new prototype (`prototype` `start` from a way or
-   a choice). The tool first runs the Expert's ask turn. Once per
+   drawing is the moment: a card (`card`), or a new running app (`run_app`, start). The tool first runs the Expert's ask turn. Once per
    exploration: when the board already has a drawing, a choice or a
    prototype, or a question was asked, nothing is asked. Once more before
-   hand-off, when Doodle calls `hand_off`: the turn is told what the team
+   hand-off, when Doodle calls `send`: the turn is told what the team
    answered and asks only about what is still assumed and important; it is
    asked once per exploration (a question with `when: "hand-off"` is in the
    chat, or the turn had nothing). The Hand off button is not gated. It
-   needs the exploration's idea, and follows the "jumps in" setting: with it
+   needs the exploration's idea, and followed the Expert's switch, gone since
+   [0985](../../decisions/0985-explore-is-one-open-talk.md): with it
    off, the Expert asks nothing by itself.
 2. **The turn.** A read-only conversation of its own that reads `docs/` and
    nothing else (`Read`, `Grep`, `Glob`; no web, no shell), with the guide
@@ -50,7 +49,7 @@ the Expert's points (`expert.md`, [the Expert does its point](expert-does.md)).
 3. **A question, not a point.** One chat message from the Expert: its words
    are the question, and `question: { when, takes, answered? }` is kept with
    it in `conversation.md`. The page shows the question and "I'm asking
-   because the plan assumes …" (`takes`), with no Fix it, Keep it or Why?,
+   because the plan assumes …" (`takes`), with no buttons to decide,
    and, while it is open, a quiet line: answer in the chat, or write "skip".
 4. **Doodle waits.** The tool that asked refuses Doodle with the question
    and "do not draw yet: the answer comes first"; while a question is open,
@@ -60,15 +59,6 @@ the Expert's points (`expert.md`, [the Expert does its point](expert-does.md)).
    "skip" or any reply continues at once. Doodle hears the question and
    what it takes for granted with those words (`chat-news.ts`), draws with
    the answer, and does not ask it again.
-5. **Why? explains** (`expert-explains.ts`, `whyPoint`). A short turn of
-   the Expert's own, with no tools and its whole guide, explains the point:
-   why it matters for this team, one small worked example with a name and
-   figures, the principle by its name, in at most six short lines (asked
-   again once when longer, then cut). The point's own `why` line is not
-   repeated; when the turn cannot be made, that line is the reply, as
-   before. It shows as a reply quoting the point. The same for a remark
-   (a point with no change): Why? explains the worry; the team writes back
-   in the chat, which Doodle hears like any words.
 
 ## Not here
 
@@ -82,11 +72,10 @@ the Expert's points (`expert.md`, [the Expert does its point](expert-does.md)).
 
 `packages/server/test/expert-asks.test.ts` (the question before a choice
 and before a first prototype, hand-off asked once more, nothing to ask, a
-second try refused while open, the "jumps in" setting, a board past its
-first drawing, the usage log), `expert-decides.test.ts` (Why? explains and
-falls back), `packages/core/test/conversation.test.ts` (the question is kept
+second try refused while open, a board past its
+first drawing, the usage log), `expert-decides.test.ts`, `packages/core/test/conversation.test.ts` (the question is kept
 and read back). All 18 focused tests passed after merging main. The
 [independent live check](../../../factory/runs/issue-692-expert-asks.md#independent-check-after-merging-main)
 proved all nine promises with the real Expert and Doodle. It used fresh
 business scenarios and a visual-only change, and recorded the chat, drawings,
-reopening, Why? replies and hand-off in screenshots.
+reopening and hand-off in screenshots.

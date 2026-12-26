@@ -28,6 +28,7 @@ import {
 } from "./choice-modes.ts";
 import { grouped, inGroup } from "./board-groups.ts";
 import { checkBoxes } from "./diagram-boxes.ts";
+import { type CardAct, cardDone, isCardAct, newCard } from "./free-cards.ts";
 import {
   refuseBadWays,
   refuseSecondOpen,
@@ -51,6 +52,7 @@ export type Act =
   | ({ act: "diagram"; title: string; diagram: string } & From)
   | (Extract<DrawingAct, { act: "drawing" }> & From)
   | Exclude<DrawingAct, { act: "drawing" }>
+  | (CardAct & From)
   | ({
       act: "choice";
       title: string;
@@ -183,10 +185,14 @@ const THEIRS = new Set(["note", "picture", "file", "link", "sketch", "mark"]);
 function theirs(board: Board, act: Act): void {
   if (act.act !== "change" && act.act !== "remove") return;
   const thing = thingOf(board, act.id);
+  if (act.act === "remove" && thing.kind === "card")
+    throw new Refused(`A card is never removed: put it away (arrange, away).`);
   if (thing.by === "person" && THEIRS.has(thing.kind))
     throw new Refused(
       `${act.id} is the team's own: you may move it, never change or remove it.`,
     );
+  if (act.act === "remove" && thing.kind !== "prototype")
+    throw new Refused("Only a prototype is taken off: everything else stays.");
 }
 
 export function applyAct(board: Board, act: Act, by: By): Done {
@@ -194,12 +200,19 @@ export function applyAct(board: Board, act: Act, by: By): Done {
   if (act.act === "drawing")
     return added(board, { ...newDrawing(board, act), ...fresh(by) }, act);
   if (isDrawingAct(act)) return drawingActed(board, act);
+  if (isCardAct(act)) return cardActed(board, act, by);
   return applied(board, act, by);
+}
+
+function cardActed(board: Board, act: CardAct & From, by: By): Done {
+  if (act.act === "card" && !act.id)
+    return added(board, { ...newCard(board, act, by), ...fresh(by) }, act);
+  return cardDone(board, act, by);
 }
 
 function applied(
   board: Board,
-  act: Exclude<Act, { act: "drawing" | DrawingActed["act"] }>,
+  act: Exclude<Act, { act: "drawing" | DrawingActed["act"] | CardAct["act"] }>,
   by: By,
 ): Done {
   switch (act.act) {

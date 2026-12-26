@@ -8,10 +8,10 @@
 // its own words there ("Go back to version 2 (1a2b3c4)."), never handed to
 // Doodle.
 
-import type { Board } from "@software-factory/core";
+import { type Board, runningName } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
-import { type Option, withThing } from "./board-things.ts";
+import { withThing } from "./board-things.ts";
 import { type Made, prototypeOf } from "./versions.ts";
 
 export type Version = NonNullable<Made["history"]>[number];
@@ -30,11 +30,10 @@ const short = (words: string, most: number) => {
 
 // What the board says of the prototype now, kept with a version.
 function snapshotOf(made: Made): Partial<Version> {
-  const { name, difference, variants, variant, opens, states, moments } = made;
-  const { leftOut } = made;
+  const { variants, variant, opens, states, moments, leftOut } = made;
   return {
-    name,
-    difference,
+    name: runningName(made),
+    difference: made.difference ?? "",
     ...(variants ? { variants } : {}),
     ...(variant ? { variant } : {}),
     ...(opens ? { opens } : {}),
@@ -75,7 +74,7 @@ export function madeVersion(
   return {
     kind: change.change ? "changed" : "made",
     commit,
-    what: change.change ?? made.name,
+    what: change.change ?? runningName(made),
     ...(change.on ? { on: change.on } : {}),
     ...(said.trim() ? { said: firstLine(said) } : {}),
   };
@@ -94,24 +93,6 @@ function firstLine(said: string): string {
     .split(/\n\s*\n/)
     .reverse();
   return short(paragraphs.map(meant).find(Boolean) ?? "", 200);
-}
-
-// The note of a variant chosen over the others; none when there were none.
-export function choiceNote(
-  made: Made,
-  keep: string,
-): Omit<Version, "at"> | null {
-  const variants = made.variants ?? [];
-  const kept = variants.find((one) => one.key === keep);
-  const over = variants.filter((one) => one.key !== keep);
-  if (!kept || over.length === 0) return null;
-  const named = (one: Option) => `${one.key} (“${one.name}”)`;
-  return {
-    kind: "chose",
-    what: `Chose ${named(kept)} over ${over.map(named).join(", ")}`,
-    kept,
-    over,
-  };
 }
 
 // The versions with their numbers.
@@ -158,6 +139,17 @@ export function versionAt(made: Made, commit: string): Numbered {
 // versions kept that, it stays as it is).
 export function asAt(made: Made, version: Version): Made {
   if (version.name === undefined) return made;
+  if (made.kind === "card") {
+    // A card keeps its own title; its states are those of the version.
+    const card = { ...made };
+    delete card.opens;
+    delete card.moments;
+    return {
+      ...card,
+      ...(version.opens ? { opens: version.opens } : {}),
+      ...(version.moments ? { moments: version.moments } : {}),
+    };
+  }
   const back: Made = {
     ...made,
     name: version.name,
@@ -190,22 +182,6 @@ export function goBackAsked(number: number, commit: string): string {
 // The commit a request goes back to; null for any other request.
 export function goBackIn(request: string): string | null {
   return GO_BACK.exec(request.trim())?.[2] ?? null;
-}
-
-// The choice the prototype's variants answer, marked with the variant
-// kept: the newest choice with an arrow into it that has that option.
-export function chosenOn(board: Board, made: Made, keep: string): Board {
-  const choice = board.links
-    .filter((link) => link.to === made.id)
-    .map((link) => board.things.find((one) => one.id === link.from))
-    .findLast(
-      (one) =>
-        one?.kind === "choice" &&
-        one.options.some((option) => option.key === keep),
-    );
-  return choice?.kind === "choice" && choice.chosen !== keep
-    ? withThing(board, { ...choice, chosen: keep })
-    : board;
 }
 
 // The prototype without an earlier version picked to start from: a field

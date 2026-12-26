@@ -66,9 +66,8 @@ async function built(
   change: string,
 ): Promise<void> {
   await prototypes.start(exploration(on), {
-    prototype: key,
+    card: `prototype-${key.toLowerCase()}`,
     change,
-    options: [],
   });
   await prototypes.finish(exploration(on), { said: "Made.", problem: null });
 }

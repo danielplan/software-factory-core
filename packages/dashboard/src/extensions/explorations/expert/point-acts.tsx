@@ -1,9 +1,9 @@
 // What the team can do with an open point (expert-said.tsx): Do it (the
 // Expert makes the change itself; only when the point has a change, else it
-// is a remark), Leave it (with why, optional: it may become a house rule)
-// and Why? (the Expert answers in the chat).
+// is a remark) and Leave it (with why, optional: it may become a house
+// rule). Anything else about it is asked in the talk.
 
-import { CircleHelp, Play, X } from "lucide-react";
+import { Play, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -17,7 +17,7 @@ export function Acts({ id, point }: Readonly<{ id: string; point: Point }>) {
   const [keeping, setKeeping] = useState(false);
   const [reason, setReason] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
-  const act = (what: "do" | "keep" | "why", more: object = {}) =>
+  const act = (what: "do" | "keep", more: object = {}) =>
     post(`/api/kobble/explorations/expert/${what}`, {
       id,
       point: point.id,
@@ -53,16 +53,6 @@ export function Acts({ id, point }: Readonly<{ id: string; point: Point }>) {
         >
           <X aria-hidden />
           {t("expert.leave")}
-        </Button>
-        <Button
-          size="xs"
-          variant="ghost"
-          onClick={() => {
-            void act("why");
-          }}
-        >
-          <CircleHelp aria-hidden />
-          {t("expert.why")}
         </Button>
       </div>
       {keeping && (

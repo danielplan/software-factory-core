@@ -127,11 +127,21 @@ const pictureSchema = z.strictObject({
   diagram: text.max(4000),
 });
 
+// The plan itself is one Markdown text (plan.md beside this file); this
+// keeps every version before the one there now, and who wrote it. The lines
+// are what plans of before held, read as a first version of the text.
+const versionSchema = z.strictObject({
+  text: z.string(),
+  at: z.iso.datetime(),
+  by: z.enum(["person", "kobold"]),
+});
+
 export const planCardSchema = z.strictObject({
-  product: z.array(lineSchema),
-  uiux: z.array(lineSchema),
-  tech: z.array(lineSchema),
-  testing: z.array(lineSchema),
+  product: z.array(lineSchema).default([]),
+  uiux: z.array(lineSchema).default([]),
+  tech: z.array(lineSchema).default([]),
+  testing: z.array(lineSchema).default([]),
+  history: z.array(versionSchema).optional(),
   pictures: z.array(pictureSchema).max(9).optional(),
   estimate: estimateSchema.optional(),
   parts: z.array(handOffPartSchema).max(5).optional(),
@@ -139,6 +149,7 @@ export const planCardSchema = z.strictObject({
 
 export type Estimate = z.infer<typeof estimateSchema>;
 export type PlanCard = z.infer<typeof planCardSchema>;
+export type PlanVersion = z.infer<typeof versionSchema>;
 export type PlanLine = z.infer<typeof lineSchema>;
 
 // Doodle's idea: a line the team neither agreed nor handed over with "you

@@ -30,6 +30,8 @@ export type SketchSettings = {
   says: boolean;
   // The width every sketch is first measured at, and its padding.
   width: number;
+  // Styles of Kobble's the content may use (a card's ready styles).
+  styles?: string;
 };
 
 const json = (value: unknown) =>
@@ -108,7 +110,7 @@ function wrapped(
   const sketch = documentWith(html, tokens, {
     clickable: settings.says,
     policy: SKETCH_POLICY,
-    head: `<script data-kobble>${before(settings)}</script>`,
+    head: `<style>${settings.styles ?? ""}</style><script data-kobble>${before(settings)}</script>`,
     tail: `<script data-kobble>${after(settings)}</script>`,
   });
   const relay = `(()=>{const f=document.querySelector("iframe");

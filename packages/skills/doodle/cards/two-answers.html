@@ -1,0 +1,24 @@
+<p>Lea orders her usual, but the sourdough is gone today.</p>
+<div class="side">
+  <div class="box stack">
+    <b>Leave it out</b>
+    <p class="plus">Nobody gets what they didn't ask for</p>
+    <p class="minus">The order may be missing the main thing</p>
+    <button class="main" type="button" data-say="Leave it out">
+      Take this one
+    </button>
+  </div>
+  <div class="box stack">
+    <b>Offer the nearest thing</b>
+    <p class="plus">The bag is always full</p>
+    <p class="minus">Some people want their bread or nothing</p>
+    <button class="main" type="button" data-say="Offer the nearest thing">
+      Take this one
+    </button>
+  </div>
+</div>
+<script>
+  for (const one of document.querySelectorAll("[data-say]"))
+    one.onclick = () =>
+      kobble.answer(one.dataset.say, { picked: one.dataset.say });
+</script>

@@ -17,22 +17,6 @@ import { explorationsFactory } from "./explorations-factory.ts";
 // words; it all survives a reload.
 
 const none = { things: [], links: [] } as unknown as Board;
-const openChoice = {
-  things: [
-    {
-      id: "choice-1",
-      kind: "choice",
-      agreed: false,
-      place: null,
-      by: "kobold",
-      title: "How?",
-      options: [],
-      chosen: null,
-    },
-  ],
-  links: [],
-} as unknown as Board;
-
 const chips = (...labels: string[]) => labels.map((label) => ({ label }));
 
 test("a question has two or three short, different answers", () => {
@@ -92,18 +76,14 @@ test("a question has two or three short, different answers", () => {
   );
 });
 
-test("ready shows what they'll get in two to four lines, and is refused while a choice is open", () => {
+test("ready shows what they'll get in two to four lines", () => {
   const lines = ["Staff mark an order ready", "The customer gets a text"];
-  const ready = readyOf(lines, none);
+  const ready = readyOf(lines);
   assert.deepEqual({ ...ready, id: "" }, { id: "", kind: "ready", lines });
   assert.match(READY_SHOWN, /Hand off and Change something/);
-  assert.throws(
-    () => readyOf(lines, openChoice),
-    /choice-1 is still open: the team decides it on the board first/,
-  );
-  assert.throws(() => readyOf(["One line"], none), /2 to 4 lines/);
-  assert.throws(() => readyOf(["a", "b", "c", "d", "e"], none), /2 to 4 lines/);
-  assert.deepEqual(readyOf(["a", "x".repeat(500)], none).kind, "ready");
+  assert.throws(() => readyOf(["One line"]), /2 to 4 lines/);
+  assert.throws(() => readyOf(["a", "b", "c", "d", "e"]), /2 to 4 lines/);
+  assert.deepEqual(readyOf(["a", "x".repeat(500)]).kind, "ready");
 });
 
 test("Doodle asks with chips under its message; a tap is the person's message, folds it and cannot be repeated; it survives a reload", async () => {

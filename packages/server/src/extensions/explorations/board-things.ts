@@ -3,14 +3,17 @@
 // agree to a prototype, choose an option, group, move), checked so that what does not fit is
 // said plainly, and the board in short lines as the kobold reads it.
 
-import type {
-  Board,
-  BoardLink,
-  Exploration,
-  Thing,
+import {
+  type Board,
+  type BoardLink,
+  type Exploration,
+  shownVersion,
+  type Thing,
+  runsApp,
 } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
+import { wordsOn } from "./free-cards.ts";
 import { extrasLines } from "./choice-modes.ts";
 import { drawingLine } from "./drawing-words.ts";
 import { differenceOf, noPickWords } from "./option-words.ts";
@@ -85,12 +88,12 @@ export function withoutThing(board: Board, id: string): Board {
   const thing = thingOf(board, id);
   if (thing.kind === "idea")
     throw new Refused(
-      "The idea card stays on the board: change its words (name_exploration).",
+      "The idea card stays on the board: change its words (write_plan, idea).",
     );
   // A prototype the team did not agree on can go (a broken first version
   // is in nobody's way then); the agreed one is what is built, so it
   // stays until the agreement is taken back. Its branch stays either way.
-  if (thing.kind === "prototype" && thing.agreed)
+  if (runsApp(thing) && thing.agreed)
     throw new Refused(
       `Prototype ${thing.key} is agreed: mark it a sketch first, once the team says it is not to be built.`,
     );
@@ -217,13 +220,13 @@ export function nextLetter(taken: string[]): string {
 // one makes the others sketches.
 export function agreed(board: Board, id: string, now: boolean): Board {
   const thing = thingOf(board, id);
-  if (now && thing.kind !== "prototype")
+  if (now && !runsApp(thing))
     throw new Refused("Only a prototype is agreed: the one the team builds.");
   return {
     ...board,
     things: board.things.map((one) => {
       if (one.id === id) return { ...one, agreed: now };
-      if (now && thing.kind === "prototype" && one.kind === "prototype")
+      if (now && runsApp(thing) && runsApp(one))
         return { ...one, agreed: false };
       return one;
     }),
@@ -254,8 +257,7 @@ function whoseWords(thing: Thing): string {
 }
 
 function headOf(thing: Thing): string {
-  const state =
-    thing.kind === "prototype" && thing.agreed ? ", agreed to build" : "";
+  const state = runsApp(thing) && thing.agreed ? ", agreed to build" : "";
   const whose = whoseWords(thing);
   const group = thing.group ? `, in “${thing.group}”` : "";
   return `- ${thing.id} (${thing.kind}${state}${whose}${group})`;
@@ -307,10 +309,29 @@ function line(thing: Thing, of: Exploration, all: Thing[] = []): string {
       return `${head}: ${thing.title}: ${thing.what} Here: ${thing.here}`;
     case "drawing":
       return drawingLine(head, thing);
+    case "card":
+      return cardLine(head, thing);
     // The team's own: a picture, a file, a link, a sketch, a mark.
     default:
       return ownLine(head, thing, of, all);
   }
+}
+
+// A card with no type: its title and the words on it.
+function cardLine(head: string, thing: Extract<Thing, { kind: "card" }>) {
+  const version = shownVersion(thing);
+  const words = wordsOn(version.content);
+  const notes = [
+    thing.versions.length > 1
+      ? `version ${String(thing.shown + 1)} of ${String(thing.versions.length)}`
+      : "",
+    thing.away ? "put away" : "",
+    thing.sent ? `tapped: ${thing.sent.words}` : "",
+    thing.broke === thing.shown ? "stopped working: repair it" : "",
+  ].filter(Boolean);
+  const said = notes.length > 0 ? ` [${notes.join("; ")}]` : "";
+  const short = words.length > 300 ? `${words.slice(0, 300)}…` : words;
+  return `${head}: ${thing.title}${said}: ${short}`;
 }
 
 // A sketch card's marks are told with the card, and the marks on any other

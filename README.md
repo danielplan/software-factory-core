@@ -9,17 +9,16 @@ pick into a pull request.
 This repository is Kobble's core. Each company keeps its products in its own
 repository and installs a released version of this core there.
 
-![An exploration: the idea, its choices and prototypes on a canvas, with the explorer to talk to on the right](docs/images/exploration.png)
+![An exploration: the idea and prototypes on a canvas, with Doodle to talk to on the right](docs/images/exploration.png)
 
 ## What you can do with it
 
 - **Collect signals.** Write down what customers say, connect your live app,
   or send AI personas to live a few days in your apps. They report the bugs,
   ideas and open questions they run into.
-- **Explore an idea before building it.** Talk an idea through with Doodle,
-  the explorer. It draws the problem, the choices and their options on a
-  whiteboard, and builds them itself as a **prototype in your
-  real app**, with variants you can switch between and click through.
+- **Explore an idea before building it.** Talk an idea through with Doodle
+  in one open talk. It draws on a board, runs the change in a copy of your
+  real app when that helps, and writes the plan; the Expert looks for holes.
 - **Hand the chosen version to the builder.** The agreed variant becomes a
   card with a short spec in To do on your GitHub board: that is the
   go-ahead. The builder builds it test-first in its own working copy, runs

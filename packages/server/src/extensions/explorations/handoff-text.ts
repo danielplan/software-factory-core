@@ -4,9 +4,14 @@
 // learned. The spec writer starts from it; the card gets it when no spec
 // can be written.
 
-import type { Board, Exploration, PersonaTest } from "@software-factory/core";
+import {
+  type Board,
+  type Exploration,
+  type PersonaTest,
+  type Running,
+} from "@software-factory/core";
 
-export type Made = Extract<Board["things"][number], { kind: "prototype" }>;
+export type Made = Running;
 
 // What the team asked to change on the prototype along the way, in order:
 // all of it is on its branch, and all of it is to be built.

@@ -14,8 +14,10 @@ import {
   placeOfCard,
   thingIdOf,
 } from "./idea-cards.ts";
+import { foldedCards } from "./away.ts";
 import { laneOf } from "./lane.ts";
 import { laneWidth } from "./lane-size.ts";
+import { runsApp } from "../running.ts";
 
 export type Thing = ExplorationPage["board"]["things"][number];
 
@@ -102,6 +104,7 @@ export function widthOf(thing: Thing): number | undefined {
       // As wide as its lane of versions.
       return laneWidth(laneOf(thing, ""), thing.screen);
     case "diagram":
+    case "card":
       return undefined;
     case "choice":
       // With its trade-offs, a column per option beside the points' labels.
@@ -127,13 +130,15 @@ export function shapeOf(node: ThingNode): string {
 export function nodesOf(
   page: ExplorationPage,
   earlier: ThingNode[],
-  marks: { pointed: string | null; attached: string[] },
+  marks: { pointed: string | null; attached: string[]; unfolded?: string[] },
 ): ThingNode[] {
   const before = new Map(earlier.map((node) => [node.id, node]));
   // The idea card only once it is said: a new exploration opens on an
   // empty canvas.
+  const folded = foldedCards(page.board.things, marks.unfolded ?? []);
   const drawn = page.board.things.filter(
     (thing) =>
+      !folded.has(thing.id) &&
       !(thing.kind === "idea" && unsaid(page)) &&
       !onLayer(thing) &&
       !foldedAway(thing),
@@ -235,13 +240,20 @@ function unsaid(page: ExplorationPage): boolean {
   );
 }
 
-export function edgesOf(page: ExplorationPage): Edge[] {
+export function edgesOf(
+  page: ExplorationPage,
+  unfolded: string[] = [],
+): Edge[] {
   const agreed = new Set(
     page.board.things
-      .filter((thing) => thing.kind === "prototype" && thing.agreed)
+      .filter((thing) => runsApp(thing) && thing.agreed)
       .map((thing) => thing.id),
   );
-  return page.board.links.flatMap((link) => {
+  const folded = foldedCards(page.board.things, unfolded);
+  const links = page.board.links.filter(
+    (link) => !folded.has(link.from) && !folded.has(link.to),
+  );
+  return links.flatMap((link) => {
     const colour = agreed.has(link.to) ? "#12a594" : "#b6bccb";
     // Ideas compared: one arrow, into the first card of their group (one
     // into each would cross the first card and read as one idea leading to

@@ -21,6 +21,7 @@ import { useVoiceCall } from "@/hooks/voice/use-voice-call";
 import { VoiceView } from "@/components/voice/voice-view";
 import type { VoiceCall } from "@/lib/voice/voice-call";
 
+import { withAbout } from "./plan-about.ts";
 import { nameOf } from "./board/nodes";
 import {
   type ChatPictures,
@@ -28,7 +29,6 @@ import {
   PicturesToSend,
   useChatPictures,
 } from "./chat-pictures";
-import { ExpertChip } from "./expert/expert-chip";
 import { ReplyToExpert } from "./expert/reply-to-expert";
 import { toTheExpert } from "./expert/to-the-expert";
 import { Messages } from "./talk-messages";
@@ -40,6 +40,8 @@ export function ChatTab({
   refused,
   open,
   attached,
+  about,
+  onDropAbout,
   onSent,
   onDetach,
   onRefused,
@@ -48,6 +50,8 @@ export function ChatTab({
   refused: string | null;
   open: boolean;
   attached: string[];
+  about?: string | null;
+  onDropAbout?: () => void;
   onSent: () => void;
   onDetach: (thing: string) => void;
   onRefused: (text: string | null) => void;
@@ -80,11 +84,15 @@ export function ChatTab({
         {open && attached.length > 0 && (
           <Attached page={page} attached={attached} onDetach={onDetach} />
         )}
+        {open && about && onDropAbout && (
+          <About about={about} onDrop={onDropAbout} />
+        )}
         {open && (
           <TalkBox
             page={page}
             call={call}
             attached={attached}
+            about={about}
             box={box}
             text={text}
             onText={setText}
@@ -103,6 +111,7 @@ function TalkBox({
   page,
   call,
   attached,
+  about,
   box,
   text,
   onText,
@@ -112,6 +121,7 @@ function TalkBox({
   page: ExplorationPage;
   call: VoiceCall;
   attached: string[];
+  about?: string | null;
   box: RefObject<HTMLTextAreaElement | null>;
   text: string;
   onText: (text: string) => void;
@@ -144,7 +154,7 @@ function TalkBox({
     onRefused(null);
     post("/api/kobble/explorations/say", {
       id: page.exploration.id,
-      text,
+      text: withAbout(text, about ?? null),
       attached,
       ...(pictures.pictures.length > 0 ? { pictures: pictures.pictures } : {}),
     }).then(
@@ -170,7 +180,6 @@ function TalkBox({
       onTalk={() => {
         call.start();
       }}
-      expert={page.expert.jumpsIn}
       pictures={pictures}
     />
   );
@@ -178,7 +187,7 @@ function TalkBox({
 
 // The box to type in (shadcn AI Elements' Prompt Input), roomy: two lines
 // to start, growing with the words, Enter sends and Shift+Enter starts a
-// new line; below it, quiet round buttons: a picture and the Expert at the
+// new line; below it, quiet round buttons: a picture at the
 // left, Talk and Send (an arrow) at the right. While the
 // kobold answers, what is sent joins its answer, and Stop ends it.
 function TypeBox({
@@ -190,7 +199,6 @@ function TypeBox({
   onSend,
   onStop,
   onTalk,
-  expert,
   pictures,
 }: Readonly<{
   box: RefObject<HTMLTextAreaElement | null>;
@@ -202,8 +210,6 @@ function TypeBox({
   onSend: () => void;
   onStop: () => Promise<unknown>;
   onTalk: () => void;
-  // Whether the Expert speaks up by itself (its chip next to the microphone).
-  expert: boolean;
   // Pictures sent with the words (pasted, dropped or chosen).
   pictures: ChatPictures;
 }>) {
@@ -236,11 +242,33 @@ function TypeBox({
       />
       <PromptInputFooter>
         <PictureButton pictures={pictures} />
-        <ExpertChip on={expert} />
         <TalkButton onTalk={onTalk} label={t("explore.talk.outLoud")} />
         <ChatSend busy={busy} typed={ready} onStop={onStop} />
       </PromptInputFooter>
     </PromptInput>
+  );
+}
+
+// The paragraph of the plan what is typed next is about.
+function About({
+  about,
+  onDrop,
+}: Readonly<{ about: string; onDrop: () => void }>) {
+  const t = useTranslation().t;
+  return (
+    <div className="px-5 pb-2">
+      <button
+        type="button"
+        onClick={onDrop}
+        className="inline-flex max-w-full items-center gap-1 rounded-lg bg-wash px-2.5 py-1 text-left text-xs text-wash-foreground"
+        title={t("explore.talk.takeOff")}
+      >
+        <span className="line-clamp-2">
+          {t("explore.talk.about", { text: about })}
+        </span>{" "}
+        ×
+      </button>
+    </div>
   );
 }
 

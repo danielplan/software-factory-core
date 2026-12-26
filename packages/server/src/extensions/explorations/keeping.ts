@@ -6,7 +6,12 @@
 
 import { existsSync } from "node:fs";
 
-import type { Board, KobbleStore, Workspace } from "@software-factory/core";
+import {
+  type Board,
+  type KobbleStore,
+  type Workspace,
+  runsApp,
+} from "@software-factory/core";
 
 import { versionCopy } from "../../prototypes/copies.ts";
 import { versionWorkspace } from "../../prototypes/workspace.ts";
@@ -20,7 +25,7 @@ type Where = { project: string; store: () => KobbleStore };
 function copiesOf(on: Where, exploration: string) {
   const board: Board = on.store().board(exploration);
   return board.things.flatMap((thing) => {
-    if (thing.kind !== "prototype") return [];
+    if (!runsApp(thing)) return [];
     const copy = versionCopy(on.project, exploration, thing.key, thing.branch);
     return existsSync(copy.folder) ? [{ made: thing, copy }] : [];
   });

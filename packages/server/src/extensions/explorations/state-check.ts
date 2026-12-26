@@ -180,23 +180,23 @@ async function againFirst(
 // then what is wrong, then what to do.
 export function statesReport(checked: StatesChecked): string {
   if (checked.unchecked)
-    return `The factory could not open the states in a browser (${checked.unchecked}); nothing was checked. Open each in your own browser and compare them.`;
+    return `The factory could not open the addresses in a browser (${checked.unchecked}); nothing was checked. Open each in your own browser and compare them.`;
   const seen = checked.pictures.map(
     (one) => `- “${one.name}” at ${one.opens}: picture ${one.file}`,
   );
   if (checked.problems.length === 0)
     return [
-      "The factory opened every state in a fresh browser; each opens, no two look the same, and the first looks the same when opened again.",
+      "The factory opened every address in a fresh browser; each opens, no two look the same, and the first looks the same when opened again.",
       ...seen,
       "Read each picture with Read and compare it with its name: one that does not show its own moment is fixed, even when it opens.",
     ].join("\n");
   return [
-    "The factory opened every state in a fresh browser, and the prototype is not ready:",
+    "The factory opened every address in a fresh browser, and the card is not ready:",
     ...checked.problems.map((one) => `- ${one}`),
     "",
     "What it saw:",
     ...seen,
     "",
-    "Fix these in the prototype (its way in is yours to build), or set the states again without the ones that cannot show their own moment; the factory looks again when your turn ends.",
+    "Fix these in the app (the way in is yours to build), or list the addresses again without the ones that cannot show their own moment; the factory looks again when your turn ends.",
   ].join("\n");
 }

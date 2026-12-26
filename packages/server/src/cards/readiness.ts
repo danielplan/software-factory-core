@@ -23,6 +23,12 @@ export type OwnerCheck = (plan: string) => Promise<string | null>;
 // The cards held for an answer, each with its question.
 export type Waiting = { number: number; question: string }[];
 
+// The points a team left to the builder as they sent a plan stand in it under
+// these words (explorations/last-read.ts). With them the team chose "Let Bolt
+// decide": whatever the plan still calls open is settled by that, also where
+// its own parts say so, and the plan is not checked for an owner decision.
+export const LEFT_TO_BOLT = "**Left to Bolt to decide:**";
+
 const TIME_LIMIT_MS = 2 * 60_000;
 const OWNER = "OWNER:";
 
@@ -37,6 +43,7 @@ const RULE = [
 // The check, asked of Claude with no tools.
 export function ownerCheck(claude: Claude, cwd: string): OwnerCheck {
   return async (plan) => {
+    if (plan.includes(LEFT_TO_BOLT)) return null;
     const result = await claude
       .run({
         agent: "support",

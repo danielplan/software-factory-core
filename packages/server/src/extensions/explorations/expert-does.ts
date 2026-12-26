@@ -10,11 +10,13 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import type {
-  Claude,
-  ExpertPoint,
-  ExpertWork,
-  KobbleStore,
+import {
+  type Claude,
+  type ExpertPoint,
+  type ExpertWork,
+  type KobbleStore,
+  runsApp,
+  runningName,
 } from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
 
@@ -25,7 +27,7 @@ import { Refused } from "../../refused.ts";
 import { explorationOf } from "./actions.ts";
 import type { Act } from "./board-acts.ts";
 import { boardText } from "./board-things.ts";
-import { cardText } from "./card.ts";
+import { planReading } from "./card.ts";
 import type { ChatNews } from "./chat-news.ts";
 import type { ExpertTools } from "./expert-tools.ts";
 import { changedNote, doneNote } from "./expert-words.ts";
@@ -104,7 +106,7 @@ export class ExpertDoes {
         board.things.some(
           (thing) =>
             thing.id === one.thing &&
-            thing.kind === "prototype" &&
+            runsApp(thing) &&
             (key === null || thing.key === key),
         );
       const steps = found.point.work ?? [];
@@ -232,10 +234,10 @@ export class ExpertDoes {
     const board = this.on.store().board(id);
     const prototype = board.things.find(
       (one) =>
-        one.kind === "prototype" &&
+        runsApp(one) &&
         (one.id === found?.point.on || one.key === found?.point.prototype),
     );
-    if (!found || prototype?.kind !== "prototype")
+    if (!found || !prototype || !runsApp(prototype))
       throw new Refused("Your point is not about a prototype.");
     this.on.change(
       id,
@@ -253,7 +255,7 @@ export class ExpertDoes {
         {
           act: "prototype",
           kind: "prototype",
-          name: prototype.name,
+          name: runningName(prototype),
           thing: prototype.id,
           done: false,
         },
@@ -296,7 +298,7 @@ export class ExpertDoes {
       boardText(exploration, board),
       "",
       "## The plan card (to read; Doodle keeps it)",
-      cardText(store.card(id)),
+      planReading(store, id),
     ].join("\n");
   }
 

@@ -4,8 +4,9 @@
 
 **Type:** Explanation · Answers: how is an agent of the studio made, so that a team can see and change it without breaking it?
 
-Sieve is made this way, and other agents can be later
-([decision 0921](../decisions/0921-sieve-is-an-open-agent.md)).
+Sieve, Doodle and the Expert are made this way
+([decision 0921](../decisions/0921-sieve-is-an-open-agent.md),
+[0985](../decisions/0985-explore-is-one-open-talk.md)).
 
 ## What is stable
 
@@ -31,7 +32,10 @@ that too ([decision 1023](../decisions/1023-a-line-stays-only-when-it-passes-the
 Whatever the texts say, the tools refuse what would break a promise, and say
 why, so the agent can try again. For Sieve: what people said is never changed,
 no signal is lost, nothing new is decided without a person, and what is put
-away has a reason and can be brought back. A promise that only a text made
+away has a reason and can be brought back. For Doodle and the Expert: what a
+person wrote, drew or added is never changed by an agent, no version is lost,
+a card cannot reach the page, the sign-in or the network, and only a person
+sends or drops. A promise that only a text made
 would be a hope.
 
 ## What the person sees

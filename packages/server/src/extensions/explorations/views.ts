@@ -15,9 +15,10 @@ import {
   type PersonaTest,
   type PlanCard,
   type Thing,
+  runsApp,
 } from "@software-factory/core";
 
-import { expertSettingsOf, houseRulesOf } from "./expert-files.ts";
+import { houseRulesOf } from "./expert-files.ts";
 
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
@@ -26,11 +27,12 @@ import type { VersionRun } from "../../prototypes/mode.ts";
 import { STEP_MARK } from "../../coach/kept-steps.ts";
 import { completed } from "./board-things.ts";
 import { type CardPicture, cardPicture } from "./card-picture.ts";
-import { type AreaState, areasOf, cardSpec, hasCard } from "./card.ts";
-
-const specOf = (card: PlanCard | null, board: Board) =>
-  hasCard(card) ? cardSpec(card, board) : null;
+import { planSpec } from "./card.ts";
+import { planNow } from "./plan-text.ts";
 import type { TalkView } from "./talk-view.ts";
+
+const specOf = (card: PlanCard | null, plan: string, board: Board) =>
+  plan ? planSpec(plan, card, board) : null;
 
 type PersonaTag = { id: string; name: string; face: Face };
 
@@ -59,8 +61,8 @@ export type ExplorationRow = Pick<
     doing: DoingKind | null;
     since: string | null;
   } | null;
-  // How far each part of the plan card is (card.ts).
-  areas: Record<"product" | "uiux" | "tech", AreaState>;
+  // Whether anything is written in its plan.
+  planned: boolean;
 };
 
 export type ExplorationsView = {
@@ -118,13 +120,15 @@ export type ExplorationPage = {
   unmade: string[];
   // The plan card the kobold writes while the team talks; none yet.
   card: PlanCard | null;
+  // The plan as written (plan-text.ts).
+  plan: string;
   // The card as the issue the builder gets (Markdown with Mermaid); none
   // while nothing is written.
   spec: string | null;
   // The Expert in the chat: whether it jumps in by itself, and whether it
   // is looking now; the team's house rules; and whether a persona can be
   // sent to try a prototype (Testing installed, and a persona to send).
-  expert: { jumpsIn: boolean; thinking: boolean };
+  expert: { thinking: boolean };
   rules: HouseRule[];
   canTest: boolean;
   // The theme tokens of the product the sketches are drawn in (product-
@@ -144,10 +148,8 @@ function tagsOf(personas: PersonasPlug | null, ids: string[]): PersonaTag[] {
 // The kobold's line: the agreed prototype can be handed off, or the last
 // question it asked.
 function lineOf(board: Board, talk: TalkView): string | null {
-  const agreed = board.things.find(
-    (one) => one.kind === "prototype" && one.agreed,
-  );
-  if (agreed?.kind === "prototype")
+  const agreed = board.things.find((one) => runsApp(one) && one.agreed);
+  if (agreed && runsApp(agreed))
     return `${agreed.key} is agreed. You can hand it off.`;
   const said = (
     talk.messages.findLast((m) => m.from === "kobold")?.text ?? ""
@@ -179,7 +181,8 @@ export function explorationsView(
         .filter((thing) => thing.kind !== "mark")
         .map((thing) => ({
           id: thing.id,
-          kind: thing.kind,
+          // A card that runs the app reads as what there is to try.
+          kind: runsApp(thing) ? ("prototype" as const) : thing.kind,
           agreed: thing.agreed,
           label: labelOf(thing, exploration.idea),
         })),
@@ -191,7 +194,7 @@ export function explorationsView(
           : null,
       busy: busyWith(talk(exploration.id), runs(exploration.id)),
       making: makingOf(runs(exploration.id)),
-      areas: areasOf(store.card(exploration.id)),
+      planned: planNow(store, exploration.id) !== "",
     };
   });
   return {
@@ -222,9 +225,7 @@ export function explorationPage(
   const board = completed(exploration, store.board(exploration.id));
   const tests =
     more.testing?.of(
-      board.things.flatMap((made) =>
-        made.kind === "prototype" ? made.tests : [],
-      ),
+      board.things.flatMap((made) => (runsApp(made) ? made.tests : [])),
     ) ?? [];
 
   return {
@@ -238,7 +239,7 @@ export function explorationPage(
     situations: more.situations,
     tests: Object.fromEntries(
       board.things.flatMap((made) => {
-        if (made.kind !== "prototype") return [];
+        if (!runsApp(made)) return [];
         const last = tests.find((test) => test.id === made.tests.at(-1));
         return [[made.key, last ? resultOf(last) : null]];
       }),
@@ -247,9 +248,13 @@ export function explorationPage(
     handingOff: more.handingOff,
     unmade: more.unmade,
     card: store.card(exploration.id),
-    spec: specOf(store.card(exploration.id), board),
+    plan: planNow(store, exploration.id),
+    spec: specOf(
+      store.card(exploration.id),
+      planNow(store, exploration.id),
+      board,
+    ),
     expert: {
-      jumpsIn: expertSettingsOf(store).speakUp,
       thinking: more.expertThinking,
     },
     rules: houseRulesOf(store).rules,

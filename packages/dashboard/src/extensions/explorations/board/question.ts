@@ -46,13 +46,5 @@ const sketchDone = (
     ? Boolean(asked.answered)
     : Boolean(thing.sent) || Boolean(thing.ownWords);
 
-export function isOpen(
-  page: ThingNode["data"]["page"],
-  thing: string,
-): boolean {
-  const asked = questionOf(page, thing);
-  return asked !== undefined && !asked.answered;
-}
-
 export const isInteractive = (thing: DrawingThing) =>
   thing.drawing.form === "html" && thing.drawing.interactive === true;

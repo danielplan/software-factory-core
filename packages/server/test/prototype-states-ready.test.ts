@@ -4,7 +4,6 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { explorationOf } from "../src/extensions/explorations/actions.ts";
-import { withMoments } from "../src/extensions/explorations/moments.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 import { builds, prototypesOf, SERVER } from "./prototype-helpers.ts";
 
@@ -40,17 +39,19 @@ async function withStates(
     await builds(
       prototypes,
       x1,
-      { prototype: "A", change: "Dark mode" },
+      { card: "prototype-a", change: "Dark mode" },
       { "screen.txt": "one" },
     );
     told.length = 0;
-    factory.store.saveBoard(
-      "X-1",
-      withMoments(factory.store.board("X-1"), "A", { moments }),
-    );
+    const board = factory.store.board("X-1");
+    factory.store.saveBoard("X-1", {
+      ...board,
+      things: board.things.map((one) =>
+        one.id === "prototype-a" ? { ...one, moments } : one,
+      ),
+    });
     const started = await prototypes.start(x1, {
-      options: [],
-      prototype: "A",
+      card: "prototype-a",
       change: "Add the dark way in",
     });
     const turn = async (said: string, code?: string) => {
@@ -110,7 +111,7 @@ test("Doodle is sent back twice, then the prototype says what is not right", asy
       assert.ok(only);
       assert.match(
         only,
-        /^failed A: The states are not right: .*looks the same/,
+        /^failed A: Its addresses are not right: .*looks the same/,
       );
       assert.deepEqual(prototypes.states.pending("X-1"), []);
       assert.deepEqual(prototypes.states.take("X-1"), []);
@@ -138,14 +139,20 @@ test("`check` shows Doodle every state, and is refused for a prototype with none
     await builds(
       prototypes,
       x1,
-      { prototype: "A", change: "Dark mode" },
+      { card: "prototype-a", change: "Dark mode" },
       { "screen.txt": "one" },
     );
-    await assert.rejects(prototypes.states.look("X-1", "A"), /no states yet/);
-    factory.store.saveBoard(
-      "X-1",
-      withMoments(factory.store.board("X-1"), "A", { moments }),
+    await assert.rejects(
+      prototypes.states.look("X-1", "A"),
+      /lists no address/,
     );
+    const board = factory.store.board("X-1");
+    factory.store.saveBoard("X-1", {
+      ...board,
+      things: board.things.map((one) =>
+        one.id === "prototype-a" ? { ...one, moments } : one,
+      ),
+    });
     const said = await prototypes.states.look("X-1", "A");
     assert.match(said, /each opens, no two look the same/);
     assert.match(

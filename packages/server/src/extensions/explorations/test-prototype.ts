@@ -2,7 +2,11 @@
 // plug (Test it with a persona, on the prototype's card); the test shows on
 // the card, and what they ran into is told to Doodle (test-notes.ts).
 
-import type { KobbleStore, PersonaTest } from "@software-factory/core";
+import {
+  type KobbleStore,
+  type PersonaTest,
+  runningName,
+} from "@software-factory/core";
 
 import { field, optionalText } from "../../asked.ts";
 import { Refused } from "../../refused.ts";
@@ -38,7 +42,9 @@ export function testPrototype(
     );
   const test = testing.start({
     persona,
-    task: optionalText(body, "task")?.trim() || tryTask(made),
+    task:
+      optionalText(body, "task")?.trim() ||
+      tryTask(runningName(made), made.difference ?? ""),
     on: made.branch,
   });
   store.saveBoard(
@@ -50,8 +56,8 @@ export function testPrototype(
 
 // What the persona is asked to do when nothing else is said: use the
 // prototype as on an ordinary day, for what it is for.
-function tryTask(made: { name: string; difference: string }): string {
-  const what = made.difference.trim();
-  const day = `Use “${made.name}” the way you would on an ordinary day`;
+function tryTask(name: string, difference: string): string {
+  const what = difference.trim();
+  const day = `Use “${name}” the way you would on an ordinary day`;
   return what ? `${day}: ${what}` : `${day}.`;
 }

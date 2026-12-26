@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 import { RemoveChip, useDrag } from "./mine-cards";
 import { useMine } from "./mine-state";
 import type { Sketch, Target } from "./own";
-import { TakenIn, YoursTag } from "./tags";
 
 export function SketchCard({
   item,
@@ -45,9 +44,7 @@ export function SketchCard({
         className="nopan nodrag pointer-events-auto absolute bottom-full left-0 mb-1 flex h-6 cursor-grab items-center gap-1 rounded-full bg-card pr-1 pl-1 text-[11px] shadow-[inset_0_0_0_1px_var(--line-soft)] active:cursor-grabbing"
       >
         <GripVertical aria-hidden className="size-3.5 flex-none text-faint" />
-        <YoursTag />
         <Pencil aria-hidden className="size-3 flex-none text-blue" />
-        {item.taken === true && <TakenIn />}
         <RemoveChip
           onRemove={() => {
             mine.remove(item.id);

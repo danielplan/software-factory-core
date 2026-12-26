@@ -18,9 +18,7 @@ import {
 
 import type { Talk } from "../../coach/talk.ts";
 import { Refused, refuseAny } from "../../refused.ts";
-import { openChoice } from "./choice-rules.ts";
-import { ideasHeldBack } from "./card.ts";
-import { waitingSketches, waysWaiting } from "./drawings.ts";
+import { waitingSketches } from "./drawings.ts";
 import { boardAnswers, sketchShown } from "./question-board.ts";
 import {
   answerAsk,
@@ -41,22 +39,12 @@ export const ASK_LIMITS = { chips: { min: 2, max: 3 } };
 export const READY_LINES = { min: 2, max: 4 };
 
 // The ready card as kept under Doodle's message: only the lines Doodle gave.
-// Refused with why while a choice is open on the board, or when the lines do
-// not fit.
-export function readyOf(lines: string[], board: Board): Ask {
+// Refused with why when the lines do not fit.
+export function readyOf(lines: string[]): Ask {
   const given = lines.map((one) => one.trim()).filter(Boolean);
   const { min, max } = READY_LINES;
-  const open = openChoice(board);
-  refuseAny({
-    ...(open
-      ? {
-          ready: `${open.id} is still open: the team decides it on the board first.`,
-        }
-      : {}),
-    ...(given.length < min || given.length > max
-      ? { lines: `give ${String(min)} to ${String(max)} lines` }
-      : {}),
-  });
+  if (given.length < min || given.length > max)
+    refuseAny({ lines: `give ${String(min)} to ${String(max)} lines` });
   return {
     id: `ask-${randomUUID().slice(0, 8)}`,
     kind: "ready",
@@ -82,7 +70,7 @@ export type Asked = {
 // with why when it does not fit (too few or too many answers).
 // `ready` is readyOf's, which needs the board.
 export function askOf(asked: Asked, board: Board): Ask {
-  if (asked.kind === "ready") return readyOf(asked.lines ?? [], board);
+  if (asked.kind === "ready") return readyOf(asked.lines ?? []);
   const id = `ask-${randomUUID().slice(0, 8)}`;
   const question = asked.question?.trim() ?? "";
   const shows = asked.shows?.length ? asked.shows : undefined;
@@ -192,29 +180,6 @@ function withWords(text: string, ask: Ask): string {
   return words ? text : `${text}\n\n${askWords(ask)}`.trim();
 }
 
-// What to do with ways the team went on past without tapping one.
-const WAYS_WORKED_ON =
-  " If the team has worked on past them (a prototype is built on one way, or they keep working in one), that way is the pick: settle it yourself with pick_way and say so in one line.";
-
-// What the board has waiting for a pick that this question does not show.
-function waitingOnBoard(board: Board, ask: Ask) {
-  const shown = new Set(isQuestion(ask) ? (ask.shows ?? []) : []);
-  const choice = openChoice(board);
-  if (choice && !shown.has(choice.id))
-    return { what: choice.title, ways: false };
-  const covered = board.things.some(
-    (one) => one.kind === "drawing" && one.way && shown.has(one.id),
-  );
-  const ways = covered ? null : waysWaiting(board);
-  if (ways) return { what: ways, ways: true };
-  const sketch = waitingSketches(board).find((one) => !shown.has(one.id));
-  return sketch ? { what: sketch.title, ways: false, sketch: sketch.id } : null;
-}
-
-// How to put a sketch that waits unasked to the team.
-const askSketch = (id: string) =>
-  ` Ask it with kind sketch naming ${id}, or take it off (remove).`;
-
 // Doodle's questions in each exploration's chat: the one asked in the
 // turn being written, put under that turn's answer once it is over (or as
 // a message of its own when the answer said nothing), and the person's
@@ -240,12 +205,8 @@ export class Asking {
   // in Coval); another question is refused.
   ask(id: string, asked: Asked): string {
     const board = this.on.store().board(id);
-    // Nothing is shown as ready while Doodle's own ideas are unanswered.
-    const held =
-      asked.kind === "ready" ? ideasHeldBack(this.on.store().card(id)) : null;
-    if (held) throw new Refused(held);
     const ask = askOf(asked, board);
-    this.refuseWhileWaiting(id, board, ask);
+    this.refuseWhileWaiting(id);
     const kept = this.asked.get(id);
     if (kept) {
       if (sameAsk(kept.ask, ask)) return ASKED_ALREADY;
@@ -255,19 +216,13 @@ export class Asking {
     return ask.kind === "ready" ? READY_SHOWN : ASK_SHOWN;
   }
 
-  // One question at a time: nothing else waits, on the board (unless this
-  // question is shown by it) or in the chat.
-  private refuseWhileWaiting(id: string, board: Board, ask: Ask): void {
-    const onBoard = waitingOnBoard(board, ask);
+  // One question at a time: none waits in the chat. What boards of before
+  // hold is only read, so nothing on them waits.
+  private refuseWhileWaiting(id: string): void {
     const earlier = openQuestion(this.on.talk(id));
-    const chatted =
-      earlier && isQuestion(earlier) ? earlier.question : undefined;
-    const waiting = onBoard?.what ?? chatted;
-    if (!waiting) return;
+    if (!earlier || !isQuestion(earlier)) return;
     throw new Refused(
-      `“${waiting}” is still waiting for the team. One question at a time: ask nothing more until it is answered.` +
-        (onBoard?.ways ? WAYS_WORKED_ON : "") +
-        (onBoard?.sketch ? askSketch(onBoard.sketch) : ""),
+      `“${earlier.question}” is still waiting for the team. One question at a time: ask nothing more until it is answered.`,
     );
   }
 
@@ -305,27 +260,6 @@ export class Asking {
   // question folds as answered in their own words.
   personSaid(id: string): void {
     answeredInOwnWords(this.at(id));
-    this.settleSketches(id);
-  }
-
-  // A sketch that waits without a question naming it is settled by their
-  // words too.
-  private settleSketches(id: string): void {
-    const board = this.on.store().board(id);
-    const waiting = new Set(waitingSketches(board).map((one) => one.id));
-    if (waiting.size === 0) return;
-    const things = board.things.map((one) =>
-      one.kind === "drawing" && waiting.has(one.id)
-        ? { ...one, ownWords: true as const }
-        : one,
-    );
-    this.on.store().saveBoard(id, { ...board, things });
-  }
-
-  // Hand off pressed: a question only the chat has folds; one the board
-  // shows stays open, and the hand-off waits for it.
-  handOffAsked(id: string): void {
-    answeredInOwnWords(this.at(id), (ask) => !isQuestion(ask) || !ask.shows);
   }
 
   // A tap: checked, folded to what was picked, shown on the board, and any
@@ -354,12 +288,10 @@ export class Asking {
   // Hand-off waits for the open question.
   refuseOpenQuestion(id: string): void {
     const open = openQuestion(this.on.talk(id));
-    const waiting =
-      open && isQuestion(open)
-        ? open.question
-        : waitingSketches(this.on.store().board(id))[0]?.title;
-    if (waiting)
-      throw new Refused(`“${waiting}” is still waiting for the team's answer.`);
+    if (open && isQuestion(open))
+      throw new Refused(
+        `“${open.question}” is still waiting for the team's answer.`,
+      );
   }
 
   // One question waits for the team at a time: a quick question in the

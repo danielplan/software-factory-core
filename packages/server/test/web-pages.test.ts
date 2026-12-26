@@ -5,7 +5,6 @@ import { test } from "node:test";
 import { boardText } from "../src/extensions/explorations/board-things.ts";
 import type { Photograph } from "../src/kobble/usage-pictures.ts";
 import { ownThings } from "../src/extensions/explorations/own-things.ts";
-import { addPage } from "../src/extensions/explorations/page-tool.ts";
 import type { ExplorationTalks } from "../src/extensions/explorations/talks.ts";
 import { photoOfPage } from "../src/extensions/explorations/web-pages.ts";
 import {
@@ -121,96 +120,6 @@ test("a page that refuses, is too slow or is on a private network gets no photo"
     null,
   );
   assert.ok(await photoOfPage("https://example.com/", camera.photograph));
-});
-
-test("Doodle puts a web page on the board with what to look at; it is photographed in the background", async () => {
-  const factory = await explorationsFactory();
-  try {
-    const camera = standInCamera();
-    const said = addPage(
-      {
-        store: factory.store,
-        look: () => Promise.resolve(NOTHING),
-        frame: () => Promise.resolve(false),
-        photograph: camera.photograph,
-        onChange: () => undefined,
-      },
-      "X-1",
-      {
-        url: "https://www.cars.example.com/prices",
-        lookFor: " The prices of the electric models ",
-        from: "choice-1",
-        label: "prices",
-        group: "What it costs",
-      },
-    );
-    assert.match(said, /Added link-\d+, linked from choice-1\./);
-    const board = factory.store.board("X-1");
-    const card = board.things.find((t) => t.kind === "link");
-    assert.ok(card?.kind === "link");
-    assert.equal(card.by, "kobold");
-    assert.equal(card.place, null);
-    assert.equal(card.site, "cars.example.com");
-    assert.equal(card.lookFor, "The prices of the electric models");
-    assert.equal(card.group, "What it costs");
-    assert.ok(
-      board.links.some((l) => l.from === "choice-1" && l.to === card.id),
-    );
-    await until(() =>
-      factory.store
-        .board("X-1")
-        .things.some((t) => t.kind === "link" && t.page !== undefined),
-    );
-    assert.equal(camera.asked.length, 1);
-    const done = factory.store
-      .board("X-1")
-      .things.find((t) => t.id === card.id);
-    assert.ok(done?.kind === "link");
-    assert.equal(done.framed, false);
-    // Doodle reads why the card shows a photo, not the live page.
-    const exploration = factory.store.get("explorations", "X-1");
-    assert.ok(exploration);
-    assert.match(
-      boardText(exploration, factory.store.board("X-1")),
-      /cars\.example\.com does not let other pages show it live, so the card shows a photo of it/,
-    );
-  } finally {
-    await factory.close();
-  }
-});
-
-test("Doodle's draw tool adds a web page: it adds the card at once, and the board says what to look at", async () => {
-  // A page on a private network: neither read nor photographed, so no
-  // browser and no web in the test.
-  const factory = await explorationsFactory([
-    {
-      calls: [
-        [
-          "draw",
-          {
-            kind: "page",
-            url: "https://shop.local/prices",
-            lookFor: "Their delivery prices",
-          },
-        ],
-      ],
-      reply: "I put their price page on the board.",
-    },
-  ]);
-  try {
-    assert.equal((await factory.press("/start", { id: "X-3" })).status, 200);
-    const page = await factory.settled("X-3");
-    const card = page.board.things.find((t) => t.kind === "link");
-    assert.ok(card?.kind === "link");
-    assert.equal(card.url, "https://shop.local/prices");
-    assert.equal(card.lookFor, "Their delivery prices");
-    assert.match(
-      factory.answers[0]?.[0] ?? "",
-      /link-\d+ \(link\): shop\.local, on shop\.local, https:\/\/shop\.local\/prices; look at: Their delivery prices/,
-    );
-  } finally {
-    await factory.close();
-  }
 });
 
 test("a page may be framed unless its headers refuse it", () => {

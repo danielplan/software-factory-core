@@ -14,13 +14,16 @@
     "changeSomething": "Etwas ändern",
     "handItOff": "Gib es ab.",
     "handOffAsk": "Soll ich es übergeben?",
-    "handOffCheck": "Gib es ab, prüfe aber zuerst den Plan.",
     "ownPlaceholder": "In eigenen Worten, Enter sendet",
     "none": "Nichts davon",
     "pickAny": "Beliebig viele wählen",
     "answered": "Beantwortet",
     "change": "Ändern",
-    "recommended": "Empfohlen"
+    "recommended": "Empfohlen",
+    "whatDoYouMean": "Wie meinst du das?",
+    "whatWouldYouDo": "Was würdest du tun?",
+    "iWouldTake": "Ich würde „{{label}}“ nehmen.",
+    "doThat": "Mach das"
   },
   "pictures": {
     "add": "Bild hinzufügen",

@@ -6,8 +6,8 @@
 
 A hand-off ([explorations](explorations.md#the-hand-off)) shows no progress
 screen and no steps, from Sprocket's window and from the exploration page
-alike. (The Hand off button first sends Doodle a turn to check the plan, and
-the hand-off runs on the team's yes: [what you'll get](what-you-will-get.md).)
+alike. (Before it goes, the Expert reads the plan once:
+[the hand-off](explorations.md#the-hand-off).)
 While it runs, only the Hand off button is busy (also when the page
 is opened again: `handingOff` in the exploration's view is a yes/no, kept by
 `HandOffs`, which also refuses a second hand-off of the same exploration).

@@ -255,3 +255,22 @@ export function checkHtml(html: string, interactive = false): string {
   }
   return drawing;
 }
+
+// A card's content: the interactive frame's safety alone, none of a
+// drawing's own rules.
+export function checkCardHtml(html: string): string {
+  const content = html.trim();
+  if (!content) throw new Refused("A card holds something: content is empty.");
+  if (content.length > HTML_DRAWING_MAX)
+    throw new Refused(
+      `The card is too big (${String(content.length)} letters, at most ${String(HTML_DRAWING_MAX)}): write less, or make two cards.`,
+    );
+  const still = withoutScripts(content);
+  for (const [found, what] of NOT_ALLOWED)
+    if (found.test(still))
+      throw new Refused(
+        `A card holds no ${what}: it loads nothing and goes nowhere.`,
+      );
+  refuseOutside(still);
+  return content;
+}

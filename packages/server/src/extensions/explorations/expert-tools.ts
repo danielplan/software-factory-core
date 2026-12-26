@@ -24,13 +24,13 @@ export type ExpertTools = {
 
 // The board tools the Expert has: the ones that put things down and change
 // them, never the ones that talk, ask, make prototypes or hand off.
-const THING_TOOLS = ["draw", "remove", "arrange"];
+const THING_TOOLS = ["card", "arrange"];
 
 function serverFor(on: ExpertTools): McpServer {
   const server = new McpServer({ name: "board", version: "1.0.0" });
   addThingTools(server, { act: on.act }, THING_TOOLS);
   server.registerTool(
-    "look_at_board",
+    "look",
     {
       description:
         "The whole board: its things with their ids, and the arrows.",

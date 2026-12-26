@@ -8,7 +8,8 @@ import { Link } from "react-router";
 import { toast } from "sonner";
 
 // Where the card is on the Build page: its panel opens.
-const cardAddress = (number: number) => `/factory?open=${String(number)}`;
+export const cardAddress = (number: number) =>
+  `/factory?open=${String(number)}`;
 
 // Where the card is, as far as the caller knows: in To do (a hand-off just
 // made), already with the builder (the hand-off left it as it was), or not

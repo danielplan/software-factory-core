@@ -28,7 +28,6 @@ import { CARD, Chevron, Head, ROW } from "@/components/page-bits";
 import { Markdown } from "@/components/markdown";
 
 import { Faces, Preview } from "./bits";
-import { AreaMarks } from "./area-marks";
 import { KINDS, whereItIs } from "./kinds";
 import { explorationPath } from "./paths";
 
@@ -132,7 +131,7 @@ function exampleOf(e: TFunction): ExplorationRow {
     line: null,
     busy: null,
     making: null,
-    areas: { product: "agreed", uiux: "proposed", tech: "missing" },
+    planned: true,
   };
 }
 
@@ -222,9 +221,6 @@ function Exploring({ row }: Readonly<{ row: ExplorationRow }>) {
         <span className="ml-auto">
           <Faces personas={row.personas} size={26} />
         </span>
-      </span>
-      <span className="px-1">
-        <AreaMarks areas={row.areas} />
       </span>
       {row.line && (
         <span className="flex items-start gap-2 rounded-[10px] bg-wash px-2.5 py-[9px] text-[13px] text-wash-foreground">

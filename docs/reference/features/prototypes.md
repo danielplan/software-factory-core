@@ -2,75 +2,29 @@
 
 [Knowledge base](../../index.md) · [Reference](../index.md) · [Features](index.md) · [Explorations](explorations.md)
 
-**Type:** Reference · Answers: how does Doodle build an exploration's prototype in the real app, with variants and states, how does the team compare and choose variants and go back to an earlier version, and what data does it run on?
+**Type:** Reference · Answers: how does Doodle run a change in the real app on an exploration's card, how does the team go back to an earlier version, and what data does it run on?
 
 ## What it does
 
-**Doodle** builds an exploration's prototype itself, in the real app and in
-the same chat, as soon as the team wants to try it: its `prototype` tool
-(`start`, `variant`, `keep`) makes the copy and Doodle builds in it, in its
-own turn ([decision 0080](../../decisions/0080-doodle-builds-the-prototype-itself.md)).
-There is no button.
+**Doodle** runs the change in a copy of the real app itself, in the same chat,
+when the idea stands: its `run_app` tool makes the copy and a card, and Doodle
+builds in the copy in its own turn
+([decision 0080](../../decisions/0080-doodle-builds-the-prototype-itself.md),
+[0985](../../decisions/0985-explore-is-one-open-talk.md)). There is no button.
 
-- **One prototype per exploration**, on its branch `proto/X-<n>-<key>`, in
-  its own copy of the code in `<project>-prototypes/`. A new prototype never
-  takes a branch that is already there, here or on origin (one left by an
-  earlier exploration of the same number, where explorations are not in
-  git): it gets `-2`, `-3` … instead, and keeps that name.
-- **Variants:** the options, four at most, each served outside the app at
-  its own page address (`?variant=B`). Several only when there is a real choice
-  with really different results; when a familiar, obvious way fits, the
-  prototype is that one way, made without a choice on the board (Doodle's
-  `prototype` `start` with `way`, [decision 0064](../../decisions/0064-a-prototype-without-a-choice.md)),
-  and the team can ask for another way, a variant beside it. Its arrows
-  come at the start ([how](prototype-based-on.md)). The prototype shows the feature's **states**: moments in using it that look
-  or behave differently, each an address in the running prototype
-  ([how](prototype-moments.md)). The variant and the state stay in the address
-  as the app moves, so a reload comes back on the same ones; never in
-  sessionStorage, which the board's frames share. The card shows one **State**
-  row, only when Doodle named states.
-- **The board shows ideas, not every change** (`ideas.ts`, `lane.ts`,
-  `lane-size.ts`, `idea-boxes.tsx`, `lane-boxes.tsx`, `prototype-node.tsx`):
-  a prototype is one lane, a light frame titled with its name, moved as
-  one and kept where a person put it. A **small change** (a fix, a tweak,
-  an Expert Do it, wording, a colour, a threshold) makes no new
-  box: it changes the idea the team is on. The live idea shows only the
-  running app, with no line above it (its name, its changes, what was kept
-  over what); an idea the team went on from shows a quiet "3 changes",
-  opening a list, newest first, each with **Go back to this**. A
-  **new idea**, a different answer to compare, is made beside the one the
-  team is on: two ideas, both running live, each a card of its own titled
-  with its name, the cards together in one group (the prototype's topic, or
-  its name), the first card carrying the path the team came from; each has
-  **Choose this one** (these are the prototype's variants), in one row with
-  the phone as an icon whose words show on hover; Open, Bigger and Start over
-  are icons in the picture's corner. The prototype is
-  still one thing: moving a card moves it
-  ([decision 0043](../../decisions/0043-ideas-compared-are-cards-of-their-own.md)). A variant the team worked on alone (every change asked
-  since the variants were made named it, Doodle's `variant` on
-  `prototype` `start`) is kept by itself after 15 quiet minutes, the others
-  going as below; Doodle hears why (`worked-variants.ts`,
-  [decision 0065](../../decisions/0065-the-variant-worked-on-is-kept.md)). Keeping one keeps it as the baseline, as Doodle's
-  `prototype` `keep` does: the others go, with their code, in the same turn; the choice they answer is marked with it (when they answer one), and what was picked over
-  what sits on the idea kept once the team goes on from it. When the idea kept is the new one, the idea
-  it was compared with stays left of it on the path. **Go back to this
-  idea** on an older idea is undo: every idea after it goes from the board
-  (its code comes back as a commit on top, so git keeps everything). So
-  the board only ever shows the path the team is on and the ideas compared
-  now. Only the live ideas run (**Open in a new tab**, **Start over** and
-  **Bigger** are icons in the picture's corner, **On your phone** is under it;
-  Bigger is the prototype over the board's part of the page, on a device's
-  size to switch between and never zoomed in: [Bigger](prototype-bigger.md)); the ones
-  before are small pictures. Past four ideas on the path, the oldest fold
-  into a stub ("3 earlier ideas") that lists their versions. The arrow from
-  the choice the ideas answer meets the first idea's card. Under the lane a
-  slim footer: the made-up data shown on every screen, how it runs, its
-  last persona test. With one idea, the lane is its one live screen,
-  lightly framed. Keep is off while Doodle builds it; kept while
-  a persona tests it, its code changes once the test is done. Old histories, where every version
-  was a box, read the same way: consecutive versions with the same
-  variants are one idea
-  ([decision 0037](../../decisions/0037-the-board-shows-ideas.md)).
+- **One running-app card per exploration**, on its branch `proto/X-<n>-<key>`,
+  in its own copy of the code in `<project>-prototypes/`. A new one never takes
+  a branch that is already there, here or on origin: it gets `-2`, `-3` … and
+  keeps that name. An arrow comes from what it is built from
+  ([how](prototype-based-on.md)).
+- **The card** holds what is written on it and the app, live: the moments of the
+  feature as addresses with plain names, switched in one row, **Show**
+  ([how](prototype-moments.md)). **Bigger** ([how](prototype-bigger.md)),
+  **Open in a new tab** and **Start over** are icons on the picture, **On your
+  phone** is under it, and the arrow in its head goes back one version. There
+  are no lanes, ways or variants: another way to compare is another card.
+- **Boards made before** still draw their prototypes as lanes; Doodle reads
+  them and does not change them.
 - **A phone app on a phone's screen.** A prototype is seen on the screen of
   the product its version changes: for a product on a phone kit (an Expo
   app; a kit's `screen`, or the product's own `screen` in `product.json`)
@@ -87,35 +41,17 @@ There is no button.
   on a phone's screen while it is made. The screen is kept on the prototype
   (`screen`) once a version is made, and when a prototype made before is
   opened ([decision 0038](../../decisions/0038-phone-apps-on-a-phone-screen.md)).
-- **The phone follows the board.** When the factory lets its devices in,
-  a running prototype's phone address carries its phone link (after `/--/`
-  for Expo Go: `?variant=B&factory=<link>`, `variant-phones.ts`,
-  `phone-links.ts`). Scanned once, the phone asks the link which variant to
-  show (`phone-route.ts`, a question held open until the board changes it).
-  The variant on the phone has a green phone button and says so under its
-  row ("On Anna's iPhone"); another variant's phone button switches the
-  phone there at once ("Show on your phone"). The Expo kit's prototype
-  follows the link (`prototype/board-link.ts`) and gives the variant to
-  the screens (`useShownVariant()`). The link is not stored: after the
-  factory starts again, the phone scans again ([decision 0048](../../decisions/0048-the-phone-follows-the-board.md)).
-- **Pictures of each version.** Once a version Doodle made runs, each of
-  its variants is photographed in the background (Playwright, at a
-  computer's width, or a phone's for a phone app, as the usage log's
-  pictures are), kept on this computer
-  only in `kobble/explorations/<id>/looks/versions/` (not in git). A
-  version in the lane shows its picture of the variant it showed; a live
-  tip shows its newest picture while the prototype is not running, a
-  sketch with its letter until there is one; a teammate's computer, without the pictures, shows the
-  sketch.
-- Doodle builds a change in place (`prototype` `start` on the prototype
-  again, with what the team asked), a new idea beside it (`variant`: Doodle
-  decides by whether the team would ever want to compare it with what is
-  there, and says so in one line) or, once the team keeps one idea (`keep`),
-  new ones refining it with `variant` again.
+- **The phone.** When the factory lets its devices in, a running app's phone
+  address carries a phone link (`phone-links.ts`,
+  [decision 0048](../../decisions/0048-the-phone-follows-the-board.md)).
+- **Pictures of each version.** Once a version runs, it is photographed in the
+  background (Playwright, at a computer's or a phone's width), kept on this
+  computer only in `kobble/explorations/<id>/looks/versions/` (not in git).
+  The plan shows the newest one where it points at the card.
 - **A short path.** Doodle reads the product's design system, builds in one
   place from the product's own pieces and adds the made-up data the change
   needs. A small change goes straight to the place and changes only what was
-  asked; a bigger one (`bigger`: a new screen or flow, several pages, data
+  asked; a bigger one (a new screen or flow, several pages, data
   the prototype lacks) takes the time it needs. Once Doodle's turn is over,
   the factory commits and pushes what it made, then checks that the
   prototype starts and its page answers, nothing more: no code checks, tests
@@ -129,7 +65,7 @@ There is no button.
   product's folder in `FACTORY_PRODUCT`. Doodle's Settings › AI models choice
   also applies to prototypes; effort defaults to medium.
 - **The build is in Doodle's own message, in the chat.** Its steps (files
-  changed, commands run, the `prototype` tool) show open while it works, and
+  changed, commands run, `run_app`) show open while it works, and
   it says what the team can now see and where, in one or two plain
   sentences; the files and libraries go on a `For the build:` line kept with
   the version, never shown in the chat. Conversations from before may hold
@@ -276,60 +212,37 @@ situations written as its tables, checked against its schema
 (`npm run check:world`) and written into its test database by its
 integration tests.
 
-## Made-up worlds
+## Made-up data
 
-Every exploration's prototypes share one made-up world, kept beside the
-exploration, shown in as many states as Doodle finds (empty, a first visit,
-busy, very long values, a failing service, a slow load, an old record): one
-tap on the frame's **State** row swaps the data. A product with no world gets
-one on the fly. [Made-up worlds and the states of a prototype](prototype-states.md)
-has the rest.
+Every exploration's running app shares one made-up world, which Doodle writes
+with `run_app`: [made-up data](prototype-states.md).
 
 ## Rules that must hold
 
 - No prototype code reaches the real app.
-- A prototype is handed off with its variant: the only one on the board,
-  or, with several, the one the team told Doodle to mark
-  ([decision 0003](../../decisions/0003-build-from-the-agreed-prototype.md),
-  [decision 0050](../../decisions/0050-the-expert-in-the-teams-flow.md)).
-  A prototype the team does not want built (a broken first version, say) is
-  taken off the board by Doodle, on their word: never one that is agreed
-  (it is marked a sketch first) or being made. Its branch stays. Several
-  prototypes, none agreed: the team says which, or none.
+- The app is ready only when every address on its card opened and works.
+- What the team agreed to build is the plan; the builder starts from the card's
+  branch ([decision 0003](../../decisions/0003-build-from-the-agreed-prototype.md)).
 
 ## Where it lives
 
-| Part       | Where                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Building   | `packages/server/src/extensions/explorations/`: `prototypes.ts`, `prototype-tool.ts`, `prototype-acts.ts`, `finishing.ts`, `workable.ts`, `building.ts`, `looks.ts`, `versions.ts`, `starting-up.ts`, `start-setup.ts`; kept ready: `keeper.ts`, `running-settings.ts`                                                                                                                                                                                                                           |
-| History    | `packages/server/src/extensions/explorations/`: `history.ts`, `version-keeping.ts`, `main-catch-up.ts`, `going-back.ts`, `version-pictures.ts`, `prototype-screen.ts`, `version-routes.ts`, `prototype-words.ts`, `lane-words.ts`, `variant-phones.ts`, `phone-links.ts`, `phone-route.ts`                                                                                                                                                                                                       |
-| The worlds | [Prototype states](prototype-states.md#where-it-lives)                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| The copies | `packages/server/src/prototypes/` (a failed start's reason: `start-errors.ts`)                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| The skill  | `packages/skills/skills/explore/SKILL.md`                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| The page   | `packages/dashboard/src/extensions/explorations/board/` (the prototype's lane `prototype-node.tsx`; its ideas `ideas.ts`, where they go `lane.ts`, the room each takes `lane-size.ts`, the ideas gone on from `idea-boxes.tsx`, the live ones and lines `lane-boxes.tsx` (a live tip is its screen and its row of buttons, nothing more), the screens `prototype-view.tsx` and their kind `screen-kind.ts`, the versions listed `prototype-history.tsx`; how it runs: `prototype-run-state.tsx`) |
+| Part       | Where                                                                                                                                                                                                                                                                                                                |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Building   | `packages/server/src/extensions/explorations/`: `prototypes.ts`, `run-app-tool.ts`, `run-app-acts.ts`, `app-card.ts`, `addresses.ts`, `run-app-data.ts`, `finishing.ts`, `workable.ts`, `building.ts`, `looks.ts`, `versions.ts`, `starting-up.ts`, `start-setup.ts`; kept ready: `keeper.ts`, `running-settings.ts` |
+| History    | `packages/server/src/extensions/explorations/`: `history.ts`, `version-keeping.ts`, `main-catch-up.ts`, `going-back.ts`, `version-pictures.ts`, `prototype-screen.ts`, `version-routes.ts`, `prototype-words.ts`, `lane-words.ts`, `variant-phones.ts`, `phone-links.ts`, `phone-route.ts`                           |
+| The data   | [Made-up data](prototype-states.md#where-it-lives)                                                                                                                                                                                                                                                                   |
+| The copies | `packages/server/src/prototypes/` (a failed start's reason: `start-errors.ts`)                                                                                                                                                                                                                                       |
+| The skill  | `packages/skills/skills/explore/SKILL.md`                                                                                                                                                                                                                                                                            |
+| The page   | `packages/dashboard/src/extensions/explorations/board/` (`card-node.tsx`, `card-app.tsx`; old boards' lanes `prototype-node.tsx` and what it draws)                                                                                                                                                                  |
 
 ## Checked and not checked
 
-Checked by tests: prototypes, their copies and states, versions, digging
-deeper, worlds, the rights in the copy, steering and Stop (`doodle-builds.test.ts`), picking up a build after a restart; kept ready
-(`prototype-keeper.test.ts`): started once made, kept running while open,
-the most recently used within the number at once, stopped once handed off,
-dropped or unused too long, started again after a restart and after a
-crash; copies taken away once finished or unused, never with changes or
-while in use (`copy-upkeep.test.ts`), and a failed start's reason and last lines on the card and for
-Doodle; the history, choosing a variant, going back (a new version with
-the old code, waiting for a test) and the board text with
-the current version (`prototype-history.test.ts`), each variant's phone
-(`variant-phones.test.ts`), the phone following the board: its address
-with the link, opened, asked, switched, an ended link
-(`phone-links.test.ts`) and let in by its code (`reach.test.ts`), the ideas in Doodle's words (`lane-words.test.ts`),
-a new idea asked with `variant` (`exploration-versions.test.ts`), the newest main merged in before a
-start, left while Doodle builds, and a clash given up and said once
-(`main-catch-up.test.ts`), the history list (`history-rows.test.ts`),
-the ideas: small changes counted on their idea, a new idea beside it,
-keeping the new one or the old one, going back to an older idea as undo,
-an old history read as ideas, the folded ones and the room each takes
-(`lane.test.ts`); a phone app's screen: the product a version changes
-deciding it, a product's own screen over its kit's, and its pictures at a
-phone's size (`prototype-screen.test.ts`). Not checked by a test: how good a prototype looks; the
-team tries it, and the build checks it later.
+Checked by tests: the running-app card and its addresses
+(`running-app-card.test.ts`, `card-app.test.ts`), the ready check
+(`state-check.test.ts`, `prototype-states-ready.test.ts`), copies and versions,
+the rights in the copy, steering and Stop (`doodle-builds.test.ts`), kept
+ready (`prototype-keeper.test.ts`), copies taken away (`copy-upkeep.test.ts`),
+the history and going back (`prototype-history.test.ts`), the phone's link
+(`phone-links.test.ts`), the newest main merged in (`main-catch-up.test.ts`)
+and a phone app's screen (`prototype-screen.test.ts`). Not checked by a test:
+how good the app looks; the team tries it, and the build checks it later.

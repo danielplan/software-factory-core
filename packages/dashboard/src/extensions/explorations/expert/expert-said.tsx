@@ -30,6 +30,7 @@ import { AskedLine, Change, Suggestion } from "./point-notes";
 import { BasedOn, Part } from "./point-parts";
 import { Preview } from "./point-preview";
 import { ReplyButton } from "./reply-to-expert";
+import { SendingSaid } from "./sending-said";
 import { Work } from "./point-work";
 import { EXPERT, type Point } from "./expert-face";
 import { pointAnchor } from "./points";
@@ -42,6 +43,7 @@ export function ExpertSaid({
 }: Readonly<{ page: ExplorationPage; said: Said }>) {
   if (said.point)
     return <RaisedHand page={page} said={said} point={said.point} />;
+  if (said.sending) return <SendingSaid page={page} said={said} />;
   if (said.changed) return <ChangedLine changed={said.changed} />;
   if (said.question) return <QuestionSaid said={said} />;
   return <Answer said={said} />;

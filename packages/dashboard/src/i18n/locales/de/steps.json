@@ -42,10 +42,11 @@
   "decide": "Festgehalten, was ihr entschieden habt",
   "pick_way": "Den Weg gewählt, in dem ihr arbeitet",
   "remove": "Etwas vom Board genommen",
+  "card": "Eine Karte aufs Board gelegt",
   "arrange": "Dinge auf dem Board angeordnet",
   "plan": "Auf den Plan geschrieben",
   "world": "Die ausgedachten Daten angesehen",
-  "call_expert": "Den Expert gefragt",
+  "call_expert": "Den Experten gefragt",
   "prototype": "Hat den Prototyp gebaut",
   "edit": "Hat den Code des Prototyps geändert",
   "run": "Hat einen Befehl ausgeführt"
