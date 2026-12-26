@@ -5,6 +5,7 @@ import { ClsModule } from "nestjs-cls";
 import { ConnectionModule } from "./connection.module.js";
 import { DRIZZLE } from "./database.js";
 import { HealthController } from "./health.controller.js";
+import { SituationController } from "./situation.controller.js";
 
 /**
  * PostgreSQL for every feature. Repositories read `TransactionHost<Database>.tx`, which is
@@ -27,7 +28,7 @@ import { HealthController } from "./health.controller.js";
       ],
     }),
   ],
-  controllers: [HealthController],
+  controllers: [HealthController, SituationController],
   exports: [ConnectionModule],
 })
 export class DatabaseModule {}
