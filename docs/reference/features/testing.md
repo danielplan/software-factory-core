@@ -26,7 +26,10 @@ only and never the live app. Bugs and ideas come out of the same days.
    browser, Playwright's MCP server, headless, with no saved profile, in the
    persona's language and time zone. It behaves like a person, not a tester (it
    skips explanations, mistypes, forgets, hesitates, is called away, comes
-   back another day or on another device, and gives up when they would). It
+   back another day or on another device, and gives up when they would). When
+   the moment calls for it, it also leaves in the middle of filling something
+   in, presses twice when hurried, and makes a slip it later tries to put
+   right. It
    lives one day at a time, knowing what it did on the days before, writes a `Step N: …` line before each
    step so the page follows it, and keeps a diary of each moment: the time,
    what it did, what it expected, whether that happened, what the persona
@@ -96,4 +99,8 @@ routes, the queue,
 the days in order with their screenshots, old tests, the browser's options
 (`testing.test.ts`, `testing-plan.test.ts`, `test-runs.test.ts`), the recorder, a bug kept with its
 reproduction and its card (`test-repro.test.ts`). Not checked by a test: what Mimic
-finds in a real app.
+finds in a real app. Tried once by hand (#1000), on a small shop with four
+planted faults (half-typed words lost, a second press ordering twice, a
+full basket gone the next day, an address that cannot be corrected): five
+runs of two days, without a question, found two before the skill named the
+three habits above and all four after, on the same plans.

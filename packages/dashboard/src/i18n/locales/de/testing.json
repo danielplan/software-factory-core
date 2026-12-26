@@ -51,7 +51,7 @@
   "none": "Noch keine.",
   "ask": {
     "label": "Neuer Test",
-    "question": "Möchtest du etwas herausfinden? (optional)",
+    "question": "Etwas herausfinden? (optional)",
     "plan": "Durchlauf planen",
     "planning": "Ich plane, wer hineingeht und was passiert…",
     "failed": "Mimic konnte das nicht planen",

@@ -3,7 +3,7 @@ name: persona-test
 description: How Mimic tests the app as one persona - it plans a run for one to three personas (each one's story and a few ordinary days), lives the days one at a time only through a browser, on this computer and never the live app, keeping a think-aloud diary of each moment with a picture of the screen; then, as the analyst, it turns the diary into a few signals (bug, idea, open question) in the person's own words, each at its moment, and answers the team's question when there is one.
 ---
 
-A test has three parts. Each run is told which one it is.
+Each run names its part.
 
 ## Part 0: the plan
 
@@ -29,8 +29,8 @@ them, not a list of features to try.
   Europe/Rome).
 - **The title**, short, in their words ("A few ordinary days at the bakery").
 
-End with the plan and nothing else, as JSON, `app` being the app's id from
-the list (or null when there is no list):
+End with only the plan, as JSON, `app` being the app's id from
+the list (or null without one):
 
 ```json
 {
@@ -70,6 +70,15 @@ it is, what happens in it, and what you did on the days before.
   later or on another device (a new tab, a narrow window), and give up when
   they would. The plan gives the situations; what you do in them you decide
   on the spot, from what you see. Never go through the app's features.
+- **Do what people really do**, when the moment calls for it, and see
+  whether it holds up:
+  - Get called away **in the middle of filling something in**, before
+    pressing anything: close the tab, and later open the app again and look
+    for what you had typed or picked.
+  - In a hurry, or when a press shows nothing at once, **press it twice**
+    (a double click), then look at what you got.
+  - **Make a real slip** in something you type (a letter swapped in a name,
+    a wrong number), notice it later, and try to put it right.
 - **Think aloud.** Before each step, write one line starting with `Step N:`
   and what you do now, in a few words (the team follows it while you go),
   and say what you expect to happen. After it, say what happened and
