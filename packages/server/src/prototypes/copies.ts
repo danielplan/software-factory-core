@@ -37,6 +37,15 @@ export function urlIn(line: string): string | null {
   return URL_LINE.exec(line.trim())?.[1] ?? null;
 }
 
+// The line that says where the real backend runs, so what is not mocked
+// reaches it: `FACTORY_BACKEND_URL=http://127.0.0.1:5302`. Without one the
+// whole backend counts as made up.
+const BACKEND_LINE = /^FACTORY_BACKEND_URL=(https?:\/\/\S+)\s*$/;
+
+export function backendIn(line: string): string | null {
+  return BACKEND_LINE.exec(line.trim())?.[1] ?? null;
+}
+
 // The line that says where a phone on the same network opens it, when it
 // can: `FACTORY_PHONE_URL=exp://192.168.1.20:8081` for Expo Go, or an
 // http address for a web app. The last one counts.
