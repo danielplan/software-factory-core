@@ -65,3 +65,27 @@ prototypes and System page use, in three languages.
    address served Expo's manifest and a bundle with the copy's backend at
    `10.0.0.187:23099`. That address refused the connection; loopback answered
    200. The manifest carried no signature.
+
+## Feature check, round 2: all three changes are in
+
+### Journeys
+
+The demo project was reseeded, so the made-up `phone` product and card #916
+were made again.
+
+1. **Try it on the phone app's card** (the copy's `--local` server): why there
+   is no code, and a link per web version. The phone app's link showed the
+   card's title and the Orders items.
+2. **With devices let in** (`TryIts` run from a script, made-up Expo account
+   name `check-user`): the code's address served the manifest with that name,
+   also under `/--/items`; `/status`, `/logs` and POST gave 404; the bundle's
+   last value for the backend was the network address, which answered 200.
+   After the stop both addresses refused.
+3. **Location in the background** added on the card's branch: the sentence and
+   both web links.
+4. **A card of a web-only version** (#917): the tab went to the web page, no code.
+5. **The page's states** in English, German and Italian, wide and 390 px, with
+   a pointer and with touch (that real answer fed to the page; "no network"
+   changed by hand). No sideways scroll.
+
+Not seen: anything on a real phone.
