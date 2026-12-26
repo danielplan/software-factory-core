@@ -25,4 +25,17 @@ Docs: decision record, prototype-bigger.md, prototypes.md, closed-copies.md.
 - Card of a running app on the board; prototype panel (old boards' lanes still use BiggerPanel: keep).
 
 ## State
-Nothing built yet.
+Built and committed, checked, real-AI try-out done; finished.
+
+## Real-AI try-out (demo Shop given a small backend of its own, `{copy}-demo-server/shop-backend.mjs`)
+| Wish | Wish to done | What Doodle did |
+| --- | --- | --- |
+| Keep a note on each tool | 96 s | mocked saving and the list's notes (2 mocks, both said the report doesn't know them) |
+| Next free pick-up day | 56 s | worked the day out for real, but served it from a mock; wording fixed |
+| Same, again with the new wording | about 160 s | built it in the backend, no mock |
+| Mark sold out, the report must say | 89 s | built it and the notes and pick-up in the backend; removed every mock |
+
+- A first try was thrown away: the copy came from the demo's `origin`, which had no backend.
+- The backend doesn't reload by itself, so Doodle's backend change showed only after Start over.
+  The start guide now asks for watch mode.
+- Version step back brought version 2's three mocks back.
