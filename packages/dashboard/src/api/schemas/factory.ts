@@ -223,12 +223,16 @@ export type FactoryCard = z.infer<typeof factoryCardSchema>;
 export type CardPanel = z.infer<typeof cardPanelSchema>;
 
 // A card's version tried in a copy ("Try it", GET /api/kobble/factory/try-it).
+// The web version of every product with a page, the phone app's first.
+const screens = z.array(z.object({ name: z.string(), url: z.string() }));
 const tryPhoneSchema = z.union([
   z.object({
+    screens,
     url: z.string(),
     qr: z.object({ size: z.number(), path: z.string() }),
   }),
   z.object({
+    screens,
     cannot: z.enum(["devices-off", "no-network", "expo-go"]),
   }),
 ]);

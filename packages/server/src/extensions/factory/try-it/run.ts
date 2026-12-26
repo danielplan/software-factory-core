@@ -241,11 +241,33 @@ export class TryIts {
     });
     const screen = open.started.find((one) => one.screen);
     entry.view.url = screen ? pageAt(screen.address, made.open) : null;
-    entry.view.phone = tryPhone(root, parts, open.started, network, made.open);
+    await openPhone(entry, { root, parts, open, network, path: made.open });
     entry.view.note = made.problem;
     entry.view.state = "running";
     entry.view.step = null;
   }
+}
+
+// The phone app's way in, closed with the copy.
+async function openPhone(
+  entry: Entry,
+  copy: {
+    root: string;
+    parts: Part[];
+    open: { started: Started[]; stop: () => Promise<void> };
+    network: Network;
+    path: string;
+  },
+): Promise<void> {
+  const { root, parts, open, network, path } = copy;
+  const first = { url: entry.view.url, path };
+  const found = await tryPhone(root, parts, open.started, network, first);
+  if (!found) return;
+  entry.view.phone = found.phone;
+  entry.stop = async () => {
+    await found.close();
+    await open.stop();
+  };
 }
 
 // The check says so when how the AI behaves is what is tried.

@@ -54,7 +54,7 @@ export function phoneSettings(
   const root = join(copy, FACTORY_FOLDER);
   const ports = portsOf(parts, root);
   const moved = movedPorts(written, parts, root);
-  return parts.map((part) => {
+  const pointedParts = parts.map((part) => {
     if (part.phone !== "expo-go" || !part.run) return part;
     const backend = parts.find(
       (one) => part.dependsOn.includes(one.id) && !one.open,
@@ -77,6 +77,18 @@ export function phoneSettings(
     writeOwnFile(folder, told);
     return { ...part, env: { ...env, ...told } };
   });
+  if (host === null) return pointedParts;
+  return pointedParts.map((part) => reachable(part, parts));
+}
+
+// A backend a phone app needs listens on every address, so the phone reaches
+// it (the kits' backends take HOST, and listen on this computer without it).
+function reachable(part: Part, parts: Part[]): Part {
+  const needed = parts.some(
+    (app) => app.phone === "expo-go" && app.dependsOn.includes(part.id),
+  );
+  if (!needed || !part.run) return part;
+  return { ...part, env: { ...part.env, HOST: "0.0.0.0" } };
 }
 
 // What was changed, added to the copy's own file.

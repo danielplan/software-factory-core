@@ -76,14 +76,13 @@ test("a copy stopped meanwhile is said, not left starting for good", () => {
   assert.deepEqual(tryTabOf(view({}), { problem: null }), { show: "stopped" });
 });
 
-test("a phone app's tab stays, with the phone's address and the web version", () => {
+test("a phone app's tab stays, with the phone's address and the web versions", () => {
   const url = "http://127.0.0.1:20099/";
-  const phone = { cannot: "expo-go" } as const;
+  const phone = { cannot: "expo-go" as const, screens: [{ name: "App", url }] };
   const running = view({ state: "running", url, phone });
   assert.deepEqual(tryTabOf(running, { problem: null }), {
     show: "phone",
     phone,
-    url,
   });
 });
 

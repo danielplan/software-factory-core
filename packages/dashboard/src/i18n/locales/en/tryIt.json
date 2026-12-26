@@ -43,9 +43,10 @@
     "open": "Open on this phone",
     "browser": "Open in the browser",
     "nothing": "Nothing happens?",
-    "nothingHelp": "Your phone needs Expo Go and has to be on the same Wi-Fi as this computer. This computer's firewall has to let it in.",
+    "nothingHelp": "Your phone needs Expo Go and has to be on the same Wi-Fi as this computer. This computer's firewall has to let it in. Since Expo Go 57, Expo Go and this computer also have to be signed in to the same free Expo account: run npx expo login once here, and sign in to Expo Go with the same account. Then press Try it again.",
     "devicesOff": "No code: Kobble lets no other devices in, because it was started with --local. Start it without --local, then press Try it again.",
     "noNetwork": "No code: this computer is on no network. Connect it to the Wi-Fi your phone is on, start Kobble again, then press Try it.",
-    "expoGo": "Expo Go cannot open this app, because it needs parts of its own. Try the web version."
+    "expoGo": "Expo Go cannot open this app, because it needs parts of its own. Try the web version.",
+    "browserOf": "Open {{name}} in the browser"
   }
 }

@@ -18,8 +18,8 @@ export type TryTab =
   | { show: "failed"; problem: string }
   | { show: "stopped" }
   | { show: "there"; url: string }
-  // A phone app: the tab stays, with its code and the web version.
-  | { show: "phone"; phone: TryPhone; url: string };
+  // A phone app: the tab stays, with its code and the web versions.
+  | { show: "phone"; phone: TryPhone };
 
 // `asked`: what the tab's own press was answered, null while it waits. Until
 // then whatever the view says may be from before the press (a failure of the
@@ -34,8 +34,7 @@ export function tryTabOf(
 }
 
 function ofView({ state, step, url, phone, problem }: TryItView): TryTab {
-  if (state === "running" && url !== null && phone !== null)
-    return { show: "phone", phone, url };
+  if (state === "running" && phone !== null) return { show: "phone", phone };
   if (state === "failed") return { show: "failed", problem: problem ?? "" };
   if (state === "running" && url !== null) return { show: "there", url };
   if (state === "idle") return { show: "stopped" };

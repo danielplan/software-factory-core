@@ -43,9 +43,10 @@
     "open": "Auf diesem Telefon öffnen",
     "browser": "Im Browser öffnen",
     "nothing": "Passiert nichts?",
-    "nothingHelp": "Dein Telefon braucht Expo Go und muss im selben WLAN wie dieser Computer sein. Die Firewall des Computers muss es hereinlassen.",
+    "nothingHelp": "Dein Telefon braucht Expo Go und muss im selben WLAN wie dieser Computer sein. Die Firewall des Computers muss es hereinlassen. Seit Expo Go 57 müssen Expo Go und dieser Computer außerdem mit demselben kostenlosen Expo-Konto angemeldet sein: Führe hier einmal npx expo login aus und melde dich in Expo Go mit demselben Konto an. Drücke dann nochmal „Ausprobieren“.",
     "devicesOff": "Kein Code: Kobble lässt keine anderen Geräte herein, weil es mit --local gestartet wurde. Starte es ohne --local und drücke nochmal „Ausprobieren“.",
     "noNetwork": "Kein Code: Dieser Computer ist in keinem Netzwerk. Verbinde ihn mit dem WLAN deines Telefons, starte Kobble neu und drücke „Ausprobieren“.",
-    "expoGo": "Expo Go kann diese App nicht öffnen, weil sie eigene Bestandteile braucht. Probiere die Web-Version."
+    "expoGo": "Expo Go kann diese App nicht öffnen, weil sie eigene Bestandteile braucht. Probiere die Web-Version.",
+    "browserOf": "{{name}} im Browser öffnen"
   }
 }

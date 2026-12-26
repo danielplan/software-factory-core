@@ -46,7 +46,7 @@ export function TryPage({ number }: Readonly<{ number: number }>) {
         {title && ` ${title}`}
       </h1>
       {tab.show === "phone" ? (
-        <PhoneTry phone={tab.phone} url={tab.url} />
+        <PhoneTry phone={tab.phone} />
       ) : (
         <Said tab={tab} />
       )}

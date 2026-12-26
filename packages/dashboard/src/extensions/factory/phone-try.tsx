@@ -17,10 +17,7 @@ const WHY = {
   "expo-go": "tryIt.phone.expoGo",
 } as const;
 
-export function PhoneTry({
-  phone,
-  url,
-}: Readonly<{ phone: TryPhone; url: string }>) {
+export function PhoneTry({ phone }: Readonly<{ phone: TryPhone }>) {
   const t = useTranslation().t;
   return (
     <div className="grid w-full justify-items-center gap-4">
@@ -29,17 +26,31 @@ export function PhoneTry({
       ) : (
         <OnThePhone phone={phone} />
       )}
-      <Button asChild size="pill" variant="outline">
-        <a
-          href={webAddress(url, window.location.hostname)}
-          target="_blank"
-          rel="noreferrer"
-        >
-          <ExternalLink aria-hidden />
-          {t("tryIt.phone.browser")}
-        </a>
-      </Button>
+      <WebVersions screens={phone.screens} />
       <p className="text-[13px] text-muted-foreground">{t("tryIt.until")}</p>
+    </div>
+  );
+}
+
+// One link for one product; several are told apart by their names.
+function WebVersions({ screens }: Readonly<{ screens: TryPhone["screens"] }>) {
+  const t = useTranslation().t;
+  return (
+    <div className="flex flex-wrap justify-center gap-2">
+      {screens.map(({ name, url }) => (
+        <Button key={url} asChild size="pill" variant="outline">
+          <a
+            href={webAddress(url, window.location.hostname)}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <ExternalLink aria-hidden />
+            {screens.length === 1
+              ? t("tryIt.phone.browser")
+              : t("tryIt.phone.browserOf", { name })}
+          </a>
+        </Button>
+      ))}
     </div>
   );
 }
