@@ -7,6 +7,7 @@ import { existsSync } from "node:fs";
 import { dirname } from "node:path";
 import { createInterface } from "node:readline";
 
+import { prototypeEnv } from "../outside/closed-copy.ts";
 import type { PrototypeCopy } from "./copies.ts";
 
 // The last lines a failed command printed, to say why.
@@ -72,7 +73,7 @@ export function spawnIn(
     detached: process.platform !== "win32",
     windowsHide: true,
     stdio: ["ignore", "pipe", "pipe"],
-    env: { ...process.env, ...copy.env, ...more },
+    env: prototypeEnv(process.env, copy.folder, { ...copy.env, ...more }),
   });
 }
 

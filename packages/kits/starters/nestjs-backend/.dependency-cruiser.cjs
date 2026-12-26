@@ -1,7 +1,7 @@
 // Import rules Nest cannot check by itself (see the NestJS kit's conventions).
 // A feature is any folder in src/ besides the shared ones. Run with
 // `npx depcruise src` (part of `npm run lint`).
-const shared = "(common|database)";
+const shared = "(common|database|outside)";
 
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
@@ -15,7 +15,8 @@ module.exports = {
     },
     {
       name: "shared-never-imports-features",
-      comment: "common/ and database/ serve every feature, so they know none.",
+      comment:
+        "common/, database/ and outside/ serve every feature, so they know none.",
       severity: "error",
       from: { path: `^src/${shared}/` },
       to: { path: `^src/(?!${shared}/)[^/]+/` },

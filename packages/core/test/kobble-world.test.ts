@@ -157,6 +157,7 @@ test("the products' situations are offered together, in the order of their keys"
       ["everyday", "orders"],
       ["first-visit", "orders"],
       ["monthly-buyers", "orders"],
+      ["sold-out", "orders"],
     ],
   );
   assert.equal(situations.first(), "everyday");

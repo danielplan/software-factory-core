@@ -2,7 +2,16 @@
 // missing: the stand-ins the factory switched on (and the
 // made-up sign-in some offer), and the real AI (#649, #608).
 
-import type { Available } from "@software-factory/core";
+import { join } from "node:path";
+
+import {
+  type Available,
+  FACTORY_FOLDER,
+  loadFactory,
+  Situations,
+} from "@software-factory/core";
+
+import { realAiFile } from "../../../outside/closed-copy.ts";
 
 import { realAiOf, standInsOf, tryItOf, type Started } from "./copy-servers.ts";
 
@@ -46,10 +55,9 @@ function signInLine(signIn?: { user: string; password: string }): string {
   ].join("\n  ");
 }
 
-// The real AI of the products that have it, said for the step: the AI is
-// used for real, in a situation made for the feature (#649); "{copy}" in
-// what a product says is the copy's folder. "" when the step has none
-// running.
+// The real AI of the products that can have it: made up in a copy unless it
+// is what is tried (decision 0993); "{copy}" in what a product says is the
+// copy's folder. "" when the step has none running.
 export function realAiSection(
   copy: string,
   available: Available,
@@ -63,10 +71,22 @@ export function realAiSection(
       `- **${one.name}** (\`${one.id}\`): ${filled(one.about)}\n  Bring it into a situation: ${filled(one.how)}`,
   );
   return `
-The real AI is there in these products, with no stand-in, for a card that touches the AI:
+The AI is made up in your copy too. Only when how the AI behaves is what the card is about, switch the real one on for this copy: create \`${realAiFile(copy)}\`, then restart the product. A made-up answer proves nothing about the real AI. It can be had in:
 
 ${lines.join("\n")}
 `;
+}
+
+// The situations the products have, in one line. "" when none.
+export function situationsLine(copy: string, available: Available): string {
+  const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
+  if ("problem" in loaded) return "";
+  const names = new Situations(() => loaded.products)
+    .names()
+    .map((one) => one.key.replaceAll("-", " "));
+  return names.length === 0
+    ? ""
+    : `\nYou can start with: ${names.join(", ")}.\n`;
 }
 
 // For the products that declare how a situation is made (`tryIt`): what
@@ -83,7 +103,7 @@ export function tryItSection(
   );
   return `
 The owner can press Try it on the card: the factory starts the card's version in a copy and makes a situation there.
-You may give \`done\` an \`open\` (a page's path) and a \`set_up\` (the situation, in these words):
+You may give \`done\` an \`open\` (a page's path) and a \`set_up\` (the situation, in these words; add \`real AI\` when how the AI behaves is what is tried):
 
 ${lines.join("\n")}
 `;

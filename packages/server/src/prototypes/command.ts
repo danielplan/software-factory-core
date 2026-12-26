@@ -30,6 +30,7 @@ import {
 } from "./copies.ts";
 import { versionWorkspace } from "./workspace.ts";
 import { bringPackages } from "./packages.ts";
+import { prototypeEnv } from "../outside/closed-copy.ts";
 
 export const PROTOTYPE_USAGE = `software-factory prototype <number> [options]
                                              start (or restart) the card's prototype in its own
@@ -244,7 +245,7 @@ function runIn(
     cwd: copy.folder,
     shell: true,
     stdio,
-    env: { ...process.env, ...copy.env },
+    env: prototypeEnv(process.env, copy.folder, copy.env),
   });
   if (result.error) throw result.error;
   return result.status ?? 1;

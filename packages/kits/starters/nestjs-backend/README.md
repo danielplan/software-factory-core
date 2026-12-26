@@ -27,9 +27,17 @@ A folder in `src/` with its module, controller, service, repository and rules (a
 - **Refusals:** `throw new AppError(code, params?)` with a code from `src/common/error-codes.ts` (a new meaning, a new code), then `npm run codes:export` and commit `error-codes.json`, the list the apps translate. Every refusal answers `{ error, message, params?, fields? }`.
 - **The made-up world:** each new table goes into every situation in `prototype-world/` (see below).
 
+## Outside services
+
+Everything outside this computer that the backend uses (email, payments, an AI service) has one file in `src/outside/`: the real one and its made-up twin side by side, picked in `outside.module.ts`. `email.ts` is the example to copy. A feature imports `OutsideModule` and asks for `Email`.
+
+In the factory's prototypes and trial copies the twin is used, and nothing outside this computer can be reached at all. What would have been sent is on `/api/outside`, newest first; the real product has no such page.
+
 ## The made-up world
 
-`prototype-world/<key>.json` are the situations the factory's prototypes share (`name`, `about`, `clock`, `signed_in`, `tables`), written as this database's own tables. The product names the folder as its `world` in `product.json` and `npm run check:world` as its `checkWorld` command. `test/prototype-world.spec.ts` (in `npm test`) keeps every situation true to the schema: every table, no other, known columns, required values, references that point at a row; `npm run test:integration` also writes each situation into the test database. `test/world.ts` (`seed`) writes a situation into a database, for tests that start from one.
+`prototype-world/<key>.json` are the situations the factory's prototypes share (`name`, `about`, `clock`, `signed_in`, `tables`), written as this database's own tables. The product names the folder as its `world` in `product.json` and `npm run check:world` as its `checkWorld` command. `test/prototype-world.spec.ts` (in `npm test`) keeps every situation true to the schema: every table, no other, known columns, required values, references that point at a row; `npm run test:integration` also writes each situation into the test database. `seed` (`src/database/situations.ts`) writes a situation into a database, for tests that start from one.
+
+`npm run situation -- normal-day` replaces the running trial copy's data with a situation (the address as a second word when it is not on `PORT`). The real product refuses.
 
 ## Checks
 

@@ -146,12 +146,12 @@ export const productSchema = z.object({
         .optional(),
     })
     .optional(),
-  // The real AI, where its working copy reaches one without a key of its
-  // own (the computer's signed-in `claude`): `about` says which AI the copy
+  // The real AI can be had in its working copy without a key of its own
+  // (the computer's signed-in `claude`): `about` says which AI the copy
   // uses and what it reaches, `how` how to bring it into a situation that
-  // shows the feature (what to make first, where to talk to it). The
-  // feature check names both in its prompt and uses the real AI for a card
-  // that touches it, instead of calling the card limited.
+  // shows the feature (what to make first, where to talk to it). The AI is
+  // made up in a copy unless how it behaves is what is tried: then it is
+  // switched on for that one copy (decision 0993).
   realAi: z
     .object({
       about: z.string().min(1),

@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   integer,
   pgTable,
@@ -9,10 +12,12 @@ import {
 import {
   asValues,
   insertOrder,
-  problemsIn,
+  seed,
+  situationsIn,
   tablesOf,
   type Situation,
-} from "./world.js";
+} from "../src/database/situations.js";
+import { problemsIn } from "./world.js";
 
 // The made-up world's check and its writing order, on made-up tables.
 const customers = pgTable("customers", {
@@ -89,4 +94,23 @@ test("a row is given to Drizzle by its keys, with dates as dates", () => {
       joinedAt: new Date("2026-01-05T09:00:00.000Z"),
     },
   );
+});
+
+test("the situations are read in the order of their names", () => {
+  const folder = mkdtempSync(join(tmpdir(), "world-"));
+  for (const name of ["sold-out", "first-visit"])
+    writeFileSync(join(folder, `${name}.json`), JSON.stringify(situation({})));
+  assert.deepEqual(
+    situationsIn(folder).map((one) => one.key),
+    ["first-visit", "sold-out"],
+  );
+});
+
+test("a table the situation leaves empty is not written", async () => {
+  const written: unknown[] = [];
+  const db = {
+    insert: () => ({ values: async (rows: unknown) => written.push(rows) }),
+  } as never;
+  await seed(db, situation({ orders: [] }), tables);
+  assert.deepEqual(written, []);
 });
