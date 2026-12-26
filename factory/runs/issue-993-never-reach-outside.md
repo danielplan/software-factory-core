@@ -6,7 +6,7 @@ The pending question of 2026-12-25 is answered by the plan's Testing section: ha
 
 ## Done
 
-1. Guard: `packages/server/src/outside/guard.mjs` (preload) and `closed-copy.ts` (env; prototype env filter; real-AI file `factory/scratch/real-ai`), wired in `prototypes/command.ts`, `mode-process.ts`, `builder/copy-servers.ts`, `try-it/run.ts`. Test `server/test/closed-copy.test.ts`.
+1. Guard: `packages/server/src/outside/guard.ts` (preload) and `closed-copy.ts` (env; prototype env filter; real-AI file `factory/scratch/real-ai`), wired in `prototypes/command.ts`, `mode-process.ts`, `builder/copy-servers.ts`, `try-it/run.ts`. Test `server/test/closed-copy.test.ts`.
 2. Backend starter: `src/outside/`, `src/database/situations.ts` + `situation.controller.ts`, `npm run situation`; kit library row Nodemailer.
 3. Try-out (step 2), passed first time.
 
@@ -21,8 +21,16 @@ Four fresh subagents (not the real Bolt), the card's one sentence only. Today's 
 - Prettier from the root differs from the starter's: check the starter with its own `npm run format:check`.
 - `test:file` with many copy test files in one process makes port clashes; each file alone passes.
 
-## Next
+## Also done
 
-- `tryIt` for new backends (`create-products.ts`), the line in the first message ("You can start with: …"), AI switch for Doodle (`run_app`) and the check's words (`copy-stand-ins.ts`), `realAi` field's words.
-- Web and phone starters, the example company (`examples/acme`): one situation, one made-up email.
-- Take the stand-ins paragraph out of the three kits' lessons; docs; a decision record.
+4. `tryIt` for new backends, "You can start with: …" for Build and Try it, the AI switch (check's words, Try it, Doodle's `run_app` `realAi`).
+5. The example company (made-up email, "sold out"), the stand-in paragraphs out of the three kits' lessons, docs, decision 0993. Web and phone starters: unchanged, their pretend backends already have the situations.
+
+## Seen with the real Doodle (copy's Kobble, restarted on this code)
+
+- "Email customers a confirmation": built a made-up email without being told to (picture).
+- A talking garden coach: switched the real AI on for that copy and asked it a real question (picture).
+
+## Trap
+
+The release build compiles only TypeScript: the guard is `guard.ts`, not `.mjs`.
