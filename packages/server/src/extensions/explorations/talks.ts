@@ -11,6 +11,7 @@ import type { Claude, KobbleStore, Refusal } from "@software-factory/core";
 
 import { OPENING } from "./opening.ts";
 import { InWindow, WINDOW_START } from "./in-window.ts";
+import { ownPagesNow } from "./doodle-files.ts";
 import { doodleInstructions, rightsFor, turnPrompt } from "./turn-prompt.ts";
 import type { CardSources } from "./talk-card.ts";
 import { boardToolsOf } from "./talk-tools-of.ts";
@@ -299,6 +300,7 @@ export class ExplorationTalks {
         making: this.maker?.making(id) ?? [],
         notStarting: this.maker?.notStarting?.(id) ?? [],
         situations: situationsNote(this.options.worlds.situationsOf(id)),
+        ourWay: ownPagesNow(this.options.root ?? ""),
         ...(spokenIn ? { spokenIn } : {}),
       },
     );

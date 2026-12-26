@@ -178,3 +178,32 @@ on X-2.
 5. **After sending.** ![board](issue-985-check3-sent-board.png)
 6. **Misbehaving cards.** ![broken](issue-985-check3-broken.png)
 7. **Phone, German.** ![phone](issue-985-check3-de-phone.png)
+
+## Feature check, round 4 (2026-12-26): the owner's three tries, and more
+
+All three work by hand: a card's earlier version, typing in the plan, adding a
+picture. Also seen: two versions back and forward, putting away and bringing
+back, dropping and pasting a picture, "Show me" on a phone, a question from
+building going back to the same card (#49).
+
+Fixed while checking: a talk already under way did not follow a line newly
+written in `our-way.md` (seen twice). The team's own pages now go with every
+turn of Doodle's (`ownPagesNow`, `doodle-files.ts`); seen followed afterwards.
+
+Made in the demo project: X-7 and X-9, #49 moved to To do.
+
+Not seen live: the Expert unable to run (an oversized project file did not stop
+it), sending with the board out of reach.
+
+Later: a picture added with **Add** lands where the pointer is, on top of a
+card (the placing code is unchanged from main).
+
+### Journeys (round 4)
+
+1. **Change a card and go back.** ![earlier](issue-985-check4-version-before.png)
+2. **Type in the plan, reload, ask Doodle.** ![plan](issue-985-check4-plan-typed.png) ![used](issue-985-check4-plan-used.png)
+3. **Add, drop, paste a picture, reload.** ![pictures](issue-985-check4-drop-paste.png)
+4. **Put away and bring back.** ![shown](issue-985-check4-shown.png)
+5. **Phone.** ![show me](issue-985-check4-show-me.png)
+6. **A question from building.** ![question](issue-985-check4-question.png)
+7. **A line in our-way.md.** ![before the fix](issue-985-check4-our-way-old.png) ![after](issue-985-check4-our-way-fixed.png)

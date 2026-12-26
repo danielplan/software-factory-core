@@ -21,3 +21,17 @@ const TOOL_NAMES = [
 
 export const doodleInstructionFiles = (factory: string): string =>
   `${TOOL_NAMES}\n\n${instructionsOf(doodleFiles(factory))}`;
+
+// The team's own pages as they are now, for every turn: the instructions stay
+// as they were when a talk started, so a line written since goes here.
+export function ownPagesNow(factory: string): string[] {
+  const own = doodleFiles(factory).filter(
+    (one) => one.own && one.name.endsWith(".md"),
+  );
+  if (own.length === 0) return [];
+  return [
+    "",
+    "(The team's own files, as they are now. They win over what you read before:",
+    `${instructionsOf(own)})`,
+  ];
+}

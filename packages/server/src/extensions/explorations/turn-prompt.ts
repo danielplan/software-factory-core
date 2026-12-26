@@ -36,10 +36,11 @@ export function turnPrompt(
     making: string[];
     notStarting: string[];
     situations: string;
+    ourWay: string[];
     spokenIn?: string;
   },
 ): string {
-  const { making, notStarting, situations, spokenIn } = now;
+  const { making, notStarting, situations, ourWay, spokenIn } = now;
   const exploration = explorationOf(store, id);
   const heard = exploration.heard.map((one) => `- ${one.text}`);
   const { did, expert } = since;
@@ -57,6 +58,7 @@ export function turnPrompt(
     ...(heard.length > 0 ? ["What we heard:", ...heard] : []),
     ")",
     `(${planReading(store, id)})`,
+    ...ourWay,
     "",
     "(Think it through as your guide says, update the board and the plan, then answer in a line or two, always in words and after the work; a question goes in the question box, last.)",
     ...(spokenIn ? ["", VOICE_RULES] : []),

@@ -254,6 +254,7 @@ function explorationTurn(
           making: [],
           notStarting: [],
           situations: "",
+          ourWay: [],
         },
       ),
     });

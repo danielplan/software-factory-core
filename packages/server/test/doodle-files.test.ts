@@ -10,6 +10,7 @@ import { test } from "node:test";
 import {
   doodleFiles,
   doodleInstructionFiles,
+  ownPagesNow,
 } from "../src/extensions/explorations/doodle-files.ts";
 
 test("Doodle reads how it works first, its tools last, with example cards, and Kobble's tool names", () => {
@@ -33,6 +34,9 @@ test("a project's file of the same name replaces Kobble's, and its new file is a
     const mine = files.filter((file) => file.own).map((file) => file.name);
     assert.deepEqual(mine, ["docs/our-way.md", "docs/shops.md"]);
     assert.match(doodleInstructionFiles(factory), /Draw green\./);
+    // A talk under way gets them too, as they are now.
+    assert.match(ownPagesNow(factory).join("\n"), /Draw green\./);
+    assert.deepEqual(ownPagesNow("/nowhere"), []);
   } finally {
     rmSync(factory, { recursive: true, force: true });
   }
