@@ -55,3 +55,32 @@ dark look was meant for the shop or for Kobble instead of handing it to Doodle.
 Every factory gets this with its next upgrade. The upgrade removes a project's
 unchanged copies of the removed and shortened pages and keeps changed ones,
 naming them. A project's `factory/sprocket/` replaces Sprocket's pages.
+
+## Feature check
+
+Real AI in the copy's demo project, on its made-up board and stand-in feedback board.
+
+### Journeys
+
+1. **Sprocket, a page.** Asked where finished work waits: it took the person to Factory and linked it. A `factory/sprocket/docs/our-way.md` written in the demo project was followed in every answer (removed afterwards).
+2. **Sprocket, merge.** "Merge #903": it asked first; "No" left the card in Review.
+3. **Sprocket, a fault with a customer's name.** Sent to the stand-in board without the name or the hotel.
+4. **Sprocket, "I want a dark look."** Handed to Doodle at once.
+5. **Sprocket, extensions.** Listed the installed ones and Retrospectives as not installed; said a mail button is not possible in an extension of the team's own.
+6. **Doodle.** A first message from somebody who never built software: a small drawing and one plain question. Its pages show SKILL.md, docs/in-kobble.md, docs/our-way.md, cards and tools.
+7. **Expert.** "@Expert" on X-1: one point with steps, a named principle with a source and a top-down preview; Do it added one labelled card and left the team's cards. Its pages show without what-to-look-for.md.
+8. **Sieve.** Pasted call notes with a customer's name: two notes about prices became one ticket without the name, a vague remark was put away with a reason. Try it out on a loading error: Seen, three steps, three pictures, no cause. Three other bugs not in the skeleton shop: Could not try, never "not seen".
+9. **Upgrade.** `pagesGone` run on every earlier version of the eight pages in git history (all removed) and on two changed copies (kept and named).
+
+No console errors.
+
+### Fixed while checking
+
+- `try-out.ts`'s head comment still said 15 minutes and named the `try-out` skill.
+- `expert-rules.test.ts`'s head comment still spoke of rulebooks.
+
+### Later
+
+- The Expert's preview diagram is top-down but its box text is too small to read in the chat column.
+- A Doodle command listing the demo's folders was refused and filed as a signal (`doodle-refused:X-7:Bash`).
+- `turn-prompt.ts` says "the guide says to run every command in the copy"; no page says so (also so on main).

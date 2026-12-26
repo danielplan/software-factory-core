@@ -7,9 +7,8 @@ import {
 } from "../src/extensions/explorations/expert-rules.ts";
 import { pointProblem } from "../src/extensions/explorations/expert-prompt.ts";
 
-// What the Expert's points rest on: an established principle, an example
-// rule from its rulebooks (named by id) or one it brings with its words and
-// a page to read it up; a prototype is never named by its letter.
+// What the Expert's points rest on: an established principle it brings with
+// its words and a page to read it up; a prototype is never named by its letter.
 
 const FITTS = {
   name: "Fitts's law",
