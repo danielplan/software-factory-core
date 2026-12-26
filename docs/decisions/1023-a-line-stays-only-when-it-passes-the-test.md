@@ -24,7 +24,8 @@ other. Which lines belong there?
 
 Chosen: the second. A line an agent reads in Build and Try it stays only when
 the agent can't know it by itself, or when breaking it does real harm. This
-holds for the pages and for what the builder's code tells a session.
+holds for the pages and for what the builder's code tells a session. It holds
+the same way for Doodle, the Expert, Sieve and Sprocket (card 1024).
 
 What passes: what the card and the team agreed, facts about the copy, its
 products and stand-ins, protection (data, secrets, accounts, other cards,
@@ -39,5 +40,7 @@ needs. How to go about the work does not.
 
 ### Confirmation
 
+With the real AI and made-up data, the same cases ran before and after for
+Doodle, the Expert, Sieve and Sprocket (card 1024, its run page).
 `packages/skills/test/skills.test.ts` holds the lines against harm,
 `packages/server/test/pages-gone.test.ts` that nothing points to a gone page.

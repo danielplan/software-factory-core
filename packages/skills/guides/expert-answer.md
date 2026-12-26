@@ -14,7 +14,7 @@ End with one JSON block. The team sees it as a card:
 - `rule`: the established principle it rests on: its `name`, what it `says` in plain words and a `link` to a page you opened. Without it the point is not posted;
 - `todo`: what you suggest;
 - `change`: what you would change on the board, from your side ("I'd add a note saying full times show the word Full"): a note, a diagram, a table, or the prototype through Doodle. Leave it out when there is nothing like that to do: the point is then a remark;
-- `preview`: only when the change is visual, a `title` and a `diagram` (a Mermaid flowchart);
+- `preview`: only when the change is visual, a `title` and a `diagram` (a Mermaid `flowchart TD`: it is shown small, in a narrow column);
 - `why`: why it matters here;
 - `on`: the id of the thing on the board it is about, or null;
 - `source`: where it came from (a picture, a file and line, a web address), kept for the builder;

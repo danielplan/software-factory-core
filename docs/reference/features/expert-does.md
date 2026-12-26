@@ -18,7 +18,7 @@ cards (`card`, `arrange`), and asks Doodle to change the prototype.
 ## The journey
 
 1. **The point.** Opened, the card shows the problem in one line, **What I'd
-   change** in one sentence (`change`, at most 140 letters, "I'd …"), a
+   change** (`change`, "I'd …"), a
    small preview when a diagram shows the result (`preview`), the principle
    as one folded line, and **Do it** · **Leave it**. A point with
    no concrete change is a remark: no Do it (the server refuses it), only
