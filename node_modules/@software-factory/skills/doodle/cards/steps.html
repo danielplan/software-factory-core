@@ -1,4 +1,18 @@
-<div class="flow">
-  <b>Lea orders</b><i>→</i> <b class="new">The shop remembers</b><i>→</i>
-  <b>Next time, it's ready</b>
+<!-- Today and with the change: red is what goes wrong, green what works. -->
+<div class="stack">
+  <p>Sometimes the till loses the internet while somebody pays.</p>
+  <div>
+    <p class="muted">Today</p>
+    <div class="flow">
+      <b>Lea pays</b><i>→</i> <b>the till asks the bank</b><i>→</i>
+      <b class="bad">stops</b>
+    </div>
+  </div>
+  <div>
+    <p class="muted">New</p>
+    <div class="flow">
+      <b>Lea pays</b><i>→</i> <b class="good">the till notes it</b><i>→</i>
+      <b class="good">takes the money later</b>
+    </div>
+  </div>
 </div>

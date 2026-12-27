@@ -92,6 +92,9 @@ it.
   setup). While there are only a handful, that is all of them; after that, a
   small script picks them from `git diff` against the merge base with main.
   Chromium only.
+- **Where people's data goes is a test,** when the product has a security
+  policy and a privacy text: every outside address the policy allows is named
+  in the privacy text.
 
 ## What Kobble needs
 
@@ -106,4 +109,6 @@ it.
   `prototype/` only through the one dynamic `import()` in `main.tsx`, so the
   real build drops it (`check:prototypes`). The same pretend backend answers
   the tests and the click-throughs. What a browser cannot do is faked in the
-  prototype, never in the real app.
+  prototype, never in the real app. What a
+  prototype makes up in the product's own code says `prototype-only` beside
+  it.

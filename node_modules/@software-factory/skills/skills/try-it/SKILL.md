@@ -13,6 +13,12 @@ All tests have passed. Look at what they can't show.
 
 Of what must always work (the list in the product's `BLUEPRINT.md`), try the journeys the card touches, not all of them.
 
+Where the product's built version is checked before you look (`tryBuilt` in
+its `product.json`), a new page or a new kind of thing drawn in one that the
+check doesn't open is something to fix.
+
+Open again what was saved, on the real backend. When the change adds a way to see or send people's data, try it as somebody who may not.
+
 For a bug: is the cause corrected, or only covered up?
 
 Never replace the thing that was changed: then you only try your own pretend.

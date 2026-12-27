@@ -78,4 +78,6 @@ in progress survives navigation.
   `npm run prototype:live` runs it. The app reaches `prototype/` only through
   the one prototype switch, which a normal build leaves out
   (`check:prototypes`). What a phone can do and a browser cannot (background
-  location, the camera) is faked in the prototype, never in the real app.
+  location, the camera) is faked in the prototype, never in the real app. What a
+  prototype makes up in the product's own code says `prototype-only` beside
+  it.

@@ -10,7 +10,7 @@ An idea is what the team thinks would help one persona. It starts from a story t
 - **An own idea comes with its story, all guessed.** Nobody said it yet: every scene of its story is guessed, and the problem it breaks at is assumed. When a signal later shows a scene, it becomes seen.
 - **One problem per story.** The story breaks exactly once, at one problem of the idea's persona.
 - **In the persona's words.** The story is what the persona goes through, not what the product does. The problem is what goes wrong for them, not the missing feature.
-- **A version is the real product, with one change.** Never a mock-up beside it.
+- **A version is the real product, with one change.** Never a mock-up beside it. What a version makes up in the product's own code gets the comment `prototype-only`, so it cannot ship as it is.
 - **You propose, a person confirms.** What you write says it is yours; the team tries it, edits it, picks or throws it away.
 
 ## Writing the story behind an own idea

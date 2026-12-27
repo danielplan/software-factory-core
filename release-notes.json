@@ -1,6 +1,198 @@
 {
   "releases": [
     {
+      "version": "0.16.9",
+      "date": "2026-12-27",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Testing gets ready with one press.",
+            "text": "Press Start on the empty Testing page and Mimic starts each app, tries to get in and suggests who could use it. Only what is missing is left to you."
+          },
+          {
+            "kind": "New",
+            "title": "Ship can use the way you already deploy.",
+            "text": "Before your first version, press Start on the Shipping page and Parcel looks for a way your project already deploys. Say yes and you get a card that connects it to Ship; say no and everything stays as it is."
+          },
+          {
+            "kind": "Changed",
+            "title": "An exploration is a short talk.",
+            "text": "Doodle asks one question at a time, and the Expert comes in only when you ask, so their two buttons are gone. What Doodle remembered is a small note you can have it forget, and new drawings appear large on the board, joined by lines."
+          },
+          {
+            "kind": "Changed",
+            "title": "Tickets on Signals are simpler.",
+            "text": "A ticket shows its description, what Sieve would do and one button to fix, build or explore it. You can also send several bugs at once."
+          },
+          {
+            "kind": "Changed",
+            "title": "The number beside Signals is what waits for you.",
+            "text": "It now counts Sieve's open tickets and the signals not sorted yet, instead of everything. No signal is deleted."
+          },
+          {
+            "kind": "Changed",
+            "title": "The same trouble is reported only once.",
+            "text": "When a look back finds something already known from the last four weeks, it adds to that count instead of reporting it again. A small thing that happened once is only noted on its card."
+          },
+          {
+            "kind": "Changed",
+            "title": "An empty Signals page shows how to begin.",
+            "text": "A new project sees one calm card that says what you get there, with one main button to add the first signal. Sending Mimic in or connecting the live app is right below it."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Cards Doodle draws work again.",
+            "text": "Drawn cards stopped and lost their look in the released Kobble. They now run, look as drawn and answer when you press their buttons, including the ones already marked as broken."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A failed download no longer stops a merge.",
+            "text": "Kobble tries up to three times by itself, and the card is paused meanwhile. If it still fails, you read which server did not answer and can merge again with one press."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A stopped card says why in one sentence.",
+            "text": "When a merge, a build or a Try it stops without needing an answer from you, you see one clear sentence, with the details a press away. The answer box appears only when there is a real question."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Nothing left over from a card gets lost.",
+            "text": "A card with parts still to do stays open, and its history says what is left. A fault noticed on the side becomes its own card, and code a prototype only pretended with no longer slips through the tests."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A build no longer stops because it can't read its own card.",
+            "text": "Bolt and Mimic carry on with the card they were given when GitHub can't be reached. If they need another card they can't read, they ask you."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Testing si prepara con un clic.",
+            "text": "Premi il pulsante di avvio nella pagina Testing vuota: Mimic avvia ogni app, prova a entrare e suggerisce chi potrebbe usarla. A te resta solo quello che manca."
+          },
+          {
+            "kind": "New",
+            "title": "Ship può usare il modo in cui pubblichi già.",
+            "text": "Prima della prima versione, premi il pulsante di avvio nella pagina Shipping e Parcel cerca se il progetto ha già un modo per andare online. Se rispondi sì, ricevi una scheda che lo collega a Ship; se rispondi no, tutto resta com'è."
+          },
+          {
+            "kind": "Changed",
+            "title": "Un'esplorazione è una breve conversazione.",
+            "text": "Doodle fa una domanda alla volta e l'Expert interviene solo se lo chiedi, quindi i loro due pulsanti non ci sono più. Ciò che Doodle ha ricordato è una piccola nota che puoi fargli dimenticare, e i nuovi disegni appaiono in grande sulla lavagna, uniti da linee."
+          },
+          {
+            "kind": "Changed",
+            "title": "I ticket in Signals sono più semplici.",
+            "text": "Un ticket mostra la descrizione, cosa farebbe Sieve e un solo pulsante per correggere, costruire o esplorare. Puoi anche inviare più bug in una volta."
+          },
+          {
+            "kind": "Changed",
+            "title": "Il numero accanto a Signals è ciò che ti aspetta.",
+            "text": "Ora conta i ticket aperti di Sieve e i segnali non ancora ordinati, invece di tutto. Nessun segnale viene eliminato."
+          },
+          {
+            "kind": "Changed",
+            "title": "Lo stesso problema viene segnalato una volta sola.",
+            "text": "Quando uno sguardo indietro trova qualcosa di già noto nelle ultime quattro settimane, lo aggiunge a quel conteggio invece di segnalarlo di nuovo. Una piccola cosa successa una volta sola viene solo annotata sulla sua scheda."
+          },
+          {
+            "kind": "Changed",
+            "title": "Una pagina Signals vuota mostra come iniziare.",
+            "text": "Un nuovo progetto vede un'unica scheda che spiega cosa troverai lì, con un pulsante principale per aggiungere il primo segnale. Subito sotto puoi mandare Mimic o collegare l'app online."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le schede disegnate da Doodle funzionano di nuovo.",
+            "text": "Nella versione pubblicata di Kobble le schede disegnate si fermavano e perdevano il loro aspetto. Ora funzionano, appaiono come sono state disegnate e i loro pulsanti rispondono, anche in quelle già segnate come guaste."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Un download non riuscito non ferma più un merge.",
+            "text": "Kobble prova da solo fino a tre volte e intanto la scheda è in pausa. Se non riesce comunque, leggi quale server non ha risposto e puoi ripetere il merge con un clic."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una scheda ferma dice perché in una frase.",
+            "text": "Quando un merge, una costruzione o una prova si ferma senza aver bisogno di una tua risposta, vedi una frase chiara, con i dettagli a un clic di distanza. Il campo per rispondere appare solo quando c'è una vera domanda."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ciò che resta di una scheda non va più perso.",
+            "text": "Una scheda con parti ancora da fare resta aperta e la sua cronologia dice cosa manca. Un difetto notato di passaggio diventa una scheda a sé, e il codice che un prototipo usava solo per finta non sfugge più ai test."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una costruzione non si ferma più perché non riesce a leggere la propria scheda.",
+            "text": "Bolt e Mimic proseguono con la scheda ricevuta quando GitHub non è raggiungibile. Se serve un'altra scheda che non riescono a leggere, te lo chiedono."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Testing ist mit einem Klick startklar.",
+            "text": "Drück auf der leeren Testing-Seite auf Start: Mimic startet jede App, versucht hineinzukommen und schlägt vor, wer sie nutzen könnte. Für dich bleibt nur, was noch fehlt."
+          },
+          {
+            "kind": "New",
+            "title": "Ship kann nutzen, wie du schon veröffentlichst.",
+            "text": "Drück vor der ersten Version auf der Shipping-Seite auf Start, und Parcel sucht, wie dein Projekt schon online geht. Bei Ja bekommst du eine Karte, die das mit Ship verbindet; bei Nein bleibt alles, wie es ist."
+          },
+          {
+            "kind": "Changed",
+            "title": "Eine Erkundung ist ein kurzes Gespräch.",
+            "text": "Doodle stellt eine Frage nach der anderen, und der Expert kommt nur dazu, wenn du darum bittest; die beiden Knöpfe dafür gibt es nicht mehr. Was Doodle sich gemerkt hat, steht in einer kleinen Notiz, die du vergessen lassen kannst, und neue Zeichnungen erscheinen groß auf dem Board, mit Linien verbunden."
+          },
+          {
+            "kind": "Changed",
+            "title": "Tickets auf Signals sind einfacher.",
+            "text": "Ein Ticket zeigt seine Beschreibung, was Sieve tun würde, und einen Knopf zum Beheben, Bauen oder Erkunden. Du kannst auch mehrere Fehler auf einmal losschicken."
+          },
+          {
+            "kind": "Changed",
+            "title": "Die Zahl neben Signals zeigt, was auf dich wartet.",
+            "text": "Sie zählt jetzt die offenen Tickets von Sieve und die noch nicht sortierten Signale statt alles. Kein Signal wird gelöscht."
+          },
+          {
+            "kind": "Changed",
+            "title": "Dasselbe Problem wird nur einmal gemeldet.",
+            "text": "Findet ein Rückblick etwas, das aus den letzten vier Wochen schon bekannt ist, zählt er es dort mit, statt es neu zu melden. Eine Kleinigkeit, die nur einmal vorkam, wird nur auf ihrer Karte vermerkt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Eine leere Signals-Seite zeigt, wie es losgeht.",
+            "text": "Ein neues Projekt sieht eine ruhige Karte, die sagt, was du dort bekommst, mit einem Hauptknopf für das erste Signal. Gleich darunter kannst du Mimic losschicken oder die Live-App verbinden."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Von Doodle gezeichnete Karten funktionieren wieder.",
+            "text": "Im veröffentlichten Kobble blieben gezeichnete Karten stehen und verloren ihr Aussehen. Jetzt laufen sie, sehen aus wie gezeichnet und ihre Knöpfe reagieren, auch bei Karten, die schon als kaputt markiert waren."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein fehlgeschlagener Download stoppt keinen Merge mehr.",
+            "text": "Kobble versucht es von selbst bis zu dreimal, die Karte pausiert so lange. Klappt es trotzdem nicht, liest du, welcher Server nicht geantwortet hat, und kannst den Merge mit einem Klick wiederholen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Eine gestoppte Karte sagt in einem Satz, warum.",
+            "text": "Stoppt ein Merge, ein Bau oder ein Ausprobieren, ohne dass eine Antwort von dir nötig ist, siehst du einen klaren Satz und die Details mit einem Klick. Das Antwortfeld erscheint nur bei einer echten Frage."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Was von einer Karte übrig bleibt, geht nicht mehr verloren.",
+            "text": "Eine Karte mit offenen Teilen bleibt offen, und ihr Verlauf sagt, was noch fehlt. Ein nebenbei bemerkter Fehler wird eine eigene Karte, und Code, mit dem ein Prototyp nur so getan hat, rutscht nicht mehr durch die Tests."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein Bau stoppt nicht mehr, weil er seine eigene Karte nicht lesen kann.",
+            "text": "Bolt und Mimic arbeiten mit der Karte weiter, die sie bekommen haben, wenn GitHub nicht erreichbar ist. Brauchen sie eine andere Karte, die sie nicht lesen können, fragen sie dich."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.16.8",
       "date": "2026-12-26",
       "notes": {

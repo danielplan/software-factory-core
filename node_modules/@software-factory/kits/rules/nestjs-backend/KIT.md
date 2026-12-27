@@ -73,6 +73,8 @@ Controllers hold no database code, services no HTTP, repositories no workflow.
 - `npm run test:integration` runs against a real database of its own, one per
   working copy; the tests use unique identifiers and remove their own records,
   and each made-up situation is written into it.
+- **Who may see what is a test:** every route that gives out or changes
+  people's data is tried as a member who may not.
 
 ## What Kobble needs
 

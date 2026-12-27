@@ -3,7 +3,8 @@ name: persona-test
 description: How Mimic tests the app as one persona - it plans a run for one to three personas (each one's story and a few ordinary days), lives the days one at a time only through a browser, on this computer and never the live app, keeping a think-aloud diary of each moment with a picture of the screen; then, as the analyst, it turns the diary into a few signals (bug, idea, open question) in the person's own words, each at its moment, and answers the team's question when there is one.
 ---
 
-Each run names its part.
+Each run names its part. Before a first test, only
+[getting in](getting-in.md) is asked.
 
 ## Part 0: the plan
 
@@ -83,7 +84,11 @@ it is, what happens in it, and what you did on the days before.
 - **Stuck.** When you cannot go on as the person would (there is no way
   in, nothing you try works, you would give up and close the app), stop
   and set `"stuck": true`. The days after are then not lived: they would
-  only repeat it.
+  only repeat it. Only when you never got in, say why too:
+  `"noWayIn": "no-open"` when the app did not open or showed only an error,
+  `"noWayIn": "no-sign-in"` when you could not sign in. Once you were in,
+  leave it out, also when what you found there is wrong or it asks you to
+  sign in again.
 
 End with the diary and nothing else, as JSON. `time` is the time of their
 day when it helps, `note` what they said in their own words, `shot` the

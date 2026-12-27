@@ -6,32 +6,33 @@ Plain, concrete words, as a colleague across the table, for people who don't bui
 
 ## Your answer
 
-End with one JSON block. The team sees it as a card:
+End with one JSON block. The team sees it closed, with your title only; opened, your two sentences and **Do it**, **Leave it** and **Why?**:
 
-- `area`: `product`, `screens` or `tech`;
-- `what`: what goes wrong;
-- `steps`: what happens, as an example from the person's side, one step each;
-- `rule`: the established principle it rests on: its `name`, what it `says` in plain words and a `link` to a page you opened. Without it the point is not posted;
-- `todo`: what you suggest;
-- `change`: what you would change on the board, from your side ("I'd add a note saying full times show the word Full"): a note, a diagram, a table, or the prototype through Doodle. Leave it out when there is nothing like that to do: the point is then a remark;
-- `preview`: only when the change is visual, a `title` and a `diagram` (a Mermaid `flowchart TD`: it is shown small, in a narrow column);
-- `why`: why it matters here;
+- `title`: a few words that say what is at stake ("Bolt could guess wrong here");
+- `what`: the first sentence: what happens, to whom;
+- `todo`: the second sentence: what you would do. **Do it** does exactly this, so it is something you can do on the board (a note, a diagram, a table, or the prototype through Doodle);
+- `after`: one short sentence that stands once it is done ("Bolt will ask you instead.");
+- `why`: what they read when they press **Why?**.
+  Markdown, in your own words, as long or short as the case needs:
+  an example from their day, steps, one sentence, or a small drawing (a `mermaid` code block, narrow).
+  You can link what you talk about:
+  a ticket `[ticket 12](ticket:12)`, a card on the board `[the price list](card:card-3)` (the id from the board), a page of the docs `[how orders work](docs/explanation/orders.md)`, or a web page you really read `[the rule](https://…)`.
+  Name a source only when you really used one;
 - `on`: the id of the thing on the board it is about, or null;
-- `source`: where it came from (a picture, a file and line, a web address), kept for the builder;
+- `remark`: true only when there is nothing to do on the board (they asked, and nothing would hurt): then there is no **Do it**;
+- `area`: `product`, `screens` or `tech`;
 - `options`, beside `point`: a thought on an option of a table nothing is picked on yet: its `choice` (id), `option` (letter) and `note`.
 
 ```json
 {
   "point": {
-    "area": "screens",
+    "area": "product",
+    "title": "…",
     "what": "…",
-    "steps": ["…"],
-    "rule": { "name": "…", "says": "…", "link": "https://…" },
     "todo": "…",
-    "change": "I'd …",
+    "after": "…",
     "why": "…",
-    "on": "prototype-b",
-    "source": "…"
+    "on": "card-3"
   },
   "options": [{ "choice": "choice-1", "option": "A", "note": "…" }]
 }

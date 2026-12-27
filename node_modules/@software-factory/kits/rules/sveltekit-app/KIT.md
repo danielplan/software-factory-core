@@ -61,6 +61,11 @@ A page's own pieces stand next to its route, what several pages share in
   setup). While there are only a handful, that is all of them; after that, a
   small script picks them from `git diff` against the merge base with main.
   Chromium only.
+- **Who may see what is a test:** every load function, action and endpoint
+  that gives out or changes people's data is tried as a member who may not.
+- **Where people's data goes is a test,** when the product has a security
+  policy and a privacy text: every outside address the policy allows is named
+  in the privacy text.
 
 ## What Kobble needs
 

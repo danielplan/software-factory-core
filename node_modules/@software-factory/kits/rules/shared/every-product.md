@@ -20,6 +20,16 @@ A product's own `BLUEPRINT.md`, and the team's conventions in
   until it is done: build it into the shared button, from the promise its click
   returns.
 
+## One home for each fact
+
+- Values, names and lists: the code. What people see and do: the feature's
+  page. What must stay true: `BLUEPRINT.md`. Why it was chosen: a decision.
+  Other places link there.
+- A comment explains the code beside it, not another screen or page.
+- What isn't built is a card, or stands under "Not built yet".
+- When the code breaks a rule on a page, the rule isn't rewritten to fit: that
+  is a finding.
+
 ## Checks
 
 - `verify`, named in `product.json`, runs every check of the product and must
