@@ -1,6 +1,108 @@
 {
   "releases": [
     {
+      "version": "0.16.10",
+      "date": "2026-12-27",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "You always see where a hand-off went.",
+            "text": "When Sprocket or Doodle hands something to Bolt, a card with Bolt's face says where it went and lets you open it. Sprocket's window stays open after you send a plan from it."
+          },
+          {
+            "kind": "New",
+            "title": "Errors of Kobble itself come into Signals.",
+            "text": "If you work on Kobble itself, a broken card or page now turns up among the new signals by itself. The same error counts up instead of coming again; in other projects nothing is added."
+          },
+          {
+            "kind": "Changed",
+            "title": "Kobble restarts only for a new version of itself.",
+            "text": "Updating a project that only moves to a newer Kobble now restarts that project's products and nothing else. The reason for every restart is written to restarts.log in Kobble's home folder."
+          },
+          {
+            "kind": "Changed",
+            "title": "Buttons and fields line up.",
+            "text": "Buttons and fields side by side now have the same height across the app. A suggested answer has a frame and is marked Suggested."
+          },
+          {
+            "kind": "Fixed",
+            "title": "An update no longer cuts off work in another project.",
+            "text": "Kobble now waits until nothing is at work in any project before it starts again, and takes no new cards meanwhile. The sidebar of every project says what it is waiting for."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Sprocket and Doodle no longer wait on GitHub.",
+            "text": "Handing something off no longer keeps you waiting for GitHub to answer. Doodle also no longer claims that a hand-off worked or failed before that is known."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Vedi sempre dove è finito ciò che viene affidato.",
+            "text": "Quando Sprocket o Doodle affida qualcosa a Bolt, una scheda con il volto di Bolt dice dove è finito e ti permette di aprirlo. La finestra di Sprocket resta aperta dopo che hai inviato un piano da lì."
+          },
+          {
+            "kind": "New",
+            "title": "Gli errori di Kobble stesso arrivano in Signals.",
+            "text": "Se lavori su Kobble stesso, una scheda o una pagina che non funziona compare ora da sola tra i nuovi segnali. Lo stesso errore aumenta il conteggio invece di ripresentarsi; negli altri progetti non viene aggiunto nulla."
+          },
+          {
+            "kind": "Changed",
+            "title": "Kobble si riavvia solo per una sua nuova versione.",
+            "text": "Aggiornare un progetto che passa soltanto a un Kobble più recente ora riavvia i prodotti di quel progetto e nient'altro. Il motivo di ogni riavvio è scritto in restarts.log, nella cartella principale di Kobble."
+          },
+          {
+            "kind": "Changed",
+            "title": "Pulsanti e campi sono allineati.",
+            "text": "I pulsanti e i campi affiancati hanno ora la stessa altezza in tutta l'app. Una risposta suggerita ha una cornice ed è contrassegnata come suggerita."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Un aggiornamento non interrompe più il lavoro in un altro progetto.",
+            "text": "Kobble ora aspetta che non ci sia più nulla in lavorazione in nessun progetto prima di riavviarsi, e nel frattempo non prende nuove schede. La barra laterale di ogni progetto dice che cosa sta aspettando."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Sprocket e Doodle non aspettano più GitHub.",
+            "text": "Quando affidi qualcosa non devi più attendere la risposta di GitHub. Inoltre Doodle non afferma più che un passaggio è riuscito o fallito prima che si sappia."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Du siehst immer, wohin etwas übergeben wurde.",
+            "text": "Wenn Sprocket oder Doodle etwas an Bolt übergibt, zeigt eine Karte mit Bolts Gesicht, wohin es gegangen ist, und du kannst es dort öffnen. Sprockets Fenster bleibt offen, nachdem du daraus einen Plan abgeschickt hast."
+          },
+          {
+            "kind": "New",
+            "title": "Fehler von Kobble selbst kommen in Signals an.",
+            "text": "Wenn du an Kobble selbst arbeitest, erscheint eine kaputte Karte oder Seite jetzt von allein bei den neuen Signalen. Derselbe Fehler wird hochgezählt, statt noch einmal zu erscheinen; in anderen Projekten kommt nichts hinzu."
+          },
+          {
+            "kind": "Changed",
+            "title": "Kobble startet nur für eine neue eigene Version neu.",
+            "text": "Wird ein Projekt aktualisiert, das nur auf ein neueres Kobble wechselt, starten jetzt die Produkte dieses Projekts neu und sonst nichts. Der Grund für jeden Neustart steht in restarts.log in Kobbles Hauptordner."
+          },
+          {
+            "kind": "Changed",
+            "title": "Knöpfe und Felder passen zueinander.",
+            "text": "Knöpfe und Felder nebeneinander sind jetzt in der ganzen App gleich hoch. Eine vorgeschlagene Antwort hat einen Rahmen und ist als Vorschlag gekennzeichnet."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein Update unterbricht keine Arbeit in einem anderen Projekt mehr.",
+            "text": "Kobble wartet jetzt, bis in keinem Projekt mehr gearbeitet wird, bevor es neu startet, und nimmt so lange keine neuen Karten an. Die Seitenleiste jedes Projekts zeigt, worauf es wartet."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Sprocket und Doodle warten nicht mehr auf GitHub.",
+            "text": "Beim Übergeben musst du nicht mehr auf eine Antwort von GitHub warten. Doodle behauptet außerdem nicht mehr, eine Übergabe habe geklappt oder sei gescheitert, bevor das feststeht."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.16.9",
       "date": "2026-12-27",
       "notes": {
