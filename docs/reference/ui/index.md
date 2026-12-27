@@ -25,6 +25,9 @@ do next.
 
 ## Start here
 
+[Which one do I take?](which.md) leads from what you need to the part, and
+[together](together.md) shows the combinations to copy.
+
 Open the closest of [the screens to start from](screens.md), then the pages for
 what you are making.
 
@@ -44,6 +47,10 @@ file to copy. Open the ones for what you are making.
 - [Button](components/button.md): any press that does something.
 - [Row actions](components/row-actions.md): actions that repeat on every row or card of a list.
 - [Card](components/card.md): one thing among others: a signal, a piece of work, a persona.
+- [Settings card](components/settings-card.md): settings that belong together.
+- [Folding](components/folding.md): something put away, one press away.
+- [Tooltip](components/tooltip.md): a hint on hover.
+- [Slider](components/slider.md): an amount from a range.
 - [Status sign](components/status-sign.md): a thing is in a special state a person should notice.
 - [Side panel](components/side-panel.md): reading or answering one item while its list stays in view.
 - [Dialog](components/dialog.md): one short thing, then back to the page. Or a yes before something hard to take back.
@@ -68,3 +75,5 @@ file to copy. Open the ones for what you are making.
 
 Build it from these pieces and the variables, close to its nearest relative. A
 page is added here when the team says how it should look.
+
+[Other parts](other-parts.md) names the parts that have no page.
