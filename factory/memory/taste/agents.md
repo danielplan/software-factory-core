@@ -4,5 +4,6 @@
 - What an agent can measure or look up now, it finds out itself before planning work around it, so the team decides on facts.
 - A mistake agents keep making is prevented in the factory's own code where it can be, rather than by one more instruction, because an instruction can be skipped.
 - An agent that checks a change is told at the start which parts of the project it has to look at, so it doesn't have to guess and misses none.
+- An agent may start a throwaway thing it needs to check its work, such as a test database, and removes it afterwards, so the check really runs.
 - An agent may pause briefly without naming what it waits for, because a simple way that always works is worth the few seconds it can lose.
 - An agent's instructions say what is possible in how the project works, so it knows where to look, but don't push it to act on it before the need comes up.
