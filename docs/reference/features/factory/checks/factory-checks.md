@@ -93,6 +93,10 @@ they refuse is a red check like any other. A refused push says who refused it:
 
 A push that fails for any reason but the hooks is tried once more.
 
+Bolt and Mimic hear of a refused commit sooner. What they leave is committed
+when their turn ends; what the hooks refuse goes back to them once, in the same
+conversation, so it is fixed there and not at the pull request.
+
 ## Several cards at once
 
 An agent's session ends with its answer, with everything it started, so nothing

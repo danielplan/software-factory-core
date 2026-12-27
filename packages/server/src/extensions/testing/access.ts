@@ -267,7 +267,7 @@ export class AccessCheck {
         accessPrompt({ url, signIn, users: this.product(id)?.users ?? [] }),
         {
           guide: gettingInGuide(),
-          mcp: browserMcp(browser.url),
+          mcp: browserMcp(browser),
           timeLimitMs: APP_LIMIT_MS,
         },
       );

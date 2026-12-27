@@ -24,6 +24,11 @@ async function bodyOf(request: IncomingMessage): Promise<Said> {
   return JSON.parse(text || "{}") as Said;
 }
 
+const LISTED = [
+  { name: "browser_run_code_unsafe", description: "Run code." },
+  { name: "browser_click", description: "Click." },
+];
+
 // A pretend browser: it names itself in every answer, knows only the
 // sessions it opened, and never answers the tool "hang".
 async function pretend(number: number, ended: number[]): Promise<Running> {
@@ -50,9 +55,12 @@ async function pretend(number: number, ended: number[]): Promise<Running> {
       const answer = {
         jsonrpc: "2.0",
         id: said.id,
-        result: {
-          content: [{ type: "text", text: `browser ${String(number)}` }],
-        },
+        result:
+          said.method === "tools/list"
+            ? { tools: LISTED }
+            : {
+                content: [{ type: "text", text: `browser ${String(number)}` }],
+              },
       };
       response.end(`event: message\ndata: ${JSON.stringify(answer)}\n\n`);
     });
@@ -68,6 +76,31 @@ async function pretend(number: number, ended: number[]): Promise<Running> {
   const { port } = server.address() as AddressInfo;
   return { url: `http://127.0.0.1:${String(port)}/mcp`, close: end, kill: end };
 }
+
+test("the tools a call can run long in say how long one may take", async () => {
+  const browser = await limitedBrowser(() => pretend(1, []));
+  try {
+    const { id } = await call(browser.url, "", {
+      id: 1,
+      method: "initialize",
+    });
+    const { said } = await call(browser.url, id, {
+      id: 2,
+      method: "tools/list",
+    });
+    const data = /^data: (.+)$/m.exec(said)?.[1] ?? "";
+    const [script, click] = (
+      JSON.parse(data) as { result: { tools: { description: string }[] } }
+    ).result.tools;
+    assert.match(
+      script?.description ?? "",
+      /^Run code\.\n\nOne browser call may take 120 seconds at most/,
+    );
+    assert.equal(click?.description, "Click.");
+  } finally {
+    browser.close();
+  }
+});
 
 const tool = (id: number, name: string) => ({
   id,

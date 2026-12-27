@@ -21,6 +21,7 @@ import {
   usesRestrictedPermissions,
 } from "./codex-limits.ts";
 import type { RunOptions } from "./claude.ts";
+import { pictureHookTrust } from "./codex-picture-hook.ts";
 
 export type ActiveCodex = {
   server: CodexAppServer;
@@ -64,7 +65,7 @@ async function threadFor(
   const remembered = session?.resume
     ? (threads.get(session.id) ?? storedThread(session.id, options.env))
     : undefined;
-  const profile = restrictedProfile(executable, options);
+  const own = await ownSettings(server, executable, options);
   let sandbox = "workspace-write";
   if (options.readOnly) sandbox = "read-only";
   if (options.codexFullAccess) sandbox = "danger-full-access";
@@ -72,17 +73,36 @@ async function threadFor(
     ? await server.request("thread/resume", {
         threadId: remembered,
         excludeTurns: true,
-        ...profile,
+        ...own,
       })
     : await server.request("thread/start", {
         cwd: options.cwd,
         ...(options.model ? { model: options.model } : {}),
         approvalPolicy: "never",
-        ...(profile ?? { sandbox }),
+        ...("permissions" in own ? {} : { sandbox }),
+        ...own,
       });
   const thread = response.result?.thread as { id?: string } | undefined;
   if (!thread?.id) throw new Error("Codex did not return a thread id.");
   return thread.id;
+}
+
+// What a thread gets besides Codex's own: the limits of a restricted session,
+// and the trust in the factory's picture hook.
+async function ownSettings(
+  server: CodexAppServer,
+  executable: string,
+  options: RunOptions,
+) {
+  const profile = restrictedProfile(executable, options);
+  const config = {
+    ...profile?.config,
+    ...(await pictureHookTrust(server, options)),
+  };
+  return {
+    ...(profile ? { permissions: profile.permissions } : {}),
+    ...(Object.keys(config).length > 0 ? { config } : {}),
+  };
 }
 
 function turnWith(

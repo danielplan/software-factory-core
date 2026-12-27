@@ -8,7 +8,6 @@
 
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { type AddressInfo, createServer } from "node:net";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -18,6 +17,8 @@ import { type Launcher, resolveCommand } from "@software-factory/launcher";
 import { killTree } from "../processes.ts";
 import { NPX } from "../programs.ts";
 import { limitedBrowser, type Running } from "./browser-limit.ts";
+import { freePort } from "./free-port.ts";
+import { picturesHeld } from "./picture-wait.ts";
 import { REQUEST_WATCH } from "./request-watch.ts";
 import { shotsNamed } from "./shot-names.ts";
 
@@ -30,14 +31,25 @@ export type Browser = {
   url: string;
   close: () => void;
   look?: () => Promise<string | null>;
+  // Where a picture an agent opens is held until the browser is done.
+  pictureHold?: string;
 };
 
 // The browser as the MCP server a Claude Code session is started with. Its
 // tools come with their input rules in the prompt from the start: kept
 // behind Claude Code's tool search, an agent's first calls named the wrong
 // arguments and were refused (#441).
-export function browserMcp(url: string): Mcp {
-  return { name: "browser", url, headers: {}, alwaysLoad: true };
+export function browserMcp({
+  url,
+  pictureHold,
+}: Pick<Browser, "url" | "pictureHold">): Mcp {
+  return {
+    name: "browser",
+    url,
+    headers: {},
+    alwaysLoad: true,
+    ...(pictureHold ? { pictureHold } : {}),
+  };
 }
 
 // How a test wants its browser: the folder its screenshots go to, and the
@@ -142,14 +154,17 @@ export async function playwrightBrowser(
       `Tests need a browser (Playwright's MCP server, via npx ${PLAYWRIGHT_MCP}) and it did not start: ${error instanceof Error ? error.message : String(error)}.`,
     );
   }
-  const browser = {
-    url: limited.url,
-    look: limited.look,
-    close: () => {
-      limited.close();
-      removeOwn();
+  const browser = await picturesHeld(
+    {
+      url: limited.url,
+      look: limited.look,
+      close: () => {
+        limited.close();
+        removeOwn();
+      },
     },
-  };
+    cwd ?? "", // Always set: see withOwnFolder.
+  );
   return wish.namesIn && cwd
     ? await shotsNamed(browser, {
         root: cwd,
@@ -371,15 +386,4 @@ async function answering(url: string): Promise<void> {
     }
   }
   throw new Error("it did not answer within a minute");
-}
-
-// A port nobody uses now: the system picks one, and it is given back.
-async function freePort(): Promise<number> {
-  const probe = createServer();
-  await new Promise<void>((done, fail) => {
-    probe.once("error", fail).listen({ port: 0, host: "127.0.0.1" }, done);
-  });
-  const { port } = probe.address() as AddressInfo;
-  await new Promise((done) => probe.close(done));
-  return port;
 }

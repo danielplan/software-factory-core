@@ -87,15 +87,16 @@ export function pushProblem(refused: string, tried = false): string {
 }
 
 // After a turn: what the builder left, committed through the git hooks;
-// what they refused is told as activity.
+// what they refused is told as activity, and returned.
 export async function commitTurn(
   folder: string,
   card: { number: number; title: string },
   onActivity: (line: string) => void,
-): Promise<void> {
+): Promise<string | null> {
   const refused = await commitLeft(
     folder,
     `#${String(card.number)} ${card.title}`,
   );
   if (refused) onActivity(`The git hooks refused the commit: ${refused}`);
+  return refused;
 }

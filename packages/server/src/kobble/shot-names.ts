@@ -7,10 +7,11 @@
 // limit, saved no picture: its answer says that too, first, so the agent does
 // not try to open one.
 
-import { mkdirSync, statSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
 
 import { mcpProxy, type Passing } from "./mcp-proxy.ts";
+import { writtenAt } from "./picture-wait.ts";
 
 type Folders = {
   // The folder the browser runs in.
@@ -85,10 +86,6 @@ export function withNote(said: string, note: string): string {
       )
     : noted(said, note);
 }
-
-// When the file was last written; nothing when there is none.
-const writtenAt = (path: string) =>
-  statSync(path, { throwIfNoEntry: false })?.mtimeMs;
 
 // What the answer of a screenshot that was to be saved at the path says,
 // once the browser is done: `before` is when a file there was written.

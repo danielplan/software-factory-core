@@ -31,7 +31,7 @@ export async function converse(
     readOnly: true,
     tools: ["Read", "Grep", "Glob"],
     deny: ["Read(**/.env*)"],
-    mcp: browserMcp(browser.url),
+    mcp: browserMcp(browser),
     instructions: tryOutInstructions(),
     once: true,
   };

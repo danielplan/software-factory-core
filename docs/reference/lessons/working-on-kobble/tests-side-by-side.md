@@ -39,12 +39,12 @@
   once.** Each test file holds a few copy places; there were only twelve
   shares for the whole computer, and a full run failed in whole files with "No
   free copy places". Keep: a share is as small as the tests need, so the runs
-  of several cards fit side by side (`scripts/test-ports.ts`)
-  ([card 1028](../../../../factory/runs/issue-1028-shared-memory.md)).
-  Five runs still needed more shares than there are: a file that finds none
-  free now waits for one
-  ([card 1030](../../../../factory/runs/issue-1030.md),
-  [card 1017](../../../../factory/runs/issue-1017.md)).
+  of several cards fit side by side, and a test file waits for one when all are
+  taken (`scripts/test-ports.ts`)
+  ([card 1028](../../../../factory/runs/issue-1028-shared-memory.md),
+  [card 1030](../../../../factory/runs/issue-1030.md),
+  [card 1017](../../../../factory/runs/issue-1017.md),
+  [card 1091](../../../../factory/runs/issue-1091.md)).
 - **A wait counted in rounds is a time limit, and a short one.** The builder's
   tests waited 400 × 25 ms for the work to settle, others 5 seconds: enough
   alone, but with other cards testing at once (load near 30 on 12 cores) many

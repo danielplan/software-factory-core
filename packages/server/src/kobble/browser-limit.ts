@@ -2,11 +2,28 @@
 // stays silent (#842). Every tool call reaches it through the factory and
 // gets a limit: past it the call ends with a plain message, and the browser's
 // server is killed and started again. The kobold keeps its conversation with
-// it (the factory opens it again on the new server); the page is lost.
+// it (the factory opens it again on the new server); the page is lost. An
+// agent is told the limit before it starts: in the tools a call can run long
+// in, and by the builder's prompt (browserLimitNote).
 
 import { mcpProxy, type Passing } from "./mcp-proxy.ts";
 
 const CALL_LIMIT_MS = 2 * 60_000;
+
+// The tools whose calls run as long as what they are asked to do.
+const LONG_TOOLS = new Set([
+  "browser_evaluate",
+  "browser_run_code_unsafe",
+  "browser_wait_for",
+]);
+
+export function browserLimitNote(limitMs: number = CALL_LIMIT_MS): string {
+  return `One browser call may take ${seconds(limitMs)} at most: past that the browser is restarted and the open page is lost. Split longer work into several calls.`;
+}
+
+function seconds(ms: number): string {
+  return `${String(Math.ceil(ms / 1000))} seconds`;
+}
 
 // One browser server: `close` asks it to end, `kill` ends it and what it
 // started, answering or not.
@@ -35,6 +52,8 @@ export async function limitedBrowser(
       url: now.server.url,
       number: now.number,
     });
+    if (message.method === "tools/list")
+      return { ...passing, change: (said) => limitTold(said, limitMs) };
     return message.method === "tools/call" && message.id !== undefined
       ? { ...passing, ...browser.limited(now.number, message.id, limitMs) }
       : passing;
@@ -75,13 +94,31 @@ async function snapshotOf(
     }),
     signal: AbortSignal.timeout(limitMs),
   });
-  const said = await answer.text();
-  const json = /^data: (.*)$/m.exec(said)?.[1] ?? said;
-  const read = JSON.parse(json) as {
+  const read = JSON.parse(jsonOf(await answer.text())) as {
     result?: { content?: { text?: string }[] };
   };
   const text = read.result?.content?.map((one) => one.text ?? "").join("\n");
   return text ?? null;
+}
+
+// The message in an answer: an event of a stream, or plain JSON.
+function jsonOf(said: string): string {
+  return /^data: (.*)$/m.exec(said)?.[1] ?? said;
+}
+
+// The list of tools, with the limit said in those a call can run long in.
+function limitTold(said: string, limitMs: number): string {
+  const json = jsonOf(said);
+  let read: { result?: { tools?: { name: string; description?: string }[] } };
+  try {
+    read = JSON.parse(json) as typeof read;
+  } catch {
+    return said;
+  }
+  for (const tool of read.result?.tools ?? [])
+    if (LONG_TOOLS.has(tool.name))
+      tool.description = `${tool.description ?? ""}\n\n${browserLimitNote(limitMs)}`;
+  return said.replace(json, () => JSON.stringify(read));
 }
 
 function messageOf(body: Buffer): Message {
@@ -94,7 +131,7 @@ function messageOf(body: Buffer): Message {
 
 // The answer to a call that was given up on, as the browser's tools answer.
 function stopped(id: unknown, limitMs: number): string {
-  const text = `The browser stopped answering (no answer within ${String(Math.ceil(limitMs / 1000))} seconds), so Kobble restarted it. Open the page again and carry on; what was on it is lost.`;
+  const text = `The browser stopped answering (no answer within ${seconds(limitMs)}), so Kobble restarted it. Open the page again and carry on; what was on it is lost. ${browserLimitNote(limitMs)}`;
   return JSON.stringify({
     jsonrpc: "2.0",
     id,

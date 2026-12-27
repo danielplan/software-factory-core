@@ -43,9 +43,21 @@ const OWN_HEADERS = new Set([
   "keep-alive",
 ]);
 
-export async function mcpProxy(target: URL, on: On): Promise<McpProxy> {
+// A path the proxy answers itself, never passed on.
+export type Own = {
+  path: string;
+  answer: (body: Buffer) => Promise<string>;
+};
+
+export async function mcpProxy(
+  target: URL,
+  on: On,
+  own?: Own,
+): Promise<McpProxy> {
   const server = createServer((request, response) => {
-    void pass(target, on, request, response);
+    void (own && request.url === own.path
+      ? answerItself(own, request, response)
+      : pass(target, on, request, response));
   });
   await new Promise<void>((done) => {
     server.listen({ port: 0, host: "127.0.0.1" }, done);
@@ -60,6 +72,25 @@ export async function mcpProxy(target: URL, on: On): Promise<McpProxy> {
   };
 }
 
+async function bodyOf(request: IncomingMessage): Promise<Buffer> {
+  const pieces: Buffer[] = [];
+  for await (const piece of request) pieces.push(piece as Buffer);
+  return Buffer.concat(pieces);
+}
+
+async function answerItself(
+  own: Own,
+  request: IncomingMessage,
+  response: ServerResponse,
+): Promise<void> {
+  try {
+    response.end(await own.answer(await bodyOf(request)));
+  } catch {
+    response.writeHead(502);
+    response.end();
+  }
+}
+
 async function pass(
   target: URL,
   on: On,
@@ -68,9 +99,7 @@ async function pass(
 ): Promise<void> {
   let passing: Passing | undefined;
   try {
-    const pieces: Buffer[] = [];
-    for await (const piece of request) pieces.push(piece as Buffer);
-    passing = await on(Buffer.concat(pieces), headersOf(request));
+    passing = await on(await bodyOf(request), headersOf(request));
     await passTo(target, passing, request, response);
   } catch {
     givenUp(passing, response);

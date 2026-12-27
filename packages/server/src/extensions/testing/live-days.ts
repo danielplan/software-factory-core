@@ -121,7 +121,7 @@ async function liveDay(
       signIn,
     }),
     {
-      mcp: browserMcp(recorder.url),
+      mcp: browserMcp({ url: recorder.url }),
       onText: (text) => {
         const step = stepNumber(text);
         if (step) recorder.moment = first - 1 + step;

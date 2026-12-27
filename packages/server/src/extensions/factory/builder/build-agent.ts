@@ -99,7 +99,7 @@ export async function buildAgent(
         timeLimitMs: options.timeLimitMs ?? DEFAULT_TURN_LIMIT,
         host: options.codeHost,
         now: options.now?.() ?? new Date(),
-        browser: opened.browser ? browserMcp(opened.browser.url) : null,
+        browser: opened.browser ? browserMcp(opened.browser) : null,
         tools,
         phone: phone.mcp,
         beforeCommit: phone.note,

@@ -47,6 +47,19 @@ ${said || "(no comments yet)"}`;
 const listed = (files: string[]) =>
   files.map((file) => `- \`${file}\``).join("\n");
 
+// The turn's work could not be committed: fixed by the session that wrote it.
+export function hooksRefused(said: string): string {
+  return `## The git hooks refused your work
+
+The factory could not commit what you left. The hooks said:
+
+\`\`\`
+${said.trim()}
+\`\`\`
+
+Fix the cause (never skip the hooks, never loosen a check), then call \`done\` again, with everything you gave it before. The products may have stopped by now: you need none of them for this.`;
+}
+
 // The latest main was merged into the branch and clashed: settled first.
 export function clashPrompt(files: string[]): string {
   return `## First: bringing main in

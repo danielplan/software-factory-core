@@ -56,6 +56,14 @@
   browser's server answers as a stream of events, the time limit's answer is
   plain JSON
   ([card 852](../../../../factory/runs/issue-852-no-picture-saved.md)).
+- **A picture was opened before it was saved.** Agents ask for the screenshot
+  and the picture in one message. Claude Code runs a read-only MCP tool beside
+  `Read`, and Codex runs both from one script, so the file is not there yet.
+  Keep: the factory holds the opening in a hook
+  ([the factory's way](../../features/factory/checks/feature-check-browser.md)).
+  The hook cannot see the sibling call itself (Claude Code's transcript is not
+  written yet), so it asks the browser's proxy, which gives a call just made a
+  moment to arrive.
 - **A missing Chrome was found out on the first page, and the check passed
   unseen.** The MCP server counts as started once it answers, and opens
   Google Chrome only on the first page, so with no Chrome the agent's browser

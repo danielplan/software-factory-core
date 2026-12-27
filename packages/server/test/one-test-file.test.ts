@@ -33,7 +33,7 @@ function throwaway(t: TestContext): string {
   mkdirSync(inner, { recursive: true });
   writeFileSync(
     join(folder, "good.test.mjs"),
-    'import { test } from "node:test";\ntest("GOOD-ONE", () => {});\n',
+    'import { test } from "node:test";\ntest("GOOD-ONE", () => { console.log("PLACES " + process.env.KOBBLE_COPY_PLACES); });\n',
   );
   writeFileSync(
     join(inner, "bad.test.mjs"),
@@ -46,6 +46,9 @@ test("a named test file runs", (t) => {
   const run = testFile(join(throwaway(t), "good.test.mjs"));
   assert.equal(run.status, 0, run.stdout + run.stderr);
   assert.match(run.stdout, /GOOD-ONE/);
+  // In this test's own copy places, so it never waits for free ones.
+  const places = process.env.KOBBLE_COPY_PLACES ?? "";
+  assert.ok(run.stdout.includes(`PLACES ${places}\n`), run.stdout);
 });
 
 test("without a file it refuses, rather than running every file", () => {

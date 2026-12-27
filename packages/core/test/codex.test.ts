@@ -145,3 +145,57 @@ lines.on("line", (line) => {
     },
   });
 });
+
+test("Codex holds a picture back with the factory's own hook, trusted for this session", async () => {
+  const home = mkdtempSync(join(tmpdir(), "codex-hook-"));
+  const executable = join(home, "codex-fake");
+  const requests = join(home, "requests.jsonl");
+  writeFileSync(
+    executable,
+    `#!/usr/bin/env node
+const readline = require("node:readline");
+const hook = process.argv.find((arg) => arg.startsWith("hooks.PreToolUse="));
+const command = JSON.parse(hook.match(/command = ("(?:\\\\.|[^"])*")/)[1]);
+const say = (message) => process.stdout.write(JSON.stringify(message) + "\\n");
+readline.createInterface({ input: process.stdin }).on("line", (line) => {
+  const { id, method } = JSON.parse(line);
+  require("node:fs").appendFileSync(${JSON.stringify(requests)}, line + "\\n");
+  if (method === "initialize") say({ id, result: {} });
+  if (method === "hooks/list") say({ id, result: { data: [{ hooks: [
+    { key: "theirs", command, source: "project", currentHash: "no" },
+    { key: "ours", command, source: "sessionFlags", currentHash: "yes" },
+  ] }] } });
+  if (method === "thread/start") say({ id, result: { thread: { id: "one" } } });
+  if (method === "turn/start") {
+    say({ id, result: { turn: { id: "turn" } } });
+    say({ method: "turn/completed", params: { turn: { status: "completed" } } });
+  }
+});
+`,
+    { mode: 0o700 },
+  );
+  const result = await new Codex(executable).run({
+    cwd: home,
+    prompt: "Look",
+    readOnly: false,
+    mcp: {
+      name: "browser",
+      url: "http://127.0.0.1:1/mcp",
+      headers: {},
+      pictureHold: "http://127.0.0.1:1/hold-picture",
+    },
+    onActivity: () => undefined,
+  });
+  assert.equal(result.ok, true);
+  const started = readFileSync(requests, "utf8")
+    .trim()
+    .split("\n")
+    .map(
+      (line) =>
+        JSON.parse(line) as { method: string; params: { config?: unknown } },
+    )
+    .find((one) => one.method === "thread/start");
+  assert.deepEqual(started?.params.config, {
+    "hooks.state": { ours: { trusted_hash: "yes" } },
+  });
+});

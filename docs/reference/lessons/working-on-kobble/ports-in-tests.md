@@ -21,3 +21,11 @@
   full run met `EADDRINUSE`. Keep: a test that must name its port first asks
   `ownPorts()` (`packages/server/test/own-ports.ts`) for a free block
   ([card 813](../../../../factory/runs/issue-813-explorations-in-the-copy.md)).
+- **A stalled test process gives up on its own server.** Node gives each of
+  `localhost`'s addresses 250 ms to connect, and a busy computer stalls a test
+  longer: `fetch failed`, `ETIMEDOUT`, in a test that is right. Keep: every
+  test run waits longer (`scripts/test-setup.mjs`;
+  `packages/server/test/busy-connect.test.ts`).
+- **A test run inside a test uses its parent's copy places.** With its own it
+  waited for a free set while the outer test ran out of time. Keep:
+  `KOBBLE_TEST_PLACES` hands the places down (`scripts/test-setup.mjs`).
