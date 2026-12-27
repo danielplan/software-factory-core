@@ -8,5 +8,4 @@
 - When part of a check could not be run, its result says so in a plain line, so nobody takes it for a full check.
 - An agent may pause briefly without naming what it waits for, because a simple way that always works is worth the few seconds it can lose; long waits stay refused, since a sleeping agent misses what happens.
 - An agent that has to judge why something does not work is shown what the program itself wrote, so it doesn't have to guess.
-- A setting the factory makes for running a product in a working copy reaches the product's tests only when the product asks for it, so tests run as they do elsewhere without each product having to refuse it.
 - An agent's instructions say what is possible in how the project works, so it knows where to look, but don't push it to act on it before the need comes up.
