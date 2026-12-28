@@ -22,6 +22,7 @@ While it works, the talk shows what it is doing:
 
 - **Its file reader still opened the secrets** that its shell hid: the factory's token and the test keys. The same went for SSH keys and the GitHub sign-in. Those reads are now refused, also through a link.
 - **A script could delete the project's packed history.** That part is now read-only.
+- **Five demo tests failed on a Mac.** The demo check took two spellings of one folder for two folders, so it also refused to make cases in such a demo. Fixed.
 
 ## Tried
 
@@ -34,10 +35,10 @@ While it works, the talk shows what it is doing:
 - [x] An ordinary idea ("guests should be able to add a note to their order") was read and drawn, with nothing timed
 - [ ] Codex's own model, since the sandbox was tightened
     Its usage limit was still reached (until 2:55 PM). Ask Doodle on Codex to run a few commands and search the web.
-- [ ] The full test run
-    The factory runs it. Lint, types, format, unused code, the docs checks and the tests near the change pass.
+- [ ] The full test run, with the last fix in it
+    A full run on the Mac had 3,097 tests pass and 2 fail. Both pass now, run by themselves, with types and lint. The factory runs it all again.
 - [ ] macOS and Windows
-    They keep the old behaviour. The sandbox needs a Mac to be built and tried.
+    Doodle keeps the old behaviour there. The sandbox needs to be built and tried on a Mac.
 
 ## What else still gets through
 
@@ -52,5 +53,6 @@ While it works, the talk shows what it is doing:
 - Doodle can no longer use Docker, open windows on your desktop, or install programs for the whole computer.
 - A server started in the background stays running after the session ends. It did so without this change too ([#1232](https://github.com/danielplan/software-factory-core/issues/1232)).
 - The demo project now has a made-up slow script, `till/scripts/evening-totals.mjs`, and two or three new explorations.
+- **Some of my extra check runs may still be going** in this card's copy. I started them side by side by mistake, and auto mode did not let me stop them. They end by themselves, within about an hour. A failure by time-out in the next run could come from them.
 
 <!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%22%2C%22setUp%22%3A%22an%20exploration%20with%20the%20idea%20%5C%22Which%20part%20of%20starting%20the%20shop%20takes%20longest%3F%5C%22%20real%20AI%22%7D -->
