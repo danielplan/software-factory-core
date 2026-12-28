@@ -80,7 +80,7 @@ under the other:
   keep it up to date. `empty` is what shows when there is nothing.
 
 A page shows in the sidebar under Your team; a block can be added to Home
-(Arrange Home › Add a block). Both leave when the extension is removed. The
+(Home › Arrange › Add a widget). Both leave when the extension is removed. The
 ids `home`, `system`, `extensions`, `settings` and `connect` are Kobble's.
 What a page cannot do: show anything but text and lists, run code, or read a
 file outside its own folder. Say so on the card when the team asks for more.
@@ -93,8 +93,8 @@ the stages it comes after and before (Kobble's are `signals`, `explore`,
 `build`, `done`). A neighbour that is not installed is no problem. When two
 stages fit the same place the factory cannot tell which comes first, and
 Settings › Stages asks the team; the team can move any stage there. The
-loop on Home shows the stage in its place, with how many pieces of work are
-in it.
+loop on Home (a widget the team can add) shows the stage in its place, with
+how many pieces of work are in it.
 
 A stage can ask for **checks**: `"checks": [{ "id": "ticked", "name": "Every
 item is ticked off" }]`. The board's **card** is the piece of work, and for now

@@ -1,6 +1,198 @@
 {
   "releases": [
     {
+      "version": "0.16.12",
+      "date": "2026-12-28",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Home shows what needs you.",
+            "text": "It now has your open explorations, the factory's last 7 days and the last signals beside it. With Arrange, the team chooses the widgets, their order and their width."
+          },
+          {
+            "kind": "New",
+            "title": "Only your own browser presses the buttons.",
+            "text": "Other programs on the computer, an agent among them, can no longer press Kobble's buttons. Each browser asks once: press Connect at the top of the page. For another browser, or a server without a screen, `software-factory kobble page` prints a link."
+          },
+          {
+            "kind": "New",
+            "title": "The Expert asks one question at a time.",
+            "text": "What it noticed in a plan comes as a single question before the hand-off, and Hand off then only sends. You can also ask \"What does the Expert think?\" yourself, under Not sure?."
+          },
+          {
+            "kind": "New",
+            "title": "Checks that got heavy are repaired.",
+            "text": "Kobble measures how much memory and time each check takes. Bolt gets a check that became heavier with its card back once, and one that is heavy anyway becomes a card."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle answers what you say.",
+            "text": "Ask something back and Doodle answers in words first; the open question stays there to tap. Its answers can be longer than before."
+          },
+          {
+            "kind": "Changed",
+            "title": "Docs folders are named like the Docs page.",
+            "text": "A project's docs are now in `design`, `features`, `built`, `guides`, `decisions` and `lessons`. The upgrade moves the pages and sets the links; it lists the pages that describe the old folders in your own words."
+          },
+          {
+            "kind": "Changed",
+            "title": "Cards get to main faster.",
+            "text": "The quick check looks only at the changed files, and a card that clashes with main lets the others go first."
+          },
+          {
+            "kind": "Changed",
+            "title": "Your computer stays usable while cards are built.",
+            "text": "Agents, checks and tests give way to the programs you use, and no longer look through the whole computer after every step."
+          },
+          {
+            "kind": "Changed",
+            "title": "Agents are stopped less often.",
+            "text": "Everyday steps in their own copy, such as a helper script or a short pause, are no longer refused, and they can read what a started app wrote."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A second Kobble tab no longer hangs.",
+            "text": "Each open page held several connections, and a browser allows only a few for all its tabs. Now a page holds one."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Pressing Send twice on a new idea no longer stops Doodle.",
+            "text": "The second press is ignored, and Doodle answers once."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The Marketplace fits on a German phone.",
+            "text": "Its three tabs are in one row, and the page no longer scrolls sideways."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "La Home mostra che cosa ha bisogno di te.",
+            "text": "Accanto ci sono le esplorazioni aperte, gli ultimi 7 giorni della fabbrica e gli ultimi segnali. Il team sceglie i riquadri, il loro ordine e la larghezza."
+          },
+          {
+            "kind": "New",
+            "title": "Solo il tuo browser preme i pulsanti.",
+            "text": "Gli altri programmi sul computer, anche un agente, non possono più premere i pulsanti di Kobble. Ogni browser lo chiede una volta: premi Collega in cima alla pagina. Per un altro browser, o un server senza schermo, `software-factory kobble page` stampa un link."
+          },
+          {
+            "kind": "New",
+            "title": "L'Expert fa una domanda alla volta.",
+            "text": "Ciò che ha notato in un piano arriva come una sola domanda prima della consegna, e Consegna poi invia soltanto. Puoi anche chiedere tu \"Cosa ne pensa l'Expert?\", sotto Non sei sicuro?."
+          },
+          {
+            "kind": "New",
+            "title": "I controlli diventati pesanti vengono riparati.",
+            "text": "Kobble misura quanta memoria e quanto tempo richiede ogni controllo. Se un controllo diventa più pesante con una scheda, Bolt lo riceve indietro una volta; se è pesante comunque, diventa una scheda."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle risponde a ciò che dici.",
+            "text": "Se fai una domanda, Doodle risponde prima a parole; la domanda aperta resta lì da toccare. Le risposte possono essere più lunghe di prima."
+          },
+          {
+            "kind": "Changed",
+            "title": "Le cartelle dei documenti si chiamano come le parti della pagina Docs.",
+            "text": "I documenti di un progetto ora sono in `design`, `features`, `built`, `guides`, `decisions` e `lessons`. L'aggiornamento sposta le pagine e corregge i link; elenca le pagine che descrivono le vecchie cartelle con parole vostre."
+          },
+          {
+            "kind": "Changed",
+            "title": "Le schede arrivano prima su main.",
+            "text": "Il controllo rapido guarda solo i file modificati, e una scheda in conflitto con main lascia passare prima le altre."
+          },
+          {
+            "kind": "Changed",
+            "title": "Il computer resta utilizzabile mentre si costruisce.",
+            "text": "Agenti, controlli e test danno la precedenza ai programmi che usi, e non esaminano più tutto il computer dopo ogni passo."
+          },
+          {
+            "kind": "Changed",
+            "title": "Gli agenti vengono fermati meno spesso.",
+            "text": "I passi di ogni giorno nella propria copia, come uno script di aiuto o una breve pausa, non vengono più rifiutati, e gli agenti possono leggere che cosa ha scritto un'app avviata."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una seconda scheda del browser con Kobble non si blocca più.",
+            "text": "Ogni pagina aperta teneva più connessioni, e un browser ne permette poche per tutte le schede. Ora una pagina ne tiene una."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Premere due volte Invia su una nuova idea non ferma più Doodle.",
+            "text": "La seconda pressione viene ignorata e Doodle risponde una volta."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il Marketplace entra nello schermo di un telefono in tedesco.",
+            "text": "Le tre sezioni stanno su una riga e la pagina non scorre più di lato."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Home zeigt, was dich braucht.",
+            "text": "Daneben stehen deine offenen Erkundungen, die letzten 7 Tage der Fabrik und die letzten Signale. Das Team wählt die Widgets, ihre Reihenfolge und ihre Breite."
+          },
+          {
+            "kind": "New",
+            "title": "Nur dein eigener Browser drückt die Knöpfe.",
+            "text": "Andere Programme auf dem Computer, auch ein Agent, können Kobbles Knöpfe nicht mehr drücken. Jeder Browser fragt einmal: Drück oben auf der Seite auf Verbinden. Für einen anderen Browser oder einen Server ohne Bildschirm gibt `software-factory kobble page` einen Link aus."
+          },
+          {
+            "kind": "New",
+            "title": "Der Expert stellt eine Frage nach der anderen.",
+            "text": "Was ihm an einem Plan auffällt, kommt vor der Übergabe als einzelne Frage, und Übergeben schickt dann nur noch ab. Du kannst unter „Nicht sicher?“ auch selbst fragen: „Was meint der Expert?“"
+          },
+          {
+            "kind": "New",
+            "title": "Zu schwer gewordene Prüfungen werden repariert.",
+            "text": "Kobble misst, wie viel Speicher und Zeit jede Prüfung braucht. Wird eine durch eine Karte schwerer, bekommt Bolt sie einmal zurück; ist sie ohnehin schwer, wird daraus eine Karte."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle antwortet auf das, was du sagst.",
+            "text": "Fragst du zurück, antwortet Doodle zuerst in Worten; die offene Frage bleibt zum Antippen stehen. Die Antworten können länger sein als bisher."
+          },
+          {
+            "kind": "Changed",
+            "title": "Die Docs-Ordner heißen wie die Teile der Docs-Seite.",
+            "text": "Die Docs eines Projekts liegen jetzt in `design`, `features`, `built`, `guides`, `decisions` und `lessons`. Das Upgrade verschiebt die Seiten und setzt die Links; es nennt die Seiten, die die alten Ordner in euren eigenen Worten beschreiben."
+          },
+          {
+            "kind": "Changed",
+            "title": "Karten kommen schneller nach main.",
+            "text": "Die schnelle Prüfung sieht nur die geänderten Dateien an, und eine Karte, die mit main kollidiert, lässt die anderen vor."
+          },
+          {
+            "kind": "Changed",
+            "title": "Dein Computer bleibt benutzbar, während Karten gebaut werden.",
+            "text": "Agenten, Prüfungen und Tests lassen den Programmen, die du benutzt, den Vortritt und durchsuchen nicht mehr nach jedem Schritt den ganzen Computer."
+          },
+          {
+            "kind": "Changed",
+            "title": "Agenten werden seltener aufgehalten.",
+            "text": "Alltägliche Schritte in ihrer eigenen Kopie, etwa ein Hilfsskript oder eine kurze Pause, werden nicht mehr abgelehnt, und sie können lesen, was eine gestartete App geschrieben hat."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein zweiter Tab mit Kobble hängt nicht mehr.",
+            "text": "Jede offene Seite hielt mehrere Verbindungen, und ein Browser erlaubt nur wenige für alle Tabs zusammen. Jetzt hält eine Seite eine."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Zweimal Senden bei einer neuen Idee stoppt Doodle nicht mehr.",
+            "text": "Der zweite Druck wird ignoriert, und Doodle antwortet einmal."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Der Marktplatz passt auf ein deutsches Handy.",
+            "text": "Die drei Tabs stehen in einer Zeile, und die Seite lässt sich nicht mehr seitlich verschieben."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.16.11",
       "date": "2026-12-28",
       "notes": {

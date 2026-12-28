@@ -80,6 +80,8 @@ module.exports = defineConfig([
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   sonarjs.configs.recommended,
+  // `@typescript-eslint/no-deprecated` says it already; this is the slowest rule.
+  { rules: { 'sonarjs/deprecation': 'off' } },
   comments.recommended,
   reactHooks.configs.flat['recommended-latest'],
   prettier,
