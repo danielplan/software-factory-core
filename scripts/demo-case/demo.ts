@@ -88,9 +88,10 @@ export async function demoAt(project: string): Promise<Demo> {
       `${project} is not a demo project, so nothing was changed. A case is made only in a demo, such as the one \`npm run acme\` starts.`,
     );
   if (!mark) throw refuse();
-  // As the folder really is: git named it so when the home was made, and a
-  // link may lead there (macOS's temporary folder).
-  const home = join(realpathSync(project), ".git", "kobble-home.git");
+  // Folders are compared as they really are: git names them so, and a link
+  // may lead to one (macOS's temporary folder).
+  const real = (path: string) => (existsSync(path) ? realpathSync(path) : path);
+  const home = real(join(project, ".git", "kobble-home.git"));
   const board = readBoard(join(project, "factory")).local as
     LocalBoard | undefined;
   const origin = await run("git", [
@@ -100,6 +101,7 @@ export async function demoAt(project: string): Promise<Demo> {
     "--get",
     "remote.origin.url",
   ]).catch(() => "");
-  if (board?.home !== home || origin.trim() !== home) throw refuse();
+  if (real(board?.home ?? "") !== home || real(origin.trim()) !== home)
+    throw refuse();
   return { project, home, mark };
 }
