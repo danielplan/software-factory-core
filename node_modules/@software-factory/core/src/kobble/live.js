@@ -1,4 +1,4 @@
-// The live app's export, as Kobble reads it (docs/reference/live-export.md):
+// The live app's export, as Kobble reads it (docs/built/live-export.md):
 // GET <KOBBLE_LIVE_URL>?since=<cursor> answers with the events since the
 // cursor and the cursor to ask from next time. The events are anonymous: a
 // customer is an id, never a name. Each event becomes at most one signal.

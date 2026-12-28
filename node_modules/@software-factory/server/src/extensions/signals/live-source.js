@@ -1,4 +1,4 @@
-// Reading the live app's export (docs/reference/live-export.md): its address
+// Reading the live app's export (docs/built/live-export.md): its address
 // and token come from KOBBLE_LIVE_URL and KOBBLE_LIVE_TOKEN, in the
 // environment or the project's own .env file (which stays out of git). A
 // file: address reads a JSON file of the same shape instead, so Kobble can

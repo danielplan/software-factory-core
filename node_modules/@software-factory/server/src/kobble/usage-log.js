@@ -2,7 +2,7 @@
 // exploration is written as one line of JSON to usage.jsonl in the log's
 // folder, with the files that go with it beside it, on this computer only.
 // The events and their fields are listed in
-// docs/reference/features/everywhere/usage-log.md. Only added to, never rewritten; the
+// docs/features/everywhere/usage-log.md. Only added to, never rewritten; the
 // folder can be copied as it is. Each line says when, on which computer and
 // with which Kobble version. It must never stop anyone's work, so nothing it
 // does can fail a request.

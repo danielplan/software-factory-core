@@ -8,11 +8,12 @@ factory only through the board: a card's comments and, in Review, the card.
 
 1. **Build** ([build](../build/SKILL.md)): the whole card, its own way. Bolt
    first looks whether there is still something to do.
-2. **All tests**: the factory runs them itself, with the newest main merged in.
+2. **Quick check**: the factory runs the tests near the change, types, lint and format.
    What is red goes back to Build.
 3. **Mimic tries it** ([try-it](../try-it/SKILL.md)): somebody who didn't build it uses
    it, and writes the card's page, ticking what they saw.
-4. **Merge**: a card that works, with something ticked, merges by itself when
+4. **All tests**, then **Merge**: all tests run once, in the merge line, with the
+   cards that wait there too. A card that works, with something ticked, merges by itself when
    Auto-merge is on, also with lines still open. Every other card waits in
    Review for a person.
 

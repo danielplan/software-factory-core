@@ -1,6 +1,48 @@
 {
   "releases": [
     {
+      "version": "0.16.13",
+      "date": "2026-12-28",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "All tests run once for each card.",
+            "text": "Bolt's work gets a quick check of about a minute, Mimic tries it, and all tests run just before it is merged, together for the cards that wait. If they fail, the good cards still go through. A card waiting in Review has not had all tests yet, and says so."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A card says when Claude cannot be reached.",
+            "text": "From the first try without an answer it shows that Kobble is trying again, instead of an old line."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "Tutti i test girano una volta per ogni scheda.",
+            "text": "Il lavoro di Bolt riceve un controllo rapido di circa un minuto, Mimic lo prova, e tutti i test girano subito prima dell'unione, insieme per le schede in attesa. Se falliscono, le schede buone passano comunque. Una scheda ferma in Review non ha ancora avuto tutti i test, e lo dice."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una scheda dice quando Claude non è raggiungibile.",
+            "text": "Dal primo tentativo senza risposta mostra che Kobble sta riprovando, invece di una riga vecchia."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Alle Tests laufen für jede Karte einmal.",
+            "text": "Bolts Arbeit bekommt eine schnelle Prüfung von etwa einer Minute, Mimic probiert sie aus, und alle Tests laufen direkt vor dem Zusammenführen, gemeinsam für die wartenden Karten. Schlagen sie fehl, kommen die guten Karten trotzdem durch. Eine Karte, die in Review wartet, hatte noch nicht alle Tests und sagt das auch."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Eine Karte sagt, wenn Claude nicht erreichbar ist.",
+            "text": "Ab dem ersten Versuch ohne Antwort zeigt sie, dass Kobble es weiter versucht, statt einer alten Zeile."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.16.12",
       "date": "2026-12-28",
       "notes": {
