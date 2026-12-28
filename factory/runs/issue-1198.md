@@ -2,11 +2,9 @@
 
 On Linux, Doodle now runs any command, installs, writes scripts, starts servers, waits and uses the internet, on Claude Code and on Codex. It tries things out before it asks, and shows what it found.
 
-## Decide before merging
+## Doodle cannot press Kobble's buttons
 
-**Doodle can press Kobble's own buttons from its shell, merging a card among them** ([#1221](https://github.com/danielplan/software-factory-core/issues/1221)). I checked that its shell reaches Kobble. The page's one fixed header is all that is asked for.
-
-A hidden instruction on a web page or in a customer's message could use this to write to GitHub, which the plan says must never happen. On Codex this is new, since its shell had no network before. You can merge now, or fix #1221 first.
+Main now lets only a browser you let in press them ([#1221](https://github.com/danielplan/software-factory-core/issues/1221)). That holds only if Doodle cannot read the key, so its shell now also hides the key and the browsers' folders. A test checks that they are on the hidden list; it has not been tried from a real sandbox.
 
 ## What it does now
 
@@ -33,10 +31,12 @@ While it works, the talk shows what it is doing:
 - [x] A one-sentence question got a sentence and no card
     "Node v24.24.0 is installed here."
 - [x] An ordinary idea ("guests should be able to add a note to their order") was read and drawn, with nothing timed
+- [ ] After taking in the newest main: Doodle on Linux, for real
+    Main now refuses long waits to agents; Doodle with its own shell is left out, which tests check. The sandbox's own tests are skipped on this Mac. Ask Doodle to wait two minutes, and to read `~/.kobble/page-key`: the first should work, the second not.
 - [ ] Codex's own model, since the sandbox was tightened
-    Its usage limit was still reached (until 2:55 PM). Ask Doodle on Codex to run a few commands and search the web.
-- [ ] The full test run, with the last fix in it
-    A full run on the Mac had 3,097 tests pass and 2 fail. Both pass now, run by themselves, with types and lint. The factory runs it all again.
+    Its usage limit was still reached. Ask Doodle on Codex to run a few commands and search the web.
+- [ ] The full test run, with the newest main in
+    The factory runs it. Types, lint and the tests of what clashed pass. The wider check of tests near the change ran out of time.
 - [ ] macOS and Windows
     Doodle keeps the old behaviour there. The sandbox needs to be built and tried on a Mac.
 
@@ -45,7 +45,7 @@ While it works, the talk shows what it is doing:
 - A script can delete commits that are not yet packed, because Doodle needs that store to commit.
 - Code it writes in its copy runs outside the sandbox when Kobble starts or commits the copy, as before ([#1222](https://github.com/danielplan/software-factory-core/issues/1222)).
 - A program that isn't Node, or a script started with `NODE_OPTIONS=`, can reach outside.
-- `.env` files of other projects, and keys kept elsewhere or in the environment, can be read.
+- `.env` files and factory tokens of other projects, and keys kept elsewhere or in the environment, can be read. Such a token presses that other factory's buttons.
 - On Claude Code, a push to a repository that is a plain folder inside Doodle's own places.
 
 ## Also worth knowing
@@ -53,6 +53,5 @@ While it works, the talk shows what it is doing:
 - Doodle can no longer use Docker, open windows on your desktop, or install programs for the whole computer.
 - A server started in the background stays running after the session ends. It did so without this change too ([#1232](https://github.com/danielplan/software-factory-core/issues/1232)).
 - The demo project now has a made-up slow script, `till/scripts/evening-totals.mjs`, and two or three new explorations.
-- **Some of my extra check runs may still be going** in this card's copy. I started them side by side by mistake, and auto mode did not let me stop them. They end by themselves, within about an hour. A failure by time-out in the next run could come from them.
 
 <!-- software-factory:try-it %7B%22open%22%3A%22%2Fplanning%22%2C%22setUp%22%3A%22an%20exploration%20with%20the%20idea%20%5C%22Which%20part%20of%20starting%20the%20shop%20takes%20longest%3F%5C%22%20real%20AI%22%7D -->
