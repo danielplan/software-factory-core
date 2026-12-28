@@ -1,6 +1,228 @@
 {
   "releases": [
     {
+      "version": "0.16.11",
+      "date": "2026-12-28",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Ask why Kobble did something.",
+            "text": "Kobble now writes down what it does by itself and why. Ask Sprocket, for example, \"why did Kobble restart?\", or read the lines with `software-factory log`; a card that was cut off also says when and by what."
+          },
+          {
+            "kind": "New",
+            "title": "See how long each step of a run took.",
+            "text": "History shows the time of every step, what it was busy with or waiting for, and any longer stretch with nothing recorded. The new Step times link in a card's Activity tab takes you there."
+          },
+          {
+            "kind": "New",
+            "title": "Mimic and Bolt can have a switched-off product started.",
+            "text": "When a card changes a product that is not running, they can ask the factory to start it from the card's copy and try it. It is stopped again when the step ends."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle shows more and explains less.",
+            "text": "Doodle's circles on what matters are visible on cards again, and its drawings have a short title and little text. Doodle's face in the card's bar hides the notes."
+          },
+          {
+            "kind": "Changed",
+            "title": "Cards get to main faster.",
+            "text": "While building, Bolt runs only the tests near its change, and all tests come right after. A full run now uses all the free power of the computer, so it can be very busy meanwhile."
+          },
+          {
+            "kind": "Changed",
+            "title": "History says when a second run is only the merge.",
+            "text": "If main moves while a card is being built, History now says why the card was not merged yet and calls the next run a Merge job. It no longer looks as if the card was built twice."
+          },
+          {
+            "kind": "Changed",
+            "title": "A long blueprint can be split into linked pages.",
+            "text": "A product's libraries table or its \"What must always work\" list can now sit on a page of its own, linked from the blueprint. Adding a library no longer means cutting other text."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Cards tested together no longer fail because GitHub is not ready.",
+            "text": "Kobble now waits until GitHub knows whether the cards can be merged, and tries again for about two minutes. Meanwhile each card says Waiting for GitHub, and you can stop it."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A refused commit is fixed by the agent that wrote it.",
+            "text": "When the project's commit checks refuse the work of Bolt or Mimic, that agent now gets the message and fixes it straight away. Before, the problem only came back later as failed checks."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Merged cards in Done show as merged.",
+            "text": "A card in Done could keep the label of an open pull request after it was merged. Kobble now looks again and updates it."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Unreliable end-to-end tests are run again alone.",
+            "text": "A test in a file such as `order.e2e-spec.ts` that fails once now gets a second run by itself. If it passes, the card goes on and the test gets its own Backlog card."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Long pages can be moved again.",
+            "text": "The commit check refused to move a page that was already over the word limit. It now compares the page with what it was at its old place."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Agents no longer open a screenshot before it is saved.",
+            "text": "Opening a picture now waits until the file is there, with both Claude Code and Codex."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Agents know the browser's time limit beforehand.",
+            "text": "Agents are now told that one browser call may take two minutes at most, so they can split longer work instead of losing the open page."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Chiedi perché Kobble ha fatto qualcosa.",
+            "text": "Kobble ora annota ciò che fa da solo e perché. Chiedi a Sprocket, per esempio, \"perché Kobble si è riavviato?\", oppure leggi le righe con `software-factory log`; anche una scheda interrotta dice quando e da che cosa."
+          },
+          {
+            "kind": "New",
+            "title": "Vedi quanto è durato ogni passo di un'esecuzione.",
+            "text": "La cronologia mostra il tempo di ogni passo, che cosa stava facendo o aspettando e i periodi più lunghi in cui non è stato registrato nulla. Ci arrivi anche dal nuovo link ai tempi dei passi, nella scheda Attività di ogni card."
+          },
+          {
+            "kind": "New",
+            "title": "Mimic e Bolt possono far avviare un prodotto spento.",
+            "text": "Quando una scheda modifica un prodotto che non è in funzione, possono chiedere alla fabbrica di avviarlo dalla copia della scheda e provarlo. Alla fine del passo viene fermato di nuovo."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle mostra di più e spiega di meno.",
+            "text": "I cerchi di Doodle su ciò che conta sono di nuovo visibili sulle schede, e i suoi disegni hanno un titolo breve e poco testo. Il volto di Doodle nella barra della scheda nasconde le note."
+          },
+          {
+            "kind": "Changed",
+            "title": "Le schede arrivano prima su main.",
+            "text": "Durante la costruzione Bolt esegue solo i test vicini alla sua modifica, e subito dopo vengono eseguiti tutti. Un'esecuzione completa ora usa tutta la potenza libera del computer, che nel frattempo può essere molto occupato."
+          },
+          {
+            "kind": "Changed",
+            "title": "La cronologia dice quando una seconda esecuzione è solo l'unione.",
+            "text": "Se main cambia mentre una scheda è in costruzione, la cronologia ora dice perché la scheda non è ancora stata unita e indica l'esecuzione successiva come lavoro di unione. Non sembra più che la scheda sia stata costruita due volte."
+          },
+          {
+            "kind": "Changed",
+            "title": "Un blueprint lungo si può dividere in pagine collegate.",
+            "text": "La tabella delle librerie di un prodotto o l'elenco di ciò che deve sempre funzionare possono ora stare su una pagina propria, collegata dal blueprint. Aggiungere una libreria non obbliga più a tagliare altro testo."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le schede provate insieme non falliscono più perché GitHub non è pronto.",
+            "text": "Kobble ora aspetta che GitHub sappia se le schede si possono unire e riprova per circa due minuti. Nel frattempo ogni scheda dice che sta aspettando GitHub, e puoi fermarla."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Un commit rifiutato viene corretto dall'agente che l'ha scritto.",
+            "text": "Quando i controlli al commit del progetto rifiutano il lavoro di Bolt o di Mimic, quell'agente ora riceve il messaggio e corregge subito. Prima il problema tornava solo più tardi, come controlli falliti."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le schede unite in Done risultano unite.",
+            "text": "Una scheda in Done poteva conservare l'etichetta di una pull request aperta anche dopo l'unione. Kobble ora ricontrolla e la aggiorna."
+          },
+          {
+            "kind": "Fixed",
+            "title": "I test end-to-end inaffidabili vengono rieseguiti da soli.",
+            "text": "Un test in un file come `order.e2e-spec.ts` che fallisce una volta ora viene rieseguito da solo. Se passa, la scheda va avanti e il test riceve una propria scheda nel Backlog."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le pagine lunghe si possono di nuovo spostare.",
+            "text": "Il controllo al commit rifiutava di spostare una pagina che superava già il limite di parole. Ora confronta la pagina con com'era nella posizione precedente."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Gli agenti non aprono più uno screenshot prima che sia salvato.",
+            "text": "L'apertura di un'immagine ora aspetta che il file ci sia, sia con Claude Code sia con Codex."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Gli agenti conoscono in anticipo il limite di tempo del browser.",
+            "text": "Ora gli agenti sanno da subito che una chiamata al browser può durare al massimo due minuti, così possono dividere i lavori più lunghi invece di perdere la pagina aperta."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Frag, warum Kobble etwas getan hat.",
+            "text": "Kobble schreibt jetzt auf, was es von selbst tut und warum. Frag Sprocket zum Beispiel „Warum hat Kobble neu gestartet?“ oder lies die Zeilen mit `software-factory log`; auch eine abgebrochene Karte sagt, wann und wodurch."
+          },
+          {
+            "kind": "New",
+            "title": "Sieh, wie lange jeder Schritt eines Laufs gedauert hat.",
+            "text": "Der Verlauf zeigt zu jedem Schritt die Zeit, womit er beschäftigt war oder worauf er gewartet hat, und längere Abschnitte, zu denen nichts aufgezeichnet ist. Ein neuer Link zu den Schrittzeiten im Aktivitäts-Tab einer Karte führt dorthin."
+          },
+          {
+            "kind": "New",
+            "title": "Mimic und Bolt können ein ausgeschaltetes Produkt starten lassen.",
+            "text": "Ändert eine Karte ein Produkt, das nicht läuft, können sie die Fabrik bitten, es aus der Kopie der Karte zu starten, und es ausprobieren. Am Ende des Schritts wird es wieder gestoppt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle zeigt mehr und erklärt weniger.",
+            "text": "Doodles Kreise um das Wichtige sind auf Karten wieder zu sehen, und die Zeichnungen haben einen kurzen Titel und wenig Text. Doodles Gesicht in der Leiste der Karte blendet die Notizen aus."
+          },
+          {
+            "kind": "Changed",
+            "title": "Karten kommen schneller nach main.",
+            "text": "Beim Bauen führt Bolt nur die Tests nahe an der Änderung aus, gleich danach laufen alle. Ein voller Lauf nutzt jetzt die gesamte freie Leistung des Computers, der währenddessen stark ausgelastet sein kann."
+          },
+          {
+            "kind": "Changed",
+            "title": "Der Verlauf sagt, wenn ein zweiter Lauf nur das Zusammenführen ist.",
+            "text": "Ändert sich main, während eine Karte gebaut wird, sagt der Verlauf jetzt, warum sie noch nicht zusammengeführt ist, und weist den nächsten Lauf als Merge-Auftrag aus. Es sieht nicht mehr so aus, als wäre die Karte zweimal gebaut worden."
+          },
+          {
+            "kind": "Changed",
+            "title": "Ein langer Blueprint lässt sich in verlinkte Seiten aufteilen.",
+            "text": "Die Bibliothekstabelle eines Produkts oder die Liste dessen, was immer funktionieren muss, kann jetzt auf einer eigenen Seite stehen, die der Blueprint verlinkt. Für eine neue Bibliothek muss kein anderer Text mehr weichen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Gemeinsam getestete Karten scheitern nicht mehr, weil GitHub noch nicht so weit ist.",
+            "text": "Kobble wartet jetzt, bis GitHub weiß, ob sich die Karten zusammenführen lassen, und versucht es etwa zwei Minuten lang erneut. Solange sagt jede Karte, dass sie auf GitHub wartet, und du kannst sie stoppen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Einen abgelehnten Commit behebt der Agent, der ihn geschrieben hat.",
+            "text": "Lehnen die Commit-Prüfungen des Projekts die Arbeit von Bolt oder Mimic ab, bekommt dieser Agent jetzt die Meldung und behebt das Problem sofort. Vorher tauchte es erst später als fehlgeschlagene Prüfung auf."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Zusammengeführte Karten in Done werden auch so angezeigt.",
+            "text": "Eine Karte in Done konnte nach dem Zusammenführen weiter das Etikett eines offenen Pull Requests tragen. Kobble sieht jetzt noch einmal nach und aktualisiert es."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Unzuverlässige End-to-End-Tests laufen noch einmal allein.",
+            "text": "Ein Test in einer Datei wie `order.e2e-spec.ts`, der einmal fehlschlägt, wird jetzt allein wiederholt. Besteht er, geht die Karte weiter, und der Test bekommt eine eigene Karte im Backlog."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Lange Seiten lassen sich wieder verschieben.",
+            "text": "Die Commit-Prüfung lehnte es ab, eine Seite zu verschieben, die schon über der Wortgrenze lag. Jetzt vergleicht sie die Seite mit dem Stand an ihrem alten Ort."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Agenten öffnen einen Screenshot nicht mehr, bevor er gespeichert ist.",
+            "text": "Das Öffnen eines Bildes wartet jetzt, bis die Datei da ist, mit Claude Code und mit Codex."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Agenten kennen das Zeitlimit des Browsers im Voraus.",
+            "text": "Agenten erfahren jetzt vorab, dass ein Browser-Aufruf höchstens zwei Minuten dauern darf. So können sie längere Arbeit aufteilen, statt die offene Seite zu verlieren."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.16.10",
       "date": "2026-12-27",
       "notes": {

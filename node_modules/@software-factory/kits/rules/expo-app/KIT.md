@@ -10,18 +10,39 @@ why, in the product's `BLUEPRINT.md` under `## Libraries` (the same columns).
 Code of your own only as a row that says why no library fits. Another library
 is fine when the plan or the blueprint names it and says why.
 
-| Job                        | Library                                                                                                                                      | Why                                                |
-| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Screens                    | **Expo** and **React Native** with TypeScript (`expo`, `react`, `react-native`, `react-native-web`, `@expo/metro-runtime`)                   | one code base for iOS, Android and the web         |
-| Device features            | Expo and React Native Community packages, added with `npx expo install` (`expo-*`, `@expo/*`, `react-native-*`, `@react-native-community/*`) | versions that match the Expo release               |
-| Pages and addresses        | **Expo Router** (`expo-router`)                                                                                                              | file routes and deep links                         |
-| Data from the server       | **TanStack Query** (`@tanstack/react-query`)                                                                                                 | caching, refreshing, loading and error states      |
-| Checking data from outside | **zod** (`zod`)                                                                                                                              | one schema is both the check and the type          |
-| Forms                      | **react-hook-form** with zod (`react-hook-form`, `@hookform/resolvers`)                                                                      | fields, errors and sending without hand-kept state |
-| Texts and languages        | **i18next** with **expo-localization** (`i18next`, `react-i18next`, `expo-localization`)                                                     | keys, plurals and the phone's language             |
-| Dates, numbers and money   | **Intl**                                                                                                                                     | the platform has it                                |
-| Pretend backend            | **MSW** (development only)                                                                                                                   | the same pretend server for tests and prototypes   |
-| Tests                      | **Jest** (jest-expo), **React Native Testing Library**, **Maestro** (development only)                                                       | see How we test                                    |
+| Job                        | Library                                                                                                                                      | Why                                                                    |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Screens                    | **Expo** and **React Native** with TypeScript (`expo`, `react`, `react-native`, `react-native-web`, `@expo/metro-runtime`)                   | one code base for iOS, Android and the web                             |
+| Device features            | Expo and React Native Community packages, added with `npx expo install` (`expo-*`, `@expo/*`, `react-native-*`, `@react-native-community/*`) | versions that match the Expo release                                   |
+| Pages and addresses        | **Expo Router** (`expo-router`)                                                                                                              | file routes and deep links                                             |
+| Data from the server       | **TanStack Query** (`@tanstack/react-query`)                                                                                                 | caching, refreshing, loading and error states                          |
+| Checking data from outside | **zod** (`zod`)                                                                                                                              | one schema is both the check and the type                              |
+| Forms                      | **react-hook-form** with zod (`react-hook-form`, `@hookform/resolvers`)                                                                      | fields, errors and sending without hand-kept state                     |
+| Texts and languages        | **i18next** with **expo-localization** (`i18next`, `react-i18next`, `expo-localization`)                                                     | keys, plurals and the phone's language                                 |
+| Dates, numbers and money   | **Intl**                                                                                                                                     | the platform has it                                                    |
+| Pretend backend            | **MSW** (development only)                                                                                                                   | the same pretend server for tests and prototypes                       |
+| Tests                      | **Jest** (jest-expo), **React Native Testing Library**, **Maestro** (development only)                                                       | see How we test                                                        |
+| Logs                       | **pino** (`pino`)                                                                                                                            | one log with levels and fields, in the browser, in Node and on a phone |
+
+## Logs
+
+What the product does when nobody watches (a job, an email, a payment, a
+sync), and every failure, leaves a line that says what and why, without
+personal data: ids and error codes, never names, addresses, or what somebody
+typed. The starter has it (`src/lib/log.ts`) and logs a request that failed.
+
+```ts
+// src/lib/log.ts
+import pino from "pino";
+export const log = pino();
+
+// where it happens
+log.info({ order: order.id }, "sent the order email");
+log.error({ order: order.id, why: error.code }, "the payment failed");
+```
+
+The lint refuses a bare `console.log` and an empty `catch`: a failure passed
+over on purpose writes a line or says in a comment why not.
 
 ## Folders
 

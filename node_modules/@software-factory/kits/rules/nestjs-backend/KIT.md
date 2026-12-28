@@ -19,6 +19,7 @@ is fine when the plan or the blueprint names it and says why.
 | Email          | **Nodemailer** (`nodemailer`), over the SMTP server the settings name                                                                | sends through any provider, nothing to lock in                                    |
 | Transactions   | **nestjs-cls** with its Drizzle adapter (`nestjs-cls`, `@nestjs-cls/*`)                                                              | one transaction across services without passing it by hand                        |
 | Tests          | **Vitest** or Jest, with requests sent without opening a port (development only)                                                     | see How we test                                                                   |
+| Logs           | **Nest's Logger** (`@nestjs/common`)                                                                                                 | the framework has it                                                              |
 
 ## What many products need later
 
@@ -29,6 +30,23 @@ Suggestions for when a plan needs them.
 | Sign-in    | **Better Auth** (`better-auth`, `@better-auth/*`)          | keeps accounts and sessions in the product's own database |
 | Long lists | Drizzle's `limit` and a cursor on an indexed column        | already here                                              |
 | Going live | a container the project's own workflow on GitHub rolls out | runs anywhere, deployed by a push                         |
+
+## Logs
+
+What the product does when nobody watches (a job, an email, a payment, a
+sync), and every failure, leaves a line that says what and why, without
+personal data: ids and error codes, never names, addresses, or what somebody
+typed. Server failures are logged already (`src/common/errors.filter.ts`).
+
+```ts
+private readonly logger = new Logger(OrdersJob.name);
+
+this.logger.log(`sent the order email for order ${order.id}`);
+this.logger.error(`the payment of order ${order.id} failed: ${error.code}`);
+```
+
+The lint refuses a bare `console.log` and an empty `catch`: a failure passed
+over on purpose writes a line or says in a comment why not.
 
 ## Folders
 

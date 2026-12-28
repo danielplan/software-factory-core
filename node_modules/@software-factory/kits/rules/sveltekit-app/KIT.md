@@ -20,6 +20,27 @@ is fine when the plan or the blueprint names it and says why.
 | Texts and languages               | **Paraglide** (`@inlang/paraglide-js`)                                                              | SvelteKit's own add-on (`sv add paraglide`): typed messages, only the ones a page uses |
 | Dates, numbers, money and sorting | the browser's **Intl**                                                                              | the platform has it                                                                    |
 | Tests                             | **Vitest**, **Testing Library**, **Playwright** (development only)                                  | see How we test                                                                        |
+| Logs                              | **pino** (`pino`)                                                                                   | one log with levels and fields, in the browser, in Node and on a phone                 |
+
+## Logs
+
+What the product does when nobody watches (a job, an email, a payment, a
+sync), and every failure, leaves a line that says what and why, without
+personal data: ids and error codes, never names, addresses, or what somebody
+typed. Server code logs through it (`src/lib/server/log.ts`).
+
+```ts
+// src/lib/server/log.ts
+import pino from "pino";
+export const log = pino();
+
+// where it happens
+log.info({ order: order.id }, "sent the order email");
+log.error({ order: order.id, why: error.code }, "the payment failed");
+```
+
+The lint refuses a bare `console.log` and an empty `catch`: a failure passed
+over on purpose writes a line or says in a comment why not.
 
 ## Folders
 

@@ -1,0 +1,169 @@
+<!-- A rule shown with the real thing: three receipts, one for each case. The one that needs a person can be tapped. -->
+<style>
+  .till {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding: 22px 2px 26px;
+    align-items: start;
+  }
+  .paper {
+    filter: drop-shadow(0 2px 5px rgb(40 30 20/0.2));
+  }
+  .slip {
+    background: #fffdf8;
+    color: #2b2622;
+    padding: 16px 10px 26px;
+    text-align: center;
+    height: 258px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 96%,
+      91.6% 100%,
+      83.3% 96%,
+      75% 100%,
+      66.6% 96%,
+      58.3% 100%,
+      50% 96%,
+      41.6% 100%,
+      33.3% 96%,
+      25% 100%,
+      16.6% 96%,
+      8.3% 100%,
+      0 96%
+    );
+  }
+  .slip small {
+    font-size: 12px;
+    color: #6d645b;
+  }
+  .slip svg {
+    width: 64px;
+    height: 64px;
+    margin: 10px 0 6px;
+  }
+  .slip strong {
+    font-size: 23px;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .end {
+    margin-top: auto;
+    width: 100%;
+    height: 78px;
+    display: grid;
+    align-content: center;
+    gap: 6px;
+  }
+  .stamp {
+    justify-self: center;
+    border: 2.5px solid;
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 14px;
+    line-height: 1.15;
+    font-weight: 800;
+    transform: rotate(-7deg);
+  }
+  .yes {
+    color: #0b6b5f;
+  }
+  .no {
+    color: #b3282d;
+  }
+  .end button {
+    width: 100%;
+    min-height: 34px;
+    padding: 4px 6px;
+    font-size: 13px;
+  }
+  .end button:not(.main) {
+    background: #fffdf8;
+    color: #2b2622;
+    border-color: #cfc6ba;
+  }
+  .again svg,
+  .again strong {
+    opacity: 0.4;
+  }
+</style>
+
+<h1>Up to €50 goes through. Above, you decide.</h1>
+
+<div class="till">
+  <div class="paper">
+    <div class="slip">
+      <small>Order 1041</small>
+      <svg viewBox="0 0 64 64" role="img" aria-label="Mug">
+        <path
+          d="M44 25h5a8 8 0 0 1 0 17h-5"
+          fill="none"
+          stroke="#c9683f"
+          stroke-width="5"
+        />
+        <path d="M13 17h32v29a7 7 0 0 1-7 7H20a7 7 0 0 1-7-7z" fill="#dd7d50" />
+        <path d="M13 27h32v6H13z" fill="#fbe6d6" />
+      </svg>
+      <strong>€12</strong>
+      <div class="end"><span class="stamp yes">Paid back</span></div>
+    </div>
+  </div>
+
+  <div class="paper">
+    <div class="slip">
+      <small>Order 1057</small>
+      <svg viewBox="0 0 64 64" role="img" aria-label="Coat">
+        <path
+          d="M23 9 10 17 5 47l8 2 4-19v27h30V30l4 19 8-2-5-30L41 9l-9 8z"
+          fill="#3f5f7d"
+        />
+        <path d="m23 9 9 16 9-16-4-2H27z" fill="#2c465f" />
+        <path d="M32 25v32" stroke="#2c465f" stroke-width="2" />
+        <g fill="#f0d9a8">
+          <circle cx="36.500" cy="32" r="2" />
+          <circle cx="36.500" cy="41" r="2" />
+          <circle cx="36.500" cy="50" r="2" />
+        </g>
+      </svg>
+      <strong>€180</strong>
+      <div class="end" id="decide" data-new="New" aria-live="polite">
+        <button class="main" data-say="Paid back" data-look="yes">Allow</button>
+        <button data-say="Declined" data-look="no">Decline</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="paper">
+    <div class="slip again">
+      <small>Order 1041</small>
+      <svg viewBox="0 0 64 64" role="img" aria-label="The same mug">
+        <path
+          d="M44 25h5a8 8 0 0 1 0 17h-5"
+          fill="none"
+          stroke="#c9683f"
+          stroke-width="5"
+        />
+        <path d="M13 17h32v29a7 7 0 0 1-7 7H20a7 7 0 0 1-7-7z" fill="#dd7d50" />
+        <path d="M13 27h32v6H13z" fill="#fbe6d6" />
+      </svg>
+      <strong>€12</strong>
+      <div class="end"><span class="stamp no">Already refunded</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll("#decide button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var s = document.createElement("span");
+      s.className = "stamp " + b.dataset.look;
+      s.textContent = b.dataset.say;
+      document.getElementById("decide").replaceChildren(s);
+    });
+  });
+</script>

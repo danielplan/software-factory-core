@@ -1,11 +1,26 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  QueryCache,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
 import "./i18n/i18n";
+import { ApiError } from "./api/api-error";
 import { App } from "./app/app";
+import { log } from "./lib/log";
 import "./theme.css";
 const queryClient = new QueryClient({
+  // A request that failed: which data and the refusal's code, nothing typed.
+  queryCache: new QueryCache({
+    onError: (error, query) => {
+      log.error(
+        { why: error instanceof ApiError ? error.code : error.name },
+        `could not load ${String(query.queryKey[0])}`,
+      );
+    },
+  }),
   defaultOptions: { queries: { staleTime: 15000, refetchOnWindowFocus: true } },
 });
 // Prototype mode only (npm run prototype): the pretend backend starts in the

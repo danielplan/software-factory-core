@@ -24,6 +24,8 @@ adds it to that check.
 
 **What the plan decided** for a product (a tool, who signs in, where it runs) goes into its `BLUEPRINT.md`.
 
+A blueprint may have parts, such as its libraries table or the list below, on pages of the product's folder that `BLUEPRINT.md` links to, under the same headings.
+
 **What must always work** is a list under that heading in each product's `BLUEPRINT.md`: three to seven journeys, one plain sentence each ("A customer can order and pay"); for a product without screens, what the products using it rely on.
 
 - Each journey has a test that fails when it breaks. A browser test for one is among those `verify` always runs.
@@ -39,10 +41,11 @@ Never loosen or skip a test to get past it. Never repair people's stored data yo
 
 - Everything the card asks for is there, and works when you use it yourself.
 - What can break has a test that would notice.
+- What the product does when nobody watches (a job, an email, a payment, a sync), and every failure, leaves a line in its log that says what and why, without personal data.
 - What people look up about the product is still true.
 - Everything is committed, and the card's note says what changed and what you're unsure about.
 
-Kobble runs all tests next. After that, somebody who didn't build it tries it.
+Run the tests near your change (`npx software-factory verify --near`, or name them after it); all tests come right after you, so don't run them yourself (with a reason to: `npx software-factory verify --long`). After that, somebody who didn't build it tries it.
 
 A key or test account from outside: `docs/keys.md`.
 

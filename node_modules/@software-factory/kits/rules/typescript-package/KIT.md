@@ -11,9 +11,29 @@ why, in the product's `BLUEPRINT.md` under `## Libraries` (the same columns).
 Code of your own only as a row that says why no library fits. Another library
 is fine when the plan or the blueprint names it and says why.
 
-| Job                     | Library         | Why                                       |
-| ----------------------- | --------------- | ----------------------------------------- |
-| Schemas and their types | **zod** (`zod`) | one schema is both the check and the type |
+| Job                     | Library           | Why                                                                    |
+| ----------------------- | ----------------- | ---------------------------------------------------------------------- |
+| Schemas and their types | **zod** (`zod`)   | one schema is both the check and the type                              |
+| Logs                    | **pino** (`pino`) | one log with levels and fields, in the browser, in Node and on a phone |
+
+## Logs
+
+What the product does when nobody watches (a job, an email, a payment, a
+sync), and every failure, leaves a line that says what and why, without
+personal data: ids and error codes, never names, addresses, or what somebody
+typed. A package takes a
+logger from the product that uses it and never writes to the console itself.
+
+```ts
+import type { Logger } from "pino";
+
+export function sync(orders: Order[], log: Logger): void {
+  log.info({ count: orders.length }, "the sync started");
+}
+```
+
+The lint refuses a bare `console.log` and an empty `catch`: a failure passed
+over on purpose writes a line or says in a comment why not.
 
 ## The shape
 

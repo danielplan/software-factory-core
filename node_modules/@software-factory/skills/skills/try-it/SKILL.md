@@ -17,6 +17,8 @@ Where the product's built version is checked before you look (`tryBuilt` in
 its `product.json`), a new page or a new kind of thing drawn in one that the
 check doesn't open is something to fix.
 
+When something runs in the background, read its log: does it say what happened?
+
 Open again what was saved, on the real backend. When the change adds a way to see or send people's data, try it as somebody who may not.
 
 For a bug: is the cause corrected, or only covered up?
