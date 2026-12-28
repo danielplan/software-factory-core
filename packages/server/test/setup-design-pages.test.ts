@@ -61,19 +61,19 @@ function building(files: Record<string, string>) {
 
 test("the pages found in the usual places are named by setup itself", async () => {
   const { session, configure, design } = building({
-    "docs/reference/design-system.md": "# Design system",
-    "docs/reference/ui/buttons.md": "# Buttons",
-    "docs/reference/payments.md": "# Payments",
+    "docs/built/design-system.md": "# Design system",
+    "docs/design/buttons.md": "# Buttons",
+    "docs/built/payments.md": "# Payments",
   });
   try {
     const said = await configure({ project: { name: "Shop" } });
     assert.match(
       said,
-      /Named the design pages: docs\/reference\/design-system\.md/,
+      /Named the design pages: docs\/built\/design-system\.md/,
     );
     assert.deepEqual(design(), [
-      "docs/reference/design-system.md",
-      "docs/reference/ui/buttons.md",
+      "docs/built/design-system.md",
+      "docs/design/buttons.md",
     ]);
   } finally {
     session.close();

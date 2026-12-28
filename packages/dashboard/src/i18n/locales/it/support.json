@@ -25,7 +25,7 @@
   "askAnything": "Chiedi qualcosa",
   "handOffCard": {
     "sendingTitle": "In viaggio verso Bolt",
-    "sending": "Puoi chiudere. Ci vogliono un minuto o due.",
+    "sending": "Un paio di minuti. Puoi andare.",
     "doneTitle": "Passato a Bolt",
     "done": "#{{number}} è in Da fare.",
     "doneParts_one": "{{count}} scheda da #{{number}} in poi è in Da fare.",
@@ -38,6 +38,7 @@
     "planSafe": "Il tuo piano è al sicuro.",
     "signalSafe": "Il tuo segnale è al sicuro.",
     "open": "Apri",
-    "tryAgain": "Riprova"
+    "tryAgain": "Riprova",
+    "written": "#{{number}} è scritta. Puoi andare."
   }
 }

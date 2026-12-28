@@ -54,15 +54,14 @@
   field on something a kobold writes gets one test through the pretend
   Claude calling the tool (`packages/server/test/outcome-shaping.test.ts`),
   not only the function behind it ([card 438](../../../../runs/issue-438-you-decide-shows-what-will-be-built.md)).
-- **A state saved as "working" outlives the work.** The Expert's point is
+- **A state saved as "working" outlives the work.** An Expert's point was
   saved as `doing` while its turn runs, but the run itself lives only in
   memory: after a restart nothing finished it, and the page, which shows
   buttons only for an open point, showed a spinner for ever. In the same
   feature a change the helper could not make was ticked off as made, because one
   call served both outcomes. Keep: a saved state that means "somebody is on
   it" is settled once as the extension starts (`started`, not at
-  construction, where the records are not there yet; `settlePoints` in
-  `packages/server/src/extensions/explorations/expert-recover.ts`), and a
+  construction, where the records are not there yet), and a
   call told of an end says whether it succeeded
   ([card 425](../../../../runs/issue-425-expert-does-the-point.md)).
 - **A message that carries the whole state redraws the whole page.** Every

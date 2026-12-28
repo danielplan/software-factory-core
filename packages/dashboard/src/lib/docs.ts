@@ -14,22 +14,14 @@ export function partsWithPages(pages: readonly DocRow[]): DocPart[] {
   return written.length > 0 ? written : having(pages);
 }
 
-// The folder whose index is a part's overview; Design's is wherever the
-// design pages are.
-const HOME: Partial<Record<DocPart, string>> = {
-  features: "reference/features/index",
-  built: "explanation/index",
-  guides: "how-to/index",
-  decisions: "decisions/index",
-  lessons: "reference/lessons/index",
-};
-
+// A part's overview is its folder's index; Design's is wherever the design
+// pages are.
 export function overviewOf(
   part: DocPart,
   pages: readonly DocRow[],
 ): string | null {
   if (part !== "design") {
-    const home = HOME[part] ?? null;
+    const home = `${part}/index`;
     return pages.some((page) => page.path === home) ? home : null;
   }
   const indexes = pages

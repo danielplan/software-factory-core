@@ -51,7 +51,7 @@ test("a folded question says it was answered, in every language", () => {
       "chat.ask.handOffAsk",
       "chat.toEnd",
       "explore.talk.tryAgain",
-      "expert.whyAsk",
+      "expert.why",
       "expert.leftLine",
     ] as const)
       assert.notEqual(t(key), key, `${locale}: ${key}`);

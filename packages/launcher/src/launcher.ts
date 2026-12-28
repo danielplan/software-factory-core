@@ -65,6 +65,12 @@ export class Launcher {
     );
   }
 
+  // The last lines a part's program wrote, while it runs or after it
+  // stopped; null when this launcher never ran one for it.
+  written(id: string): string[] | null {
+    return this.get(id).written?.slice() ?? null;
+  }
+
   subscribe(listener: () => void): () => void {
     this.listeners.add(listener);
     return () => {

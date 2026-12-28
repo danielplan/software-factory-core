@@ -110,7 +110,7 @@ to try it itself
 between turns and closed after 15 quiet minutes. It runs on made-up data
 ([made-up data](prototypes/states.md)).
 
-Each on a page of its own: [Doodle and the Expert](doodle-and-expert.md) and
+On their own pages: [Doodle and the Expert](doodle-and-expert.md) and
 [sending it to be built](hand-off.md).
 
 ## Rules that must hold
@@ -123,7 +123,7 @@ Each on a page of its own: [Doodle and the Expert](doodle-and-expert.md) and
 
 | Part            | Where                                                                                                                                        |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| The extension   | `packages/server/src/extensions/explorations/`: `board-tools.ts`, `talks.ts`, `free-cards.ts`, `plan-text.ts`, `last-read.ts`, `ideas.ts`    |
+| The extension   | `packages/server/src/extensions/explorations/`: `board-tools.ts`, `talks.ts`, `free-cards.ts`, `plan-text.ts`, `expert.ts`, `ideas.ts`       |
 | The board shape | `packages/core/src/kobble/board-shape.ts`                                                                                                    |
 | The page        | `packages/dashboard/src/extensions/explorations/` (the board in `board/`)                                                                    |
 | Their files     | `packages/skills/doodle/`, `packages/skills/expert/`; the card's writer `packages/skills/guides/handoff-spec.md`                             |
@@ -137,8 +137,8 @@ The routes are under `/api/kobble/explorations` and
 ## Checked and not checked
 
 Checked by tests: cards and their versions (`free-cards.test.ts`,
-`doodle-tools.test.ts`), the plan text, the read at sending
-(`last-read.test.ts`), the hand-off and its refusals
+`doodle-tools.test.ts`), the plan text, the Expert's looks and reads
+(`expert-review.test.ts`), the hand-off and its refusals
 (`explorations-handoff.test.ts`), the estimate (`hand-off-estimate.test.ts`),
 the card step (`card-create.test.ts`), the Expert (`expert*.test.ts`) and
 Doodle's browser (`doodle-browser.test.ts`). Not checked by a test: what

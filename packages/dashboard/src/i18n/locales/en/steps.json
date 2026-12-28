@@ -50,5 +50,6 @@
   "prototype": "Built the prototype",
   "memory": "Wrote in the shared memory",
   "edit": "Changed the prototype’s code",
-  "run": "Ran a command"
+  "run": "Ran a command",
+  "settled": "Settled"
 }

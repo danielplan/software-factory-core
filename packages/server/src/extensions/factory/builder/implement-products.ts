@@ -48,6 +48,7 @@ export async function withImplementProducts<A>(
               const told = [section, control?.guide].filter(Boolean);
               return await turn(beforeAnswer(prompt, told.join("\n\n")), {
                 browser: false,
+                apps: open.written,
                 ...(control ? { env: control.env } : {}),
               });
             },

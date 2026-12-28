@@ -1,40 +1,40 @@
-// The Expert in the exploration's chat: one member who looks at product,
-// screens and tech together (its folder, and guide expert.md). The code never
-// makes it look: who asks it is said in its own text (its SKILL.md says
-// when), which Doodle reads and follows, and the team writes "@Expert …".
-// It posts at most one point: what happens, what it would do (the team presses
-// Do it, and it does that itself: expert-does.ts) and why. It waits while
-// Doodle answers and posts once the chat is quiet; Doodle takes no turn for
-// it, hearing of it with the team's next words.
-
-import { randomUUID } from "node:crypto";
+// The Expert in an exploration: it looks, and Doodle asks what it finds, in
+// the Expert's name, one question at a time. It looks
+//   - along, after each answered question and each new or changed drawing,
+//     in the background, one look at a time, saying something only when
+//     something would really go wrong;
+//   - once over the whole plan, before what they'll get is first shown;
+//   - when asked: by a person (under Not sure?, on a card, at a part of the
+//     plan, or "@Expert"), or by Doodle (call_expert).
+// A press adds no message in the person's name. What is found while a
+// person writes still comes. Everything it finds is kept (expert-state.ts).
 
 import {
   type Claude,
-  type ExpertPoint,
+  type ExpertFinding,
   type KobbleStore,
-  runsApp,
 } from "@software-factory/core";
 
 import type { Talk } from "../../coach/talk.ts";
-import type { Act } from "./board-acts.ts";
-import { ChatNews } from "./chat-news.ts";
 import { logged } from "../../kobble/logged-store.ts";
-import { ExpertAsks } from "./expert-asks.ts";
-import { withOptionNotes } from "./expert-options.ts";
+import { ChatNews } from "./chat-news.ts";
+import type { Moment } from "./expert-prompt.ts";
+import { review, type Review } from "./expert-review.ts";
 import {
-  type ExpertAnswer,
-  expertGuide,
-  expertPrompt,
-  LOOK_RIGHTS,
-  type Moment,
-  readAnswer,
-  pointProblem,
-} from "./expert-prompt.ts";
-import { expertRun } from "./expert-run.ts";
-import { pointNote } from "./expert-words.ts";
-
-const TIME_LIMIT_MS = 6 * 60_000;
+  expertStateOf,
+  findingOf,
+  keepFindings,
+  saveExpertState,
+  setFinding,
+} from "./expert-state.ts";
+import {
+  type AskedBy,
+  forDoodle,
+  type Looking,
+  type Found,
+  lookingFor,
+  thoughtOf,
+} from "./expert-words.ts";
 
 export type ExpertOn = {
   claude: Claude;
@@ -43,204 +43,295 @@ export type ExpertOn = {
   store: () => KobbleStore;
   talk: (id: string) => Talk;
   onChange: () => void;
+  // Words for Doodle now: into the answer it is writing, or as a short turn
+  // of their own; never over a question that waits.
+  deliver: (id: string, words: string) => void;
 };
+
+// How long a tool of Doodle's may wait for a look (it has 11 minutes).
+const WAIT_MS = 10 * 60_000;
+
+const SPOKE =
+  "The team wrote while you waited: answer them. What the Expert finds you hear after that.";
 
 export class ExpertInChat {
   private readonly on: ExpertOn;
   // What Doodle has not heard yet.
   readonly news = new ChatNews();
-  // Its step of asking, before Doodle draws (expert-asks.ts).
-  readonly asks: ExpertAsks;
-  // The explorations where it is looking now.
-  private readonly looking = new Set<string>();
-  // Its other work in each exploration (asking, explaining a point).
-  private readonly busy = new Map<string, number>();
-  // What waits for the chat to be quiet, by exploration.
-  private readonly waiting = new Map<string, (() => void)[]>();
-  // What waits for its look to be over, by exploration: told whether it
-  // raised a point.
-  private readonly afterLooks = new Map<
-    string,
-    ((pointed: boolean) => void)[]
-  >();
+  private readonly looks = new Map<string, Looking[]>();
+  // Waits that a person's words end.
+  private readonly waiting = new Map<string, Set<() => void>>();
+  // What is new and not looked at along, by exploration; a key is there
+  // while a look along runs.
+  private readonly along = new Map<string, string[]>();
+  // What people are asking right now, so a second press starts nothing.
+  private readonly asking = new Set<string>();
+  // The one read of the whole plan, while it runs: whether it could look.
+  private readonly reads = new Map<string, Promise<boolean>>();
 
   constructor(on: ExpertOn) {
     this.on = on;
-    this.asks = new ExpertAsks({
-      ...on,
-      news: this.news,
-      thinking: (id, work) => this.whileThinking(id, work),
-    });
   }
 
-  // Whether it is looking: the chat shows "Expert is thinking…".
   thinking(id: string): boolean {
-    return this.looking.has(id) || (this.busy.get(id) ?? 0) > 0;
+    return this.looking(id) !== null;
   }
 
-  // Doodle is about to put an act on the board: a drawing or a choice is a
-  // first drawing, which waits for the Expert's question (expert-asks.ts).
-  async beforeDrawing(id: string, act: Act): Promise<void> {
-    if (act.act === "drawing" || act.act === "choice")
-      await this.asks.gate(id, "drawing");
+  // Nothing is shown of a look once it is being sent: a yes is final.
+  looking(id: string): Looking | null {
+    if (!this.exploring(id)) return null;
+    return this.looks.get(id)?.at(-1) ?? null;
   }
 
-  // Work of its own that shows it thinking until it is over.
-  async whileThinking<T>(id: string, work: () => Promise<T>): Promise<T> {
-    this.busy.set(id, (this.busy.get(id) ?? 0) + 1);
+  personSpoke(id: string): void {
+    for (const end of this.waiting.get(id) ?? []) end();
+  }
+
+  // Something new was decided or drawn: it looks in the background. While a
+  // look runs, what comes waits for the next one, all of it together.
+  lookAlong(id: string, about: string): void {
+    if (!this.exploring(id)) return;
+    const next = this.along.get(id);
+    if (next) {
+      next.push(about);
+      return;
+    }
+    this.along.set(id, []);
+    void this.follow(id, [about]);
+  }
+
+  private async follow(id: string, about: string[]): Promise<void> {
+    try {
+      const found = await this.kept(id, { kind: "along", about });
+      if (found) this.tell(id, found.findings);
+    } finally {
+      const more = this.along.get(id) ?? [];
+      if (more.length > 0 && this.exploring(id)) {
+        this.along.set(id, []);
+        void this.follow(id, more);
+      } else this.along.delete(id);
+    }
+  }
+
+  // Asked by a person. Under a question it says what it thinks, there; on a
+  // card, the plan or in words it brings a question when there is something
+  // to decide, and its box alone otherwise.
+  async ask(id: string, asked: AskedBy): Promise<void> {
+    // Pressed twice: one look answers both.
+    const press = JSON.stringify([id, asked]);
+    if (this.asking.has(press)) return;
+    this.asking.add(press);
+    try {
+      await this.answerAsked(id, asked);
+    } finally {
+      this.asking.delete(press);
+    }
+  }
+
+  private async answerAsked(id: string, asked: AskedBy): Promise<void> {
+    const moment: Moment = {
+      kind: "asked",
+      by: "person",
+      asked: asked.words.trim(),
+    };
+    const found = await this.shown(id, lookingFor(asked), () =>
+      this.kept(id, moment, asked.ask ? "said" : "found"),
+    );
+    if (!this.exploring(id)) return;
+    if (asked.ask) {
+      this.note(id, asked.ask, found);
+      return;
+    }
+    if (found && found.findings.length > 0) this.tell(id, found.findings);
+    else this.say(id, asked, found);
+  }
+
+  // What it thinks of Doodle's question, kept with it; Doodle hears it with
+  // the answer.
+  private note(id: string, ask: string, found: Found): void {
+    const note = thoughtOf(found);
+    this.on.talk(id).rewrite(
+      (one) => one.ask?.id === ask,
+      (one) => ({
+        ...one,
+        ...(one.ask?.kind === "answers" ? { ask: { ...one.ask, note } } : {}),
+      }),
+    );
+    if (note.what)
+      this.news.add(
+        id,
+        `they asked the Expert about your question; under it, it said: ${note.what}`,
+      );
+    this.on.onChange();
+  }
+
+  private say(id: string, asked: AskedBy, found: Found): void {
+    const note = thoughtOf(found);
+    this.on.talk(id).post({ from: "expert", text: note.what, note });
+    const about = asked.title ? ` about “${asked.title}”` : "";
+    if (note.what)
+      this.news.add(
+        id,
+        `they asked the Expert${about}; it said in the chat, and nothing is to be decided: ${note.what}`,
+      );
+  }
+
+  // Doodle's call_expert: it waits for what is found, unless the person
+  // writes meanwhile.
+  async call(id: string, asked: string): Promise<string> {
+    const work = this.shown(id, { kind: "talk" }, () =>
+      this.kept(id, { kind: "asked", by: "kobold", asked: asked.trim() }),
+    );
+    const done = await this.waited(id, work);
+    if (done === null) {
+      void work.then((found) => {
+        if (found) this.tell(id, found.findings);
+      });
+      return SPOKE;
+    }
+    const found = done.value;
+    if (!found) return "The Expert could not look just now. Say so in a line.";
+    if (found.findings.length > 0) return forDoodle(found.findings);
+    return `The Expert looked: nothing to decide. ${found.say?.what ?? ""}`.trim();
+  }
+
+  // The one read of the whole plan, before what they'll get is first shown.
+  // What to tell Doodle instead of showing it, or null when it shows: found
+  // nothing, could not look, or it was read already.
+  async readBeforeReady(id: string): Promise<string | null> {
+    const store = this.on.store();
+    let read = this.reads.get(id);
+    if (!read) {
+      const state = expertStateOf(store, id);
+      if (state.read) return null;
+      const at = new Date().toISOString();
+      saveExpertState(store, id, { ...state, read: { at, ok: false } });
+      read = this.shown(id, { kind: "plan" }, () =>
+        this.kept(id, { kind: "read" }),
+      )
+        .then((found) => {
+          if (found)
+            saveExpertState(store, id, {
+              ...expertStateOf(store, id),
+              read: { at, ok: true },
+            });
+          return found !== null;
+        })
+        .finally(() => this.reads.delete(id));
+      this.reads.set(id, read);
+    }
+    const done = await this.waited(id, read);
+    if (done === null) {
+      void read.then(() => {
+        this.tell(id, this.untold(id));
+      });
+      return SPOKE;
+    }
+    const found = this.untold(id);
+    return found.length > 0 ? forDoodle(found) : null;
+  }
+
+  // Doodle shows what they'll get: what it settled itself, and the rest is
+  // left to the builder. How many, once the plan was read.
+  ready(
+    id: string,
+    settled: { finding: string; how: string }[],
+  ): { left: number } | undefined {
+    const store = this.on.store();
+    // What the team left to the builder stays left, whatever Doodle says.
+    for (const one of settled)
+      if (findingOf(store, id, one.finding)?.state !== "left")
+        setFinding(store, id, one.finding, { state: "settled", how: one.how });
+    for (const one of this.untold(id))
+      setFinding(store, id, one.id, { state: "left" });
+    const state = expertStateOf(store, id);
+    if (!state.read?.ok) return undefined;
+    return {
+      left: state.findings.filter((one) => one.state === "left").length,
+    };
+  }
+
+  private untold(id: string): ExpertFinding[] {
+    return expertStateOf(this.on.store(), id).findings.filter(
+      (one) => one.state === "found",
+    );
+  }
+
+  // A look, its findings kept (as `state`); null when it could not look.
+  private async kept(
+    id: string,
+    moment: Moment,
+    state: "found" | "said" = "found",
+  ): Promise<Found> {
+    if (!this.exploring(id)) return null;
+    let found: Review;
+    try {
+      found = await review(this.on, { id, moment });
+    } catch (error) {
+      logged(this.on.store(), id, () => [
+        { event: "expert-review-failed", why: String(error) },
+      ]);
+      return null;
+    }
+    if (!found || !this.exploring(id)) return null;
+    const findings = keepFindings(
+      this.on.store(),
+      id,
+      found.findings.map((one) => ({ ...one, state })),
+    );
+    return { findings, say: found.say };
+  }
+
+  private tell(id: string, findings: ExpertFinding[]): void {
+    if (findings.length > 0 && this.exploring(id))
+      this.on.deliver(id, `the Expert found something. ${forDoodle(findings)}`);
+  }
+
+  private exploring(id: string): boolean {
+    const one = this.on.store().get("explorations", id);
+    return one?.status === "exploring" && one.handOff?.state !== "sending";
+  }
+
+  private async shown<T>(
+    id: string,
+    looking: Looking,
+    work: () => Promise<T>,
+  ): Promise<T> {
+    this.looks.set(id, [...(this.looks.get(id) ?? []), looking]);
     this.on.onChange();
     try {
       return await work();
     } finally {
-      this.busy.set(id, (this.busy.get(id) ?? 1) - 1);
+      this.looks.set(
+        id,
+        (this.looks.get(id) ?? []).filter((one) => one !== looking),
+      );
       this.on.onChange();
     }
   }
 
-  // Asked, by the team (@Expert) or by Doodle: it answers.
-  ask(id: string, asked: string, by: "person" | "kobold"): void {
-    logged(this.on.store(), id, () => [
-      { event: "expert-called", by, asked: asked.trim() },
-    ]);
-    this.whenQuiet(id, () => {
-      void this.look(id, { kind: "asked", asked: asked.trim() });
-    });
-  }
-
-  // The chat may be quiet now (Doodle's turn ended): what waited for it
-  // goes on.
-  quiet(id: string): void {
-    if (this.on.talk(id).working) return;
-    const waiting = this.waiting.get(id) ?? [];
-    this.waiting.delete(id);
-    for (const then of waiting) then();
-  }
-
-  // Once the chat is quiet and it is not looking (any more): whether it
-  // raised a point in the look that was going on.
-  afterLook(id: string, then: (pointed: boolean) => void): void {
-    this.whenQuiet(id, () => {
-      if (!this.looking.has(id)) {
-        then(false);
-        return;
-      }
-      this.afterLooks.set(id, [...(this.afterLooks.get(id) ?? []), then]);
-    });
-  }
-
-  // Whether the exploration is still being explored: the Expert looks and
-  // speaks only then.
-  private exploring(id: string): boolean {
-    return this.on.store().get("explorations", id)?.status === "exploring";
-  }
-
-  private whenQuiet(id: string, then: () => void): void {
-    if (!this.on.talk(id).working) {
-      then();
-      return;
-    }
-    this.waiting.set(id, [...(this.waiting.get(id) ?? []), then]);
-  }
-
-  // One look, in a conversation of its own that reads and changes nothing;
-  // what it found is posted once the chat is quiet.
-  private async look(id: string, moment: Moment): Promise<void> {
-    // What waited for the chat to be quiet may start after the exploration
-    // left "exploring" (handed off, closed): then it does not look.
-    if (!this.exploring(id)) return;
-    this.looking.add(id);
-    this.on.onChange();
-    const run = expertRun(this.on, {
-      rights: LOOK_RIGHTS,
-      instructions: expertGuide(this.on.root),
-      timeLimitMs: TIME_LIMIT_MS,
-    });
-    let result = await run(expertPrompt(this.on, id, moment), false);
-    // A point said wrong (a prototype's letter) is asked for again, fixed,
-    // once.
-    const fix = result.ok ? pointProblem(result.text) : null;
-    if (fix) result = await run(fix, true);
-    const answer = result.ok ? readAnswer(result.text) : null;
-    this.whenQuiet(id, () => {
-      this.looking.delete(id);
-      // No point arrives in a chat that is closed by now.
-      const pointed = this.exploring(id)
-        ? this.post(id, moment, answer)
-        : false;
-      logged(this.on.store(), id, () => [
-        {
-          event: "expert-looked",
-          asked: moment.asked,
-          outcome: outcomeOf(answer, pointed),
-        },
-      ]);
-      this.on.onChange();
-      const after = this.afterLooks.get(id) ?? [];
-      this.afterLooks.delete(id);
-      for (const then of after) then(pointed);
-    });
-  }
-
-  // Its point in the chat, or nothing when nothing cleared the bar; whether
-  // it posted one.
-  private post(
+  // What the work came to, or null once the person wrote (or it takes
+  // longer than a tool may).
+  private async waited<T>(
     id: string,
-    moment: Moment,
-    answer: ExpertAnswer | null,
-  ): boolean {
-    const { asked } = moment;
-    if (answer) this.noteOptions(id, answer.options);
-    const found = answer?.point;
-    if (!found) {
-      if (asked)
-        this.news.add(
-          id,
-          `the Expert was asked "${asked}"; it had nothing to add`,
-        );
-      return false;
+    work: Promise<T>,
+  ): Promise<{ value: T } | null> {
+    const ends = this.waiting.get(id) ?? new Set();
+    this.waiting.set(id, ends);
+    let end = () => {};
+    const spoke = new Promise<null>((resolve) => {
+      end = () => {
+        resolve(null);
+      };
+    });
+    ends.add(end);
+    const late = setTimeout(end, WAIT_MS);
+    late.unref();
+    try {
+      return await Promise.race([work.then((value) => ({ value })), spoke]);
+    } finally {
+      clearTimeout(late);
+      ends.delete(end);
     }
-    const board = this.on.store().board(id);
-    const thing = board.things.find((one) => one.id === found.on);
-    const prototype = thing && runsApp(thing) ? thing.key : undefined;
-    const point: ExpertPoint = {
-      id: `E-${randomUUID().slice(0, 8)}`,
-      area: found.area,
-      title: found.title,
-      todo: found.todo,
-      why: found.why,
-      ...given({ after: found.after, on: thing?.id, prototype, asked }),
-      // Do it does what the second sentence says.
-      ...(found.remark ? {} : { change: found.todo }),
-      state: "open",
-    };
-    this.on.talk(id).post({ from: "expert", text: found.what, point });
-    this.news.add(id, pointNote(found.what, point));
-    return true;
   }
-
-  // Its thoughts on the options of a choice not picked yet, each under its
-  // option on the board.
-  private noteOptions(id: string, notes: ExpertAnswer["options"]): void {
-    if (notes.length === 0) return;
-    const store = this.on.store();
-    const noted = withOptionNotes(store.board(id), notes);
-    if (noted) store.saveBoard(id, noted);
-  }
-}
-
-// How a look ended, for the usage log.
-function outcomeOf(answer: ExpertAnswer | null, pointed: boolean): string {
-  if (!answer) return "failed";
-  return pointed ? "point" : "nothing";
-}
-
-// The parts that have words, trimmed; the others left out.
-function given(
-  parts: Record<string, string | null | undefined>,
-): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(parts).flatMap(([key, words]) =>
-      words?.trim() ? [[key, words.trim()]] : [],
-    ),
-  );
 }

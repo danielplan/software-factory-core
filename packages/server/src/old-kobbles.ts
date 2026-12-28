@@ -6,11 +6,11 @@
 // same port is not serving, and is stopped. What started this one (the
 // window's own chain) and what it started are never touched.
 
-import { execFile } from "node:child_process";
-import { existsSync, realpathSync } from "node:fs";
+import { realpathSync } from "node:fs";
 import { basename } from "node:path";
 
 import { itsOwn, listPrograms, stopPrograms } from "./processes.ts";
+import { programFolders } from "./program-folders.ts";
 
 // The port Kobble listens on when none is given.
 const DEFAULT_PORT = 4300;
@@ -42,33 +42,6 @@ export function portOfKobble(command: string): number | null {
   return Number.isInteger(port) ? port : null;
 }
 
-const LSOF = ["/usr/sbin/lsof", "/usr/bin/lsof"].find((path) =>
-  existsSync(path),
-);
-
-// The folder each program runs in, by process id, from lsof.
-function folders(pids: number[]): Promise<Map<number, string>> {
-  const lsof = LSOF;
-  if (!lsof || pids.length === 0)
-    return Promise.resolve(new Map<number, string>());
-  return new Promise((resolve) => {
-    execFile(
-      lsof,
-      ["-w", "-a", "-d", "cwd", "-F", "pn", "-p", pids.join(",")],
-      { maxBuffer: 8 * 1024 * 1024 },
-      (_error, stdout) => {
-        const found = new Map<number, string>();
-        let pid = 0;
-        for (const line of stdout.split("\n")) {
-          if (line.startsWith("p")) pid = Number(line.slice(1));
-          else if (line.startsWith("n") && pid) found.set(pid, line.slice(1));
-        }
-        resolve(found);
-      },
-    );
-  });
-}
-
 // Stops the Kobbles an earlier version left for the folder this one runs
 // in and the port it listens on; says how many it stopped.
 export async function stopOldKobbles(
@@ -89,7 +62,9 @@ export async function stopOldKobbles(
   const candidates = programs
     .filter((one) => !own.has(one.pid) && portOfKobble(one.command) === port)
     .map((one) => one.pid);
-  const where = await folders(candidates);
+  const where = new Map(
+    (await programFolders(candidates)).map((one) => [one.pid, one.folder]),
+  );
   const old = candidates.filter((found) => {
     const at = where.get(found);
     try {

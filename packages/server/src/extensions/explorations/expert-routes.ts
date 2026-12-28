@@ -1,9 +1,7 @@
-// The Expert's buttons in the chat: Do it, Leave it (with an optional
-// reason) on a point, and Keep and Undo on the label of a thing it
-// changed; whether it jumps in by itself (the switch
-// under the chat); and the team's house rules (Settings, and a proposed
-// one in the chat): reading them, confirming, turning down, changing or
-// taking one away.
+// Asking the Expert from a button (under Doodle's question, on a card of the
+// board, at a part of the plan), and the team's house rules (Settings):
+// reading, changing or taking one away. Asking adds no message in the
+// person's name.
 
 import type { KobbleStore } from "@software-factory/core";
 
@@ -11,27 +9,27 @@ import { field, optionalText } from "../../asked.ts";
 import type { Route } from "../../http.ts";
 import { Refused } from "../../refused.ts";
 import { changeable } from "./actions.ts";
-import { doPoint, keepPoint, type PointActs } from "./expert-acts.ts";
 import { houseRulesOf } from "./expert-files.ts";
 import { changeRule, RULE_ACTS } from "./house-rules.ts";
+import type { ExplorationTalks } from "./talks.ts";
 
 export function expertRoutes(
   store: () => KobbleStore,
   button: (act: (body: unknown) => unknown) => Route,
-  acts: () => PointActs,
+  talks: ExplorationTalks,
 ): Record<string, Route> {
-  const point = (body: unknown) => field(body, "point");
   return {
-    "POST /api/kobble/explorations/expert/do": button((body) => {
-      doPoint(acts(), changeable(store(), field(body, "id")).id, point(body));
-    }),
-    "POST /api/kobble/explorations/expert/keep": button((body) => {
-      keepPoint(
-        acts(),
-        changeable(store(), field(body, "id")).id,
-        point(body),
-        optionalText(body, "reason"),
-      );
+    "POST /api/kobble/explorations/expert/ask": button((body) => {
+      const { id } = changeable(store(), field(body, "id"));
+      const ask = optionalText(body, "ask");
+      const thing = optionalText(body, "thing");
+      const title = optionalText(body, "title");
+      void talks.expert.ask(id, {
+        words: field(body, "words"),
+        ...(ask ? { ask } : {}),
+        ...(thing ? { thing } : {}),
+        ...(title ? { title } : {}),
+      });
     }),
     "GET /api/kobble/explorations/house-rules": () => houseRulesOf(store()),
     "POST /api/kobble/explorations/house-rule": button((body) => ({

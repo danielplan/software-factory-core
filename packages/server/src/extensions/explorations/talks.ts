@@ -4,7 +4,6 @@
 // was said is kept in the exploration's conversation.md once each turn is
 // over, with Claude Code's conversation id to go on with it.
 
-import type { SendingOn } from "./last-read.ts";
 import { randomUUID } from "node:crypto";
 
 import { OPENING } from "./opening.ts";
@@ -19,6 +18,7 @@ import { Talk } from "../../coach/talk.ts";
 import { Refused } from "../../refused.ts";
 import type { Act } from "./board-acts.ts";
 import { boardText } from "./board-things.ts";
+import { waitingSketches } from "./drawings.ts";
 import type { BoardTools } from "./board-tools.ts";
 import { PersonNews, takenIn } from "./person-news.ts";
 import {
@@ -38,8 +38,6 @@ import { broughtLine } from "./chat-pictures.ts";
 import { ExpertInChat } from "./expert.ts";
 import { keptFile } from "../../memory/agents.ts";
 import { forget, memoryInTurn } from "./memory-lines.ts";
-import { ExpertDoes } from "./expert-does.ts";
-import { type PointActs } from "./expert-acts.ts";
 import { DoodleBrowsers } from "./doodle-browser.ts";
 import { turnOver } from "./turn-over.ts";
 import { sentBack } from "./states-held.ts";
@@ -56,10 +54,10 @@ export class ExplorationTalks {
   // Tells the usage log what is said while a turn runs.
   private readonly logSaid = saidLogger(() => this.options.store());
   private readonly options: TalksOptions;
-  // The Expert, a member of each exploration's chat.
+  // Where the Expert found something Doodle has not had a turn for.
+  private readonly due = new Set<string>();
+  // The Expert, who looks along and is asked (expert.ts).
   readonly expert: ExpertInChat;
-  // The Expert doing a point, once the team said Do it.
-  readonly does: ExpertDoes;
   // Doodle's quick questions in the chat, asked and answered (asks.ts).
   readonly asking: Asking;
   // The explorations planned in Sprocket's window (in-window.ts).
@@ -75,48 +73,46 @@ export class ExplorationTalks {
       point: (id, thing) => {
         this.point(id, thing);
       },
+      decided: (id, about) => {
+        this.expert.lookAlong(id, about);
+      },
+      ready: (id, settled) => this.expert.ready(id, settled),
     });
     this.expert = new ExpertInChat({
       ...options,
       root: options.root ?? "",
       talk: (id) => this.talk(id),
-    });
-    this.does = new ExpertDoes({
-      ...options,
-      talk: (id) => this.talk(id),
-      news: this.expert.news,
-      act: (id, act) => this.act(id, act, "expert").said,
-      // The Expert's Do it on a change: Doodle builds it, as if the team
-      // had asked.
-      change: (id, prototype, change) => {
-        this.sayNow(id, `Change prototype ${prototype}: ${change}`, []);
+      deliver: (id, words) => {
+        this.deliver(id, words);
       },
     });
   }
 
-  // What the read before a send needs (last-read.ts).
-  sendingOn(): SendingOn {
-    return {
-      ...this.options,
-      root: this.options.root ?? "",
-      talk: (id) => this.talk(id),
-      news: this.expert.news,
-      thinking: (id, work) => this.expert.whileThinking(id, work),
-    };
+  // Words for Doodle now, from the Expert: into the answer it is writing, or
+  // as a short turn of their own once it is done. A question that waits is
+  // never replaced: the words then come with its answer.
+  private deliver(id: string, words: string): void {
+    const talk = this.talk(id);
+    const waits = this.questionWaits(id);
+    if (!waits && talk.working && talk.tellNote(words)) return;
+    this.expert.news.add(id, words);
+    if (waits) return;
+    this.due.add(id);
+    if (!talk.working) void this.tellDue(id, talk);
   }
 
-  // What the Expert's buttons need (expert-acts.ts).
-  pointActs(): PointActs {
-    return {
-      ...this.options,
-      root: this.options.root ?? "",
-      talk: (id) => this.talk(id),
-      news: this.expert.news,
-      thinking: (id, work) => this.expert.whileThinking(id, work),
-      does: (id, point) => {
-        void this.does.start(id, point).catch(() => undefined);
-      },
-    };
+  private questionWaits(id: string): boolean {
+    return (
+      this.asking.waiting(id) ||
+      this.asking.open(id) !== undefined ||
+      waitingSketches(this.options.store().board(id))[0] !== undefined
+    );
+  }
+
+  // The turn of its own for what the Expert found.
+  private async tellDue(id: string, talk: Talk): Promise<void> {
+    if (talk.working || this.questionWaits(id) || !this.due.delete(id)) return;
+    await this.answer(id, talk, "(The Expert has something for you, below.)");
   }
 
   // Where the server answers each exploration's tools (its id is added).
@@ -183,15 +179,14 @@ export class ExplorationTalks {
     pictures: string[] = [],
   ): Promise<void> {
     const more = broughtLine(this.options.store(), id, attached, pictures);
+    this.expert.personSpoke(id);
     // "@Expert …": the Expert answers; Doodle takes no turn for it.
     if (/@expert\b/i.test(text)) {
       const kept = pictures.length > 0 ? { pictures } : {};
       this.talk(id).post({ from: "owner", text: text.trim(), ...kept });
-      this.expert.ask(id, text, "person");
+      void this.expert.ask(id, { words: text });
       return;
     }
-    // Words to the team: the Expert's open question is answered.
-    this.expert.asks.teamSaid(id);
     const said = this.talk(id).heard(text, more, pictures);
     if (said === null) return; // it joined the answer being written
     await this.answer(id, this.talk(id), `${said}${more}`, spokenIn);
@@ -213,7 +208,6 @@ export class ExplorationTalks {
         talk: this.talk(id),
         asking: this.asking,
         expert: this.expert,
-        sending: this.sendingOn(),
         makers: () => this.makers(),
         act: (act) => this.act(id, act, "kobold"),
         look: () => this.look(id),
@@ -227,15 +221,13 @@ export class ExplorationTalks {
 
   // A change to the board, by the kobold or a person; what it did and the
   // board now.
-  act(
-    id: string,
-    act: Act,
-    by: "kobold" | "person" | "expert",
-  ): { said: string } {
+  act(id: string, act: Act, by: "kobold" | "person"): { said: string } {
     if (by === "kobold" && asksTheTeam(act)) this.asking.noQuestionWaiting(id);
-    const on = { store: this.options.store(), expert: this.expert };
+    const on = { store: this.options.store() };
     const done = boardActed({ ...on, maker: this.maker }, id, act, by);
     this.options.onChange();
+    if (by === "kobold" && (act.act === "drawing" || act.act === "choice"))
+      this.expert.lookAlong(id, "a drawing on the board is new or changed");
     return { said: `${done}\n\n${this.look(id)}` };
   }
 
@@ -261,7 +253,10 @@ export class ExplorationTalks {
       const answered = await this.oneTurn(id, talk, words, tongue);
       const back = this.maker?.sentBack(id) ?? [];
       if (!answered) this.maker?.stopped(id);
-      if (!answered || back.length === 0) return;
+      if (!answered || back.length === 0) {
+        if (answered) await this.tellDue(id, talk);
+        return;
+      }
       words = sentBack(back);
       tongue = undefined;
     }
@@ -277,12 +272,13 @@ export class ExplorationTalks {
     const store = this.options.store();
     const news = this.news.take(id);
     const expert = this.expert.news.take(id);
+    this.due.delete(id);
     const memory = memoryInTurn(this.options.project, talk);
     const prompt = turnPrompt(
       store,
       id,
       said,
-      { did: news.words, expert },
+      { did: news.words, expert, open: this.asking.open(id) },
       {
         making: this.maker?.making(id) ?? [],
         notStarting: this.maker?.notStarting?.(id) ?? [],
@@ -307,12 +303,7 @@ export class ExplorationTalks {
       }),
     );
     await turnOver(
-      {
-        ...this.options,
-        maker: this.maker,
-        does: this.does,
-        asking: this.asking,
-      },
+      { maker: this.maker, asking: this.asking },
       { id, talk, answered },
     );
     if (answered) {
@@ -345,7 +336,8 @@ export class ExplorationTalks {
           return;
         }
         talkKept(this.options.store(), id, talk);
-        this.expert.quiet(id);
+        // Also after a turn the talk took by itself.
+        setImmediate(() => void this.tellDue(id, talk));
       },
       kept: {
         conversation: kept.session ?? randomUUID(),

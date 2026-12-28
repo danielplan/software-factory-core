@@ -16,7 +16,7 @@ import { writingMemory } from "./agents.ts";
 import { CARRIED, hasMemory, MEMORY_PATH, textOf } from "./files.ts";
 import { note, saveState, stateOf } from "./state.ts";
 
-const LESSONS = `${DOCS_FOLDER}/reference/lessons`;
+const LESSONS = `${DOCS_FOLDER}/lessons`;
 const MOST_CHARS = 60_000;
 const TIME_LIMIT_MS = 15 * 60_000;
 

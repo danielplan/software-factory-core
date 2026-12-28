@@ -29,8 +29,8 @@ open point that blocks the build, a question to you, a choice the plan leaves
 open. A detail Bolt can decide and cheaply change later is not one, nor is a
 choice the plan already made.
 
-A plan in which you pressed **Let Bolt decide** on the Expert's points is not
-checked.
+A plan that says which of the Expert's points are left to Bolt (you pressed
+**Let Bolt decide**, or sent it with a point open) is not checked.
 
 ## When a decision is left
 
@@ -56,7 +56,7 @@ then the second guard and asks when only you can decide.
 | The check and holding | `packages/server/src/cards/readiness.ts` (`ownerCheck`, `holdForOwner`)                                            |
 | `card agree`          | `packages/server/src/cards/verbs.ts`; Claude Code is passed in by `packages/server/bin/command.ts`                 |
 | The hand-off          | `extensions/explorations/hand-off-cards.ts` (`finishedCards`), `split.ts`, `hand-off-result.ts` (what Doodle says) |
-| Let Bolt decide       | `extensions/explorations/last-read.ts` writes the words (`LEFT_TO_BOLT`) that skip the check                       |
+| Let Bolt decide       | `extensions/explorations/expert-state.ts` writes the words (`LEFT_TO_BOLT`) that skip the check                    |
 
 - The check is Claude Code with no tools. It reads meaning, not words, and only
   its last line counts: `READY` or `OWNER: <question>`.

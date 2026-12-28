@@ -1,0 +1,79 @@
+/* The page behind Why?: the ready styles of a board card that it uses (core's
+   card-styles.ts), for somebody skimming it. */
+.why-page {
+  display: grid;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.why-page ul,
+.why-page ol {
+  padding-left: 18px;
+  list-style: disc;
+}
+.why-page ol {
+  list-style: decimal;
+}
+.why-page h3,
+.why-page h4 {
+  font-weight: 600;
+}
+.why-page .muted {
+  color: var(--muted-foreground);
+}
+.why-page .stack {
+  display: grid;
+  gap: 8px;
+}
+.why-page .side {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.why-page .side > * {
+  flex: 1 1 220px;
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 10px 12px;
+}
+.why-page .box {
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 10px 12px;
+}
+.why-page .flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 6px;
+}
+.why-page .flow > b {
+  font-weight: 500;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 10px;
+}
+.why-page .flow > i {
+  color: var(--muted-foreground);
+  font-style: normal;
+}
+.why-page .bad,
+.why-page .flow > b.bad {
+  background: #fdecec;
+  border-color: #f3b9bb;
+  color: #b3282d;
+}
+.why-page .good,
+.why-page .flow > b.good {
+  background: #e3f5ee;
+  border-color: #a9dccd;
+  color: #0b6b5f;
+}
+.why-page p.good,
+.why-page p.bad {
+  border-radius: 8px;
+  padding: 3px 8px;
+}

@@ -71,3 +71,21 @@ money;`,
     "packages/core/test/money.test.ts",
   ]);
 });
+
+test("a deleted file is passed over, not read", () => {
+  const found = nearTests(
+    {
+      files: Object.keys(PROJECT),
+      read: (file) => {
+        const text = PROJECT[file];
+        assert.ok(text !== undefined, `read a file that is gone: ${file}`);
+        return text;
+      },
+    },
+    ["packages/web/src/gone.ts", "packages/core/src/price.ts"],
+  );
+  assert.deepEqual(found, [
+    "packages/core/test/price.test.ts",
+    "packages/web/test/order.test.ts",
+  ]);
+});

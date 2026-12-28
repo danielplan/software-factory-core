@@ -10,12 +10,18 @@ face (`hand-off-card.tsx`, the look of
 [Sprocket's action cards](../everywhere/sprocket-cards.md)), which stays and
 changes in place, from Sprocket's window and from the exploration page
 alike ([decision 1149](../../../decisions/1149-a-hand-off-is-a-card-that-changes.md)).
-(Before it goes, the Expert reads the plan once:
-[the hand-off](hand-off.md#the-hand-off).)
+Nothing is read or asked
+after the yes ([the hand-off](hand-off.md#the-hand-off)).
+
+The card is a small flight: Doodle (Sprocket for a signal) gives a sheet, which
+flies along a dotted arc to Bolt, who ducks, and it starts again
+(`on-its-way.tsx`). Done, the words and **Open** are there at once, the sheet
+still lands, Bolt hops and a green check shows. The card keeps its height. Opened
+later it stands still; with reduced motion both faces and the sheet stand still.
 
 | When            | The card                                                               | Button    |
 | --------------- | ---------------------------------------------------------------------- | --------- |
-| From the yes on | **On its way to Bolt.** You can close this. It takes a minute or two.  |           |
+| From the yes on | **On its way to Bolt.** A minute or two. You can leave.                |           |
 | Done            | **Handed off to Bolt.** #724 is in To do.                              | Open      |
 | A question left | **Bolt needs an answer first.** The question.                          | Open      |
 | Over the limit  | **Handed off to Bolt.** #724 is Planned: it waits until you let it in. | Open      |

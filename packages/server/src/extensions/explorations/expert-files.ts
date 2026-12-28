@@ -1,7 +1,7 @@
-// What the Expert learns from the team, kept for the whole factory in
-// kobble/reviewers/ (the reviewers' folder, kept as it was): what the team
-// decided about its points (decisions.json, only ever added to) and the
-// house rules (house-rules.json). Written whole each time, through a file beside it, so a
+// The team's house rules, kept for the whole factory in
+// kobble/reviewers/house-rules.json (the reviewers' folder, kept as it was;
+// decisions.json beside it, from the Expert's earlier points, is only kept).
+// Written whole each time, through a file beside it, so a
 // half-written file is never read; each change also goes to the usage log
 // when it is on.
 
@@ -15,9 +15,6 @@ import {
 import { dirname, join } from "node:path";
 
 import {
-  type Decision,
-  type Decisions,
-  decisionsSchema,
   type HouseRule,
   type HouseRules,
   houseRulesSchema,
@@ -31,39 +28,11 @@ import {
   rulesWritten,
   writeRules,
 } from "../../memory/house-rules-file.ts";
-import { decisionEvent, houseRuleEvents } from "../../kobble/usage-log.ts";
+import { houseRuleEvents } from "../../kobble/usage-log.ts";
 import { Refused } from "../../refused.ts";
 
 const reviewersFile = (store: KobbleStore, name: string) =>
   join(store.root, "reviewers", name);
-
-// What the team decided about the Expert's points, oldest first.
-export function decisionsOf(store: KobbleStore): Decisions {
-  return readOr(reviewersFile(store, "decisions.json"), decisionsSchema, {
-    decisions: [],
-  });
-}
-
-// One more decision, added at the end; the ones before never change.
-export function logDecision(
-  store: KobbleStore,
-  decision: Omit<Decision, "id" | "at">,
-): Decision {
-  const now = decisionsOf(store).decisions;
-  const added: Decision = {
-    id: `D-${String(now.length + 1)}`,
-    at: new Date().toISOString(),
-    ...decision,
-  };
-  write(
-    reviewersFile(store, "decisions.json"),
-    decisionsSchema,
-    { decisions: [...now, added] },
-    "The decisions",
-  );
-  logged(store, added.exploration, () => [decisionEvent(added)]);
-  return added;
-}
 
 // The team's house rules, for every exploration. The confirmed ones are
 // what the shared memory says (memory/house-rules-file.ts); the proposed and

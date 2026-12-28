@@ -46,7 +46,7 @@ const asked: RunOptions[] = [];
 const claude: Claude = {
   run: (options) => {
     asked.push(options);
-    write(join(project, "docs/reference/lessons/tmp.md"), "# /tmp\n");
+    write(join(project, "docs/lessons/tmp.md"), "# /tmp\n");
     return Promise.resolve({ ok: true, text: "Done.\nMondays are busy." });
   },
 };
@@ -63,7 +63,7 @@ test("the private notes are looked through once, and only read", async () => {
   // It writes the memory and the lessons, never the notes.
   assert.deepEqual(
     options?.writable?.map((path) => path.slice(project.length + 1)).sort(),
-    ["docs/reference/lessons", "factory/memory"],
+    ["docs/lessons", "factory/memory"],
   );
   assert.match(readFileSync(noteIn(slug, "days.md"), "utf8"), /Busy/);
   // Only for information: Doodle's panel shows it, the chat does not.

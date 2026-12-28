@@ -19,6 +19,7 @@ import {
 } from "@software-factory/core";
 
 import { houseRulesOf } from "./expert-files.ts";
+import type { Looking } from "./expert-words.ts";
 
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
@@ -128,10 +129,10 @@ export type ExplorationPage = {
   // The card as the issue the builder gets (Markdown with Mermaid); none
   // while nothing is written.
   spec: string | null;
-  // The Expert in the chat: whether it jumps in by itself, and whether it
-  // is looking now; the team's house rules; and whether a persona can be
-  // sent to try a prototype (Testing installed, and a persona to send).
-  expert: { thinking: boolean };
+  // What the Expert is looking at now, because somebody asked or before what
+  // they'll get (nothing while it reads along); the team's house rules; and
+  // whether a persona can be sent to try a prototype (Testing installed, and a persona to send).
+  expert: { looking: Looking | null };
   rules: HouseRule[];
   canTest: boolean;
   // The theme tokens of the product the sketches are drawn in (product-
@@ -148,15 +149,16 @@ function tagsOf(personas: PersonasPlug | null, ids: string[]): PersonaTag[] {
   });
 }
 
-// The question open in the talk: Doodle's quick question while it has no
+// The question open in the talk: Doodle's newest quick question without an
 // answer, else the question its last message ends on while nobody replied;
 // null when nothing is asked.
 function openQuestion(talk: TalkView): string | null {
+  const open = talk.messages.findLast((m) => m.ask && !m.ask.answered)?.ask;
+  if (open && "question" in open) return open.question;
   const at = talk.messages.findLastIndex((m) => m.from === "kobold");
   const said = talk.messages[at];
   if (!said) return null;
-  const { ask } = said;
-  if (ask && "question" in ask) return ask.answered ? null : ask.question;
+  if (said.ask && "question" in said.ask) return null;
   if (talk.messages.slice(at + 1).some((m) => m.from === "you")) return null;
   const question = said.text
     .replace(new RegExp(STEP_MARK, "g"), "")
@@ -235,8 +237,7 @@ export function explorationPage(
     // Who it is for (Personas' plug), and its prototypes' tests (Testing's).
     personas: PersonasPlug | null;
     testing: TestsPlug | null;
-    // Whether the Expert is looking now.
-    expertThinking: boolean;
+    expertLooking: Looking | null;
     look: Record<string, string>;
   },
 ): ExplorationPage {
@@ -272,9 +273,7 @@ export function explorationPage(
       planNow(store, exploration.id),
       board,
     ),
-    expert: {
-      thinking: more.expertThinking,
-    },
+    expert: { looking: more.expertLooking },
     rules: houseRulesOf(store).rules,
     canTest: Boolean(more.testing) && exploration.personas.length > 0,
     look: more.look,

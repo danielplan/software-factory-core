@@ -25,7 +25,7 @@
   "askAnything": "Ask anything",
   "handOffCard": {
     "sendingTitle": "On its way to Bolt",
-    "sending": "You can close this. It takes a minute or two.",
+    "sending": "A minute or two. You can leave.",
     "doneTitle": "Handed off to Bolt",
     "done": "#{{number}} is in To do.",
     "doneParts_one": "{{count}} card from #{{number}} on is in To do.",
@@ -37,6 +37,7 @@
     "planSafe": "Your plan is safe.",
     "signalSafe": "Your signal is safe.",
     "open": "Open",
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "written": "#{{number}} is written. You can leave."
   }
 }

@@ -27,9 +27,12 @@ a change-log row the team's git hooks ask for, say, goes with the
 upgrade; when it fails the upgrade stops before the push;
 [decision 0061](../../../decisions/0061-a-project-hooks-into-its-releases.md));
 it commits, runs the checks of the hook before a push on that commit, then
-pushes it as checked, so GitHub does not hang up while they run; a failed
-check pushes nothing, and a dropped connection is tried again, the push
-alone ([when GitHub hiccups](../factory/github-hiccups.md)). It opens the pull request with what the upgrade said; what it
+pushes it as checked, so GitHub does not hang up while they run. When
+those checks fail only in test files (Node crashing in one, say), the
+files run again alone, by
+[the same rule as for a card](../factory/checks/unreliable-test.md#in-kobbles-upgrade),
+and passing ones do not stop the upgrade. Any other failed check pushes
+nothing, and a dropped connection is tried again, the push alone ([when GitHub hiccups](../factory/github-hiccups.md)). It opens the pull request with what the upgrade said; what it
 leaves under "Needs you" is done on that branch. The branch is the same
 on every computer: a pull request already there is taken instead, and a
 push refused because another computer pushed it meanwhile ends with that

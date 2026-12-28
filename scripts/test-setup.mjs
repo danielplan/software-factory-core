@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process";
 import { setDefaultResultOrder } from "node:dns";
 import { mkdtempSync, readdirSync, realpathSync, rmSync } from "node:fs";
 import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
@@ -7,11 +6,15 @@ import { join } from "node:path";
 import { after } from "node:test";
 
 import { coresFolder, takeCore } from "../packages/core/src/products/cores.ts";
+import { runBehind } from "../packages/core/src/run-behind.ts";
+import { programFolders } from "../packages/server/src/program-folders.ts";
 import { holdPlaces } from "./test-ports.ts";
 import { keepTempOutsideFactories } from "./test-temp.ts";
 
 // Loaded before every test (`--import`): what each test process gets of its own.
 
+// The tests give way to the person at the computer.
+runBehind(process.pid);
 // The tests' servers listen on 127.0.0.1 and are asked for as `localhost`,
 // which may also mean ::1, where another program (a kobold's browser, say)
 // can hold the same port number and answer in the server's place: try IPv4
@@ -162,31 +165,10 @@ after(async () => {
 async function leftRunning() {
   const mark = join(realpathSync(tmpdir()), `setup-${String(process.pid)}-`);
   for (let tries = 0; ; tries++) {
-    const found = programsIn(mark);
+    const found = (await programFolders()).filter(
+      ({ pid, folder }) => pid !== process.pid && folder.startsWith(mark),
+    );
     if (found.length === 0 || tries >= 6) return found;
     await new Promise((done) => setTimeout(done, 250));
   }
-}
-
-function programsIn(mark) {
-  const out =
-    spawnSync(
-      "lsof",
-      ["-a", "-d", "cwd", "-Fn", "-u", String(process.getuid())],
-      {
-        encoding: "utf8",
-      },
-    ).stdout ?? "";
-  const found = [];
-  let pid = 0;
-  for (const line of out.split("\n")) {
-    if (line.startsWith("p")) pid = Number(line.slice(1));
-    else if (
-      line.startsWith("n") &&
-      line.slice(1).startsWith(mark) &&
-      pid !== process.pid
-    )
-      found.push({ pid, folder: line.slice(1) });
-  }
-  return found;
 }

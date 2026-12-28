@@ -108,5 +108,9 @@ turn the checks off, as happened from 8 to 23 December.
 One test file: `npm run test:file -- packages/core/test/some.test.ts` (the
 same limits and setup as the full run).
 
+Trying something with the real AI spends the owner's usage: few talks, and on
+Codex one or two at the end, not on its default model
+([how](docs/reference/lessons/working-on-kobble/trying-the-ai-in-a-copy.md)).
+
 The git hooks (`lefthook.yml`) run the checks on commit and push; never bypass
 them with `--no-verify`.

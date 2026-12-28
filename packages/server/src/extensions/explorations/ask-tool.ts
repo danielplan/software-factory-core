@@ -9,10 +9,58 @@ import { ASK_ICONS } from "@software-factory/core";
 import { z } from "zod";
 
 import { toolAnswer } from "../../mcp.ts";
-import { ASK_LIMITS, type Asked, READY_LINES } from "./asks.ts";
+import { ASK_LIMITS, type Asked, READY_LINES } from "./ask-of.ts";
 
 export type AskTool = {
-  ask: (asked: Asked) => string;
+  ask: (asked: Asked) => string | Promise<string>;
+};
+
+const ASKED = {
+  kind: z.enum(["answers", "sketch", "ready", "answered"]),
+  shows: z
+    .array(z.string())
+    .optional()
+    .describe("answers: the table or the ways; sketch: the drawing."),
+  recommended: z
+    .string()
+    .optional()
+    .describe("answers: the label you recommend."),
+  question: z.string().optional().describe("answers and sketch: short, plain."),
+  about: z
+    .string()
+    .max(30)
+    .optional()
+    .describe("answers: two or three words (Who it's for)."),
+  several: z
+    .boolean()
+    .optional()
+    .describe("answers: true when more than one may be picked."),
+  chips: z
+    .array(
+      z.object({
+        label: z.string().min(1),
+        line: z.string().optional(),
+        icon: z.enum(ASK_ICONS).optional(),
+      }),
+    )
+    .optional()
+    .describe(
+      "answers: the taps, each a name; a short line only when the name isn't enough.",
+    ),
+  lines: z
+    .array(z.string().min(1))
+    .optional()
+    .describe("ready: what they'll get."),
+  finding: z
+    .string()
+    .optional()
+    .describe(
+      "answers: the Expert's finding (F-1); its box says what it noticed, so the question is short and in its words.",
+    ),
+  settled: z
+    .array(z.object({ finding: z.string(), how: z.string() }))
+    .optional()
+    .describe("ready: findings you fixed, and how; the rest goes to Bolt."),
 };
 
 export function addAskTool(server: McpServer, on: AskTool): void {
@@ -20,7 +68,8 @@ export function addAskTool(server: McpServer, on: AskTool): void {
     "ask",
     {
       description: [
-        "Ask the team, once: the one question, last in your answer. Just a tap: kind answers. Anything more (a slider, an order, sorting, trying it out): kind sketch.",
+        "A question to tap under your message, one at a time; it stays open while you talk. Just a tap: kind answers. Anything more (a slider, an order, sorting, trying it out): kind sketch.",
+        "answered: their words answered your open question and you ask nothing new.",
         `answers: ${String(ASK_LIMITS.chips.min)} or ${String(ASK_LIMITS.chips.max)} short taps in the chat; their own words always count.`,
         "When a table or the ways on the board show it, name them in shows (the taps are then theirs): a tap there or in the chat answers it.",
         "sketch: shows names your interactive drawing; no box in the chat, the board moves to it.",
@@ -28,48 +77,10 @@ export function addAskTool(server: McpServer, on: AskTool): void {
         "Only the lines: the journeys, needs and settled points stay in the plan, not on the card.",
         "Check every line against the latest decisions in the chat and on the board first; fix a line that contradicts one.",
         "It shows Hand off and Change something.",
+        "The first time, the Expert reads the plan first and may give you findings instead.",
         "Only after you have walked through it as them. Refused while a question is open.",
       ].join(" "),
-      inputSchema: {
-        kind: z.enum(["answers", "sketch", "ready"]),
-        shows: z
-          .array(z.string())
-          .optional()
-          .describe("answers: the table or the ways; sketch: the drawing."),
-        recommended: z
-          .string()
-          .optional()
-          .describe("answers: the label you recommend."),
-        question: z
-          .string()
-          .optional()
-          .describe("answers and sketch: short, plain."),
-        about: z
-          .string()
-          .max(30)
-          .optional()
-          .describe("answers: two or three words (Who it's for)."),
-        several: z
-          .boolean()
-          .optional()
-          .describe("answers: true when more than one may be picked."),
-        chips: z
-          .array(
-            z.object({
-              label: z.string().min(1),
-              line: z.string().optional(),
-              icon: z.enum(ASK_ICONS).optional(),
-            }),
-          )
-          .optional()
-          .describe(
-            "answers: the taps, each a name; a short line only when the name isn't enough.",
-          ),
-        lines: z
-          .array(z.string().min(1))
-          .optional()
-          .describe("ready: what they'll get."),
-      },
+      inputSchema: ASKED,
     },
     (args) => toolAnswer(() => on.ask(args)),
   );

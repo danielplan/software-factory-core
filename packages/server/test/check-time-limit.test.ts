@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { shellWithin } from "../src/extensions/factory/builder/shell.ts";
+import { shellWithin } from "../src/checks/shell.ts";
 
 // A check that runs past its time is stopped with all it started and ends
 // red. Killing only the shell once left `npm` and its test runner running,

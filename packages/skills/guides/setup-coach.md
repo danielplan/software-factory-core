@@ -23,7 +23,7 @@ products' descriptions live in the project itself:
   promises (what must stay true) and the commands that check it.
 - `docs/`: one space for what the project knows: its own documentation and
   the knowledge base's sections (made with the folder, beside what is
-  there). Its `how-to/maintain-the-knowledge-base.md` says where a fact goes
+  there). Its `guides/maintain-the-knowledge-base.md` says where a fact goes
   and how a page is written; follow it.
 - The project's `AGENTS.md` points to the factory (made with the folder).
 
@@ -178,8 +178,8 @@ from the map:
    `verify` still passes.
 3. **Make docs/ one space.** The project's own documentation joins the
    knowledge base instead of standing beside it: sort each page into the
-   section it belongs to (a how-to, reference, explanation; dated material
-   into `sources/`), give it its "**Type:**" line, and link it from its
+   folder it belongs to (`features/`, `built/`, `guides/`, `design/`; dated
+   material into `sources/`), give it its "**Type:**" line, and link it from its
    section's index. Where a page is long, split it by the questions it
    answers, a screen or two each. Keep what a page says; move it, never
    copy it, and set every link and written path that pointed at it

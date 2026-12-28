@@ -25,7 +25,6 @@ import type { DockProps } from "@/lib/page-module";
 import { jumpsToCanvas, shownOnBoard } from "./dock-jump";
 import { BarLine, Faces, HandOffRow, isOpen, Strip } from "./dock-parts";
 import { BoardProblem } from "./board/board-problem";
-import { ExpertLookingProvider } from "./expert/expert-looking";
 import { toastHandedOff } from "./hand-off-toast";
 import { ShowOnBoardProvider } from "./show-on-board";
 import { PlanView } from "./plan-view";
@@ -67,48 +66,46 @@ export function ExplorationDock({
   return (
     <BoardProblem value={setProblem}>
       <ShowOnBoardProvider>
-        <ExpertLookingProvider thinking={data.expert.thinking}>
-          <PlanShown
-            value={(shown) => {
-              onSize(shown ? "wide" : "window");
+        <PlanShown
+          value={(shown) => {
+            onSize(shown ? "wide" : "window");
+          }}
+        >
+          <Head
+            size={size}
+            onShrink={() => {
+              onSize("bar");
             }}
-          >
-            <Head
-              size={size}
-              onShrink={() => {
-                onSize("bar");
+            onCanvas={toCanvas}
+            onClose={open ? undefined : onDone}
+          />
+          {size === "window" && (
+            <Strip
+              page={data}
+              onCheck={() => {
+                onSize("wide");
               }}
-              onCanvas={toCanvas}
-              onClose={open ? undefined : onDone}
             />
-            {size === "window" && (
-              <Strip
-                page={data}
-                onCheck={() => {
-                  onSize("wide");
-                }}
-              />
+          )}
+          <OnBoard
+            // The idea's own card is on every board: only what Doodle drew.
+            count={
+              data.board.things.filter((one) => one.kind !== "idea").length
+            }
+            onCanvas={toCanvas}
+          />
+          {problem && (
+            <p className="mx-4 mt-2 rounded-lg bg-muted px-3 py-2 text-[12.5px] text-foreground-2">
+              {problem}
+            </p>
+          )}
+          <div className="flex min-h-0 flex-1">
+            <Talk page={data} open={open} />
+            {open && size === "wide" && (
+              <Plan page={data} onProblem={setProblem} />
             )}
-            <OnBoard
-              // The idea's own card is on every board: only what Doodle drew.
-              count={
-                data.board.things.filter((one) => one.kind !== "idea").length
-              }
-              onCanvas={toCanvas}
-            />
-            {problem && (
-              <p className="mx-4 mt-2 rounded-lg bg-muted px-3 py-2 text-[12.5px] text-foreground-2">
-                {problem}
-              </p>
-            )}
-            <div className="flex min-h-0 flex-1">
-              <Talk page={data} open={open} />
-              {open && size === "wide" && (
-                <Plan page={data} onProblem={setProblem} />
-              )}
-            </div>
-          </PlanShown>
-        </ExpertLookingProvider>
+          </div>
+        </PlanShown>
       </ShowOnBoardProvider>
     </BoardProblem>
   );

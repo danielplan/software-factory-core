@@ -30,8 +30,6 @@ export function cardTools(
     root?: string;
     store: () => KobbleStore;
     onChange: () => void;
-    // Refused after the question box was used in the same answer.
-    beforeAsk: () => void;
   },
 ): CardTools {
   const { id } = on;
@@ -47,7 +45,6 @@ export function cardTools(
   };
   return {
     plan: async ({ change, theyAsked, estimate, parts }) => {
-      on.beforeAsk();
       const store = on.store();
       if (change) writeInPlan(store, id, change, theyAsked === true);
       const estimating = estimate !== undefined || parts !== undefined;

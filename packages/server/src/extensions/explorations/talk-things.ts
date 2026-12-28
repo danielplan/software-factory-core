@@ -28,7 +28,7 @@ export function onTheBoard(
     throw new Refused(`There is no thing “${thing}” on the board.`);
 }
 
-// A change to the board, by the kobold, a person or the Expert, saved; what
+// A change to the board, by the kobold or a person, saved; what
 // it did.
 export function boardActed(
   on: {
@@ -37,7 +37,7 @@ export function boardActed(
   },
   id: string,
   act: Act,
-  by: "kobold" | "person" | "expert",
+  by: "kobold" | "person",
 ): string {
   const before = completed(explorationOf(on.store, id), on.store.board(id));
   const done = applyAct(before, act, by);

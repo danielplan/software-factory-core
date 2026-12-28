@@ -6,7 +6,6 @@
 import type { KobbleStore } from "@software-factory/core";
 
 import type { Talk } from "../../coach/talk.ts";
-import { Refused } from "../../refused.ts";
 import { renameExploration } from "./actions.ts";
 import { appKey, runAppTool } from "./run-app-acts.ts";
 import { parkIdea } from "./parking.ts";
@@ -18,7 +17,6 @@ import { lookTokens } from "./design-words.ts";
 import { dropping } from "./drop-tool.ts";
 import type { ExpertInChat } from "./expert.ts";
 import { handingOff } from "./hand-off-tool.ts";
-import { beforeSending, type SendingOn } from "./last-read.ts";
 import type { Makers } from "./makers.ts";
 import { type CardSources, cardTools } from "./talk-card.ts";
 import { expertWhen } from "./expert-prompt.ts";
@@ -39,8 +37,6 @@ export type ToolsOn = {
   asking: Asking;
   expert: ExpertInChat;
   makers: () => Makers;
-  // The Expert's read before anything is sent (last-read.ts).
-  sending: SendingOn;
   // A change to the board by the kobold: what it did and the board now.
   act: (act: Act) => { said: string };
   look: () => string;
@@ -59,20 +55,13 @@ const seeing =
 
 export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
   const { options, asking, expert } = on;
-  // What changes the board or the plan comes before the question box.
-  const before = () => {
-    asking.notAfterAsk(id);
-  };
   const runApp = runAppTool(id, {
     makers: on.makers,
-    expert,
     keyOf: (card) => appKey(options.store().board(id).things, card),
   });
   return {
     token: on.talk.token,
-    act: async (act) => {
-      await expert.beforeDrawing(id, act);
-      before();
+    act: (act) => {
       const look = lookTokens(options.root ?? "", options.project);
       return on.act(drawnLikeTheProduct(act, look)).said;
     },
@@ -89,10 +78,8 @@ export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
         store: () => options.store(),
         id,
         already: () => on.makers().handOffSaid(id),
-        before: async () => {
+        before: () => {
           asking.refuseOpenQuestion(id);
-          await expert.asks.gate(id, "hand-off");
-          await readBeforeSending(on.sending, id);
         },
       },
       on.act,
@@ -104,19 +91,25 @@ export function boardToolsOf(on: ToolsOn, id: string): BoardTools {
     ),
     addIdea: (idea) => parkIdea(options, idea),
     expertWhen: expertWhen(options.root ?? ""),
-    askExpert: (asked) => {
-      expert.ask(id, asked, "kobold");
-      return "The Expert is looking; its one point lands in the chat as its own message in a minute or two, and you hear it with the team's next words. Say so in a few words; do not answer for it.";
+    askExpert: (asked) => expert.call(id, asked),
+    ask: async (asked) => {
+      // The first time they are told what they'll get, the whole plan is
+      // read first: what is found is asked instead.
+      if (asked.kind === "ready") {
+        asking.check(id, asked);
+        const found = await expert.readBeforeReady(id);
+        if (found) return `What they'll get is not shown yet. ${found}`;
+      }
+      return asking.ask(id, asked);
     },
-    ask: (asked) => asking.ask(id, asked),
-    ...namedCards(on, id, before),
+    ...namedCards(on, id),
   };
 }
 
 // The plan tool, which also names the exploration.
-function namedCards(on: ToolsOn, id: string, before: () => void) {
+function namedCards(on: ToolsOn, id: string) {
   const { options } = on;
-  const tools = cardTools({ ...options, id, beforeAsk: before });
+  const tools = cardTools({ ...options, id });
   return {
     plan: async ({ named, ...input }: Parameters<typeof tools.plan>[0]) => {
       if (named) {
@@ -126,15 +119,4 @@ function namedCards(on: ToolsOn, id: string, before: () => void) {
       return await tools.plan(input);
     },
   };
-}
-
-// Refused with what the Expert found, for the kobold to settle with the team.
-async function readBeforeSending(on: SendingOn, id: string): Promise<void> {
-  const stopped = await beforeSending(on, id);
-  if (!stopped) return;
-  throw new Refused(
-    stopped.failed
-      ? "The Expert could not read the plan through. Say so in a line; the team may send it anyway (call again when they say so)."
-      : `The Expert read the plan and found (it is in the chat): ${stopped.found}\nSettle it with them; when they say to let Bolt decide, call again.`,
-  );
 }

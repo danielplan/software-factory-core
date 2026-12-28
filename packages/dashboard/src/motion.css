@@ -1,5 +1,5 @@
-/* Motion shared by the pages, as rules every page uses (docs/reference/
-   ui/foundations/movement.md): a row coming in fades and rises a little, a row
+/* Motion shared by the pages, as rules every page uses
+   (docs/reference/ui/foundations/movement.md): a row coming in fades and rises a little, a row
    that goes (handed off, explored, dismissed) slides away; the stack of new
    signals shuffles while Sieve reads it. All are off under
    prefers-reduced-motion (index.css turns every animation off). */
@@ -144,5 +144,159 @@
     to {
       transform: translateX(100%);
     }
+  }
+}
+
+/* A hand-off on its way (components/layout/on-its-way.tsx). One flight is
+   2.4 s: the one gives, the sheet flies, Bolt catches, a short rest. */
+.way-give,
+.way-bolt {
+  transform-origin: 50% 90%;
+}
+.way-sheet {
+  position: absolute;
+  left: 22px;
+  top: 8px;
+  display: block;
+  opacity: 0;
+}
+.way-landed .way-from {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .way-flying .way-give {
+    animation: way-give 2.4s ease-in-out infinite;
+  }
+  .way-flying .way-sheet {
+    animation: way-x 2.4s infinite;
+  }
+  .way-flying .way-sheet svg {
+    display: block;
+    animation: way-y 2.4s infinite;
+  }
+  .way-flying .way-bolt {
+    animation: way-catch 2.4s ease-in-out infinite;
+  }
+  .way-landed .way-from {
+    animation: way-leave 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+  .way-landed .way-bolt {
+    animation: way-hop 0.55s cubic-bezier(0.3, 0.7, 0.4, 1) 0.12s both;
+  }
+  .way-landed .way-check {
+    animation: way-pop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4) 0.45s both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .way-sheet {
+    opacity: 1;
+    left: 48px;
+    top: -4px;
+  }
+  .way-landed .way-from {
+    display: none;
+  }
+}
+@keyframes way-give {
+  0%,
+  24%,
+  100% {
+    transform: none;
+  }
+  6% {
+    transform: scale(1.05, 0.92);
+  }
+  14% {
+    transform: translateY(-2px) rotate(8deg);
+  }
+}
+@keyframes way-x {
+  0%,
+  6% {
+    opacity: 0;
+    transform: translateX(0);
+    animation-timing-function: linear;
+  }
+  12% {
+    opacity: 1;
+    transform: translateX(3px);
+    animation-timing-function: cubic-bezier(0.35, 0.1, 0.55, 1);
+  }
+  58% {
+    opacity: 1;
+    transform: translateX(56px);
+  }
+  66%,
+  100% {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+}
+@keyframes way-y {
+  0%,
+  8% {
+    transform: translateY(4px) rotate(-14deg) scale(0.6);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.5, 1);
+  }
+  34% {
+    transform: translateY(-14px) rotate(4deg) scale(1);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.5);
+  }
+  58% {
+    transform: translateY(1px) rotate(16deg) scale(0.9);
+  }
+  66%,
+  100% {
+    transform: translateY(5px) rotate(18deg) scale(0.4);
+  }
+}
+@keyframes way-catch {
+  0%,
+  40%,
+  88%,
+  100% {
+    transform: none;
+  }
+  52% {
+    transform: translateY(-2px) rotate(-6deg);
+  }
+  62% {
+    transform: scale(1.09, 0.88);
+  }
+  74% {
+    transform: translateY(-3px) scale(0.98, 1.03);
+  }
+}
+@keyframes way-leave {
+  from {
+    max-width: 84px;
+    opacity: 1;
+  }
+  60% {
+    opacity: 0;
+  }
+  to {
+    max-width: 0;
+    opacity: 0;
+  }
+}
+@keyframes way-hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: translateY(-6px) rotate(-5deg);
+  }
+  70% {
+    transform: scale(1.07, 0.92);
+  }
+}
+@keyframes way-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
   }
 }

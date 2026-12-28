@@ -1,13 +1,21 @@
-// One block of the plan's text; a click on a paragraph talks about it.
+// One block of the plan's text; a click on a paragraph talks about it, and the
+// Expert's face beside it asks what it thinks.
 
 import { Markdown } from "@/components/markdown";
+
+import { AskExpertButton } from "./expert/ask-expert";
 
 import { aboutText } from "./plan-about.ts";
 
 export function PlanParagraph({
   block,
   onAbout,
-}: Readonly<{ block: string; onAbout?: (about: string) => void }>) {
+  onAsk,
+}: Readonly<{
+  block: string;
+  onAbout?: (about: string) => void;
+  onAsk?: (about: string) => void;
+}>) {
   const about = onAbout ? aboutText(block) : null;
   const words = <Markdown text={block} pictures />;
   if (about === null) return words;
@@ -17,7 +25,7 @@ export function PlanParagraph({
     if (window.getSelection()?.toString()) return;
     onAbout?.(about);
   };
-  return (
+  const paragraph = (
     <div
       role="button"
       tabIndex={0}
@@ -32,6 +40,19 @@ export function PlanParagraph({
       }}
     >
       {words}
+    </div>
+  );
+  if (!onAsk) return paragraph;
+  return (
+    <div className="group/thing relative grid pr-8">
+      {paragraph}
+      <AskExpertButton
+        calm
+        className="absolute top-0 right-0"
+        onClick={() => {
+          onAsk(about);
+        }}
+      />
     </div>
   );
 }

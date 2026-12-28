@@ -88,14 +88,15 @@ A person's words are written when they are said, also while Doodle answers.
 
 ### The Expert
 
-| Event                                            | Fields                                                           |
-| ------------------------------------------------ | ---------------------------------------------------------------- |
-| `expert-called`                                  | `by` (`person`, or `kobold` for Doodle), `asked`                 |
-| `expert-looked`                                  | `asked`, `outcome` (`point`, `nothing`, `failed`)                |
-| `point-state`                                    | `point`, `state`, `work` (what it did on the board)              |
-| `point-decided`                                  | `decision`, `point`, `by`, `what`, `suggestion`, `act`, `reason` |
-| `house-rule-proposed`, `house-rule-confirmed`, … | `rule`, `by`, `text`, `from` (the whole factory's)               |
-| `expert-asked`                                   | `when`, `model`, `outcome`, `question` (switched off)            |
+| Event                     | Fields                                                                                                                                        |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `expert-review`           | `by` (`along`, `read`, `person`, `kobold`), `asked`, `seconds`, `read` and `said` (characters of AI), `outcome` (how many found, or `failed`) |
+| `expert-review-failed`    | `why`                                                                                                                                         |
+| `expert-finding`          | `finding`, `kind`, `outcome` (`asked`, `settled`, `left`, `dropped`), `how`                                                                   |
+| `house-rule-confirmed`, … | `rule`, `by`, `text`, `from` (the whole factory's)                                                                                            |
+
+Logs written before may hold `expert-called`, `expert-looked`, `point-state`,
+`point-decided` and `expert-asked`, from the Expert's earlier points.
 
 ## Where it lives
 

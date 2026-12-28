@@ -29,7 +29,7 @@ import { ExplorationPrototypes } from "./prototypes.ts";
 import { PrototypeKeeper } from "./keeper.ts";
 import { toldOfPrototypes } from "./told.ts";
 import { unmadeIn } from "./unmade.ts";
-import { beforeSending } from "./last-read.ts";
+import { openFindings } from "./expert-state.ts";
 import { ExplorationTalks } from "./talks.ts";
 import { talkRoutes } from "./talk-routes.ts";
 import type { HandOffNow } from "./route-makers.ts";
@@ -123,7 +123,7 @@ export function servedExplorations(options: ExplorationsOptions) {
     prototypes.mode.runOf(id, key).making;
   const routes = {
     ...readRoutes(store, parts, options),
-    ...expertRoutes(store, button, () => talks.pointActs()),
+    ...expertRoutes(store, button, talks),
     ...buttonRoutes(store, button, {
       ...parts,
       personas: options.personas,
@@ -247,7 +247,7 @@ function pageOf(
     unmade: unmadeIn(options.project, options.store().board(id)),
     personas: options.personas(),
     testing: options.testing(),
-    expertThinking: talks.expert.thinking(id),
+    expertLooking: talks.expert.looking(id),
     look: productLook(options.root),
   });
 }
@@ -302,17 +302,17 @@ function buttonRoutes(
     ...runRoutes(button, prototypes, on.keeper, { id, key }),
     // Handed off, the exploration is done: its prototypes stop. Split it
     // (split: true) hands it off as smaller cards.
-    // The Expert reads the plan first; stopped once, the next press sends.
+    // It only sends: what the Expert found and nobody settled goes with the
+    // plan, left to the builder.
     "POST /api/kobble/explorations/hand-off": button(async (body) => {
       const exploration = id(body);
-      // What would refuse the hand-off is said before the Expert reads.
       const board = store().board(exploration);
       prototypeToHandOff(board, on.unmade(board));
-      const stopped = await beforeSending(talks.sendingOn(), exploration);
-      if (stopped) return stopped;
-      return await on.handOffNow(exploration, {
+      const left = openFindings(store(), exploration).map((one) => one.bolt);
+      const handed = await on.handOffNow(exploration, {
         split: (body as { split?: unknown } | null)?.split === true,
       });
+      return left.length > 0 ? { ...handed, leftToBolt: left } : handed;
     }),
   };
 }

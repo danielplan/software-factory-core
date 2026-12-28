@@ -1,7 +1,7 @@
 # What every product shares
 
 A product's own `BLUEPRINT.md`, and the team's conventions in
-`docs/reference/conventions/`, win over this page and over its kit.
+`docs/built/conventions/`, win over this page and over its kit.
 
 ## Shape
 
@@ -36,6 +36,8 @@ A product's own `BLUEPRINT.md`, and the team's conventions in
   pass before work is done.
 - Tests of what crosses parts run in the real environment (the prototype
   demo).
+- Checks stay light, as several run side by side on one computer: a test
+  starts only what it needs, does slow work once and stops what it started.
 
 ## Stand-ins
 

@@ -7,7 +7,7 @@ import { holdCheck, runParts } from "@software-factory/core";
 import { reportOf } from "./check-report.ts";
 import type { Check, CheckOutcome, CheckResult, Shell } from "./checks.ts";
 import { commandNotFound, installIfStale } from "./install.ts";
-import { realShell } from "./shell.ts";
+import { realShell } from "../../../checks/shell.ts";
 
 // What a test tool says when it has no tests to run (Playwright's
 // `--last-failed` after a run that passed everything).

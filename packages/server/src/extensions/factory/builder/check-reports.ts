@@ -110,7 +110,7 @@ export async function knowledgeReport(copy: string): Promise<string> {
   const { faults } = await checkKnowledge(root);
   if (faults.length === 0) return "";
   const list = faults.map((fault) => `- ${fault}`).join("\n");
-  return `### The knowledge base (docs/)\n\n${list}\n\nBring it in line, as the knowledge base's own how-to says (\`docs/how-to/maintain-the-knowledge-base.md\`).`;
+  return `### The knowledge base (docs/)\n\n${list}\n\nBring it in line, as the knowledge base's own guide says (\`docs/guides/maintain-the-knowledge-base.md\`).`;
 }
 
 // A prototype's mocks still in the branch: the card is built for real only

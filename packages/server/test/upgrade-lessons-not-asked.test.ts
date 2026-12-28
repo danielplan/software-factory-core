@@ -1,3 +1,4 @@
+// docs-by-topic: leave as it is (it names the old folders on purpose).
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

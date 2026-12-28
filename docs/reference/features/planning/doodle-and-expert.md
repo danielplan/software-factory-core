@@ -37,21 +37,37 @@ works; only a person sends or drops.
 
 ## The Expert
 
-A member of the talk, in its violet box. Nothing in the code makes it look by
-itself: when it is called is said in the description at the head of its
-`SKILL.md` (a way that is hard to undo or could go wrong unnoticed, or when
-asked), which Doodle reads with its `call_expert` tool; a team changes it
-there. The team asks it with "@Expert …". It posts **one point** or nothing
-([decision 1125](../../../decisions/1125-an-exploration-is-a-short-talk.md)).
+A member of the talk, in its violet box. It reads and changes nothing, and it
+never posts a message with buttons of its own
+([decision 1177](../../../decisions/1177-the-expert-asks-one-question-at-a-time.md)).
+It looks:
 
-Closed, a point is the Expert's name and a short title. Opened, it is two
-sentences (what happens, what it would do), then **Do it**, **Leave it** and
-**Why?**. The why is free text in its own words, with an example or a small
-drawing when that helps, and links: to a card (`card:card-3`, the board moves
-there), a ticket (`ticket:12`), a page of the docs or a web page it read. It is
-written with the point. Do it has the Expert do what the second sentence says
-([the Expert does its point](expert-does.md)). Every Do it and Leave it is
-logged (`kobble/reviewers/decisions.json`) and may become a **house rule** the
-team confirms (Settings › AI models). Doodle takes no turn for a point; it
-hears of it with the team's next words. Points from before, with a rule, steps
-or a preview, still open.
+- **along**, after each answered question and each new or changed drawing, in
+  the background; it speaks only when something would really go wrong;
+- **once over the whole plan**, before what the team will get is first shown
+  ([sending it to be built](hand-off.md));
+- **when asked**: **What does the Expert think?** under **Not sure?**, its face
+  on a card of the board or at a part of the plan, or "@Expert …" in words
+  (Doodle's `call_expert`). A press adds no message in the person's name, and
+  while it looks its face moves beside **The Expert is looking** (on a card,
+  the card glows).
+
+**What it finds** is kept in the exploration's `expert.json`, each finding with
+what became of it. A real choice is **one question that the Expert asks**: one
+box with its face and name, what it noticed in at most two short sentences,
+**Why?**, the question, the answers, and a quiet **Let Bolt decide**. Doodle
+asks it, with `ask` naming the finding; what has one clear answer it fixes
+and says in a line. Asked under Doodle's own question, the Expert only says
+what it thinks there, under Doodle's answers, so there are never two sets of
+answers.
+
+**Why?** opens the page written with the finding: what happens, what each
+answer costs, and how it knows, as the HTML of a card, with links to a card
+(`card:card-3`, the board moves there), a ticket (`ticket:12`), a page of the
+docs or a web page it read.
+
+When it looks is said in the description at the head of its `SKILL.md`, which
+a team changes, with `docs/our-way.md` for how it wants things. House rules a
+team confirmed before stay (Settings › AI models); the Expert proposes no new
+ones. Older explorations show the Expert's points as they were, without
+buttons.

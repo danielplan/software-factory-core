@@ -8,6 +8,7 @@ import type { PullRequestLeft } from "./build-runs.ts";
 import type { During } from "./step-parts.ts";
 import type { Kept } from "./kept.ts";
 import type { StepNeeds } from "./step-needs.ts";
+import type { CheckCosts } from "./check-costs.ts";
 import type { Shell } from "./checks.ts";
 import type { BoardCard } from "./decide.ts";
 import type { StepKind, Word } from "./step-tools.ts";
@@ -39,6 +40,8 @@ export type LineTools = {
   codeHost: CodeHost;
   available: Available;
   shell?: Shell;
+  // What the checks cost here (check-costs.ts); none: not kept.
+  costs?: CheckCosts;
   onActivity: (line: string) => void;
   // Keeps what a step is at in the card's run (step-parts.ts); none: nothing
   // is kept.

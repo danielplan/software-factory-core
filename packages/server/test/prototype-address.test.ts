@@ -277,7 +277,6 @@ test("Doodle's run_app tool answers where the prototype now opens, or why not", 
           return `${address}#build`;
         },
       }) as never,
-    expert: {} as never,
   });
   assert.equal(
     tool.found("card-a", "http://127.0.0.1:5173"),

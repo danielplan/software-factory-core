@@ -22,6 +22,7 @@ import {
   setUp,
 } from "./builder-stage.ts";
 import { isBuild, isCard } from "./step-prompts.ts";
+import { until } from "./waiting.ts";
 
 const plan = withPlan("Say hello.", "Add HELLO.md."); // The board at work, with the owner's controls on its cards.
 function staged(...args: Parameters<typeof setUp>) {
@@ -172,6 +173,8 @@ test("a card held by hand is stuck with where; Take it back frees a clean copy a
     return Promise.resolve();
   };
   work.switch("build", true, "by the test");
+  // Between the two cards nothing works for a moment: both first.
+  await until(() => work.view().stuck?.length === 2);
   await settled(work);
 
   const six = kept.get(6);

@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { expertNoteSchema } from "./expert-findings.ts";
+
 // A quick question of Doodle's under its message, answered in the chat
 // with a tap: a few short answers to pick from (`answers`: one, or several
 // when `several`; the person's own words always count too), or a statement
@@ -58,9 +60,15 @@ export const askSchema = z.discriminatedUnion("kind", [
     shows: z.array(z.string()).optional(),
     // The label of the answer Doodle recommends.
     recommended: z.string().optional(),
+    // The question is the Expert's: its box, with what it noticed.
+    expert: expertNoteSchema.optional(),
+    // What the Expert says about Doodle's question, asked under it.
+    note: expertNoteSchema.optional(),
+    // `bolt`: left to the builder, under the Expert's question.
     answered: z
       .object({ picked: z.array(z.string()) })
       .or(z.object({ own: z.literal(true) }))
+      .or(z.object({ bolt: z.literal(true) }))
       .optional(),
   }),
   // A question only a sketch answers (more than a tap): the chat shows no
@@ -91,6 +99,8 @@ export const askSchema = z.discriminatedUnion("kind", [
     id: z.string(),
     kind: z.literal("ready"),
     lines: z.array(z.string().min(1)).min(2).max(4),
+    // The Expert read the plan: how many points are left to the builder.
+    read: z.object({ left: z.number().int().min(0) }).optional(),
     // Only the lines. (Earlier cards also drew journeys, settled points or
     // checks; they are not kept: they stay in the plan.)
     answered: z

@@ -43,7 +43,9 @@ export function talkRoutes(
         : [];
       const words = field(body, "text");
       const change = (body as { change?: unknown } | null)?.change === true;
-      talks.asking.tapped(id(body), field(body, "ask"), picked, change);
+      if ((body as { bolt?: unknown } | null)?.bolt === true)
+        talks.asking.bolt(id(body), field(body, "ask"));
+      else talks.asking.tapped(id(body), field(body, "ask"), picked, change);
       void talks.say(id(body), words);
     }),
     "POST /api/kobble/explorations/forget": button((body) => {

@@ -55,6 +55,7 @@ that have neither.
 | `packages/dashboard/src/components/layout/sprocket-messages.tsx` | what was said in Sprocket's window  |
 | `packages/dashboard/src/components/layout/action-card.tsx`       | what Sprocket did, under its answer |
 | `packages/dashboard/src/components/layout/hand-off-card.tsx`     | what was handed to Bolt, as it goes |
+| `packages/dashboard/src/components/layout/on-its-way.tsx`        | a hand-off's faces, on its way      |
 | `packages/dashboard/src/components/layout/persona-card.tsx`      | a persona Sprocket proposes         |
 | `packages/dashboard/src/components/projects/project-picker.tsx`  | the project picker                  |
 | `packages/dashboard/src/components/projects/add-project.tsx`     | the Add project dialog              |

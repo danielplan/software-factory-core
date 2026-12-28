@@ -41,7 +41,7 @@
   },
   "packages/server/src/extensions/explorations/answers.ts": {
     "kobble/said-or-why": {
-      "count": 2
+      "count": 1
     }
   },
   "packages/server/src/extensions/explorations/finishing.ts": {
@@ -87,11 +87,6 @@
   "packages/server/src/extensions/explorations/starting-up.ts": {
     "kobble/said-or-why": {
       "count": 3
-    }
-  },
-  "packages/server/src/extensions/explorations/talks.ts": {
-    "kobble/said-or-why": {
-      "count": 1
     }
   },
   "packages/server/src/extensions/explorations/version-keeping.ts": {

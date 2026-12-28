@@ -13,8 +13,7 @@ is answered only in an interactive sketch.
 
 - **In the chat** (Doodle's `ask` tool, `asks.ts`): which of two or three
   readings of their own words they meant, a fact only they know, a drawing's
-  open question, or that it is ready. One question per answer, asked last
-  in the turn (after the board and the plan). Three kinds: **sketch** (no
+  open question, or that it is ready. One question per answer. Three kinds: **sketch** (no
   question box: the board moves to the sketch), **answers**, two or
   three short answers to tap (each at most 40 letters, a short line under it
   only when the name isn't enough, and an icon from a short list of plain words, `ASK_ICONS`),
@@ -28,19 +27,26 @@ is answered only in an interactive sketch.
   ([decision 0044](../../../decisions/0044-one-set-of-chat-parts.md)). A
   question longer or with more answers than that is refused, so Doodle says
   it again.
-- **The question stands alone**: it is the last thing in the chat. What
-  needs explaining comes before it; the chat draws no line saying Doodle asked
-  (the step `ask`, which `said-pieces.ts` leaves out, also in older
-  conversations), and the words Doodle writes after a question that was shown
-  ("Question's shown above…") are dropped, live and kept (`kept-steps.ts`);
-  its steps after it (board, plan) are kept
-  ([decision 0098](../../../decisions/0098-doodles-question-stands-alone-and-technical-ideas-are-clues.md)).
+- **The Expert's question** is the same, one box with what it noticed above
+  the question and a quiet **Let Bolt decide** below
+  ([Doodle and the Expert](doodle-and-expert.md#the-expert)). **Not sure?**
+  also offers **What does the Expert think?**, which only says what it thinks,
+  under the answers.
+- **It talks first**: the person asks, Doodle answers in words, then goes on.
+  Words it writes after asking stay, above the box; when it wrote none, the box
+  stands alone, and the chat draws no line saying Doodle asked (the step `ask`,
+  which `said-pieces.ts` leaves out)
+  ([decision 1202](../../../decisions/1202-doodle-talks-like-a-normal-agent.md)).
 - **No technical quiz**: Doodle asks about the how only when the answer changes
   something the person would notice, and describes that difference, not the
   code.
-- **One question at a time**: while one is open in the chat,
-  `ask` is refused and so is the hand-off. It is tapped in either place, both
-  show the pick and Doodle hears it once; their own words answer it too. A refused `ask`
+- **One question at a time**: a question nobody has said anything about yet
+  holds up the next one and the hand-off.
+- **It stays open** while the person asks or says something else, to be
+  tapped. It folds on a tap, when Doodle asks another, or when Doodle says
+  their words answered it (`ask`, kind `answered`); each turn's prompt names
+  it. An unchanged question is not shown twice. What they'll get folds as soon
+  as they write, so an outdated **Hand off** never stays. A refused `ask`
   is not shown, so Doodle asks in words. A real question to the team drawn in
   a picture with `data-say="…"` says those words as the team's message when
   clicked ([drawings](drawings.md)).
@@ -66,8 +72,7 @@ is answered only in an interactive sketch.
 - **Kept with the conversation**: the question rides on Doodle's message
   in `conversation.md` (`<!-- ask: {…} -->`), so it is there after a
   reload, open or folded. It is put under the answer of the turn that
-  asked it once the turn is over; an answer that said nothing else says
-  the question. A turn that fails drops it. The page draws the question
+  asked it once the turn is over. A turn that fails drops it. The page draws the question
   once, in the box: when a message ends with its box's question, said the same or loosely
   (case, punctuation, bold), that last paragraph is left out (`withoutQuestion` in
   `said-pieces.ts`), after steps as well; the steps and other words stay,

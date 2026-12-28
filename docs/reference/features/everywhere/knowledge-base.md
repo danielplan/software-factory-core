@@ -11,25 +11,34 @@ project's `docs/`: one space with the project's own documentation. It has the
 same shape everywhere, this one included:
 
 - an index with a reading order;
-- `tutorials/`, `how-to/`, `reference/` (with `features/`, `conventions/`,
-  `lessons/`) and `explanation/`, after [Diátaxis](https://diataxis.fr);
-- `decisions/`, numbered MADR records ([how they are numbered](#decisions));
+- one folder per part of [the Docs page](docs.md): `design/` (once there is a
+  design page), `features/`, `built/` (with `conventions/`), `guides/`,
+  `decisions/` and `lessons/`;
+- decisions as numbered MADR records ([how they are numbered](#decisions));
 - `sources/`, original material as it was given, never edited;
-- `how-to/maintain-the-knowledge-base.md`, how it is kept.
+- a guide, `maintain-the-knowledge-base.md`, that says how it is kept.
 
-Every page has a `**Type:** … · Answers: …` line matching its folder, and is
-linked from another page. A page says what is true now; the runs say what
-happened. The kobolds read it before they work, and the builder brings it in
-line with what it built before each pull request.
+Every page has a `**Type:** … · Answers: …` line and is linked from another
+page. The folder says what a page is about, the type what kind of page it is:
+a guide is a How-to or a Tutorial, a page in `built/` an Explanation or a
+Reference, the others a Reference. A page says what is true now; the runs say
+what happened. The kobolds read it before they work, and the builder brings it
+in line with what it built before each pull request.
 
 ## How the shape is kept
 
+- **The old folders** (`tutorials/`, `how-to/`, `reference/`, `explanation/`)
+  are not kept: the upgrade moves a project's pages and sets every link
+  ([how, and by hand](../../../how-to/move-the-docs-by-topic.md)). The check names the new
+  place of a page that still turns up in one, as from a card's branch opened
+  before the upgrade
+  ([decision 1229](../../../decisions/1229-docs-folders-by-topic.md)).
 - **The template** (`packages/knowledge-base/template/context/`) is what a
   new factory starts with.
 - **The checks** (`packages/knowledge-base/src/`): links and anchors, paths
   written in backticks, page types, decision records, no orphans, no
-  run-diary headings, and the shape itself (`SKELETON` in
-  `packages/knowledge-base/src/rules.ts`). A page past 1200 words gets a hint
+  run-diary headings, and the shape itself (`SHAPE` in
+  `packages/knowledge-base/src/layout.ts`). A page past 1200 words gets a hint
   to split it, and a page with a paragraph over 70 words gets one to say it
   shorter. A hint fails nothing.
 - **Page size:** a page that grows past 1200 words is refused at the commit

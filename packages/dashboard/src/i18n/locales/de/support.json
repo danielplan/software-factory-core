@@ -25,7 +25,7 @@
   "askAnything": "Frag etwas",
   "handOffCard": {
     "sendingTitle": "Unterwegs zu Bolt",
-    "sending": "Du kannst das schließen. Es dauert ein, zwei Minuten.",
+    "sending": "Ein, zwei Minuten. Du kannst gehen.",
     "doneTitle": "An Bolt übergeben",
     "done": "#{{number}} ist in „Zu erledigen“.",
     "doneParts_one": "{{count}} Karte ab #{{number}} ist in „Zu erledigen“.",
@@ -37,6 +37,7 @@
     "planSafe": "Dein Plan ist gespeichert.",
     "signalSafe": "Dein Signal ist noch da.",
     "open": "Öffnen",
-    "tryAgain": "Erneut versuchen"
+    "tryAgain": "Erneut versuchen",
+    "written": "#{{number}} ist geschrieben. Du kannst gehen."
   }
 }

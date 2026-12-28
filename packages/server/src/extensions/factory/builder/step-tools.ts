@@ -1,7 +1,7 @@
 // The tools an agent step has besides its files, commands and app: `note`
 // (the card's one page), `ask` (stop and ask a person), `done` (end the step
-// with one word) and `wait_for`. Served over MCP for one session, on this
-// computer only. Only the word and, for `ask`, the question are needed:
+// with one word), `wait_for` and `app_log` (what the apps started for the
+// step last wrote). Served over MCP for one session, on this computer only. Only the word and, for `ask`, the question are needed:
 // nothing is refused for what its text says or lacks.
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -12,10 +12,16 @@ import { localMcp } from "../../../local-mcp.ts";
 import { toolAnswer } from "../../../mcp.ts";
 import { VERDICTS } from "../../../page-view.ts";
 import { Refused } from "../../../refused.ts";
+import { appLog } from "./app-lines.ts";
 import { ASK_KINDS, readQuestion } from "./ask.ts";
 import { pageText, writePage, writeTryWith } from "./page-file.ts";
 import type { Ask } from "./protocol.ts";
-import { LONGEST_S, waitFor, type Watched } from "./wait-for.ts";
+import {
+  LONGEST_PAUSE_S,
+  LONGEST_S,
+  waitFor,
+  type Watched,
+} from "./wait-for.ts";
 
 // The word each step ends with.
 export const WORDS = {
@@ -126,8 +132,14 @@ function noting(tools: McpServer, { copy, card }: StepSession): void {
 const WAIT_ABOUT = [
   "Tell me when this is done: `words` appear on the open page or `gone` words leave it, a `card` reaches a `column`, or an `address` on this computer answers.",
   "Comes back as soon as it happens, when it goes wrong, or after `seconds`, and says what is there now.",
+  `With only \`seconds\` it pauses, at most ${String(LONGEST_PAUSE_S)} of them: for example to let an app reload after a change before you look again.`,
+  "An `address` where nothing is running is given up after 1 minute.",
+  "When a wait on a page or an address gives up, the last lines of the apps the factory started come with it.",
   "The page stays open. A command needs none of this: run it and wait.",
 ].join(" ");
+
+const LOG_ABOUT =
+  "The last lines written by the apps the factory started in this step, while they run or after they stopped: to tell a slow start from a crash, or to look into an error.";
 
 function waiting(tools: McpServer, watched: Watched): void {
   tools.registerTool(
@@ -152,6 +164,19 @@ function waiting(tools: McpServer, watched: Watched): void {
           watched,
         ),
       ),
+  );
+}
+
+function reading(tools: McpServer, { apps }: Watched): void {
+  tools.registerTool(
+    "app_log",
+    {
+      description: LOG_ABOUT,
+      inputSchema: {
+        part: optional("One app's product id; left out, all of them."),
+      },
+    },
+    (args) => toolAnswer(() => appLog(apps?.() ?? [], args.part)),
   );
 }
 
@@ -225,6 +250,7 @@ export async function startStepTools(session: StepSession): Promise<StepTools> {
     noting(tools, session);
     asking(tools, end);
     waiting(tools, session);
+    reading(tools, session);
     ending(tools, session, end);
     return tools;
   });

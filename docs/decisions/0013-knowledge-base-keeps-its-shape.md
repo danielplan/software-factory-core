@@ -25,7 +25,7 @@ knowledge base kept in shape and in step with the code?
 ## Decision Outcome
 
 Chosen: the shape is checked. The knowledge base's checks fail when a page of
-its shape is missing (`SKELETON` in `packages/knowledge-base/src/rules.ts`).
+its shape is missing (`SHAPE` in `packages/knowledge-base/src/layout.ts`).
 The builder runs them before each pull request, so a branch never leaves the
 knowledge base broken or out of shape; the upgrade puts back the missing
 pages, overwriting none. Kobble's own `docs/` has the same shape and is

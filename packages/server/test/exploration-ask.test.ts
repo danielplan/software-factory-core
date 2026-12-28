@@ -3,18 +3,16 @@ import { test } from "node:test";
 
 import type { Board } from "@software-factory/core";
 
-import {
-  askOf,
-  READY_SHOWN,
-  readyOf,
-} from "../src/extensions/explorations/asks.ts";
+import { askOf, readyOf } from "../src/extensions/explorations/ask-of.ts";
+import { READY_SHOWN } from "../src/extensions/explorations/asks.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // Doodle's question box in the chat (decision 0029): a question with two or
 // three short answers to tap, or what they'll get (ready), under its message.
 // A tap is sent as the person's own message, folds the question and can't
-// be repeated; writing something else folds it as answered in their own
-// words; it all survives a reload.
+// be repeated; a question stays open while the person asks something else,
+// until Doodle asks another or says their words answered it; it all survives
+// a reload.
 
 const none = { things: [], links: [] } as unknown as Board;
 const chips = (...labels: string[]) => labels.map((label) => ({ label }));
@@ -112,15 +110,17 @@ test("Doodle asks with chips under its message; a tap is the person's message, f
     const asked = await factory.settled("X-3");
     const doodle = asked.talk.messages.at(-1)!;
     assert.equal(doodle.from, "kobold");
-    // The words written after the question were dropped: the question is
-    // the last thing, and it stands alone.
-    assert.equal(doodle.text, "<!-- step: ask -->\n\nWhat should be better?");
+    // Its words stay, above the box.
+    assert.equal(
+      doodle.text,
+      "<!-- step: ask -->\n\nWhat should be better, and for whom?",
+    );
     const ask = doodle.ask;
     assert.ok(ask?.kind === "answers");
     assert.equal(ask.chips.length, 2);
     assert.match(
       factory.answers[0]?.[0] ?? "",
-      /Do not list the answers in your words/,
+      /don't list the answers in your words/,
     );
     // Kept with the conversation: a reload shows it, still open.
     const kept = factory.store.conversation("X-3").messages.at(-1)!;
@@ -176,30 +176,40 @@ test("Doodle asks with chips under its message; a tap is the person's message, f
   }
 });
 
-test("writing something else folds an open question as answered in their own words", async () => {
+const who = {
+  kind: "answers",
+  question: "Who is it for?",
+  chips: chips("Owners", "Staff"),
+};
+
+test("a question stays open while they ask something back, and is not shown twice", async () => {
   const factory = await explorationsFactory([
-    {
-      calls: [
-        [
-          "ask",
-          {
-            kind: "answers",
-            question: "Who is it for?",
-            chips: chips("Owners", "Staff"),
-          },
-        ],
-      ],
-      reply: "",
-    },
-    { calls: [], reply: "Thanks." },
+    { calls: [["ask", who]], reply: "" },
+    { calls: [["ask", who]], reply: "The people you invite." },
+    { calls: [["ask", { kind: "answered" }]], reply: "Drivers, then." },
   ]);
   try {
     await factory.press("/say", { id: "X-3", text: "An idea" });
     const asked = await factory.settled("X-3");
-    // Nothing said beside it: the question is its words.
+    // Nothing said beside it: the box stands alone.
     const doodle = asked.talk.messages.at(-1)!;
-    assert.equal(doodle.text, "<!-- step: ask -->\n\nWho is it for?");
+    assert.equal(doodle.text, "<!-- step: ask -->");
     const id = doodle.ask?.id ?? "";
+    await factory.press("/say", { id: "X-3", text: "Who can that be?" });
+    const back = await factory.settled("X-3");
+    assert.match(
+      factory.seen.at(-1)?.prompt ?? "",
+      /Still open under your earlier message: “Who is it for\?”/,
+    );
+    assert.match(factory.answers[1]?.[0] ?? "", /shown already/);
+    assert.equal(back.talk.messages.filter((one) => one.ask).length, 1);
+    const open = back.talk.messages.find((one) => one.ask?.id === id);
+    assert.equal(open?.ask?.answered, undefined);
+    assert.equal(
+      back.talk.messages.at(-1)?.text,
+      "<!-- step: ask -->\n\nThe people you invite.",
+    );
+    // Their words answered it, and nothing new is asked.
     await factory.press("/say", { id: "X-3", text: "The drivers, really" });
     const after = await factory.settled("X-3");
     const folded = after.talk.messages.find((one) => one.ask?.id === id);
@@ -211,6 +221,40 @@ test("writing something else folds an open question as answered in their own wor
       text: "Owners",
     });
     assert.equal(late.status, 409);
+  } finally {
+    await factory.close();
+  }
+});
+
+test("another question takes the open one's place; what they'll get folds with their words", async () => {
+  const factory = await explorationsFactory([
+    { calls: [["ask", who]], reply: "" },
+    {
+      calls: [["ask", { ...who, question: "Which of them first?" }]],
+      reply: "Then staff.",
+    },
+    {
+      calls: [["ask", { kind: "ready", lines: ["A list", "A button"] }]],
+      reply: "",
+    },
+    { calls: [], reply: "Changed." },
+  ]);
+  try {
+    for (const text of ["An idea", "Staff, mostly", "All good"]) {
+      await factory.press("/say", { id: "X-3", text });
+      await factory.settled("X-3");
+    }
+    await factory.press("/say", { id: "X-3", text: "Drop the button" });
+    const after = await factory.settled("X-3");
+    const asks = after.talk.messages.flatMap((one) => one.ask ?? []);
+    assert.deepEqual(
+      asks.map((ask) => [ask.kind, ask.answered]),
+      [
+        ["answers", { own: true }],
+        ["answers", { own: true }],
+        ["ready", { own: true }],
+      ],
+    );
   } finally {
     await factory.close();
   }

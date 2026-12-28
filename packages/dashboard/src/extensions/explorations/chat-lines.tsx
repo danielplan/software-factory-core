@@ -44,6 +44,7 @@ export function Sent({ page }: Readonly<{ page: ExplorationPage }>) {
     <ChatTurn id="hand-off">
       <HandOffCard
         handOff={handOff}
+        written={page.exploration.partCards?.[0]}
         onTryAgain={async () => {
           // What goes wrong is said by the card itself.
           await post("/api/kobble/explorations/hand-off", {

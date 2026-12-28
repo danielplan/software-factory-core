@@ -48,9 +48,13 @@ export function nearTests(tree: Tree, changed: string[]): string[] {
     }
     return found;
   };
-  // An index file only passes on: a change to it says nothing about which
+  // A deleted file cannot be read, and nothing that still resolves imports
+  // it. An index file only passes on: a change to it says nothing about which
   // tests are near (the type check sees it).
-  const wanted = new Set(changed.filter((file) => !look(file).passes));
+  const there = new Set(tree.files);
+  const wanted = new Set(
+    changed.filter((file) => there.has(file) && !look(file).passes),
+  );
   // What a file imports, and what those pass on whose names the test
   // mentions; a file that only passes on is left out itself.
   const used = (test: string, file: string): string[] =>

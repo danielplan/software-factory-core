@@ -13,8 +13,9 @@ reached the builder as its labels, and nothing asked.
 The card is the plan's text (What it does, What people see, What happens
 behind the scenes, ending with the same, exact, for Bolt:
 [the plan](explorations.md#the-plan)). A picture in it that points at a card
-is drawn from that card and fixed as it is sent, and the Expert has read the
-plan next to the talk first ([the hand-off](hand-off.md#the-hand-off)).
+is drawn from that card and fixed as it is sent. The Expert has read the plan
+before that, and what nobody settled stands in it as left to Bolt
+([the hand-off](hand-off.md#the-hand-off)).
 Drawings made before cards go on the card as before:
 
 - **Drawings arrive as pictures.** Each drawing in HTML or SVG that shows what

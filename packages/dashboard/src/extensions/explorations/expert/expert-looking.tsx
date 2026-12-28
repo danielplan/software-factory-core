@@ -1,70 +1,38 @@
-// What the Expert was asked to look at from a button (a card on the board,
-// or the whole board), while it looks: the card glows and a light reads down
-// it, the button says it is looking, and the chat says what it looks at.
-// Asked here, it is looking until the page says the Expert has stopped
-// thinking (or, if it never started, after a while).
+// The Expert looking, because somebody asked or before what they'll get: its
+// face moves beside what it looks at. Looking along shows nothing.
 
-import {
-  createContext,
-  type ReactNode,
-  use,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useTranslation } from "react-i18next";
 
-// A card's id, or "board" for all of them.
-export type Asked = { thing: string; title: string | null };
+import type { ExplorationPage } from "@/api/client";
 
-const NEVER_STARTED_MS = 20_000;
+import { ExpertHead } from "./expert-head";
 
-const Looking = createContext<{
-  asked: Asked | null;
-  ask: (asked: Asked | null) => void;
-}>({ asked: null, ask: () => undefined });
+export type Looking = NonNullable<ExplorationPage["expert"]["looking"]>;
 
-export function ExpertLookingProvider({
-  thinking,
-  children,
-}: Readonly<{ thinking: boolean; children: ReactNode }>) {
-  const [asked, ask] = useState<Asked | null>(null);
-  const started = useRef(false);
-  // Once it has thought and stopped, it is done; one that never starts is
-  // let go after a while.
-  useEffect(() => {
-    if (!asked) {
-      started.current = false;
-      return;
-    }
-    if (thinking) {
-      started.current = true;
-      return;
-    }
-    if (started.current) {
-      ask(null);
-      return;
-    }
-    const late = window.setTimeout(() => {
-      ask(null);
-    }, NEVER_STARTED_MS);
-    return () => {
-      window.clearTimeout(late);
-    };
-  }, [asked, thinking]);
-  const value = useMemo(() => ({ asked, ask }), [asked]);
-  return <Looking value={value}>{children}</Looking>;
-}
-
-export function useExpertAsk() {
-  return use(Looking);
-}
-
-// Whether the Expert is looking at this card now (asked about it, or about
-// the whole board).
-export function useExpertLooksAt(thing: string, kind: string): boolean {
-  const { asked } = use(Looking);
-  if (!asked) return false;
-  if (asked.thing === "board") return kind === "choice" || kind === "prototype";
-  return asked.thing === thing;
+export function ExpertLooking({ looking }: Readonly<{ looking: Looking }>) {
+  const t = useTranslation().t;
+  let words = t("expert.looking");
+  if (looking.kind === "plan") words = t("expert.reading");
+  else if (looking.title)
+    words = t("expert.lookingAt", { title: looking.title });
+  return (
+    <p
+      role="status"
+      className="flex items-center gap-2 text-[13px] font-medium text-[#6d4ad8] motion-safe:animate-rise"
+    >
+      <ExpertHead size={24} className="flex-none motion-safe:animate-bob" />
+      <span>
+        {words}
+        <span aria-hidden className="ml-1.5 inline-flex gap-0.5">
+          {[0, 1, 2].map((dot) => (
+            <span
+              key={dot}
+              className="size-1 rounded-full bg-[#6d4ad8]/60 motion-safe:animate-breathe"
+              style={{ animationDelay: `${String(dot * 0.2)}s` }}
+            />
+          ))}
+        </span>
+      </span>
+    </p>
+  );
 }

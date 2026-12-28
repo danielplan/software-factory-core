@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: Expert parts superseded by 1177
 date: 2026-12-27
 decision-makers: the maintainer
 ---

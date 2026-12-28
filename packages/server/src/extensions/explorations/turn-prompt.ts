@@ -1,13 +1,14 @@
 // What Doodle is told with the team's words at each turn: what people did
 // on the board since it last spoke, what the Expert did in the chat, the
 // prototypes it builds now and those that do not start (with what their
-// start printed), the board, the plan card and the concepts explained, and
-// how to answer.
+// start printed), the board, the plan card, the concepts explained and the
+// question still open.
 
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 import {
+  type Ask,
   type KobbleStore,
   makerEffort,
   makerModel,
@@ -20,6 +21,7 @@ import { closedEnv, TRIAL_KEYS } from "../../outside/closed-copy.ts";
 import { homeOf } from "../../prototypes/copies.ts";
 
 import { explorationOf } from "./actions.ts";
+import { stillOpen } from "./ask-words.ts";
 import { boardText } from "./board-things.ts";
 import { doodleInstructionFiles } from "./doodle-files.ts";
 import { planReading } from "./card.ts";
@@ -31,7 +33,7 @@ export function turnPrompt(
   store: KobbleStore,
   id: string,
   said: string,
-  since: { did: string[]; expert: string[] },
+  since: { did: string[]; expert: string[]; open?: Ask },
   // The prototypes Doodle builds now, those that do not start, whether the
   // product has situations (situationsNote), and the language the message
   // was spoken in, when it was said out loud.
@@ -46,7 +48,7 @@ export function turnPrompt(
   const { making, notStarting, situations, ourWay, spokenIn } = now;
   const exploration = explorationOf(store, id);
   const heard = exploration.heard.map((one) => `- ${one.text}`);
-  const { did, expert } = since;
+  const { did, expert, open } = since;
   return [
     said,
     ...sinceLines(did, "they "),
@@ -61,12 +63,18 @@ export function turnPrompt(
     ...(heard.length > 0 ? ["What we heard:", ...heard] : []),
     ")",
     `(${planReading(store, id)})`,
+    ...(open ? [stillOpen(open)] : []),
     ...ourWay,
     "",
-    "(Think it through as your guide says, update the board and the plan, then answer in one or two short sentences, always in words and after the work; a question goes in the question box, last.)",
+    KEEP_UP,
     ...(spokenIn ? ["", VOICE_RULES] : []),
   ].join("\n");
 }
+
+// What an agent cannot know by itself, and Codex leaves undone without it.
+// Nothing about how to answer: that is the talk's own.
+const KEEP_UP =
+  "(As you go, keep the plan and the board in step with what you now know. A question with answers to pick goes in ask, not in your words.)";
 
 function sinceLines(words: string[], who: string): string[] {
   return words.length > 0

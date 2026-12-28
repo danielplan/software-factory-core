@@ -1,13 +1,7 @@
 {
   "name": "Expert",
-  "hand": "Ha un'osservazione sul prototipo",
-  "handPlain": "Ha un'osservazione",
   "stepsLabel": "Cosa succede",
   "source": "Fonte",
-  "reasonLabel": "Il vostro motivo",
-  "leave": "Lascia così",
-  "whyKeep": "Perché lasciarlo così? (facoltativo)",
-  "thinking": "Expert sta pensando…",
   "question": {
     "because": "Lo chiedo perché il piano dà per scontato {{takes}}.",
     "answer": "Rispondi nella chat qui sotto, oppure scrivi \"salta\"."
@@ -15,8 +9,7 @@
   "rules": {
     "title": "Le vostre regole di casa",
     "about": "Quello che avete deciso deve valere sempre. Expert le segue prima delle proprie regole.",
-    "none": "Ancora nessuna. Quando lasciate così un punto e dite perché, può esserne proposta una.",
-    "proposes": "Proposta di regola di casa ({{name}})",
+    "none": "Ancora nessuna.",
     "by": {
       "product": "prodotto",
       "screens": "schermate",
@@ -24,40 +17,14 @@
       "ui": "schermate",
       "all": "tutto"
     },
-    "from_one": "da {{count}} vostra decisione",
-    "from_many": "da {{count}} vostre decisioni",
-    "from_other": "da {{count}} vostre decisioni",
-    "yes": "Sì, è una regola",
-    "no": "Non è giusto",
     "change": "Ditela a parole vostre",
     "remove": "Togli questa regola"
   },
-  "switch": {
-    "label": "L'Expert interviene da solo",
-    "on": "L'Expert guarda prodotto, schermate e tecnica, e interviene da solo quando qualcosa conta. Chiedigli quando vuoi con @Expert.",
-    "off": "L'Expert è in silenzio: risponde solo quando scrivi @Expert. Accendilo perché intervenga da solo."
-  },
-  "handChoice": "Ha un pensiero su questa scelta",
-  "ask": "Chiedi il parere dell'Esperto",
-  "reply": "Rispondi",
-  "askAbout": "@Expert Dai un'occhiata a \"{{title}}\".",
-  "onOption": "L'Esperto su questa opzione",
-  "askAll": "Chiedi all'Esperto di controllare la lavagna",
-  "askBoard": "@Expert Controlla tutta la lavagna: le scelte ancora aperte e i prototipi.",
-  "looking": "Sto guardando…",
-  "lookingAt": "Guardo \"{{title}}\"",
-  "lookingBoard": "Guardo tutta la lavagna",
   "youAsked": "Hai chiesto:",
-  "handAsked": "Ha una risposta",
-  "doIt": "Fallo",
-  "undoneLine": "Hai annullato la modifica. Tutto è come prima.",
-  "show": "Mostra",
   "label": {
     "added": "Aggiunto dall'Expert",
     "changed": "Cambiato dall'Expert",
-    "point": "Vai al punto",
-    "keep": "Tieni",
-    "undo": "Annulla"
+    "point": "Vai al punto"
   },
   "steps": {
     "label": "Cosa sta facendo Expert",
@@ -95,7 +62,22 @@
     "prototype": "prototipo",
     "other": "elemento"
   },
-  "whyAsk": "Perché?",
   "less": "Meno",
-  "leftLine": "Lasciato com’è."
+  "leftLine": "Lasciato com’è.",
+  "asked": "L'Expert ha chiesto",
+  "why": "Perché?",
+  "whyAbout": "Perché l'Expert lo chiede",
+  "looking": "L'Expert sta guardando",
+  "lookingCard": "Sto guardando…",
+  "lookingAt": "L'Expert sta guardando “{{title}}”",
+  "reading": "L'Expert legge il piano",
+  "think": "Cosa ne pensa l'Expert?",
+  "askAbout": "Dai un'occhiata a “{{title}}”.",
+  "askQuestion": "Cosa pensi della domanda “{{question}}”?",
+  "cannot": "Non sono riuscito a guardare.",
+  "readAll": "Letto dall'Expert. Non resta niente di aperto.",
+  "readLeft_one": "Letto dall'Expert. {{count}} punto è lasciato a Bolt.",
+  "readLeft_many": "Letto dall'Expert. {{count}} punti sono lasciati a Bolt.",
+  "readLeft_other": "Letto dall'Expert. {{count}} punti sono lasciati a Bolt.",
+  "letBolt": "Lascia decidere a Bolt"
 }

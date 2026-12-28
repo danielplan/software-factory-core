@@ -208,6 +208,7 @@ async function prepareStep(
   s.set(inner, "starting", step.label);
   const program = new Program(command, { cwd: folder, env: part.env });
   inner.program = program;
+  inner.written = program.log;
   const code = await program.finished();
   inner.program = null;
   if (inner.stopping) return false;
@@ -231,6 +232,7 @@ function launch(
     env: envOf(part, s.parts, s.root),
   });
   inner.program = program;
+  inner.written = program.log;
   inner.launched = true;
   void program.finished().then(() => {
     s.programEnded(part, program);

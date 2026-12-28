@@ -28,7 +28,7 @@ chat, and is read with the next message. In an exploration's chat, a
 second press of Send before the words have arrived is ignored.
 
 The Expert has no turn of its own to steer: words in an exploration's chat go
-to Doodle, which the Expert's points follow as ever.
+to Doodle, and what the Expert finds meanwhile still comes.
 
 ## Where it lives
 

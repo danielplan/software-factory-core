@@ -45,6 +45,8 @@ export type PartLight = {
   // for a check, also after it stopped or failed.
   launched: boolean;
   program: Program | null;
+  // The last lines its latest program wrote, kept after it stopped.
+  written: string[] | null;
   stopping: boolean;
   starting: Promise<void> | null;
 };
@@ -57,6 +59,7 @@ export function newPartLight(part: Part): PartLight {
     outside: false,
     launched: false,
     program: null,
+    written: null,
     stopping: false,
     starting: null,
   };

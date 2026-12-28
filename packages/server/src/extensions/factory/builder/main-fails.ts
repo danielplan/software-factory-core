@@ -15,7 +15,7 @@ import { type Available, run } from "@software-factory/core";
 import type { Cards } from "../../../cards/cards.ts";
 import { FAILING, reportOf, shownOutput } from "./check-report.ts";
 import type { Check, CheckOutcome, CheckResult, Shell } from "./checks.ts";
-import { realShell } from "./shell.ts";
+import { realShell } from "../../../checks/shell.ts";
 import { type Disk, withRoom } from "./disk-pause.ts";
 import { Paused } from "./usage-limit.ts";
 import { buildShared } from "./shared-builds.ts";

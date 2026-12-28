@@ -2,23 +2,23 @@
 
 **Type:** Index · Answers: where is the page I need?
 
-Everything the factory knows about this company and its products, organised
-with [Diátaxis](https://diataxis.fr): four kinds of page, each answering a
-different need. Decisions are numbered records in the
-[MADR](https://adr.github.io/madr/) format. A page says what is true **now**;
-the runs say what happened and when. To add or change a page, follow
-[maintaining the knowledge base](how-to/maintain-the-knowledge-base.md).
+Everything the factory knows about this company and its products, one folder
+per topic: the same folders, in the same order, as Kobble's Docs page. A page
+says what is true **now**; the runs say what happened and when. To add or
+change a page, follow
+[maintaining the knowledge base](guides/maintain-the-knowledge-base.md).
 
 ## Find the right page
 
-| You want to…                                                                | Kind        | Start here                                 |
-| --------------------------------------------------------------------------- | ----------- | ------------------------------------------ |
-| Learn a product or the factory by doing one whole thing                     | Tutorial    | [Tutorials](tutorials/index.md)            |
-| Get a task done, step by step                                               | How-to      | [How-to guides](how-to/index.md)           |
-| Look something up: features, how each kind of product is built, traps       | Reference   | [Reference](reference/index.md)            |
-| Understand why: product intent, the people who use it, how it fits together | Explanation | [Explanation](explanation/index.md)        |
-| See which choices were made, with the options and reasons                   | Decision    | [Decisions](decisions/index.md)            |
-| Read the original material as it was given                                  | Source      | [Sources](sources/README.md), never edited |
+| You want to know…                                                     | Start here                                 |
+| --------------------------------------------------------------------- | ------------------------------------------ |
+| How the product looks and is worded: components, colours, tone        | `design/`, once there is a design page     |
+| What a product feature does, and its rules                            | [Features](features/index.md)              |
+| How it's built: who it is for and why, how the parts fit, conventions | [How it's built](built/index.md)           |
+| How to do a task, step by step                                        | [Guides](guides/index.md)                  |
+| Which choices were made, with the options and reasons                 | [Decisions](decisions/index.md)            |
+| Which traps to avoid                                                  | [Lessons](lessons/index.md)                |
+| What the original material said, as it was given                      | [Sources](sources/README.md), never edited |
 
 ## The project's own documentation
 
@@ -29,9 +29,9 @@ only what they do not say.
 
 ## Reading order for a new task
 
-1. This index, then the [feature](reference/features/index.md) the task touches.
+1. This index, then the [feature](features/index.md) the task touches.
 2. The product's blueprint (its promises) and the
-   [conventions](reference/conventions/index.md) for its kind of product.
-3. The [lessons](reference/lessons/index.md) for that kind of product, and any
+   [conventions](built/conventions/index.md) for its kind of product.
+3. The [lessons](lessons/index.md) for that kind of product, and any
    [decision](decisions/index.md) the feature page links.
 4. The code, starting from the folder the feature page names.

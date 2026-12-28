@@ -1,7 +1,7 @@
 // Which part of Kobble's Docs page a page of a project's docs/ belongs to.
-// Every project's knowledge base has the same shape, so this one small list
-// says it for all of them; Design follows `design` in factory.json, and a
-// folder that is in none goes under How it's built, so nothing is hidden.
+// A part is its folder; Design is also wherever `design` in factory.json
+// says, and a folder that is in none goes under How it's built, so nothing is
+// hidden.
 
 export const DOC_PARTS = [
   "design",
@@ -14,15 +14,6 @@ export const DOC_PARTS = [
 
 export type DocPart = (typeof DOC_PARTS)[number];
 
-const FOLDERS: [string, DocPart][] = [
-  ["reference/features", "features"],
-  ["reference/lessons", "lessons"],
-  ["how-to", "guides"],
-  ["tutorials", "guides"],
-  ["decisions", "decisions"],
-];
-
-const USUAL_DESIGN = "reference/ui";
 const DESIGN_FOLDERS = new Set(["ui", "brand", "design"]);
 
 // The folders (or single pages) of docs/ that hold the design pages, without
@@ -36,7 +27,7 @@ export function designRoots(pages: readonly string[]): string[] {
     const folder = parts.findIndex((part) => DESIGN_FOLDERS.has(part));
     return [parts.slice(0, folder + 1).join("/") || inside];
   });
-  return roots.length > 0 ? [...new Set(roots)] : [USUAL_DESIGN];
+  return roots.length > 0 ? [...new Set(roots)] : ["design"];
 }
 
 const within = (path: string, root: string) =>
@@ -45,6 +36,5 @@ const within = (path: string, root: string) =>
 // The part of a page, by its path in docs/ without ".md".
 export function partOfDoc(path: string, roots: readonly string[]): DocPart {
   if (roots.some((root) => root && within(path, root))) return "design";
-  const found = FOLDERS.find(([folder]) => within(path, folder));
-  return found?.[1] ?? "built";
+  return DOC_PARTS.find((part) => within(path, part)) ?? "built";
 }

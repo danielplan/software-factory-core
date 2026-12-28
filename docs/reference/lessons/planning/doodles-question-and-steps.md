@@ -4,20 +4,14 @@
 
 **Type:** Reference · Answers: which traps have we hit in how Doodle's quick question and its steps are kept and drawn in the chat, and what do we keep doing because of them?
 
-- **A guide line did not keep Doodle from writing after its question; the
-  place that keeps its words does.** "Think and explain first, ask last"
-  was in the guide, and Doodle still wrote "Question's shown above. Tap one …"
-  after the box. Keep: `KeptSteps` (`packages/server/src/coach/kept-steps.ts`)
-  drops the words written after a question that was shown, live and kept; the
-  steps after it (board, plan) stay. A refused question clears that, so the
-  plain words that follow it stay. The guide says the same, but nothing relies
-  on it ([card 642](../../../../factory/runs/issue-642-doodles-question-stands-alone.md)).
-- **A tool's step carries what it was about, so match the step by its name
-  and not its whole text.** The `ask` call is reported as
-  `Using ask (setup): <the question>`, kept as `<!-- step: ask | the question -->`.
-  Matching `<!-- step: ask -->` only missed every question with words, in the
-  refused check as well as the new one. Keep: `isAsk` in `kept-steps.ts` takes
-  both forms, and the tests feed the line with its question.
+- **An order at the end of every turn shapes every answer.** "Update the board
+  and the plan, then answer in two sentences", with words after the question
+  dropped, made Doodle answer a question back with silence. Without any order,
+  Claude Code still kept the plan and drew, but Codex mostly did neither and
+  listed answers in plain text. Keep: the turn's prompt names only what an
+  agent cannot know (`KEEP_UP` in `turn-prompt.ts`), nothing about how to
+  talk, and a change to it is tried on both
+  ([decision 1202](../../../decisions/1202-doodle-talks-like-a-normal-agent.md)).
 - **A step stays in the kept words when the page does not draw it.** The
   server needs the mark to tell a refused question from a shown one, and
   conversations from before still hold it. Keep: the page leaves the step out
@@ -28,7 +22,7 @@
 - **A fix for a message's shape is tested on the shapes the server really
   keeps, not on the one that was seen.** #642 hid the question's words only
   when they were the whole message, because the test fed "only the question".
-  The server (`withWords` in `explorations/asks.ts`) adds the question's words
+  The server then added the question's words
   to any turn that said nothing but steps, so the message is often steps then
   the question, and the words stayed above the box. Keep: `withoutQuestion`
   leaves out the last paragraph when it is the box's question, after steps and
@@ -80,7 +74,7 @@
 - **Something Doodle must say in passing is asked for at the moment it happens,
   and it cannot come after a question.** Guide lines alone had Doodle say what
   it had kept in 1 of 6 messages: it wrote and asked in one go, and words after
-  the box are dropped. Keep: a `PostToolUse` hook speaks right after the write
+  the box were then dropped. Keep: a `PostToolUse` hook speaks right after the write
   (`write-guard.ts --after`), `ask` is refused once while the last memory step
   has no words after it (`keptUnsaid`), and the reminder is in the turn's
   prompt (`memory/agents.ts`). Then 6 of 6 said it in a first message and 5 of

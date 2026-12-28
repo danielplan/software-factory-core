@@ -9,10 +9,11 @@
 **Docs**, under System in the sidebar, shows the open project's `docs/` as a
 page: the same Markdown the kobolds read, for people. It only reads.
 
-- **Six parts**, a part with no pages not shown: Design, Features, How it's
-  built (`explanation`, and whatever no other part takes), Guides (`how-to`,
-  `tutorials`), Decisions, Lessons. Design is the folder of the design pages
-  `factory.json` names (`design`), else `reference/ui`.
+- **Six parts, each a folder of `docs/`**, a part with no pages not shown:
+  Design (`design`), Features (`features`), How it's built (`built`, and
+  whatever no other part takes), Guides (`guides`), Decisions (`decisions`),
+  Lessons (`lessons`). The design pages `factory.json` names (`design`) are
+  under Design wherever they are.
 - **Each part opens on an overview** arranged from what the files say: Design
   as colours, text, sizes, movement and a tile per component and pattern;
   Features as the five stages; Decisions as a list, newest first.

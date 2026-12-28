@@ -2,7 +2,15 @@
 // the push through the git hooks. Code they passed on already is only pushed.
 
 import { publishBranch } from "./branches.ts";
-import { changedFiles, checkOnce, checksFor, type Earlier } from "./checks.ts";
+import {
+  changedFiles,
+  type CheckResult,
+  checkOnce,
+  checksFor,
+  type Earlier,
+} from "./checks.ts";
+import { headOf } from "../../../push.ts";
+import { fileHeavy, heavierReport } from "./heavy-check.ts";
 import { withRoom } from "./disk-pause.ts";
 import type { CodeHostCall } from "../../../code-host-calls.ts";
 import { installIfStale } from "./install.ts";
@@ -11,12 +19,18 @@ import type { Answer, LineTools } from "./line-tools.ts";
 import { codeOf, type Keeping } from "./kept.ts";
 import { notKept, timedCodeHost } from "./step-parts.ts";
 import { onNewestMain } from "./newest-main.ts";
-import { realShell } from "./shell.ts";
-import type { Outcome } from "./walk.ts";
+import { realShell } from "../../../checks/shell.ts";
+import { type Outcome, outcomeOf } from "./walk.ts";
+
+// Bolt's turns within this step: the newest main clashes, a check got heavier.
+type Turns = {
+  newestMain: () => Promise<Answer>;
+  heavier: (report: string) => Promise<Answer>;
+};
 
 export class ChecksStep {
   private readonly tools: LineTools;
-  private readonly turn: () => Promise<Answer>;
+  private readonly turns: Turns;
   // The checks round before, while the checks are red: the next round runs
   // only what failed and what changed since.
   private earlier: Earlier | undefined;
@@ -27,10 +41,10 @@ export class ChecksStep {
   // limit of its own; the checks themselves run once.
   private readonly again: CodeHostCall;
 
-  constructor(tools: LineTools, keeping: Keeping, turn: ChecksStep["turn"]) {
+  constructor(tools: LineTools, keeping: Keeping, turns: Turns) {
     this.tools = tools;
     this.keeping = keeping;
-    this.turn = turn;
+    this.turns = turns;
     this.again = timedCodeHost(tools.during ?? notKept, {
       onActivity: tools.onActivity,
       ...(tools.wait ? { wait: tools.wait } : {}),
@@ -43,7 +57,7 @@ export class ChecksStep {
     const copy = await this.again(() => at.build());
     const settle = () => {
       this.keeping.changedSinceTried();
-      return this.turn();
+      return this.turns.newestMain();
     };
     const clashed = await onNewestMain(
       copy,
@@ -69,6 +83,8 @@ export class ChecksStep {
     const base = await this.again(() => codeHost.baseBranch());
     const unready = await this.install(copy.path, base);
     if (unready) return unready;
+    // What a check that got heavier says, for Bolt.
+    const weight: { heavier?: string | null } = {};
     const once = () =>
       checkOnce({
         copy: copy.path,
@@ -79,10 +95,15 @@ export class ChecksStep {
         disk: this.tools,
         ...(this.tools.shell ? { shell: this.tools.shell } : {}),
         onActivity,
-        publish,
+        // Heavier than before: to Bolt first, not pushed yet.
+        publish: async (results) => {
+          weight.heavier = await this.weigh(results);
+          return weight.heavier ?? (await publish());
+        },
         ...(this.earlier ? { earlier: this.earlier } : {}),
       });
     const outcome = await withRoom(this.tools, once, (one) => !one.passed);
+    if (weight.heavier) return await this.lighter(copy.path, weight.heavier);
     this.earlier =
       !outcome.passed && outcome.failed && outcome.head
         ? { failed: outcome.failed, head: outcome.head }
@@ -90,6 +111,27 @@ export class ChecksStep {
     if (!outcome.passed) return { kind: "fail", report: outcome.report };
     this.keeping.set({ tested: await codeOf(copy.path) });
     return { kind: "pass" };
+  }
+
+  // What the checks cost, kept; what Bolt is told when this card made one
+  // heavier, null when it did not.
+  private async weigh(results: CheckResult[]): Promise<string | null> {
+    const { costs, cards, onActivity } = this.tools;
+    if (!costs) return null;
+    const { heavier, heavy } = costs.weigh(results);
+    await fileHeavy(cards, heavy, onActivity);
+    if (heavier.length === 0) return null;
+    const names = heavier.map((one) => one.check).join(", ");
+    onActivity(`Heavier with this card: ${names}. Making it lighter`);
+    return heavierReport(heavier);
+  }
+
+  // Bolt makes it lighter, and what it changed is checked again: no round of
+  // fixing, and asked once a card, so a card never stops here for its weight.
+  private async lighter(copy: string, report: string): Promise<Outcome> {
+    this.earlier = { failed: [], head: await headOf(copy) };
+    const outcome = outcomeOf(await this.turns.heavier(report));
+    return outcome.kind === "pass" ? await this.run() : outcome;
   }
 
   // The packages the checks stand on, installed first: what does not install

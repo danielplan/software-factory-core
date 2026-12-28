@@ -193,6 +193,27 @@ async function microphoneProblems(page, say) {
     say.problem("its worklet failed");
 }
 
+// A phone's page scrolls only up and down: the longest words are German and
+// Italian.
+const PHONE = { width: 390, height: 844 };
+
+async function phoneProblems(browser, address, say) {
+  for (const locale of ["de-DE", "it-IT", "en-US"]) {
+    say.where = `the marketplace on a phone, ${locale}`;
+    const context = await browser.newContext({ viewport: PHONE, locale });
+    const page = await context.newPage();
+    await page.goto(`${address}/marketplace`);
+    await page.getByRole("tab").first().waitFor({ timeout: WAIT_MS });
+    await page.evaluate(() => document.fonts.ready);
+    const wide = await page.evaluate(
+      () => document.documentElement.scrollWidth,
+    );
+    if (wide > PHONE.width)
+      say.problem(`scrolls sideways by ${wide - PHONE.width}px`);
+    await context.close();
+  }
+}
+
 export async function checkPages({ browser, address }) {
   const { context, sent } = await openContext(browser, address);
   const page = await context.newPage();
@@ -218,6 +239,7 @@ export async function checkPages({ browser, address }) {
     () => pageProblems(page, address, say),
     () => boardProblems(page, address, say, sent),
     () => microphoneProblems(page, say),
+    () => phoneProblems(browser, address, say),
   ])
     await check().catch((error) => {
       say.problem(error.message.split("\n")[0]);

@@ -24,7 +24,7 @@ import {
 import type { CheckResult, Shell } from "./checks.ts";
 import { reportOf } from "./check-report.ts";
 import { installIfStale, lockHome } from "./install.ts";
-import { realShell } from "./shell.ts";
+import { realShell } from "../../../checks/shell.ts";
 
 const SHARED_KIND = "typescript-package";
 

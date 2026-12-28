@@ -6,6 +6,10 @@
 import { spawn } from "node:child_process";
 
 import { runParts } from "../packages/core/src/products/verify-parts.ts";
+import { runBehind } from "../packages/core/src/run-behind.ts";
+
+// Every part gives way to the person at the computer.
+runBehind(process.pid);
 
 // The first part ready starts first: the tests as soon as the page is built.
 const PARTS = [
@@ -19,11 +23,9 @@ const PARTS = [
   { name: "server borders", command: "npm run check:borders:server" },
   { name: "dashboard borders", command: "npm run check:borders:dashboard" },
   { name: "records", command: "npm run check:records" },
-  // This repository's own command: the release it pins does not check overviews.
-  {
-    name: "docs",
-    command: "node packages/server/bin/software-factory.ts check-docs",
-  },
+  // The installed release, as in the commit hook: the pages follow the layout of
+  // the release that builds Kobble, not the one still being written.
+  { name: "docs", command: "npm run check:docs" },
   { name: "docs follow", command: "npm run check:docs-follow" },
 ];
 

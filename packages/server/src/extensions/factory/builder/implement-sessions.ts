@@ -4,6 +4,7 @@
 // to go on.
 
 import { headOf } from "../../../push.ts";
+import { costsFact } from "./heavy-check.ts";
 import { withImplementProducts } from "./implement-products.ts";
 import type { Answer, LineTools } from "./line-tools.ts";
 import { pageFileOf } from "./page-file.ts";
@@ -39,6 +40,7 @@ export async function implementSessions(
               copy,
               available: tools.available,
               report,
+              facts: [costsFact(tools.costs)],
             });
       return withImplementProducts(tools, task, turn);
     },

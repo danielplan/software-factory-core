@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { namesALetter } from "../src/extensions/explorations/expert-rules.ts";
-import { pointProblem } from "../src/extensions/explorations/expert-prompt.ts";
+import { reviewProblem } from "../src/extensions/explorations/expert-review.ts";
 
-// A point of the Expert's never names a prototype by its letter.
+// A finding of the Expert's never names a prototype by its letter.
 
 test("a prototype's letter is caught, a sentence's first word is not", () => {
   assert.ok(namesALetter("Once the earliest is full, A keeps opening on it"));
@@ -20,21 +20,23 @@ test("a prototype's letter is caught, a sentence's first word is not", () => {
   );
 });
 
-const said = (point: object) =>
-  `\`\`\`json\n${JSON.stringify({ point, smaller: [] })}\n\`\`\``;
+const said = (finding: object) =>
+  `\`\`\`json\n${JSON.stringify({ findings: [finding] })}\n\`\`\``;
 const GOOD = {
-  area: "product",
+  kind: "product",
   title: "A full time opens first",
   what: "When the earliest time is full, the booking page still opens on it.",
   todo: "I'd open it on the earliest time still free.",
-  why: "Most people want the earliest time.",
+  bolt: "Which time the booking page opens on is open.",
 };
+const ALONG = { kind: "along" as const, about: ["a drawing changed"] };
 
-test("a point with a letter is sent back, one with no source is not", () => {
-  assert.equal(pointProblem(said(GOOD)), null);
+test("a finding with a letter is sent back, one without is not", () => {
+  assert.equal(reviewProblem(said(GOOD), ALONG), null);
   assert.match(
-    pointProblem(
+    reviewProblem(
       said({ ...GOOD, what: "Once full, A keeps opening on it." }),
+      ALONG,
     ) ?? "",
     /never name a prototype by its letter/,
   );

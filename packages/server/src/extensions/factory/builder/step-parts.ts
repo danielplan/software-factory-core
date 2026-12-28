@@ -6,7 +6,7 @@ import { codeHostCall, type CodeHostCall } from "../../../code-host-calls.ts";
 import type { BuildRun } from "./build-runs.ts";
 import type { LineTools } from "./line-tools.ts";
 import type { PartKind } from "./run-parts.ts";
-import { realShell } from "./shell.ts";
+import { realShell } from "../../../checks/shell.ts";
 
 // Runs `work`, kept as a part of the step that is on.
 export type During = <T>(

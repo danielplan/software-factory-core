@@ -21,3 +21,5 @@
   service that builds day and night while the team explores elsewhere.
 - [Maintain the knowledge base](maintain-the-knowledge-base.md): where a fact
   goes, and how a page is written.
+- [Move the docs into the folders by topic](move-the-docs-by-topic.md): see what
+  the upgrade does with the old folders, and bring an older branch over.

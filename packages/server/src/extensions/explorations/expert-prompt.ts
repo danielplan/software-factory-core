@@ -1,17 +1,16 @@
-// What the Expert is told when it looks: the moment it looks at (or the
-// team's question), the board, the plan card, every prototype (its branch
-// and the pictures of it running, which it must open), the chat lately,
-// its points before with what the team did, and the team's house rules.
-// And how its answer is read back: the JSON block it ends with, one point
-// or none, with what it would change on the board (when it can).
+// What the Expert is told when it looks: why (the whole plan once, what is
+// new since its last look, or what it was asked), the board, the plan card,
+// every prototype (its branch and the pictures of it running, which it must
+// open), the chat lately, what it found before, and the team's house rules.
+// And the files it works from.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import {
   type Board,
-  EXPERT_AREAS,
   type Exploration,
+  type ExpertFinding,
   type KobbleStore,
   type Said,
   runsApp,
@@ -19,21 +18,28 @@ import {
 } from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
 
-import { guideFiles, instructionsOf } from "../../skill-folder.ts";
-import { z } from "zod";
-
 import { inLanguage } from "../../language.ts";
+import {
+  guideFiles,
+  type GuideFile,
+  instructionsOf,
+  writeGuide,
+} from "../../skill-folder.ts";
+import { hasMemory } from "../../memory/files.ts";
 import { explorationOf } from "./actions.ts";
 import { boardText } from "./board-things.ts";
 import { planReading } from "./card.ts";
 import { houseRulesOf } from "./expert-files.ts";
-import { hasMemory } from "../../memory/files.ts";
+import { expertStateOf } from "./expert-state.ts";
 import { productPicture } from "./product-picture.ts";
-import { namesALetter } from "./expert-rules.ts";
 
-// What it is asked: by the team (@Expert), or by Doodle, on the team's word
-// or at a moment its own SKILL.md names.
-export type Moment = { kind: "asked"; asked: string };
+// Why it looks: the whole plan once before what they'll get; along, at what
+// is new since its last look; or asked, by a person (a button or "@Expert")
+// or by Doodle.
+export type Moment =
+  | { kind: "read" }
+  | { kind: "along"; about: string[] }
+  | { kind: "asked"; asked: string; by: "person" | "kobold" };
 
 // The chat lately: the last messages it reads.
 const LATELY = 14;
@@ -64,8 +70,8 @@ export function expertPrompt(
     "## The chat lately",
     ...said.slice(-LATELY).map(chatLine),
     "",
-    "## Your points before, and what the team did (never raise them again)",
-    ...beforeLines(said),
+    "## What you found before, and what became of it (never raise one again)",
+    ...beforeLines(expertStateOf(store, id).findings),
     "",
     // With a shared memory they are among its rules, given in full.
     ...(hasMemory(on.project)
@@ -77,11 +83,19 @@ export function expertPrompt(
         ]),
     "## The products",
     productPicture(on.root, on.project),
+    "",
+    ...(moment.kind === "read" ? [wholePlanPage(on.root)] : []),
   ].join("\n");
 }
 
-function momentWords({ asked }: Moment): string {
-  return `You are asked, in the chat: "${asked}". Answer that, as one point, even when nothing would really hurt.`;
+const READ_WORDS =
+  "The plan is about to be shown to the team as what they'll get. Read all of it once, as your the-whole-plan.md below says. At most four findings, the ones that matter most first; most reads end with none.";
+
+function momentWords(moment: Moment): string {
+  if (moment.kind === "read") return READ_WORDS;
+  if (moment.kind === "along")
+    return `You read along. New since your last look: ${moment.about.join("; ")}. Look only at that and what it touches. At most one finding; most looks end without a word.`;
+  return `You are asked${moment.by === "person" ? " by the team" : " by Doodle, for the team"}: "${moment.asked}". Answer that: one finding when there is something to decide, else what you think in \`say\`, even when nothing would really hurt.`;
 }
 
 const WHO: Record<Said["from"], string> = {
@@ -97,13 +111,21 @@ export function chatLine(said: Said): string {
   return `- ${WHO[said.from]}${job}: ${said.text.slice(0, 400)}`;
 }
 
-function beforeLines(said: Said[]): string[] {
-  const points = said.flatMap(({ text, point }) => {
-    if (!point) return [];
-    const why = point.reason ? `: ${point.reason}` : "";
-    return [`- (${point.area}) ${text} → ${point.todo} [${point.state}${why}]`];
+const BECAME: Record<ExpertFinding["state"], string> = {
+  found: "not told yet",
+  asked: "asked, waiting",
+  settled: "settled",
+  left: "left to the builder",
+  said: "told",
+  dropped: "dropped",
+};
+
+function beforeLines(findings: ExpertFinding[]): string[] {
+  const lines = findings.map((one) => {
+    const how = one.how ? `: ${one.how}` : "";
+    return `- (${one.kind}) ${one.title}: ${one.what} [${BECAME[one.state]}${how}]`;
   });
-  return points.length > 0 ? points : ["(nothing yet)"];
+  return lines.length > 0 ? lines : ["(nothing yet)"];
 }
 
 // Every prototype on the board: its branch, and its pictures to open.
@@ -135,19 +157,48 @@ function picturesOf(root: string, exploration: string, key: string): string[] {
     .map((name) => join(folder, name));
 }
 
-// What it works from: its files (the expert/ folder of the skills, and a
-// project's own in factory/expert/, which wins), then its guides on the talk
-// and on how it answers, in the team's language.
+// What it works from: how it looks and speaks (its expert/ folder, and a
+// project's own in factory/expert/, which wins), then its guide on the talk
+// and on how it answers, in the team's language. Its pages on screens, the
+// technical part and Why? are written where it can open them, so no look's
+// prompt grows with what it does not need.
+const ALWAYS = new Set(["SKILL.md", "docs/our-way.md"]);
+const WHOLE_PLAN = "docs/the-whole-plan.md";
+
 export function expertGuide(root: string): string {
-  const files = instructionsOf(guideFiles(root, "expert"));
-  const guides = ["expert.md", "expert-answer.md"]
-    .map((name) => readFileSync(join(guidesFolder, name), "utf8"))
-    .join("\n\n");
-  return inLanguage(`${files}\n\n${guides}`);
+  const files = guideFiles(root, "expert");
+  const own = files.filter((one) => one.own && !ALWAYS.has(one.name));
+  const given = files.filter(
+    (one) => ALWAYS.has(one.name) || (own.includes(one) && isPage(one)),
+  );
+  const later = files.filter(
+    (one) => !given.includes(one) && one.name !== WHOLE_PLAN,
+  );
+  const guide = readFileSync(join(guidesFolder, "expert.md"), "utf8");
+  return inLanguage(
+    [instructionsOf(given), guide, openWhenTheyFit(root, later)].join("\n\n"),
+  );
 }
 
-// When the Expert is asked without anybody asking: its own words, the
-// description at the head of its SKILL.md (a project's own wins).
+const isPage = (one: GuideFile) => one.name.endsWith(".md");
+
+const wholePlanPage = (root: string): string =>
+  instructionsOf(
+    guideFiles(root, "expert").filter((one) => one.name === WHOLE_PLAN),
+  );
+
+function openWhenTheyFit(root: string, files: GuideFile[]): string {
+  const folder = join(root, "scratch", "guides", "expert");
+  if (existsSync(root)) writeGuide(files, folder);
+  return [
+    "Open one of these only when it fits what you look at:",
+    ...files.map((one) => `- \`${join(folder, one.name)}\``),
+  ].join("\n");
+}
+
+// When it is asked without anybody asking, and what is worth speaking up for:
+// its own words, the description at the head of its SKILL.md (a project's own
+// wins).
 export function expertWhen(factory: string): string {
   const skill = guideFiles(factory, "expert").find(
     (one) => one.name === "SKILL.md",
@@ -174,55 +225,6 @@ export const LOOK_RIGHTS = {
     "Bash(npx:*)",
   ],
 };
-
-const area = z.enum(EXPERT_AREAS).catch("product");
-const words = z.string().trim().min(1);
-
-// The JSON block it ends with: its one point, or none. How long a part is
-// is the card's to show, not a limit here.
-const answerSchema = z.object({
-  point: z
-    .object({
-      area,
-      title: words,
-      what: words,
-      todo: words,
-      after: z.string().nullish(),
-      why: words,
-      on: z.string().nullish(),
-      // Nothing for Do it to change: it only says so.
-      remark: z.boolean().nullish(),
-    })
-    .nullable(),
-  options: z
-    .array(
-      z.object({
-        choice: z.string(),
-        option: z.string(),
-        note: z.string().trim().min(1),
-      }),
-    )
-    .optional()
-    .default([]),
-});
-export type ExpertAnswer = z.infer<typeof answerSchema>;
-
-// Its answer read; null when there is no JSON block that fits.
-export function readAnswer(text: string): ExpertAnswer | null {
-  const parsed = answerSchema.safeParse(lastJson(text));
-  return parsed.success ? parsed.data : null;
-}
-
-// What to tell it when its point fits but names a prototype by its letter;
-// null when it is fine.
-export function pointProblem(text: string): string | null {
-  const point = readAnswer(text)?.point;
-  if (!point) return null;
-  const said = [point.title, point.what, point.todo, point.after ?? ""];
-  return [...said, point.why].some(namesALetter)
-    ? 'Say the same point again, ending with the same JSON block, fixed: never name a prototype by its letter ("A", "prototype B"): say "the prototype", or what it shows.'
-    : null;
-}
 
 // The JSON an agent ended its answer with: the last fenced block, or from
 // the first "{" to the last "}"; null when it is not JSON.

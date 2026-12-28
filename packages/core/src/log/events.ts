@@ -15,6 +15,7 @@ export const LOG_WORDS = {
   "update.installed": "Update installed",
   "update.waiting": "Update waiting",
   "update.failed": "Update failed",
+  "update.test-again": "Upgrade's test run again",
   "card.step-begun": "Step begun",
   "card.step-ended": "Step ended",
   "card.waiting": "Card waiting",

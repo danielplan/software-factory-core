@@ -1,32 +1,22 @@
 // An unreliable test does not stop a card. When a test fails in a file the
-// card did not change, the product names a command for one test file
-// (commands.testFile), and that file passes when it runs again alone, the card
-// goes on and the test gets a card in the Backlog: one per test, not one per
-// failure. Only a test runner's own marks count as a failing test
-// (test-marks.ts), and only when they name everything that failed, so a
-// failing linter or type check is never taken for one.
-
-import { existsSync } from "node:fs";
-import { relative, resolve, sep } from "node:path";
+// card did not change and that file passes when it runs again alone (the
+// rule: checks/alone.ts), the card goes on and the test gets a card in the
+// Backlog: one per test, not one per failure.
 
 import type { Cards } from "../../../cards/cards.ts";
+import {
+  type AloneOptions,
+  type InCopy,
+  passedAlone,
+} from "../../../checks/alone.ts";
 import { reportOf } from "./check-report.ts";
-import type { CheckOutcome, CheckResult, Shell } from "./checks.ts";
-import { realShell } from "./shell.ts";
-import { readFailures, type FailedTest } from "./test-marks.ts";
+import type { CheckOutcome } from "./checks.ts";
+import { fileOnce } from "./file-once.ts";
 
-export type UnreliableOptions = {
-  copy: string;
-  // The files the card changed.
-  changed: string[];
+export type UnreliableOptions = AloneOptions & {
   card?: number;
   cards?: Cards;
-  shell?: Shell;
-  onActivity: (line: string) => void;
 };
-
-// More failing files than this is not one unreliable test.
-const MOST_FILES = 5;
 
 // The outcome without the checks whose failing tests passed alone.
 export async function pastUnreliable(
@@ -35,9 +25,9 @@ export async function pastUnreliable(
 ): Promise<CheckOutcome> {
   const passed = new Set<string>();
   for (const result of outcome.results ?? []) {
-    if (result.ok || !result.testFile) continue;
-    const tests = testsOf(options, result);
-    if (tests === null || !(await passAlone(options, result, tests))) continue;
+    if (result.ok) continue;
+    const tests = await passedAlone(options, result);
+    if (tests === null) continue;
     passed.add(result.name);
     for (const one of tests) await tellOnce(options, one);
   }
@@ -53,51 +43,6 @@ export async function pastUnreliable(
   };
 }
 
-type InCopy = FailedTest & { path: string };
-
-// The failed tests with where their files are; null when the check does not
-// qualify: no test named, more failed than was read, a file the card changed
-// or that is not found, or too many.
-function testsOf(
-  { copy, changed }: UnreliableOptions,
-  result: CheckResult,
-): InCopy[] | null {
-  const { tests: read, all } = readFailures(result.output);
-  if (!all) return null;
-  const tests: InCopy[] = [];
-  for (const one of read) {
-    // Named from the product's folder or from the copy's top.
-    const path = [result.folder, copy]
-      .map((folder) => resolve(folder, one.file))
-      .find((file) => existsSync(file));
-    if (!path) return null;
-    const file = relative(copy, path).split(sep).join("/");
-    if (file.startsWith("..") || changed.includes(file)) return null;
-    tests.push({ ...one, file, path });
-  }
-  const files = new Set(tests.map((one) => one.file));
-  return files.size === 0 || files.size > MOST_FILES ? null : tests;
-}
-
-async function passAlone(
-  options: UnreliableOptions,
-  result: CheckResult,
-  tests: InCopy[],
-): Promise<boolean> {
-  const shell = options.shell ?? realShell;
-  const files = new Map(tests.map((one) => [one.file, one.path]));
-  for (const [file, path] of files) {
-    options.onActivity(`A test failed in ${file}: running it again alone`);
-    const command = (result.testFile ?? "").replaceAll(
-      "{file}",
-      JSON.stringify(path),
-    );
-    const again = await shell(result.folder, command, result.env);
-    if (!again.ok) return false;
-  }
-  return true;
-}
-
 // The test's card in the Backlog, unless it has one that is open.
 async function tellOnce(
   { cards, card, onActivity }: UnreliableOptions,
@@ -107,25 +52,12 @@ async function tellOnce(
   const what = test.name ? `${test.name} (${test.file})` : test.file;
   const title = `Unreliable test: ${what}`.slice(0, 200);
   onActivity(`It passed alone, so the card goes on: ${what}`);
-  try {
-    const known = (await cards.list()).some(
-      (one) => one.title === title && !one.closed,
-    );
-    if (known) return;
-    const named = test.name ? `: ${test.name}` : "";
-    const who = card === undefined ? "a card" : `card #${String(card)}`;
-    await cards.create(
-      title,
-      [
-        `This test failed while all tests ran for ${who}, which did not change its file, and passed when the file ran again alone:`,
-        `\`${test.file}\`${named}`,
-        "Make it pass every time.",
-      ].join("\n\n"),
-      "backlog",
-    );
-  } catch (error) {
-    onActivity(
-      `The card "${title}" could not be filed: ${error instanceof Error ? error.message : String(error)}`,
-    );
-  }
+  const named = test.name ? `: ${test.name}` : "";
+  const who = card === undefined ? "a card" : `card #${String(card)}`;
+  const text = [
+    `This test failed while all tests ran for ${who}, which did not change its file, and passed when the file ran again alone:`,
+    `\`${test.file}\`${named}`,
+    "Make it pass every time.",
+  ].join("\n\n");
+  await fileOnce(cards, { title, text, stage: "backlog" }, onActivity);
 }

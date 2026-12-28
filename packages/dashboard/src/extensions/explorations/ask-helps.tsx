@@ -1,4 +1,4 @@
-// The two helps under Doodle's question (ask-widget.tsx), behind one quiet
+// The helps under Doodle's question (ask-widget.tsx), behind one quiet
 // "Not sure?".
 
 import { CircleHelp, CircleQuestionMark, Lightbulb, Check } from "lucide-react";
@@ -9,17 +9,27 @@ import { messageOf, post } from "@/api/client";
 import { Button } from "@/components/ui/button";
 
 import type { Ask } from "./ask-words";
+import { askExpert } from "./expert/ask-expert";
+import { ExpertHead } from "./expert/expert-head";
 
 type Answers = Extract<Ask, { kind: "answers" }>;
 
 // Under the answers: "Not sure?" opens "What do you mean?", which asks Doodle to say it again, and
 // "What would you do?" shows its pick with "Do that"; with no pick of its own
-// it is asked.
+// it is asked. "What does the Expert think?" is asked without a word in the
+// person's name, and what it says comes under the answers.
 export function AskHelps({
   id,
   ask,
+  asked,
   take,
-}: Readonly<{ id: string; ask: Answers; take: (label: string) => void }>) {
+}: Readonly<{
+  id: string;
+  ask: Answers;
+  // The Expert was asked about it already.
+  asked: boolean;
+  take: (label: string) => void;
+}>) {
   const t = useTranslation().t;
   const [open, setOpen] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -45,7 +55,26 @@ export function AskHelps({
         <CircleHelp aria-hidden />
         {t("chat.ask.notSure")}
       </Button>
-      {open && <Helps ask={ask} say={say} take={take} />}
+      {open && (
+        <Helps
+          ask={ask}
+          say={say}
+          take={take}
+          think={
+            asked
+              ? null
+              : () => {
+                  setProblem(null);
+                  askExpert(id, {
+                    words: t("expert.askQuestion", { question: ask.question }),
+                    ask: ask.id,
+                  }).catch((error: unknown) => {
+                    setProblem(messageOf(error));
+                  });
+                }
+          }
+        />
+      )}
       {problem && (
         <p role="alert" className="text-xs text-destructive">
           {problem}
@@ -59,10 +88,12 @@ function Helps({
   ask,
   say,
   take,
+  think,
 }: Readonly<{
   ask: Answers;
   say: (text: string) => void;
   take: (label: string) => void;
+  think: (() => void) | null;
 }>) {
   const t = useTranslation().t;
   const [shown, setShown] = useState(false);
@@ -92,6 +123,12 @@ function Helps({
           <Lightbulb aria-hidden />
           {t("chat.ask.whatWouldYouDo")}
         </Button>
+        {think && (
+          <Button variant="ring" size="sm" onClick={think}>
+            <ExpertHead />
+            {t("expert.think")}
+          </Button>
+        )}
       </div>
       {pick && shown && (
         <div className="flex flex-wrap items-center gap-2 text-[13px]">

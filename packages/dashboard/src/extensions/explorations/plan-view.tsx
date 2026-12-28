@@ -4,15 +4,17 @@
 // GitHub sit on top; the part for Bolt is folded.
 
 import { Check, Copy, Pencil } from "lucide-react";
-import { Fragment, useState } from "react";
+import { Fragment, use, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { ExplorationPage } from "@/api/client";
+import { type ExplorationPage, messageOf } from "@/api/client";
 import { Markdown } from "@/components/markdown";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
 import { useBoardDo } from "./board/frame";
+import { BoardProblem } from "./board/board-problem";
+import { askExpert } from "./expert/ask-expert";
 import { PlanPicture } from "./plan-picture";
 import { planBlocks } from "./plan-about.ts";
 import { PlanParagraph } from "./plan-paragraph";
@@ -90,6 +92,16 @@ function PlanText({
 }>) {
   const t = useTranslation().t;
   const show = useShowOnBoard();
+  const say = use(BoardProblem);
+  const ask = (about: string) => {
+    say(null);
+    askExpert(page.exploration.id, {
+      words: t("expert.askAbout", { title: about }),
+      title: about.length > 60 ? `${about.slice(0, 60)}…` : about,
+    }).catch((error: unknown) => {
+      say(messageOf(error));
+    });
+  };
   if (!page.plan.trim())
     return (
       <p className="text-[13.5px] text-muted-foreground">
@@ -112,6 +124,9 @@ function PlanText({
                     page.exploration.status === "exploring"
                       ? onAbout
                       : undefined
+                  }
+                  onAsk={
+                    page.exploration.status === "exploring" ? ask : undefined
                   }
                 />
               ))}

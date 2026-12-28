@@ -1,5 +1,6 @@
 // How a question is answered (decisions 0029, 0110): a tap, checked and shown
-// on the board too, or the team's own words.
+// on the board too, or the team's own words, which fold it once Doodle asks
+// another or says they answered it (asks.ts).
 
 import { type Ask, isQuestion, type KobbleStore } from "@software-factory/core";
 
@@ -8,6 +9,7 @@ import type { Talk } from "../../coach/talk.ts";
 import { logged } from "../../kobble/logged-store.ts";
 import { askAnsweredEvent } from "../../kobble/usage-log.ts";
 import { Refused } from "../../refused.ts";
+import { OWN_WORDS, setFinding } from "./expert-state.ts";
 import { settledInWords, tapped } from "./question-board.ts";
 
 type Chat = { store: KobbleStore; talk: Talk; exploration: string };
@@ -26,6 +28,17 @@ export function questionShowing(talk: Talk, thing: string): Ask | undefined {
   return messagesOf(talk)
     .map((one) => one.ask)
     .findLast((ask) => ask && isQuestion(ask) && ask.shows?.includes(thing));
+}
+
+// Let Bolt decide, under a question of the Expert's: not one of the answers.
+export function leftToBolt(on: Chat, id: string): void {
+  const ask = messagesOf(on.talk)
+    .flatMap((one) => (one.ask ? [one.ask] : []))
+    .find((one) => one.id === id);
+  if (ask?.kind !== "answers" || !ask.expert)
+    throw new Refused("There is no such question in this chat.");
+  if (ask.answered) throw new Refused("This question was answered already.");
+  answered(on, (one) => one.id === id, { bolt: true });
 }
 
 // Send on a sketch: the question it shows is answered with its words, again
@@ -77,9 +90,8 @@ function checkPicked(ask: Ask, picked: string[]): void {
   if (!ask.several && picked.length > 1) throw new Refused("Pick one answer.");
 }
 
-// The person wrote something else: every open quick question folds as
-// answered in their own words, and what showed it on the board waits no more.
-// `which` narrows it (Hand off pressed settles nothing the board shows).
+// Every open question folds as answered in their own words, and what showed
+// it on the board waits no more. `which` narrows it.
 export function answeredInOwnWords(
   on: Chat,
   which: (ask: Ask) => boolean = () => true,
@@ -99,7 +111,7 @@ function answered(
     const ask = message.ask as Ask;
     on.talk.rewrite(
       (one) => one.ask?.id === ask.id,
-      (one) => ({ ...one, ask: { ...ask, answered: answer } }),
+      (one) => ({ ...one, ask: { ...ask, answered: answer } as Ask }),
     );
     if ("own" in answer && isQuestion(ask) && ask.shows)
       on.store.saveBoard(
@@ -107,5 +119,17 @@ function answered(
         settledInWords(on.store.board(on.exploration), ask),
       );
     logged(on.store, on.exploration, () => [askAnsweredEvent(ask, answer)]);
+    if (ask.kind === "answers" && ask.expert?.finding)
+      setFinding(
+        on.store,
+        on.exploration,
+        ask.expert.finding,
+        "bolt" in answer
+          ? { state: "left" }
+          : {
+              state: "settled",
+              how: "own" in answer ? OWN_WORDS : answer.picked.join(", "),
+            },
+      );
   }
 }

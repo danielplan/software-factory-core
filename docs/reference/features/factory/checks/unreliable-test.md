@@ -2,7 +2,7 @@
 
 [Knowledge base](../../../../index.md) · [Reference](../../../index.md) · [Features](../../index.md) · [The Factory](../factory.md)
 
-**Type:** Reference · Answers: what happens to a card when a test fails in a file it did not change?
+**Type:** Reference · Answers: what happens to a card, or to Kobble's own upgrade, when a test fails in a file it did not change?
 
 The factory runs that test file again, alone. If it passes, the card goes on
 and the test gets its own card in the Backlog. If it fails again, the check is
@@ -54,19 +54,37 @@ outside the tests or missed coverage.
 The whole check, or part, is excused. So a product whose `verify` is one
 command should run its tests last: what comes after a failed test never ran.
 
+## In Kobble's upgrade
+
+[Kobble's own upgrade](../../everywhere/kobble-upgrades.md) has no card, and
+goes by the same rule. It has only what the hook before a push said, so the
+upgrade also stays stopped when:
+
+- another job of the git hooks failed (a team's own linter), or a job was
+  left out because one failed before it;
+- one failed check does not qualify, or what failed cannot be told from the
+  words (no lefthook summary, no list from `software-factory verify`).
+
+No Backlog card is filed: [Kobble's log](../../../kobble-log.md) says which
+file ran again and whether the upgrade went on. When the files pass, exactly
+the commit that was checked is pushed.
+
 ## For agents
 
 | What               | Where                                                          |
 | ------------------ | -------------------------------------------------------------- |
-| The rule and card  | `packages/server/src/extensions/factory/builder/unreliable.ts` |
-| The marks read     | `builder/test-marks.ts` (`readFailures`)                       |
+| The rule           | `packages/server/src/checks/alone.ts`                          |
+| The card's part    | `packages/server/src/extensions/factory/builder/unreliable.ts` |
+| The marks read     | `packages/server/src/checks/test-marks.ts` (`readFailures`)    |
 | Where it is called | `checkOnce` in `builder/checks.ts`, before the check of main   |
+| In the upgrade     | `packages/server/src/updates/upgrade-checks.ts`                |
 
 - The marks and counts read are those of Node's test runner (its default
   `spec` report), Vitest, Jest and Playwright.
 - Kobble's `scripts/verify-all.mjs` marks the test lines when another part is
   red too, so the whole check is not excused.
-- Tests: `packages/server/test/unreliable.test.ts`.
+- Tests: `packages/server/test/unreliable.test.ts` and, for the upgrade,
+  `self-upgrade-crash.test.ts`.
 
 The checks it is part of: [All tests](factory-checks.md).
 

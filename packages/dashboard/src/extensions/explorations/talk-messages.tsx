@@ -3,8 +3,7 @@
 // kobold's words as plain text (with the steps it took, open while it
 // builds), the person's in a soft bubble, the Expert's as its own member
 // (expert-said.tsx); the kobold's reply while it writes, with what it is
-// doing, and why it could not answer; "Expert is thinking…" while the
-// Expert looks.
+// doing, and why it could not answer; the Expert's face while it looks.
 
 import { useTranslation } from "react-i18next";
 
@@ -24,8 +23,7 @@ import { isQuestion } from "../../../../core/src/kobble/ask.ts";
 
 import { AskWidget } from "./ask-widget";
 import { ExpertSaid } from "./expert/expert-said";
-import { ExpertThinking } from "./expert/expert-thinking";
-import { ProposedRules } from "./expert/house-rules";
+import { ExpertLooking, type Looking } from "./expert/expert-looking";
 import { SentPictures } from "./chat-pictures";
 import { DoodleName } from "./doodle-name";
 import { MemoryLines } from "./memory-lines";
@@ -63,6 +61,9 @@ export function Messages({
     ...talk.messages.slice(waitingAt),
     ...talk.after,
   ];
+  // Asked under Doodle's question, it looks there (ask-widget.tsx).
+  const looking: Looking | null =
+    page.expert.looking?.kind === "question" ? null : page.expert.looking;
   const named = (message: { from: string }) =>
     namesDoodle(shown, shown.indexOf(message));
   // The Expert's quiet line after a point stays out: its box says it.
@@ -84,7 +85,11 @@ export function Messages({
         .map((message, at) => turn(message, at))}
       {talk.writing !== null && (
         <ChatTurn id="writing">
-          <Writing talk={talk} named={namesDoodle(shown, waitingAt)} />
+          <Writing
+            talk={talk}
+            named={namesDoodle(shown, waitingAt)}
+            looking={looking !== null}
+          />
         </ChatTurn>
       )}
       {talk.messages
@@ -102,13 +107,8 @@ export function Messages({
           </ChatTurn>
         ),
       )}
-      {page.expert.thinking && (
-        <ChatTurn id="expert-thinking">
-          <ExpertThinking />
-        </ChatTurn>
-      )}
+      {looking && lookingTurn(looking)}
       <ShowMe page={page} />
-      <ProposedRules rules={page.rules} />
       {(talk.problem ?? refused) && (
         <ChatTurn id="problem">
           <Problem
@@ -122,6 +122,12 @@ export function Messages({
     </Chat>
   );
 }
+
+const lookingTurn = (looking: Looking) => (
+  <ChatTurn id="expert-looking">
+    <ExpertLooking looking={looking} />
+  </ChatTurn>
+);
 
 // One message of the group chat: Doodle's words as plain text, with its
 // quick question under them, the person's in a soft bubble, the Expert's as
@@ -146,8 +152,7 @@ function Message({
         <Markdown text={message.text} />
       </ChatTheirs>
     ) : null;
-  if (message.from === "expert")
-    return <ExpertSaid page={page} said={message} />;
+  if (message.from === "expert") return <ExpertSaid said={message} />;
   if (message.from === "kobold")
     return (
       <Doodle
@@ -175,6 +180,15 @@ function Message({
 }
 
 // Doodle's words, with the quick question and what it remembered under them.
+function besideItsBox({
+  text,
+  ask,
+}: Readonly<ExplorationPage["talk"]["messages"][number]>): string {
+  if (ask?.kind === "answers") return withoutQuestion(text, ask.question);
+  if (ask?.kind === "ready") return withoutQuestion(text, ask.lines.join("\n"));
+  return text;
+}
+
 function Doodle({
   message,
   named,
@@ -186,21 +200,20 @@ function Doodle({
   page: ExplorationPage;
   onOwnWords: () => void;
 }>) {
+  const text = besideItsBox(message);
+  // Over the Expert's box, Doodle's name stands only when Doodle says
+  // something of its own first.
+  const experts = message.ask?.kind === "answers" && message.ask.expert;
   return (
     <ChatTheirs>
-      {named && <DoodleName />}
-      <Said
-        text={
-          message.ask?.kind === "answers"
-            ? withoutQuestion(message.text, message.ask.question)
-            : message.text
-        }
-      />
+      {named && !(experts && piecesOf(text).length === 0) && <DoodleName />}
+      <Said text={text} />
       {message.ask && (
         <AskWidget
           id={page.exploration.id}
           ask={message.ask}
           working={page.talk.writing !== null}
+          looking={page.expert.looking}
           last={message.ask.id === lastQuestion(page)}
           onOwnWords={onOwnWords}
         />
@@ -253,12 +266,18 @@ function Problem({
 function Writing({
   talk,
   named,
-}: Readonly<{ talk: ExplorationPage["talk"]; named: boolean }>) {
+  looking,
+}: Readonly<{
+  talk: ExplorationPage["talk"];
+  named: boolean;
+  // The Expert looks meanwhile: its line says what happens.
+  looking: boolean;
+}>) {
   const doing = useDoing(talk);
-  const line = <ChatStatus>{doing.line}</ChatStatus>;
+  const line = looking ? null : <ChatStatus>{doing.line}</ChatStatus>;
   // Nothing to show yet (only the question box's step, which is not drawn).
   if (!talk.writing || piecesOf(talk.writing).length === 0)
-    return (
+    return looking ? null : (
       <div className="grid gap-2">
         {named && <DoodleName />}
         {line}

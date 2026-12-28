@@ -34,27 +34,27 @@ function factory(design?: string[]) {
       ...(design ? { design } : {}),
     }),
   );
-  write("docs/reference/design-system.md", "Intro\n# The design system\n");
-  write("docs/reference/ui/buttons.md", "# Buttons\n");
-  write("docs/reference/payments.md", "# Payments\n");
+  write("docs/built/design-system.md", "Intro\n# The design system\n");
+  write("docs/design/buttons.md", "# Buttons\n");
+  write("docs/built/payments.md", "# Payments\n");
   write("web/theme.css", ":root { --primary: #3156d8; --radius: 8px; }");
   return { project, root: join(project, "factory") };
 }
 
 test("the pages the factory names reach Doodle's instructions, with their titles", () => {
   const { project, root } = factory([
-    "docs/reference/ui/buttons.md",
+    "docs/design/buttons.md",
     "web/theme.css",
   ]);
   const words = designWords(root, project);
   assert.match(words, /## How the product looks/);
-  assert.match(words, /- docs\/reference\/ui\/buttons\.md: Buttons/);
+  assert.match(words, /- docs\/design\/buttons\.md: Buttons/);
   assert.doesNotMatch(words, /design-system|payments/);
 });
 
 test("the design tokens of the named style files are told too", () => {
   const { project, root } = factory([
-    "docs/reference/design-system.md",
+    "docs/built/design-system.md",
     "web/theme.css",
   ]);
   const words = designWords(root, project);
@@ -65,8 +65,8 @@ test("the design tokens of the named style files are told too", () => {
 test("pages not named are proposed from the usual places", () => {
   const { project, root } = factory();
   const words = designWords(root, project);
-  assert.match(words, /docs\/reference\/design-system\.md: The design system/);
-  assert.match(words, /docs\/reference\/ui\/buttons\.md: Buttons/);
+  assert.match(words, /docs\/built\/design-system\.md: The design system/);
+  assert.match(words, /docs\/design\/buttons\.md: Buttons/);
   assert.doesNotMatch(words, /payments/);
 });
 
@@ -77,7 +77,7 @@ test("none named, none found: nothing is said", () => {
 });
 
 test("the maker is told to read them before it builds", () => {
-  const { project, root } = factory(["docs/reference/design-system.md"]);
+  const { project, root } = factory(["docs/built/design-system.md"]);
   const maps = codeMaps(root, project);
   assert.match(maps, /## How the product looks/);
   assert.match(maps, /design-system\.md: The design system/);
@@ -99,7 +99,7 @@ test("with many tokens the fonts and corners are told first, the colours up to a
 });
 
 test("Doodle sees the product and how it looks at each turn", () => {
-  const { project, root } = factory(["docs/reference/design-system.md"]);
+  const { project, root } = factory(["docs/built/design-system.md"]);
   const seen = doodleSeesProduct(root, project);
   assert.match(seen, /## The product/);
   assert.match(seen, /## How the product looks/);

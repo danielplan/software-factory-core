@@ -86,7 +86,7 @@ promises, folders, extra libraries and what still differs from the kit.
 When a question takes an answer in the chat composer, keep the reply
 instruction on the open message. Hide it once answered and keep the question
 and answer readable after reopening. The
-[Expert question](../features/planning/expert-asks.md#the-journey) is the example to
+[quick question](../features/planning/exploration-questions.md) is the example to
 copy.
 
 ## Tests

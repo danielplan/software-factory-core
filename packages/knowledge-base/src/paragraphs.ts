@@ -1,5 +1,5 @@
 // A paragraph nobody reads to its end: a hint, not a fault, as for a long
-// page (how-to/maintain-the-knowledge-base.md).
+// page (guides/maintain-the-knowledge-base.md).
 
 import type { Problem } from "./problem.ts";
 

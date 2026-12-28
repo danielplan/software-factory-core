@@ -30,6 +30,7 @@ import { LOG_COMMAND } from "./log/command.ts";
 import { toWindow } from "./log/window.ts";
 import { rulesHere } from "./rules-command.ts";
 import { SERVER_USAGE, serverCommand } from "./server-service/command.ts";
+import { DOCS_BY_TOPIC } from "./docs-by-topic/command.ts";
 import { checkSizeHere } from "./size-check.ts";
 import { VERIFY_USAGE, verifyAnswer } from "./verify-answer.ts";
 import { checkFormatHere } from "./verify-command.ts";
@@ -109,6 +110,7 @@ software-factory check-docs --changed        the pages that name what your branc
           : checkDocsHere(from, values.write === true, out),
     },
   ],
+  ["docs-by-topic", DOCS_BY_TOPIC],
   [
     "rules",
     {

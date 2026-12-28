@@ -1,61 +1,69 @@
-// What Doodle hears of the Expert, with the team's next words (it takes no
-// turn for it): a point it posted, what the team did with it, and what the
-// Expert changed on the board for it.
+// What passes between a look and who it is for: what a person asked, what the
+// page shows meanwhile, the box's words and what Doodle is told.
 
-import type { ExpertPoint, ExpertWork } from "@software-factory/core";
+import {
+  type ExpertFinding,
+  type ExpertNote,
+  noteOf,
+} from "@software-factory/core";
 
-import { madeOf } from "./expert-work.ts";
+import type { Review } from "./expert-review.ts";
 
-// A point the Expert posted in the chat.
-export function pointNote(what: string, point: ExpertPoint): string {
-  const asked = point.asked ? `, asked "${point.asked}",` : "";
-  const change = point.change
-    ? ""
-    : "; it is a remark, with nothing for it to change";
-  const title = point.title ? `${point.title}. ` : "";
-  const todo = point.todo.replace(/\.$/, "");
-  return [
-    `the Expert${asked} posted in the chat (${point.area}): ${title}${what} → ${todo}${change}.`,
-    "The team decides with Do it or Leave it, or answers in the talk:",
-    "do not repeat the point, and do not make its change yourself.",
-    "When it depends on an idea the team may not know,",
-    "explain that idea in a drawing on the board",
-  ].join(" ");
-}
-
-// The team kept a point as it is.
-export function keptNote(what: string, point: ExpertPoint): string {
-  const reason = point.reason ? ` (why: ${point.reason})` : "";
-  return `the team left the Expert's point "${what}" as it is${reason}; when it is about tech or the product, write it on the plan card's part as a decision taken knowingly, without changing the plan otherwise`;
-}
-
-// The things the Expert touched (not arrows).
-function touched(work: readonly ExpertWork[]): ExpertWork[] {
-  return work.filter((one) => one.thing && one.act !== "remove");
-}
-
-// The quiet line in the chat, as plain words (the page words it itself).
-export function changedNote(work: readonly ExpertWork[]): string {
-  const count = madeOf(work).filter((one) => one.thing).length;
-  return `The Expert changed ${String(count)} ${count === 1 ? "thing" : "things"} on the board.`;
-}
-
-const DID: Record<ExpertWork["act"], string> = {
-  add: "added",
-  change: "changed",
-  remove: "took off",
-  link: "linked",
-  unlink: "unlinked",
-  prototype: "asked Doodle to change prototype",
+// What the page shows while it looks because somebody asked, or before what
+// they'll get. Looking along shows nothing.
+export type Looking = {
+  kind: "plan" | "talk" | "card" | "question";
+  title?: string;
+  thing?: string;
+  ask?: string;
 };
 
-// The team pressed Do it, and the Expert did it: what, so Doodle does not
-// do it again.
-export function doneNote(what: string, work: readonly ExpertWork[]): string {
-  const made = madeOf(work);
-  const did = made.map((one) => {
-    const what = one.kind ? ` (${one.kind} “${one.name}”)` : "";
-    return `${DID[one.act]} ${one.thing ?? one.name}${what}`;
-  });
-  return `the team pressed Do it on the Expert's point "${what}", and the Expert made the change itself: ${did.join("; ")}. It labelled ${String(touched(made).length)} things on the board, which the team keeps or undoes from the label. Do not redo it or pass it on; build on it`;
+// Where a person asked it from.
+export type AskedBy = {
+  words: string;
+  // Under Doodle's question: it only says what it thinks.
+  ask?: string;
+  // On a card of the board, or at a part of the plan: its title.
+  thing?: string;
+  title?: string;
+};
+
+// A look's findings as kept; null when it could not look.
+export type Found = {
+  findings: ExpertFinding[];
+  say: NonNullable<Review>["say"];
+} | null;
+
+// The box's words when it says something: nothing in it when it could not
+// look, which the page words itself.
+export function thoughtOf(found: Found): ExpertNote {
+  const finding = found?.findings[0];
+  if (finding) return noteOf(finding);
+  return found?.say ?? { title: "", what: "", why: "" };
+}
+
+export function lookingFor(asked: AskedBy): Looking {
+  if (asked.ask) return { kind: "question", ask: asked.ask };
+  if (asked.thing)
+    return {
+      kind: "card",
+      thing: asked.thing,
+      ...(asked.title ? { title: asked.title } : {}),
+    };
+  return asked.title ? { kind: "card", title: asked.title } : { kind: "talk" };
+}
+
+// What Doodle is told of what was found.
+export function forDoodle(findings: ExpertFinding[]): string {
+  return [
+    "A real choice: ask it with `ask`, naming its `finding`, in a short question: the box already shows what it noticed. One clear answer: fix it, say so in a line, and name it in `ready`'s `settled`. No longer fits: leave it.",
+    ...findings.map((one) =>
+      [
+        `${one.id} (${one.kind}) ${one.title}.`,
+        `What it noticed: ${one.what}`,
+        ...(one.todo ? [`What it would do: ${one.todo}`] : []),
+        ...(one.on ? [`On the board: ${one.on}`] : []),
+      ].join(" "),
+    ),
+  ].join("\n");
 }

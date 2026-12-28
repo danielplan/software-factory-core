@@ -6,6 +6,13 @@
 
 - **Switch the AI on first** ([closed copies](../../features/factory/copies/closed-copies.md#the-ai)):
   create `factory/scratch/real-ai` in the copy and restart the server.
+- **Try Codex once, at the end, on the everyday model.** Without a model named,
+  Codex takes its largest one: about 45 long test talks for card 1202 used up
+  the owner's limit in 40 minutes, before the final wording could be tried.
+  Keep: work the wording out on Claude Code, then have one or two talks on
+  Codex, one at a time, with `gpt-6.2-sol` named (`eval:agents` takes
+  `--model`). One last talk on Codex's own default is worth it only when the
+  wording itself is what changed, since that is what Doodle runs on there.
 - **The demo's Doodle is then the real one.** The copy's server uses the computer's
   own signed-in `claude` (`WarmClaude`, started with `CLAUDE_PATH` or `claude`;
   the launcher passes the environment on), so a message gets a real answer

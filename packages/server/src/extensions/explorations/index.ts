@@ -16,7 +16,6 @@ import { agreeRoutes } from "./agree.ts";
 import { explorationAnswers } from "./answers.ts";
 import { ideasOffer } from "./ideas.ts";
 import { tookTest } from "./test-notes.ts";
-import { settlePoints } from "./expert-recover.ts";
 import { type ExplorationsOptions, servedExplorations } from "./routes.ts";
 import { explorationsPlug } from "./support.ts";
 import { explorationRoutes } from "./usage.ts";
@@ -89,7 +88,6 @@ export function serve(host: Host): Served {
     }),
     answers: explorationAnswers({
       boardTools: (id) => explorations.talks.tools(id),
-      expertTools: (id, point) => explorations.talks.does.tools(id, point),
       prototypes: explorations.prototypes,
       worlds: explorations.worlds,
     }),
@@ -117,7 +115,6 @@ export function serve(host: Host): Served {
     // Where the server answers Doodle's board tools and the makers'.
     listen: (base) => {
       explorations.talks.serveToolsAt(`${base}/kobble/explorations/mcp`);
-      explorations.talks.does.serveAt(`${base}/kobble/explorations/expert-mcp`);
       explorations.prototypes.serveAt(base);
       resume.listening();
     },
@@ -161,14 +158,12 @@ function resumer(
     checkSetup: () => void;
     oldStates: () => Promise<string | null>;
   },
-  host: Pick<Host, "store" | "changed">,
+  host: Pick<Host, "changed">,
 ) {
-  const records = host.store;
   const { keeper } = explorations;
   const ready = {
     listening: false,
     started: false,
-    settled: false,
     moved: false,
   };
   const resume = () => {
@@ -193,9 +188,6 @@ function resumer(
     },
     started: () => {
       ready.started = true;
-      // Once, as the server starts: nothing is doing a point of the Expert's.
-      if (!ready.settled) settlePoints(records);
-      ready.settled = true;
       resume();
       explorations.checkSetup();
     },

@@ -6,15 +6,14 @@ import { designRoots, partOfDoc } from "../src/index.ts";
 // The six parts Kobble's Docs page sorts a project's docs/ into.
 
 test("each folder of the knowledge base has its part", () => {
-  const roots = designRoots(["docs/reference/ui/index.md"]);
+  const roots = designRoots(["docs/design/index.md"]);
   const part = (path: string) => partOfDoc(path, roots);
-  assert.equal(part("reference/ui/components/button"), "design");
-  assert.equal(part("reference/features/factory/merging"), "features");
-  assert.equal(part("reference/lessons/index"), "lessons");
-  assert.equal(part("reference/plugs-and-slots"), "built");
-  assert.equal(part("explanation/index"), "built");
-  assert.equal(part("how-to/make-a-release"), "guides");
-  assert.equal(part("tutorials/first-change"), "guides");
+  assert.equal(part("design/components/button"), "design");
+  assert.equal(part("features/factory/merging"), "features");
+  assert.equal(part("lessons/index"), "lessons");
+  assert.equal(part("built/conventions/web"), "built");
+  assert.equal(part("built/index"), "built");
+  assert.equal(part("guides/make-a-release"), "guides");
   assert.equal(part("decisions/0001-one"), "decisions");
 });
 
@@ -32,8 +31,10 @@ test("Design follows the design pages the factory names", () => {
   assert.equal(partOfDoc("brand/logo", roots), "design");
   assert.equal(partOfDoc("design-system", roots), "design");
   assert.equal(partOfDoc("design-systems-we-left", roots), "built");
+  // The design folder is Design too, whatever the factory names.
+  assert.equal(partOfDoc("design/index", roots), "design");
 });
 
 test("without design pages the usual folder is Design", () => {
-  assert.equal(partOfDoc("reference/ui/index", designRoots([])), "design");
+  assert.equal(partOfDoc("design/index", designRoots([])), "design");
 });

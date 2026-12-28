@@ -124,7 +124,7 @@ test("Kobble puts a waiting line under Doodle's answer itself, once", async () =
     // Said by Kobble, whatever Doodle's words are, and Doodle is told so.
     const last = factory.store.conversation("X-1").messages.at(-1);
     assert.deepEqual(last?.memory, [HELD]);
-    assert.match(last.text, /Which is right now/);
+    assert.match(last.text, /Two ways to go/);
     assert.match(factory.seen[0]?.prompt ?? "", /May be shared: competitors/);
     assert.match(factory.seen[0]?.prompt ?? "", /do not say or ask/);
     await factory.press("/say", { id: "X-1", text: "The first." });

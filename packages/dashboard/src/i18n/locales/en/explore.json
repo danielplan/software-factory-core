@@ -330,9 +330,6 @@
   },
   "sending": {
     "cannotRead": "I couldn't read the plan through. You can still send it.",
-    "settle": "Let's settle it",
-    "bolt": "Let Bolt decide",
-    "anyway": "Send it anyway",
     "showMe": "Show me"
   },
   "full": {

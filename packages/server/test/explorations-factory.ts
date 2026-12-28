@@ -26,8 +26,9 @@ const NOT_RUNNING = 'echo "no server here" >&2; exit 1';
 export async function explorationsFactory(
   turns: Turn[] = [],
   start: string | null = NOT_RUNNING,
+  expert?: Parameters<typeof pretendClaude>[1],
 ) {
-  const pretend = pretendClaude(turns);
+  const pretend = pretendClaude(turns, expert);
   // With Kobble's own extensions, Explorations among them.
   const staged = await kobbleStage(pretend.claude);
   const root = staged.session.createCompany({ name: "Acme", about: "" });

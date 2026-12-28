@@ -14,6 +14,7 @@ import { logged } from "../../kobble/logged-store.ts";
 import { playwrightPhotograph } from "../../kobble/usage-pictures.ts";
 import { ownerCheck } from "../../cards/readiness.ts";
 import { handOff } from "./actions.ts";
+import { leaveToBolt } from "./expert-state.ts";
 import { type HandOffs, recorded } from "./handing-off.ts";
 import { type HandedOff, outcomeOf } from "./hand-off-result.ts";
 import type { ExplorationPrototypes } from "./prototypes.ts";
@@ -91,6 +92,8 @@ async function handedOffNow(
   // only then is the hand-off written (decision 0091): what cannot be kept
   // stops it.
   await on.prototypes.keepAll(id);
+  // What the Expert found and nobody settled goes with the plan.
+  leaveToBolt(options.store(), id);
   const write = cardWriter(
     options.store(),
     id,

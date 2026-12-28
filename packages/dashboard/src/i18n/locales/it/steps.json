@@ -50,5 +50,6 @@
   "prototype": "Ha costruito il prototipo",
   "memory": "Ha scritto nella memoria condivisa",
   "edit": "Ha cambiato il codice del prototipo",
-  "run": "Ha eseguito un comando"
+  "run": "Ha eseguito un comando",
+  "settled": "Risolto"
 }

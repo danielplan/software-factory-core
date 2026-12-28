@@ -10,7 +10,7 @@ import { checkDocs } from "../src/index.ts";
 
 const words = (count: number) => Array(count).fill("word").join(" ");
 
-async function hints(body: string, name = "reference/facts.md") {
+async function hints(body: string, name = "features/facts.md") {
   const root = mkdtempSync(join(tmpdir(), "docs-"));
   const files = {
     "context/index.md": `# K\n\n**Type:** Index · Answers: where?\n\n[A page](${name})\n`,
@@ -29,7 +29,7 @@ test("a paragraph over 70 words gets a hint with its line, not a failure", async
   assert.deepEqual(await hints(words(70)), []);
   assert.deepEqual(await hints(`${words(40)}\n${words(31)}`), [
     {
-      file: "context/reference/facts.md",
+      file: "context/features/facts.md",
       line: 5,
       hint: true,
       message:

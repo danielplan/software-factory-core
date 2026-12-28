@@ -84,24 +84,52 @@ test("a path into docs/ on a page written for a company is looked for in the kno
   ]);
 });
 
-test("pages outside the sections, wrong or missing type lines and orphans are found in a context folder", async () => {
+test("pages outside the folders, wrong or missing type lines and orphans are found in a context folder", async () => {
   const root = repository({
-    "context/index.md": `${INDEX}\n[Guide](how-to/guide.md) [Note](note.md) [Misc](misc/page.md) [Ref](reference/facts.md)\n`,
-    "context/how-to/guide.md": page("How-to"),
+    "context/index.md": `${INDEX}\n[Guide](guides/guide.md) [Note](note.md) [Misc](misc/page.md) [Ref](features/facts.md)\n`,
+    "context/guides/guide.md": page("How-to"),
     "context/note.md": page("Reference"),
     "context/misc/page.md": page("Reference"),
-    "context/reference/facts.md": page("Explanation"),
-    "context/reference/plain.md": "# Plain\n\n**Type:** Reference\n",
-    "context/explanation/lonely.md": page("Explanation"),
+    "context/features/facts.md": page("Explanation"),
+    "context/features/plain.md": "# Plain\n\n**Type:** Reference\n",
+    "context/built/lonely.md": page("Explanation"),
     "context/sources/2026-01-01-brief.md": "# Brief, as given\n",
   });
   assert.deepEqual(await messages(root), [
-    "context/explanation/lonely.md: Orphan page: no other page links to it",
-    "context/misc/page.md: Page outside the Diátaxis sections (use tutorials/, how-to/, reference/, explanation/ or decisions/)",
-    "context/note.md: Page outside the Diátaxis sections (use tutorials/, how-to/, reference/, explanation/ or decisions/)",
-    'context/reference/facts.md: Page in reference/ says "**Type:** Explanation", expected "Reference"',
-    'context/reference/plain.md: Type line without "· Answers: <question>"',
-    "context/reference/plain.md: Orphan page: no other page links to it",
+    "context/built/lonely.md: Orphan page: no other page links to it",
+    'context/features/facts.md: Page in features/ says "**Type:** Explanation", expected "Reference"',
+    'context/features/plain.md: Type line without "· Answers: <question>"',
+    "context/features/plain.md: Orphan page: no other page links to it",
+    "context/misc/page.md: Page outside the knowledge base's folders (use design/, features/, built/, guides/, lessons/ or decisions/)",
+    "context/note.md: Page outside the knowledge base's folders (use design/, features/, built/, guides/, lessons/ or decisions/)",
+  ]);
+});
+
+test("a folder takes each type that fits it, and says which when one does not", async () => {
+  const root = repository({
+    "context/index.md": `${INDEX}\n[A](built/a.md) [B](built/b.md) [C](guides/c.md) [D](guides/d.md) [E](built/e.md) [F](guides/f.md)\n`,
+    "context/built/a.md": page("Explanation"),
+    "context/built/b.md": page("Reference"),
+    "context/built/e.md": page("How-to"),
+    "context/guides/c.md": page("How-to"),
+    "context/guides/d.md": page("Tutorial"),
+    "context/guides/f.md": "# No type\n",
+  });
+  assert.deepEqual(await messages(root), [
+    'context/built/e.md: Page in built/ says "**Type:** How-to", expected "Explanation" or "Reference"',
+    'context/guides/f.md: Page without a "**Type:**" line, expected "How-to" or "Tutorial"',
+  ]);
+});
+
+test("a page in a folder from before is told its new place", async () => {
+  const root = repository({
+    "context/index.md": `${INDEX}\n[Web](reference/lessons/web.md) [Release](how-to/release.md)\n`,
+    "context/reference/lessons/web.md": page("Reference"),
+    "context/how-to/release.md": page("How-to"),
+  });
+  assert.deepEqual(await messages(root), [
+    "context/how-to/release.md: Page in a folder that has moved: it belongs in guides/release.md",
+    "context/reference/lessons/web.md: Page in a folder that has moved: it belongs in lessons/web.md",
   ]);
 });
 
@@ -162,15 +190,13 @@ test("a project's knowledge base keeps its shape: its index and every section's 
     .filter((p) => p.message.startsWith("Missing page of the knowledge base"))
     .map((p) => p.file);
   assert.deepEqual(missing, [
+    "built/conventions/index.md",
+    "built/index.md",
     "decisions/index.md",
-    "explanation/index.md",
-    "how-to/index.md",
-    "how-to/maintain-the-knowledge-base.md",
-    "reference/conventions/index.md",
-    "reference/features/index.md",
-    "reference/index.md",
-    "reference/lessons/index.md",
-    "tutorials/index.md",
+    "features/index.md",
+    "guides/index.md",
+    "guides/maintain-the-knowledge-base.md",
+    "lessons/index.md",
   ]);
 });
 
@@ -178,9 +204,9 @@ test("a folder named as a knowledge base keeps its shape and its rules, while th
   const root = repository({
     "README.md": "# Read me\n\n[Docs](docs/index.md) [Loose](notes/loose.md)\n",
     "notes/loose.md": "# Loose notes, without a type line\n",
-    "docs/index.md": `${INDEX}\n[Facts](reference/facts.md)\n`,
-    "docs/reference/facts.md": page("How-to"),
-    "docs/explanation/lonely.md": page("Explanation"),
+    "docs/index.md": `${INDEX}\n[Facts](features/facts.md)\n`,
+    "docs/features/facts.md": page("How-to"),
+    "docs/built/lonely.md": page("Explanation"),
     "docs/sources/2026-01-01-brief.md": "# Brief\n\n`notes/gone.md`\n",
   });
   const found = (await checkDocs(root, { knowledgeBases: ["docs/"] })).map(
@@ -188,17 +214,17 @@ test("a folder named as a knowledge base keeps its shape and its rules, while th
   );
   assert.ok(
     found.includes(
-      'docs/reference/facts.md: Page in reference/ says "**Type:** How-to", expected "Reference"',
+      'docs/features/facts.md: Page in features/ says "**Type:** How-to", expected "Reference"',
     ),
   );
   assert.ok(
     found.includes(
-      "docs/explanation/lonely.md: Orphan page: no other page links to it",
+      "docs/built/lonely.md: Orphan page: no other page links to it",
     ),
   );
   assert.ok(
     found.includes(
-      "docs/how-to/maintain-the-knowledge-base.md: Missing page of the knowledge base's shape: every knowledge base keeps its index and each section's index (take it from the template)",
+      "docs/guides/maintain-the-knowledge-base.md: Missing page of the knowledge base's shape: every knowledge base keeps its index and each section's index (take it from the template)",
     ),
   );
   assert.ok(found.every((line) => line.startsWith("docs/")));

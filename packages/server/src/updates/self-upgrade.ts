@@ -5,8 +5,8 @@
 // is the one installed) and the new release's
 // `software-factory upgrade`, then the project's own `upgrade.after` hook
 // (factory-hooks.ts: a team whose git hooks ask for a change-log row writes
-// it there), commits, runs the checks of the hook before a push, pushes the
-// checked commit, and opens the pull request for the team to merge. Once
+// it there), commits, runs the checks of the hook before a push (a failed
+// test file runs again alone, upgrade-checks.ts), pushes the checked commit, and opens the pull request for the team to merge. Once
 // merged, every computer takes it with its next update (served.ts).
 //
 // The branch is the same for everyone, so the upgrade is never made twice:
@@ -23,6 +23,7 @@ import { hookIn, lastLines, runHook } from "../factory-hooks.ts";
 import { CORE_PACKAGE, forgetLockedCore, pinCore } from "../pin-core.ts";
 import { checkBeforePush, pushBranch } from "../push.ts";
 import { packageIn } from "./running-kobble.ts";
+import { onlyUnreliable } from "./upgrade-checks.ts";
 import { ChecksFailed } from "./upgrade-problem.ts";
 
 // The branch of a version's upgrade, the same on every computer.
@@ -66,6 +67,8 @@ export type SelfUpgradeSteps = {
   // Tries the push again while the connection drops; none: a few times,
   // with a growing wait.
   call?: CodeHostCall;
+  // The project's name, for Kobble's log.
+  project?: string;
 };
 
 // The version of the Kobble in a folder's node_modules, or null.
@@ -133,7 +136,10 @@ async function commitAndPush(
       upgradeTitle(to),
     ]);
   const { checked, failed } = await checkBeforePush(folder, branch);
-  if (failed !== null) throw new ChecksFailed(failed);
+  // A check whose failing test files pass alone does not stop the upgrade,
+  // as with a card (upgrade-checks.ts).
+  if (failed !== null && !(await onlyUnreliable(folder, failed, to, steps)))
+    throw new ChecksFailed(failed);
   say("push");
   const call =
     steps.call ?? codeHostCall({ within: null, onActivity: () => undefined });

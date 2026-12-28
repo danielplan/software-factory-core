@@ -21,20 +21,27 @@ export class ChecksFailed extends Error {}
 const VERIFY_FAILED = /^\s*✗ (.+?) \(in .*\)\s*$/;
 const JOB_MARK = "🥊 ";
 
-function failedChecks(output: string): string[] {
-  const lines = output.split(/\r?\n/);
-  const named = (pattern: RegExp) =>
-    lines.flatMap((line) => pattern.exec(line)?.[1] ?? []);
-  const products = named(VERIFY_FAILED);
-  const failedJobs = lines.flatMap((line) => {
+// Without colours (NO_COLOR, CLICOLOR=0) lefthook marks a failed job with a
+// cross: "✗ verify (2 seconds)", told from `verify`'s own list by its time.
+const PLAIN_JOB = /^✗ .* \([\d.]+ seconds\)$/;
+
+// The jobs lefthook's summary says failed, without how long they took:
+// "🥊 verify (2 seconds)".
+export function failedJobsIn(lines: string[]): string[] {
+  return lines.flatMap((line) => {
     const said = line.trim();
-    if (!said.startsWith(JOB_MARK)) return [];
-    // Without how long it took: "🥊 verify (2 seconds)".
-    const name = said.slice(JOB_MARK.length).split(" (")[0]?.trim() ?? "";
+    const mark = PLAIN_JOB.test(said) ? "✗ " : JOB_MARK;
+    if (!said.startsWith(mark)) return [];
+    const name = said.slice(mark.length).split(" (")[0]?.trim() ?? "";
     return name === "" ? [] : [name];
   });
+}
+
+function failedChecks(output: string): string[] {
+  const lines = output.split(/\r?\n/);
+  const products = lines.flatMap((line) => VERIFY_FAILED.exec(line)?.[1] ?? []);
   // The core's own job is called verify: the products it names say more.
-  const jobs = failedJobs.filter(
+  const jobs = failedJobsIn(lines).filter(
     (job) => job !== "verify" || products.length === 0,
   );
   return [...new Set([...products, ...jobs])];

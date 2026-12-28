@@ -1,11 +1,11 @@
-// Builds Kobble's own examples in: the `tsx` blocks of docs/reference/ui/
+// Builds Kobble's own examples in: the `tsx` blocks of the design guide
 // become components made of the real parts (what they may use is
 // src/app/docs-scope.tsx), found at run time by their code. It also counts in
 // how many places each component is used. No project's own docs are ever
 // compiled or run: only this repository's, when Kobble is built.
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { type Plugin, transformWithEsbuild } from "vite";
@@ -16,13 +16,26 @@ import type { Usage } from "./src/lib/docs-drawn.ts";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SRC = join(HERE, "src");
 const DOCS = resolve(HERE, "../../docs");
+// The design guide's folder in docs/: where the factory's settings name its
+// first page (`design` in factory.json).
+export const GUIDE = guideFolder();
 export const SCOPE = join(SRC, "app/docs-scope.tsx");
+
+function guideFolder(): string {
+  const settings = resolve(DOCS, "../factory/factory.json");
+  const { design } = JSON.parse(readFileSync(settings, "utf8")) as {
+    design: string[];
+  };
+  const page = design.find((path) => path.endsWith("/index.md"));
+  if (!page) throw new Error("factory.json names no index of the design guide");
+  return posix.relative("docs", posix.dirname(page));
+}
 
 export type DesignPage = { path: string; file: string; markdown: string };
 
 // Every page of the design guide, by its path in docs/ without ".md".
 export function designPages(docs: string = DOCS): DesignPage[] {
-  return filesUnder(join(docs, "reference/ui"), /\.md$/).map((file) => ({
+  return filesUnder(join(docs, GUIDE), /\.md$/).map((file) => ({
     file,
     path: relative(docs, file).split(sep).join("/").replace(/\.md$/, ""),
     markdown: readFileSync(file, "utf8"),
@@ -111,7 +124,7 @@ export function usageOf(pages: DesignPage[]): Record<string, Usage> {
     .filter((file) => !/[\\/]docs-(scope|live)\.tsx$/.test(file))
     .map((file) => ({ file, code: readFileSync(file, "utf8") }));
   const found = pages
-    .filter((page) => page.path.startsWith("reference/ui/components/"))
+    .filter((page) => page.path.startsWith(`${GUIDE}/components/`))
     .flatMap((page) => {
       const see = /\*\*See:\*\*[^`]*`([^`]+)`/.exec(page.markdown)?.[1];
       if (!see) return [];
@@ -152,7 +165,7 @@ export function docsExamples(): Plugin {
       return { code: built.code, map: null };
     },
     handleHotUpdate({ file, server }) {
-      if (!file.startsWith(join(DOCS, "reference/ui"))) return;
+      if (!file.startsWith(join(DOCS, GUIDE))) return;
       const module = server.moduleGraph.getModuleById(RESOLVED);
       if (module) server.moduleGraph.invalidateModule(module);
       server.ws.send({ type: "full-reload" });

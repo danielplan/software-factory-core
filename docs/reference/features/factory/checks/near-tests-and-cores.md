@@ -29,3 +29,8 @@ a check alone runs as many test files as the computer has cores, several get
 their part, and memory stays free. No core is kept back, so a full run can
 keep the computer busy. Kobble's test files each wait for a permit; Vitest is
 told its part (`VITEST_MAX_WORKERS`) when a check starts while others run.
+
+The agents, with all they run, and the checks give way to the person at the
+computer (`run-behind.ts` in the core: a lower priority): they take what the
+person's own programs leave free. Kobble's own tests do the same when run by
+hand.

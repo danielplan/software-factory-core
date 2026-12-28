@@ -57,6 +57,31 @@ export function placed(
   return [...messages.slice(0, at), ...added, ...messages.slice(at)];
 }
 
+// The messages once the coach took in `taken`: what it had written `before`
+// is its answer so far, then those words.
+export function takenInto(
+  messages: CoachMessage[],
+  taken: CoachMessage[],
+  before: string,
+): CoachMessage[] {
+  return placed(
+    messages.filter((m) => !taken.includes(m)),
+    ...(before ? [{ from: "coach" as const, text: before }] : []),
+    ...taken.map(unmarked),
+  );
+}
+
+// The messages after a turn: the words told into it wait no more, and after
+// a Stop none do.
+export function settled(
+  messages: CoachMessage[],
+  told: (CoachMessage | null)[],
+  stopped: boolean,
+): CoachMessage[] {
+  const answered = new Set<CoachMessage | null>(told);
+  return messages.map((m) => (answered.has(m) || stopped ? unmarked(m) : m));
+}
+
 // The map after the owner's own change.
 export function changedMap(map: Draft, change: ChangeDraft): Draft {
   if ("move" in change) return move(map, change.move);

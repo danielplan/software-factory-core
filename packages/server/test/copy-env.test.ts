@@ -17,7 +17,7 @@ import {
   envOfCopy,
   placeOf,
 } from "../src/extensions/factory/builder/copy-env.ts";
-import { shellWithin } from "../src/extensions/factory/builder/shell.ts";
+import { shellWithin } from "../src/checks/shell.ts";
 
 // Copies building at the same time never share a test port or test data:
 // each copy has a place of its own on the computer, told to its checks and

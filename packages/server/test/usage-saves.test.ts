@@ -23,6 +23,8 @@ const NOT_LOGGED = new Set([
 const WRITES_ITSELF = new Set([
   // The Expert's decisions and house rules, logged there.
   "expert-files.ts",
+  // What the Expert found; each finding is logged there (expert-finding).
+  "expert-state.ts",
   // Pictures drawn from a drawing on the board (scratch), then saveOwn.
   "drawing-pictures.ts",
   // When a prototype was last used, to stop an unused one.

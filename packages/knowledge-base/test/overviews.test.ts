@@ -111,8 +111,8 @@ test("an index without the mark is not touched; a list of links elsewhere on the
 
 test("an out-of-date overview fails the check; flat docs pass as before", async () => {
   const files = {
-    "docs/reference/features/index.md": index(),
-    "docs/reference/features/a.md": page("Ay", "what is a?"),
+    "docs/features/index.md": index(),
+    "docs/features/a.md": page("Ay", "what is a?"),
   };
   const root = folder(files);
   const messages = async () =>
@@ -124,7 +124,7 @@ test("an out-of-date overview fails the check; flat docs pass as before", async 
   assert.ok(
     stale.some(
       ({ file, message }) =>
-        file === "docs/reference/features/index.md" &&
+        file === "docs/features/index.md" &&
         message.includes("check-docs --write"),
     ),
   );

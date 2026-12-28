@@ -28,6 +28,8 @@ import {
   problemOf,
   ran,
   replyOf,
+  settled,
+  takenInto,
   toolServer,
   unmarked,
   withNotes,
@@ -62,7 +64,7 @@ export class Talk {
   private waiting: string[] = [];
   // The owner's words told to Claude Code in the turn, not taken in yet: in
   // `messages`, marked waiting, until it says it took them in.
-  private told: CoachMessage[] = [];
+  private told: (CoachMessage | null)[] = [];
   // What other members said while the coach answered: shown after its
   // answer, and kept after it once the turn is over.
   after: CoachMessage[] = [];
@@ -203,6 +205,15 @@ export class Talk {
     return null;
   }
 
+  // Words for the coach alone, into the turn being answered (another member's
+  // finding); false when they cannot go in.
+  tellNote(words: string): boolean {
+    if (!this.working || !this.claude.tell?.(this.conversation, words))
+      return false;
+    this.told.push(null);
+    return true;
+  }
+
   // The owner's last words taken back, when nothing came after them (the
   // answer failed), to say them again; null when there are none.
   takeBack(): string | null {
@@ -292,7 +303,10 @@ export class Talk {
     const reply = this.finish(replyOf(result, stopped, soFar, this.kept));
     if (reply)
       this.messages = placed(this.messages, { from: "coach", text: reply });
-    this.settleWaiting(stopped);
+    // Words told that it never reported taking in were answered in its result,
+    // without a word of when.
+    this.messages = settled(this.messages, this.told, stopped);
+    this.told = [];
     this.messages = [...this.messages, ...this.after];
     this.after = [];
     if (!result.ok && !stopped)
@@ -303,28 +317,15 @@ export class Talk {
     this.changed();
   }
 
-  // The owner's words told to Claude Code that it never reported taking in
-  // were answered in its result, without a word of when; stopped, nothing
-  // said meanwhile is answered. Neither waits any more.
-  private settleWaiting(stopped: boolean): void {
-    const told = new Set(this.told);
-    this.messages = this.messages.map((m) =>
-      told.has(m) || stopped ? unmarked(m) : m,
-    );
-    this.told = [];
-  }
-
   // Claude Code took in the first `count` of the words told: what the coach
   // wrote before is its answer so far, then the words, then what follows.
   private takenIn(count: number): void {
-    const taken = this.told.splice(0, count);
+    const taken = this.told
+      .splice(0, count)
+      .filter((one): one is CoachMessage => one !== null);
     if (taken.length === 0) return;
     const before = this.soFar().trim();
-    this.messages = placed(
-      this.messages.filter((m) => !taken.includes(m)),
-      ...(before ? [{ from: "coach" as const, text: before }] : []),
-      ...taken.map(unmarked),
-    );
+    this.messages = takenInto(this.messages, taken, before);
     this.writing = "";
     this.kept?.start();
     this.changed();

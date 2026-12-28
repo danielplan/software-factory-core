@@ -14,7 +14,6 @@ import { dirname, join } from "node:path";
 import {
   CORE_VERSION,
   type Conversation,
-  type Decision,
   type Exploration,
   type HouseRules,
 } from "@software-factory/core";
@@ -112,23 +111,7 @@ export function askAnsweredEvent(
     event: "ask-answered",
     ask: ask.id,
     kind: ask.kind,
-    ...("own" in answer ? { own: true } : { picked: answer.picked }),
-  };
-}
-
-// What the team did with a point of the Expert's: fixed or kept (with its
-// reason).
-export function decisionEvent(decision: Decision): UsageEvent {
-  const { id, point, by, what, suggestion, act, reason } = decision;
-  return {
-    event: "point-decided",
-    decision: id,
-    point: point ?? null,
-    by,
-    what,
-    suggestion,
-    act,
-    reason: reason ?? null,
+    ...("picked" in answer ? { picked: answer.picked } : answer),
   };
 }
 

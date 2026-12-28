@@ -5,6 +5,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  renameSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -39,7 +40,10 @@ function factory(index: string) {
   const docs = join(project, "docs");
   cpSync(join(templateFolder, "context"), docs, { recursive: true });
   const decisions = join(docs, "decisions");
+  // This release still had the page in how-to/: a later one moves it.
+  mkdirSync(join(docs, "how-to"));
   const page = join(docs, "how-to", "maintain-the-knowledge-base.md");
+  renameSync(join(docs, "guides", "maintain-the-knowledge-base.md"), page);
   // As a project from before: no rule about card numbers.
   writeFileSync(
     page,

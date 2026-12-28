@@ -76,7 +76,11 @@ test("in a call: a clear answer is a tap, the rest their own words; the answers 
   };
   const said = { from: "kobold" as const, text: "What first?", ask };
   assert.equal(openAsk([said])?.id, "ask-1");
-  assert.equal(openAsk([said, { from: "you" as const, text: "x" }]), null);
+  // Something else said or answered since: it is still open to a tap.
+  const you = { from: "you" as const, text: "why?" };
+  assert.equal(openAsk([said, you])?.id, "ask-1");
+  const picked = { ...ask, answered: { own: true as const } };
+  assert.equal(openAsk([{ ...said, ask: picked }, you]), null);
   assert.deepEqual(voiceAnswer(ask, "the refill one", t), {
     picked: ["Next refill"],
     text: "First: Next refill",

@@ -11,7 +11,12 @@ import { I18nextProvider } from "react-i18next";
 import ts from "typescript";
 import { createServer, type ViteDevServer } from "vite";
 
-import { designPages, docsExamples, moduleFor } from "../docs-examples.ts";
+import {
+  designPages,
+  docsExamples,
+  GUIDE,
+  moduleFor,
+} from "../docs-examples.ts";
 import { linkOf } from "../src/lib/docs.ts";
 import { examplesIn } from "../src/lib/docs-blocks.ts";
 
@@ -20,10 +25,14 @@ import { examplesIn } from "../src/lib/docs-blocks.ts";
 
 const DASHBOARD = fileURLToPath(new URL("..", import.meta.url));
 const DOCS = resolve(DASHBOARD, "../../docs");
-const PARTS = /^reference\/ui\/(components|patterns|foundations)\//;
+const PARTS = ["components", "patterns", "foundations"].map(
+  (folder) => `${GUIDE}/${folder}/`,
+);
 
 const pages = designPages();
-const drawn = pages.filter((page) => PARTS.test(page.path));
+const drawn = pages.filter((page) =>
+  PARTS.some((folder) => page.path.startsWith(folder)),
+);
 
 test("every component, pattern and foundation is drawn, good and not", () => {
   assert.ok(drawn.length >= 22, String(drawn.length));
@@ -74,7 +83,7 @@ test("every example fits the parts it is made of", () => {
 test("an example that no longer fits its part is found", () => {
   const broken = [
     {
-      path: "reference/ui/components/x",
+      path: `${GUIDE}/components/x`,
       file: "x.md",
       markdown:
         '```tsx example: Old\n<Button variant="outline" />\n```\n\n```tsx example: Older\n<Button size="pill" />\n```\n\n```tsx not: Gone\n<NoSuchPart />\n```\n',
@@ -122,7 +131,7 @@ test("every example draws", async () => {
       assert.ok(html.length > 0, `${page.path}: draws nothing\n${code}`);
     }
   const usage = made.usage as Record<string, { total: number }>;
-  assert.ok((usage["reference/ui/components/button"]?.total ?? 0) > 50);
+  assert.ok((usage[`${GUIDE}/components/button`]?.total ?? 0) > 50);
 });
 
 function markdownIn(folder: string): string[] {

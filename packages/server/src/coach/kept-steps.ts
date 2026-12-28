@@ -5,10 +5,8 @@
 // shows nothing of it anywhere else. Reading and searching is one step,
 // "read"; changing a file is "edit" and a command "run" (Doodle building a
 // prototype), and writing the shared memory or a design page is "memory"; the
-// same step twice in a row is kept once. A quick question
-// that was shown is the last thing of a turn: the words written after it are
-// dropped, live and kept (the page shows no line for the step itself), while
-// the steps after it are still kept.
+// same step twice in a row is kept once. The page shows no
+// line for the question box itself.
 
 import { TOOL_FAILED } from "@software-factory/core";
 
@@ -85,11 +83,6 @@ function withAbout(step: string, line: string): string {
   return about ? `${step} | ${about}` : step;
 }
 
-// The question box's step, with the question when the line said it.
-function isAsk(step: string): boolean {
-  return step === "ask" || step.startsWith("ask | ");
-}
-
 function mark(step: string): string {
   return `<!-- step: ${step} -->`;
 }
@@ -104,8 +97,6 @@ export class KeptSteps {
   private said = "";
   private seen = "";
   private live = "";
-  // Whether a quick question was shown in this turn: nothing is said after.
-  private asked = false;
   // Which files are the shared memory's (its design pages too).
   private isKept: (about: string) => boolean;
 
@@ -117,7 +108,6 @@ export class KeptSteps {
     this.said = "";
     this.seen = "";
     this.live = "";
-    this.asked = false;
   }
 
   // Claude Code shows its words so far: the words and steps to show.
@@ -137,7 +127,6 @@ export class KeptSteps {
     this.seen = this.live;
     if (!words && this.said.endsWith(mark(step))) return null;
     this.said = joined(this.said, words, mark(step));
-    if (isAsk(step)) this.asked = true;
     return this.said;
   }
 
@@ -158,7 +147,6 @@ export class KeptSteps {
       );
     if (refused) {
       this.said = this.said.slice(0, refused.index);
-      this.asked = false;
       return joined(this.said, this.after());
     }
     const drawn = /<!-- step: draw( \| (?:(?!-->).)*?)? -->$/.exec(this.said);
@@ -173,16 +161,12 @@ export class KeptSteps {
     return this.said ? joined(this.said, this.after()) : result;
   }
 
-  // Its words after the last step, none once a question was shown.
-  private after(): string {
-    return this.asked ? "" : this.fresh().trim();
-  }
-
   // Its words after the last step (each answer between two steps starts
   // afresh).
-  private fresh(): string {
-    return this.live.startsWith(this.seen)
+  private after(): string {
+    const fresh = this.live.startsWith(this.seen)
       ? this.live.slice(this.seen.length)
       : this.live;
+    return fresh.trim();
   }
 }

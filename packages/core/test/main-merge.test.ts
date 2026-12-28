@@ -29,7 +29,7 @@ test("a lessons page that clashes keeps both lessons; any other clash stays", as
   await git(root, "init", "-q", "-b", "main");
   await git(root, "config", "user.email", "test@example.com");
   await git(root, "config", "user.name", "Test");
-  const page = "docs/reference/lessons/web.md";
+  const page = "docs/lessons/web.md";
   write(root, page, "# Lessons\n\n- First.\n");
   write(root, "src/a.ts", "export const a = 1;\n");
   await git(root, "add", ".");
@@ -247,7 +247,7 @@ const about = (title: string) =>
 
 test("two cards' pages meet on an overview only: it is written again, no clash", async () => {
   const root = await repository();
-  const lessons = "docs/reference/lessons";
+  const lessons = "docs/lessons";
   const overview = `${lessons}/factory/index.md`;
   write(
     root,
@@ -283,7 +283,7 @@ test("two cards' pages meet on an overview only: it is written again, no clash",
 
 test("a lesson in an area's folder that clashes keeps both lessons", async () => {
   const root = await repository();
-  const page = "docs/reference/lessons/factory/web.md";
+  const page = "docs/lessons/factory/web.md";
   const adds = async (lines: string) => {
     write(root, page, `# Lessons\n\n- First.\n${lines}`);
     await git(root, "add", ".");

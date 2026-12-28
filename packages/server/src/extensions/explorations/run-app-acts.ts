@@ -5,7 +5,6 @@ import { runsApp, type Thing } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
 import { readyWords } from "./building.ts";
-import type { ExpertInChat } from "./expert.ts";
 import type { Makers } from "./makers.ts";
 import type { RunApp } from "./run-app-tool.ts";
 
@@ -13,16 +12,13 @@ export function runAppTool(
   id: string,
   on: {
     makers: () => Makers;
-    expert: ExpertInChat;
     keyOf: (card: string) => string;
   },
 ): RunApp {
-  const { makers, expert, keyOf } = on;
+  const { makers, keyOf } = on;
   return {
     start: async (asked) => {
-      // Running it the first time is a first drawing: the Expert looks before.
       if (asked.card) keyOf(asked.card);
-      else await expert.asks.gate(id, "drawing");
       const started = await makers().start(id, asked);
       return readyWords(started, started.branch);
     },

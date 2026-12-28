@@ -80,7 +80,7 @@ function toolOf(line: string): string | null {
 function readKind(path: string): DoingKind {
   if (/product\.json$/.test(path)) return "read-settings";
   // "design-system" is what other products may call theirs.
-  if (/design-system|(^|\/)reference\/ui\//.test(path)) return "read-design";
+  if (/design-system|(^|\/)docs\/design\//.test(path)) return "read-design";
   if (/architecture/.test(path)) return "read-structure";
   if (/\.md$/.test(path)) return "read-notes";
   if (/\.(tsx|jsx|css|html)$/.test(path)) return "read-screen";

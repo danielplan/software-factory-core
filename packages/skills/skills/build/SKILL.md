@@ -47,6 +47,10 @@ Never loosen or skip a test to get past it. Never repair people's stored data yo
 
 Run the tests near your change (`npx software-factory verify --near`, or name them after it); all tests come right after you, so don't run them yourself (with a reason to: `npx software-factory verify --long`). After that, somebody who didn't build it tries it.
 
+The checks are part of what you build: keep them light. A test starts only what it needs, does slow work once, and stops what it started. What they cost here is in your first message, when it is known.
+
+A fault that shows only on a busy computer: slow down the one page or program you test (the browser can slow its processor), never the whole computer with loops. Other cards are built on it, and a person works there.
+
 A key or test account from outside: `docs/keys.md`.
 
 What you learn about the project that everybody should know (lessons about building it aside) goes into its shared memory, `factory/memory/` (listed in your prompt): add it to the file that fits or a new one.

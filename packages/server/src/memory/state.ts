@@ -2,14 +2,16 @@
 // factory's settings folder (git ignores it): where it got to, and what
 // Kobble has to say about it once.
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, sep } from "node:path";
 
 import {
+  DOCS_FOLDER,
   FACTORY_FOLDER,
   type MemoryNote,
   memoryNoteSchema,
 } from "@software-factory/core";
+import { newPlace } from "@software-factory/knowledge-base";
 import { z } from "zod";
 
 import { MEMORY_PATH } from "./files.ts";
@@ -37,10 +39,24 @@ const fileOf = (project: string): string =>
 
 export function stateOf(project: string): MemoryState {
   try {
-    return stateSchema.parse(JSON.parse(readFileSync(fileOf(project), "utf8")));
+    const state = stateSchema.parse(
+      JSON.parse(readFileSync(fileOf(project), "utf8")),
+    );
+    const lessons = state.lessons.map((path) => whereNow(project, path));
+    return { ...state, lessons: [...new Set(lessons)] };
   } catch {
     return stateSchema.parse({});
   }
+}
+
+// A lesson noted before the docs were sorted by topic: where it is once this
+// folder has the move (another computer's upgrade cannot say it here).
+function whereNow(project: string, path: string): string {
+  const inside = relative(DOCS_FOLDER, path).split(sep).join("/");
+  const moved = newPlace(inside);
+  if (moved === null || existsSync(join(project, path))) return path;
+  const now = `${DOCS_FOLDER}/${moved}`;
+  return existsSync(join(project, now)) ? now : path;
 }
 
 export function saveState(project: string, state: MemoryState): void {

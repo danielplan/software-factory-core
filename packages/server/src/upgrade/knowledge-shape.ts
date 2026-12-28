@@ -8,14 +8,18 @@ import { copyFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { knowledgeBaseOf } from "@software-factory/core";
-import { SKELETON, templateFolder } from "@software-factory/knowledge-base";
+import { SHAPE, templateFolder } from "@software-factory/knowledge-base";
 
+import { stillByKind } from "../docs-by-topic/move.ts";
 import type { Migrated } from "./migrations.ts";
 
 export function knowledgeShape(root: string): Migrated {
   const docs = knowledgeBaseOf(root);
-  if (!existsSync(docs)) return { done: [], left: [] };
-  const added = SKELETON.filter((page) => !existsSync(join(docs, page)));
+  // Docs the move by topic had to leave where they are get no empty pages
+  // beside them.
+  if (!existsSync(docs) || stillByKind(dirname(docs)))
+    return { done: [], left: [] };
+  const added = SHAPE.filter((page) => !existsSync(join(docs, page)));
   for (const page of added) {
     mkdirSync(dirname(join(docs, page)), { recursive: true });
     copyFileSync(join(templateFolder, "context", page), join(docs, page));
@@ -27,7 +31,7 @@ export function knowledgeShape(root: string): Migrated {
       `The knowledge base gets the pages of its shape it lacked: ${named}.`,
     ],
     left: [
-      "Link each new section index from the page above it (docs/index.md, docs/reference/index.md) and fill the sections as the work goes: the builder does it as it goes, and the knowledge base's checks say what is still missing.",
+      "Link each new section index from the page above it (docs/index.md, docs/built/index.md) and fill the sections as the work goes: the builder does it as it goes, and the knowledge base's checks say what is still missing.",
     ],
   };
 }

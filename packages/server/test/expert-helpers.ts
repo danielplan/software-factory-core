@@ -1,7 +1,7 @@
-// Shared by the Expert's tests: wait until something is so, and the chat of
-// the first exploration as it is now.
+// Shared by the Expert's tests: a finding, what it answers with, Doodle's
+// calls that ask it, and waiting until something is so.
 
-import type { Said } from "@software-factory/core";
+import type { Ask, Said } from "@software-factory/core";
 
 import type { explorationsFactory } from "./explorations-factory.ts";
 import { waitTime } from "./waiting.ts";
@@ -20,8 +20,43 @@ export async function until<T>(
   throw new Error("It never got there.");
 }
 
-export const said = async (factory: Factory) =>
-  (await factory.settled("X-1")).talk.messages;
+export const GAP = {
+  kind: "product" as const,
+  title: "The old picture can pass for the new one",
+  what: "If a new picture fails, the agent could take the old one for it.",
+  todo: "I would say there is no new picture.",
+  bolt: "What the agent gets when a new picture fails is open.",
+  why: "<p>If nothing changes</p>",
+};
 
-export const experts = (messages: Said[]) =>
-  messages.filter((one) => one.from === "expert");
+export const found = (
+  finding?: typeof GAP,
+  say?: { title: string; what: string },
+) =>
+  `\`\`\`json\n${JSON.stringify({ findings: finding ? [finding] : [], say: say ?? null })}\n\`\`\``;
+
+export const answersAsk = (
+  finding: string,
+): [string, Record<string, unknown>] => [
+  "ask",
+  {
+    kind: "answers",
+    finding,
+    question: "What should the agent get then?",
+    chips: [{ label: "No new picture" }, { label: "The old one" }],
+  },
+];
+
+export const readyCall = (
+  settled?: { finding: string; how: string }[],
+): [string, Record<string, unknown>] => [
+  "ask",
+  {
+    kind: "ready",
+    lines: ["A picture each time", "A line when it fails"],
+    ...(settled ? { settled } : {}),
+  },
+];
+
+export const lastAsk = (messages: Said[]): Ask | undefined =>
+  messages.findLast((one) => one.ask)?.ask;

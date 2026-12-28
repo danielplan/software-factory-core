@@ -3,195 +3,68 @@
 // question-board.ts), a question only a sketch answers, or what the team will
 // get (ready), shown under its message. A tap sends a normal message of the person's, so the chat, its
 // conversation.md and Doodle's memory stay plain words; the question then
-// folds to what was picked. When the person writes something else
-// instead, it folds as answered in their own words. Never answered twice.
+// folds to what was picked. A question stays open while the person asks or
+// says something else, until it is tapped, Doodle asks another, or Doodle
+// says their words answered it; what they'll get folds with their words, so
+// an outdated Hand off never stays. Never answered twice.
 // Each one shown and answered is in the usage log, for the study.
-
-import { randomUUID } from "node:crypto";
 
 import {
   type Ask,
-  type Board,
   isQuestion,
   type KobbleStore,
+  noteOf,
 } from "@software-factory/core";
 
 import type { Talk } from "../../coach/talk.ts";
-import { Refused, refuseAny } from "../../refused.ts";
+import { Refused } from "../../refused.ts";
+import { findingOf, setFinding } from "./expert-state.ts";
 import { waitingSketches } from "./drawings.ts";
-import { boardAnswers, sketchShown } from "./question-board.ts";
 import {
   answerAsk,
   answeredInOwnWords,
+  leftToBolt,
   openQuestion,
   sketchAnswered,
   questionShowing,
 } from "./answering.ts";
+import { type Asked, askOf } from "./ask-of.ts";
+import { askWords, sameAsk, unchanged } from "./ask-words.ts";
 
-type Chip = Extract<Ask, { kind: "answers" }>["chips"][number];
-
-// How many answers a question has: two or three. How long each is stays
-// Doodle's guide's advice (short enough to tap and read at a glance), never
-// a refusal.
-export const ASK_LIMITS = { chips: { min: 2, max: 3 } };
-
-// What you'll get (ready): 2 to 4 lines, in the product's own words.
-export const READY_LINES = { min: 2, max: 4 };
-
-// The ready card as kept under Doodle's message: only the lines Doodle gave.
-// Refused with why when the lines do not fit.
-export function readyOf(lines: string[]): Ask {
-  const given = lines.map((one) => one.trim()).filter(Boolean);
-  const { min, max } = READY_LINES;
-  if (given.length < min || given.length > max)
-    refuseAny({ lines: `give ${String(min)} to ${String(max)} lines` });
-  return {
-    id: `ask-${randomUUID().slice(0, 8)}`,
-    kind: "ready",
-    lines: given,
-  };
-}
-
-// What Doodle gives the `ask` tool.
-export type Asked = {
-  kind: "answers" | "sketch" | "ready";
-  question?: string;
-  // The board's things that show the question too, and the answer
-  // recommended (its label).
-  shows?: string[];
-  recommended?: string;
-  about?: string;
-  chips?: Chip[];
-  several?: boolean;
-  lines?: string[];
-};
-
-// The question as kept under Doodle's message, from what it gave; refused
-// with why when it does not fit (too few or too many answers).
-// `ready` is readyOf's, which needs the board.
-export function askOf(asked: Asked, board: Board): Ask {
-  if (asked.kind === "ready") return readyOf(asked.lines ?? []);
-  const id = `ask-${randomUUID().slice(0, 8)}`;
-  const question = asked.question?.trim() ?? "";
-  const shows = asked.shows?.length ? asked.shows : undefined;
-  const sayIt: Record<string, string> = question
-    ? {}
-    : { question: "say the question you ask" };
-  if (asked.kind === "sketch") {
-    refuseAny(
-      shows ? sayIt : { ...sayIt, shows: "name the sketch that answers it" },
-    );
-    sketchShown(board, shows as string[]);
-    return { id, kind: "sketch", question, shows: shows as string[] };
-  }
-  const given = shows ? boardAnswers(board, shows) : givenAnswers(asked);
-  refuseAny({ ...sayIt, ...(shows ? {} : chipsRefused(given.chips)) });
-  return answersAsk({ id, question, shows }, given, asked);
-}
-
-function answersAsk(
-  ask: { id: string; question: string; shows: string[] | undefined },
-  given: { chips: Chip[]; recommended?: string },
-  asked: Asked,
-): Ask {
-  const { id, question, shows } = ask;
-  const recommended = recommendedIn(given, asked.recommended);
-  const about = asked.about?.trim();
-  return {
-    id,
-    kind: "answers",
-    question,
-    ...(about ? { about } : {}),
-    chips: given.chips,
-    ...(shows ? { shows } : {}),
-    ...(recommended ? { recommended } : {}),
-    ...(asked.several && !shows ? { several: true } : {}),
-  };
-}
-
-function givenAnswers(asked: Asked): { chips: Chip[]; recommended?: string } {
-  const chips = (asked.chips ?? []).map((chip) => ({
-    label: chip.label.trim(),
-    ...(chip.line?.trim() ? { line: chip.line.trim() } : {}),
-    ...(chip.icon ? { icon: chip.icon } : {}),
-  }));
-  return { chips };
-}
-
-// The label recommended: the one Doodle names, else the table's.
-function recommendedIn(
-  given: { chips: Chip[]; recommended?: string },
-  asked: string | undefined,
-): string | undefined {
-  const named = asked?.trim();
-  if (!named) return given.recommended;
-  if (!given.chips.some((chip) => chip.label === named))
-    throw new Refused("Recommend one of the answers, by its label.");
-  return named;
-}
-
-// Why the answers do not fit: too few or too many, empty, or the same.
-function chipsRefused(chips: Chip[]): Record<string, string> {
-  const { min, max } = ASK_LIMITS.chips;
-  const refused: Record<string, string> = {};
-  if (chips.length < min || chips.length > max)
-    refused["chips"] = `give ${String(min)} to ${String(max)} short answers`;
-  if (chips.some((chip) => !chip.label))
-    refused["label"] = "each answer needs its words";
-  else if (new Set(chips.map((chip) => chip.label)).size < chips.length)
-    refused["label"] = "each answer different";
-  return refused;
-}
-
-// What the `ask` tool tells Doodle: the question is shown, and what a
-// "no visible output" nudge after it means.
+// What the `ask` tool tells Doodle. The nudge: a turn that ends right after
+// a tool with no words may be told it had no visible output, and Doodle then
+// took the question for lost, apologised and asked again.
 export const ASK_SHOWN =
-  "It shows under your answer, to tap. Do not list the answers in your words; end your answer now and wait for theirs. If you are then told your response had no visible output: your words and this question were shown; end with one short line, without asking again or saying it may not have shown.";
+  "It shows under your message, to tap: don't list the answers in your words. If you are told your response had no visible output, the question was shown.";
 export const READY_SHOWN =
-  "What they'll get shows under your answer, with Hand off and Change something. Do not list it again in your words; end your answer now and wait for the team.";
+  "What they'll get shows under your message, with Hand off and Change something. Don't list it again.";
 export const ASKED_ALREADY =
-  "You asked this already in this answer: it is shown under your message, and the team saw your words. Do not ask again or apologise; end with one short line.";
-export const ONE_PER_ANSWER =
-  "One question per answer, and it is asked last: it is shown already. End your answer now.";
-
-// The same question, asked twice in one turn.
-function sameAsk(one: Ask, other: Ask): boolean {
-  const plain = (words: string) => words.trim().toLowerCase();
-  return (
-    plain(askWords(one)) === plain(askWords(other)) ||
-    (one.kind === "answers" &&
-      other.kind === "answers" &&
-      one.chips.map((chip) => chip.label).join("\n") ===
-        other.chips.map((chip) => chip.label).join("\n"))
-  );
-}
-
-// The words Doodle's message carries when it said nothing beside the
-// question.
-export function askWords(ask: Ask): string {
-  if (ask.kind === "ready") return ask.lines.join("\n");
-  if (ask.kind === "result") return ask.result.join("\n");
-  return ask.kind === "confirm" ? ask.statement : ask.question;
-}
-
-// An answer that said nothing but the steps it took says the question.
-function withWords(text: string, ask: Ask): string {
-  const words = text.replaceAll(/<!-- step: [^>]*? -->/g, "").trim();
-  return words ? text : `${text}\n\n${askWords(ask)}`.trim();
-}
+  "It is shown already, under your message. Don't ask it again.";
+export const ONE_PER_ANSWER = "One question at a time: one is shown already.";
+export const ASK_FOLDED = "The open question is marked as answered.";
 
 // Doodle's questions in each exploration's chat: the one asked in the
 // turn being written, put under that turn's answer once it is over (or as
 // a message of its own when the answer said nothing), and the person's
 // taps and words.
 export class Asking {
-  private readonly asked = new Map<string, { ask: Ask; from: number }>();
+  private readonly asked = new Map<
+    string,
+    { ask: Ask; from: number; settled?: string[] }
+  >();
   private readonly on: {
     store: () => KobbleStore;
     talk: (id: string) => Talk;
     onChange: () => void;
     // The board moves to what shows the question.
     point: (id: string, thing: string) => void;
+    // One was answered: something new to look at.
+    decided?: (id: string, about: string) => void;
+    // How many points the Expert's read leaves to the builder.
+    ready?: (
+      id: string,
+      settled: { finding: string; how: string }[],
+    ) => { left: number } | undefined;
   };
 
   constructor(on: Asking["on"]) {
@@ -204,35 +77,98 @@ export class Asking {
   // Doodle then took it for a lost message, apologised and asked again (X-2
   // in Coval); another question is refused.
   ask(id: string, asked: Asked): string {
-    const board = this.on.store().board(id);
-    const ask = askOf(asked, board);
-    this.refuseWhileWaiting(id);
+    if (asked.kind === "answered") return this.foldAnswered(id);
+    const built = this.check(id, asked);
     const kept = this.asked.get(id);
     if (kept) {
-      if (sameAsk(kept.ask, ask)) return ASKED_ALREADY;
+      if (sameAsk(kept.ask, built)) return ASKED_ALREADY;
       throw new Refused(ONE_PER_ANSWER);
     }
-    this.asked.set(id, { ask, from: this.on.talk(id).messages.length });
+    const open = this.open(id);
+    if (open && unchanged(open, built)) return ASKED_ALREADY;
+    const settled = asked.settled ?? [];
+    const ask = this.withRead(id, built, settled);
+    this.asked.set(id, {
+      ask,
+      from: this.on.talk(id).messages.length,
+      ...(ask.kind === "ready" && settled.length > 0
+        ? { settled: settled.map((one) => one.how) }
+        : {}),
+    });
     return ask.kind === "ready" ? READY_SHOWN : ASK_SHOWN;
   }
 
-  // One question at a time: none waits in the chat. What boards of before
-  // hold is only read, so nothing on them waits.
+  // What they'll get says what the Expert's read leaves to the builder.
+  private withRead(
+    id: string,
+    ask: Ask,
+    settled: NonNullable<Asked["settled"]>,
+  ): Ask {
+    if (ask.kind !== "ready") return ask;
+    const read = this.on.ready?.(id, settled);
+    return read ? { ...ask, read } : ask;
+  }
+
+  // The question as it would be kept, refused with why when it cannot be
+  // asked; before anything slow (the Expert's read).
+  check(id: string, asked: Asked): Ask {
+    const store = this.on.store();
+    const ask = askOf(asked, store.board(id));
+    this.refuseWhileWaiting(id);
+    if (!asked.finding || ask.kind !== "answers") return ask;
+    const found = findingOf(store, id, asked.finding);
+    if (!found || found.state === "settled" || found.state === "dropped")
+      throw new Refused(
+        `There is no finding “${asked.finding}” still to be asked.`,
+      );
+    return { ...ask, expert: noteOf(found) };
+  }
+
+  // The open question the team has not said anything about since it was
+  // asked: the one thing that waits for them.
+  private unheard(id: string): Ask | undefined {
+    const talk = this.on.talk(id);
+    const messages = [...talk.messages, ...talk.after];
+    const at = messages.findLastIndex((one) => one.ask && !one.ask.answered);
+    const said = messages.slice(at + 1).some((one) => one.from === "owner");
+    return at < 0 || said ? undefined : messages[at]?.ask;
+  }
+
+  // The newest question still open in the chat.
+  open(id: string): Ask | undefined {
+    return openQuestion(this.on.talk(id));
+  }
+
+  // Doodle says the team's words answered the open question.
+  private foldAnswered(id: string): string {
+    if (this.unheard(id))
+      throw new Refused("They have said nothing since you asked it.");
+    this.foldInOwnWords(id);
+    this.on.onChange();
+    return ASK_FOLDED;
+  }
+
+  // What is still open folds as answered in their own words, and a question
+  // answered so is something new to look at.
+  private foldInOwnWords(id: string): void {
+    const open = this.open(id);
+    answeredInOwnWords(this.at(id));
+    if (open && isQuestion(open))
+      this.on.decided?.(
+        id,
+        `they answered “${askWords(open)}” in their own words`,
+      );
+  }
+
+  // One question at a time: none waits in the chat for the team's first
+  // word on it. What boards of before hold is only read, so nothing on them
+  // waits.
   private refuseWhileWaiting(id: string): void {
-    const earlier = openQuestion(this.on.talk(id));
+    const earlier = this.unheard(id);
     if (!earlier || !isQuestion(earlier)) return;
     throw new Refused(
       `“${earlier.question}” is still waiting for the team. One question at a time: ask nothing more until it is answered.`,
     );
-  }
-
-  // The question comes last: what Doodle does to the board or the plan
-  // after it, in the same answer, is refused with why.
-  notAfterAsk(id: string): void {
-    if (this.asked.has(id))
-      throw new Refused(
-        "You asked already, and the question comes last: make your changes first. Do this in your next answer.",
-      );
   }
 
   // A turn is over: its question goes under its answer; with no answer kept
@@ -245,29 +181,54 @@ export class Asking {
     const at = talk.messages.findLastIndex(
       (one, index) => index >= kept.from && one.from === "coach",
     );
-    const { ask } = kept;
-    if (at < 0) talk.post({ from: "coach", text: askWords(ask), ask });
+    const { ask, settled = [] } = kept;
+    if (ask.kind === "answers" && ask.expert?.finding)
+      setFinding(this.on.store(), id, ask.expert.finding, { state: "asked" });
+    const steps = settled.map(
+      (how) =>
+        `<!-- step: settled | ${how.replaceAll("-->", "").replaceAll("|", "/")} -->`,
+    );
+    // The new question takes the place of one still open. With no words
+    // beside it, the box stands alone.
+    this.foldInOwnWords(id);
+    if (at < 0) talk.post({ from: "coach", text: steps.join("\n\n"), ask });
     else
       talk.rewrite(
         (one) => one === talk.messages[at],
-        (one) => ({ ...one, text: withWords(one.text, ask), ask }),
+        (one) => ({
+          ...one,
+          text: [one.text, ...steps].join("\n\n").trim(),
+          ask,
+        }),
       );
     const shown = isQuestion(ask) ? ask.shows?.[0] : undefined;
     if (shown) this.on.point(id, shown);
   }
 
-  // The person typed or said something in the chat: an open quick
-  // question folds as answered in their own words.
+  // The person typed or said something in the chat: what they'll get folds
+  // (a question stays open).
   personSaid(id: string): void {
-    answeredInOwnWords(this.at(id));
+    answeredInOwnWords(this.at(id), (ask) => !isQuestion(ask));
+  }
+
+  // Let Bolt decide, under the Expert's question.
+  bolt(id: string, ask: string): void {
+    leftToBolt(this.at(id), ask);
+    this.on.onChange();
   }
 
   // A tap: checked, folded to what was picked, shown on the board, and any
   // other open question folds as answered in their own words.
   tapped(id: string, ask: string, picked: string[], change = false): void {
+    const question = openQuestion(this.on.talk(id));
     answerAsk(this.at(id), ask, picked, change);
     answeredInOwnWords(this.at(id));
     this.on.onChange();
+    if (question && isQuestion(question))
+      this.on.decided?.(
+        id,
+        `they answered “${question.question}” with “${picked.join(", ")}”`,
+      );
   }
 
   // Send on a sketch; whether it answered a question.
@@ -276,6 +237,7 @@ export class Asking {
     if (asked) {
       answeredInOwnWords(this.at(id));
       this.on.onChange();
+      this.on.decided?.(id, `they sent the sketch ${thing}: “${words}”`);
     }
     return asked;
   }
@@ -285,23 +247,26 @@ export class Asking {
     return questionShowing(this.on.talk(id), thing);
   }
 
-  // Hand-off waits for the open question.
+  // Hand-off waits for the team's first word on the open question; after
+  // that, handing off leaves it behind.
   refuseOpenQuestion(id: string): void {
-    const open = openQuestion(this.on.talk(id));
+    const open = this.unheard(id);
     if (open && isQuestion(open))
       throw new Refused(
         `“${open.question}” is still waiting for the team's answer.`,
       );
+    // Sent with the Expert's question still open: nobody settled it.
+    const left = this.open(id);
+    answeredInOwnWords(this.at(id));
+    if (left?.kind === "answers" && left.expert?.finding)
+      setFinding(this.on.store(), id, left.expert.finding, { state: "left" });
   }
 
   // One question waits for the team at a time: a quick question in the
-  // chat (asked in this turn, or still open) or a choice on the board.
+  // chat (asked in this turn, or one they have said nothing about yet) or a
+  // choice on the board.
   waiting(id: string): boolean {
-    if (this.asked.has(id)) return true;
-    const talk = this.on.talk(id);
-    return [...talk.messages, ...talk.after].some(
-      (one) => one.ask !== undefined && !one.ask.answered,
-    );
+    return this.asked.has(id) || this.unheard(id) !== undefined;
   }
 
   // A new choice on the board, refused while a question waits in the chat.

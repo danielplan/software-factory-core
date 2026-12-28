@@ -32,7 +32,7 @@ test("a link in a why leads to a card, a ticket, a docs page or the web, else no
     [
       "card:card-3",
       "ticket:#12",
-      "docs/reference/a.md",
+      "docs/features/a.md",
       "https://example.test/x",
       "docs/../secret.md",
       "javascript:alert(1)",
@@ -40,7 +40,7 @@ test("a link in a why leads to a card, a ticket, a docs page or the web, else no
     [
       { kind: "card", thing: "card-3" },
       { kind: "ticket", number: 12 },
-      { kind: "doc", path: "reference/a" },
+      { kind: "doc", path: "features/a" },
       { kind: "web", href: "https://example.test/x" },
       { kind: "none" },
       { kind: "none" },

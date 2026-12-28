@@ -54,6 +54,12 @@ After three rounds of fixing that stay red, the card waits in Backlog, marked
 **Stuck**. The work is saved, but the branch is not pushed. Move the card to
 **To do** to let the factory try again.
 
+## When a check gets heavy
+
+Green tests that take clearly more memory or processor time than before go to
+Bolt once, to make them lighter
+([what a check costs](check-costs.md)).
+
 ## When the checks run again after a fix
 
 Only what needs it runs again:
@@ -133,19 +139,19 @@ this after each agent's turn in the copy too. On Windows it cannot.
 ## For agents
 
 All paths are in `packages/server/src/extensions/factory/builder/` unless
-said otherwise.
+said otherwise (`checks/shell.ts` is in `packages/server/src/`).
 
-| What                              | Where                             |
-| --------------------------------- | --------------------------------- |
-| The step, and "tested already"    | `checks-step.ts`, `kept.ts`       |
-| Which checks, rounds, the recheck | `checks.ts`, `run-checks.ts`      |
-| `prepare` and shared builds       | `shared-builds.ts`                |
-| What a red check says             | `check-report.ts`, `shell.ts`     |
-| Main fails it too                 | `main-fails.ts`, `main-result.ts` |
-| Commit and push, `pushProblem`    | `branches.ts`                     |
-| Giving up                         | `give-up.ts`, `why-failed.ts`     |
-| Copy numbers and ports            | `copy-env.ts`                     |
-| Stopping what still runs          | `leftovers.ts` (uses `lsof`)      |
+| What                              | Where                                |
+| --------------------------------- | ------------------------------------ |
+| The step, and "tested already"    | `checks-step.ts`, `kept.ts`          |
+| Which checks, rounds, the recheck | `checks.ts`, `run-checks.ts`         |
+| `prepare` and shared builds       | `shared-builds.ts`                   |
+| What a red check says             | `check-report.ts`, `checks/shell.ts` |
+| Main fails it too                 | `main-fails.ts`, `main-result.ts`    |
+| Commit and push, `pushProblem`    | `branches.ts`                        |
+| Giving up                         | `give-up.ts`, `why-failed.ts`        |
+| Copy numbers and ports            | `copy-env.ts`                        |
+| Stopping what still runs          | `leftovers.ts`                       |
 
 - What `prepare` last ran for is kept in `node_modules/.factory-prepared`, so a
   copy with freshly installed packages runs it again.

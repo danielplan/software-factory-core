@@ -9,6 +9,7 @@ import { z } from "zod";
 import { type MemoryNote, memoryNoteSchema } from "./memory-note.ts";
 
 import { type Ask, askSchema } from "./ask.ts";
+import { expertNoteSchema } from "./expert-findings.ts";
 
 import type { Thing } from "./schemas.ts";
 
@@ -216,6 +217,8 @@ export type Said = {
   wrap?: z.infer<typeof wrapSchema>;
   sending?: z.infer<typeof sendingSchema>;
   memory?: MemoryNote[];
+  // What the Expert says when nothing is to be decided.
+  note?: z.infer<typeof expertNoteSchema>;
 };
 
 // The talk about an exploration: Claude Code's conversation id, to go on
@@ -224,7 +227,7 @@ export type Conversation = { session: string | null; messages: Said[] };
 
 const SESSION = /^<!-- conversation: ([\w-]+) -->$/m;
 const META =
-  /^<!-- (job|point|reply|question|changed|ask|wrap|pictures|sending|memory): (\{.*\}|\[.*\]) -->\n?/;
+  /^<!-- (job|point|reply|question|changed|ask|wrap|pictures|sending|memory|note): (\{.*\}|\[.*\]) -->\n?/;
 const WHO = {
   kobold: "**Kobold:**",
   you: "**You:**",
@@ -246,6 +249,7 @@ const METAS = {
   pictures: chatPicturesSchema,
   sending: sendingSchema,
   memory: z.array(memoryNoteSchema),
+  note: expertNoteSchema,
 } as const;
 type Meta = keyof typeof METAS;
 const META_NAMES = Object.keys(METAS) as Meta[];

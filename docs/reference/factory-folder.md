@@ -75,14 +75,14 @@ design system, its design values and `packages/dashboard/src/index.css`.
 
 ## Kobble's records
 
-| Records          | Where in `factory/kobble/`                                                                                                | In git                         |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| Signals          | `signals/S-0001.json`                                                                                                     | no: they stay on this computer |
-| Explorations     | `explorations/X-1/` (`exploration.json`, `board.json`, `conversation.md`, `pictures/`, `handoff.md`)                      | yes                            |
-| Personas         | `personas/<id>.json`                                                                                                      | yes                            |
-| Tests            | `tests/T-0001.json`                                                                                                       | yes                            |
-| The Expert       | `reviewers/decisions.json`, `reviewers/house-rules.json`, `reviewers/settings.json` (its points are in `conversation.md`) | yes                            |
-| Test screenshots | `test-shots/T-0001/`                                                                                                      | no: they stay on this computer |
+| Records          | Where in `factory/kobble/`                                                                                                     | In git                         |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
+| Signals          | `signals/S-0001.json`                                                                                                          | no: they stay on this computer |
+| Explorations     | `explorations/X-1/` (`exploration.json`, `board.json`, `conversation.md`, `pictures/`, `handoff.md`)                           | yes                            |
+| Personas         | `personas/<id>.json`                                                                                                           | yes                            |
+| Tests            | `tests/T-0001.json`                                                                                                            | yes                            |
+| The Expert       | `explorations/X-<n>/expert.json` (what it found), `reviewers/house-rules.json`; `decisions.json` and `settings.json` of before | yes                            |
+| Test screenshots | `test-shots/T-0001/`                                                                                                           | no: they stay on this computer |
 
 Each record is JSON, checked against its schema
 (`packages/core/src/kobble/schemas.ts`, a test's in `persona-tests.ts`)

@@ -46,7 +46,7 @@ export function productsBuilt(
   );
   const fact = [
     "## How your products are built",
-    "A product's `BLUEPRINT.md`, and the team's conventions in `docs/reference/conventions/`, win over its kit.",
+    "A product's `BLUEPRINT.md`, and the team's conventions in `docs/built/conventions/`, win over its kit.",
     lines.join("\n"),
     ...pages,
   ];

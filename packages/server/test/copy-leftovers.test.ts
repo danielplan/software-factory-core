@@ -15,25 +15,15 @@ import {
 // name, which reaches every copy and was refused.
 
 test("the programs inside a copy are found by their folder, not a neighbour's", () => {
-  const lsof = [
-    "p101",
-    "fcwd",
-    "n/copies/build",
-    "p102",
-    "fcwd",
-    "n/copies/build/apps/web",
-    "p103",
-    "fcwd",
-    "n/copies/build-2",
-    "p104",
-    "fcwd",
-    "n/projects/coval",
-    "p105",
-    "fcwd",
-    "n/copies/build",
-  ].join("\n");
+  const programs = [
+    { pid: 101, folder: "/copies/build" },
+    { pid: 102, folder: "/copies/build/apps/web" },
+    { pid: 103, folder: "/copies/build-2" },
+    { pid: 104, folder: "/projects/shop" },
+    { pid: 105, folder: "/copies/build" },
+  ];
   assert.deepEqual(
-    programsIn(lsof, "/copies/build", new Set([105])),
+    programsIn(programs, "/copies/build", new Set([105])),
     [101, 102],
   );
 });
@@ -49,10 +39,11 @@ test("the demo factories a copy makes beside it are its own, another copy's are 
     "build-demolition",
     "build-home",
   ];
-  const lsof = folders
-    .map((folder, at) => `p${String(at + 1)}\nfcwd\nn/copies/${folder}`)
-    .join("\n");
-  assert.deepEqual(programsIn(lsof, "/copies/build"), [1, 2, 3, 4]);
+  const programs = folders.map((folder, at) => ({
+    pid: at + 1,
+    folder: `/copies/${folder}`,
+  }));
+  assert.deepEqual(programsIn(programs, "/copies/build"), [1, 2, 3, 4]);
 });
 
 const running = (pid: number) => {

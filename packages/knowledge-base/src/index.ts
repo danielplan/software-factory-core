@@ -27,6 +27,14 @@ export {
   writtenLists,
 } from "./decisions.ts";
 export { GIT } from "./git.ts";
+export {
+  type ByTopic,
+  byTopic,
+  isSortedByKind,
+  KEEP_MARK,
+} from "./by-topic/by-topic.ts";
+export { filesUnder } from "./files.ts";
+export { newPlace, SHAPE } from "./layout.ts";
 export { pagesNaming } from "./naming.ts";
 export {
   isOverview,
@@ -38,7 +46,7 @@ export {
 } from "./overviews.ts";
 export { LONG_PARAGRAPH_WORDS } from "./paragraphs.ts";
 export type { Problem } from "./problem.ts";
-export { LONG_PAGE_WORDS, SKELETON } from "./rules.ts";
+export { LONG_PAGE_WORDS } from "./rules.ts";
 
 // The empty knowledge base a new company starts with (copied into its docs/).
 export const templateFolder = join(import.meta.dirname, "..", "template");

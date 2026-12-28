@@ -18,6 +18,7 @@ import { ALREADY_DONE } from "./answer.ts";
 import { ChecksStep } from "./checks-step.ts";
 import { startCard } from "./claim.ts";
 import { openPullRequest, type Said } from "./hand-over.ts";
+import { costsFact } from "./heavy-check.ts";
 import { implementSessions } from "./implement-sessions.ts";
 import { codeOf, Keeping } from "./kept.ts";
 import type { Answer, Conversation, LineTools } from "./line-tools.ts";
@@ -106,9 +107,11 @@ export class BuildLine {
       Boolean(tools.handOff && tools.codeHost.merge) &&
       (await whyNotMerged(this.tools)) === null;
     this.ownSteps = new OwnSteps(this.tools, this.keeping);
-    this.checksStep = new ChecksStep(tools, this.keeping, () =>
-      this.work(TASKS.newestMain),
-    );
+    this.checksStep = new ChecksStep(tools, this.keeping, {
+      newestMain: () => this.work(TASKS.newestMain),
+      heavier: async (report) =>
+        (await this.watched(() => this.work(TASKS.heavier, report)))[0],
+    });
     const calls = {
       onActivity: tools.onActivity,
       ...(tools.wait ? { wait: tools.wait } : {}),
@@ -181,6 +184,7 @@ export class BuildLine {
         available: this.tools.available,
         task,
         report,
+        facts: [costsFact(this.tools.costs)],
       }),
       clashes,
     );

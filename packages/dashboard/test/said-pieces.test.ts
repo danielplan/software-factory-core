@@ -70,8 +70,8 @@ test("a message that only says its question's words is not drawn twice", () => {
   assert.equal(withoutQuestion(more, question), "It counts the board as new.");
 });
 
-// Kept messages in their real form: the server adds the question's words to
-// a turn that said nothing but steps (withWords in explorations/asks.ts).
+// Messages as they were kept before: the server added the question's words to
+// a turn that said nothing but steps.
 
 test("steps then the question: the steps stay, the question shows only in the box", () => {
   const question = "Which way should the board go?";
@@ -153,4 +153,10 @@ test("a question of only marks has nothing to match, and other words stay", () =
   assert.equal(withoutQuestion("?!", "?"), "?!");
   const text = "It counts.\n\nWhich way should it go, then?";
   assert.equal(withoutQuestion(text, "Which way should the board go?"), text);
+});
+
+test("what they'll get is not said a second time above its box", () => {
+  const lines = ["One button saves the orders.", "A line says when it fails."];
+  const text = `<!-- step: settled | Only the packing room -->\n\n${lines.join("\n")}`;
+  assert.doesNotMatch(withoutQuestion(text, lines.join("\n")), /One button/);
 });

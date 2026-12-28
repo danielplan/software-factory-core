@@ -22,7 +22,7 @@ import {
   type Started,
 } from "../builder/copy-servers.ts";
 import { isScreen } from "../builder/copy-ports.ts";
-import { shellWithin } from "../builder/shell.ts";
+import { shellWithin } from "../../../checks/shell.ts";
 import { makeTryCopy, removeTryCopy, switchAiOn } from "./copy.ts";
 import { phoneSettings } from "./phone-settings.ts";
 import { tryWithOf } from "../builder/page-file.ts";

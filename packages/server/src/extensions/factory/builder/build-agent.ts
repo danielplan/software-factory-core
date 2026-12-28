@@ -9,7 +9,7 @@ import {
   picturesSection,
 } from "../../../cards/pictures.ts";
 import { browserMcp } from "../../../kobble/browser.ts";
-import { type PhoneNeed, turnPhone } from "../phone/step.ts";
+import { turnPhone } from "../phone/step.ts";
 import { guidesFor, withGuides } from "../../../extension-guides.ts";
 import type { Answer, Conversation } from "./line-tools.ts";
 import {
@@ -20,6 +20,7 @@ import {
 import { builderEnvOf, withMissingSettings } from "./copy-settings.ts";
 import { prepareCopyTools } from "./copy-tools.ts";
 import type { BoardCard } from "./decide.ts";
+import type { StepNeeds } from "./step-needs.ts";
 import type { Holds } from "./holds.ts";
 import type { JobsOptions } from "./jobs-options.ts";
 import { type StepKind, startStepTools } from "./step-tools.ts";
@@ -44,12 +45,10 @@ type AgentTurn = {
   onActivity: (line: string) => void;
   conversation: Conversation;
   clashes: string[] | undefined;
-  needsBrowser: boolean;
+  // The browser it needs, its env, the phone app and the apps started for it.
+  needs: StepNeeds | undefined;
   // Which step the session is, for the words it may end with.
   step: StepKind;
-  env?: Record<string, string>;
-  // The phone app the step tries.
-  phone?: PhoneNeed;
 };
 
 export async function buildAgent(
@@ -65,22 +64,12 @@ export async function buildAgent(
   if (!setup.ok) return { status: "setup", text: setup.problem };
   const opened = await turnBrowser(options, copy.path, onActivity);
   // A turn that must look at a page does not run without one (#606).
-  const missing = browserMissing(opened, turn.needsBrowser);
+  const missing = browserMissing(opened, turn.needs?.browser ?? false);
   if (missing) return missing;
-  const { available } = options;
   const told = await toldOf(options, card, copy.path, [prompt, setup.guide]);
   // Paused meanwhile: the session ends now, and the turn commits what it
   // left before the job stops.
-  const tools = await startStepTools({
-    step: turn.step,
-    copy: copy.path,
-    card: card.number,
-    ...(opened.browser?.look ? { look: opened.browser.look } : {}),
-    column: async (number) =>
-      COLUMNS[(await options.cards.show(number)).stage ?? "backlog"],
-    situations: tryItOf(copy.path, available).length > 0,
-    ...(options.wait ? { wait: options.wait } : {}),
-  });
+  const tools = await toolsFor(options, turn, copy.path, opened);
   const phone = await phoneFor(options, turn, copy.path);
   const id = turn.conversation.id;
   const stop = (why: string) => options.claude.interrupt?.(id, why);
@@ -92,7 +81,7 @@ export async function buildAgent(
         card,
         prompt: withGuides(
           withScreenshots(told, copy.path, card.number, opened),
-          guidesFor(copy.path, available, "builder"),
+          guidesFor(copy.path, options.available, "builder"),
         ),
         onActivity,
         model: options.model?.(),
@@ -103,7 +92,10 @@ export async function buildAgent(
         tools,
         phone: phone.mcp,
         beforeCommit: phone.note,
-        env: { ...builderEnvOf(copy.path, available), ...turn.env },
+        env: {
+          ...builderEnvOf(copy.path, options.available),
+          ...turn.needs?.env,
+        },
         conversation: turn.conversation,
         prepared: true,
         clashes: turn.clashes ?? [],
@@ -116,11 +108,37 @@ export async function buildAgent(
   }
 }
 
+// The step's own tools (step-tools.ts), with what they may wait for.
+const toolsFor = (
+  options: JobsOptions,
+  { step, card, needs }: AgentTurn,
+  copy: string,
+  opened: Awaited<ReturnType<typeof turnBrowser>>,
+) =>
+  startStepTools({
+    step,
+    copy,
+    card: card.number,
+    ...(opened.browser?.look ? { look: opened.browser.look } : {}),
+    column: async (number) =>
+      COLUMNS[(await options.cards.show(number)).stage ?? "backlog"],
+    apps: needs?.apps ?? (() => []),
+    situations: tryItOf(copy, options.available).length > 0,
+    ...(options.wait ? { wait: options.wait } : {}),
+  });
+
 const phoneFor = (
   { phones }: JobsOptions,
-  { card, phone, onActivity }: AgentTurn,
+  { card, needs, onActivity }: AgentTurn,
   copy: string,
-) => turnPhone({ phones, need: phone, copy, card: card.number, onActivity });
+) =>
+  turnPhone({
+    phones,
+    need: needs?.phone,
+    copy,
+    card: card.number,
+    onActivity,
+  });
 
 // What the turn is told: its task, with the card's explorations, drawings and
 // screenshots saved where the session reads them, and the settings its copy

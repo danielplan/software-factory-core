@@ -2,6 +2,7 @@
 
 import {
   BookOpen,
+  Check,
   ClipboardList,
   Eye,
   GitBranch,
@@ -53,6 +54,7 @@ const ICONS: Record<string, LucideIcon> = {
   prototype: Hammer,
   edit: Pencil,
   memory: Pencil,
+  settled: Check,
   run: SquareTerminal,
 };
 

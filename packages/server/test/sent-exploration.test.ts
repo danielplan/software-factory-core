@@ -18,7 +18,7 @@ for (const status of ["handed-off", "dropped"]) {
     const routes = {
       ...boardRoutes(store, asIs, {} as never, {} as never),
       ...versionRoutes(store, asIs, {} as never),
-      ...expertRoutes(store, asIs, () => ({}) as never),
+      ...expertRoutes(store, asIs, {} as never),
     };
     const changes = [
       "board",
@@ -27,15 +27,14 @@ for (const status of ["handed-off", "dropped"]) {
       "file",
       "mine",
       "go-back",
-      "expert/do",
-      "expert/keep",
+      "expert/ask",
     ];
     for (const path of changes) {
       const route = routes[
         `POST /api/kobble/explorations/${path}`
       ] as unknown as (body: unknown) => unknown;
       await assert.rejects(
-        async () => route({ id: "X-1", point: "p", key: "A", commit: "c" }),
+        async () => route({ id: "X-1", words: "p", key: "A", commit: "c" }),
         new RegExp(`X-1 is ${status} already`),
         path,
       );

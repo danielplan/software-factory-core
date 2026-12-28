@@ -15,8 +15,8 @@ import { cn } from "@/lib/utils";
 
 import { KoboldHead } from "@/components/kobold-face";
 
+import { AskExpertButton, askExpert } from "../expert/ask-expert";
 import { EXPERT } from "../expert/expert-face";
-import { useExpertLooksAt } from "../expert/expert-looking";
 import { KINDS } from "../kinds";
 import { BoardProblem } from "./board-problem";
 import { BoardClosed } from "./closed.ts";
@@ -97,7 +97,7 @@ export function Frame({
   const t = useTranslation().t;
   const { thing, pointed, attached, placed } = data;
   const kindName = kindAs ?? t(`explore.kinds.${badge ?? thing.kind}`);
-  const looked = useExpertLooksAt(thing.id, thing.kind);
+  const looked = data.page.expert.looking?.thing === thing.id;
   return (
     <article
       aria-label={title ? `${kindName}: ${title}` : kindName}
@@ -120,6 +120,7 @@ export function Frame({
         badge={badge}
         action={action}
         waiting={waiting}
+        title={title}
       />
       {title && (
         <div className="text-[13.5px] font-semibold leading-snug">{title}</div>
@@ -168,7 +169,7 @@ function ExpertReading() {
           color={EXPERT.color}
           className="motion-safe:animate-bob"
         />
-        {t("expert.looking")}
+        {t("expert.lookingCard")}
       </span>
     </>
   );
@@ -182,8 +183,10 @@ function FrameBar({
   badge,
   action,
   waiting,
+  title,
 }: Readonly<{
   data: ThingData;
+  title?: string;
   tag?: string;
   kindAs?: string;
   badge?: ThingData["thing"]["kind"];
@@ -207,9 +210,40 @@ function FrameBar({
           </b>
         )}
         {action}
+        <AskOnCard data={data} name={title || kindAs} />
         <RemoveButton data={data} />
       </span>
     </header>
+  );
+}
+
+// The Expert's face on every card, with its other quiet buttons: always on
+// the newest drawing, on the others when the mouse is over them.
+function AskOnCard({
+  data,
+  name,
+}: Readonly<{ data: ThingData; name?: string }>) {
+  const t = useTranslation().t;
+  const { thing, page } = data;
+  const closed = use(BoardClosed);
+  const say = use(BoardProblem);
+  if (closed || page.exploration.status !== "exploring") return null;
+  const newest = page.board.things.findLast((one) => one.kind === "drawing");
+  const title = name || t(`explore.kinds.${thing.kind}`);
+  return (
+    <AskExpertButton
+      calm={newest?.id !== thing.id}
+      onClick={() => {
+        say(null);
+        askExpert(page.exploration.id, {
+          words: t("expert.askAbout", { title }),
+          thing: thing.id,
+          title,
+        }).catch((error: unknown) => {
+          say(messageOf(error));
+        });
+      }}
+    />
   );
 }
 

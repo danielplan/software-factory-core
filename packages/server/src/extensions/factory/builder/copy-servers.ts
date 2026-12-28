@@ -23,6 +23,7 @@ import {
 import { Launcher, type PartView } from "@software-factory/launcher";
 
 import { closedParts } from "../../../outside/closed-copy.ts";
+import { type Apps, writtenBy } from "./app-lines.ts";
 import { placeOf } from "./copy-env.ts";
 import { withCopyEnv, withEnv, withStandIns } from "./copy-part-env.ts";
 import { withTrialValues } from "./copy-trying.ts";
@@ -140,6 +141,8 @@ type OpenScreens = {
   startable: string[];
   start: (id: string) => Promise<void>;
   addRunning: () => void;
+  // What the products started here wrote last (app-lines.ts).
+  written: Apps;
 };
 
 // The parts' screens started and left running, with what runs and how to
@@ -210,6 +213,7 @@ function ownedBy(
   return {
     started,
     stop,
+    written: () => writtenBy(launcher, root, parts),
     restart: async (id) => {
       onActivity("Restarting " + id + " in the check copy");
       await launcher.restartOwnedPart(id);
@@ -236,6 +240,7 @@ const nothingToRun = (): OpenScreens => ({
   startable: [],
   start: () => Promise.reject(new Error("This check has nothing to start.")),
   addRunning: () => undefined,
+  written: () => [],
 });
 
 // These started, each tried twice, and none of them answered by something

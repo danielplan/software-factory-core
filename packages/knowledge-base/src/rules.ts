@@ -3,8 +3,9 @@
 // knowledge base checked as such (a project's docs/) and inside each folder
 // named as one (the core's own docs/, checked with the rest of its
 // repository):
-// - every page sits in a Diátaxis folder, and its "**Type:**" line matches
-//   the folder and says which question the page answers ("Answers:");
+// - every page sits in one of its folders (layout.ts), and its "**Type:**"
+//   line fits the folder and says which question the page answers
+//   ("Answers:");
 // - decision records are MADR: NNNN-title.md, front matter, the three headings;
 // - every page is linked from another Markdown file (no orphans);
 // - no two decisions have the same number, and their list is the one written
@@ -12,54 +13,24 @@
 // - an index with the mark lists what its pages say (overviews.ts);
 // - pages and blueprints say what is true now: no "run NNN" headings;
 // - the knowledge base keeps its shape: its index and every section's
-//   index (SKELETON), so each kind of page has its home.
+//   index (SHAPE), so each topic has its home.
 
 import { dirname, posix } from "node:path";
 
 import {
   DECISION_INDEX,
-  DECISION_NAME,
   LIST_COMMAND,
   sameNumbers,
   writtenLists,
 } from "./decisions.ts";
+import { SHAPE } from "./layout.ts";
 import { isOverview, writtenOverview } from "./overviews.ts";
+import { pageProblems } from "./page-rules.ts";
 import { paragraphHint } from "./paragraphs.ts";
 import type { Problem } from "./problem.ts";
 
-const KINDS: Record<string, string> = {
-  tutorials: "Tutorial",
-  "how-to": "How-to",
-  reference: "Reference",
-  explanation: "Explanation",
-};
-const SECTIONS = new Set([...Object.keys(KINDS), "decisions", "sources"]);
-const MADR_HEADINGS = [
-  "## Context and Problem Statement",
-  "## Considered Options",
-  "## Decision Outcome",
-];
-const DECISION_FIELDS = ["status", "date", "decision-makers"];
-// The pages every knowledge base keeps, as the template starts it: the
-// index, each section's index, and how the knowledge base is kept.
-export const SKELETON = [
-  "index.md",
-  "tutorials/index.md",
-  "how-to/index.md",
-  "how-to/maintain-the-knowledge-base.md",
-  "reference/index.md",
-  "reference/features/index.md",
-  "reference/conventions/index.md",
-  "reference/lessons/index.md",
-  "explanation/index.md",
-  "decisions/index.md",
-];
-const TYPE_START = "**Type:** ";
-const OUTSIDE =
-  "Page outside the Diátaxis sections (use tutorials/, how-to/, reference/, explanation/ or decisions/)";
-
 // A page longer than this many words gets a hint to split it: a page is about
-// a screen or two (how-to/maintain-the-knowledge-base.md).
+// a screen or two (guides/maintain-the-knowledge-base.md).
 export const LONG_PAGE_WORDS = 1200;
 
 // The knowledge base a page belongs to ("context", "company/context", a
@@ -81,54 +52,6 @@ export function placeInContext(
     base: parts.slice(0, at + 1).join("/"),
     inside: parts.slice(at + 1).join("/"),
   };
-}
-
-function decisionProblems(name: string, text: string): string[] {
-  const problems: string[] = [];
-  if (!DECISION_NAME.test(name))
-    problems.push(
-      "Decision not named NNNN-title.md (at least four digits, then b, c… for a second one)",
-    );
-  const front = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1];
-  for (const field of DECISION_FIELDS)
-    if (!front || !new RegExp(`^${field}: .+`, "m").test(front))
-      problems.push(`Decision without "${field}:" front matter`);
-  for (const heading of MADR_HEADINGS)
-    if (!text.includes(`\n${heading}\n`))
-      problems.push(`Decision without "${heading}"`);
-  return problems;
-}
-
-function typeProblems(section: string, isIndex: boolean, text: string) {
-  const expected = isIndex ? "Index" : (KINDS[section] ?? "");
-  const line = text
-    .split("\n")
-    .find((each) => each.startsWith(TYPE_START))
-    ?.slice(TYPE_START.length);
-  if (line === undefined)
-    return [`Page without a "**Type:** ${expected}" line`];
-  const kind = /^[A-Za-z-]+/.exec(line)?.[0] ?? "";
-  if (kind !== expected)
-    return [
-      `Page in ${section}/ says "**Type:** ${kind}", expected "${expected}"`,
-    ];
-  if (!/ · Answers: \S/.test(line.slice(kind.length)))
-    return ['Type line without "· Answers: <question>"'];
-  return [];
-}
-
-// What is wrong with one page of a knowledge base, by its path inside it.
-export function pageProblems(inside: string, text: string): string[] {
-  const [section = ""] = inside.split("/");
-  const name = posix.basename(inside);
-  const nested = inside.includes("/");
-  if (!nested)
-    return inside === "index.md" ? typeProblems("", true, text) : [OUTSIDE];
-  if (!SECTIONS.has(section)) return [OUTSIDE];
-  if (section === "sources") return [];
-  const isIndex = name === "index.md";
-  if (section === "decisions" && !isIndex) return decisionProblems(name, text);
-  return typeProblems(section, isIndex, text);
 }
 
 // The Markdown files each page links to (local links only).
@@ -295,7 +218,7 @@ export function checkRules(
 // The pages of the shape a knowledge base lacks, each a problem at the
 // folder: put back from the template (the upgrade does).
 function skeletonProblems(base: string, pages: Map<string, string>): Problem[] {
-  return SKELETON.flatMap((page) => {
+  return SHAPE.flatMap((page) => {
     const file = base === "." ? page : `${base}/${page}`;
     return pages.has(file)
       ? []

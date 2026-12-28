@@ -6,7 +6,7 @@ import { toolKind, toolsIn } from "../src/lib/agent-files.ts";
 
 // Each of an agent's tools has its own icon in its panel.
 
-for (const agent of ["doodle", "expert", "sieve"])
+for (const agent of ["doodle", "sieve"])
   test(`no two of ${agent}'s tools look alike`, () => {
     const text = readFileSync(
       new URL(`../../skills/${agent}/tools.md`, import.meta.url),

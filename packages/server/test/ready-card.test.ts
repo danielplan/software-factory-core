@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { askSchema, type Board } from "@software-factory/core";
 
-import { askOf } from "../src/extensions/explorations/asks.ts";
+import { askOf } from "../src/extensions/explorations/ask-of.ts";
 
 const EMPTY_BOARD: Board = { things: [], links: [] };
 

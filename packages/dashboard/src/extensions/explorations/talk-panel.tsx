@@ -29,8 +29,6 @@ import {
   PicturesToSend,
   useChatPictures,
 } from "./chat-pictures";
-import { ReplyToExpert } from "./expert/reply-to-expert";
-import { toTheExpert } from "./expert/to-the-expert";
 import { Messages } from "./talk-messages";
 import { useKoboldCall } from "./kobold-call";
 import { useSay } from "./use-say";
@@ -60,49 +58,42 @@ export function ChatTab({
   // The box to type in, where "Own words…" and "Change it" put the cursor.
   const box = useRef<HTMLTextAreaElement>(null);
   const call = useKoboldCall(page, attached, onSent);
-  // What is typed; a Reply under what the Expert said starts it with
-  // @Expert and puts the cursor in the box.
+  // What is typed.
   const [text, setText] = useState("");
-  const reply = () => {
-    setText(toTheExpert);
-    box.current?.focus();
-  };
   return (
-    <ReplyToExpert.Provider value={reply}>
-      <TalkCall.Provider value={call}>
-        <Messages
+    <TalkCall.Provider value={call}>
+      <Messages
+        page={page}
+        refused={refused}
+        onOwnWords={() => box.current?.focus()}
+        onTryAgain={() => {
+          post("/api/kobble/explorations/again", {
+            id: page.exploration.id,
+          }).catch((error: unknown) => {
+            onRefused(messageOf(error));
+          });
+        }}
+      />
+      {open && attached.length > 0 && (
+        <Attached page={page} attached={attached} onDetach={onDetach} />
+      )}
+      {open && about && onDropAbout && (
+        <About about={about} onDrop={onDropAbout} />
+      )}
+      {open && (
+        <TalkBox
           page={page}
-          refused={refused}
-          onOwnWords={() => box.current?.focus()}
-          onTryAgain={() => {
-            post("/api/kobble/explorations/again", {
-              id: page.exploration.id,
-            }).catch((error: unknown) => {
-              onRefused(messageOf(error));
-            });
-          }}
+          call={call}
+          attached={attached}
+          about={about}
+          box={box}
+          text={text}
+          onText={setText}
+          onSent={onSent}
+          onRefused={onRefused}
         />
-        {open && attached.length > 0 && (
-          <Attached page={page} attached={attached} onDetach={onDetach} />
-        )}
-        {open && about && onDropAbout && (
-          <About about={about} onDrop={onDropAbout} />
-        )}
-        {open && (
-          <TalkBox
-            page={page}
-            call={call}
-            attached={attached}
-            about={about}
-            box={box}
-            text={text}
-            onText={setText}
-            onSent={onSent}
-            onRefused={onRefused}
-          />
-        )}
-      </TalkCall.Provider>
-    </ReplyToExpert.Provider>
+      )}
+    </TalkCall.Provider>
   );
 }
 

@@ -1,13 +1,7 @@
 {
   "name": "Expert",
-  "hand": "Has a thought about the prototype",
-  "handPlain": "Has a thought",
   "stepsLabel": "What happens",
   "source": "Source",
-  "reasonLabel": "Your reason",
-  "leave": "Leave it",
-  "whyKeep": "Why keep it? (optional)",
-  "thinking": "Expert is thinking…",
   "question": {
     "because": "I'm asking because the plan assumes {{takes}}.",
     "answer": "Answer in the chat below, or write \"skip\"."
@@ -15,8 +9,7 @@
   "rules": {
     "title": "Your house rules",
     "about": "What you decided should always hold. The Expert follows these before its own rules.",
-    "none": "None yet. When you keep a point and say why, one may be suggested.",
-    "proposes": "A house rule, suggested for {{name}}",
+    "none": "None.",
     "by": {
       "product": "the product",
       "screens": "the screens",
@@ -24,39 +17,14 @@
       "ui": "the screens",
       "all": "everything"
     },
-    "from_one": "from {{count}} of your decisions",
-    "from_other": "from {{count}} of your decisions",
-    "yes": "Yes, that's a rule",
-    "no": "Not right",
     "change": "Say it in your words",
     "remove": "Remove this rule"
   },
-  "switch": {
-    "label": "The Expert speaks up by itself",
-    "on": "The Expert looks at product, screens and tech, and speaks up by itself when something matters. Ask it any time with @Expert.",
-    "off": "The Expert is quiet: it only answers when you write @Expert. Switch it on to let it speak up by itself."
-  },
-  "handChoice": "Has a thought about this choice",
-  "ask": "Get Expert opinion",
-  "reply": "Reply",
-  "askAbout": "@Expert Have a look at \"{{title}}\".",
-  "onOption": "The Expert on this option",
-  "askAll": "Ask the Expert to check the board",
-  "askBoard": "@Expert Check the whole board: the choices still open and the prototypes.",
-  "looking": "Looking…",
-  "lookingAt": "Looking at \"{{title}}\"",
-  "lookingBoard": "Looking over the whole board",
   "youAsked": "You asked:",
-  "handAsked": "Has an answer",
-  "doIt": "Do it",
-  "undoneLine": "You undid this. Everything is as it was.",
-  "show": "Show",
   "label": {
     "added": "Added by the Expert",
     "changed": "Changed by the Expert",
-    "point": "See the point",
-    "keep": "Keep",
-    "undo": "Undo"
+    "point": "See the point"
   },
   "steps": {
     "label": "What the Expert is doing",
@@ -94,7 +62,21 @@
     "prototype": "prototype",
     "other": "thing"
   },
-  "whyAsk": "Why?",
   "less": "Less",
-  "leftLine": "Left as it is."
+  "leftLine": "Left as it is.",
+  "asked": "The Expert asked",
+  "why": "Why?",
+  "whyAbout": "Why the Expert asks",
+  "looking": "The Expert is looking",
+  "lookingCard": "Looking…",
+  "lookingAt": "The Expert is looking at “{{title}}”",
+  "reading": "The Expert reads the plan",
+  "think": "What does the Expert think?",
+  "askAbout": "Have a look at “{{title}}”.",
+  "askQuestion": "What do you think about the question “{{question}}”?",
+  "cannot": "I could not look just now.",
+  "readAll": "Read by the Expert. Nothing is left open.",
+  "readLeft_one": "Read by the Expert. {{count}} point is left to Bolt.",
+  "readLeft_other": "Read by the Expert. {{count}} points are left to Bolt.",
+  "letBolt": "Let Bolt decide"
 }

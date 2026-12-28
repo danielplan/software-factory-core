@@ -33,7 +33,7 @@ export type BoardTools = {
   // Keeps another idea as a signal in Signals.
   addIdea: (idea: { title: string; idea: string }) => string;
   // Asks the Expert, and the words that say when it is asked unasked.
-  askExpert: (asked: string) => string;
+  askExpert: (asked: string) => Promise<string>;
   expertWhen: string;
   // The running app, on a card (run-app-tool.ts).
   runApp: RunApp;

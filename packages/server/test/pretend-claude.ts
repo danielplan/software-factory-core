@@ -19,6 +19,10 @@ export function pretendClaude(
     // What Claude Code reports doing before the calls ("Writing a.md").
     did?: string[];
   }[],
+  // What the Expert answers each look, by its prompt (null: it cannot
+  // run). Its looks take no turn: they come whenever it reads along.
+  expert: (prompt: string) => string | null | Promise<string | null> = () =>
+    '{"findings": []}',
 ) {
   const paths: Record<string, string> = {};
   const filled = (args: Record<string, unknown>) =>
@@ -30,11 +34,19 @@ export function pretendClaude(
     ) as Record<string, unknown>;
   const seen: RunOptions[] = [];
   const answers: string[][] = [];
+  const looks: RunOptions[] = [];
   const claude: Claude = {
     async run(options) {
       // As the real one (WarmClaude): every run is a conversation of its own.
       if (!options.session?.id)
         throw new Error("A warm conversation needs a session id.");
+      if (options.instructions?.includes("# The Expert in the talk")) {
+        looks.push(options);
+        const text = await expert(options.prompt);
+        return text === null
+          ? { ok: false, text: "", error: "spawn claude ENOENT" }
+          : { ok: true, text };
+      }
       seen.push(options);
       const turn = turns[seen.length - 1];
       // A run past the last turn fails, as with no claude: how a test makes a
@@ -65,11 +77,13 @@ export function pretendClaude(
       }
       await client.close();
       answers.push(said);
+      // As Claude Code does: what it has written so far, then the whole.
       options.onText?.(turn.reply.slice(0, 5));
+      options.onText?.(turn.reply);
       return { ok: true, text: turn.reply };
     },
   };
-  return { claude, seen, answers, paths };
+  return { claude, seen, looks, answers, paths };
 }
 
 // Each answer in turn; a line "Step N: …" before the diary is written as

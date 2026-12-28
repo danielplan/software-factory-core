@@ -13,7 +13,6 @@ import {
 } from "react";
 
 import type { ExplorationPage } from "@/api/client";
-import { runsApp } from "./running.ts";
 
 type Pointed = { thing: string; times: number } | null;
 
@@ -55,15 +54,4 @@ export function usePointed(page: ExplorationPage): Pointed {
     () => (thing === null ? null : { thing, times }),
     [thing, times],
   );
-}
-
-// The thing on the board a prototype key names.
-export function prototypeThing(
-  page: ExplorationPage,
-  key: string,
-): string | null {
-  const thing = page.board.things.find(
-    (one) => runsApp(one) && one.key === key,
-  );
-  return thing?.id ?? null;
 }

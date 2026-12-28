@@ -15,6 +15,7 @@ import type { IdeasPlug } from "../../../plugs/ideas.ts";
 import type { NewSignal } from "../../../plugs/signals.ts";
 import type { ToKobble } from "../../../feedback/sender.ts";
 import { runsFileIn } from "./build-runs.ts";
+import { costsFileIn, costsFor } from "./check-costs.ts";
 import type { Shell } from "./checks.ts";
 import { claimsIn } from "./job-claims.ts";
 import type { BuildCopy } from "./turn.ts";
@@ -78,6 +79,8 @@ export type JobsOptions = {
   phones?: Phones;
   // The file each job's run is kept in, step by step (build-runs.ts).
   runs?: string;
+  // The file what each check costs is kept in (check-costs.ts).
+  costs?: string;
   now?: () => Date;
   // This factory's name (claim.ts), written in its starts.
   builder?: string;
@@ -88,9 +91,11 @@ export type JobsOptions = {
   wait?: (ms: number) => Promise<void>;
 };
 
-// What the jobs keep beside their working copies: their runs and claims.
+// What the jobs keep beside their working copies: their runs, claims
+// and what the checks cost.
 export const keptBeside = (copies: string) => ({
   runs: runsFileIn(copies),
+  costs: costsFileIn(copies),
   claims: claimsIn(copies),
 });
 
@@ -107,10 +112,12 @@ export function reportersOf({
   };
 }
 
-// What the build line is given as the jobs were given it, when set.
-export function passedOn(options: JobsOptions) {
+// What the build line is given as the jobs were given it, when set; what the
+// checks cost only for the job that builds the card.
+export function passedOn(options: JobsOptions, builds?: number) {
   const { shell, mergeOnGreen, builder, wait, full } = options;
   return {
+    ...(builds === undefined ? {} : costsFor(options, builds)),
     ...(shell ? { shell } : {}),
     ...(mergeOnGreen ? { mergeOnGreen } : {}),
     ...(builder ? { me: builder } : {}),

@@ -1,7 +1,7 @@
 import { realpathSync } from "node:fs";
 
 import type { Shell } from "./checks.ts";
-import { shellWithin } from "./shell.ts";
+import { shellWithin } from "../../../checks/shell.ts";
 
 const timeLimit = 3 * 60_000;
 const readyQuery =

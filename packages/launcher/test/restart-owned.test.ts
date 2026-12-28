@@ -123,3 +123,17 @@ test("another program at a stopped part's address is not touched", async () => {
     outside.close();
   }
 });
+
+test("what a part wrote is kept after it stopped", async () => {
+  const { root, launcher, view, close } = await started();
+  try {
+    assert.equal(launcher.written("api"), null);
+    writeFileSync(join(root, "broken"), "");
+    await launcher.start("api");
+    await until(() => view()?.light === "problem");
+    await launcher.stopAll();
+    assert.deepEqual(launcher.written("api"), ["cannot read its data"]);
+  } finally {
+    await close();
+  }
+});

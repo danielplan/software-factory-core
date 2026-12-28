@@ -22,6 +22,7 @@ import { cardPageSaid } from "./card-page-said.ts";
 import { lessonsNotAsked } from "./lessons-not-asked.ts";
 import { lookingBackBuiltIn } from "./looking-back-built-in.ts";
 import { designPagesNamed } from "./design-pages.ts";
+import { docsMovedByTopic } from "./docs-moved-by-topic.ts";
 import { expertSwitchSaid } from "./expert-switch.ts";
 import { expoVersionChecks } from "./expo-versions.ts";
 import {
@@ -157,12 +158,6 @@ export const MIGRATIONS: Migration[] = [
   {
     version: "0.14.1",
     about:
-      "The knowledge base keeps its shape: the pages it lacks come from the template",
-    run: ({ root }) => knowledgeShape(root),
-  },
-  {
-    version: "0.14.1",
-    about:
       "The core owns lefthook.yml and its scripts in package.json; the team's own hooks go in factory/hooks.yml",
     run: ({ project, root }) =>
       projectFilesSaid(project, companyOf(root).name, "0.14.1"),
@@ -289,6 +284,19 @@ export const MIGRATIONS: Migration[] = [
     about:
       "Products keep a log of what they do when nobody watches: suggested for their lint",
     run: kitLogsSaid,
+  },
+  {
+    version: "0.16.12",
+    about:
+      "The knowledge base's folders are named by topic, as on the Docs page: its pages move there, and every link follows",
+    run: docsMovedByTopic,
+  },
+  // Since 0.14.1; after the move, which brings the pages it looks for.
+  {
+    version: "0.16.12",
+    about:
+      "The knowledge base keeps its shape: the pages it lacks come from the template",
+    run: ({ root }) => knowledgeShape(root),
   },
 ];
 

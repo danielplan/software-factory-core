@@ -17,7 +17,6 @@ import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
 
-import { OnOption } from "../expert/ask-expert";
 import { choiceOpen } from "../hand-off-needs";
 import { ChoiceAnswer, ChoiceFoot } from "./choice-answers";
 import { Frame, useBoardDo } from "./frame";
@@ -133,7 +132,6 @@ function OptionRow({
         {made.has(option.key) && <HasPrototype className="flex-none" />}
       </span>
       <Difference option={option} className="pl-7" />
-      <OnOption text={option.expert} className="ml-7" />
     </div>
   );
 }
@@ -242,7 +240,6 @@ function OptionHead({
         {made.has(option.key) && <HasPrototype />}
       </button>
       {!asked && <Difference option={option} className="px-[9px] pb-1.5" />}
-      <OnOption text={option.expert} className="mx-2 mb-1.5" />
     </th>
   );
 }

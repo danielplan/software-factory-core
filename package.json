@@ -17,7 +17,7 @@
     "eval:agents": "node --experimental-strip-types packages/server/bin/agent-evals.ts",
     "test:coverage": "node scripts/test.mjs --coverage",
     "typecheck": "tsc --noEmit && tsc --noEmit -p packages/dashboard",
-    "lint": "eslint --concurrency 2 --max-warnings 0 packages *.mjs",
+    "lint": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/lint.mjs",
     "deadcode": "knip",
     "duplicates": "jscpd packages",
     "check:borders:server": "depcruise packages/server/src packages/server/bin --config .dependency-cruiser.cjs",

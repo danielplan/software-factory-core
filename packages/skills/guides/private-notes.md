@@ -13,7 +13,7 @@ pages. Then, for what is **still true and about the project**:
   rule is asked first, and nobody is here to ask. What reads like a rule goes
   into `taste/` or `facts/`.
 - A lesson about building the project (a trap and how to avoid it) goes into
-  `docs/reference/lessons/`, into the page that fits or a new one (beside its
+  `docs/lessons/`, into the page that fits or a new one (beside its
   neighbours, when they are in folders). Where an index says it is written
   from the pages, do not list it by hand: `check-docs --write` does.
 

@@ -23,6 +23,7 @@ import { waitTime } from "./waiting.ts";
 
 // Serves what version.txt said when it started, as a server does its code.
 const SERVER = `
+console.log("serving what version.txt says");
 const text = require("node:fs").readFileSync("version.txt", "utf8");
 require("node:http")
   .createServer((q, s) => s.end(text))
@@ -111,6 +112,30 @@ for (const [how, run] of [
       }
     },
   );
+
+test("what the products started for a step wrote can be read, also by address", async () => {
+  const { copy, port } = copyWithServer();
+  try {
+    await withRestartableCopyProducts(
+      copy,
+      available,
+      () => {},
+      async (open) => {
+        // The line may arrive a moment after the server answers.
+        for (const inTime = waitTime(); inTime();) {
+          if (open.written()[0]?.lines.length) break;
+          await new Promise((done) => setTimeout(done, 50));
+        }
+        const [app] = open.written();
+        assert.equal(app?.id, "shop");
+        assert.ok(app.ports.includes(port));
+        assert.match(app.lines.join("\n"), /serving what version.txt says/);
+      },
+    );
+  } finally {
+    rmSync(copy, { recursive: true, force: true });
+  }
+});
 
 test("a server that answers already and was not stopped stops the step, which says why", async () => {
   const { copy, shop, port } = copyWithServer();

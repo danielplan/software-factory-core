@@ -5,10 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import type { Cards } from "../src/cards/cards.ts";
-import {
-  failedTests,
-  readFailures,
-} from "../src/extensions/factory/builder/test-marks.ts";
+import { failedTests, readFailures } from "../src/checks/test-marks.ts";
 import { pastUnreliable } from "../src/extensions/factory/builder/unreliable.ts";
 
 // A test that fails in a file the card did not change, and passes alone,

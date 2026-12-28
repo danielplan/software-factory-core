@@ -34,7 +34,7 @@ const MARK = ".from-software-factory";
 
 export const REPLACED_FOLDER = "replaced-skills";
 const MARK_TEXT = `Put here by the software factory and replaced as a whole at every upgrade: do not edit it here.
-Your own conventions go in the knowledge base (docs/reference/conventions/), which the skills read.
+Your own conventions go in the knowledge base (docs/built/conventions/), which the skills read.
 `;
 
 // The factory's skills that it no longer ships (a skill renamed or

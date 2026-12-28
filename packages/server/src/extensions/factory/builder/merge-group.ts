@@ -10,7 +10,7 @@ import { type CheckOutcome, checkOnce } from "./checks.ts";
 import type { BoardCard } from "./decide.ts";
 import { withRoom } from "./disk-pause.ts";
 import { MERGE_ROUNDS } from "../flow-steps.ts";
-import { realShell } from "./shell.ts";
+import { realShell } from "../../../checks/shell.ts";
 import {
   backToBranch,
   combine,

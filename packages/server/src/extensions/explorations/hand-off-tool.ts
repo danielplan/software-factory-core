@@ -42,8 +42,8 @@ export function handingOff(
     // What to answer when it was sent already: nothing is read or agreed
     // again.
     already?: () => string | null;
-    // Before it goes ahead: the Expert may ask the team something first.
-    before?: () => Promise<void>;
+    // Before it goes ahead: nothing is read, only what waits is settled.
+    before?: () => void;
   },
   agree: (act: Act) => unknown,
   hand: HandOff,
@@ -51,7 +51,7 @@ export function handingOff(
   return async ({ split, variant }) => {
     const said = on.already?.();
     if (said) return said;
-    await on.before?.();
+    on.before?.();
     const act = builtAct(on.store().board(on.id), variant);
     if (act) agree(act);
     return hand({ split });

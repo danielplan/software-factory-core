@@ -4,6 +4,7 @@
 import { ChildProcess, spawn } from "node:child_process";
 import type { Readable, Writable } from "node:stream";
 
+import { runBehind } from "../run-behind.ts";
 import { claudeCommand } from "./claude-command.ts";
 
 // The part of a child process used here, so checks can pretend.
@@ -58,6 +59,7 @@ export const startClaude: Start = (executable, args, cwd, env = {}) => {
     detached: group,
     env: agentEnv({ ...process.env, ...env }),
   });
+  runBehind(child.pid);
   return Object.assign(child, {
     kill: () => (group ? endGroup(child) : child.kill()),
   });

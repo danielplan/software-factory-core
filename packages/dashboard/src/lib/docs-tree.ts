@@ -90,7 +90,9 @@ function sort(at: DocFolder, part: DocPart): void {
 
 export function treeOf(part: DocPart, pages: readonly DocRow[]): DocFolder {
   let root = folder("");
-  for (const page of pages.filter((one) => one.part === part))
+  // The knowledge base's own first page is a page like any other.
+  const home = pages.find((one) => one.path === "index" && one.part === part);
+  for (const page of pages.filter((one) => one.part === part && one !== home))
     place(root, page);
   // Down to the part's own folder: nothing but one folder above it.
   while (!root.index && root.files.length === 0 && root.folders.length === 1) {
@@ -98,13 +100,8 @@ export function treeOf(part: DocPart, pages: readonly DocRow[]): DocFolder {
     if (only) root = only;
   }
   sort(root, part);
-  // The knowledge base's own first page is a page like any other.
-  if (!root.path && root.index) {
-    const home = pages.find((one) => one.path === root.index);
-    if (home)
-      root.files.unshift({ path: home.path, title: home.title, order: 0 });
-    root.index = null;
-  }
+  if (home)
+    root.files.unshift({ path: home.path, title: home.title, order: 0 });
   return root;
 }
 

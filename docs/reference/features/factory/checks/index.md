@@ -11,8 +11,8 @@
 - [Which checks run for a change, and what a card says when none
   did](checks-that-ran.md): which products' checks does a change run, how do
   shared folders count, and what does a card say when no check ran?
-- [An unreliable test](unreliable-test.md): what happens to a card when a test
-  fails in a file it did not change?
+- [An unreliable test](unreliable-test.md): what happens to a card, or to
+  Kobble's own upgrade, when a test fails in a file it did not change?
 - [Mimic tries it, the step](feature-check.md): who tries a built card, how does
   it end, what happens when it cannot look, and what does its copy have?
 - [Mimic's browser](feature-check-browser.md): where does a turn's browser come
@@ -33,3 +33,5 @@
 - [The tests near a change, and the computer's cores](near-tests-and-cores.md):
   which tests does Bolt run while building, and how are the cores shared between
   everything that tests?
+- [What a check costs the computer](check-costs.md): how does the factory notice
+  a check that takes too much memory or processor time, and who repairs it?

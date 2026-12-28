@@ -1,6 +1,7 @@
 // 0.16.8: agents are no longer asked to write lessons pages. The ground rules
 // are the project's own file, so only the template's own sentence is changed;
 // a team's own wording stays as it is. No page is deleted.
+// docs-by-topic: leave as it is (it names the old folders on purpose).
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

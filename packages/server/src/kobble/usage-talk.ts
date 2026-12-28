@@ -68,7 +68,8 @@ function remember(
 }
 
 function saidEvent(message: Said): UsageEvent {
-  const { from, text, point, question, pictures, reply, sending } = message;
+  const { from, text, point, question, pictures, reply, sending, note } =
+    message;
   return {
     event: `${from}-said`,
     text,
@@ -77,6 +78,7 @@ function saidEvent(message: Said): UsageEvent {
     ...(pictures ? { pictures } : {}),
     ...(reply ? { reply } : {}),
     ...(sending ? { sending } : {}),
+    ...(note ? { note } : {}),
   };
 }
 

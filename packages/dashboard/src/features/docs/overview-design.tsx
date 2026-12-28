@@ -5,7 +5,7 @@ import { Link } from "react-router";
 
 import type { DocRow } from "@/api/schemas/docs";
 import { CARD } from "@/components/page-bits";
-import { addressOf, linkOf, readable } from "@/lib/docs";
+import { addressOf, linkOf, overviewOf, readable } from "@/lib/docs";
 import { shortTitle } from "@/lib/docs-tree";
 import { cn } from "@/lib/utils";
 
@@ -19,9 +19,7 @@ type Section = { title: string; pages: DocRow[] };
 // The headings of the index that are followed by links to design pages.
 function useSections(markdown: string): Section[] {
   const { pages } = useDocsContext();
-  const index = pages.find(
-    (page) => page.part === "design" && /(^|\/)index$/.test(page.path),
-  );
+  const index = overviewOf("design", pages);
   return readable(markdown)
     .split(/^#{2,3} /m)
     .slice(1)
@@ -29,7 +27,7 @@ function useSections(markdown: string): Section[] {
       const title = section.split("\n", 1)[0] ?? "";
       const links = [...section.matchAll(/^- \[[^\]]+\]\(([^)\s]+)\)/gm)];
       const found = links.flatMap((link) => {
-        const led = linkOf(index?.path ?? "", link[1] ?? "", pages);
+        const led = linkOf(index ?? "", link[1] ?? "", pages);
         const page = pages.find(
           (one) => led && "to" in led && addressOf(one.path, pages) === led.to,
         );

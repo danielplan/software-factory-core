@@ -1,18 +1,14 @@
 // The team's house rules: what it decided should always hold, which the
-// Expert follows before its own judgement. One is proposed from what the
-// team kept with a reason: it shows in the chat, where the team says yes
-// or no (ProposedRules). The confirmed ones are in Settings, where the team
-// can say one in its own words or take it away (house-rules-card.tsx).
+// Expert follows before its own judgement. They are in Settings, where the
+// team can say one in its own words or take it away (house-rules-card.tsx).
 
-import { Check, Pencil, X } from "lucide-react";
+import { Pencil, X } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type ExplorationPage, messageOf, post } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-
-import { EXPERT } from "./expert-face";
 
 type Rule = ExplorationPage["rules"][number];
 type Act = (act: string, text?: string) => Promise<void>;
@@ -38,13 +34,6 @@ function useRuleAct(
   return { act, problem };
 }
 
-// A rule proposed, in the chat, until the team says yes or no.
-export function ProposedRules({ rules }: Readonly<{ rules: Rule[] }>) {
-  return rules
-    .filter((rule) => rule.state === "proposed")
-    .map((rule) => <Proposed key={rule.id} rule={rule} />);
-}
-
 // The confirmed rules, in Settings; `onChanged` reads them again.
 export function HouseRulesList({
   rules,
@@ -64,43 +53,6 @@ export function HouseRulesList({
         <Confirmed key={rule.id} rule={rule} onChanged={onChanged} />
       ))}
     </ul>
-  );
-}
-
-// A rule proposed: yes, it is a rule, or not right.
-function Proposed({ rule }: Readonly<{ rule: Rule }>) {
-  const t = useTranslation().t;
-  const { act, problem } = useRuleAct(rule);
-  return (
-    <div className="mt-2 rounded-xl border border-border bg-card px-3 py-2.5 text-[13px]">
-      <p
-        className="text-[11.5px] font-semibold"
-        style={{ color: EXPERT.color }}
-      >
-        {t("expert.rules.proposes", {
-          name: t(`expert.rules.by.${rule.by}`),
-        })}
-      </p>
-      <p className="mt-0.5 font-medium">{rule.text}</p>
-      {rule.from.length > 0 && (
-        <p className="text-[11.5px] text-muted-foreground">
-          {t("expert.rules.from", { count: rule.from.length })}
-        </p>
-      )}
-      <div className="mt-2 flex gap-1.5">
-        <Button size="sm" onClick={() => act("confirm")}>
-          <Check aria-hidden />
-          {t("expert.rules.yes")}
-        </Button>
-        <Button size="sm" variant="ring" onClick={() => act("reject")}>
-          <X aria-hidden />
-          {t("expert.rules.no")}
-        </Button>
-      </div>
-      {problem && (
-        <p className="mt-1 text-[12px] text-destructive">{problem}</p>
-      )}
-    </div>
   );
 }
 

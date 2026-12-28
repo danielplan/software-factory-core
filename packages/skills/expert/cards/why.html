@@ -1,0 +1,31 @@
+<!-- The page behind Why?: copy it or change it. Somebody skims it: what happens, what each answer costs, how you know. Say plainly what you did not check. -->
+<p><b>If nothing changes</b></p>
+<div class="flow">
+  <b>The agent changes a button</b><i>→</i><b>takes the picture again</b><i>→</i
+  ><b class="bad">the browser hangs</b><i>→</i
+  ><b class="bad">it sees the old button, says “fine”</b>
+</div>
+<p><b>What I'd do</b></p>
+<div class="flow">
+  <b>The browser hangs</b><i>→</i><b class="good">“No new picture”</b><i>→</i
+  ><b class="good">takes it again</b>
+</div>
+<p><b>The answers compared</b></p>
+<div class="side">
+  <div>
+    <p><b>“No new picture”</b> · I'd take this</p>
+    <p class="good">+ A wrong check can't happen.</p>
+    <p class="bad">− One more step for the agent.</p>
+  </div>
+  <div>
+    <p><b>The old one, with a warning</b></p>
+    <p class="good">+ The agent can compare before and after.</p>
+    <p class="bad">− A warning can be overlooked.</p>
+  </div>
+</div>
+<p><b>How I know</b></p>
+<p>
+  <b>Read in the plan:</b> it says what happens when a picture is missing, not
+  when an old one is there.
+</p>
+<p><b>Not seen:</b> no build where it went wrong. I did not check.</p>

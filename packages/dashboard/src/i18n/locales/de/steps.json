@@ -50,5 +50,6 @@
   "prototype": "Hat den Prototyp gebaut",
   "memory": "Ins gemeinsame Gedächtnis geschrieben",
   "edit": "Hat den Code des Prototyps geändert",
-  "run": "Hat einen Befehl ausgeführt"
+  "run": "Hat einen Befehl ausgeführt",
+  "settled": "Geklärt"
 }

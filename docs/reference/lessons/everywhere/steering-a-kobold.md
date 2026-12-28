@@ -25,8 +25,9 @@
   (`coach/talk-parts.ts`, `agents/claude-process.ts`) instead of the limit
   being loosened ([size limits](../working-on-kobble/size-limits.md)).
 - **The Expert has no turn to steer.** What the person writes in an
-  exploration's chat goes to Doodle; the Expert answers after it. A card
-  that says "steer the Expert" means the group chat, which the same code shows.
+  exploration's chat goes to Doodle; what the Expert finds meanwhile still
+  comes. A card that says "steer the Expert" means the group chat, which the
+  same code shows.
 - **The Expert's look waits, so it asks again when it starts.** A look queues
   until Doodle's turn ends, and a point is posted after a minute or two; the
   exploration may be handed off meanwhile, and the chat then showed

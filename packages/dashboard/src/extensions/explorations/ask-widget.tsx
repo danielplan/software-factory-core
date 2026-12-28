@@ -7,33 +7,29 @@
 // change. A question only a sketch answers has no box here.
 
 import { Check, Pencil } from "lucide-react";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { messageOf, post } from "@/api/client";
 import {
   Confirmation,
   ConfirmationAction,
   ConfirmationActions,
   ConfirmationTitle,
 } from "@/components/ai-elements/confirmation";
-import { ChoiceIconOf } from "@/components/ai-elements/choice-icons";
-import { ChatStatus } from "@/components/ai-elements/chat";
-import { ANSWER, Choices, NUMBER } from "@/components/ai-elements/choices";
+import { heardYes } from "@/lib/voice/heard-choice";
 
-import { cn } from "@/lib/utils";
-import { heardChoices, heardYes } from "@/lib/voice/heard-choice";
-
-import { AskHelps } from "./ask-helps";
-import { type Ask, foldedWords, pickedWords } from "./ask-words";
+import { AnswersAsk } from "./answers-ask";
+import type { Ask } from "./ask-words";
+import { ExpertHead } from "./expert/expert-head";
+import type { Looking } from "./expert/expert-looking";
+import { FoldedLine } from "./folded-line";
 import { useHeardInCall } from "./talk-call";
-
-type Answers = Extract<Ask, { kind: "answers" }>;
+import { useAnswer } from "./use-answer";
 
 export function AskWidget({
   id,
   ask,
   working = false,
+  looking = null,
   last = false,
   onOwnWords,
 }: Readonly<{
@@ -41,6 +37,8 @@ export function AskWidget({
   ask: Ask;
   // Doodle already shows as working in the chat (its own line).
   working?: boolean;
+  // What the Expert looks at now.
+  looking?: Looking | null;
   // The last question asked: its answer may still be changed.
   last?: boolean;
   onOwnWords: () => void;
@@ -55,6 +53,7 @@ export function AskWidget({
         id={id}
         ask={ask}
         working={working}
+        looking={looking?.ask === ask.id ? looking : null}
         last={last}
       />
     );
@@ -64,158 +63,6 @@ export function AskWidget({
   // Older chats: a statement to confirm, or a result with picks, nobody
   // answers any more.
   return null;
-}
-
-// Sends the tap: what was picked, and the words that go to the chat. What
-// was picked stays sent after the server took it: the question folds to it
-// once it arrives, and only a refusal frees the answers again.
-function useAnswer(id: string, ask: Ask) {
-  const [sent, setSent] = useState<string[] | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
-  const answer = (picked: string[], text: string, change = false) => {
-    setSent(picked);
-    setProblem(null);
-    post("/api/kobble/explorations/answer", {
-      id,
-      ask: ask.id,
-      picked,
-      text,
-      change,
-    }).catch((error: unknown) => {
-      setSent(null);
-      setProblem(messageOf(error));
-    });
-  };
-  return { sent, problem, answer, setSent };
-}
-
-function AnswersAsk({
-  id,
-  ask,
-  working,
-  last,
-}: Readonly<{ id: string; ask: Answers; working: boolean; last: boolean }>) {
-  const t = useTranslation().t;
-  const { sent, problem, answer, setSent } = useAnswer(id, ask);
-  const [failed, setFailed] = useState<string | null>(null);
-  const [changing, setChanging] = useState(false);
-  const heard = useHeardInCall();
-  const labels = ask.chips.map((chip) => chip.label);
-  const own = (text: string) => {
-    setFailed(null);
-    setSent([]);
-    post("/api/kobble/explorations/say", { id, text, attached: [] }).catch(
-      (error: unknown) => {
-        setSent(null);
-        setFailed(messageOf(error));
-      },
-    );
-  };
-  if (ask.answered && !changing)
-    return (
-      <Answered
-        ask={ask}
-        last={last}
-        onChange={() => {
-          setChanging(true);
-        }}
-      />
-    );
-  return (
-    <div className="grid gap-2.5">
-      {/* The question shows above its answers: they never stand alone. */}
-      <Question ask={ask} />
-      <Choices
-        keys
-        several={ask.several === true}
-        lit={
-          heard === null
-            ? null
-            : heardChoices(heard, labels, ask.several === true)
-        }
-        sent={sent}
-        choices={ask.chips.map((chip) => ({
-          label: chip.label,
-          line: chip.line,
-          icon: chip.icon ? <ChoiceIconOf icon={chip.icon} /> : undefined,
-          recommended: chip.label === ask.recommended,
-        }))}
-        onAnswer={(picked) => {
-          answer(picked, pickedWords(ask, picked), changing);
-        }}
-        onOwnWords={own}
-        noOwnRow
-      />
-      {sent === null && (
-        <AskHelps
-          id={id}
-          ask={ask}
-          take={(label) => {
-            answer([label], pickedWords(ask, [label]), changing);
-          }}
-        />
-      )}
-      {/* Doodle works on the answer from the tap on, before the chat says so. */}
-      {sent !== null && !working && (
-        <ChatStatus>{t("explore.doing.start")}</ChatStatus>
-      )}
-      {(problem ?? failed) && (
-        <p role="alert" className="text-xs text-destructive">
-          {problem ?? failed}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function Question({ ask }: Readonly<{ ask: Answers }>) {
-  return (
-    <p className="max-w-[440px] text-[14.5px] leading-[1.4] font-semibold text-foreground">
-      {ask.question}
-    </p>
-  );
-}
-
-// Answered: the question stays readable, what was picked is green with a
-// tick, the others are gone.
-function Answered({
-  ask,
-  last,
-  onChange,
-}: Readonly<{ ask: Answers; last: boolean; onChange: () => void }>) {
-  const t = useTranslation().t;
-  // Ways are taken off once one is picked: there is nothing to go back to.
-  const changes = last && (ask.shows?.length ?? 0) <= 1;
-  const picked =
-    ask.answered && "picked" in ask.answered ? ask.answered.picked : [];
-  return (
-    <div className="grid max-w-[440px] gap-[7px]">
-      <Question ask={ask} />
-      {picked.map((label, at) => (
-        <div
-          key={label}
-          className={cn(ANSWER, "border-[#b9e4da] bg-[#e3f5ee]")}
-        >
-          <span className={cn(NUMBER, "bg-success text-white")}>
-            <Check aria-hidden className="size-3.5" />
-          </span>
-          <strong className="min-w-0 text-[13.5px] font-semibold break-words">
-            {label}
-          </strong>
-          {changes && at === 0 && (
-            <button
-              type="button"
-              className="ml-auto min-h-8 flex-none text-[13px] font-medium text-[#0b7a6d]"
-              onClick={onChange}
-            >
-              {t("chat.ask.change")}
-            </button>
-          )}
-        </div>
-      ))}
-      {picked.length === 0 && <FoldedLine />}
-    </div>
-  );
 }
 
 // What they'll get, when nothing open matters for the product: the lines in
@@ -241,6 +88,7 @@ function ReadyAsk({
         label={t("chat.ask.whatYouGet")}
         title={<ResultLines lines={ask.lines} />}
       />
+      {ask.read && <ReadByExpert left={ask.read.left} />}
       <ConfirmationActions>
         <ConfirmationAction
           kind="send"
@@ -272,6 +120,17 @@ function ReadyAsk({
         </p>
       )}
     </Confirmation>
+  );
+}
+
+// That the Expert read the plan, and what of it is left to Bolt.
+function ReadByExpert({ left }: Readonly<{ left: number }>) {
+  const t = useTranslation().t;
+  return (
+    <p className="flex basis-full items-center gap-1.5 text-[12.5px] text-[#6d4ad8]">
+      <ExpertHead size={20} className="flex-none" />
+      {left === 0 ? t("expert.readAll") : t("expert.readLeft", { count: left })}
+    </p>
   );
 }
 
@@ -309,15 +168,5 @@ function Folded({ ask }: Readonly<{ ask: Ask }>) {
       )}
       <FoldedLine />
     </div>
-  );
-}
-
-function FoldedLine() {
-  const t = useTranslation().t;
-  return (
-    <p className="flex items-center gap-1.5 text-[12px] text-faint">
-      <Check aria-hidden className="size-[13px] text-[#16a34a]" />
-      {foldedWords(t)}
-    </p>
   );
 }

@@ -39,12 +39,12 @@ export function endsWithStep(text: string): boolean {
   return last !== undefined && "steps" in last;
 }
 
-// A turn that said nothing but steps keeps the question's words as its message
-// (the server never leaves a message empty), and a turn may also end by
-// repeating its question: the box under the message asks the same, so the page
-// does not draw that last paragraph a second time, also when it says it a
-// little differently (case, punctuation, bold). The steps and all other
-// words stay. Only the page changes, not what is kept.
+// A turn may end by saying its question (and conversations kept from before
+// hold the question's words as the message of a turn that said nothing): the
+// box under the message asks the same, so the page does not draw that last
+// paragraph a second time, also when it says it a little differently (case,
+// punctuation, bold). The steps and all other words stay. Only the page
+// changes, not what is kept.
 export function withoutQuestion(text: string, question: string): string {
   const asked = looseWords(question);
   const parts = text.split(STEP);

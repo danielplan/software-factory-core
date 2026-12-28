@@ -6,6 +6,7 @@ import {
   decisionNumber,
   idOf,
   linkOf,
+  overviewOf,
   partOfAddress,
   partsWithPages,
   readable,
@@ -36,23 +37,23 @@ const row = (
 
 const PAGES = [
   row("index", "built"),
-  row("explanation/index", "built", { title: "Explanation" }),
-  row("explanation/how", "built"),
-  row("reference/plugs", "built"),
-  row("reference/features/index", "features", { title: "Features" }),
-  row("reference/features/factory/index", "features", { title: "Factory" }),
-  row("reference/features/factory/merging", "features", {
+  row("built/index", "built", { title: "How it is built" }),
+  row("built/how", "built"),
+  row("built/conventions/web", "built"),
+  row("features/index", "features", { title: "Features" }),
+  row("features/factory/index", "features", { title: "Factory" }),
+  row("features/factory/merging", "features", {
     title: "Merging a card",
     name: "Merging",
     about: "When does it go into main?",
     order: 2,
   }),
-  row("reference/features/factory/board", "features", { order: 1 }),
-  row("reference/features/signals/index", "features", {
+  row("features/factory/board", "features", { order: 1 }),
+  row("features/signals/index", "features", {
     title: "Signals",
     order: 0,
   }),
-  row("reference/features/signals/sieve", "features"),
+  row("features/signals/sieve", "features"),
   row("decisions/index", "decisions"),
   row("decisions/0009-nine", "decisions", { title: "Nine" }),
   row("decisions/0010-ten", "decisions", { title: "Ten" }),
@@ -72,8 +73,7 @@ test("only parts with pages are shown, in the sidebar's order", () => {
 test("a folder with nothing but its index is not in the tree", () => {
   const lone = PAGES.filter(
     (page) =>
-      !page.path.startsWith("reference/features/signals/") ||
-      page.path.endsWith("index"),
+      !page.path.startsWith("features/signals/") || page.path.endsWith("index"),
   );
   assert.deepEqual(
     treeOf("features", lone).folders.map((folder) => folder.title),
@@ -83,8 +83,8 @@ test("a folder with nothing but its index is not in the tree", () => {
 
 test("a part's tree is its own folder, in the indexes' order", () => {
   const features = treeOf("features", PAGES);
-  assert.equal(features.path, "reference/features");
-  assert.equal(features.index, "reference/features/index");
+  assert.equal(features.path, "features");
+  assert.equal(features.index, "features/index");
   assert.deepEqual(
     features.folders.map((folder) => folder.title),
     ["Signals", "Factory"],
@@ -96,18 +96,44 @@ test("a part's tree is its own folder, in the indexes' order", () => {
   );
   assert.equal(pagesIn(features), 3);
   assert.deepEqual(ordered(features).slice(0, 2), [
-    "reference/features/index",
-    "reference/features/signals/index",
+    "features/index",
+    "features/signals/index",
   ]);
 });
 
-test("How it's built keeps both its folders, without the other parts", () => {
+test("How it's built is its folder, with the docs' own first page", () => {
   const built = treeOf("built", PAGES);
-  assert.equal(built.index, null);
+  assert.equal(built.index, "built/index");
+  assert.deepEqual(
+    built.files.map((file) => file.path),
+    ["index", "built/how"],
+  );
   assert.deepEqual(
     built.folders.map((folder) => folder.title),
-    ["Explanation", "Reference"],
+    ["Conventions"],
   );
+});
+
+test("a page in no folder of the six keeps its folder under How it's built", () => {
+  const built = treeOf("built", [...PAGES, row("runbooks/night", "built")]);
+  assert.equal(built.index, null);
+  assert.deepEqual(
+    built.folders.map((folder) => folder.path),
+    ["built", "runbooks"],
+  );
+});
+
+test("each part's overview is its folder's index", () => {
+  const pages = [
+    ...PAGES,
+    row("design/brand/index", "design"),
+    row("design/index", "design"),
+    row("guides/release", "guides"),
+  ];
+  assert.equal(overviewOf("features", pages), "features/index");
+  assert.equal(overviewOf("built", pages), "built/index");
+  assert.equal(overviewOf("design", pages), "design/index");
+  assert.equal(overviewOf("guides", pages), null);
 });
 
 test("decisions are newest first, with their number", () => {
@@ -120,27 +146,27 @@ test("decisions are newest first, with their number", () => {
 });
 
 test("a link leads inside the docs, outside to the web, or nowhere", () => {
-  const from = "reference/features/factory/merging";
+  const from = "features/factory/merging";
   const to = (href: string) => linkOf(from, href, PAGES);
   assert.deepEqual(to("board.md"), {
-    to: "/docs/read/reference/features/factory/board",
+    to: "/docs/read/features/factory/board",
   });
   assert.deepEqual(to("../index.md#part"), { to: "/docs/features#part" });
   assert.deepEqual(to("../factory/"), {
-    to: "/docs/read/reference/features/factory/index",
+    to: "/docs/read/features/factory/index",
   });
   assert.deepEqual(to("https://example.com"), {
     out: "https://example.com",
   });
   assert.deepEqual(to("#here"), { to: "#here" });
-  assert.equal(to("../../../../README.md"), null);
+  assert.equal(to("../../../README.md"), null);
   assert.equal(to("javascript:alert(1)"), null);
 });
 
 test("an address says its part", () => {
   assert.equal(partOfAddress("decisions", PAGES), "decisions");
   assert.equal(
-    partOfAddress("read/reference/features/factory/merging", PAGES),
+    partOfAddress("read/features/factory/merging", PAGES),
     "features",
   );
   assert.equal(partOfAddress("read/gone", PAGES), null);
@@ -157,7 +183,7 @@ test("the page shows the text without what the head says already", () => {
 test("search finds by title and by what a page answers, titles first", () => {
   assert.deepEqual(
     search(PAGES, "main").map((page) => page.path),
-    ["reference/features/factory/merging"],
+    ["features/factory/merging"],
   );
   const found = search(
     [

@@ -12,6 +12,7 @@ import { after, describe, it } from "node:test";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
+import { appLog } from "../src/extensions/factory/builder/app-lines.ts";
 import {
   startStepTools,
   type StepKind,
@@ -125,5 +126,65 @@ describe("waiting", () => {
       { column: async () => columns[at++] ?? "Review", ...clock() },
     );
     assert.match(found, /in Review/);
+  });
+
+  const app = {
+    id: "page",
+    name: "The page",
+    ports: [0],
+    lines: ["Error: cannot find module"],
+  };
+
+  it("pauses when only a time is named, never longer than 30 seconds", async () => {
+    const time = clock();
+    assert.equal(await waitFor({ seconds: 5 }, time), "Paused for 5 s.");
+    assert.equal(await waitFor({ seconds: 300 }, time), "Paused for 30 s.");
+    assert.equal(time.now(), 35_000);
+    await assert.rejects(waitFor({ card: 3, seconds: 5 }, time), /Say what/);
+    await assert.rejects(waitFor({}, time), /Say what/);
+  });
+
+  it("gives up after a minute on an address where nothing runs", async () => {
+    const gone = createServer();
+    await new Promise<void>((done) => gone.listen(0, "127.0.0.1", done));
+    const { port } = gone.address() as AddressInfo;
+    await new Promise((done) => gone.close(done));
+    const apps = () => [{ ...app, ports: [port] }];
+    for (const host of ["127.0.0.1", "localhost"]) {
+      const said = await waitFor(
+        { address: `http://${host}:${String(port)}/`, seconds: 300 },
+        { apps, ...clock() },
+      );
+      assert.match(said, /^Not yet after 60 s\. Nothing is running there yet/);
+      assert.match(said, /may still be starting[\s\S]*cannot find module/);
+    }
+  });
+
+  it("keeps waiting for an app that is there but does not answer", async () => {
+    const server = createServer((request) => request.socket.destroy());
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    closers.push(async () => server.close());
+    const { port } = server.address() as AddressInfo;
+    const said = await waitFor(
+      { address: `http://127.0.0.1:${String(port)}/`, seconds: 90 },
+      clock(),
+    );
+    assert.equal(said, "Not yet after 90 s. It does not answer.");
+  });
+
+  it("brings what the apps wrote when a wait on the page gives up", async () => {
+    const said = await waitFor(
+      { words: "never", seconds: 1 },
+      { look: async () => "Building", apps: () => [app], ...clock() },
+    );
+    assert.match(said, /The page \(`page`\) last wrote:[\s\S]*find module/);
+  });
+
+  it("reads what an app wrote whenever asked, and says when there is none", async () => {
+    const { call } = await session("build");
+    assert.match((await call("app_log", {})).text, /started no app/);
+    assert.match(appLog([app], "page"), /cannot find module/);
+    assert.match(appLog([app], "other"), /It started: page\./);
+    assert.match(appLog([{ ...app, lines: [] }]), /has written nothing/);
   });
 });

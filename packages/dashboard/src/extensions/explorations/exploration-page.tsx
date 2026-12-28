@@ -24,7 +24,6 @@ import {
   useFullScreenState,
 } from "./board/full-screen-state";
 import { useLivePrototype } from "./board/live-prototype";
-import { ExpertLookingProvider } from "./expert/expert-looking";
 import { QuestionStrip } from "./goal-question";
 import { PlanView } from "./plan-view";
 import { PlanShown } from "./show-plan";
@@ -81,22 +80,20 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
         )}
         <ShowOnBoardProvider>
           <TopBarPress value={{ press, pending }}>
-            <ExpertLookingProvider thinking={data.expert.thinking}>
-              <PlanShown value={showPlan}>
-                <FullScreenContext value={full}>
-                  <Workspace
-                    page={data}
-                    plan={plan}
-                    said={said}
-                    say={say}
-                    talk={full.talk}
-                    onClosePlan={() => {
-                      setPlan(false);
-                    }}
-                  />
-                </FullScreenContext>
-              </PlanShown>
-            </ExpertLookingProvider>
+            <PlanShown value={showPlan}>
+              <FullScreenContext value={full}>
+                <Workspace
+                  page={data}
+                  plan={plan}
+                  said={said}
+                  say={say}
+                  talk={full.talk}
+                  onClosePlan={() => {
+                    setPlan(false);
+                  }}
+                />
+              </FullScreenContext>
+            </PlanShown>
           </TopBarPress>
         </ShowOnBoardProvider>
       </div>

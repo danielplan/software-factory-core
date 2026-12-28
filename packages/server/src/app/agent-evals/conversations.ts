@@ -199,7 +199,6 @@ async function exploration(agent: Claude, directory: string) {
     root: directory,
     store: () => store,
     onChange: () => undefined,
-    beforeAsk: () => undefined,
   });
   const fixture = await localMcp("fixture", () => {
     const server = new McpServer({ name: "fixture", version: "1" });

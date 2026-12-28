@@ -9,7 +9,7 @@
 - **Every turn keeps every copy's changes.** The end of a turn commits and
   pushes each prototype copy that holds changes to its branch
   (`proto/X-<n>-<key>`), also a copy Doodle changed without asking for the
-  prototype again, or one the Expert changed (`keeping.ts`, `finishing.ts`).
+  prototype again (`keeping.ts`, `finishing.ts`).
   The board's prototype shows the latest kept change in its history, so a
   restart, a lost copy or a hand-off never loses a change.
 - **A hand-off keeps first.** It commits and pushes what is left in the

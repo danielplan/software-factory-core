@@ -173,9 +173,9 @@ test("check-docs runs the knowledge base's checks of the project's docs", async 
     /no knowledge base yet/,
   );
 
-  mkdirSync(join(project, "docs", "explanation"), { recursive: true });
+  mkdirSync(join(project, "docs", "built"), { recursive: true });
   const index =
-    "# Docs\n\n**Type:** Index · Answers: where is what?\n\n[Why](explanation/why.md)";
+    "# Docs\n\n**Type:** Index · Answers: where is what?\n\n[Why](built/why.md)";
   writeFileSync(
     join(project, "docs", "index.md"),
     `${index} · [missing](nowhere.md)\n`,
@@ -183,7 +183,7 @@ test("check-docs runs the knowledge base's checks of the project's docs", async 
   // A page outside the sections fails; a long page only gets a hint.
   writeFileSync(join(project, "docs", "notes.md"), "# Notes\n");
   writeFileSync(
-    join(project, "docs", "explanation", "why.md"),
+    join(project, "docs", "built", "why.md"),
     `# Why\n\n**Type:** Explanation · Answers: why?\n\n${"word ".repeat(1300)}\n`,
   );
   const broken = await said(["check-docs"], project);
@@ -191,11 +191,11 @@ test("check-docs runs the knowledge base's checks of the project's docs", async 
   assert.match(broken.said, /docs\/index\.md/);
   assert.match(
     broken.said,
-    /docs\/notes\.md: Page outside the Diátaxis sections/,
+    /docs\/notes\.md: Page outside the knowledge base's folders/,
   );
   assert.match(
     broken.said,
-    /Hint: docs\/explanation\/why\.md: Long page \(13\d\d words\)/,
+    /Hint: docs\/built\/why\.md: Long page \(13\d\d words\)/,
   );
   assert.match(broken.said, /problem\(s\) in the knowledge base/);
   // It keeps its shape: the sections' indexes it lacks are problems too.
@@ -211,7 +211,7 @@ test("check-docs runs the knowledge base's checks of the project's docs", async 
   });
   writeFileSync(
     join(project, "docs", "index.md"),
-    `${readFileSync(join(templateFolder, "context", "index.md"), "utf8")}\n[Why](explanation/why.md)\n`,
+    `${readFileSync(join(templateFolder, "context", "index.md"), "utf8")}\n[Why](built/why.md)\n`,
   );
   rmSync(join(project, "docs", "notes.md"));
   const fine = await said(["check-docs"], project);

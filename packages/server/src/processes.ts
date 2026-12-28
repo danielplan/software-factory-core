@@ -10,7 +10,8 @@ import { stopTree } from "@software-factory/launcher";
 
 // ps by its full path, so no program of that name earlier in PATH runs
 // instead (macOS and Linux keep it in /bin or /usr/bin).
-const PS = ["/bin/ps", "/usr/bin/ps"].find((path) => existsSync(path)) ?? "ps";
+export const PS =
+  ["/bin/ps", "/usr/bin/ps"].find((path) => existsSync(path)) ?? "ps";
 
 export type Program = {
   pid: number;

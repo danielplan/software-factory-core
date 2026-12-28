@@ -257,7 +257,7 @@ export class Jobs {
       inMergeTurn: (work) => this.merges.run("main", work),
       ...this.handingOff(card.number),
       kept: earlier.kept,
-      ...passedOn(this.options),
+      ...passedOn(this.options, card.number),
       catchUp: catchesUp(card),
       handingOnly: earlier.opening !== null,
     });
@@ -297,9 +297,7 @@ export class Jobs {
         onActivity,
         conversation,
         clashes,
-        needsBrowser: needs?.browser ?? false,
-        ...(needs?.env ? { env: needs.env } : {}),
-        ...(needs?.phone ? { phone: needs.phone } : {}),
+        needs,
         step,
       });
   }

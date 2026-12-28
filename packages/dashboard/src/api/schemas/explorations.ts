@@ -10,6 +10,7 @@ import {
 } from "../../../../core/src/kobble/face.ts";
 import { DOING_KINDS } from "../../../../core/src/kobble/doing.ts";
 import { askSchema } from "../../../../core/src/kobble/ask.ts";
+import { expertNoteSchema } from "../../../../core/src/kobble/expert-findings.ts";
 import { memoryNoteSchema } from "../../../../core/src/kobble/memory-note.ts";
 import {
   expertChangedSchema,
@@ -180,6 +181,8 @@ const saidSchema = z.object({
   ask: askSchema.optional(),
   wrap: wrapSchema.optional(),
   memory: z.array(memoryNoteSchema).optional(),
+  // What the Expert says when nothing is to be decided.
+  note: expertNoteSchema.optional(),
   // The pictures the team put in a message of theirs (file names).
   pictures: z.array(z.string()).optional(),
 });
@@ -227,7 +230,18 @@ export const explorationPageSchema = z.object({
   card: planCardSchema.nullable(),
   plan: z.string(),
   spec: z.string().nullable(),
-  expert: z.object({ thinking: z.boolean() }),
+  // What the Expert looks at now, when somebody asked or before what
+  // they'll get.
+  expert: z.object({
+    looking: z
+      .object({
+        kind: z.enum(["plan", "talk", "card", "question"]),
+        title: z.string().optional(),
+        thing: z.string().optional(),
+        ask: z.string().optional(),
+      })
+      .nullable(),
+  }),
   rules: z.array(houseRuleSchema),
   canTest: z.boolean(),
   look: z.record(z.string(), z.string()).default({}),

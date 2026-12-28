@@ -21,10 +21,6 @@
   with a tap, and why does only one question wait at a time?
 - [Bolt's question about a goal](goal-questions.md): what happens when Bolt
   cannot tell what should be true?
-- [The Expert does its point](expert-does.md): what happens when the team
-  presses Do it on an Expert's point, and how is what the Expert changed marked?
-- [The Expert asks before the drawing](expert-asks.md): when does the Expert ask
-  the team a question, and how does the team answer it?
 - [What was agreed reaches the builder](agreed-reaches-builder.md): how do the
   plan and pictures of an exploration reach the builder, and what does the
   builder do when the card leaves a gap?

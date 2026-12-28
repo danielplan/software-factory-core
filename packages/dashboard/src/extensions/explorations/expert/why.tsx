@@ -19,7 +19,7 @@ export function Why({ text }: Readonly<{ text: string }>) {
   return <Markdown text={text} pictures link={WhyLink} />;
 }
 
-function WhyLink({
+export function WhyLink({
   href,
   children,
 }: Readonly<{ href: string; children: ReactNode }>) {

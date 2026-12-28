@@ -1,5 +1,5 @@
-// The requests Explorations answers itself: its kobolds' tools over MCP
-// (Doodle's board tools in each exploration, and the Expert's),
+// The requests Explorations answers itself: Doodle's board tools over MCP
+// in each exploration,
 // each checking the token only its own Claude Code is given instead of the
 // page's header, the made-up world the prototypes share (world-route.ts),
 // which answers pages on any port of this computer, and the phones that
@@ -11,19 +11,14 @@ import { readBody, send } from "../../http.ts";
 import type { Answer } from "../../plugs/extension.ts";
 import { Refused } from "../../refused.ts";
 import { answerBoardTools, type BoardTools } from "./board-tools.ts";
-import { answerExpertTools, type ExpertTools } from "./expert-tools.ts";
 import { answerWorld, isWorldRoute } from "./world-route.ts";
 import type { ExplorationPrototypes } from "./prototypes.ts";
 import { phoneAnswer } from "./phone-route.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
 
 const BOARD_TOOLS = /^\/api\/kobble\/explorations\/mcp\/(X-\d+)$/;
-const EXPERT_TOOLS =
-  /^\/api\/kobble\/explorations\/expert-mcp\/(X-\d+)\/(E-[\w-]+)$/;
-
 export function explorationAnswers(on: {
   boardTools: (id: string) => BoardTools;
-  expertTools: (id: string, point: string) => ExpertTools;
   prototypes: ExplorationPrototypes;
   worlds: ExplorationWorlds;
 }): Answer[] {
@@ -42,22 +37,6 @@ export function explorationAnswers(on: {
         const id = BOARD_TOOLS.exec(url.pathname)?.[1] ?? "";
         await saidPlainly(response, () =>
           answerBoardTools(incoming, response, on.boardTools(id), body),
-        );
-      },
-    },
-    {
-      matches: (incoming, url) =>
-        incoming.method === "POST" && EXPERT_TOOLS.test(url.pathname),
-      answer: async (incoming, response, url) => {
-        const body = await readBody(incoming).catch(() => null);
-        const [, id = "", point = ""] = EXPERT_TOOLS.exec(url.pathname) ?? [];
-        await saidPlainly(response, () =>
-          answerExpertTools(
-            incoming,
-            response,
-            on.expertTools(id, point),
-            body,
-          ),
         );
       },
     },

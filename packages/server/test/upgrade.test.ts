@@ -272,15 +272,15 @@ test("0.6.0 moves the knowledge base into the project's docs and the products ne
   // links from elsewhere into the factory's folders.
   write(
     join(project, "docs", "design.md"),
-    "# Design\n\nSee [how work goes](../factory/context/explanation/index.md).\n",
+    "# Design\n\nSee [how work goes](../factory/context/built/index.md).\n",
   );
-  write(join(project, "docs", "how-to", "index.md"), "# Our own how-tos\n");
+  write(join(project, "docs", "guides", "index.md"), "# Our own how-tos\n");
   write(
     join(project, "README.md"),
     "Read `factory/context/index.md` and [the web blueprint](factory/products/web/BLUEPRINT.md).\n",
   );
   write(
-    join(root, "context", "reference", "web.md"),
+    join(root, "context", "features", "web.md"),
     "# Web\n\n**Type:** Reference · Answers: what is web?\n\n[Blueprint](../../products/web/BLUEPRINT.md) · [Index](../index.md)\n",
   );
   const result = await upgradeFactory({
@@ -299,24 +299,24 @@ test("0.6.0 moves the knowledge base into the project's docs and the products ne
   );
   // The page with other text stays, for the owner.
   assert.deepEqual(result.left, [
-    "factory/context/how-to/index.md stays where it is: docs/how-to/index.md has other text. Merge them by hand.",
+    "factory/context/guides/index.md stays where it is: docs/guides/index.md has other text. Merge them by hand.",
   ]);
   assert.equal(
-    readFileSync(join(project, "docs", "how-to", "index.md"), "utf8"),
+    readFileSync(join(project, "docs", "guides", "index.md"), "utf8"),
     "# Our own how-tos\n",
   );
-  assert.ok(existsSync(join(root, "context", "how-to", "index.md")));
+  assert.ok(existsSync(join(root, "context", "guides", "index.md")));
   // Links from the project's own pages, written paths, and the moved pages' own links.
   assert.equal(
     readFileSync(join(project, "docs", "design.md"), "utf8"),
-    "# Design\n\nSee [how work goes](explanation/index.md).\n",
+    "# Design\n\nSee [how work goes](built/index.md).\n",
   );
   assert.equal(
     readFileSync(join(project, "README.md"), "utf8"),
     "Read `docs/index.md` and [the web blueprint](web/BLUEPRINT.md).\n",
   );
   assert.equal(
-    readFileSync(join(project, "docs", "reference", "web.md"), "utf8"),
+    readFileSync(join(project, "docs", "features", "web.md"), "utf8"),
     "# Web\n\n**Type:** Reference · Answers: what is web?\n\n[Blueprint](../../web/BLUEPRINT.md) · [Index](../index.md)\n",
   );
   // Done once: nothing more moves.

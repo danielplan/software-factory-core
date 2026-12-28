@@ -149,6 +149,7 @@ async function withProducts(
       async (control) =>
         take(told(control?.guide), {
           browser: open.started.some((one) => one.screen),
+          apps: open.written,
           ...(control ? { env: control.env } : {}),
           ...(phone ? { phone } : {}),
         }),

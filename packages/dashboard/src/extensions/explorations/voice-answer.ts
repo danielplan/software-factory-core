@@ -15,12 +15,10 @@ import { type Ask, pickedWords } from "./ask-words.ts";
 
 type Said = ExplorationPage["talk"]["messages"][number];
 
-// The question waiting for an answer: on the kobold's last message.
+// The question waiting for an answer: the newest one still open, also when
+// the team asked something back and the kobold answered since.
 export function openAsk(messages: Said[]): Ask | null {
-  const last = messages.at(-1);
-  return last?.from === "kobold" && last.ask && !last.ask.answered
-    ? last.ask
-    : null;
+  return messages.findLast((one) => one.ask && !one.ask.answered)?.ask ?? null;
 }
 
 // What was said as a tap: the answers picked and the words sent; null when

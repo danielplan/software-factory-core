@@ -173,9 +173,9 @@ test("Doodle is told the sketch is a collage, and a new piece fits the real ones
 test("design pages that hold examples are named as the gallery", () => {
   const { project, root } = shop({ gallery: false });
   const pages = {
-    "docs/reference/ui/components/button.md":
+    "docs/design/components/button.md":
       "# Button\n\n```tsx good: One main button\n<Button />\n```\n",
-    "docs/reference/ui/components/words.md": "# Words\n\nPlain.\n",
+    "docs/design/components/words.md": "# Words\n\nPlain.\n",
   };
   for (const [path, text] of Object.entries(pages)) {
     mkdirSync(dirname(join(project, path)), { recursive: true });
@@ -184,7 +184,7 @@ test("design pages that hold examples are named as the gallery", () => {
   const words = componentWords(root, project);
   assert.match(
     words,
-    /design guide is its gallery[^\n]*\n- docs\/reference\/ui\/components\/button\.md/,
+    /design guide is its gallery[^\n]*\n- docs\/design\/components\/button\.md/,
   );
   assert.doesNotMatch(words, /words\.md|copy the real markup/);
 });

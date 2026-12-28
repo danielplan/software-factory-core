@@ -16,7 +16,7 @@ import {
 import type { Shell } from "./checks.ts";
 import { checkEnvOf, envOfCopy } from "./copy-env.ts";
 import { installIfStale } from "./install.ts";
-import { realShell } from "./shell.ts";
+import { realShell } from "../../../checks/shell.ts";
 import { alsoFolders, touchesAny } from "./touches.ts";
 
 // The last lines of a failed check, sent back to Build.

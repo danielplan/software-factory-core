@@ -220,7 +220,7 @@ test("a quick question the box refused is not shown as asked", async () => {
   assert.match(talk.messages.at(-1)?.text ?? "", /Which do you prefer\?/);
 });
 
-test("words after a quick question that was shown are dropped, live and kept; steps after it stay", async () => {
+test("words after a quick question stay, live and kept, with the steps after it", async () => {
   const held = reporting();
   const talk = new Talk({
     claude: held.claude,
@@ -233,27 +233,16 @@ test("words after a quick question that was shown are dropped, live and kept; st
   held.report("Using ask (setup)");
   const asked = "It reads the board again each time.\n\n<!-- step: ask -->";
   assert.equal(talk.writing, asked);
-  // What Doodle writes after the question never shows, not even live.
-  held.write("It reads the board again each time.\n\nQuestion's shown above.");
-  assert.equal(talk.writing, asked);
-  // Board and plan work after it is still kept.
+  held.write("It reads the board again each time.\n\nSo it is up to date.");
+  assert.equal(talk.writing, `${asked}\n\nSo it is up to date.`);
   held.report("Using write card (setup)");
-  assert.equal(talk.writing, `${asked}\n\n<!-- step: write_card -->`);
-  held.write("Question's shown above. Tap one.");
-  assert.equal(talk.writing, `${asked}\n\n<!-- step: write_card -->`);
-  held.end({ ok: true, text: "Question's shown above. Tap one." });
+  held.write("I drew it.");
+  held.end({ ok: true, text: "I drew it." });
   await turn;
   assert.equal(
     talk.messages.at(-1)?.text,
-    `${asked}\n\n<!-- step: write_card -->`,
+    `${asked}\n\nSo it is up to date.\n\n<!-- step: write_card -->\n\nI drew it.`,
   );
-  // The next turn starts over: its words show again.
-  const again = talk.answer("More", undefined, RIGHTS);
-  held.write("Thanks.");
-  assert.equal(talk.writing, "Thanks.");
-  held.end({ ok: true, text: "Thanks." });
-  await again;
-  assert.equal(talk.messages.at(-1)?.text, "Thanks.");
 });
 
 test("a drop that did not happen is not shown as dropped", async () => {
@@ -283,8 +272,7 @@ test("a turn of only a question keeps no words, and words after a refused questi
   talk.keepSteps();
   const only = talk.answer("Hello", undefined, RIGHTS);
   held.report("Using ask (setup)");
-  held.write("Tap one.");
-  held.end({ ok: true, text: "Tap one." });
+  held.end({ ok: true, text: "" });
   await only;
   assert.equal(talk.messages.at(-1)?.text, "<!-- step: ask -->");
   const refused = talk.answer("Again", undefined, RIGHTS);
@@ -308,17 +296,12 @@ test("a question that says what it asks (its words come with the step) is handle
   const turn = talk.answer("Hello", undefined, RIGHTS);
   held.write("It reads the board again.");
   held.report("Using ask (setup): Which do you prefer?");
-  held.write("It reads the board again.\n\nQuestion's shown above.");
-  assert.equal(
-    talk.writing,
-    "It reads the board again.\n\n<!-- step: ask | Which do you prefer? -->",
-  );
-  held.end({ ok: true, text: "Question's shown above." });
+  const asked =
+    "It reads the board again.\n\n<!-- step: ask | Which do you prefer? -->";
+  assert.equal(talk.writing, asked);
+  held.end({ ok: true, text: "" });
   await turn;
-  assert.equal(
-    talk.messages.at(-1)?.text,
-    "It reads the board again.\n\n<!-- step: ask | Which do you prefer? -->",
-  );
+  assert.equal(talk.messages.at(-1)?.text, asked);
   // Refused: not shown as asked, and the words that follow stay.
   const refused = talk.answer("Again", undefined, RIGHTS);
   held.report("Using ask (setup): Which do you prefer?");
@@ -347,7 +330,7 @@ test("what the explorer does is sorted into a kind, drawing included, and never 
   const talk = new Talk({ claude: held.claude, cwd: "/p", onChange: () => {} });
   const turn = talk.answer("Hello", undefined, RIGHTS);
   assert.equal(talk.doing, "start", "it opens on a step");
-  held.report("Reading docs/reference/design-system.md");
+  held.report("Reading docs/design/design-system.md");
   assert.equal(talk.doing, "read-design");
   assert.equal(talk.step, 1);
   held.report("Searching for “card”");

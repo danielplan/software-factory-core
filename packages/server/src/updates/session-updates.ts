@@ -245,6 +245,7 @@ function projectHost(session: Session, boards: TaskBoards, hosts: CodeHosts) {
 // project's git hooks.
 function upgradeSteps(project: string, host: CodeHost): SelfUpgradeSteps {
   return {
+    project: basename(project),
     find: host.find,
     open: host.open,
     baseBranch: host.baseBranch,

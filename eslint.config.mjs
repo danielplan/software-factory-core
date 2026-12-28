@@ -10,9 +10,9 @@ import tseslint from "typescript-eslint";
 // with the maintainer's agreement. Inline `eslint-disable` comments are
 // refused, so a rule cannot be switched off quietly in one file.
 //
-// `npm run lint` uses two threads (`--concurrency 2`): about a quarter less
-// time than one on a busy computer. Each thread holds the project's types (3 GB),
-// so more would take memory other checks need for little gain. No `--cache`:
+// `npm run lint` (scripts/lint.mjs) uses one thread, and runs take turns when
+// memory is short. Two threads took about a quarter less time and 3 GB more, and
+// several cards' runs together filled the computer's memory. No `--cache`:
 // with type information, a change in one file can break a rule in another.
 
 const limits = {

@@ -253,8 +253,8 @@ test("a concept put on the board for the first time is written down once", async
   );
 });
 
-test("the Expert's points, the team's decisions, house rules go to the log", async () => {
-  const { logDecision, saveHouseRules } =
+test("what an old conversation holds of the Expert, and house rules, go to the log", async () => {
+  const { saveHouseRules } =
     await import("../src/extensions/explorations/expert-files.ts");
   const { project, root } = factory();
   const folder = join(project, "log");
@@ -282,15 +282,6 @@ test("the Expert's points, the team's decisions, house rules go to the log", asy
       },
     ],
   });
-  logDecision(store, {
-    exploration: id,
-    point: "E-1",
-    by: "tech",
-    what: "Anyone with the code could claim the unit.",
-    suggestion: point.todo,
-    act: "kept",
-    reason: "We meet every buyer.",
-  });
   saveHouseRules(store, {
     rules: [
       {
@@ -298,7 +289,7 @@ test("the Expert's points, the team's decisions, house rules go to the log", asy
         by: "tech",
         text: "We meet every buyer.",
         state: "proposed",
-        from: ["D-1"],
+        from: [],
         added: "2026-12-03T10:03:00.000Z",
       },
     ],
@@ -306,14 +297,8 @@ test("the Expert's points, the team's decisions, house rules go to the log", asy
   const events = lines(folder);
   assert.deepEqual(
     events.map((one) => one.event),
-    ["expert-said", "point-decided", "house-rule-proposed"],
+    ["expert-said", "house-rule-proposed"],
   );
   const [said] = events.filter((one) => one.event === "expert-said");
   assert.equal((said?.point as { area: string }).area, "tech");
-  const [decided] = events.filter((one) => one.event === "point-decided");
-  assert.ok(decided);
-  assert.equal(decided.act, "kept");
-  assert.equal(decided.point, "E-1");
-  assert.equal(decided.reason, "We meet every buyer.");
-  assert.equal(decided.exploration, id);
 });

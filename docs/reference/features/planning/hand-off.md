@@ -6,14 +6,20 @@
 
 ## The hand-off
 
-**Send it to be built**: the Expert reads the plan next to the talk once
-(`before-it-is-sent.md`) and looks for what the builder would have to guess
-that people would notice, and for what nobody ever said. Nothing found: it
-goes. Something found: one short message, with **Let's settle it** and **Let
-Bolt decide**. The second writes what is open into the plan as left to Bolt, never asked
-again, and sends. The same plan sent again means the same. When the Expert cannot run,
-the message says so and the plan can still be sent. `kobble hand-off` prints
-what it found; the same command again means Let Bolt decide.
+**The Expert reads the plan before what the team will get is shown**, once per
+exploration, so nothing is asked after a yes
+([decision 1177](../../../decisions/1177-the-expert-asks-one-question-at-a-time.md)).
+While it reads, the chat says **The Expert reads the plan**. Each choice it
+finds is asked as one question ([Doodle and the Expert](doodle-and-expert.md#the-expert));
+then what they will get says **Read by the Expert. Nothing is left open.**, or
+how many points are left to Bolt, with **Hand off** and **Change something**.
+
+**Sending only sends**, from that button, **Send it to be built**, words,
+`kobble hand-off` or Sprocket's window: nothing reads or asks after it. What
+the Expert found and nobody settled is written into the plan as left to Bolt,
+also when it is sent while the Expert still reads. `kobble hand-off` prints
+those points. When the Expert cannot look, the plan is shown and sent as
+usual.
 
 Once sent, the page keeps Plan, Doodle and Expert, and its board and plan are
 read only; a running app shows its last picture, as on the ticket. Then:

@@ -30,7 +30,7 @@ Kobble acts on three things from an agent, and does not judge the rest
 
 ## The tools of a step
 
-Besides its files, commands and the running app, an agent has four tools from
+Besides its files, commands and the running app, an agent has five tools from
 Kobble. They are served on this computer, for that session only.
 
 | Tool       | What it does                                                                        |
@@ -39,7 +39,13 @@ Kobble. They are served on this computer, for that session only.
 | `ask`      | Stops and asks a person: the question, and its kind (`decide`, `need`, `cant`)      |
 | `done`     | Ends the step with one word; with `needs you`, also what to decide                  |
 | `wait_for` | Comes back when words show on a page, a card reaches a column or an address answers |
+| `app_log`  | Gives the last lines written by the apps the factory started for the step           |
 
+- `wait_for` with only a time is a pause of at most 30 seconds, for example
+  while an app reloads. A wait on an address ends after 1 minute when nothing
+  accepts the connection; an app that is only slow to answer is waited for.
+  When a wait on a page or an address gives up, what the apps last wrote comes
+  with it.
 - `done` is never refused over a text.
 - A session that ends without `done` or `ask` is asked again in the same
   conversation, twice at most.

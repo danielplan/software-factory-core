@@ -43,6 +43,8 @@ It runs apart from everything
 ([decision 0110](../../../decisions/0110-each-question-once-and-controls-made-on-demand.md)).
 A script that fails or never ends stops the sketch: its last picture stays,
 with the same look, and a line asking for the answer in words.
+The browser saying a resize came too late to be told, which a busy computer
+does, is no failure.
 A stop counts only for the Kobble that saw it: after an update the card runs
 again, and is marked anew if it still stops.
 Doodle's notes failing to draw does not stop a card.

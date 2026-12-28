@@ -7,8 +7,9 @@
 // packages/dashboard/product.json). It builds the page (unless the copy's
 // start just did, FACTORY_PRODUCTS_BUILT), starts this copy's server on a
 // demo project and opens the main pages, a card with buttons, a sketch with
-// controls, a prototype's frame and the microphone's worklet. A script error
-// or a stopped card fails it, and it says which. No AI, no GitHub: nothing
+// controls, a prototype's frame, the microphone's worklet and the marketplace
+// on a phone in each language. A script error, a stopped card or a phone page
+// that scrolls sideways fails it, and it says which. No AI, no GitHub: nothing
 // the page would change reaches the server.
 //
 // A card that adds a page or a new kind of drawing adds it here

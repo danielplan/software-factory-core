@@ -158,29 +158,44 @@ function MainAction({
 }
 
 // The three tabs in the design system's tab track, a marker sliding
-// between them (not when the person prefers reduced motion).
+// between them (not when the person prefers reduced motion). On a phone they
+// go without their icons and with less room around them, so their names fit the width in every language, and
+// wrap on one narrower still.
 function Tabs({ tab }: Readonly<{ tab: TabId }>) {
   const t = useTranslation().t;
+  const track = useRef<HTMLDivElement>(null);
   const links = useRef<Partial<Record<TabId, HTMLAnchorElement | null>>>({});
   const marker = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
-    const at = links.current[tab];
-    if (at && marker.current) {
+    const place = () => {
+      const at = links.current[tab];
+      if (!at || !marker.current) return;
       marker.current.style.left = `${String(at.offsetLeft)}px`;
+      marker.current.style.top = `${String(at.offsetTop)}px`;
       marker.current.style.width = `${String(at.offsetWidth)}px`;
+      marker.current.style.height = `${String(at.offsetHeight)}px`;
       marker.current.style.display = "block";
-    }
+    };
+    place();
+    // The tabs move when the window, the language or the font changes.
+    const watch = new ResizeObserver(place);
+    for (const one of [track.current, ...Object.values(links.current)])
+      if (one) watch.observe(one);
+    return () => {
+      watch.disconnect();
+    };
   }, [tab]);
   return (
     <div
+      ref={track}
       role="tablist"
       aria-label={t("market.tabsLabel")}
-      className="relative inline-flex w-fit gap-1 rounded-xl bg-surface-2 p-1"
+      className="relative inline-flex w-fit max-w-full flex-wrap gap-1 rounded-xl bg-surface-2 p-1"
     >
       <span
         ref={marker}
         aria-hidden
-        className="absolute top-1 bottom-1 hidden rounded-lg bg-card shadow-current transition-[left,width] duration-200 ease-out motion-reduce:transition-none"
+        className="absolute hidden rounded-lg bg-card shadow-current transition-[left,top,width] duration-200 ease-out motion-reduce:transition-none"
       />
       {TABS.map(({ id, icon }) => (
         <Link
@@ -192,7 +207,7 @@ function Tabs({ tab }: Readonly<{ tab: TabId }>) {
           to={tabPath(id)}
           aria-selected={tab === id}
           className={cn(
-            "relative inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-colors duration-200 [&_svg]:size-3.5",
+            "relative inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-colors duration-200 [&_svg]:size-3.5 max-sm:px-2 max-sm:[&_svg]:hidden",
             tab === id
               ? "text-foreground"
               : "text-muted-foreground hover:text-foreground",

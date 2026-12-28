@@ -105,9 +105,6 @@ test("a hand-off under way is work a new Kobble waits for", async () => {
           {} as never,
         ),
       );
-    // The Expert's read fails here, so the first press only warns.
-    await send();
-    assert.equal(atWork(), null);
     const handingOff = send();
     await Promise.race([making, handingOff]);
     assert.deepEqual(atWork(), { cards: [] });
