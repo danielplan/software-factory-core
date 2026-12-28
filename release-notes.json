@@ -1,6 +1,33 @@
 {
   "releases": [
     {
+      "version": "0.16.14",
+      "date": "2026-12-28",
+      "notes": {
+        "en": [
+          {
+            "kind": "Fixed",
+            "title": "Kobble's own tests are fast again on a Mac.",
+            "text": "They ran one at a time, because Kobble read the Mac's free memory far too low. They now run side by side again. This matters only where Kobble itself is built on a Mac; other projects notice nothing."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Fixed",
+            "title": "I test di Kobble sono di nuovo veloci su Mac.",
+            "text": "Giravano uno alla volta, perché Kobble leggeva una memoria libera molto più bassa di quella reale. Ora girano di nuovo insieme. Riguarda solo chi costruisce Kobble stesso su un Mac; gli altri progetti non notano nulla."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Fixed",
+            "title": "Kobbles eigene Tests sind auf dem Mac wieder schnell.",
+            "text": "Sie liefen einzeln nacheinander, weil Kobble den freien Speicher des Macs viel zu niedrig las. Jetzt laufen sie wieder nebeneinander. Das betrifft nur, wer Kobble selbst auf einem Mac baut; andere Projekte merken davon nichts."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.16.13",
       "date": "2026-12-28",
       "notes": {
