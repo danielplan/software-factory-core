@@ -7,6 +7,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  realpathSync,
   statSync,
   writeFileSync,
 } from "node:fs";
@@ -87,7 +88,9 @@ export async function demoAt(project: string): Promise<Demo> {
       `${project} is not a demo project, so nothing was changed. A case is made only in a demo, such as the one \`npm run acme\` starts.`,
     );
   if (!mark) throw refuse();
-  const home = join(project, ".git", "kobble-home.git");
+  // As the folder really is: git named it so when the home was made, and a
+  // link may lead there (macOS's temporary folder).
+  const home = join(realpathSync(project), ".git", "kobble-home.git");
   const board = readBoard(join(project, "factory")).local as
     LocalBoard | undefined;
   const origin = await run("git", [
