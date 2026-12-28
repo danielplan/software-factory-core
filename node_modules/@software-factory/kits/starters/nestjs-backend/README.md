@@ -29,7 +29,7 @@ A folder in `src/` with its module, controller, service, repository and rules (a
 
 ## Outside services
 
-Everything outside this computer that the backend uses (email, payments, an AI service) has one file in `src/outside/`: the real one and its made-up twin side by side, picked in `outside.module.ts`. `email.ts` is the example to copy. A feature imports `OutsideModule` and asks for `Email`.
+Everything outside this computer that the backend uses (email, payments) has one file in `src/outside/`: the real one and its made-up twin side by side, picked in `outside.module.ts`. `email.ts` is the example to copy. A feature imports `OutsideModule` and asks for `Email`.
 
 In the factory's prototypes and trial copies the twin is used, and nothing outside this computer can be reached at all. What would have been sent is on `/api/outside`, newest first; the real product has no such page.
 

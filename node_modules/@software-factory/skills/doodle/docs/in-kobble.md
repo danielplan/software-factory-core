@@ -9,7 +9,7 @@
 **The app**
 
 - It runs in a copy, not their real product. Call it ready only once each address works when you open it.
-- Nothing reaches the outside from the copy: when something is refused, make it up, without asking them.
+- The app there reaches nothing outside: when something is refused, make it up, without asking them.
 - Use made-up data. Their real material only when they agree.
 - Beside anything you make up in their own code, write `prototype-only` in a comment, so it cannot ship as it is.
 - Use the real backend. Mock only what is new, unless its answer is what they are trying.

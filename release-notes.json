@@ -1,6 +1,108 @@
 {
   "releases": [
     {
+      "version": "0.16.15",
+      "date": "2026-12-28",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "Kobble works straight away in your own browser on this computer.",
+            "text": "There is no bar and no Connect any more in the usual browsers on Mac and Linux. Scripts and browsers that agents start still cannot press anything. Any other browser is let in once, as before."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle works like any coding agent on Linux.",
+            "text": "It runs commands, tries things out before it asks, and shows on the board what it found. It cannot push, and your project and its secrets stay closed. On Mac and Windows it works as before."
+          },
+          {
+            "kind": "Changed",
+            "title": "Trying something has the real AI.",
+            "text": "Prototypes and trial copies use the same AI as the product, with nothing to switch on. Email, payments and other outside services are still refused."
+          },
+          {
+            "kind": "Changed",
+            "title": "A product is checked too when a file it reads elsewhere changes.",
+            "text": "Kobble finds these files itself, and the card says which file reads what."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Kobble's upgrade no longer stops with \"no such file or directory\" at a start.",
+            "text": "Tidying up the last upgrade could remove the folder the next one was working in."
+          },
+          {
+            "kind": "Changed",
+            "title": "One unlucky test no longer stops a push.",
+            "text": "When a test fails in a file the branch did not change, it runs again alone. If it passes, the push goes on and the test gets a card in the Backlog."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "Kobble funziona subito nel tuo browser su questo computer.",
+            "text": "Nei browser più comuni su Mac e Linux non ci sono più la barra e il pulsante per collegarsi. Gli script e i browser avviati dagli agenti continuano a non poter premere nulla. Ogni altro browser si collega una volta, come prima."
+          },
+          {
+            "kind": "Changed",
+            "title": "Su Linux Doodle lavora come un normale agente di programmazione.",
+            "text": "Esegue comandi, prova le cose prima di chiedere e mostra sulla lavagna ciò che ha trovato. Non può fare push, e il progetto e i suoi segreti restano chiusi. Su Mac e Windows funziona come prima."
+          },
+          {
+            "kind": "Changed",
+            "title": "Quando provi qualcosa c'è la vera IA.",
+            "text": "Prototipi e copie di prova usano la stessa IA del prodotto, senza nulla da attivare. Email, pagamenti e altri servizi esterni restano bloccati."
+          },
+          {
+            "kind": "Changed",
+            "title": "Un prodotto viene controllato anche quando cambia un file che legge altrove.",
+            "text": "Kobble trova questi file da solo, e la scheda dice quale file legge che cosa."
+          },
+          {
+            "kind": "Fixed",
+            "title": "L'aggiornamento di Kobble non si ferma più all'avvio con \"no such file or directory\".",
+            "text": "La pulizia dell'aggiornamento precedente poteva togliere la cartella in cui lavorava il successivo."
+          },
+          {
+            "kind": "Changed",
+            "title": "Un test sfortunato non ferma più un push.",
+            "text": "Quando fallisce un test in un file che il ramo non ha cambiato, viene eseguito di nuovo da solo. Se passa, il push continua e il test riceve una scheda nel Backlog."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Kobble funktioniert sofort in deinem eigenen Browser auf diesem Computer.",
+            "text": "In den üblichen Browsern auf Mac und Linux gibt es keine Leiste und kein Verbinden mehr. Skripte und Browser, die Agenten starten, können weiterhin nichts drücken. Jeder andere Browser wird wie bisher einmal verbunden."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle arbeitet unter Linux wie jeder Coding-Agent.",
+            "text": "Es führt Befehle aus, probiert Dinge aus, bevor es fragt, und zeigt auf dem Board, was es gefunden hat. Es kann nicht pushen, und dein Projekt und seine Geheimnisse bleiben geschlossen. Auf Mac und Windows arbeitet es wie bisher."
+          },
+          {
+            "kind": "Changed",
+            "title": "Beim Ausprobieren ist die echte KI dabei.",
+            "text": "Prototypen und Testkopien nutzen dieselbe KI wie das Produkt, ohne dass etwas einzuschalten ist. E-Mail, Zahlungen und andere Dienste von außen bleiben gesperrt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Ein Produkt wird auch geprüft, wenn sich eine Datei ändert, die es anderswo liest.",
+            "text": "Kobble findet diese Dateien selbst, und die Karte sagt, welche Datei was liest."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Kobbles Aktualisierung bricht beim Start nicht mehr mit \"no such file or directory\" ab.",
+            "text": "Das Aufräumen der letzten Aktualisierung konnte den Ordner entfernen, in dem die nächste gerade arbeitete."
+          },
+          {
+            "kind": "Changed",
+            "title": "Ein unglücklicher Test hält keinen Push mehr auf.",
+            "text": "Schlägt ein Test in einer Datei fehl, die der Branch nicht geändert hat, läuft er noch einmal allein. Besteht er, geht der Push weiter, und der Test bekommt eine Karte im Backlog."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.16.14",
       "date": "2026-12-28",
       "notes": {

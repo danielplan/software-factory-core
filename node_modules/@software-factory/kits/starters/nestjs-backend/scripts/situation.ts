@@ -6,7 +6,7 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 
-// "sold out, real AI": the last words are the factory's, not the situation's.
+// Only the words before a comma name the situation.
 const [named = process.env.FACTORY_TRY_SETUP, address] = process.argv.slice(2);
 const [asked] = (named ?? "").split(",");
 const known = readdirSync(join(import.meta.dirname, "..", "prototype-world"))
