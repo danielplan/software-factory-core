@@ -10,6 +10,9 @@
     }
   ],
   "dependsOn": ["server"],
+  "commands": {
+    "testFile": "npm --prefix ../.. run test:file -- {file}"
+  },
   "copyEnv": {
     "KOBBLE_API_PORT": "{port:server}"
   },

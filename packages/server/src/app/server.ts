@@ -1,7 +1,7 @@
 // The factory's local web server: the web interface's files, the state it
 // shows (once, and as a stream of changes), and its buttons. It answers only
 // whom reach.ts lets in, and buttons only from its own page (which sends
-// PAGE_HEADER) or the owner's assistant (presser.ts). Another program on
+// its key in PAGE_HEADER) or the owner's assistant (presser.ts). Another program on
 // this computer uses the API under /api/app/ with the factory's app token
 // instead (app-api.ts).
 
@@ -31,7 +31,7 @@ import { answerAppApi, APP_API, type AppReach, appReachOf } from "./app-api.ts";
 import { assemble, type TestsRunOn } from "./assemble.ts";
 import { PageFiles, sendFile, UPDATING } from "./page-build.ts";
 import type { RestartSeat } from "../updates/session-updates.ts";
-import { mayPress } from "./presser.ts";
+import { asksToPress, mayPress } from "./presser.ts";
 import {
   admit,
   fromThisComputer,
@@ -269,7 +269,7 @@ function logRefusal(path: string, error: unknown): void {
 async function answerApi(
   incoming: IncomingMessage,
   response: ServerResponse,
-  { routes, appReach }: Pick<Context, "routes" | "appReach">,
+  { routes, appReach, reach }: Pick<Context, "routes" | "appReach" | "reach">,
   url: URL,
 ): Promise<void> {
   // /api/parts/<id>/start is the route "POST /api/parts/start".
@@ -279,10 +279,9 @@ async function answerApi(
     send(response, 404, { error: "There is nothing here." });
     return;
   }
-  const protectedRead = path === "/api/kobble/factory/history";
   if (
-    (incoming.method === "POST" || protectedRead) &&
-    !mayPress(incoming, url, appReach)
+    asksToPress(incoming, url) &&
+    !mayPress(incoming, url, { factory: appReach.factory, door: reach.door })
   ) {
     send(response, 403, { error: "Only the factory's page may." });
     return;

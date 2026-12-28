@@ -6,21 +6,22 @@
 // device without the key gets nothing, since the factory runs agents with
 // this computer's rights.
 
-import { randomBytes, timingSafeEqual } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { homedir } from "node:os";
-import { join } from "node:path";
 
 import { type Route, send } from "../http.ts";
 import { lanAddress } from "../lan-address.ts";
 import { qrOf } from "../qr.ts";
+import { keptKey, same } from "./kept-key.ts";
+import type { PageDoor } from "./page-door.ts";
 
 export type Reach = {
   // Whether other devices on the local network may reach it too.
   lan: boolean;
   // What they show to be let in.
   key: string;
+  // Which browsers may press the page's buttons; none: every one.
+  door?: PageDoor;
 };
 
 export const THIS_COMPUTER: Reach = { lan: false, key: "" };
@@ -79,23 +80,9 @@ function cookieOf(incoming: IncomingMessage): string | null {
   return null;
 }
 
-function same(given: string, key: string): boolean {
-  const a = Buffer.from(given);
-  const b = Buffer.from(key);
-  return key.length > 0 && a.length === b.length && timingSafeEqual(a, b);
-}
-
 // This computer's key for its devices, the same every start (so a device
 // stays let in): made once, kept in the owner's home folder.
-export function lanKey(home = homedir()): string {
-  const folder = join(home, ".kobble");
-  const file = join(folder, "lan-key");
-  if (existsSync(file)) return readFileSync(file, "utf8").trim();
-  mkdirSync(folder, { recursive: true });
-  const key = randomBytes(18).toString("base64url");
-  writeFileSync(file, key, { mode: 0o600 });
-  return key;
-}
+export const lanKey = (home = homedir()): string => keptKey("lan-key", home);
 
 // The address another device opens once, with the key: on this computer's
 // first address on the local network. None without --lan or a network.

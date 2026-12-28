@@ -50,7 +50,10 @@ stops, and answers only on the server itself.
 - `software-factory server remove`: stops it and takes the service away;
   the project stays.
 - To look at its page: `ssh -L 4300:localhost:4300 <user>@<server>`, then
-  open `http://localhost:4300`.
+  run `software-factory kobble page` in the project on the server and open
+  the link it prints. Once per browser is enough ([connected
+  browsers](../reference/features/everywhere/connected-browsers.md)); later
+  `http://localhost:4300` is all you open. Use the same port on both sides.
 
 A new Kobble starts the factory again inside the same process
 (`packages/server/bin/command.ts`), so the service goes on as one. The

@@ -58,3 +58,5 @@
   and what must hold, and how does it reach everybody?
 - [The feedback board](feedback-board.md): how does a team send a wish or a bug
   to the people who make Kobble, and how do the makers hear it?
+- [Connected browsers](connected-browsers.md): which browsers may press the
+  page's buttons, and how is one let in?

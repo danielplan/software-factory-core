@@ -12,6 +12,13 @@ export function setGroup(job: MergeJob, group: number[] | undefined): void {
   else delete job.group;
 }
 
+// The line with these at its end, each known to have waited (merge-group.ts).
+export function letGoFirst(jobs: MergeJob[], later: number[]): MergeJob[] {
+  const behind = jobs.filter((job) => later.includes(job.number));
+  for (const job of behind) job.later = true;
+  return [...jobs.filter((job) => !behind.includes(job)), ...behind];
+}
+
 // What a running job's card shows.
 export function shown(current: Current, job: MergeJob): Merging {
   const others = numbersOf(current.jobs).filter((one) => one !== job.number);

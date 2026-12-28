@@ -40,8 +40,9 @@ impossible:
 1. **No push and no GitHub writing.** A push over the network is sent nowhere,
    no sign-in is there (`gh`, git's, SSH keys, the keyring), and the commands
    stay refused.
-2. **No secret keys.** The `.env` files, the test accounts' keys and the
-   factory's tokens are hidden.
+2. **No secret keys.** The `.env` files, the test accounts' keys, the
+   factory's tokens, the keys that press the page's buttons (`~/.kobble`) and
+   the browsers' folders are hidden.
 3. **The real project is only read**, its branches and history too.
 4. **An app it starts reaches the outside only as a prototype may**
    ([0993](0993-kobble-closes-the-copies-it-starts.md)). Doodle's own scripts
@@ -60,7 +61,9 @@ Everything else is free, waiting with `sleep` too.
 - Bad: a commit needs the project's object store, so a script could delete the
   commits not yet packed. The packed history is only read.
 - Bad: the network is shared, so it reaches what listens on this computer,
-  Kobble's own buttons among it, and sockets without a file.
+  and sockets without a file. Kobble's own buttons take no press from it, as
+  their keys are hidden
+  ([1221](1221-only-a-browser-let-in-presses.md)).
 - Bad: code it writes in its copy is run outside when Kobble starts or commits
   the copy, as before.
 - A company has to do nothing. On Linux, installing `bubblewrap` gives Doodle

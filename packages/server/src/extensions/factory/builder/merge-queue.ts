@@ -13,10 +13,18 @@ import { renameSync, writeFileSync } from "node:fs";
 
 import type { MergePhase, Merging } from "../../../api-merging.ts";
 import { Refused } from "../../../refused.ts";
-import { numbersOf, readJobs, setGroup, shown } from "./merge-jobs.ts";
+import {
+  letGoFirst,
+  numbersOf,
+  readJobs,
+  setGroup,
+  shown,
+} from "./merge-jobs.ts";
 import * as log from "./merge-log.ts";
-import type { MergeQueueOptions } from "./merge-options.ts";
+import type { GroupRan, MergeQueueOptions } from "./merge-options.ts";
 import type { PauseReason } from "./protocol.ts";
+
+export type { GroupRan };
 
 export type MergeJob = {
   number: number;
@@ -28,6 +36,8 @@ export type MergeJob = {
   redWith?: number[];
   // Only its clash with main is settled, for a group (not kept).
   settle?: boolean;
+  // It clashed with main and let the others go first, once.
+  later?: boolean;
 };
 
 export type MergeRun = {
@@ -41,17 +51,6 @@ export type Ran = {
   retryAt?: Date;
   resolved?: boolean;
   // Why it waits.
-  paused?: PauseReason;
-};
-
-// How a group ended: the cards that are through (merged, or out of the line),
-// and the ones that go alone now, red together (`red`) or because no group
-// could be made of them. The others stay in line.
-export type GroupRan = {
-  done: number[];
-  alone?: number[];
-  red?: boolean;
-  retryAt?: Date;
   paused?: PauseReason;
 };
 
@@ -314,7 +313,7 @@ export class MergeQueue {
 
   private groupEnded(current: Current, ran: GroupRan): void {
     this.current = null;
-    const { done, alone = [], red, retryAt } = ran;
+    const { done, alone = [], later = [], red, retryAt } = ran;
     log.logGroup(this.options.project, current.jobs, done, alone);
     for (const job of current.jobs) {
       if (done.includes(job.number)) this.remove(job);
@@ -324,6 +323,7 @@ export class MergeQueue {
         job.redWith = red ? alone.filter((other) => other !== job.number) : [];
       if (!retryAt) setGroup(job, undefined);
     }
+    this.jobs = letGoFirst(this.jobs, later);
     this.keep();
     if (retryAt) this.wait(current, retryAt, ran.paused);
     this.options.onChange();

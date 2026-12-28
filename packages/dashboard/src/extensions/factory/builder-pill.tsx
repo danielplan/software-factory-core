@@ -11,7 +11,7 @@ import type { TFunction } from "i18next";
 
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { useFactoryState } from "@/api/live";
+import { useStateRead } from "@/api/live";
 import type { FactoryView } from "@/api/schemas/factory";
 import { cn } from "@/lib/utils";
 
@@ -89,7 +89,7 @@ function Pill({
   const t = useTranslation().t;
   // The switch's position comes from the live state, which changes at once
   // when it is flipped; the board's own reading comes only with the next read.
-  const { state } = useFactoryState();
+  const state = useStateRead();
   const actual =
     (state?.mode === "factory" ? state.work?.builder.on : undefined) ??
     view.builder.on;

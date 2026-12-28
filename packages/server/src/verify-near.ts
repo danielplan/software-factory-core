@@ -1,7 +1,8 @@
 // software-factory verify --near [test…]: what a card's builder runs while
 // building. The test files near what the branch changed (core:
 // near-tests.ts), or the ones named, through each product's `testFile`
-// command; and the types and lint of the products changed. All tests run
+// command; the types of the products changed; and lint and format of the
+// changed files alone, as a whole project's lint takes minutes. All tests run
 // right after the build, so this runs no more (decision 1163).
 
 import { execFileSync } from "node:child_process";
@@ -24,7 +25,8 @@ type Out = (line: string) => void;
 type Run = { command: string; cwd: string };
 
 const TYPES_SCRIPTS = ["typecheck", "type-check", "types", "check:types"];
-const TYPES_OR_LINT_PART = /^(?:types?|type[ -]?check|lint)$/i;
+const TYPES_PART = /^(?:types?|type[ -]?check)$/i;
+const LINT_PART = /^lint$/i;
 // A click-through drives the app in a browser: no import says which it tests.
 const CLICK_THROUGH = /(?:^|\/)e2e\//;
 
@@ -66,7 +68,7 @@ export function verifyNear(
   });
   if (failed.length === 0) {
     out(
-      `Near the change: ${String(tests.length - unrun.length)} test file(s), with types and lint. All tests run after the build.`,
+      `Near the change: ${String(tests.length - unrun.length)} test file(s), with types, lint and format. All tests run after the build.`,
     );
     return 0;
   }
@@ -142,11 +144,18 @@ function testCommand(project: string, product: Product): Run | null {
   const { testFile } = product.commands;
   if (testFile) return { command: testFile, cwd: product.folder };
   const script = scriptUp(project, product.folder, ["test"]);
-  return script && { ...script, command: "npm test -- {file}" };
+  if (!script) return null;
+  // The runner itself when it is known: files after a script of several
+  // commands, or of the project's own, may start every test.
+  const text = textOf(script.cwd, "test");
+  const runner = [
+    { says: /\bvitest\b/, command: "npx --no-install vitest run {file}" },
+    { says: /\bjest\b/, command: "npx --no-install jest --runInBand {file}" },
+  ].find(({ says }) => says.test(text) && /[&|;]/.test(text));
+  return { ...script, command: runner?.command ?? "npm test -- {file}" };
 }
 
-// The types and lint of each product with a changed file: its `verify` parts
-// so named, else its package's scripts .
+// The types, lint and format of each product with a changed file.
 function typesAndLint(
   project: string,
   products: Product[],
@@ -164,29 +173,92 @@ function typesAndLint(
       (folder) => under(folder).length > 0 || files.includes(folder),
     );
     if (!touched) return [];
-    return checksOf(project, product);
+    const own = folders.flatMap(under).filter((file) => existsSync(file));
+    return checksOf(project, product, [...new Set(own)]);
   });
   return [
     ...new Map(runs.map((run) => [`${run.cwd}\n${run.command}`, run])).values(),
   ];
 }
 
-function checksOf(project: string, product: Product): Run[] {
+// The product's `verify` parts so named, else its package's scripts; lint and
+// format of the changed files alone where that is known how.
+function checksOf(project: string, product: Product, files: string[]): Run[] {
   const { verify } = product.commands;
-  if (Array.isArray(verify)) {
-    const parts = verify.filter((part) => TYPES_OR_LINT_PART.test(part.name));
-    if (parts.length > 0)
-      return parts.map((part) => ({
-        command: part.command,
-        cwd: product.folder,
-      }));
+  const parts = Array.isArray(verify) ? verify : [];
+  const named = (name: RegExp, scripts: string[]): Run[] => {
+    const own = parts.filter((part) => name.test(part.name));
+    if (own.length > 0)
+      return own.map(({ command }) => ({ command, cwd: product.folder }));
+    const script = scriptUp(project, product.folder, scripts);
+    return script ? [script] : [];
+  };
+  return [
+    ...named(TYPES_PART, TYPES_SCRIPTS),
+    ...(lintOf(project, product.folder, files) ?? named(LINT_PART, ["lint"])),
+    ...formatOf(project, product.folder, files),
+  ];
+}
+
+const quoted = (files: string[]) => files.map((file) => `"${file}"`).join(" ");
+
+// Lint of these files alone: the package's `lint:files` script with them
+// after it, or the ESLint its `lint` script runs, with the warnings that one
+// allows. Null for another linter, or an ESLint before 9 (it takes no word on
+// files its settings leave out): then the whole product is linted.
+function lintOf(
+  project: string,
+  folder: string,
+  files: string[],
+): Run[] | null {
+  const own = scriptUp(project, folder, ["lint:files"]);
+  if (own)
+    return files.length === 0
+      ? []
+      : [{ ...own, command: `${own.command} -- ${quoted(files)}` }];
+  const lint = scriptUp(project, folder, ["lint"]);
+  const text = lint ? textOf(lint.cwd, "lint") : "";
+  const eslint = /(?:^|[\s&;])eslint(?=\s|$)[^&|;]*/.exec(text)?.[0];
+  if (!lint || !eslint || majorOf(project, lint.cwd, "eslint") < 9) return null;
+  if (files.length === 0) return [];
+  const allowed = /--max-warnings[= ]\d+/.exec(eslint)?.[0];
+  const flags = ["--no-warn-ignored", ...(allowed ? [allowed] : [])].join(" ");
+  return [
+    {
+      command: `npx --no-install eslint ${flags} ${quoted(files)}`,
+      cwd: lint.cwd,
+    },
+  ];
+}
+
+// Prettier on these files alone, where the package checks its format with it.
+function formatOf(project: string, folder: string, files: string[]): Run[] {
+  const names = ["format:check", "check:format", "prettier:check"];
+  const found = foldersUp(project, folder)
+    .flatMap((cwd) => names.map((name) => ({ cwd, text: textOf(cwd, name) })))
+    .find(({ text }) => text !== "");
+  if (!found || files.length === 0) return [];
+  if (!/(?:^|[\s&;])prettier\s/.test(found.text)) return [];
+  return [
+    {
+      command: `npx --no-install prettier --check --ignore-unknown ${quoted(files)}`,
+      cwd: found.cwd,
+    },
+  ];
+}
+
+// The main version of a package as installed for the folder; 0 when it is
+// not there.
+function majorOf(project: string, folder: string, name: string): number {
+  for (const at of foldersUp(project, folder)) {
+    const file = join(at, "node_modules", name, "package.json");
+    if (!existsSync(file)) continue;
+    const { version } = JSON.parse(readFileSync(file, "utf8")) as {
+      version?: string;
+    };
+    return Number.parseInt(version ?? "", 10) || 0;
   }
-  const runs: Run[] = [];
-  const types = scriptUp(project, product.folder, TYPES_SCRIPTS);
-  if (types) runs.push(types);
-  const lint = scriptUp(project, product.folder, ["lint"]);
-  if (lint) runs.push(lint);
-  return runs;
+  return 0;
 }
 
 // `npm run <script>` in the nearest folder, up to the project's top, whose
@@ -213,13 +285,17 @@ function foldersUp(project: string, folder: string): string[] {
   return all;
 }
 
-function scriptsIn(folder: string): string[] {
+const scriptsIn = (folder: string) => Object.keys(scriptsOf(folder));
+
+const textOf = (folder: string, name: string) => scriptsOf(folder)[name] ?? "";
+
+function scriptsOf(folder: string): Record<string, string> {
   try {
     const json = JSON.parse(
       readFileSync(join(folder, "package.json"), "utf8"),
-    ) as { scripts?: Record<string, unknown> };
-    return Object.keys(json.scripts ?? {});
+    ) as { scripts?: Record<string, string> };
+    return json.scripts ?? {};
   } catch {
-    return [];
+    return {};
   }
 }

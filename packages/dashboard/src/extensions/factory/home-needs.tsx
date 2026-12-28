@@ -9,7 +9,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { messageOf, post } from "@/api/client";
-import { useFactoryState } from "@/api/live";
+import { useStateRead } from "@/api/live";
 import { useRead } from "@/api/query";
 import { factoryViewSchema } from "@/api/schemas/factory";
 import { HomeBox, HomeEmpty } from "@/components/home/box";
@@ -176,7 +176,7 @@ function ReviewRow({ item }: Props) {
 
 function KeyRow({ item }: Props) {
   const t = useTranslation().t;
-  const { state } = useFactoryState();
+  const state = useStateRead();
   const [open, setOpen] = useState(false);
   const products = state?.mode === "factory" ? state.products : [];
   const product = products.find((one) => one.id === item.key?.product);

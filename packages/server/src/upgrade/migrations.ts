@@ -42,6 +42,7 @@ import { pagesGone } from "./pages-gone.ts";
 import { productRulesMoved } from "./product-rules-moved.ts";
 import { prototypeBackendSaid } from "./prototype-backend.ts";
 import { prototypeResetSaid } from "./prototype-reset.ts";
+import { lintOnceSaid } from "./lint-once.ts";
 import { scratchLeftOutSaid } from "./scratch-left-out.ts";
 import { sharedMemory } from "./shared-memory.ts";
 
@@ -297,6 +298,11 @@ export const MIGRATIONS: Migration[] = [
     about:
       "The knowledge base keeps its shape: the pages it lacks come from the template",
     run: ({ root }) => knowledgeShape(root),
+  },
+  {
+    version: "0.16.12",
+    about: "Lint asks once what is deprecated: suggested for your products",
+    run: lintOnceSaid,
   },
 ];
 

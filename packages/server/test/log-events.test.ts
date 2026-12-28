@@ -24,6 +24,7 @@ import { ReleaseHook } from "../src/extensions/releases/release-hook.ts";
 import { closeRunsCutOff } from "../src/extensions/factory/builder/close-cut.ts";
 import { runsFileIn } from "../src/extensions/factory/builder/build-runs.ts";
 import { MergeQueue } from "../src/extensions/factory/builder/merge-queue.ts";
+import { TestDatabases } from "../src/extensions/factory/builder/test-database.ts";
 import { keepRunning } from "../src/keep-running.ts";
 import { endLife, startLife } from "../src/log/life.ts";
 import { upgradeKobble } from "../src/updates/self-upgrade.ts";
@@ -37,6 +38,7 @@ import {
   setUp,
 } from "./builder-stage.ts";
 import { pretendClaude as pretendKobold } from "./pretend-claude.ts";
+import { pretendDocker } from "./pretend-docker.ts";
 import { kobbleStage } from "./stage.ts";
 import { killedKobble } from "./log-process.ts";
 import { aborting, crashProject } from "./upgrade-crash-stage.ts";
@@ -199,6 +201,16 @@ let killed: Promise<void> | null = null;
 // A real Kobble, started, killed and started again (log-process.ts).
 const process9 = () => (killed ??= killedKobble(home));
 
+// A test database started for a step, and removed when it ends.
+async function testDatabase() {
+  const given = new TestDatabases({
+    copy: home,
+    docker: pretendDocker().docker,
+  });
+  await given.start({ kind: "postgres", image: "postgres:17" });
+  await given.close();
+}
+
 // The card's line, step by step.
 let built: Promise<unknown> | null = null;
 const oneBuild = () => (built ??= build(writes));
@@ -305,6 +317,14 @@ const HAPPENS: Record<LogEvent, () => unknown> = {
   },
   refused,
   "passed-over": () => merges(() => Promise.reject(new Error("out of reach"))),
+  "database.started": testDatabase,
+  "database.removed": testDatabase,
+  "database.unavailable": async () => {
+    await new TestDatabases({
+      copy: home,
+      docker: pretendDocker({ installed: false }).docker,
+    }).start({ kind: "postgres", image: "postgres:17" });
+  },
 };
 
 test("every kind of event leaves its line", async (t) => {

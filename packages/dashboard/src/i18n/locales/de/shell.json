@@ -59,6 +59,12 @@
   "closed": "Das Fenster der Fabrik scheint geschlossen. Starte sie neu mit software-factory.",
   "opening": "Die Fabrik öffnet sich…",
   "updating": "Wird aktualisiert …",
+  "connect": {
+    "text": "Dieser Browser kann Kobble ansehen, aber seine Knöpfe noch nicht drücken.",
+    "opened": "Kobble öffnet sich in deinem Browser. Ist es derselbe Browser, funktioniert danach auch dieser Tab.",
+    "command": "Kobble kann dort keinen Browser öffnen. Führe {{command}} im Projekt auf jenem Computer aus und öffne den Link hier.",
+    "button": "Verbinden"
+  },
   "stale": {
     "text": "Kobble wurde aktualisiert.",
     "reload": "Neu laden"

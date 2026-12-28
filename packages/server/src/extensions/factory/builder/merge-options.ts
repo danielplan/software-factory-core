@@ -1,6 +1,20 @@
 // What the merge queue (merge-queue.ts) is given.
 
-import type { GroupRan, MergeJob, MergeRun, Ran } from "./merge-queue.ts";
+import type { PauseReason } from "./protocol.ts";
+import type { MergeJob, MergeRun, Ran } from "./merge-queue.ts";
+
+// How a group ended: the cards that are through (merged, or out of the line),
+// the ones that go alone now, red together (`red`) or because no group
+// could be made of them, and those that clash and let the others go first
+// (`later`). The others stay in line.
+export type GroupRan = {
+  done: number[];
+  alone?: number[];
+  later?: number[];
+  red?: boolean;
+  retryAt?: Date;
+  paused?: PauseReason;
+};
 
 export type MergeQueueOptions = {
   // The project's name, for the log.

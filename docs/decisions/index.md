@@ -76,6 +76,7 @@ one choice each, with the options considered and the reasons.
 - [0113: The drawn line is the whole logic: merge only when everything is proven](0113-the-drawn-line-is-the-whole-logic.md)
 - [0114: Folders go when their card or exploration is done, never with work still needed](0114-folders-go-when-their-card-is-done.md)
 - [0115: Build, all tests, try it, merge: the same code is never tested twice](0115-build-all-tests-try-it-merge.md)
+- [0804: Kobble starts and removes the agents' test databases](0804-kobble-starts-test-databases.md)
 - [0921: Sieve is an open agent: texts and tools, tickets on the board, goals not plans](0921-sieve-is-an-open-agent.md)
 - [0962: Merge does it on the spot](0962-merge-runs-on-the-spot.md)
 - [0985: Explore is one open talk: cards, a plan as one text, and a read as it is sent](0985-explore-is-one-open-talk.md) (Expert parts superseded by 1177)
@@ -104,4 +105,5 @@ one choice each, with the options considered and the reasons.
 - [1179: Home is an overview of clear widgets](1179-home-is-an-overview-of-widgets.md)
 - [1198: Doodle works in its copy like any coding agent, held by the computer's sandbox](1198-doodle-works-in-its-copy-like-any-coding-agent.md)
 - [1202: Doodle talks like a normal agent](1202-doodle-talks-like-a-normal-agent.md)
+- [1221: Only a browser the owner let in presses the page's buttons](1221-only-a-browser-let-in-presses.md)
 - [1229: The docs' folders are the Docs page's parts](1229-docs-folders-by-topic.md)

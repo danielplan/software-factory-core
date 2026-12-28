@@ -42,3 +42,6 @@
   lost](nothing-untrue-or-lost.md): which pages does a change concern, what
   keeps made-up things out of the product, and what happens to what a card
   leaves open?
+- [What a factory agent may run](agent-permissions.md): what may an unwatched
+  agent do without being refused, what stays refused, and how does it get a test
+  database?

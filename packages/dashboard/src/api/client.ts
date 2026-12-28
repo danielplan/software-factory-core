@@ -57,8 +57,10 @@ export { faceFrom } from "../../../core/src/kobble/face.ts";
 export { CORE_VERSION, RELEASE_SOURCE } from "../../../core/src/version.ts";
 import { compareVersions, CORE_VERSION } from "../../../core/src/version.ts";
 
-// The server answers buttons only from its own page, which says so.
-const PAGE_HEADER = "x-software-factory";
+import { pageHeader } from "./page-key.ts";
+
+// Reads the server answers only for a browser that may press.
+const OWNERS_READS = new Set(["/api/kobble/factory/history", "/api/lan"]);
 
 // The factory answered, but not with what was asked for; `missing` when
 // what was asked for is not there (an exploration or a persona that is gone).
@@ -95,10 +97,10 @@ const CORE_HEADER = "x-kobble-core";
 export async function getWithCore(
   path: string,
 ): Promise<{ body: unknown; core: string | null }> {
-  const history = path.split("?")[0] === "/api/kobble/factory/history";
+  const owners = OWNERS_READS.has(path.split("?")[0] ?? "");
   const response = await fetch(
     inProject(path),
-    history ? { headers: { [PAGE_HEADER]: "1" } } : undefined,
+    owners ? { headers: pageHeader() } : undefined,
   );
   return {
     body: await answerOf<unknown>(response),
@@ -129,7 +131,7 @@ export async function post<T>(path: string, body: unknown = {}): Promise<T> {
   return answerOf<T>(
     await fetch(inProject(path), {
       method: "POST",
-      headers: { "content-type": "application/json", [PAGE_HEADER]: "1" },
+      headers: { "content-type": "application/json", ...pageHeader() },
       body: JSON.stringify(body),
     }),
   );

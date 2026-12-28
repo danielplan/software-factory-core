@@ -32,6 +32,21 @@
   copy's branch and `.git/worktrees/` are writable; the rest is read. Git then
   prints that it cannot lock `packed-refs` after some commits; the commit is
   made all the same.
+- **Where the shell's limits cannot be held, a refusal rule is a text match.**
+  `Bash(*.env*)` kept Doodle out of `.env` files but also refused any command
+  with `process.env` in it. Keep: match `.env` only at the start of a command
+  or after a space, `/`, a quote or `=`, and allow the build's commands by name
+  so auto mode never judges them. `git -C <folder> push` slips past
+  `Bash(git push *)`, so it has its own rule. The test models Claude Code's
+  matching (`doodle-builds.test.ts`), so it is no proof of what the installed
+  version does
+  ([card 495](../../../../runs/issue-495-doodle-gets-things-done.md)).
+- **A rule cannot add up pauses or tell containers apart, so a hook does.**
+  Long pauses and database containers are refused by `command-guard.ts`, not
+  by a deny rule; its refusals are in `permission_denials` like a rule's, and
+  `isExpected` asks the same function. A shell of its own gets neither the
+  hook nor the note about what is refused
+  ([what an agent may run](../../features/factory/agent-permissions.md)).
 - **A rule cannot say "everything but these files".** Claude Code's permission
   rules have no "not this path", so a session that only reads but may write a
   few places gets the edit tools and a hook that refuses every other file

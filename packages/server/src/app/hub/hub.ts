@@ -25,7 +25,7 @@ import { readBody, type Route, send } from "../../http.ts";
 import { type DevPage, devPageOf } from "../dev-page.ts";
 import { statusOf } from "../../refused.ts";
 import { PageFiles, sendFile } from "../page-build.ts";
-import { mayPress } from "../presser.ts";
+import { type AsksToPress, asksToPress, mayPress } from "../presser.ts";
 import {
   admit,
   fromThisComputer,
@@ -33,6 +33,7 @@ import {
   type Reach,
   THIS_COMPUTER,
 } from "../reach.ts";
+import { answeredDoor } from "./door-routes.ts";
 import { passOn, PROJECT_PARAM, projectAsked } from "./proxy.ts";
 import type { ProjectsHost } from "./projects-host.ts";
 
@@ -96,14 +97,14 @@ async function answer(
 ): Promise<void> {
   const url = new URL(incoming.url ?? "/", "http://localhost");
   if (!admit(incoming, response, url, context.reach)) return;
+  if (await answeredDoor(incoming, response, url, ownerReach(context))) return;
   const own = context.routes[`${incoming.method ?? "GET"} ${url.pathname}`];
   if (own) {
     await answerRoute(incoming, response, url, own, context);
     return;
   }
   if (!url.pathname.startsWith("/api/") && !isTheme(url)) {
-    if (context.dev) (await context.dev).handle(incoming, response);
-    else sendFile(response, context.page, url.pathname);
+    await sendPage(incoming, response, url, context);
     return;
   }
   // The programs on this computer reach a factory by its own token, never
@@ -125,6 +126,17 @@ async function answer(
     return;
   }
   passOn(incoming, response, port, url);
+}
+
+// A file of the page: from its sources, or as it was built.
+async function sendPage(
+  incoming: IncomingMessage,
+  response: ServerResponse,
+  url: URL,
+  { dev, page }: Context,
+): Promise<void> {
+  if (dev) (await dev).handle(incoming, response);
+  else sendFile(response, page, url.pathname);
 }
 
 // A project's theme, with the files it names asked for from the same
@@ -186,7 +198,7 @@ async function answerRoute(
   context: Context,
 ): Promise<void> {
   if (
-    incoming.method === "POST" &&
+    asksToPress(incoming, url) &&
     !mayPress(incoming, url, ownerReach(context))
   ) {
     send(response, 403, { error: "Only the factory's page may." });
@@ -204,8 +216,9 @@ async function answerRoute(
 // Where the owner token is kept: the factory of the project the command was
 // started in, else of the first project on the list. A hub with no project
 // has none, so only the page may press.
-function ownerReach(context: Context): { factory: () => string } {
+function ownerReach(context: Context): AsksToPress {
   return {
+    door: context.reach.door,
     factory: () => {
       const project = context.opening ?? listProjects(context.home)[0];
       return join(project?.folder ?? context.home, FACTORY_FOLDER);

@@ -42,6 +42,8 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   sonarjs.configs.recommended,
+  // `@typescript-eslint/no-deprecated` says it already; this is the slowest rule.
+  { rules: { "sonarjs/deprecation": "off" } },
   comments.recommended,
   {
     files: ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts", "*.config.ts"],

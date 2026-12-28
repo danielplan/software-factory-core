@@ -14,6 +14,16 @@ import tseslint from "typescript-eslint";
 // memory is short. Two threads took about a quarter less time and 3 GB more, and
 // several cards' runs together filled the computer's memory. No `--cache`:
 // with type information, a change in one file can break a rule in another.
+// `npm run lint:files -- <file>…` is for the files of one change.
+
+// Asked elsewhere or about nothing here, at a quarter of the lint's time: what
+// is deprecated, `@typescript-eslint/no-deprecated` says; the `aws-` rules read
+// Amazon's cloud settings (its CDK), and Kobble has none.
+const notAsked = Object.fromEntries(
+  Object.keys(sonarjs.configs.recommended.rules)
+    .filter((rule) => /^sonarjs\/(?:deprecation$|aws-)/.test(rule))
+    .map((rule) => [rule, "off"]),
+);
 
 const limits = {
   "no-console": "error",
@@ -95,6 +105,7 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
   sonarjs.configs.recommended,
+  { rules: notAsked },
   comments.recommended,
   {
     files: ["**/*.ts"],

@@ -21,6 +21,7 @@
     "deadcode": "knip",
     "duplicates": "jscpd packages",
     "check:borders:server": "depcruise packages/server/src packages/server/bin --config .dependency-cruiser.cjs",
+    "lint:files": "eslint --config eslint.config.mjs --max-warnings 0 --no-warn-ignored",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:docs": "software-factory check-docs",

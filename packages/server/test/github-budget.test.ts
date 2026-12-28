@@ -72,6 +72,19 @@ test("waiting for the limit: GitHub's word, else the last reading's, else a quar
   assert.ok(told instanceof OverLimit);
   assert.equal(told.until?.toISOString(), "2026-01-01T10:40:00.000Z");
 
+  // Too few points left for the question: as good as none.
+  const few = countingCli(() => ({
+    resources: {
+      core: { limit: 5000, remaining: 4000, reset: reset - 600 },
+      graphql: { limit: 5000, remaining: 12, reset },
+    },
+  }));
+  const soon = await withReset(few.cli, new OverLimit("x"), null, now);
+  assert.equal(
+    (soon as OverLimit).until?.toISOString(),
+    "2026-01-01T10:40:00.000Z",
+  );
+
   const unsaid = countingCli(() => ({
     resources: { graphql: { remaining: 9 } },
   }));

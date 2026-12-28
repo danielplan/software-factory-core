@@ -12,7 +12,10 @@ its change and leaves the rest to All tests:
 - `software-factory verify --near` picks the test files that import a changed
   file (also through a file that passes it on, for what they use), else those one import
   further, and the changed tests. It runs them with each product's `testFile`
-  command (or its package's `test` script), then types and lint. Named files
+  command (or its package's `test` script), then the types, and lint and
+  format of the changed files alone: linting a whole project takes minutes.
+  Lint of single files works with ESLint, or with a `lint:files` script in
+  the package; with another linter the whole product is linted. Named files
   run instead of the picked ones, which is the way for a product whose imports
   cannot be followed.
 - `software-factory verify --long` runs every check apart, for when Bolt has a

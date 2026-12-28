@@ -13,7 +13,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { post, type ProductView } from "@/api/client";
-import { useFactoryState } from "@/api/live";
+import { useStateRead } from "@/api/live";
 import { Topic } from "@/components/settings-card";
 import { Button } from "@/components/ui/button";
 
@@ -128,7 +128,7 @@ function SetupCard({
 // saved; the saved one is never shown.
 export function ProductKeys() {
   const t = useTranslation().t;
-  const { state } = useFactoryState();
+  const state = useStateRead();
   const [open, setOpen] = useState<Open | null>(null);
   const products = state?.mode === "factory" ? state.products : [];
   const keys = products.flatMap((product) =>

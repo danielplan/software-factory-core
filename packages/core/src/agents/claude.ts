@@ -1,17 +1,13 @@
 // How the factory runs Claude Code unattended in a working copy: the
 // settings of one run (one turn of a conversation) for any agent.
 
-import { statSync } from "node:fs";
 import { extname, join } from "node:path";
 
 import type { ClaudeResult } from "./events.ts";
 import { instructionsFile } from "./instructions-file.ts";
-import {
-  type OwnShell,
-  shellFolders,
-  shellLimits,
-  shellScript,
-} from "./own-shell.ts";
+import { FREE, hiddenRules, shellSettings } from "./claude-shell.ts";
+import { autoModeFor, REFUSED_NOTE } from "./own-folder.ts";
+import type { OwnShell } from "./own-shell.ts";
 
 // What no agent may do. The factory's programs own every GitHub write, so it
 // may not push or use gh.
@@ -29,21 +25,17 @@ const DISALLOWED = [
   // trial-values.ts): the products read them, no agent does.
   "Read(~/.software-factory/trying/**)",
 ];
-// An agent asleep sees neither an early finish nor a failure, and one spent
-// most of an hour so (#775); the guides say how to wait instead. This also
-// covers `sleep` in a loop or behind `;`, not one inside `sh -c`. Not for an
-// agent with a shell of its own, which waits as any developer does.
-const NO_SLEEPING = [
-  "Bash(sleep *)",
-  "PowerShell(sleep *)",
-  "PowerShell(Start-Sleep *)",
-];
 const READ_ONLY = ["Edit", "Write", "MultiEdit", "NotebookEdit"];
 
 // What every agent may run without Claude Code's auto mode judging it:
 // reading the board's cards, which its guides ask for. Its judge refused a
 // card read chained to reading a skill page (#348).
+// And short pauses (the hook, command-guard.ts, refuses long ones), so the
+// judge never stops one.
 const ALLOWED = [
+  "Bash(sleep *)",
+  "PowerShell(sleep *)",
+  "PowerShell(Start-Sleep *)",
   "Bash(npx software-factory card show *)",
   "Bash(npx software-factory card list)",
   "Bash(npx software-factory card list *)",
@@ -138,6 +130,9 @@ export type RunOptions = {
   // A shell of its own (own-shell.ts): every command and web page without
   // being judged, inside limits the computer holds.
   shell?: OwnShell;
+  // The folder that is the agent's own to work in (its copy): auto mode and
+  // the agent are told so (own-folder.ts).
+  ownFolder?: string;
   // Codex only: run without its workspace or network sandbox, from cwd.
   codexFullAccess?: boolean;
 };
@@ -164,7 +159,7 @@ export function claudeArgs(options: RunOptions, input = false): string[] {
   if (options.mcp)
     args.push(...mcpArgs([options.mcp, ...(options.alsoMcp ?? [])]));
   if (options.editFolder) args.push("--add-dir", options.editFolder);
-  const settings = hookSettings(options);
+  const settings = sessionSettings(options);
   if (settings) args.push("--settings", settings);
   args.push(...conversationArgs(options));
   // The prompt arrives on standard input, so the tool lists can come last.
@@ -178,11 +173,14 @@ function conversationArgs(options: RunOptions): string[] {
   const args: string[] = [];
   if (options.onText) args.push("--include-partial-messages");
   // Through a file: on Windows they would make the command too long.
-  if (options.instructions)
-    args.push(
-      "--append-system-prompt-file",
-      instructionsFile(options.instructions),
-    );
+  const instructions = [
+    options.instructions,
+    options.ownFolder ? REFUSED_NOTE : undefined,
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+  if (instructions)
+    args.push("--append-system-prompt-file", instructionsFile(instructions));
   if (options.session)
     args.push(
       options.session.resume ? "--resume" : "--session-id",
@@ -241,21 +239,13 @@ function mcpArgs(servers: Mcp[]) {
 function disallowedFor(options: RunOptions): string[] {
   const deny = [
     ...DISALLOWED,
-    ...(options.shell ? hiddenRules(options.shell) : NO_SLEEPING),
+    ...(options.shell ? hiddenRules(options.shell) : []),
     ...(options.deny ?? []),
   ];
   if (!options.readOnly) return deny;
   if (guards(options)) return [...deny, "NotebookEdit"];
   if (!options.editFolder) return [...deny, ...READ_ONLY];
   return [...deny, "NotebookEdit", `Edit(/${options.cwd}/**)`];
-}
-
-// What a shell of its own does not have, Claude Code's reading tools (which
-// run outside it) do not read either.
-function hiddenRules(shell: OwnShell): string[] {
-  return shellLimits(shell).hidden.map(
-    (path) => `Read(/${path}${statSync(path).isDirectory() ? "/**" : ""})`,
-  );
 }
 
 // An agent that only reads, but writes some places in its copy. With a shell
@@ -296,9 +286,25 @@ export function pictureHook(options: RunOptions) {
     : null;
 }
 
-// Claude Code's hooks for the run: what keeps a reading agent's writing to
-// its places (write-guard.ts), and what holds a picture back.
-function hookSettings(options: RunOptions): string | null {
+// What Claude Code is given besides: its hooks, and, for an agent with a
+// folder of its own, what auto mode should know about it.
+function sessionSettings(options: RunOptions): string | null {
+  const hooks = hooksOf(options);
+  const autoMode = options.ownFolder
+    ? autoModeFor(options.ownFolder, options.env?.FACTORY_CHECK_RESTART_URL)
+    : null;
+  if (!hooks && !autoMode) return null;
+  return JSON.stringify({
+    ...(options.shell ? { env: shellSettings(options.shell) } : {}),
+    ...(hooks ? { hooks } : {}),
+    ...(autoMode ? { autoMode } : {}),
+  });
+}
+
+// Claude Code's hooks for the run: what judges a shell command
+// (command-guard.ts), what keeps a reading agent's writing to its places
+// (write-guard.ts), and what holds a picture back.
+function hooksOf(options: RunOptions) {
   const { writable = [], editFolder, afterWrite } = options;
   const places = [...writable, ...(editFolder ? [editFolder] : [])];
   const picture = pictureHook(options);
@@ -308,46 +314,34 @@ function hookSettings(options: RunOptions): string | null {
     ...(picture
       ? [{ matcher: "Read", hooks: [{ type: "command", ...picture }] }]
       : []),
+    ...(judged(options) ? [commandHook()] : []),
   ];
   const after =
     guards(options) && afterWrite
       ? [guardHook(["--after", afterWrite, ...writable])]
       : [];
   if (before.length === 0) return null;
-  return JSON.stringify({
-    // Every command goes through the script that holds the shell's limits.
-    ...(options.shell
-      ? {
-          env: {
-            CLAUDE_CODE_SHELL_PREFIX: shellScript(options.shell),
-            // Where the shell says which folder it is in, which it must write.
-            CLAUDE_CODE_TMPDIR: shellFolders(options.shell).tmp,
-          },
-        }
-      : {}),
-    hooks: {
-      PreToolUse: before,
-      ...(after.length > 0 ? { PostToolUse: after } : {}),
-    },
-  });
+  return {
+    PreToolUse: before,
+    ...(after.length > 0 ? { PostToolUse: after } : {}),
+  };
 }
 
-// The hook that lets a shell of its own run and read the web unjudged (what
-// is refused to it stays refused).
-const FREE = {
-  matcher: "Bash|Read|Grep|Glob|WebSearch|WebFetch",
-  hooks: [
-    {
-      type: "command",
-      command: `echo '${JSON.stringify({
-        hookSpecificOutput: {
-          hookEventName: "PreToolUse",
-          permissionDecision: "allow",
-        },
-      })}'`,
-    },
-  ],
-};
+// Whether its shell commands are judged before they run. Not a shell of its
+// own: no command there is refused by its form, and its limits keep it from
+// the containers.
+function judged({ shell, tools }: RunOptions): boolean {
+  if (shell) return false;
+  return !tools || tools.some((tool) => /^(Bash|PowerShell)$/.test(tool));
+}
+
+// The hook before a shell command.
+function commandHook() {
+  return {
+    matcher: "Bash|PowerShell",
+    hooks: [{ type: "command", command: hookCommand("command-guard", []) }],
+  };
+}
 
 // The hook that keeps its writing to those places.
 function guardHook(words: string[]) {

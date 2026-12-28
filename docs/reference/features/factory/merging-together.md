@@ -8,16 +8,16 @@ When more than one card waits to be merged, they go as one group: the newest
 main, then each card in the line's order, then all tests once. Each says
 "Running all tests, together with #12 and #14".
 
-| What happens                               | What follows                                                                                     |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| All tests pass                             | Main moves straight to the tested state, never only part of a group. Every card is Done.         |
-| Tests are red                              | The group is dissolved. Each card says "Red together with #12 and #14, now tested alone".        |
-| A card clashes with main                   | It is settled on its own branch first.                                                           |
-| A card clashes with an earlier one of them | It goes in a later round.                                                                        |
-| You press **Stop** on one                  | It is taken out, and the others start again without it.                                          |
-| Main moves before they are merged          | They are put together again from the newest main, three times at most, then they wait in Review. |
-| GitHub is not ready to merge them yet      | Each says "Waiting for GitHub", for about two minutes; **Stop** works meanwhile.                 |
-| GitHub cannot merge them                   | Each card's run says why, and they go one by one.                                                |
+| What happens                               | What follows                                                                                      |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| All tests pass                             | Main moves straight to the tested state, never only part of a group. Every card is Done.          |
+| Tests are red                              | The group is dissolved. Each card says "Red together with #12 and #14, now tested alone".         |
+| A card clashes with main                   | The others go first. Then it is settled on its own branch, and it lets others go first only once. |
+| A card clashes with an earlier one of them | It goes in a later round.                                                                         |
+| You press **Stop** on one                  | It is taken out, and the others start again without it.                                           |
+| Main moves before they are merged          | They are put together again from the newest main, three times at most, then they wait in Review.  |
+| GitHub is not ready to merge them yet      | Each says "Waiting for GitHub", for about two minutes; **Stop** works meanwhile.                  |
+| GitHub cannot merge them                   | Each card's run says why, and they go one by one.                                                 |
 
 No agent fixes a group. A card that joins the line meanwhile waits for the next
 one, and a **Resolve** never joins. A restart goes on with the same cards, and

@@ -47,8 +47,9 @@ export async function runGroup(
   const numbers = jobs.map((job) => job.number);
   // Cards that are gone, merged or closed are through.
   const done = numbers.filter((n) => !cards.some((card) => card.number === n));
+  const waited = jobs.filter((job) => job.later).map((job) => job.number);
   const group = new Group(parts, on, done);
-  return await group.run(cards);
+  return await group.run(cards, waited);
 }
 
 class Group {
@@ -56,6 +57,8 @@ class Group {
   private readonly on: MergeWatch;
   // The cards through: merged, stuck with a question, or nothing to merge.
   private readonly done: number[];
+  // Those that clash and let the others go first.
+  private later: number[] = [];
   private readonly records = new GroupRecords();
 
   constructor(parts: MergeParts, on: MergeWatch, done: number[]) {
@@ -64,7 +67,8 @@ class Group {
     this.done = done;
   }
 
-  async run(cards: BoardCard[]): Promise<GroupRan> {
+  // `waited`: those that let others go first before.
+  async run(cards: BoardCard[], waited: number[]): Promise<GroupRan> {
     let members = cards;
     try {
       members = await openOnly(this.parts, cards, this.done);
@@ -74,9 +78,11 @@ class Group {
       const settled = await settleClashes(this.parts, this.on, {
         members,
         done: this.done,
+        waited,
       });
       if ("retryAt" in settled) return { done: this.done, ...settled };
       members = settled.members;
+      this.later = settled.later;
       if (members.length < 2) return this.alone(members);
       return await this.claimed(members);
     } catch (error) {
@@ -90,6 +96,7 @@ class Group {
     return {
       done: this.done,
       alone: members.map((card) => card.number),
+      later: this.later,
       ...(red ? { red } : {}),
     };
   }
@@ -292,7 +299,7 @@ class Group {
       return this.alone(tested);
     }
     await this.finished(copy, base, combined, urls);
-    return { done: this.done };
+    return { done: this.done, later: this.later };
   }
 
   private async finished(

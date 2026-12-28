@@ -59,6 +59,12 @@
   "closed": "La finestra della fabbrica sembra chiusa. Riavviala con software-factory.",
   "opening": "Apro la fabbrica…",
   "updating": "Aggiornamento in corso…",
+  "connect": {
+    "text": "Questo browser può guardare Kobble, ma non ancora premere i suoi pulsanti.",
+    "opened": "Kobble si apre nel tuo browser. Se è lo stesso browser, poi funziona anche questa scheda.",
+    "command": "Kobble non può aprire un browser lì. Esegui {{command}} nel progetto su quel computer e apri qui il suo link.",
+    "button": "Collega"
+  },
   "stale": {
     "text": "Kobble è stato aggiornato.",
     "reload": "Ricarica"

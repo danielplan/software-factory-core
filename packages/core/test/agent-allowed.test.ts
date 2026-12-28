@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 import { claudeArgs, resultOf } from "../src/index.ts";
@@ -83,15 +84,45 @@ test("no agent reads what the owner set up for trying", () => {
     );
 });
 
-test("no agent waits with sleep, whether it writes or only reads", () => {
+test("every agent with a shell has its commands judged, and short pauses are not refused", () => {
   for (const readOnly of [true, false]) {
-    const disallowed = valuesOf(
-      claudeArgs({ ...base, readOnly }),
-      "--disallowedTools",
+    const args = claudeArgs({ ...base, readOnly });
+    assert.ok(
+      !valuesOf(args, "--disallowedTools").some((rule) => /sleep/i.test(rule)),
     );
-    assert.ok(disallowed.includes("Bash(sleep *)"));
-    assert.ok(disallowed.includes("PowerShell(Start-Sleep *)"));
+    assert.ok(valuesOf(args, "--allowedTools").includes("Bash(sleep *)"));
+    assert.match(args[args.indexOf("--settings") + 1] ?? "", /command-guard/);
   }
+});
+
+test("auto mode hears which folder is the agent's own and how it restarts a product, and keeps its own rules", () => {
+  const args = claudeArgs({
+    ...base,
+    readOnly: false,
+    ownFolder: "/copies/card-7",
+    env: { FACTORY_CHECK_RESTART_URL: "http://127.0.0.1:1234" },
+  });
+  const { autoMode } = JSON.parse(
+    args[args.indexOf("--settings") + 1] ?? "",
+  ) as {
+    autoMode: { environment: string[]; allow: string[] };
+  };
+  for (const list of [autoMode.environment, autoMode.allow]) {
+    assert.equal(list[0], "$defaults");
+    assert.match(list.join("\n"), /\/copies\/card-7/);
+    assert.match(list.join("\n"), /127\.0\.0\.1:1234/);
+  }
+  const told = readFileSync(
+    args[args.indexOf("--append-system-prompt-file") + 1] ?? "",
+    "utf8",
+  );
+  assert.match(told, /what to do instead/i);
+  assert.match(told, /test_database/);
+});
+
+test("an agent with no folder of its own gets no leave from auto mode", () => {
+  const args = claudeArgs({ ...base, readOnly: true });
+  assert.ok(!args.join(" ").includes("autoMode"));
 });
 
 test("what its permissions refused comes with the result: the tool and the path", () => {

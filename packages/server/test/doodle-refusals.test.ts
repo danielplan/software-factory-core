@@ -96,14 +96,15 @@ test("with a shell of its own any other refusal is filed, also reading the proje
   assert.equal(filed.length, others.length);
 });
 
-test("where the shell's limits cannot be held, a command naming the product's folder and a sleep are refused on purpose", () => {
+test("where the shell's limits cannot be held, a command naming the product's folder and a long pause are refused on purpose", () => {
   const { filed, signals } = plug();
   const file = fileRefusals(() => signals, project, undefined, false);
   file("X-1", [
     { tool: "Bash", path: `cd ${project}/packages/server/src && wc -l a.ts` },
     { tool: "Bash", path: `ls ${project}` },
-    { tool: "Bash", path: "npm run dev & sleep 5; curl localhost" },
-    { tool: "Bash", path: "for i in 1 2; do sleep 1; done" },
+    { tool: "Bash", path: "sleep 30" },
+    { tool: "Bash", path: "npm run dev & sleep 50; curl localhost" },
+    { tool: "Bash", path: "for i in 1 2; do sleep 9; done" },
   ]);
   assert.deepEqual(filed, []);
   file("X-1", [{ tool: "Bash", path: `ls ${project}-prototypes/X-1` }]);

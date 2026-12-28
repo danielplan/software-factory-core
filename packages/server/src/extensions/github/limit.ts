@@ -25,7 +25,10 @@ export async function limited<T>(
 export const WAIT_UNSAID_MS = 15 * 60_000;
 
 type Limits = {
-  resources?: Record<string, { remaining?: number; reset?: number }>;
+  resources?: Record<
+    string,
+    { limit?: number; remaining?: number; reset?: number }
+  >;
 };
 
 export async function withReset(
@@ -44,6 +47,10 @@ export async function withReset(
   return new OverLimit(error.message, until);
 }
 
+// Refused with this share left counts as used up: one question costs many
+// points, and the last few are not enough for it.
+const USED_UP = 0.02;
+
 // The latest time a used-up limit fills up again, as GitHub's rate_limit
 // answer says; null when none is used up or it did not answer.
 async function resetSaid(cli: Cli): Promise<Date | null> {
@@ -56,7 +63,12 @@ async function resetSaid(cli: Cli): Promise<Date | null> {
     return null;
   }
   const resets = Object.values(limits.resources ?? {})
-    .filter((one) => one.remaining === 0 && typeof one.reset === "number")
+    .filter(
+      ({ limit = 0, remaining, reset }) =>
+        remaining !== undefined &&
+        remaining <= limit * USED_UP &&
+        reset !== undefined,
+    )
     .map((one) => (one.reset ?? 0) * 1000);
   return resets.length > 0 ? new Date(Math.max(...resets)) : null;
 }

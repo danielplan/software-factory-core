@@ -206,6 +206,7 @@ function runIn(
       .filter(Boolean)
       .join("\n\n"),
     readOnly: false,
+    ownFolder: options.copy.path,
     session: { id, resume },
     once: true,
     timeLimitMs: options.timeLimitMs,

@@ -124,6 +124,8 @@ test("where the computer can hold the limits, Doodle gets a shell of its own, wi
   );
   assert.match(given.shell?.env.NODE_OPTIONS ?? "", /outside\/guard\./);
   assert.equal(given.allow, undefined);
+  // Nothing is refused there, so it is not told what is.
+  assert.equal(given.ownFolder, undefined);
   assert.ok(given.deny?.every((rule) => rule.includes(".env")));
   const args = claudeArgs({
     ...given,

@@ -77,6 +77,13 @@ test("the project and other copies are read, its own copy and branches written, 
     join(project, ".git/objects/info"),
   ]);
   assert.ok(limits.hidden.includes(join(project, ".env")));
+  // The page's key, and the browser that keeps it (issue #1221).
+  const home = join(at, "owner");
+  for (const folder of [".kobble", ".mozilla"])
+    mkdirSync(join(home, folder), { recursive: true });
+  const { hidden } = shellLimits(shell, home);
+  assert.ok(hidden.includes(join(home, ".kobble")));
+  assert.ok(hidden.includes(join(home, ".mozilla")));
   const env = shellEnv(shell, "/tmp");
   assert.equal(env.GH_TOKEN, "kobble-may-not");
   assert.equal(env.FACTORY_OUTSIDE, "made-up");
@@ -102,7 +109,10 @@ test("Claude Code gets every command through the script, unjudged, and may wait;
   const refused = args.slice(args.indexOf("--disallowedTools") + 1);
   assert.ok(!refused.includes("Bash(sleep *)"));
   assert.ok(!refused.some((rule) => rule.startsWith(`Edit(/${project}`)));
-  assert.ok(claudeArgs(run).includes("Bash(sleep *)"));
+  // No command there is refused by its form; without the shell, long pauses
+  // and database containers are (command-guard.ts).
+  assert.ok(!args.join(" ").includes("command-guard"));
+  assert.match(claudeArgs(run).join(" "), /command-guard/);
   // The reading tools run outside the shell: they are refused what it hides.
   assert.ok(refused.includes(`Read(/${join(project, ".env")})`));
   assert.ok(refused.includes(`Read(/${join(at, "home", "trying")}/**)`));

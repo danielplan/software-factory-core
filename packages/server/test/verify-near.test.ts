@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
@@ -11,6 +17,13 @@ import { verifyNear } from "../src/verify-near.ts";
 import { factoryWithProducts } from "./products-stage.ts";
 
 // `software-factory verify --near` and `--long`: what a card's builder runs.
+
+// The ESLint a project has.
+function installed(project: string, version: string) {
+  const folder = join(project, "node_modules", "eslint");
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(join(folder, "package.json"), JSON.stringify({ version }));
+}
 
 async function branched() {
   const { project, app } = factoryWithProducts();
@@ -33,6 +46,7 @@ async function branched() {
     }),
   );
   mkdirSync(join(app, "e2e"));
+  installed(project, "9.1.0");
   write("app/price.ts", "export const price = 1;\n");
   write("app/price.test.ts", `import "./price.ts";\n`);
   write("app/e2e/price.spec.ts", `import "../price.ts";\n`);
@@ -47,6 +61,7 @@ async function branched() {
       "user.email=t@t",
       ...args,
     ]);
+  write(".gitignore", "node_modules\n");
   await run("git", ["init", "--quiet", "-b", "main", project]);
   await git("add", ".");
   await git("commit", "--quiet", "-m", "start");
@@ -77,9 +92,47 @@ test("--near runs the tests that import what changed, with types and lint", asyn
   assert.deepEqual(found.ran, [
     `run "${join(app, "price.test.ts")}"`,
     "npm run typecheck",
-    "npm run lint",
+    `npx --no-install eslint --no-warn-ignored "${join(app, "price.ts")}"`,
   ]);
   assert.equal(near(project, [], false).code, 1);
+});
+
+test("--near lints and formats only the changed files, where it knows how", async () => {
+  const { project, app, write } = await branched();
+  const scripts = (own: Record<string, string>) => {
+    writeFileSync(join(app, "package.json"), JSON.stringify({ scripts: own }));
+  };
+  write("app/price.ts", "export const price = 2;\n");
+  scripts({
+    lint: "eslint . --max-warnings=0 && depcruise src",
+    "format:check": "prettier --check src *.json",
+  });
+  // Those now: the package.json itself is one.
+  const files = `"${join(app, "package.json")}" "${join(app, "price.ts")}"`;
+  assert.deepEqual(near(project).ran.slice(1), [
+    `npx --no-install eslint --no-warn-ignored --max-warnings=0 ${files}`,
+    `npx --no-install prettier --check --ignore-unknown ${files}`,
+  ]);
+  scripts({ lint: "node lint.mjs", "lint:files": "eslint" });
+  assert.deepEqual(near(project).ran.slice(1), [
+    `npm run lint:files -- ${files}`,
+  ]);
+  scripts({ lint: "oxlint src" });
+  assert.deepEqual(near(project).ran.slice(1), ["npm run lint"]);
+  scripts({ lint: "cross-env CI=1 eslint src" });
+  assert.match(near(project).ran[1] ?? "", /eslint --no-warn-ignored "/);
+  installed(project, "8.57.0");
+  assert.deepEqual(near(project).ran.slice(1), ["npm run lint"]);
+});
+
+test("--near goes on when a changed file was moved away", async () => {
+  const { project, app, write } = await branched();
+  renameSync(join(app, "price.ts"), join(app, "cost.ts"));
+  write("app/price.test.ts", `import "./cost.ts";\n`);
+  await run("git", ["-C", project, "add", "-A"]);
+  const found = near(project);
+  assert.equal(found.code, 0);
+  assert.equal(found.ran[0], `run "${join(app, "price.test.ts")}"`);
 });
 
 test("--near runs what is named, and says when nothing imports the change", async () => {
@@ -107,6 +160,14 @@ test("without a testFile command, the package's own test script gets them", asyn
   );
   assert.deepEqual(near(project, ["app/price.test.ts"]).ran, [
     `npm test -- "${join(app, "price.test.ts")}"`,
+  ]);
+  // Several commands in one script: the files would reach only the last.
+  writeFileSync(
+    join(app, "package.json"),
+    JSON.stringify({ scripts: { test: "vitest run && node more.mjs" } }),
+  );
+  assert.deepEqual(near(project, ["app/price.test.ts"]).ran, [
+    `npx --no-install vitest run "${join(app, "price.test.ts")}"`,
   ]);
 });
 

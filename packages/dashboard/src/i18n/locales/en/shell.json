@@ -59,6 +59,12 @@
   "closed": "The factory's window seems closed. Start it again with software-factory.",
   "opening": "Opening the factory…",
   "updating": "Updating…",
+  "connect": {
+    "text": "This browser can look at Kobble, but not press its buttons yet.",
+    "opened": "Kobble opens in your browser. This tab then works too, if it is the same browser.",
+    "command": "Kobble can't open a browser there. Run {{command}} in the project on that computer and open its link here.",
+    "button": "Connect"
+  },
   "stale": {
     "text": "Kobble was updated.",
     "reload": "Reload"

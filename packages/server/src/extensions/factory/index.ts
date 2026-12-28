@@ -41,6 +41,7 @@ import { weekPlug } from "./week-kept.ts";
 import { historyRoutes } from "./history-routes.ts";
 import { thisComputersPhones } from "./phone/phones.ts";
 import { TryIts } from "./try-it/run.ts";
+import { startAll, stopAll } from "./start-stop.ts";
 import { tryingIn } from "./try-it/trying.ts";
 
 export const extension = defineExtension({
@@ -159,13 +160,10 @@ export function serve(host: Host): Served {
       work.listenAt(base);
     },
     start: () => {
-      following.start();
-      lookingBack.start();
+      startAll(following, lookingBack);
     },
     stop: () => {
-      lookingBack.stop();
-      following.stop();
-      void tries.stopAll().then(() => thisComputersPhones().closeAll());
+      stopAll(tries, lookingBack, following);
     },
   };
 }

@@ -49,6 +49,7 @@ Every kind of event and its words are in
   again, given up, cut off;
 - an agent's session begun and ended, with its exit code;
 - merges and releases, with their steps;
+- a test database started for an agent, removed (and why), or none possible;
 - Bolt switched on or off and from where, and a hold;
 - what was refused, and errors passed over.
 

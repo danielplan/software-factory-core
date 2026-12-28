@@ -179,6 +179,20 @@ function envFiles(folder: string): string[] {
     .map((file) => join(folder, file));
 }
 
+// Where browsers on Linux keep what pages store, installed any of three ways.
+const BROWSERS = [
+  ".config/google-chrome",
+  ".config/chromium",
+  ".config/BraveSoftware",
+  ".config/microsoft-edge",
+  ".config/vivaldi",
+  ".config/opera",
+  ".mozilla",
+  "snap/chromium",
+  "snap/firefox",
+  ".var/app",
+];
+
 // The test accounts' keys, the factory's own tokens, and what signs in.
 function secrets(project: string, home: string): string[] {
   const settings = join(project, "factory", "settings");
@@ -190,6 +204,10 @@ function secrets(project: string, home: string): string[] {
     ]),
     join(settings, "owner-token"),
     join(settings, "app-token"),
+    // The keys that press the page's buttons, and the browsers that keep one
+    // (issue #1221).
+    join(home, ".kobble"),
+    ...BROWSERS.map((folder) => join(home, folder)),
     join(home, ".ssh"),
     join(home, ".gnupg"),
     join(home, ".config", "gh"),

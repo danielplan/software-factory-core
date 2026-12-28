@@ -124,14 +124,16 @@ test("two that clash with each other: the later one is settled in the next round
   assert.ok(stage.trees.includes(merged), "main holds tested code");
 });
 
-test("one that clashes with main is settled before the group is tested", async () => {
+test("one that clashes with main lets the others go first, then is settled", async () => {
   const stage = await waiting();
   await mainMoves(stage.folder, "app/HELLO-3.md", "Main's own");
   await through(stage);
 
   assert.deepEqual(stages(stage), ["done", "done", "done", "done"]);
-  // Card 2 (again, main having moved), then one run for the three.
-  assert.equal(stage.trees.length, 3);
+  // Card 2, twice as main moved, the two that fit, then card 3.
+  assert.equal(stage.trees.length, 4);
+  assert.match(lastOf(stage.kept.get(4)), /Tested together with #5/);
+  assert.doesNotMatch(lastOf(stage.kept.get(3)), /Tested together/);
 });
 
 test("Stop on one in the middle: the others start again without it", async () => {

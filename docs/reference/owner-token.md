@@ -23,7 +23,9 @@ Authorization: Bearer <token>
 
 With it, a `POST` under `/api/` from this computer (`localhost`,
 `127.0.0.1`) is answered as if the page pressed it. The app token, a wrong
-token or another computer gets 403, as any page but the factory's does.
+token or another computer gets 403, as every request does that is not from
+the factory's page in a [connected
+browser](features/everywhere/connected-browsers.md).
 `GET` reads the same as the page reads. Preparing or sending a release
 (`/api/releases…`, `/api/updates/prepare-release`) stays the page's: 403
 even with the owner token.
@@ -35,8 +37,9 @@ needs, with the owner token, and reads the answers out in lines
 (`software-factory kobble help`): `explorations`, `explore <title> [--idea
 <text>]` (a new exploration, and Doodle begins on it), `show <X-n> [--all]`,
 `say <X-n> <text>`, `wait <X-n> [--seconds <n>]` (until Doodle has
-answered), `hand-off <X-n>`, `board [--all]` and `answer <card> <text>` (on
-a card the builder is stuck on). It finds the running factory by
+answered), `hand-off <X-n>`, `board [--all]`, `answer <card> <text>` (on a
+card the builder is stuck on) and `page` (a link that [lets a browser
+in](features/everywhere/connected-browsers.md)). It finds the running factory by
 `factory/settings/running.json`, which the factory writes once it listens
 (its port and process) and removes when it stops; `--port` overrides it.
 

@@ -2,7 +2,6 @@
 // started (see command.ts and ../src/supervisor.ts): Kobble for the projects
 // on the list, or one project's factory alone (--headless).
 
-import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -16,7 +15,10 @@ import {
   projectOf,
 } from "@software-factory/core";
 
+import { openInBrowser } from "../src/app/open-browser.ts";
+import { addressWithTicket, pageDoor } from "../src/app/page-door.ts";
 import { deviceAddress, lanKey } from "../src/app/reach.ts";
+import { isTrial } from "../src/feedback/trial-board.ts";
 import type { RestartReason } from "../src/updates/restarts.ts";
 import { startHub, type StartedHub } from "../src/app/hub/start.ts";
 import { startFactory, type StartedFactory } from "../src/app/start.ts";
@@ -32,12 +34,6 @@ import { endForRestart, endWithSupervisor, RUN_ID } from "../src/supervisor.ts";
 // lists of every project, by project id, as JSON.
 const RESUME = "SOFTWARE_FACTORY_RESUME";
 const RESUME_PROJECTS = "SOFTWARE_FACTORY_RESUME_PROJECTS";
-
-// The command that opens an address in the default browser.
-const OPENER: Partial<Record<NodeJS.Platform, string>> = {
-  darwin: "open",
-  win32: "explorer",
-};
 
 // Read once and taken away: nothing this process starts is told them.
 const toldOnce = (name: string) => {
@@ -72,7 +68,14 @@ const port = Number(values.port);
 const headless = values.headless;
 const project = projectFrom(positionals, headless);
 const local = values.local || headless;
-const reach = { lan: !local, key: local ? "" : lanKey() };
+// Only a browser the owner let in presses the buttons. A Kobble that is only
+// tried has nothing to protect, and the agents that try it press there.
+const door = isTrial() ? undefined : pageDoor();
+const reach = {
+  lan: !local,
+  key: local ? "" : lanKey(),
+  ...(door ? { door } : {}),
+};
 const only = values.extensions
   ?.split(",")
   .map((id) => id.trim())
@@ -165,7 +168,10 @@ async function startForAll(): Promise<void> {
   if (onDevices && process.stdout.isTTY)
     toWindow(`On your iPad or phone, on this network: ${onDevices}`);
   waitForEnd();
-  if (!values["no-open"]) openInBrowser(result.address);
+  if (!values["no-open"])
+    void openInBrowser(
+      door ? addressWithTicket(result.address, door) : result.address,
+    );
 }
 
 let stopping: Promise<void> | null = null;
@@ -231,9 +237,4 @@ async function again(
   await stopAll(why);
   await endForRestart(env, why);
   process.exit(0);
-}
-
-function openInBrowser(url: string): void {
-  const command = OPENER[process.platform] ?? "xdg-open";
-  spawn(command, [url], { stdio: "ignore", detached: true }).unref();
 }

@@ -15,6 +15,7 @@ export type TurnRights = Pick<
   | "alsoMcp"
   | "editFolder"
   | "shell"
+  | "ownFolder"
   | "writable"
   | "afterWrite"
   | "model"

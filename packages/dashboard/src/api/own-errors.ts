@@ -4,6 +4,7 @@
 // and then counted, so it floods neither Signals nor the page.
 
 import { CORE_VERSION } from "../../../core/src/version.ts";
+import { pageHeader } from "./page-key.ts";
 import { currentProject, inProject } from "./project.ts";
 
 export type Where = "page" | "card" | "sketch";
@@ -23,10 +24,7 @@ function send(
   // Not through `post`: a report that fails must not be an error itself.
   void fetch(inProject("/api/kobble/own-error", project), {
     method: "POST",
-    headers: {
-      "content-type": "application/json",
-      "x-software-factory": "1",
-    },
+    headers: { "content-type": "application/json", ...pageHeader() },
     body: JSON.stringify({ ...report, version: CORE_VERSION }),
   }).catch(() => {});
 }

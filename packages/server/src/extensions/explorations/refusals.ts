@@ -6,9 +6,14 @@
 // one of Doodle's protections working is not a bug and is not filed: a push or
 // `gh`, a `.env` file, a change to the product's own files (turn-prompt.ts,
 // `rightsFor`). Where the computer cannot hold a shell's limits, also a
-// command naming the product's main folder and a `sleep`.
+// command naming the product's main folder, a long pause or a database
+// container (refused to every agent there, command-rules.ts).
 
-import { type Refusal, shellHolds } from "@software-factory/core";
+import {
+  type Refusal,
+  refusedCommand,
+  shellHolds,
+} from "@software-factory/core";
 
 import type { SignalsPlug } from "../../plugs/signals.ts";
 
@@ -22,24 +27,23 @@ function isExpected(
   if (SECRET_FILE.test(path)) return true;
   if (tool === "Edit" || tool === "Write")
     return path.startsWith(`${project}/`);
-  if (tool !== "Bash") return false;
+  if (tool !== "Bash" && tool !== "PowerShell") return false;
   if (PUSH.test(path) || GH.test(path)) return true;
   return (
     !holds &&
     (path.includes(`${project}/`) ||
       path.includes(`${project} `) ||
       path.endsWith(project) ||
-      SLEEP.test(path))
+      refusedCommand(path, tool === "PowerShell") !== null)
   );
 }
 
 // A `.env` file, after a space, a slash, a quote or `=`, or first (never
-// `process.env`); `git push`, also as `git -C <folder> push`; and `gh` and
-// `sleep` as commands of their own, also behind `;`, `&` or `do`.
+// `process.env`); `git push`, also as `git -C <folder> push`; and `gh` as a
+// command of its own, also behind `;`, `&` or `do`.
 const SECRET_FILE = /(^|[\s/"'=])\.env/;
 const PUSH = /(^|[\s;&|])git(\s+-C\s+\S+)?\s+push\b/;
 const GH = /(^|[;&|(\n]|\bdo )[ \t]*gh(\s|$)/;
-const SLEEP = /(^|[;&|(\n]|\bdo )[ \t]*sleep\s/;
 
 export function fileRefusals(
   signals: () => SignalsPlug | null,

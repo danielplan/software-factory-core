@@ -44,7 +44,52 @@ export type TryWith = { open: string; setUp: string };
 const TRY = /<!-- software-factory:try-it (\S+) -->/g;
 
 export const withoutTryMark = (text: string) =>
-  withoutUntried(text.replace(TRY, "").replace(PHONE_MARK, "")).trimEnd();
+  withoutUntestedDatabase(
+    withoutUntried(text.replace(TRY, "").replace(PHONE_MARK, "")),
+  ).trimEnd();
+
+// The factory's own line that the database part was not tested, because no
+// test database could be started (card 804).
+const NO_DATABASE = "<!-- software-factory:no-database -->";
+const NO_DATABASE_END = "<!-- /software-factory:no-database -->";
+
+function untestedDatabaseOn(text: string): string {
+  const from = text.indexOf(NO_DATABASE);
+  const to = text.indexOf(NO_DATABASE_END);
+  return from < 0 || to < from
+    ? ""
+    : text.slice(from, to + NO_DATABASE_END.length);
+}
+
+function withoutUntestedDatabase(text: string): string {
+  const section = untestedDatabaseOn(text);
+  if (!section) return text;
+  const [before = "", after = ""] = text.split(section);
+  return `${before.trimEnd()}${after}`;
+}
+
+// Put on the page when the step got no database, taken off when it got one.
+export function writeUntestedDatabase(
+  copy: string,
+  card: number,
+  problem: string | null,
+): void {
+  const text = pageText(copy, card);
+  const rest = withoutUntestedDatabase(text).trim();
+  if (!withoutTryMark(rest)) return;
+  const section = problem
+    ? `\n\n${NO_DATABASE}\n**The database part was not tested:** Kobble could not start a test database, because ${problem}.\n${NO_DATABASE_END}`
+    : "";
+  if (`${rest}${section}` !== text) writePage(copy, card, `${rest}${section}`);
+}
+
+// The agent's page, keeping the factory's line: the agent's words replace
+// its own, never that one.
+export function writeAgentPage(copy: string, card: number, words: string) {
+  const kept = untestedDatabaseOn(pageText(copy, card));
+  const own = withoutUntestedDatabase(words).trim();
+  writePage(copy, card, kept ? `${own}\n\n${kept}` : own);
+}
 
 // The factory's own part of the page: the changed products that were never
 // started while the card was tried (card 968).

@@ -173,6 +173,9 @@ function restartsFor(options: HubStart, home: string): Restarts | null {
   });
 }
 
+const doorOf = ({ reach }: HubStart) =>
+  reach?.door ? { door: reach.door } : {};
+
 // The projects' factories, each started the way an app that embeds one
 // project starts it, on a port only the hub reaches.
 function hostFor(options: HubStart, home: string, page: () => string) {
@@ -182,7 +185,8 @@ function hostFor(options: HubStart, home: string, page: () => string) {
       {
         project: project.folder,
         port: 0,
-        reach: THIS_COMPUTER,
+        // Its own port answers any program too, so it asks for the key as well.
+        reach: { ...THIS_COMPUTER, ...doorOf(options) },
         resume,
         ...options.factory,
       },

@@ -93,6 +93,8 @@ An extension alone reads and writes its own records.
 - **One way in** does not apply: no other package imports the server,
   except the page's types (below).
 
+[Test databases: Docker](../../docs/reference/features/factory/agent-permissions.md).
+
 ## Libraries
 
 | Job                              | Library                                               | Why                                                      |

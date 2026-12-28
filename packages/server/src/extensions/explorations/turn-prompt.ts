@@ -122,6 +122,9 @@ export function rightsFor(
     ...(holds
       ? { shell: ownShell(on, copies), deny: secrets }
       : {
+          // A shell of its own refuses nothing, so only here is Doodle told
+          // what is refused.
+          ownFolder: copies,
           allow: [
             ...BUILD_COMMANDS.map((command) => `Bash(${command} *)`),
             "Bash(./*)",

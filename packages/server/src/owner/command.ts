@@ -22,6 +22,7 @@ software-factory kobble wait <X-n> [--seconds <n>]
 software-factory kobble hand-off <X-n>       send it to be built at once
 software-factory kobble board [--all]        the cards not done (all with --all), stuck questions
 software-factory kobble answer <card> <text> the owner's answer on a card the builder is stuck on
+software-factory kobble page                 a link that lets a browser press the page's buttons; it works once
 software-factory kobble history [--card <n>] [--step <name>] [--reason <code>] [--since <date>] [--until <date>] [--limit <n>] [--offset <n>]
                                              the last 30 days of the builder's runs as JSON: runs, retries, why each
                                              waited or stopped, and counts of runs and cards per reason
@@ -156,6 +157,14 @@ const VERBS: Record<string, Verb | undefined> = {
     const text = needed(words.join(" "), "the answer");
     await kobble.press("/api/work/answer", { number: card, text });
     return [`Answered on #${String(card)}.`];
+  },
+  // For a computer without a screen, where the page cannot open the browser.
+  page: async (kobble) => {
+    const { address } = await kobble.press<{ address: string }>(
+      "/api/page/link",
+      {},
+    );
+    return [address, "It works once, for two minutes."];
   },
 };
 

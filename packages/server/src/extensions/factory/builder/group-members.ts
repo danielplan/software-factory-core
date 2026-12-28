@@ -59,14 +59,23 @@ export async function groupCopy({ options }: MergeParts, number: number) {
   return copy;
 }
 
-// Each card that clashes with main is settled on its own branch.
+// Each card that clashes with main is settled on its own branch. Settling
+// takes an agent minutes, so while others can go, it lets them go first
+// (`later`), once: `waited` are the ones that did.
 export async function settleClashes(
   parts: MergeParts,
   on: MergeWatch,
-  { members, done }: { members: BoardCard[]; done: number[] },
-): Promise<{ members: BoardCard[] } | { retryAt: Date; paused?: PauseReason }> {
+  {
+    members,
+    done,
+    waited,
+  }: { members: BoardCard[]; done: number[]; waited: number[] },
+): Promise<
+  | { members: BoardCard[]; later: number[] }
+  | { retryAt: Date; paused?: PauseReason }
+> {
   const last = members.at(-1);
-  if (!last) return { members };
+  if (!last) return { members, later: [] };
   const copy = await groupCopy(parts, last.number);
   const base = await parts.options.codeHost.baseBranch();
   await fetch(copy.path);
@@ -74,11 +83,15 @@ export async function settleClashes(
     if (on.stopped()) throw new Held("Merge");
   };
   const ready: BoardCard[] = [];
-  for (const card of members) {
-    if (!(await clashesWithMain(copy.path, base, card.number))) {
-      ready.push(card);
-      continue;
-    }
+  const clashing: BoardCard[] = [];
+  for (const card of members)
+    if (await clashesWithMain(copy.path, base, card.number))
+      clashing.push(card);
+    else ready.push(card);
+  const waits = (card: BoardCard) =>
+    ready.length > 0 && !waited.includes(card.number);
+  const later = clashing.filter(waits).map((card) => card.number);
+  for (const card of clashing.filter((one) => !later.includes(one.number))) {
     stopIfAsked();
     const job = { number: card.number, merge: true, settle: true };
     const ran = await runMerge(parts, job, card, {
@@ -99,5 +112,6 @@ export async function settleClashes(
     else done.push(card.number);
     stopIfAsked();
   }
-  return { members: ready };
+  // In the line's order again.
+  return { members: members.filter((one) => ready.includes(one)), later };
 }

@@ -171,6 +171,9 @@ function pushedFiles(from: string, shas: string[], since?: string): string[] {
       GIT,
       [
         "log",
+        // A merge too: without it git names no file for one, and a push of
+        // main brought in was not checked at all.
+        "-m",
         "--name-only",
         "--format=",
         sha,

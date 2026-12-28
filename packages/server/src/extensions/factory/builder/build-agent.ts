@@ -1,3 +1,7 @@
+import { join } from "node:path";
+
+import { FACTORY_FOLDER, loadFactory } from "@software-factory/core";
+
 import {
   cardExplorations,
   explorationFolder,
@@ -23,7 +27,9 @@ import type { BoardCard } from "./decide.ts";
 import type { StepNeeds } from "./step-needs.ts";
 import type { Holds } from "./holds.ts";
 import type { JobsOptions } from "./jobs-options.ts";
-import { type StepKind, startStepTools } from "./step-tools.ts";
+import { type Database, databaseOf } from "./database-kind.ts";
+import { writeUntestedDatabase } from "./page-file.ts";
+import { type StepKind, type StepTools, startStepTools } from "./step-tools.ts";
 import { tryItOf } from "./copy-stand-ins.ts";
 import { type BuildCopy, builderTurn } from "./turn.ts";
 
@@ -91,7 +97,10 @@ export async function buildAgent(
         browser: opened.browser ? browserMcp(opened.browser) : null,
         tools,
         phone: phone.mcp,
-        beforeCommit: phone.note,
+        beforeCommit: () => {
+          phone.note();
+          noteDatabase(copy.path, card.number, tools);
+        },
         env: {
           ...builderEnvOf(copy.path, options.available),
           ...turn.needs?.env,
@@ -108,9 +117,9 @@ export async function buildAgent(
   }
 }
 
-// The step's own tools (step-tools.ts), with what they may wait for.
+// The session's own tools (step-tools.ts), with what they may wait for.
 const toolsFor = (
-  options: JobsOptions,
+  { available, cards, wait }: JobsOptions,
   { step, card, needs }: AgentTurn,
   copy: string,
   opened: Awaited<ReturnType<typeof turnBrowser>>,
@@ -121,11 +130,34 @@ const toolsFor = (
     card: card.number,
     ...(opened.browser?.look ? { look: opened.browser.look } : {}),
     column: async (number) =>
-      COLUMNS[(await options.cards.show(number)).stage ?? "backlog"],
+      COLUMNS[(await cards.show(number)).stage ?? "backlog"],
     apps: needs?.apps ?? (() => []),
-    situations: tryItOf(copy, options.available).length > 0,
-    ...(options.wait ? { wait: options.wait } : {}),
+    situations: tryItOf(copy, available).length > 0,
+    databaseOf: (product) => databaseIn(copy, available, product),
+    ...(wait ? { wait } : {}),
   });
+
+// The database the project uses, or the one product's.
+function databaseIn(
+  copy: string,
+  available: JobsOptions["available"],
+  id: string | undefined,
+): Database | { problem: string } {
+  const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
+  const all = "problem" in loaded ? [] : loaded.products;
+  const products = id ? all.filter((one) => one.id === id) : all;
+  return databaseOf([
+    ...(id ? [] : [copy]),
+    ...products.flatMap((one) => [one.folder, one.home]),
+  ]);
+}
+
+// What the step's page says about its test database: a step that asked for
+// none leaves what an earlier one said.
+function noteDatabase(copy: string, card: number, tools: StepTools): void {
+  const { asked, problem } = tools.database();
+  if (asked) writeUntestedDatabase(copy, card, problem);
+}
 
 const phoneFor = (
   { phones }: JobsOptions,

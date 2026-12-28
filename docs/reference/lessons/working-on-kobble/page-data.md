@@ -43,3 +43,9 @@
   shares the new answer with it (`packages/dashboard/src/api/query.ts`), so
   a failed read keeps the board and unchanged cards keep their objects
   ([run](../../../../factory/runs/issue-643-factory-redraw-only-what-changed.md)).
+- **Second tab hangs: parts of Home opened a stream each.** A browser keeps
+  six connections to one address, for all its tabs together, and
+  `useFactoryState()` opens a stream of changes that holds one. With three
+  parts of a page calling it, two tabs left none for a press. Keep: only `App`
+  calls it; every other part reads `useStateRead()`
+  (`packages/dashboard/test/one-stream.test.ts`).

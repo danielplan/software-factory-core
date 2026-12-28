@@ -144,6 +144,7 @@ export {
 } from "./settings/setting-groups.ts";
 export * from "./agents/claude.ts";
 export { type OwnShell, shellHolds } from "./agents/own-shell.ts";
+export { refusedCommand } from "./agents/command-rules.ts";
 export {
   describeEvent,
   formatDuration,

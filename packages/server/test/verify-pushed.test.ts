@@ -71,6 +71,26 @@ test("before a push, verify checks only the products the commits no remote has y
     ),
   );
   assert.deepEqual([since.code, since.ran], [0, []]);
+  // Main brought in: the merge is new, so what comes together is checked.
+  git("push", "-q", "--no-verify", "origin", "change");
+  git("switch", "-q", "main");
+  writeFileSync(join(project, "app", "other.ts"), "export {};\n");
+  git("add", "-A");
+  git("commit", "-qm", "Another page");
+  git("push", "-q", "--no-verify", "origin", "main");
+  git("switch", "-q", "change");
+  git("merge", "-q", "--no-edit", "main");
+  const merge = git("rev-parse", "HEAD");
+  const broughtIn = await said((out, shell) =>
+    verifyPushed(
+      project,
+      `refs/heads/change ${merge} refs/heads/change ${later}\n`,
+      [kit],
+      out,
+      { shell },
+    ),
+  );
+  assert.deepEqual(broughtIn.ran, ["app: npm run verify"]);
   // A branch deleted, or nothing pushed: nothing to check.
   const deleted = await said((out, shell) =>
     verifyPushed(

@@ -5,6 +5,12 @@ import { createRoot } from "react-dom/client";
 
 import { inProject, onProjectChange } from "@/api/project";
 import { ownBuild } from "@/api/page-build";
+import {
+  followOtherTabs,
+  knock,
+  mayPressNow,
+  onMayPress,
+} from "@/api/page-key";
 import { queryClient } from "@/api/query";
 import { watchFailedFiles } from "@/api/stale-build";
 import { App } from "@/app/app";
@@ -27,6 +33,14 @@ watchFailedFiles({
     window.location.reload();
   },
 });
+
+// Whether this browser may press the buttons; what only such a browser reads
+// is asked for again once it may.
+onMayPress(() => {
+  if (mayPressNow()) void queryClient.invalidateQueries();
+});
+followOtherTabs();
+void knock();
 
 // Light only, also for the company's theme once it has loaded; its logo
 // as the tab's icon.

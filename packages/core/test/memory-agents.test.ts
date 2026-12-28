@@ -78,7 +78,7 @@ test("an agent given nothing to write is shut out of the files as before", () =>
     onActivity: () => {},
   });
   assert.ok(args.includes("Write"));
-  assert.ok(!args.includes("--settings"));
+  assert.ok(!args.join(" ").includes("write-guard"));
 });
 
 test("right after writing one of those places, the agent is told what to do then", () => {
