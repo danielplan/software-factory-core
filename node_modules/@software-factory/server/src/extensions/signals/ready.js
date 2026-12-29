@@ -1,5 +1,6 @@
 // Which clear bugs are ready to go to Bolt, so one press of a person sends
-// them all. Nothing is sent by itself. The rule is code, so a project's own
+// them all. Only where somebody switched it on does one go by itself, by a
+// stricter rule (rules.ts). The rule is code, so a project's own
 // files for Sieve cannot loosen it, and Sieve has no tool to hand off. A
 // try-out is not needed; one that did not see the bug, or is still going,
 // keeps it for its own button. Also: taking back a card Bolt has not started.

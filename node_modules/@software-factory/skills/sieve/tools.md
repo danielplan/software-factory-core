@@ -13,4 +13,5 @@
 Sieve uses them in any order and as often as it likes.
 
 **Kobble makes sure of the rest:** what people said is never changed, a quote must really be in the text, a signal that isn't placed keeps waiting, and every change can be undone.
-There is no tool to give a ticket to Bolt, explore or dismiss: a person does that.
+There is no tool to give a ticket to Bolt, explore or dismiss: a person does that, or a rule in code.
+See "Where a new signal goes".

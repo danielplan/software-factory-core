@@ -15,22 +15,17 @@ Do not code them in the chat or with helpers in a copy, unless the owner asks fo
 
 **Several projects in one Kobble.** See [on-the-board.md](on-the-board.md): numbers are per project.
 
-## Two places to explore
+## Think it through
 
-- **In the chat** (the default when the owner starts there): think it through with them.
-  Read what the change touches, say what you found, ask one question at a time, offer two or three ways with their trade-offs and say which you would pick.
-  Keep a short plan as it settles: what it should do, what it shouldn't, the checks.
-  Never build it in the chat.
-- **In an exploration on Kobble's page**, where Doodle plans with them and makes prototypes. Start one there when the owner asks, or move the chat there (below).
+Planning in the chat is one talk, and the [`plan`](../plan/SKILL.md) skill is how it goes: one question at a time, with pictures, at the computer or from a phone.
+First name what is unclear. When nothing is, or each open point has a sensible default, there is no talk and you don't propose an exploration: write the card with those defaults and say which ones you chose.
+Never build it in the chat.
 
 ## Move the chat into an exploration when it needs one
 
-First name what is unclear. When nothing is, or each open point has a sensible default, don't propose an exploration: write the card with those defaults and say which ones you chose.
+On Kobble's page Doodle plans with the owner, with the Expert beside it. Start an exploration there when the owner asks. Say in a line that it should move, and ask the owner first, when:
 
-Otherwise, say in a line that it should move, and ask the owner first, when:
-
-- the change has to be **seen** to be decided: a screen, a flow, a look, where words leave too much open;
-- two or three ways should be **tried side by side** as prototypes;
+- two or three ways should be **tried side by side** as running prototypes, where a picture is not enough;
 - it is about the **product's users** (a persona, signals) more than its code;
 - the owner wants others in the team to follow or join the planning.
 
@@ -41,7 +36,7 @@ npx software-factory kobble explore "<short title>" --idea "<the request in the 
 npx software-factory kobble wait X-7
 ```
 
-Then give the owner the exploration's page link and carry on there or through the command (below). A chat that settles without needing to be seen stays in the chat.
+Then give the owner the exploration's page link and carry on there or through the command (below). A chat that settles stays in the chat.
 
 ## Hand it to the builder
 

@@ -16,11 +16,14 @@ The upgrade command does what can be done by code: each release's migrations, th
    - **Small and clear** (a line to add, a kind to write in a blueprint, a path that moved): do it, in the way the line says, and nothing more.
    - **A choice that is the person's** (a product's purpose or promises, which board or label, switching something on or off): ask, with your recommendation, in plain words; then do what they say.
    - Read the core's commits between the two releases (`https://github.com/danielplan/software-factory-core/compare/v<from>...v<to>`) when a line needs its reason.
+   - **Always, also when nothing needs you:** read the project's `AGENTS.md`, `factory/AGENTS.md` and `CLAUDE.md` for a sentence that tells agents to run every check or all tests while they build ("run `npm run verify` before you finish").
+     Bring it in line: while building, lint, format and types first, then the tests near the change (`npx software-factory verify --near`); one test file with the project's own command; all tests run before the merge, by the factory.
+     Change only that: the team's own words and commands stay otherwise, also what they say about the hooks or a person without the factory.
 5. **Check again:** run `npx software-factory upgrade` once more: it finds nothing more to migrate and runs the checks. Put right what the checks find, the same way as step 4.
 6. **Hand it over.** Say in a few lines which version the factory is on now, what changed (the upgrade's and yours), and anything still open. Show the changed files (`git diff --stat` for the factory's files). Commit only when the person agrees, and only the factory's files, with a message naming the version ("The factory on core 0.3.0").
 
 ## Rules
 
 - Never edit the core's own files here, and never undo a migration by hand: a migration that does something wrong is a change asked of the core's maintainer, written without company details.
-- Keep the project's own rules, skills and settings as they are; the upgrade only adds to them or replaces what the factory itself put there.
+- Keep the project's own rules, skills and settings as they are (but for the sentence of step 4 about what runs while building); the upgrade only adds to them or replaces what the factory itself put there.
 - If the upgrade or a check fails in a way you cannot fix in the factory's files, stop, say what failed and why in plain words, and leave the files for the person to look at.

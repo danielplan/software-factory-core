@@ -1,9 +1,9 @@
 # A card that is already a complete spec
 
 A card handed off from Kobble is already a plan.
-It is one text in three parts, **What it does**, **What people see** and **What happens behind the scenes**, the last ending with **The same, exact, for Bolt**: build by that part, and read the rest for what people will notice and why.
+It is one text in three parts, **Product**, **Tech** and **UI/UX**, ending with **The same, exact, for Bolt**: build by that part, and read the rest for what people will notice and why.
 A point there marked **Left to Bolt to decide** is yours to decide: pick what another reasonable person would expect, and say what you picked on the card.
-A card from before is written in the four steps (Product, UX/UI, Architecture and design, Testing) and works as before.
+A card from before, with other headings or in the four steps (Product, UX/UI, Architecture and design, Testing), works as before.
 Do not coach the agreed steps again.
 Check them against the code and the board for conflicts and for logic the spec leaves open (where content comes from, what makes it, when it doesn't fit), and name anything they cannot settle in one short list.
 Lines marked _Proposed:_ were filled in at hand-off because nobody discussed them: take them as the plan, check them against the code, and change one only when the code shows it does not fit, saying what and why on the card.

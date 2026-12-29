@@ -32,7 +32,9 @@ The app speaks English. To add a text, add the key to the area's file in `src/i1
 
 ## Checks
 
-Run `npm run verify`: format, ESLint and import rules, types, unused code (knip), copied code (jscpd), the tests with the coverage floor, the build, `npm run check:prototypes` and the click-throughs below. Single test: `npx vitest run test/home.test.tsx`.
+While building, lint, format and types first, then only the tests near your change (`npx software-factory verify --near`); all tests run before the merge.
+
+`npm run verify` runs every check: format, ESLint and import rules, types, unused code (knip), copied code (jscpd), the tests with the coverage floor, the build, `npm run check:prototypes` and the click-throughs below. Single test: `npx vitest run test/home.test.tsx`.
 
 ### Click-throughs
 

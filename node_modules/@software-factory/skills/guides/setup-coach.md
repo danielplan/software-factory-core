@@ -170,13 +170,20 @@ from the map:
    in it). The project gets the factory's git hooks (`lefthook.yml`) and
    scripts in its `package.json`; what `configure` says of hooks or
    scripts it replaced, tell the owner.
-2. Write each product's `BLUEPRINT.md` (a new product has its starter's:
+2. Where a product has small checks of its whole project that take seconds
+   (dead code, import borders, a check of the docs), name each in its
+   `product.json` under `commands.quick`:
+   `"quick": [{ "name": "dead code", "command": "npm run deadcode" }]`, run
+   in the product's folder. Bolt's quick check runs them beside the tests
+   near a change, so such a mistake is found before the change reaches the
+   merge line. Name only what `verify` runs too.
+3. Write each product's `BLUEPRINT.md` (a new product has its starter's:
    make it this product's), and the knowledge base's pages from the map:
    what the project is and for whom, its workflows, what must never happen,
    its words, and what is still open. Where a product has a format script
    (`npm run format` in its folder), run it on what you wrote there, so its
    `verify` still passes.
-3. **Make docs/ one space.** The project's own documentation joins the
+4. **Make docs/ one space.** The project's own documentation joins the
    knowledge base instead of standing beside it: sort each page into the
    folder it belongs to (`features/`, `built/`, `guides/`, `design/`; dated
    material into `sources/`), give it its "**Type:**" line, and link it from its
@@ -187,43 +194,9 @@ from the map:
    What you found only in an agent's own memory (such as Claude Code's
    memory for this project) goes into the knowledge base, saying where it
    came from: knowledge lives in the repository.
-4. The factory's look, when the project has an app people see: write
-   `factory/theme.css` so the factory looks like part of the same family.
-   Take the app's own colours, fonts, corners and shadows as they are, from
-   its colour variables, its Tailwind theme and its design guide: never
-   shift a brand colour. What keeps the factory its own is its kobolds,
-   its layout and its name, never the app's mascot. Set on `:root`, and again
-   inside `@media (prefers-color-scheme: dark) { :root { … } }`, as plain
-   colours (`#rrggbb`): `--ground`, `--background`, `--surface`,
-   `--surface-2`, `--foreground`, `--card`, `--card-foreground`, `--popover`,
-   `--popover-foreground`, `--primary`, `--primary-foreground`,
-   `--secondary`, `--secondary-foreground`, `--muted`, `--muted-foreground`,
-   `--accent`, `--accent-foreground`, `--destructive`, `--success`,
-   `--warning`, `--border`, `--input`, `--ring`, `--arrow` and `--dot`; then
-   `--font-body`, `--radius`, `--shadow-soft` and `--shadow-big`. Use the
-   project's own font files with `@font-face` and
-   `url("/api/theme/file?path=<the file's path inside the project>")`.
-   Kobble's own accents in the app's colours too: `--blue` and
-   `--blue-foreground` (its main brand colour, for badges, spinners and
-   what is being built), `--wash` and `--wash-foreground` (a light tint of
-   it, with text), `--picked`, `--tint` and `--tint-line`. The sidebar
-   like the app's own navigation: `--sidebar`, `--sidebar-foreground`,
-   `--sidebar-strong`, `--sidebar-muted`, `--sidebar-hover`,
-   `--sidebar-active`, `--sidebar-active-foreground`, `--sidebar-border`
-   and `--sidebar-accent` (a dark app sidebar stays dark; text readable on
-   it). The company's mark: make `factory/logo.svg`, a copy of the app's
-   own SVG logo or icon (such as its favicon); when it has only a picture
-   (PNG), draw a simple SVG from it (its initial in its wordmark font's
-   shape, on its brand colour, with rounded corners), never a new design.
-   Name it with `--logo: url("/api/theme/file?path=factory/logo.svg")`. Its
-   wordmark the way the app writes it: `--wordmark` (the font, with its
-   `@font-face`), `--wordmark-case` (`uppercase` when it is written in
-   capitals) and `--wordmark-weight`. Take only what the app has; leave out
-   what it does not. When the app's own name for its tools is known (the
-   team says "the Acme Factory"), put it in `factory.json` as
-   `brand.factory`; `brand.kobold` only when the team names the kobold.
-   Without an app people see, write no theme.
-5. `configure` where work is tracked, add-ons, settings and tools to
+5. The factory's look, when the project has an app people see: write
+   `factory/theme.css` as [the factory's look](#the-factorys-look) says.
+6. `configure` where work is tracked, add-ons, settings and tools to
    install, but only what the owner agreed to. Filling **Your tasks** is
    `tracker`: `github` (a GitHub board) or
    `jira` (Jira Cloud); these come with the factory, nothing to switch on.
@@ -231,7 +204,7 @@ from the map:
    with a title for a new one, and `addColumns` only when the owner agreed.
    If it cannot be connected here, say why: the owner connects it right
    after opening the factory.
-6. Read what `configure` says the factory's checks find (the theme's
+7. Read what `configure` says the factory's checks find (the theme's
    too), and put it right until they find nothing; `configure` with nothing
    runs them again.
 

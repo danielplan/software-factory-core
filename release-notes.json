@@ -1,6 +1,318 @@
 {
   "releases": [
     {
+      "version": "0.16.16",
+      "date": "2026-12-29",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "Agents on Codex are better protected, and can do a little less.",
+            "text": "Bolt on Codex now works in a sandbox: it can no longer start rootless (Podman) containers, use sudo, or run card commands other than list, show and new. Apps and plugins connected to your account are off for every agent on Codex."
+          },
+          {
+            "kind": "New",
+            "title": "Signals sort themselves.",
+            "text": "About ten minutes after the last new signal, Sieve sorts and Doodle plans, and small wishes wait at the top, one tap from Bolt. Sort and plan is on from the start, also for signals already waiting, and uses your AI with nobody watching."
+          },
+          {
+            "kind": "New",
+            "title": "Clear bugs can go to Bolt by themselves.",
+            "text": "Switch on Fix clear bugs, and a bug that Sieve has seen for itself goes straight to Bolt. It is off from the start."
+          },
+          {
+            "kind": "Changed",
+            "title": "Planning starts with a box for your idea.",
+            "text": "Write your idea into \"What do you want to plan?\" on the Planning page; nothing is made until you send it or start talking. Each idea then shows as one simple picture with a clear title."
+          },
+          {
+            "kind": "New",
+            "title": "Doodle remembers what you like.",
+            "text": "While you plan, Doodle keeps where the product is heading, what you don't want and why, and how you like things built. When a new idea goes against that, it asks whether it still holds."
+          },
+          {
+            "kind": "New",
+            "title": "Doodle says when a card already covers your idea.",
+            "text": "Before its first question, Doodle looks at the team's cards. If one covers the idea, it names the card, where it stands and what is missing."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle shows really different ways.",
+            "text": "Doodle says which way it would take, brings an idea of its own and reads your design pages before it draws. Plans now have three parts, Product, Tech and UI/UX, and list what Doodle will remember."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle answers short.",
+            "text": "Answers are now one paragraph of two or three plain sentences. Ask when you want to know more."
+          },
+          {
+            "kind": "New",
+            "title": "Your own idea is an answer too.",
+            "text": "Under every question with answers to tap, from Doodle or the Expert, the last row is now a field for your own words. It replaces \"None of these\"."
+          },
+          {
+            "kind": "Changed",
+            "title": "Drawings no longer have the button that hides notes.",
+            "text": "The Doodle button on drawings is gone."
+          },
+          {
+            "kind": "Changed",
+            "title": "Ask the Expert is always in sight.",
+            "text": "The button now shows its words on every card, not only under the mouse."
+          },
+          {
+            "kind": "New",
+            "title": "The Expert can try things out.",
+            "text": "The Expert can now run commands, look things up on the web and work in a copy of its own, as Doodle does."
+          },
+          {
+            "kind": "Changed",
+            "title": "Planning in a chat works like planning with Doodle.",
+            "text": "In a chat, a wish is now planned first, with the same guide Doodle uses. It only becomes a card for the builder when you say yes."
+          },
+          {
+            "kind": "Changed",
+            "title": "Mimic's page says what failed and what was only partly tried.",
+            "text": "Every line now says Works, Failed, Partly tried or Not tried. The card in Review counts and lists the ones that don't work yet, failed first."
+          },
+          {
+            "kind": "Changed",
+            "title": "A red card no longer holds up the others.",
+            "text": "When a card fails its checks while waiting to merge, Bolt mends it on the side and the other cards go on. The card's history names what failed."
+          },
+          {
+            "kind": "New",
+            "title": "Long work on an interview shows how far it is.",
+            "text": "The interview's row shows the download or the minutes already written down, with a line that fills. While Sieve reads it, you see the time so far."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Long recordings are written down to the end.",
+            "text": "Writing down a long recording is no longer cut off after an hour."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Stuck cards show also when Bolt is switched off.",
+            "text": "They are now in the Stuck bar and on Home under \"Needs you\", and you can answer them there. Bolt starts them once it is on again."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Bolt and Mimic no longer wait for something that can't come.",
+            "text": "When they wait for words on a page, the wait ends after 90 seconds in which nothing changes. They then see the page and its log and decide what to do next."
+          },
+          {
+            "kind": "Changed",
+            "title": "Bolt tests only what is near its change while building, and every guide says so",
+            "text": ""
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "Gli agenti su Codex sono più protetti e possono fare un po' meno.",
+            "text": "Bolt su Codex ora lavora in una sandbox: non può più avviare container rootless (Podman), usare sudo o eseguire comandi card diversi da list, show e new. Le app e i plugin collegati al tuo account sono disattivati per ogni agente su Codex."
+          },
+          {
+            "kind": "New",
+            "title": "I segnali si ordinano da soli.",
+            "text": "Circa dieci minuti dopo l'ultimo nuovo segnale, Sieve ordina e Doodle pianifica, e i piccoli desideri aspettano in cima, a un tocco da Bolt. Ordinare e pianificare è attivo dall'inizio, anche per i segnali già in attesa, e usa la vostra IA senza che nessuno la segua."
+          },
+          {
+            "kind": "New",
+            "title": "I bug chiari possono andare a Bolt da soli.",
+            "text": "Attiva la correzione dei bug chiari e un bug che Sieve ha visto di persona va direttamente a Bolt. All'inizio è disattivata."
+          },
+          {
+            "kind": "Changed",
+            "title": "La pianificazione inizia con un campo per la tua idea.",
+            "text": "Scrivi la tua idea nel campo in cima alla pagina di pianificazione; non viene creato nulla finché non la invii o inizi a parlare. Ogni idea appare poi come un'immagine semplice con un titolo chiaro."
+          },
+          {
+            "kind": "New",
+            "title": "Doodle ricorda ciò che ti piace.",
+            "text": "Mentre pianifichi, Doodle annota dove sta andando il prodotto, che cosa non vuoi e perché, e come ti piace che le cose siano fatte. Quando una nuova idea va contro tutto questo, chiede se vale ancora."
+          },
+          {
+            "kind": "New",
+            "title": "Doodle dice quando una card copre già la tua idea.",
+            "text": "Prima della prima domanda, Doodle guarda le card del team. Se una copre l'idea, dice qual è, a che punto è e che cosa manca."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle mostra strade davvero diverse.",
+            "text": "Doodle dice quale strada sceglierebbe, porta un'idea sua e legge le vostre pagine di design prima di disegnare. I piani ora hanno tre parti, Product, Tech e UI/UX, ed elencano ciò che Doodle ricorderà."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle risponde in breve.",
+            "text": "Le risposte sono ora un solo paragrafo di due o tre frasi semplici. Chiedi quando vuoi saperne di più."
+          },
+          {
+            "kind": "New",
+            "title": "Anche la tua idea è una risposta.",
+            "text": "Sotto ogni domanda con risposte da toccare, di Doodle o dell'Expert, l'ultima riga è ora un campo per le tue parole. Sostituisce \"Nessuna di queste\"."
+          },
+          {
+            "kind": "Changed",
+            "title": "I disegni non hanno più il pulsante che nasconde le note.",
+            "text": "Il pulsante Doodle sui disegni non c'è più."
+          },
+          {
+            "kind": "Changed",
+            "title": "Il pulsante per chiedere all'Expert è sempre visibile.",
+            "text": "Il pulsante ora mostra il suo testo su ogni card, non solo quando ci passi sopra con il mouse."
+          },
+          {
+            "kind": "New",
+            "title": "L'Expert può provare le cose.",
+            "text": "L'Expert ora può eseguire comandi, cercare sul web e lavorare in una copia tutta sua, come fa Doodle."
+          },
+          {
+            "kind": "Changed",
+            "title": "Pianificare in una chat funziona come pianificare con Doodle.",
+            "text": "In una chat, un desiderio viene ora prima pianificato, con la stessa guida che usa Doodle. Diventa una card per chi costruisce solo quando dici di sì."
+          },
+          {
+            "kind": "Changed",
+            "title": "La pagina di Mimic dice che cosa non è riuscito e che cosa è stato provato solo in parte.",
+            "text": "Ogni riga ora dice se la cosa funziona, non è riuscita, è stata provata in parte o non è stata provata. La card in revisione conta ed elenca quelle che non funzionano ancora, a partire da quelle non riuscite."
+          },
+          {
+            "kind": "Changed",
+            "title": "Una card rossa non blocca più le altre.",
+            "text": "Quando una card non supera i controlli mentre aspetta di essere unita, Bolt la sistema a parte e le altre vanno avanti. La cronologia della card dice che cosa non è riuscito."
+          },
+          {
+            "kind": "New",
+            "title": "Il lavoro lungo su un'intervista mostra a che punto è.",
+            "text": "La riga dell'intervista mostra il download o i minuti già trascritti, con una linea che si riempie. Mentre Sieve la legge, vedi il tempo trascorso."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le registrazioni lunghe vengono trascritte fino alla fine.",
+            "text": "La trascrizione di una registrazione lunga non viene più interrotta dopo un'ora."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le card bloccate si vedono anche quando Bolt è spento.",
+            "text": "Ora sono nella barra delle card bloccate e nella Home tra le cose che aspettano te, e puoi rispondere lì. Bolt le inizia quando viene riacceso."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Bolt e Mimic non aspettano più qualcosa che non può arrivare.",
+            "text": "Quando aspettano delle parole su una pagina, l'attesa finisce dopo 90 secondi in cui non cambia nulla. Poi vedono la pagina e il suo log e decidono come proseguire."
+          },
+          {
+            "kind": "Changed",
+            "title": "Bolt tests only what is near its change while building, and every guide says so",
+            "text": ""
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Agenten auf Codex sind besser geschützt und können etwas weniger.",
+            "text": "Bolt arbeitet auf Codex jetzt in einer Sandbox: Er kann keine Rootless-Container (Podman) mehr starten, kein sudo nutzen und keine card-Befehle außer list, show und new ausführen. Mit deinem Konto verbundene Apps und Plugins sind für alle Agenten auf Codex ausgeschaltet."
+          },
+          {
+            "kind": "New",
+            "title": "Signale sortieren sich selbst.",
+            "text": "Etwa zehn Minuten nach dem letzten neuen Signal sortiert Sieve und plant Doodle, und kleine Wünsche warten ganz oben, einen Tipp von Bolt entfernt. Sortieren und Planen ist von Anfang an eingeschaltet, auch für schon wartende Signale, und nutzt eure KI, ohne dass jemand zusieht."
+          },
+          {
+            "kind": "New",
+            "title": "Klare Fehler können von selbst zu Bolt gehen.",
+            "text": "Schalte das Beheben klarer Fehler ein, und ein Fehler, den Sieve selbst gesehen hat, geht direkt zu Bolt. Am Anfang ist es ausgeschaltet."
+          },
+          {
+            "kind": "Changed",
+            "title": "Das Planen beginnt mit einem Feld für deine Idee.",
+            "text": "Schreib deine Idee in das Feld auf der Planungsseite; erst wenn du sie abschickst oder zu sprechen beginnst, wird etwas angelegt. Jede Idee erscheint dann als ein einfaches Bild mit einem klaren Titel."
+          },
+          {
+            "kind": "New",
+            "title": "Doodle merkt sich, was du magst.",
+            "text": "Während du planst, hält Doodle fest, wohin sich das Produkt entwickelt, was du nicht willst und warum, und wie du Dinge gern gebaut hast. Spricht eine neue Idee dagegen, fragt Doodle, ob das noch gilt."
+          },
+          {
+            "kind": "New",
+            "title": "Doodle sagt, wenn eine Karte deine Idee schon abdeckt.",
+            "text": "Vor der ersten Frage sieht Doodle die Karten des Teams durch. Deckt eine die Idee ab, nennt Doodle die Karte, ihren Stand und was noch fehlt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle zeigt wirklich verschiedene Wege.",
+            "text": "Doodle sagt, welchen Weg es nehmen würde, bringt eine eigene Idee ein und liest eure Designseiten, bevor es zeichnet. Pläne haben jetzt drei Teile, Product, Tech und UI/UX, und listen auf, was Doodle sich merken wird."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle antwortet kurz.",
+            "text": "Antworten sind jetzt ein Absatz mit zwei oder drei einfachen Sätzen. Frag nach, wenn du mehr wissen willst."
+          },
+          {
+            "kind": "New",
+            "title": "Auch deine eigene Idee ist eine Antwort.",
+            "text": "Unter jeder Frage mit Antworten zum Antippen, von Doodle oder vom Expert, ist die letzte Zeile jetzt ein Feld für deine eigenen Worte. Es ersetzt \"Nichts davon\"."
+          },
+          {
+            "kind": "Changed",
+            "title": "Zeichnungen haben keinen Knopf mehr, der Notizen ausblendet.",
+            "text": "Der Doodle-Knopf auf Zeichnungen ist weg."
+          },
+          {
+            "kind": "Changed",
+            "title": "Der Knopf, um den Expert zu fragen, ist immer zu sehen.",
+            "text": "Der Knopf zeigt seinen Text jetzt auf jeder Karte, nicht nur unter der Maus."
+          },
+          {
+            "kind": "New",
+            "title": "Der Expert kann Dinge ausprobieren.",
+            "text": "Der Expert kann jetzt Befehle ausführen, im Web nachsehen und in einer eigenen Kopie arbeiten, so wie Doodle."
+          },
+          {
+            "kind": "Changed",
+            "title": "Planen im Chat funktioniert wie Planen mit Doodle.",
+            "text": "Im Chat wird ein Wunsch jetzt zuerst geplant, nach derselben Anleitung, die Doodle nutzt. Zur Karte für den Bau wird er erst, wenn du Ja sagst."
+          },
+          {
+            "kind": "Changed",
+            "title": "Mimics Seite sagt, was fehlgeschlagen ist und was nur teilweise ausprobiert wurde.",
+            "text": "Jede Zeile sagt jetzt, ob etwas funktioniert, fehlgeschlagen ist, teilweise oder gar nicht ausprobiert wurde. Die Karte in der Prüfung zählt und listet auf, was noch nicht funktioniert, Fehlgeschlagenes zuerst."
+          },
+          {
+            "kind": "Changed",
+            "title": "Eine rote Karte hält die anderen nicht mehr auf.",
+            "text": "Fällt eine Karte beim Warten auf das Zusammenführen durch die Prüfungen, repariert Bolt sie nebenher, und die anderen gehen weiter. Der Verlauf der Karte nennt, was fehlgeschlagen ist."
+          },
+          {
+            "kind": "New",
+            "title": "Lange Arbeit an einem Interview zeigt, wie weit sie ist.",
+            "text": "Die Zeile des Interviews zeigt den Download oder die schon aufgeschriebenen Minuten, mit einer Linie, die sich füllt. Während Sieve es liest, siehst du die bisherige Zeit."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Lange Aufnahmen werden bis zum Ende aufgeschrieben.",
+            "text": "Das Aufschreiben einer langen Aufnahme wird nicht mehr nach einer Stunde abgebrochen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Festhängende Karten sind auch zu sehen, wenn Bolt ausgeschaltet ist.",
+            "text": "Sie stehen jetzt in der Leiste für festhängende Karten und auf der Startseite bei dem, was dich braucht, und du kannst dort antworten. Bolt beginnt damit, sobald er wieder eingeschaltet ist."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Bolt und Mimic warten nicht mehr auf etwas, das nicht kommen kann.",
+            "text": "Warten sie auf Wörter auf einer Seite, endet das Warten nach 90 Sekunden, in denen sich nichts ändert. Dann sehen sie die Seite und ihr Protokoll und entscheiden, wie es weitergeht."
+          },
+          {
+            "kind": "Changed",
+            "title": "Bolt tests only what is near its change while building, and every guide says so",
+            "text": ""
+          }
+        ]
+      }
+    },
+    {
       "version": "0.16.15",
       "date": "2026-12-28",
       "notes": {

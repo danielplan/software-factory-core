@@ -33,7 +33,8 @@ A product's own `BLUEPRINT.md`, and the team's conventions in
 ## Checks
 
 - `verify`, named in `product.json`, runs every check of the product and must
-  pass before work is done.
+  pass before the work reaches main: the factory runs it before the merge.
+  While building, lint, format and types first, then the tests near the change.
 - Tests of what crosses parts run in the real environment (the prototype
   demo).
 - Checks stay light, as several run side by side on one computer: a test

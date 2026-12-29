@@ -41,4 +41,6 @@ In the factory's prototypes and trial copies the twin is used, and nothing outsi
 
 ## Checks
 
-Run `npm run verify`: format, ESLint and import rules, types, unused code (knip), copied code (jscpd), `db:check` (the migrations match the schema), `codes:check` (`error-codes.json` matches the codes), the tests with the coverage floor, and the build. `npm run test:integration` adds the real-database suites. Single test: `npx vitest run test/app.spec.ts`.
+While building, lint, format and types first, then only the tests near your change (`npx software-factory verify --near`); all tests run before the merge.
+
+`npm run verify` runs every check: format, ESLint and import rules, types, unused code (knip), copied code (jscpd), `db:check` (the migrations match the schema), `codes:check` (`error-codes.json` matches the codes), the tests with the coverage floor, and the build. `npm run test:integration` adds the real-database suites. Single test: `npx vitest run test/app.spec.ts`.
