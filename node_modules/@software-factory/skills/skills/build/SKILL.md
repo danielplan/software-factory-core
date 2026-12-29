@@ -37,6 +37,8 @@ A blueprint may have parts, such as its libraries table or the list below, on pa
 
 Never loosen or skip a test to get past it. Never repair people's stored data yourself. Correct the code, and say which data is affected.
 
+**A speed promise** is timed only with `npx software-factory time --promise <percent less time> -- <command>`: the same command for the version before the card and the card's (a figure said as "about 40%" goes in a little lower, as 35; none promised, leave `--promise` out), in turns, one timing at a time on the computer. Commit first, run it in the product's folder, and put its result on the card's page. When it says to run it again, do. Don't time by hand beside it.
+
 **It's ready when:**
 
 - Everything the card asks for is there, and works when you use it yourself.

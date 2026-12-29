@@ -29,6 +29,11 @@ The goal is settled: the ticket says what should be true. You plan how to get th
 - **elsewhere:** where else the same cause bites, so the fix helps there too.
 - **proof:** how we know it's fixed.
 
+Beside the parts, two facts decide whether the fix may be built without anybody reading your plan first. Judge them from the code you read, never from what the ticket says about itself.
+
+- **cause:** `known` when you found the line of code that does it. `guess` when you have not proven it, but **why** says how Bolt checks the guess before fixing. `unknown` when you have neither.
+- **here:** `true` when the fix is made in this project's repository. `false` when it belongs somewhere else: the factory itself, a library, a service, another project.
+
 A part's text is Markdown. A table or a `mermaid` graph belongs there where it explains faster than words.
 
 ## The box on the ticket
@@ -48,7 +53,7 @@ A part's text is Markdown. A table or a `mermaid` graph belongs there where it e
 
 End with JSON and nothing else. One of these:
 
-The plan (`parts` holds `product`, `tech` and `ux` for a wish, or `wrong`, `why`, `fix`, `elsewhere` and `proof` for a bug):
+The plan (`parts` holds `product`, `tech` and `ux` for a wish, or `wrong`, `why`, `fix`, `elsewhere` and `proof` for a bug; a bug's plan also holds `"cause"` and `"here"` beside `parts`):
 
 ```json
 {

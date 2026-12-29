@@ -1,6 +1,333 @@
 {
   "releases": [
     {
+      "version": "0.16.17",
+      "date": "2026-12-29",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Let Mimic try what is still open on a card.",
+            "text": "A card in Review with lines not tried, or only partly tried, now has a button to run the checks. Mimic tries only those lines, on the computer where you press it, and nothing is built or merged."
+          },
+          {
+            "kind": "New",
+            "title": "Remove a recording that could not be read.",
+            "text": "A failed row on Signals now has an X that removes it, after asking once. Your own file and any signals already taken from it stay."
+          },
+          {
+            "kind": "Changed",
+            "title": "A bug with a clear plan goes to Bolt by itself.",
+            "text": "If you have switched on fixing clear bugs, Doodle's plan now decides which ones go ahead. A bug still waits for you when Doodle has a question, or when somebody outside the team wrote it or its author is unknown."
+          },
+          {
+            "kind": "Changed",
+            "title": "A card that can't be merged yet says why once.",
+            "text": "You see one message with one button instead of several. If the tests only ran out of time, the card says so."
+          },
+          {
+            "kind": "Changed",
+            "title": "Sieve leaves the solution to Doodle.",
+            "text": "A ticket on Signals shows Sieve's title and description, without a suggestion of what to do. How to solve it comes from Doodle's plan."
+          },
+          {
+            "kind": "Changed",
+            "title": "No more bar saying your browser can't press.",
+            "text": "The bar at the top and its Connect button are gone. If a tab has lost its permission, your next press gets it back and goes through."
+          },
+          {
+            "kind": "Changed",
+            "title": "Problems only Kobble can fix stay out of the build line.",
+            "text": "Such a card now waits in Backlog, marked as Kobble's to fix, instead of going to To do. It is reported to Kobble if you have sending switched on."
+          },
+          {
+            "kind": "Changed",
+            "title": "An older Kobble waits instead of failing cards.",
+            "text": "When your project already uses a newer Kobble than the one running, cards wait with their work kept and tell you what to do."
+          },
+          {
+            "kind": "Changed",
+            "title": "Speed gains are measured one way.",
+            "text": "Building a card and checking it now measure a promised speed gain in the same way, so they no longer give you two different results."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Cards are no longer blamed for faults that aren't theirs.",
+            "text": "When the check of a built page fails, Kobble now looks at whether main fails in the same way. If it does, the card carries on and the problem gets its own card in Backlog."
+          },
+          {
+            "kind": "Fixed",
+            "title": "History shows the wait for Claude separately.",
+            "text": "When Claude can't be reached, that time has its own line and no longer counts as Bolt or Mimic at work."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Doodle's steps say what Doodle did.",
+            "text": "Several steps in the chat only said that a tool was used. They now have their own words and icons, also in older chats."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A clearer note when an agent's program can't run.",
+            "text": "The waiting card now shows what really failed, and tells you to install the program only when it is missing."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Slow sketches keep running.",
+            "text": "A working sketch is no longer shown as stopped just because it takes a while to start on a busy computer."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A prototype's history says what changed.",
+            "text": "Internal markers no longer appear in the history, and a question from Doodle that changes nothing no longer adds a version."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Servers left running by an agent now stop.",
+            "text": "A server an agent started in the background stops when its chat or job ends, so it no longer keeps a port busy. Kobble's log says what was stopped and why."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Kobble's port settings no longer upset your tests.",
+            "text": "Tests that Bolt runs no longer receive the port settings of the card's copy, which could make them fail there and nowhere else."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Signals says when bugs are waiting for Bolt.",
+            "text": "The line at the top says that Sieve is trying out a bug only while that is happening. Otherwise it says how many bugs wait until Bolt is free."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Closing a question keeps your place.",
+            "text": "If you use the keyboard, closing a question or window now takes you back to the button that opened it. The window for adding a project does not do this yet."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Planning no longer says nothing was explored.",
+            "text": "When all your explorations are finished, Planning now shows how many there are instead of an empty page."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Work you took back can be brought in again.",
+            "text": "A card that brings back reverted work is no longer refused because of the earlier card's record."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Mimic può provare ciò che è ancora aperto su una scheda.",
+            "text": "Una scheda in revisione con righe non provate, o provate solo in parte, ha ora un pulsante per eseguire i controlli. Mimic prova solo quelle righe, sul computer dove lo premi, e non viene costruito né unito nulla."
+          },
+          {
+            "kind": "New",
+            "title": "Puoi togliere una registrazione che non si è potuta leggere.",
+            "text": "Una riga non riuscita nei segnali ha ora una X che la elimina, dopo una sola conferma. Il tuo file e i segnali già ricavati restano."
+          },
+          {
+            "kind": "Changed",
+            "title": "Un bug con un piano chiaro passa a Bolt da solo.",
+            "text": "Se hai attivato la correzione dei bug chiari, ora è il piano di Doodle a decidere quali procedono. Un bug ti aspetta ancora quando Doodle ha una domanda, o quando l'ha scritto qualcuno esterno al team o non si sa chi."
+          },
+          {
+            "kind": "Changed",
+            "title": "Una scheda che non si può ancora unire dice il perché una volta sola.",
+            "text": "Vedi un solo messaggio con un solo pulsante invece di diversi. Se ai test è solo mancato il tempo, la scheda lo dice."
+          },
+          {
+            "kind": "Changed",
+            "title": "Sieve lascia la soluzione a Doodle.",
+            "text": "Un ticket nei segnali mostra il titolo e la descrizione di Sieve, senza un suggerimento su cosa fare. Come risolverlo lo dice il piano di Doodle."
+          },
+          {
+            "kind": "Changed",
+            "title": "Niente più barra che dice che il browser non può premere.",
+            "text": "La barra in alto e il suo pulsante per collegarsi non ci sono più. Se una scheda del browser ha perso il permesso, la prossima pressione lo recupera e va a buon fine."
+          },
+          {
+            "kind": "Changed",
+            "title": "I problemi che solo Kobble può risolvere restano fuori dalla linea di lavoro.",
+            "text": "Una scheda di questo tipo ora aspetta nel backlog, segnata come problema di Kobble, invece di passare tra quelle da fare. Viene segnalata a Kobble se hai attivato l'invio."
+          },
+          {
+            "kind": "Changed",
+            "title": "Un Kobble più vecchio aspetta invece di far fallire le schede.",
+            "text": "Quando il progetto usa già un Kobble più nuovo di quello in funzione, le schede aspettano conservando il lavoro e ti dicono cosa fare."
+          },
+          {
+            "kind": "Changed",
+            "title": "I guadagni di velocità si misurano in un solo modo.",
+            "text": "La costruzione di una scheda e il suo controllo ora misurano allo stesso modo un guadagno di velocità promesso, così non ti danno più due risultati diversi."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le schede non vengono più incolpate di errori non loro.",
+            "text": "Quando il controllo di una pagina costruita fallisce, Kobble ora guarda se main fallisce allo stesso modo. In quel caso la scheda prosegue e il problema riceve una propria scheda nel backlog."
+          },
+          {
+            "kind": "Fixed",
+            "title": "La cronologia mostra a parte l'attesa di Claude.",
+            "text": "Quando Claude non è raggiungibile, quel tempo ha una riga propria e non conta più come lavoro di Bolt o Mimic."
+          },
+          {
+            "kind": "Fixed",
+            "title": "I passi di Doodle dicono che cosa ha fatto.",
+            "text": "Diversi passi nella chat dicevano solo che era stato usato uno strumento. Ora hanno parole e icone proprie, anche nelle chat più vecchie."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una nota più chiara quando il programma di un agente non parte.",
+            "text": "La scheda in attesa ora mostra che cosa non ha funzionato davvero, e ti dice di installare il programma solo quando manca."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Gli schizzi lenti continuano a funzionare.",
+            "text": "Uno schizzo funzionante non appare più come fermato solo perché ci mette un po' a partire su un computer occupato."
+          },
+          {
+            "kind": "Fixed",
+            "title": "La cronologia di un prototipo dice che cosa è cambiato.",
+            "text": "I segni interni non compaiono più nella cronologia, e una domanda di Doodle che non cambia nulla non aggiunge più una versione."
+          },
+          {
+            "kind": "Fixed",
+            "title": "I server lasciati accesi da un agente ora si fermano.",
+            "text": "Un server avviato da un agente in sottofondo si ferma quando finisce la sua chat o il suo lavoro, così non tiene più occupata una porta. Il registro di Kobble dice che cosa è stato fermato e perché."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le impostazioni delle porte di Kobble non disturbano più i tuoi test.",
+            "text": "I test eseguiti da Bolt non ricevono più le impostazioni delle porte della copia della scheda, che potevano farli fallire lì e da nessun'altra parte."
+          },
+          {
+            "kind": "Fixed",
+            "title": "I segnali dicono quando dei bug aspettano Bolt.",
+            "text": "La riga in alto dice che Sieve sta provando un bug solo mentre succede davvero. Altrimenti dice quanti bug aspettano che Bolt sia libero."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Chiudere una domanda non ti fa perdere il punto.",
+            "text": "Se usi la tastiera, chiudendo una domanda o una finestra torni ora al pulsante che l'ha aperta. La finestra per aggiungere un progetto non lo fa ancora."
+          },
+          {
+            "kind": "Fixed",
+            "title": "La pianificazione non dice più che non è stato esplorato nulla.",
+            "text": "Quando tutte le tue esplorazioni sono concluse, la pianificazione ora mostra quante sono invece di una pagina vuota."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il lavoro annullato si può riportare.",
+            "text": "Una scheda che riporta un lavoro annullato non viene più rifiutata a causa del resoconto della scheda precedente."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Mimic probiert aus, was auf einer Karte noch offen ist.",
+            "text": "Eine Karte in der Prüfung mit nicht oder nur teilweise ausprobierten Zeilen hat jetzt einen Knopf, der die Prüfungen startet. Mimic probiert nur diese Zeilen aus, auf dem Computer, an dem du drückst, und nichts wird gebaut oder gemergt."
+          },
+          {
+            "kind": "New",
+            "title": "Eine nicht lesbare Aufnahme lässt sich entfernen.",
+            "text": "Eine fehlgeschlagene Zeile bei den Signalen hat jetzt ein X, das sie nach einer Rückfrage entfernt. Deine eigene Datei und bereits daraus gewonnene Signale bleiben."
+          },
+          {
+            "kind": "Changed",
+            "title": "Ein Fehler mit klarem Plan geht von selbst an Bolt.",
+            "text": "Wenn du das Beheben klarer Fehler eingeschaltet hast, entscheidet jetzt Doodles Plan, welche weitergehen. Ein Fehler wartet weiterhin auf dich, wenn Doodle eine Frage hat oder wenn ihn jemand außerhalb des Teams oder jemand Unbekanntes geschrieben hat."
+          },
+          {
+            "kind": "Changed",
+            "title": "Eine Karte, die noch nicht gemergt werden kann, sagt einmal, warum.",
+            "text": "Du siehst eine Meldung mit einem Knopf statt mehrerer. Wenn den Tests nur die Zeit ausging, sagt die Karte das."
+          },
+          {
+            "kind": "Changed",
+            "title": "Sieve überlässt die Lösung Doodle.",
+            "text": "Ein Ticket bei den Signalen zeigt Sieves Titel und Beschreibung, ohne Vorschlag, was zu tun ist. Wie es gelöst wird, steht in Doodles Plan."
+          },
+          {
+            "kind": "Changed",
+            "title": "Keine Leiste mehr, dass dein Browser nicht drücken kann.",
+            "text": "Die Leiste oben und ihr Knopf zum Verbinden sind weg. Hat ein Tab seine Erlaubnis verloren, holt dein nächster Druck sie zurück und funktioniert."
+          },
+          {
+            "kind": "Changed",
+            "title": "Probleme, die nur Kobble beheben kann, kommen nicht mehr in die Baureihe.",
+            "text": "Eine solche Karte wartet jetzt im Backlog, als Kobbles Aufgabe gekennzeichnet, statt zu den anstehenden Karten zu wandern. Sie wird Kobble gemeldet, wenn du das Senden eingeschaltet hast."
+          },
+          {
+            "kind": "Changed",
+            "title": "Ein älteres Kobble wartet, statt Karten scheitern zu lassen.",
+            "text": "Wenn dein Projekt schon ein neueres Kobble nutzt als das laufende, warten Karten, behalten ihre Arbeit und sagen dir, was zu tun ist."
+          },
+          {
+            "kind": "Changed",
+            "title": "Tempogewinne werden auf eine Art gemessen.",
+            "text": "Das Bauen einer Karte und ihre Prüfung messen einen versprochenen Tempogewinn jetzt gleich, sodass du nicht mehr zwei verschiedene Ergebnisse bekommst."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Karten bekommen nicht mehr die Schuld für fremde Fehler.",
+            "text": "Wenn die Prüfung einer gebauten Seite scheitert, schaut Kobble jetzt, ob main genauso scheitert. Dann geht die Karte weiter, und das Problem bekommt eine eigene Karte im Backlog."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Der Verlauf zeigt das Warten auf Claude getrennt.",
+            "text": "Wenn Claude nicht erreichbar ist, hat diese Zeit eine eigene Zeile und zählt nicht mehr als Arbeitszeit von Bolt oder Mimic."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Doodles Schritte sagen, was Doodle getan hat.",
+            "text": "Mehrere Schritte im Chat sagten nur, dass ein Werkzeug benutzt wurde. Sie haben jetzt eigene Worte und Symbole, auch in älteren Chats."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein klarerer Hinweis, wenn das Programm eines Agenten nicht läuft.",
+            "text": "Die wartende Karte zeigt jetzt, was wirklich schiefging, und rät nur dann zum Installieren, wenn das Programm fehlt."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Langsame Skizzen laufen weiter.",
+            "text": "Eine funktionierende Skizze wird nicht mehr als gestoppt angezeigt, nur weil sie auf einem ausgelasteten Computer etwas länger zum Starten braucht."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Der Verlauf eines Prototyps sagt, was sich geändert hat.",
+            "text": "Interne Markierungen erscheinen nicht mehr im Verlauf, und eine Frage von Doodle, die nichts ändert, erzeugt keine neue Version mehr."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Von Agenten zurückgelassene Server stoppen jetzt.",
+            "text": "Ein Server, den ein Agent im Hintergrund gestartet hat, stoppt mit dem Ende seines Chats oder Auftrags und belegt so keinen Port mehr. Kobbles Protokoll sagt, was gestoppt wurde und warum."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Kobbles Port-Einstellungen stören deine Tests nicht mehr.",
+            "text": "Tests, die Bolt ausführt, bekommen die Port-Einstellungen der Kartenkopie nicht mehr. Dadurch konnten sie dort scheitern und sonst nirgends."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Signale sagen, wenn Fehler auf Bolt warten.",
+            "text": "Die Zeile oben sagt nur dann, dass Sieve einen Fehler ausprobiert, wenn das gerade geschieht. Sonst sagt sie, wie viele Fehler warten, bis Bolt frei ist."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Beim Schließen einer Frage behältst du deinen Platz.",
+            "text": "Wenn du die Tastatur benutzt, landest du nach dem Schließen einer Frage oder eines Fensters wieder auf dem Knopf, der es geöffnet hat. Beim Fenster zum Hinzufügen eines Projekts klappt das noch nicht."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Planung sagt nicht mehr, dass nichts erkundet wurde.",
+            "text": "Wenn alle deine Erkundungen abgeschlossen sind, zeigt die Planung jetzt, wie viele es sind, statt einer leeren Seite."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Zurückgenommene Arbeit lässt sich wieder einbringen.",
+            "text": "Eine Karte, die zurückgenommene Arbeit wiederbringt, wird nicht mehr wegen des Berichts der früheren Karte abgelehnt."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.16.16",
       "date": "2026-12-29",
       "notes": {

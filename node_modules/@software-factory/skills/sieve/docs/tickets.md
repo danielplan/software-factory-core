@@ -1,6 +1,6 @@
 # Tickets
 
-**One ticket is one change.** Its text says what should be true and why, never how to build it (what you would do goes beside it, in `would`). Never invent a number, a name or a cause.
+**One ticket is one change.** Its text says what should be true and why, never how to build it. Never invent a number, a name or a cause.
 
 **Others can read it.** A ticket is on the team's board, which may be public. Never copy what people said into it, and leave out names and anything that points to a person or a customer.
 
