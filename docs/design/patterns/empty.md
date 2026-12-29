@@ -6,8 +6,13 @@
 
 **Use it for:** A page or list has nothing in it.
 
-There are two: the **empty page** of a stage that never had anything
-(Signals, Testing, Shipping), and the small empty list inside a page.
+It holds for **every page and every list** in Kobble, new ones too.
+
+There are three kinds:
+
+1. **Never had anything:** the empty page.
+2. **Nothing right now, but there was:** one quiet line.
+3. **A small empty list** inside a page.
 
 ## Examples
 
@@ -34,7 +39,30 @@ There are two: the **empty page** of a stage that never had anything
 </div>
 ```
 
-```tsx example: What will be here and how to get it
+```tsx example: The page has the field that begins: no dark button, the way past it under the text
+<div className="w-full max-w-[360px] text-left">
+  <PageHead title="Planning" />
+  <EmptyPage
+    picture={<KoboldHead size={52} hat="beret" color="#e9a23b" />}
+    title="See your idea before it is built"
+    text="An exploration is a board you work on with Doodle. The idea you agree on goes to the factory."
+    quiet={
+      <Button variant="ghost" className="text-muted-foreground">
+        <Radar />
+        Explore a signal
+      </Button>
+    }
+  />
+</div>
+```
+
+```tsx example: Nothing right now, but there was: one quiet line
+<p className="text-[13px] font-semibold text-muted-foreground">
+  8 handed off, 1 dropped
+</p>
+```
+
+```tsx example: A small empty list: what will be here and how to get it
 <div className="grid w-full max-w-[280px] gap-2.5 text-center text-[13px]">
   <p className="font-medium">Nobody else is here yet</p>
   <div className="flex gap-2">
@@ -83,7 +111,7 @@ There are two: the **empty page** of a stage that never had anything
 
 ## Rules
 
-### The empty page
+### Never had anything: the empty page
 
 Use the shared `EmptyPage`. In the middle of one calm card under the page's
 title, in this order:
@@ -94,24 +122,34 @@ title, in this order:
 4. One dark button that begins.
 5. Quietly under it (ghost buttons), the way past it, when there is one.
 
+- When the page itself has the field that begins, that field is the one thing
+  that begins: the empty page has no dark button, only the quiet way past it.
 - **Nothing starts before the press:** no app, no AI, no looking around.
-- Only for a page that never had anything. It goes away with the first thing
-  on the page and doesn't come back by itself. The server says whether
-  anything ever came in, handled things included.
+- Only for a page that never had anything: nothing open, and nothing finished,
+  handled or dropped either. It goes away with the first thing on the page and
+  doesn't come back by itself. The server says whether anything ever came in,
+  handled things included.
 - The page's head holds no second button that does what the card's does.
 
-| Page              | Title                                    | Button                  | Under it                            |
-| ----------------- | ---------------------------------------- | ----------------------- | ----------------------------------- |
-| Signals           | Hear what people need                    | Add interviews or notes | Send Mimic in, Connect the live app |
-| Testing (planned) | See your app through other people's eyes | Start                   | Plan a run right away               |
-| Shipping          | Bring your app to people                 | Start                   | Go to the first version             |
+Examples to look at: Signals, Testing, Shipping and Planning.
 
-### Every empty page or list
+### Nothing right now, but there was
+
+- One quiet line, with no explanation and no button. Planning says how many
+  were handed off or dropped, and Signals says "All quiet".
+- All done is good news, not something missing.
+
+### A small empty list inside a page
 
 - Say what will be here and how to get it, with one button that goes there, or the field itself.
-- Empty because all is done is good news: one line, no button.
+- Empty because all is done is one line, no button.
+
+### Every kind
+
 - A calm picture may help, such as the faces. Nothing childish.
-- Failed to load is not empty: show the problem, keep what was there.
+- Still loading is not empty, and failed to load is not empty: show the
+  problem, keep what was there.
 
 **See:** `packages/dashboard/src/components/empty-page.tsx`,
-`packages/dashboard/src/extensions/signals/nothing-yet.tsx`
+`packages/dashboard/src/extensions/signals/nothing-yet.tsx`,
+`packages/dashboard/src/extensions/explorations/nothing-yet.tsx`

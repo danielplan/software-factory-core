@@ -18,5 +18,5 @@ Open the closest one first and name what stays the same. Only the rest is new.
 | putting something in                | `packages/dashboard/src/extensions/signals/add-interview.tsx`    | [dialog](components/dialog.md), [field](components/field.md)                                                 |
 | the first visit: the empty page     | `packages/dashboard/src/extensions/signals/nothing-yet.tsx`      | [empty](patterns/empty.md)                                                                                   |
 
-The empty page is what Signals, Testing and Shipping show before anything was
-there: [empty](patterns/empty.md).
+The empty page is what a page shows before anything was ever there; what every
+page and list shows when it is empty is in [empty](patterns/empty.md).
