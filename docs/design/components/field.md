@@ -109,9 +109,13 @@
 
 - Leave out what Kobble can find itself, or suggest a value with its reason.
 - A label above it, and a help line under it only when needed.
+- Things in one row share one middle line: use the shared row (`PromptInputRow`
+  in a chat box), don't place them by hand. When the text has several lines,
+  the buttons stay at the bottom.
 - A mistake is said under its field, in words that help to fix it. What was typed stays.
 
 **See:** `packages/dashboard/src/components/field.tsx`,
+`packages/dashboard/src/components/ai-elements/prompt-input.tsx`,
 `packages/dashboard/src/components/ui/input.tsx`,
 `packages/dashboard/src/components/ui/textarea.tsx`,
 `packages/dashboard/src/components/ui/label.tsx`,
