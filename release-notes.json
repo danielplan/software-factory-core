@@ -1,6 +1,93 @@
 {
   "releases": [
     {
+      "version": "0.16.18",
+      "date": "2026-12-29",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "A product's test settings can name another product.",
+            "text": "In a product's test settings (`checkEnv`) you can now write `{port:<id>}` or `{address:<id>}` to point to another of your products, and `{port:<id>:<SETTING>}` for one of its other ports."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle's plans follow your design pages more closely.",
+            "text": "Doodle now reads your product's design pages before planning and aims to say how each state of a changed screen should look, such as when it is empty. Bolt and Mimic say so when a plan goes against a design page without a reason."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A card tried in its copy reaches the copy's other products.",
+            "text": "When your products talk to each other, such as a web app and its server, their copies now find each other instead of the ones you normally use. This works wherever a settings file holds a product's usual local address, and you have nothing to set up."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A language that could not be saved no longer looks chosen.",
+            "text": "In Settings, This computer, a new language shows only once it is saved. If saving fails, everything stays as it was and a red box says why."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A question that could not be sent stays in the box.",
+            "text": "When sending to Sprocket is refused, your text and attachments stay where they were, with the reason beside them, and pressing Enter twice sends only once. The setup coach and \"In your own words\" on the Signals page do the same."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Le impostazioni di test di un prodotto possono indicare un altro prodotto.",
+            "text": "Nelle impostazioni di test di un prodotto (`checkEnv`) ora puoi scrivere `{port:<id>}` o `{address:<id>}` per puntare a un altro dei tuoi prodotti, e `{port:<id>:<SETTING>}` per un'altra delle sue porte."
+          },
+          {
+            "kind": "Changed",
+            "title": "I piani di Doodle seguono più da vicino le tue pagine di design.",
+            "text": "Doodle ora legge le pagine di design del prodotto prima di pianificare e cerca di dire come deve apparire ogni stato di una schermata modificata, per esempio quando è vuota. Bolt e Mimic segnalano quando un piano va contro una pagina di design senza un motivo."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una scheda provata nella sua copia raggiunge gli altri prodotti della copia.",
+            "text": "Quando i tuoi prodotti comunicano tra loro, come un'app web e il suo server, le loro copie ora si trovano a vicenda invece di raggiungere quelli che usi di solito. Funziona ovunque un file di impostazioni contenga il solito indirizzo locale di un prodotto, e non devi configurare nulla."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una lingua che non è stato possibile salvare non sembra più scelta.",
+            "text": "In Impostazioni, Questo computer, una nuova lingua appare solo quando è stata salvata. Se il salvataggio non riesce, tutto resta com'era e un riquadro rosso spiega perché."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una domanda che non è stato possibile inviare resta nel riquadro.",
+            "text": "Quando l'invio a Sprocket viene rifiutato, il testo e gli allegati restano dov'erano, con accanto il motivo, e premere Invio due volte invia una volta sola. Lo stesso vale per l'assistente alla configurazione e per il riquadro in cui scrivi con parole tue nella pagina dei segnali."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Die Testeinstellungen eines Produkts können ein anderes Produkt nennen.",
+            "text": "In den Testeinstellungen eines Produkts (`checkEnv`) kannst du jetzt `{port:<id>}` oder `{address:<id>}` schreiben, um auf ein anderes deiner Produkte zu verweisen, und `{port:<id>:<SETTING>}` für einen seiner weiteren Ports."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodles Pläne folgen deinen Designseiten genauer.",
+            "text": "Doodle liest jetzt vor dem Planen die Designseiten deines Produkts und versucht, für jeden Zustand eines geänderten Bildschirms zu sagen, wie er aussehen soll, zum Beispiel wenn er leer ist. Bolt und Mimic weisen darauf hin, wenn ein Plan ohne Grund von einer Designseite abweicht."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Eine Karte, die in ihrer Kopie ausprobiert wird, erreicht die anderen Produkte der Kopie.",
+            "text": "Wenn deine Produkte miteinander sprechen, etwa eine Web-App und ihr Server, finden sich ihre Kopien jetzt gegenseitig, statt bei den Produkten zu landen, die du sonst benutzt. Das klappt überall, wo eine Einstellungsdatei die übliche lokale Adresse eines Produkts enthält, und du musst nichts einrichten."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Eine Sprache, die nicht gespeichert werden konnte, sieht nicht mehr ausgewählt aus.",
+            "text": "Unter Einstellungen, Dieser Computer, erscheint eine neue Sprache erst, wenn sie gespeichert ist. Schlägt das Speichern fehl, bleibt alles, wie es war, und ein roter Kasten sagt, warum."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Eine Frage, die nicht gesendet werden konnte, bleibt im Feld.",
+            "text": "Wenn das Senden an Sprocket abgelehnt wird, bleiben dein Text und deine Anhänge, wo sie waren, mit dem Grund daneben, und zweimal Enter sendet nur einmal. Genauso ist es beim Einrichtungscoach und im Feld für deine eigenen Worte auf der Signale-Seite."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.16.17",
       "date": "2026-12-29",
       "notes": {

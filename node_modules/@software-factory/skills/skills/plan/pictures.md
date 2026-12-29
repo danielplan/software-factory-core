@@ -20,7 +20,6 @@ Every picture also has its point said in the chat: nothing is decided only on th
 
 How to draw is in Doodle's guide, with examples in `doodle/cards/` (each says in its first line what it is for; open one when it helps). Here also:
 
-- Before drawing, read the design pages of the parts in the picture, and draw by them.
 - The newest picture on top, the earlier ones below it. No plan, no explanations.
 - While planning, draw a screen at a computer's size only, not also for a phone, unless the change is about the phone.
 - The page still opens on a phone, without scrolling sideways: ways beside each other go under each other there.

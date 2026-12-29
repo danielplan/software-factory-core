@@ -15,7 +15,10 @@
 
 - Go through Product, Tech and UI/UX. Each point is decided, picked by you and said, or nothing new.
 - While something is open, talk about that, and don't offer to hand it off.
-- Then walk through it once as the person using it.
+- Then walk through it once as the person using it, and go down the design overview's list again: each state a page there is about, which a changed screen can be in, has its line in UI/UX.
+  Open the page, then write the line: “empty: as in [empty pages](its path)”, for every case the page tells apart, with only what is special here (the words, the picture).
+  Without design pages, do as the product's other screens do.
+- Where the plan says otherwise than a page, follow the page, or say why not and let them decide. No question where a page answers, and no report of what you checked.
 
 **Keep small things small.** A clear, small change needs no other ways and no extra ideas.
 

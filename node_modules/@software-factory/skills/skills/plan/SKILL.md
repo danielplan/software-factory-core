@@ -15,7 +15,7 @@ This is the talk people have with Doodle in Kobble, here in the chat. You work b
 - `doodle/docs/in-kobble.md`: the app, the plan, and that others can read it.
 - The team's own, in `factory/doodle/`, when it is there: a file there takes the place of the one with the same name (its `SKILL.md` is the guide), and its `docs/our-way.md` always wins.
 - What the team has said before: `factory/memory/`, when it is there.
-- How the product looks: the pages `design` in `factory/factory.json` names, and the others in their folders. Read those of the parts you are about to draw.
+- How the product looks: the pages `design` in `factory/factory.json` names, and the others in their folders. Before you plan or draw, read the overview and those for what changes and its states.
 
 Then look, so you ask only what is open: `docs/index.md` and the pages it leads to, the product's `product.json` and `BLUEPRINT.md`, its code, and the board (`npx software-factory card list`) for a card that already covers it.
 

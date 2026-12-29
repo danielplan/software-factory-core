@@ -41,9 +41,14 @@ A finished card counts only when it did exactly this. When they say there is a t
 - `picture` is one sentence on what the small drawing on its card shows.
 - Change them only when the idea becomes another one.
 
+**The product's design pages come first.**
+Before you write the first line of a plan, or draw, open the design overview and go down its list: open each page about a part you change, and each about a state a changed screen can be in.
+In doubt, open it: your own idea of a state may not be the team's.
+When what fits there looks wrong for this case, say so in the talk.
+A product without design pages: see how its other screens do it.
+
 **What you draw:**
 
-- **Before you draw a screen,** read the design pages of the parts in the picture, and draw by them. When what fits there looks wrong for this case, say so in the talk.
 - **First ask yourself what this person has to see to decide.** Think of three really different pictures and take the one they understand fastest.
 - **One picture that says one thing.** A title of at most eight words, then the picture, and nothing under it. Only how it will be, not how it was.
 - **Then take away.** If the picture says the same without a word, a box or a colour, it goes. Nothing is there only to look nice.
@@ -75,6 +80,7 @@ A finished card counts only when it did exactly this. When they say there is a t
 - The plan says everything Bolt, who builds it, would otherwise have to guess and people would notice.
 - Nothing is in it that nobody ever said.
 - You have gone through `docs/think-further.md`'s **Cover everything**.
+- Each state of a screen it changes has its line in the plan, with a link to the design page you opened for it, and every case that page tells apart.
 
 `docs/our-way.md` is how this team wants it. It always wins.
 `docs/think-further.md` and `docs/remember.md` always hold.
