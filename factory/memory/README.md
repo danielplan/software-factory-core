@@ -5,6 +5,7 @@ One file is one subject, and its first line says what it is about. People and ag
 - `taste/`: how people here like things decided, in product, design and tech.
 - `facts/`: what is true. About people and the business, say how it is known (“the team said so”, “heard in four interviews”) and when.
 - `rules/`: what must always hold. A rule is asked first, because it binds everybody.
+- `direction/`: where the product is heading and what it will not do, with why. Those go here, not into `taste/`.
 
 A new subject is a new file, or a new folder when nothing here fits: for example the people who use the product, the business and how its days go, competitors, the team's own words.
 
