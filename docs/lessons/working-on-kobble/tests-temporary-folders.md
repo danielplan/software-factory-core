@@ -20,9 +20,12 @@
   ([card 874](../../../factory/runs/issue-893-tests-clean-up-temp-first-try.md)).
 - **A run that fails in its closing check can still exit 0.** When the `after`
   hook in `scripts/test-setup.mjs` throws (programs left running) in a run of
-  one process, the run prints the error and passes. Keep: read the output, and
-  judge such a test by what it prints, not by the exit code
-  ([card 874](../../../factory/runs/issue-893-tests-clean-up-temp-first-try.md)).
+  one process, Node prints the error and passes, and its counts say nothing
+  failed. Keep: a check that must fail a run tells the run script, which
+  decides at the end (`scripts/test-verdict.ts`); a test run with `node --test`
+  alone is judged by what it prints
+  ([card 874](../../../factory/runs/issue-893-tests-clean-up-temp-first-try.md),
+  [card 1313](../../../factory/runs/issue-1313.md)).
 - **The test runner's own process does not load `--import`.** With test files
   side by side, only each file's process runs `scripts/test-setup.mjs` (seen on
   Node 24), so there is no one folder for a whole run. Keep: what must happen
