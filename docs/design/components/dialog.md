@@ -68,5 +68,8 @@ dark. `Confirm` asks yes or no; `Dialog` holds a short form.
 - The header and the content don't say the same.
 - Once closed, the keyboard is back on what opened it. `DialogContent` does
   this; a window needs nothing for it.
+- A window opened from a list or menu that closes with it: move the keyboard
+  to the button of that list first. The row that was chosen is gone by the
+  time the window closes.
 
 **See:** `packages/dashboard/src/components/confirm.tsx`, `packages/dashboard/src/components/ui/dialog.tsx`
