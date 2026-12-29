@@ -21,6 +21,7 @@ that have neither.
 | `packages/dashboard/src/components/ai-elements/choice-icons.tsx`    | the small pictures an answer may have              |
 | `packages/dashboard/src/components/ai-elements/confirmation.tsx`    | a statement to confirm with a yes or a change      |
 | `packages/dashboard/src/components/chat-send.tsx`                   | the round send arrow of every chat                 |
+| `packages/dashboard/src/components/chat-stopped.tsx`                | why a kobold could not answer, with Try again      |
 | `packages/dashboard/src/components/chat-pictures.tsx`               | pictures put into a chat                           |
 | `packages/dashboard/src/components/talk-button.tsx`                 | the round microphone of every chat                 |
 | `packages/dashboard/src/components/ui/bubble.tsx`                   | one message                                        |

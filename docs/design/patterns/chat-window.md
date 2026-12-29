@@ -64,5 +64,8 @@
   else spoke before.
 - Say a little, keep the rest one press away, never gone.
 - Minimal, but clear what to do: give a few things to press.
+- A talk that fails says why under the last message, and offers Try again,
+  which asks the same without showing it twice.
 
-**See:** `packages/dashboard/src/components/layout/sprocket-dock.tsx`
+**See:** `packages/dashboard/src/components/layout/sprocket-dock.tsx`,
+`packages/dashboard/src/components/chat-stopped.tsx`
