@@ -52,7 +52,9 @@
 - One amber bar above the board, **Stuck**, only while a card waits, with how
   many wait for you. Tiles side by side on a wide screen, stacked on a phone.
 - A tile says its kind, how long it has waited and the title. Nothing else.
-- Four kinds, each an icon and a colour:
+- Five kinds, each an icon and a colour: Your decision (blue), Needs something
+  (amber), Could not finish (red), Out of sessions (grey), Kobble's to fix
+  (violet).
 
 - A tap opens a small popup: kind and number, the question, why in a sentence
   or two, the rest behind **Read more**, the ready answers (the suggested one
