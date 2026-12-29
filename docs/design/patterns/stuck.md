@@ -72,6 +72,8 @@
   **Show details**, which opens the program's own words in a fixed-width box
   that keeps its lines.
 - No answer box: that is only for a real question.
+- Said once: a card with this message has no box or button of its own for the
+  same job, such as **Clashes with main**. The message adds that line.
 
 ## Paused and failed
 

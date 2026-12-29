@@ -79,6 +79,7 @@ that have neither.
 | `packages/dashboard/src/components/work-dot.tsx`           | the still green dot of someone at work                         |
 | `packages/dashboard/src/components/copy-button.tsx`        | a button that copies a text                                    |
 | `packages/dashboard/src/components/markdown.tsx`           | text written in Markdown                                       |
+| `packages/dashboard/src/components/card-line.tsx`          | a card page's line in a row, its Markdown shown                |
 | `packages/dashboard/src/components/markdown-pictures.tsx`  | the pictures and diagrams in that text                         |
 | `packages/dashboard/src/components/qr-code.tsx`            | an address for a phone's camera                                |
 | `packages/dashboard/src/components/arrow.tsx`              | the arrow between products                                     |
