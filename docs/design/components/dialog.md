@@ -66,5 +66,7 @@ dark. `Confirm` asks yes or no; `Dialog` holds a short form.
 - As big as what is in it. No empty space.
 - Ask first only when it is hard to take back. Name the thing and what will be gone.
 - The header and the content don't say the same.
+- Once closed, the keyboard is back on what opened it. `DialogContent` does
+  this; a window needs nothing for it.
 
 **See:** `packages/dashboard/src/components/confirm.tsx`, `packages/dashboard/src/components/ui/dialog.tsx`
