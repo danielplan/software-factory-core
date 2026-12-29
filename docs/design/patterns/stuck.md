@@ -62,6 +62,9 @@
   with **Send answer**, **Ask Sprocket** and **Close card**.
 - An answered card leaves the bar at once and says "Your answer is with Bolt:
   …" on the board.
+- Acted on in one place: while a card's question is open, the card has no
+  **Merge** or **Resolve** of its own, on the board or opened. It keeps its red
+  border and **Clash** sign.
 
 ## A stop that asks nothing
 
