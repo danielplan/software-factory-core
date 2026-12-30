@@ -60,6 +60,8 @@
 
 - As big as what is in it, growing as things are added.
 - Opens and grows only when the person did something.
+- A press on the page closes it, but not right after a press in the window:
+  the window may have shrunk under a double press.
 - No header over the talk. A name stands over a message only when somebody
   else spoke before.
 - Say a little, keep the rest one press away, never gone.
