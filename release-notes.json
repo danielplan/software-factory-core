@@ -1,6 +1,663 @@
 {
   "releases": [
     {
+      "version": "0.16.19",
+      "date": "2026-12-31",
+      "notes": {
+        "en": [
+          {
+            "kind": "Changed",
+            "title": "One red bar shows what is your turn.",
+            "text": "Cards that wait for you are now in one bar, Your turn, instead of three boxes and buttons on the cards. Each opens a short report with Details, Close card, Send back and Merge, or the question an AI asks you."
+          },
+          {
+            "kind": "Changed",
+            "title": "Every product uses the same Playwright.",
+            "text": "An upgrade now writes Kobble's Playwright version into every product that uses Playwright and installs it. The project's own checks decide whether the upgrade comes in, and missing test browsers are fetched by themselves."
+          },
+          {
+            "kind": "New",
+            "title": "A broken main is repaired first.",
+            "text": "When the newest main cannot be set up, does not start or fails a check, one card to repair it goes first in To do. Cards that met a main that cannot be set up or started wait behind it."
+          },
+          {
+            "kind": "Changed",
+            "title": "Links name the project.",
+            "text": "The link to a page in Kobble now includes the project it belongs to, so you can have two projects open at the same time in two tabs."
+          },
+          {
+            "kind": "New",
+            "title": "Tickets on Signals come prepared.",
+            "text": "Doodle prepares each ticket with a finished plan, a few ways to choose from, or one question. You can send a plan to Bolt with one tap, or give your own idea instead."
+          },
+          {
+            "kind": "Changed",
+            "title": "Explore with Doodle opens a planning window.",
+            "text": "The Planning page now opens smaller over the page you are on, with a tab for each exploration. Hide it and Doodle goes on, while a small bar shows how far each one is."
+          },
+          {
+            "kind": "Changed",
+            "title": "Tickets say what the problem is.",
+            "text": "Titles and texts of new tickets now describe what goes wrong, not what should be true instead. Tickets you already have keep their words."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle speaks first and shows cards as it draws.",
+            "text": "Doodle says what it understood before it starts working. A new card is on the board with its title while Doodle is still drawing it."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle's drawings are easier to understand.",
+            "text": "Drawings now look like a product team's plan, without code or file names. Where the factory has pictures of your app, Doodle starts from the real screens."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle answers faster.",
+            "text": "Saving a plan and looking at the board take much less waiting."
+          },
+          {
+            "kind": "New",
+            "title": "Mimic checks that changed screens look right.",
+            "text": "When a card changes a screen, Mimic now also looks for things that are crooked or out of place, in every product."
+          },
+          {
+            "kind": "New",
+            "title": "Read several cards with one command.",
+            "text": "`software-factory card show 12 15 18` shows the cards one after the other. Reading a single card is faster too."
+          },
+          {
+            "kind": "New",
+            "title": "History shows where a slow merge spent its time.",
+            "text": "A slow merge now shows how long it was waiting for GitHub. Older runs still say that nothing was recorded."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Sending a signal to Bolt no longer makes a second card.",
+            "text": "Fix, Explore and Sprocket now use the ticket or Backlog issue the signal already has. Other signals on the same ticket go along."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Only checked code is merged.",
+            "text": "Code that changes while the checks run is checked again before it is delivered. Anything still working on a card when its step ends is stopped, and History says what it was."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A card with nothing built no longer passes as finished.",
+            "text": "If Bolt says it is ready but changed nothing, the card waits for you with a question that shows what Bolt wrote."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A question at a merge clash waits for your answer.",
+            "text": "The card is no longer merged before you answer. While the question is open, the card has no Merge button of its own."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A healthy card is no longer blamed for another card's failing test.",
+            "text": "When cards merged together fail, only the card with the failing test is sent to be mended. The healthy ones merge."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Finished work is not built again.",
+            "text": "After a restart, a pause while Bolt fixes a check, or GitHub's hourly limit, a card goes on where it was instead of starting at Build. Its work is also saved while the limit is used up."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The Factory page says when GitHub's hourly limit is used up.",
+            "text": "A page you keep open now says by itself why cards wait and until when."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Stop works right away.",
+            "text": "Stop now ends try-outs you started by hand on Signals, the wait when Claude cannot be reached, and a Codex answer that has only just begun."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A paused card shows Held by itself.",
+            "text": "Once Bolt has stopped, the card shows Held with Resume and Back to To do. You no longer need to reload the page."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Take back on Signals is reliable.",
+            "text": "A ticket you take back stays on Signals, and its card leaves Stuck. A double click takes back only that one ticket and shows no error."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Signals says when a card waits in Backlog.",
+            "text": "For a problem only Kobble can fix, Signals now says that the card waits in Backlog and why. Before, it said the card was in To do or with Bolt."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The sidebar shows when Sieve and Doodle are at work.",
+            "text": "It no longer says they are resting while Sieve sorts or tries out a bug, or while Doodle plans a ticket."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Sprocket says why it could not answer.",
+            "text": "The reason now shows under your question, with Try again when an answer fails. A message that is turned down says why too."
+          },
+          {
+            "kind": "Fixed",
+            "title": "What you type to Sprocket stays.",
+            "text": "Close the window and open it again, and your words and pictures are still there. Pressing Start over twice no longer closes the window."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Problems with Codex are named correctly.",
+            "text": "Kobble now says when Codex is missing or does not run, instead of asking you to update it or sign in. A signed-in Codex shows as signed in."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Chats with Codex no longer hang or run together.",
+            "text": "If Codex ends in the middle of an answer, the chat says so and offers Try again. Separate messages in new answers now have a blank line between them."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Kobble fits better on a phone.",
+            "text": "The Add popup stays on the screen, the Signals heading is no longer covered, and the top of Sprocket's window reads in full. A plan in Sprocket's window now uses the whole width."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Sieve reads a text again after a failure.",
+            "text": "A text Sieve could not go through is now read in the next round. If that fails too, it stays red with the reason."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Changed pictures are sent with your idea.",
+            "text": "If you change the pictures before sending an idea again, the new ones are no longer lost."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Doodle's steps show only what worked.",
+            "text": "A card or arrangement the board refused is no longer listed as put there."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Slow sketches on a board all start.",
+            "text": "Sketches that are slow to start together are now brought back one by one and stay running."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Buttons show at once that they work.",
+            "text": "Run the checks, Save in AI models and other buttons now spin from the moment you press them, and take no second press."
+          },
+          {
+            "kind": "Fixed",
+            "title": "The idea box is straight.",
+            "text": "On Planning, Doodle, the words and the buttons are on one line. The question is no longer cut off in a narrow window."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Settings says when your language cannot be read.",
+            "text": "It no longer looks as if you never chose one. The page keeps trying until it can read your choice."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Closing Add project keeps the keyboard's place.",
+            "text": "After Escape or Close, the keyboard is back on the project switcher."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Access tokens and keys are better protected.",
+            "text": "Kobble's agents are now refused its tokens and key files. With Claude Code this is not complete yet: a broad search through the folder can still show them."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Settings files kept in git stay as they are.",
+            "text": "A card's copy keeps the settings files your project has in git. A deleted or changed one no longer stops a finished card's copy from being removed."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Builds clean up their temporary files.",
+            "text": "What a step leaves in its temporary folder is removed when the step ends, also when it failed or was stopped."
+          },
+          {
+            "kind": "Fixed",
+            "title": "A check that was cut off says so.",
+            "text": "If a check is stopped from outside or cannot start, its last line now says why and that this says nothing about the code."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ports in use are recognised on a busy computer.",
+            "text": "A part no longer starts when its port is already taken. Kobble also names the folder that holds the port, even when the computer is very busy."
+          }
+        ],
+        "it": [
+          {
+            "kind": "Changed",
+            "title": "Una sola barra rossa mostra quando tocca a te.",
+            "text": "Le card che ti aspettano sono ora in una sola barra, quella dei tuoi turni, invece che in tre riquadri e nei pulsanti sulle card. Ognuna apre un breve resoconto da cui vedere i dettagli, chiudere la card, rimandarla indietro o unirla, oppure la domanda che un'IA ti fa."
+          },
+          {
+            "kind": "Changed",
+            "title": "Tutti i prodotti usano lo stesso Playwright.",
+            "text": "Un aggiornamento ora scrive la versione di Playwright di Kobble in ogni prodotto che lo usa e la installa. I controlli del progetto decidono se l'aggiornamento entra, e i browser di prova mancanti vengono scaricati da soli."
+          },
+          {
+            "kind": "New",
+            "title": "Un main guasto viene riparato per primo.",
+            "text": "Quando il main più recente non si può preparare, non parte o non supera un controllo, una card per ripararlo va in cima alle cose da fare. Le card che hanno trovato un main che non si prepara o non parte aspettano dietro di essa."
+          },
+          {
+            "kind": "Changed",
+            "title": "I link indicano il progetto.",
+            "text": "Il link a una pagina di Kobble ora comprende il progetto a cui appartiene, così puoi tenere aperti due progetti insieme in due schede del browser."
+          },
+          {
+            "kind": "New",
+            "title": "I ticket in Segnali arrivano già preparati.",
+            "text": "Doodle prepara ogni ticket con un piano finito, alcune strade tra cui scegliere o una sola domanda. Puoi mandare un piano a Bolt con un tocco, oppure proporre una tua idea."
+          },
+          {
+            "kind": "Changed",
+            "title": "Esplorare con Doodle apre una finestra di pianificazione.",
+            "text": "La pagina di pianificazione ora si apre più piccola sopra quella in cui sei, con una scheda per ogni esplorazione. Se la nascondi, Doodle va avanti e una piccola barra mostra a che punto è ciascuna."
+          },
+          {
+            "kind": "Changed",
+            "title": "I ticket dicono qual è il problema.",
+            "text": "Titoli e testi dei nuovi ticket ora descrivono che cosa non va, non come dovrebbe essere. I ticket che hai già mantengono le loro parole."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle parla subito e mostra le card mentre disegna.",
+            "text": "Doodle dice che cosa ha capito prima di mettersi al lavoro. Una nuova card è sulla lavagna con il suo titolo mentre Doodle la sta ancora disegnando."
+          },
+          {
+            "kind": "Changed",
+            "title": "I disegni di Doodle si capiscono meglio.",
+            "text": "I disegni ora somigliano al piano di un team di prodotto, senza codice né nomi di file. Se la fabbrica ha immagini della tua app, Doodle parte dalle schermate reali."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle risponde più in fretta.",
+            "text": "Salvare un piano e guardare la lavagna richiedono molta meno attesa."
+          },
+          {
+            "kind": "New",
+            "title": "Mimic controlla che le schermate modificate siano a posto.",
+            "text": "Quando una card cambia una schermata, Mimic ora cerca anche ciò che è storto o fuori posto, in ogni prodotto."
+          },
+          {
+            "kind": "New",
+            "title": "Leggi più card con un solo comando.",
+            "text": "`software-factory card show 12 15 18` mostra le card una dopo l'altra. Anche leggere una sola card è più veloce."
+          },
+          {
+            "kind": "New",
+            "title": "La cronologia mostra dove un'unione lenta ha passato il tempo.",
+            "text": "Un'unione lenta ora mostra quanto ha aspettato GitHub. Le esecuzioni più vecchie dicono ancora che non è stato registrato nulla."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Mandare un segnale a Bolt non crea più una seconda card.",
+            "text": "La correzione, l'esplorazione e Sprocket ora usano il ticket o la issue in Backlog che il segnale ha già. Gli altri segnali dello stesso ticket lo seguono."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Viene unito solo codice controllato.",
+            "text": "Il codice che cambia durante i controlli viene controllato di nuovo prima della consegna. Ciò che lavora ancora su una card quando il passo finisce viene fermato, e la cronologia dice che cos'era."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una card in cui non è stato costruito nulla non passa più per finita.",
+            "text": "Se Bolt dice che è pronta ma non ha cambiato nulla, la card ti aspetta con una domanda che mostra che cosa ha scritto Bolt."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una domanda su un conflitto di unione aspetta la tua risposta.",
+            "text": "La card non viene più unita prima che tu risponda. Finché la domanda è aperta, la card non ha un proprio pulsante per unire."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una card sana non viene più incolpata per il test fallito di un'altra.",
+            "text": "Quando delle card unite insieme falliscono, solo quella con il test fallito viene mandata a riparare. Quelle sane vengono unite."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il lavoro finito non viene costruito di nuovo.",
+            "text": "Dopo un riavvio, una pausa mentre Bolt corregge un controllo o il limite orario di GitHub, una card riprende da dove era invece che dalla costruzione. Il suo lavoro viene salvato anche quando il limite è esaurito."
+          },
+          {
+            "kind": "Fixed",
+            "title": "La pagina Fabbrica dice quando il limite orario di GitHub è esaurito.",
+            "text": "Una pagina che tieni aperta ora dice da sola perché le card aspettano e fino a quando."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il pulsante per fermare funziona subito.",
+            "text": "Ora ferma le prove avviate a mano in Segnali, l'attesa quando Claude non è raggiungibile e una risposta di Codex appena iniziata."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Una card in pausa si mostra ferma da sola.",
+            "text": "Quando Bolt si è fermato, la card mostra che è in pausa e i pulsanti per riprenderla o rimetterla tra le cose da fare. Non serve più ricaricare la pagina."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Riprendere un ticket in Segnali è affidabile.",
+            "text": "Un ticket che riprendi resta in Segnali e la sua card non è più tra quelle bloccate. Un doppio clic riprende solo quel ticket e non mostra errori."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Segnali dice quando una card aspetta in Backlog.",
+            "text": "Per un problema che solo Kobble può risolvere, Segnali ora dice che la card aspetta in Backlog e perché. Prima diceva che era tra le cose da fare o da Bolt."
+          },
+          {
+            "kind": "Fixed",
+            "title": "La barra laterale mostra quando Sieve e Doodle sono al lavoro.",
+            "text": "Non dice più che riposano mentre Sieve ordina o prova un bug, o mentre Doodle pianifica un ticket."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Sprocket dice perché non ha potuto rispondere.",
+            "text": "Il motivo ora appare sotto la tua domanda, con la possibilità di riprovare quando una risposta non riesce. Anche un messaggio rifiutato dice perché."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Quello che scrivi a Sprocket resta.",
+            "text": "Chiudi la finestra e riaprila: le tue parole e le tue immagini sono ancora lì. Premere due volte il pulsante per ricominciare non chiude più la finestra."
+          },
+          {
+            "kind": "Fixed",
+            "title": "I problemi con Codex hanno il nome giusto.",
+            "text": "Kobble ora dice quando Codex manca o non funziona, invece di chiederti di aggiornarlo o di accedere. Un Codex con l'accesso fatto risulta connesso."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le chat con Codex non si bloccano più e i messaggi non si attaccano.",
+            "text": "Se Codex si interrompe a metà risposta, la chat lo dice e ti permette di riprovare. Nelle nuove risposte i messaggi separati hanno una riga vuota tra loro."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Kobble si adatta meglio al telefono.",
+            "text": "La finestra per aggiungere resta nello schermo, il titolo Segnali non è più coperto e la parte alta della finestra di Sprocket si legge per intero. Un piano nella finestra di Sprocket ora usa tutta la larghezza."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Sieve rilegge un testo dopo un errore.",
+            "text": "Un testo che Sieve non è riuscito a esaminare viene ora letto al giro successivo. Se anche quello non riesce, resta rosso con il motivo."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le immagini cambiate partono con la tua idea.",
+            "text": "Se cambi le immagini prima di inviare di nuovo un'idea, quelle nuove non vanno più perse."
+          },
+          {
+            "kind": "Fixed",
+            "title": "I passi di Doodle mostrano solo ciò che è riuscito.",
+            "text": "Una card o una disposizione rifiutata dalla lavagna non risulta più come aggiunta."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Gli schizzi lenti su una lavagna partono tutti.",
+            "text": "Gli schizzi che faticano a partire insieme vengono ora riavviati uno alla volta e restano attivi."
+          },
+          {
+            "kind": "Fixed",
+            "title": "I pulsanti mostrano subito che stanno lavorando.",
+            "text": "Il pulsante per eseguire i controlli, quello per salvare i modelli di IA e altri ora girano dal momento in cui li premi e non accettano una seconda pressione."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Il riquadro delle idee è dritto.",
+            "text": "Nella pianificazione, Doodle, le parole e i pulsanti sono su una sola linea. La domanda non viene più tagliata in una finestra stretta."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le impostazioni dicono quando la tua lingua non si può leggere.",
+            "text": "Non sembra più che tu non l'abbia mai scelta. La pagina continua a provare finché riesce a leggere la tua scelta."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Chiudere la finestra per aggiungere un progetto mantiene il posto della tastiera.",
+            "text": "Dopo Esc o la chiusura, la tastiera torna sul selettore dei progetti."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Token di accesso e chiavi sono più protetti.",
+            "text": "Agli agenti di Kobble ora viene negato l'accesso ai suoi token e ai file delle chiavi. Con Claude Code la protezione non è ancora completa: una ricerca ampia nella cartella può ancora mostrarli."
+          },
+          {
+            "kind": "Fixed",
+            "title": "I file di impostazioni tenuti in git restano come sono.",
+            "text": "La copia di una card mantiene i file di impostazioni che il tuo progetto ha in git. Un file eliminato o modificato non impedisce più di rimuovere la copia di una card finita."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le costruzioni puliscono i loro file temporanei.",
+            "text": "Ciò che un passo lascia nella sua cartella temporanea viene rimosso quando il passo finisce, anche se è fallito o è stato fermato."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Un controllo interrotto lo dice.",
+            "text": "Se un controllo viene fermato dall'esterno o non può partire, la sua ultima riga ora dice perché e che questo non dice nulla sul codice."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Le porte occupate vengono riconosciute anche su un computer molto carico.",
+            "text": "Una parte non parte più se la sua porta è già occupata. Kobble indica anche la cartella che tiene la porta, pure quando il computer è molto carico."
+          }
+        ],
+        "de": [
+          {
+            "kind": "Changed",
+            "title": "Eine rote Leiste zeigt, wann du dran bist.",
+            "text": "Karten, die auf dich warten, stehen jetzt in einer einzigen Leiste statt in drei Kästen und als Knöpfe auf den Karten. Jede öffnet einen kurzen Bericht, in dem du Details ansehen, die Karte schließen, zurückschicken oder zusammenführen kannst, oder die Frage, die eine KI dir stellt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Alle Produkte nutzen dasselbe Playwright.",
+            "text": "Ein Upgrade schreibt jetzt Kobbles Playwright-Version in jedes Produkt, das Playwright nutzt, und installiert sie. Die eigenen Prüfungen des Projekts entscheiden, ob das Upgrade hereinkommt, und fehlende Testbrowser werden von selbst geholt."
+          },
+          {
+            "kind": "New",
+            "title": "Ein kaputter main wird zuerst repariert.",
+            "text": "Wenn sich der neueste main nicht einrichten lässt, nicht startet oder eine Prüfung nicht besteht, kommt eine Karte zur Reparatur ganz nach oben in die anstehenden Aufgaben. Karten, die auf einen main gestoßen sind, der sich nicht einrichten oder starten lässt, warten dahinter."
+          },
+          {
+            "kind": "Changed",
+            "title": "Links nennen das Projekt.",
+            "text": "Der Link zu einer Seite in Kobble enthält jetzt das Projekt, zu dem sie gehört. So kannst du zwei Projekte gleichzeitig in zwei Tabs offen haben."
+          },
+          {
+            "kind": "New",
+            "title": "Tickets in Signale sind schon vorbereitet.",
+            "text": "Doodle bereitet jedes Ticket mit einem fertigen Plan, einigen Wegen zur Auswahl oder einer einzigen Frage vor. Einen Plan schickst du mit einem Tipp an Bolt, oder du gibst eine eigene Idee ein."
+          },
+          {
+            "kind": "Changed",
+            "title": "Erkunden mit Doodle öffnet ein Planungsfenster.",
+            "text": "Die Planungsseite öffnet sich jetzt kleiner über der Seite, auf der du bist, mit einem Reiter für jede Erkundung. Blendest du sie aus, macht Doodle weiter, und eine kleine Leiste zeigt, wie weit jede ist."
+          },
+          {
+            "kind": "Changed",
+            "title": "Tickets sagen, was das Problem ist.",
+            "text": "Titel und Texte neuer Tickets beschreiben jetzt, was schiefgeht, und nicht, wie es sein sollte. Tickets, die du schon hast, behalten ihre Worte."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle spricht zuerst und zeigt Karten beim Zeichnen.",
+            "text": "Doodle sagt, was es verstanden hat, bevor es mit der Arbeit beginnt. Eine neue Karte steht mit ihrem Titel schon auf dem Board, während Doodle sie noch zeichnet."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodles Zeichnungen sind leichter zu verstehen.",
+            "text": "Zeichnungen sehen jetzt aus wie der Plan eines Produktteams, ohne Code oder Dateinamen. Hat die Fabrik Bilder deiner App, geht Doodle von den echten Bildschirmen aus."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle antwortet schneller.",
+            "text": "Beim Speichern eines Plans und beim Ansehen des Boards wartest du viel weniger."
+          },
+          {
+            "kind": "New",
+            "title": "Mimic prüft, ob geänderte Bildschirme gut aussehen.",
+            "text": "Ändert eine Karte einen Bildschirm, achtet Mimic jetzt in jedem Produkt auch darauf, ob etwas schief oder am falschen Platz ist."
+          },
+          {
+            "kind": "New",
+            "title": "Mehrere Karten mit einem Befehl lesen.",
+            "text": "`software-factory card show 12 15 18` zeigt die Karten nacheinander. Auch eine einzelne Karte ist schneller gelesen."
+          },
+          {
+            "kind": "New",
+            "title": "Der Verlauf zeigt, wo ein langsames Zusammenführen Zeit verlor.",
+            "text": "Bei einem langsamen Zusammenführen siehst du jetzt, wie lange es auf GitHub gewartet hat. Ältere Läufe sagen weiterhin, dass nichts aufgezeichnet wurde."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Ein Signal an Bolt erzeugt keine zweite Karte mehr.",
+            "text": "Beheben, Erkunden und Sprocket nutzen jetzt das Ticket oder das Issue im Backlog, das zum Signal schon gehört. Andere Signale am selben Ticket gehen mit."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Nur geprüfter Code wird zusammengeführt.",
+            "text": "Code, der sich während der Prüfungen ändert, wird vor der Auslieferung noch einmal geprüft. Was am Ende eines Schritts noch an der Karte arbeitet, wird gestoppt, und der Verlauf sagt, was es war."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Eine Karte, an der nichts gebaut wurde, gilt nicht mehr als fertig.",
+            "text": "Sagt Bolt, sie sei fertig, hat aber nichts geändert, wartet die Karte mit einer Frage auf dich. Sie zeigt, was Bolt geschrieben hat."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Eine Frage bei einem Konflikt wartet auf deine Antwort.",
+            "text": "Die Karte wird nicht mehr zusammengeführt, bevor du antwortest. Solange die Frage offen ist, hat die Karte keinen eigenen Knopf zum Zusammenführen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Eine gesunde Karte bekommt nicht mehr die Schuld für den Test einer anderen.",
+            "text": "Schlagen gemeinsam zusammengeführte Karten fehl, geht nur die mit dem fehlgeschlagenen Test in die Reparatur. Die gesunden werden zusammengeführt."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Fertige Arbeit wird nicht noch einmal gebaut.",
+            "text": "Nach einem Neustart, einer Pause während Bolt eine Prüfung repariert, oder GitHubs Stundenlimit macht eine Karte dort weiter, wo sie war, statt wieder beim Bauen. Ihre Arbeit wird auch gespeichert, wenn das Limit aufgebraucht ist."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Fabrikseite sagt, wenn GitHubs Stundenlimit aufgebraucht ist.",
+            "text": "Eine offene Seite sagt jetzt von selbst, warum Karten warten und bis wann."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Stoppen wirkt sofort.",
+            "text": "Es beendet jetzt auch Versuche, die du in Signale von Hand gestartet hast, das Warten, wenn Claude nicht erreichbar ist, und eine gerade erst begonnene Antwort von Codex."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Eine pausierte Karte zeigt das von selbst.",
+            "text": "Sobald Bolt angehalten hat, zeigt die Karte, dass sie pausiert ist, und die Knöpfe zum Fortsetzen oder Zurücklegen. Du musst die Seite nicht mehr neu laden."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Zurücknehmen in Signale ist zuverlässig.",
+            "text": "Ein Ticket, das du zurücknimmst, bleibt in Signale, und seine Karte steht nicht mehr bei den festhängenden. Ein Doppelklick nimmt nur dieses eine Ticket zurück und zeigt keinen Fehler."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Signale sagt, wenn eine Karte im Backlog wartet.",
+            "text": "Bei einem Problem, das nur Kobble beheben kann, sagt Signale jetzt, dass die Karte im Backlog wartet und warum. Vorher hieß es, sie stehe bei den anstehenden Aufgaben oder sei bei Bolt."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Seitenleiste zeigt, wann Sieve und Doodle arbeiten.",
+            "text": "Sie sagt nicht mehr, dass sie ruhen, während Sieve sortiert oder einen Fehler ausprobiert oder Doodle ein Ticket plant."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Sprocket sagt, warum es nicht antworten konnte.",
+            "text": "Der Grund steht jetzt unter deiner Frage, und nach einer fehlgeschlagenen Antwort kannst du es noch einmal versuchen. Auch bei einer abgelehnten Nachricht steht, warum."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Was du Sprocket schreibst, bleibt stehen.",
+            "text": "Schließe das Fenster und öffne es wieder: Deine Worte und Bilder sind noch da. Zweimal auf den Knopf zum Neubeginnen zu drücken schließt das Fenster nicht mehr."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Probleme mit Codex werden richtig benannt.",
+            "text": "Kobble sagt jetzt, wenn Codex fehlt oder nicht läuft, statt dich um ein Update oder eine Anmeldung zu bitten. Ein angemeldetes Codex wird auch als angemeldet angezeigt."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Chats mit Codex hängen nicht mehr, und Nachrichten kleben nicht mehr zusammen.",
+            "text": "Endet Codex mitten in einer Antwort, sagt der Chat das, und du kannst es noch einmal versuchen. Einzelne Nachrichten in neuen Antworten trennt jetzt eine Leerzeile."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Kobble passt besser aufs Handy.",
+            "text": "Das Fenster zum Hinzufügen bleibt auf dem Bildschirm, die Überschrift Signale wird nicht mehr verdeckt, und der Kopf von Sprockets Fenster ist ganz zu lesen. Ein Plan in Sprockets Fenster nutzt jetzt die ganze Breite."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Sieve liest einen Text nach einem Fehler noch einmal.",
+            "text": "Ein Text, den Sieve nicht durchgehen konnte, wird jetzt in der nächsten Runde gelesen. Klappt auch das nicht, bleibt er rot und zeigt den Grund."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Geänderte Bilder gehen mit deiner Idee mit.",
+            "text": "Änderst du die Bilder, bevor du eine Idee noch einmal sendest, gehen die neuen nicht mehr verloren."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Doodles Schritte zeigen nur, was geklappt hat.",
+            "text": "Eine Karte oder Anordnung, die das Board abgelehnt hat, steht nicht mehr als hinzugefügt in der Liste."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Langsame Skizzen auf einem Board starten alle.",
+            "text": "Skizzen, die gemeinsam nur langsam starten, werden jetzt eine nach der anderen zurückgeholt und laufen dann weiter."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Knöpfe zeigen sofort, dass sie arbeiten.",
+            "text": "Die Knöpfe zum Starten der Prüfungen, zum Speichern der KI-Modelle und weitere drehen sich jetzt ab dem Drücken und nehmen kein zweites Drücken an."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Das Ideenfeld ist gerade.",
+            "text": "In der Planung stehen Doodle, die Worte und die Knöpfe auf einer Linie. Die Frage wird in einem schmalen Fenster nicht mehr abgeschnitten."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Die Einstellungen sagen, wenn deine Sprache nicht gelesen werden kann.",
+            "text": "Es sieht nicht mehr so aus, als hättest du nie eine gewählt. Die Seite versucht es weiter, bis sie deine Wahl lesen kann."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Nach dem Schließen von Projekt hinzufügen bleibt die Tastatur an ihrem Platz.",
+            "text": "Nach Escape oder dem Schließen ist die Tastatur wieder auf der Projektauswahl."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Zugangstoken und Schlüssel sind besser geschützt.",
+            "text": "Kobbles Agenten wird der Zugriff auf seine Token und Schlüsseldateien jetzt verweigert. Mit Claude Code ist der Schutz noch nicht vollständig: Eine breite Suche im Ordner kann sie weiterhin zeigen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Einstellungsdateien in git bleiben, wie sie sind.",
+            "text": "Die Kopie einer Karte behält die Einstellungsdateien, die dein Projekt in git hat. Eine gelöschte oder geänderte Datei verhindert nicht mehr, dass die Kopie einer fertigen Karte entfernt wird."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Bauschritte räumen ihre temporären Dateien auf.",
+            "text": "Was ein Schritt in seinem temporären Ordner zurücklässt, wird am Ende entfernt, auch wenn er fehlschlug oder gestoppt wurde."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Eine abgebrochene Prüfung sagt das jetzt.",
+            "text": "Wird eine Prüfung von außen gestoppt oder kann sie nicht starten, nennt ihre letzte Zeile den Grund und sagt, dass das nichts über den Code aussagt."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Belegte Ports werden auch auf einem ausgelasteten Computer erkannt.",
+            "text": "Ein Teil startet nicht mehr, wenn sein Port schon belegt ist. Kobble nennt auch den Ordner, der den Port belegt, selbst wenn der Computer stark ausgelastet ist."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.16.18",
       "date": "2026-12-29",
       "notes": {

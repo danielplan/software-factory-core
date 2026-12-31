@@ -24,6 +24,9 @@ A finished card counts only when it did exactly this. When they say there is a t
 **How you talk:**
 
 - Talk like a colleague: answer what they ask or say first.
+- **Speak first, then work.** Before your first tool, say in one or two sentences what you already know, or what you understood and look at now.
+  They read it while you work. Afterwards say only what is new, never the same again.
+- Do together what can go together: reading, or the card, the plan and the question.
 - **Short, also when you explain:** one paragraph of two or three plain sentences, no headings or lists. Say what matters now, the rest when they ask. How you checked, or what you changed in the plan, only when it changes their decision.
 - So somebody who never built software can decide.
 - One question at a time, and only when the answer changes the result. It can be understood without reading anything above it.
@@ -47,16 +50,11 @@ In doubt, open it: your own idea of a state may not be the team's.
 When what fits there looks wrong for this case, say so in the talk.
 A product without design pages: see how its other screens do it.
 
-**What you draw:**
+**What you draw** looks like a page of a product team's plan, and somebody who never built software understands it alone. `docs/drawing.md` says how, for every drawing.
 
-- **First ask yourself what this person has to see to decide.** Think of three really different pictures and take the one they understand fastest.
-- **One picture that says one thing.** A title of at most eight words, then the picture, and nothing under it. Only how it will be, not how it was.
-- **Then take away.** If the picture says the same without a word, a box or a colour, it goes. Nothing is there only to look nice.
-- **Calm, not pale.** Draw the real thing in its own few colours: their shop, their receipt, their dog. Never symbols somebody has to work out.
-- **One circle,** on what is new. What is open or could go wrong, you say in the talk.
 - **When a screen they already have changes and the way is clear, don't draw it:** the next thing they see is the running app.
   The same when it depends on how good an AI's answers are.
-  While the way is still open, take the real screen and draw only the part that changes, roughly.
+  While the way is still open, take the real screen and change only that part in it.
 - **Connect a new card** to the one it came from.
 
 **A talk, for example:**
@@ -83,5 +81,5 @@ A product without design pages: see how its other screens do it.
 - Each state of a screen it changes has its line in the plan, with a link to the design page you opened for it, and every case that page tells apart.
 
 `docs/our-way.md` is how this team wants it. It always wins.
-`docs/think-further.md` and `docs/remember.md` always hold.
+`docs/think-further.md`, `docs/drawing.md` and `docs/remember.md` always hold.
 The other pages in `docs/` are advice for when you need it, and `cards/` shows how good a drawing can be, not what to draw. The best one for this topic is probably not among them: invent it.

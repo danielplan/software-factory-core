@@ -1,0 +1,374 @@
+<!-- What will I see? The real page, rebuilt from its picture, with only the new part marked. -->
+<div style="width: 720px">
+  <style>
+    .pg {
+      zoom: 0.75;
+      width: 960px;
+      display: flex;
+      background: #f8f9f7;
+      color: #151d2d;
+      font-size: 16px;
+      line-height: 1.35;
+      padding: 8px;
+      box-sizing: border-box;
+      gap: 24px;
+    }
+    .pg * {
+      box-sizing: border-box;
+    }
+    .pg svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+    .sb {
+      width: 200px;
+      background: #fff;
+      border: 1px solid #dce3ee;
+      border-radius: 14px;
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      color: #5a6880;
+    }
+    .br {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 6px 14px;
+      color: #151d2d;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .br span {
+      flex: 1;
+    }
+    .nv {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 10px;
+    }
+    .nv.on {
+      background: #e9efff;
+      color: #2948bc;
+      font-weight: 500;
+    }
+    .ws {
+      margin-top: auto;
+      padding: 12px 10px 4px;
+      font-size: 16px;
+      font-weight: 500;
+    }
+    .me {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 12px 4px 0;
+    }
+    .av {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #dce5ff;
+      color: #2948bc;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .mn {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 16px 8px 0;
+    }
+    .hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .hd h1 {
+      font-size: 28px;
+      margin: 0;
+      font-weight: 700;
+    }
+    .fl {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      border: 1px dashed #dce3ee;
+      border-radius: 999px;
+      padding: 5px 12px;
+      color: #5a6880;
+    }
+    .st {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .bx {
+      background: #fff;
+      border: 1px solid #dce3ee;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(21, 29, 45, 0.04);
+    }
+    .n {
+      padding: 18px 16px;
+      height: 132px;
+    }
+    .n small {
+      display: block;
+      font-size: 16px;
+      font-weight: 500;
+      color: #5a6880;
+      white-space: nowrap;
+      letter-spacing: -0.2px;
+    }
+    .n.l small {
+      font-size: 16px;
+      white-space: normal;
+      line-height: 1.15;
+    }
+    .n b {
+      display: block;
+      font-size: 34px;
+      margin-top: 8px;
+    }
+    .n i {
+      font-style: normal;
+      color: #5a6880;
+      font-size: 16px;
+      display: block;
+      white-space: nowrap;
+    }
+    .ph {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 18px 16px 14px;
+      color: #5a6880;
+    }
+    .ph h2 {
+      margin: 0;
+      font-size: 18px;
+      color: #151d2d;
+      flex: 1;
+    }
+    .ph span {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .r {
+      display: grid;
+      grid-template-columns: 1.5fr 1.1fr 0.8fr 1.6fr;
+      padding: 11px 16px;
+      border-top: 1px solid #dce3ee;
+      align-items: center;
+    }
+    .r.h {
+      color: #5a6880;
+      font-size: 16px;
+      font-weight: 500;
+      border-top: 0;
+      border-bottom: 1px solid #dce3ee;
+    }
+    .r.h + .g {
+      border-top: 0;
+    }
+    .r.h {
+      padding-top: 4px;
+    }
+    .g {
+      padding: 10px 16px;
+      background: #f0f3f8;
+      font-weight: 600;
+      border-top: 1px solid #dce3ee;
+      display: flex;
+      gap: 8px;
+    }
+    .g em {
+      font-style: normal;
+      color: #5a6880;
+      font-weight: 500;
+    }
+    .p {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 1px 10px;
+      background: #e9efff;
+      color: #2948bc;
+    }
+    .p.d {
+      background: #f0f3f8;
+      color: #5a6880;
+    }
+    .mu {
+      color: #5a6880;
+    }
+    .nw {
+      margin-top: 36px;
+    }
+    .nw .g {
+      border-top: 0;
+    }
+  </style>
+  <div class="pg">
+    <div class="sb">
+      <div class="br">
+        <svg
+          viewBox="0 0 24 24"
+          style="color: #3156d8; width: 22px; height: 22px"
+        >
+          <path
+            d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"
+          /></svg
+        ><span>Demo Baker…</span
+        ><svg viewBox="0 0 24 24" style="color: #5a6880">
+          <path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4" />
+        </svg>
+      </div>
+      <div class="nv on">
+        <svg viewBox="0 0 24 24"><path d="M4 10l8-7 8 7v10h-5v-6H9v6H4z" /></svg
+        >Today
+      </div>
+      <div class="nv">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 5h16v15H4zM4 10h16M8 3v4M16 3v4" /></svg
+        >Nights
+      </div>
+      <div class="nv">
+        <svg viewBox="0 0 24 24">
+          <path d="M5 4h14v16H5zM9 9a3 3 0 0 0 6 0" /></svg
+        >Orders
+      </div>
+      <div class="nv">
+        <svg viewBox="0 0 24 24">
+          <circle cx="9" cy="8" r="3.5" />
+          <path
+            d="M3 20a6 6 0 0 1 12 0M16 5a3.5 3.5 0 0 1 0 6M17 14a6 6 0 0 1 4 6"
+          /></svg
+        >Customers
+      </div>
+      <div class="nv">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 10l2-6h12l2 6zM5 10v10h14V10M10 20v-5h4v5" /></svg
+        >Suppliers
+      </div>
+      <div class="nv">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 6h15v4M4 6v13h16v-9H4M16 14.5h.1" /></svg
+        >Money
+      </div>
+      <div class="ws">Workspace</div>
+      <div class="nv">
+        <svg viewBox="0 0 24 24">
+          <ellipse cx="12" cy="5" rx="8" ry="3" />
+          <path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0" /></svg
+        >Data
+      </div>
+      <div class="nv">
+        <svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z" /></svg
+        >Automations
+      </div>
+      <div class="nv">
+        <svg viewBox="0 0 24 24">
+          <circle cx="9" cy="8" r="3.5" />
+          <path d="M3 20a6 6 0 0 1 12 0M16 5a3.5 3.5 0 0 1 0 6" /></svg
+        >Team
+      </div>
+      <div class="nv">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 20l4-1L19 8l-3-3L5 16zM4 4l16 16" /></svg
+        >Studio
+      </div>
+      <div class="nv">
+        <svg viewBox="0 0 24 24"><path d="M5 12h.1M12 12h.1M19 12h.1" /></svg
+        >Other
+      </div>
+      <div class="me">
+        <div class="av">AP</div>
+        <div style="white-space: nowrap; color: #151d2d">Alex Prototype</div>
+      </div>
+    </div>
+    <div class="mn">
+      <div class="hd">
+        <h1>Today</h1>
+        <div class="fl">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4" /></svg
+          >Filter
+        </div>
+      </div>
+      <div class="st">
+        <div class="bx n"><small>Open orders</small><b>3</b></div>
+        <div class="bx n"><small>Active clients</small><b>1</b></div>
+        <div class="bx n">
+          <small>Open amount</small><b>0.00</b><i>3 invoices</i>
+        </div>
+        <div class="bx n l">
+          <small>Spent in the last 30 days</small><b>361.00</b>
+        </div>
+      </div>
+      <div class="bx" style="overflow: visible">
+        <div class="ph">
+          <h2>Pickups today</h2>
+          For example<span
+            ><svg viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8" /></svg
+            >Open</span
+          ><span
+            ><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg
+            >New</span
+          >
+        </div>
+        <div class="r h">
+          <div>Customer ↑</div>
+          <div>Status</div>
+          <div>Total</div>
+          <div>Notes</div>
+        </div>
+        <div class="nw" data-new="New">
+          <div class="g">Not picked up yet <em>3</em></div>
+          <div class="r">
+            <div>Anna Berger</div>
+            <div><span class="p">Ready</span></div>
+            <div>12.40</div>
+            <div class="mu">2 rye loaves</div>
+          </div>
+          <div class="r">
+            <div>Café Linde</div>
+            <div><span class="p">Ready</span></div>
+            <div>38.00</div>
+            <div class="mu">20 rolls</div>
+          </div>
+          <div class="r">
+            <div>Jonas Weber</div>
+            <div><span class="p">Ready</span></div>
+            <div>6.80</div>
+            <div class="mu">Sourdough, sliced</div>
+          </div>
+        </div>
+        <div class="g">Picked up <em>2</em></div>
+        <div class="r mu">
+          <div>Maria Huber</div>
+          <div><span class="p d">Picked up</span></div>
+          <div>9.60</div>
+          <div>4 croissants</div>
+        </div>
+        <div class="r mu">
+          <div>Peter Klein</div>
+          <div><span class="p d">Picked up</span></div>
+          <div>5.20</div>
+          <div>Spelt loaf</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

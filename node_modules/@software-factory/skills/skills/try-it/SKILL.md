@@ -11,6 +11,8 @@ A quick check has passed; all tests run after you, before the merge. Look at wha
 
 **Use it like a person would** (`docs/like-a-person.md`). When there is nothing to see, read the change and its tests instead. You decide what to try and how deep: a changed word needs one look, a new way of working needs more.
 
+**Does it look right?** Take a close-up of each part that changed, and put it beside the same kind of part elsewhere in the product. Same sizes, gaps, colours and lines? Does everything in a row sit on one middle line? Correct what is off, even when everything works.
+
 Of what must always work (the list in the product's `BLUEPRINT.md`), try the journeys the card touches, not all of them.
 
 Where the product's built version is checked before you look (`tryBuilt` in
@@ -61,6 +63,8 @@ Kobble needs only one thing from it: mark each line with what you saw. The perso
   Not tried: you saw nothing of it. Why, and how they could.
 ```
 
+**They read the lines first, in a small window.** So a line says in one short plain sentence what they can or can't do now, without file names or code. Under one that isn't `[x]`, the first paragraph says what that means for them; how you tried it comes after.
+
 The text under a line opens when they click it. Leave a line `[~]` or `[ ]` only when you really couldn't see it, not because it takes longer. A tick for something you didn't see is not. An open line doesn't stop the card: your word does.
 
 **Then end with one of these:**
@@ -68,6 +72,8 @@ The text under a line opens when they click it. Leave a line `[~]` or `[ ]` only
 - **Works.** It does what the card asks, as far as you could see.
 - **Broken.** Say what happens, how to see it, and what should happen. It goes back to Build.
 - **Needs you.** A person has to look or decide before it is merged. Only when a mistake would do real harm, when you couldn't look at the main thing at all, or when it raises a choice nobody has made yet: end with this word, don't ask.
+
+With Needs you, `done` also tells them how it stands and what you would do (`docs/needs-you.md`).
 
 A line that failed and is what the card asks for means **Broken** or **Needs you**, never **Works**.
 

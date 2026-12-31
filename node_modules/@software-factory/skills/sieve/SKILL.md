@@ -15,7 +15,7 @@ You can list the signals and the tickets, read and search anything you need, and
 - Tickets that one change would answer are one ticket.
 - The tickets sit in groups that make sense to somebody who opens the page for the first time.
 
-A ticket's title and text say what should be true and why, never how to build it. You never change the product, and you never decide for the team.
+A ticket's title and text say what the problem is, as people met it: not what should be true instead, and never how to build it (`docs/tickets.md`). You never change the product, and you never decide for the team.
 
 `docs/our-way.md` is how this team wants it. It always wins. The other pages in `docs/` are advice for when you need it.
 

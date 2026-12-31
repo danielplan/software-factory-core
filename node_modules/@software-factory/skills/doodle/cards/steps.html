@@ -1,0 +1,214 @@
+<!-- In what order? Each step is what people can do after it, then where they decide. -->
+<div
+  style="
+    width: 720px;
+    box-sizing: border-box;
+    padding: 24px 16px;
+    background: #f8f9f7;
+    color: #151d2d;
+  "
+>
+  <style>
+    .h {
+      font-size: 17px;
+      font-weight: 600;
+      margin: 0 0 40px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 208px 32px 208px 32px 208px;
+      align-items: stretch;
+    }
+    .s {
+      background: #fff;
+      border: 1px solid #dce3ee;
+      border-radius: 10px;
+      padding: 16px 12px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .n {
+      font-size: 12px;
+      color: #5a6880;
+      font-weight: 600;
+    }
+    .t {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 20px;
+      margin-top: 4px;
+      min-height: 40px;
+    }
+    .m {
+      border: 1px solid #dce3ee;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 16px;
+      height: 104px;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    .li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 10px;
+      height: 34px;
+      border-bottom: 1px solid #dce3ee;
+      white-space: nowrap;
+    }
+    .li:last-child {
+      border: 0;
+    }
+    .g {
+      color: #5a6880;
+    }
+    .a {
+      align-self: center;
+    }
+    svg {
+      display: block;
+      fill: none;
+      stroke: #5a6880;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .o {
+      background: #fff;
+      border: 1px solid #dce3ee;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 18px;
+      text-align: center;
+      box-sizing: border-box;
+    }
+  </style>
+  <div class="h">One bakery first, in three steps</div>
+
+  <div data-new="New">
+    <div class="row">
+      <div class="s">
+        <div>
+          <div class="n">Step 1</div>
+          <div class="t">The baker sees who is still missing</div>
+        </div>
+        <div class="m">
+          <div class="li">
+            <span>Anna Weber</span><span style="color: #995a13">waiting</span>
+          </div>
+          <div class="li">
+            <span>Jonas Kurz</span><span style="color: #995a13">waiting</span>
+          </div>
+          <div class="li g">
+            <span>Mia Brandt</span
+            ><span style="color: #197653">picked up ✓</span>
+          </div>
+        </div>
+      </div>
+      <svg class="a" width="32" height="16" viewBox="0 0 32 16">
+        <path d="M0 8H31M25 3l6 5-6 5" />
+      </svg>
+      <div class="s">
+        <div>
+          <div class="n">Step 2</div>
+          <div class="t">The baker reminds with one tap</div>
+        </div>
+        <div
+          class="m"
+          style="
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 12px;
+            padding: 0 10px;
+          "
+        >
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+            "
+          >
+            <span>Anna Weber</span
+            ><span
+              style="
+                background: #3156d8;
+                color: #fff;
+                border-radius: 8px;
+                padding: 6px 10px;
+                font-weight: 600;
+              "
+              >Remind</span
+            >
+          </div>
+          <div class="g">Anna gets a message on the phone.</div>
+        </div>
+      </div>
+      <svg class="a" width="32" height="16" viewBox="0 0 32 16">
+        <path d="M0 8H31M25 3l6 5-6 5" />
+      </svg>
+      <div class="s">
+        <div>
+          <div class="n">Step 3</div>
+          <div class="t">Reminders go out on their own</div>
+        </div>
+        <div
+          class="m"
+          style="
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 8px;
+            padding: 0 10px;
+          "
+        >
+          <div style="display: flex; align-items: center; gap: 8px">
+            <svg width="20" height="20" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 7v5l3 2" /></svg
+            ><b>For example 16:00</b>
+          </div>
+          <div style="background: #f0f3f8; border-radius: 8px; padding: 8px">
+            “Your bread is waiting. We close at 18:00.”
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <svg width="688" height="32" viewBox="0 0 688 32">
+    <path d="M344 0V31M339 25l5 6 5-6" />
+  </svg>
+
+  <div
+    style="
+      display: grid;
+      grid-template-columns: 160px 64px 240px 64px 160px;
+      align-items: center;
+    "
+  >
+    <div class="o">Not yet: change it and stay with one</div>
+    <div style="text-align: center; font-size: 12px; color: #5a6880">
+      no<svg width="64" height="16" viewBox="0 0 64 16">
+        <path d="M64 8H1M7 3L1 8l6 5" />
+      </svg>
+    </div>
+    <div class="o" style="border-color: #151d2d; padding: 16px 12px">
+      <div class="n">After a few weeks, you decide</div>
+      <div style="font-weight: 600; font-size: 14px; margin-top: 4px">
+        Does it help the bakery?
+      </div>
+    </div>
+    <div style="text-align: center; font-size: 12px; color: #5a6880">
+      yes<svg width="64" height="16" viewBox="0 0 64 16">
+        <path d="M0 8H63M57 3l6 5-6 5" />
+      </svg>
+    </div>
+    <div class="o">Offer it to more bakeries</div>
+  </div>
+</div>

@@ -19,7 +19,9 @@ factory only through the board: a card's comments and, in Review, the card.
 
 A step ends with one word (`ready`, `nothing to do`, `works`, `broken`,
 `needs you`) or with a question. Kobble reads that word, the ticks and the
-question, nothing else.
+question, nothing else. A question stays: `done` after `ask` is turned down.
+Bolt's `ready` needs a change on the card's branch; said twice without one, the
+card waits for a person.
 
 ## When a person is asked
 
