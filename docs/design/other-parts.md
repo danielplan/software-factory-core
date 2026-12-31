@@ -77,6 +77,7 @@ that have neither.
 | `packages/dashboard/src/components/card-type.tsx`          | a card's type as a chip                                        |
 | `packages/dashboard/src/components/persona-tile.tsx`       | what a persona's card shows                                    |
 | `packages/dashboard/src/components/status-light.tsx`       | the light of a product's part                                  |
+| `packages/dashboard/src/components/exploration-state.tsx`  | how far an exploration is: Doodle draws, asks, or it is ready  |
 | `packages/dashboard/src/components/work-dot.tsx`           | the still green dot of someone at work                         |
 | `packages/dashboard/src/components/copy-button.tsx`        | a button that copies a text                                    |
 | `packages/dashboard/src/components/markdown.tsx`           | text written in Markdown                                       |
