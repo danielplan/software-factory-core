@@ -47,26 +47,40 @@
 <p className="text-[13px] font-medium">Needs attention</p>
 ```
 
-## Stuck: a person is needed
+## Your turn: nothing happens until a person acts
 
-- One amber bar above the board, **Stuck**, only while a card waits, with how
-  many wait for you. Tiles side by side on a wide screen, stacked on a phone.
-- A tile says its kind, how long it has waited and the title. Nothing else.
-- Five kinds, each an icon and a colour: Your decision (blue), Needs something
-  (amber), Could not finish (red), Out of sessions (grey), Kobble's to fix
-  (violet).
+- One red bar above the board, **Your turn**, only while a card waits: a
+  question, a stop, a merge that did not get through, or a card Mimic wants
+  looked at. Never a second box for one of these.
+- A tile says how the card stands in one bold line, then its number, title and
+  how long it has waited. A tap opens its window.
+- Acted on in one place: on the board such a card keeps its title and a red
+  **Your turn**, without lines or buttons. A click on it opens the same window.
+- All its windows have one frame (`turn-window.tsx`): the card, the headline,
+  what is said, and one row of buttons of one height. The quiet ones are on
+  the left, what moves the card is on the right, and one is dark.
 
-- A tap opens a small popup: kind and number, the question, why in a sentence
-  or two, the rest behind **Read more**, the ready answers (the suggested one
-  first, softly blue and marked; a tap sends it), one line for your own words
-  with **Send answer**, **Ask Sprocket** and **Close card**.
-- An answered card leaves the bar at once and says "Your answer is with Bolt:
-  …" on the board.
-- Acted on in one place: while a card's question is open, the card has no
-  **Merge** or **Resolve** of its own, on the board or opened. It keeps its red
-  border and **Clash** sign.
+### A question
+
+The question, why in a sentence or two, the rest behind **Read more**, the
+ready answers (the suggested one first; a tap sends it), a line for your own
+words with **Send answer**, **Ask Sprocket** and **Close card**.
+
+### A report
+
+- For a finished card. It asks nothing, so it offers no answers to pick: an AI
+  is not waiting for one. It shows what happened, and the buttons move the card.
+- What the person gets, then what did not go through with what that means for
+  them, what nobody tried, and what works. No steps and no program's words:
+  those are behind **Details**.
+- What Mimic suggests, with its face. It never suggests to merge what only the
+  person can try before they tried it.
+- **Details**, **Close card**, **Send back** (opens a field, with a draft when
+  something failed) and **Merge**.
 
 ## A stop that asks nothing
+
+Its window, or its box in the card's panel, says:
 
 - One sentence: what did not happen and why ("Not merged yet: a download
   didn't come through.").
@@ -80,11 +94,12 @@
 
 ## Paused and failed
 
-- Paused did not fail: calm grey, on the card in Building, one line on what it
-  waits for. It is not in the bar.
+- Paused did not fail: calm grey, on the card in Building, one line on why and
+  whether it goes on by itself, then **Resume** and **Back to To do**. It is
+  not in the bar.
 - A failed try that is tried again is a pause, not a stop.
 - Always the real reason, and what happens next.
 - A question to a person is shown whole, never cut to a line.
 
-**See:** `packages/dashboard/src/extensions/factory/stuck-bar.tsx`,
-`stuck-popup.tsx`, `halt-box.tsx`
+**See:** `packages/dashboard/src/extensions/factory/turn-bar.tsx`,
+`turn-report.tsx`, `stuck-popup.tsx`, `paused-card.tsx`, `halt-box.tsx`
