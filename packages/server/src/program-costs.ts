@@ -113,7 +113,7 @@ export function nameOf([program = "", ...rest]: string[]): string {
   return [name, file ? basename(file) : ""].filter(Boolean).join(" ");
 }
 
-function readUsage(): Promise<Usage[]> {
+export function readUsage(): Promise<Usage[]> {
   if (process.platform === "win32") return Promise.resolve([]);
   if (process.platform === "linux") return Promise.resolve(fromProc());
   return new Promise((resolve) => {

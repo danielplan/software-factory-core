@@ -3,9 +3,11 @@ import { spawn } from "node:child_process";
 import { test } from "node:test";
 
 import {
+  type Cost,
   costOf,
   nameOf,
   ownMemory,
+  readUsage,
   startedIn,
   statOf,
   usageOf,
@@ -22,23 +24,32 @@ test(
   "a command's memory and processor time count with what it started",
   { skip: process.platform === "win32" },
   async () => {
-    // A shell that starts Node, which holds 200 MB and works a while.
+    // A shell that starts Node, which holds 200 MB and works a while. It goes
+    // on using what it holds, one byte in every page: a Mac short of memory
+    // puts away what nobody touches, and `ps` no longer counts it. It ends by
+    // itself after the test has stopped waiting.
     const work =
-      "const held = Buffer.alloc(200 * 1024 ** 2, 1); while (process.cpuUsage().user < 700_000); process.stdout.write(String(held.length)); setTimeout(() => {}, 60000)";
+      "const held = Buffer.alloc(200 * 1024 ** 2, 1); const use = () => { for (let at = 0; at < held.length; at += 4096) held[at]++ }; while (process.cpuUsage().user < 700_000) use(); setInterval(use, 200); setTimeout(process.exit, 120_000)";
     const child = spawn(`"${process.execPath}" -e "${work}"; true`, {
       shell: true,
       detached: true,
-      stdio: ["ignore", "pipe", "ignore"],
+      stdio: "ignore",
     });
-    const soFar = costOf(child.pid, undefined, 100);
+    // What the looks have seen so far. Asking `soFar` would end them, so the
+    // test takes note of each look as it is read.
+    let seen: Cost | undefined;
+    const read = async () => {
+      const all = await readUsage();
+      if (child.pid) seen = withLook(seen, startedIn(all, child.pid));
+      return all;
+    };
+    const soFar = costOf(child.pid, read, 100);
     try {
-      await new Promise((done) => child.stdout.once("data", done));
-      // Looked at every so often: until a look has seen all of it.
-      const seen = () => {
-        const cost = soFar();
-        return (cost?.memory ?? 0) > 200 * MB && (cost?.cpu ?? 0) > 500;
-      };
-      await until(seen);
+      // However late `ps` answers: until the looks have seen it. Half of what
+      // is held is far more than Node and the shell need without it.
+      await until(
+        () => (seen?.memory ?? 0) > 100 * MB && (seen?.cpu ?? 0) > 500,
+      ).catch(() => assert.fail(`only seen: ${JSON.stringify(seen)}`));
       const cost = soFar();
       assert.ok(cost);
       assert.ok(cost.memory < 1000 * MB, `held ${String(cost.memory)}`);
