@@ -18,7 +18,7 @@ import { currentRun } from "@software-factory/core";
 
 import type { KobbleEnd } from "../../../log/life.ts";
 import type { Kept } from "./kept.ts";
-import { runDiagnostic } from "./run-diagnostic.ts";
+import { runDiagnostic, runNote } from "./run-diagnostic.ts";
 import { withRunsLock } from "./run-lock.ts";
 import { keptPart, type PartKind, type StepPart } from "./run-parts.ts";
 
@@ -87,6 +87,9 @@ export type CardRun = {
   // A merge job's run (merge-run.ts): it says nothing about where the card's
   // build carries on.
   merge?: boolean;
+  // Its agent sessions are noted, so a step without one had no agent. Older
+  // runs lack this and claim nothing.
+  agentsNoted?: boolean;
   // The start of Kobble that ran it (log/life.ts).
   kobble?: string;
   // Closed by the next start, as its own ended with the run open.
@@ -195,6 +198,7 @@ export class BuildRun {
         started: now().toISOString(),
         ended: null,
         steps: [],
+        agentsNoted: true,
         kobble: currentRun(),
         ...(worker ? { worker } : {}),
         ...(kind ? { merge: true } : {}),
@@ -255,7 +259,7 @@ export class BuildRun {
     if (last?.outcome !== "now") return;
     last.outcome = outcome;
     last.ended = this.now().toISOString();
-    last.note = runDiagnostic(note);
+    last.note = runNote(note);
     if (reason) last.reason = reason;
     this.save();
   }

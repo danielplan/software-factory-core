@@ -55,6 +55,7 @@
     "minutes": "{{minutes}} min",
     "hours": "{{hours}} h {{minutes}} min"
   },
+  "noAgent": "No agent started.",
   "soFar": "{{time}} so far",
   "between": "{{time}} between steps",
   "after": "Stayed open {{time}} after its last step",

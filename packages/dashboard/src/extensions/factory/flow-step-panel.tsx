@@ -184,7 +184,7 @@ export function FlowStepPanel({
           )}
         >
           {t(`factory.flow.inRun.${mark.outcome}`, { n: card })}
-          {mark.note && `: ${mark.note}`}
+          {mark.note && `: ${mark.note.split("\n\n", 1)[0] ?? ""}`}
         </p>
       )}
       {step.skill && (

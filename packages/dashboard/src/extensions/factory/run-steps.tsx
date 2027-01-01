@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useNow } from "@/hooks/use-now";
 import { useLocale } from "@/i18n/use-t";
 
+import { HaltLog } from "./halt-box";
 import type { HistoryRun } from "./run-history-schema";
 import {
   afterMs,
@@ -110,11 +111,39 @@ function Step({
           </li>
         )}
       </ul>
-      {step.note && (
-        <p className="break-words text-muted-foreground">{step.note}</p>
+      {run.agentsNoted && noAgent(step) && (
+        <p className="text-muted-foreground">{t("factory.history.noAgent")}</p>
       )}
+      {step.note && <Reason note={step.note} />}
       {step.stopped && <StoppedLine step={step} stopped={step.stopped} />}
     </>
+  );
+}
+
+// The steps an agent works in.
+const AGENT_STEPS = new Set(["implement", "fix-checks", "check-feature"]);
+
+const noAgent = (step: HistoryStep) =>
+  (step.outcome === "stopped" || step.outcome === "failed") &&
+  AGENT_STEPS.has(step.step) &&
+  !step.parts?.some((part) => part.what === "agent");
+
+// A reason longer than this gets Show details.
+const SHORT_REASON = 160;
+
+// Why the step ended: a short reason as it is, a long one by its first lines,
+// the whole of it behind Show details.
+function Reason({ note }: Readonly<{ note: string }>) {
+  const long = note.length > SHORT_REASON || note.includes("\n");
+  if (!long)
+    return <p className="break-words text-muted-foreground">{note}</p>;
+  return (
+    <div className="grid min-w-0 grid-cols-1 justify-items-start gap-1.5">
+      <p className="line-clamp-2 break-words text-muted-foreground">
+        {note.split("\n\n", 1)[0]}
+      </p>
+      <HaltLog detail={note} wrap />
+    </div>
   );
 }
 

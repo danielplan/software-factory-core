@@ -7,7 +7,7 @@ import {
   type RunReason,
   type StepRun,
 } from "./build-runs.ts";
-import { runDiagnostic } from "./run-diagnostic.ts";
+import { runNote } from "./run-diagnostic.ts";
 
 type HistoryStep = Omit<StepRun, "reason"> & { reason: RunReason | null };
 type HistoryRun = {
@@ -19,6 +19,7 @@ type HistoryRun = {
   worker: string | null;
   // A merge job's run, not a try at building the card.
   merge: boolean;
+  agentsNoted: boolean;
   retryOf: string | null;
   resumedBy: CardRun["resumedBy"] | null;
   responded: CardRun["responded"] | null;
@@ -161,6 +162,7 @@ function historyRun(
     cutOff: run.cutOff ?? null,
     worker: run.worker ?? null,
     merge: run.merge === true,
+    agentsNoted: run.agentsNoted === true,
     retryOf: run.retryOf ?? null,
     resumedBy: run.resumedBy ?? null,
     responded: run.responded ?? null,
@@ -170,7 +172,7 @@ function historyRun(
     steps: run.steps
       .map((entry) => ({
         ...entry,
-        note: runDiagnostic(entry.note),
+        note: runNote(entry.note),
         reason: reasonOf(entry, interrupted),
       }))
       .filter(

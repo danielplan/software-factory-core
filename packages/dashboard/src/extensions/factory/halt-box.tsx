@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 
 import { Button } from "@/components/ui/button";
 import { type Halt, haltText, haltTitle } from "@/lib/halt-words";
+import { cn } from "@/lib/utils";
 
 export function HaltBox({
   halt,
@@ -50,7 +51,8 @@ export function HaltBox({
 export function HaltLog({
   detail,
   action,
-}: Readonly<{ detail: string; action?: ReactNode }>) {
+  wrap = false,
+}: Readonly<{ detail: string; action?: ReactNode; wrap?: boolean }>) {
   const t = useTranslation().t;
   const [open, setOpen] = useState(false);
   if (!action && !detail) return null;
@@ -76,7 +78,10 @@ export function HaltLog({
         <pre
           tabIndex={0}
           aria-label={t("factory.halt.log")}
-          className="max-h-72 min-w-0 overflow-auto rounded-lg border border-border bg-card p-3 font-mono text-xs leading-relaxed"
+          className={cn(
+            "max-h-72 min-w-0 overflow-auto rounded-lg border border-border bg-card p-3 font-mono text-xs leading-relaxed",
+            wrap && "break-words whitespace-pre-wrap",
+          )}
         >
           {detail}
         </pre>

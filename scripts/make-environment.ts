@@ -23,6 +23,7 @@ import { copiesFolder } from "../packages/server/src/extensions/factory/builder/
 import { homeOf } from "../packages/server/src/prototypes/copies.ts";
 import { addTill, markDemo } from "./demo-case/demo.ts";
 import { moveAside } from "./demo-case/old-demo.ts";
+import { addRuns } from "./demo-case/runs.ts";
 
 const into = process.argv[2];
 if (!into) {
@@ -45,6 +46,7 @@ addTill(folder);
 await openEnvironment(folder);
 markDemo(folder);
 rememberBuilder(copiesFolder(folder), false);
+addRuns(copiesFolder(folder));
 linkCommand();
 process.stdout.write(`${folder}\n`);
 

@@ -76,6 +76,7 @@ export const historySchema = z.object({
       cutOff: cutOffSchema.nullable().optional(),
       worker: z.string().nullable(),
       merge: z.boolean(),
+      agentsNoted: z.boolean().optional(),
       retryOf: z.string().nullable(),
       resumedBy: z
         .enum(["owner-answer", "retry-requested", "automatic"])
