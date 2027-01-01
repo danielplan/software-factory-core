@@ -181,10 +181,25 @@ export function holderIn(lsofOutput: string, port: number): number | null {
   return null;
 }
 
-const fileOf = async (pid: number): Promise<string> =>
-  process.platform === "linux"
-    ? linkOf(`/proc/${String(pid)}/exe`)
-    : (await output("/bin/ps", ["-o", "comm=", "-p", String(pid)])).trim();
+// The file that really runs. What a program was started as (a Mac's `ps`
+// shows that) is chosen by whoever starts it, so it says nothing.
+export async function fileOf(pid: number): Promise<string> {
+  if (process.platform === "linux") return linkOf(`/proc/${String(pid)}/exe`);
+  const said = await output(
+    "/usr/sbin/lsof",
+    ["-nP", "-w", "-a", "-p", String(pid), "-d", "txt", "-F", "n"],
+    // Otherwise a letter outside ASCII comes escaped.
+    { ...process.env, LC_ALL: "en_US.UTF-8" },
+  );
+  return runningFileIn(said);
+}
+
+// The files a program has in memory, as lsof names them (`n<path>` lines): a
+// Mac lists the program itself first, then what it loads.
+export function runningFileIn(lsofOutput: string): string {
+  const named = lsofOutput.split("\n").find((line) => line.startsWith("n"));
+  return named?.slice(1) ?? "";
+}
 
 async function programs(): Promise<Program[]> {
   const said = await output("/bin/ps", ["-axww", "-o", "pid=,ppid=,command="]);

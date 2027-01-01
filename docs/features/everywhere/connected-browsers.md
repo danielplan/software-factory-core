@@ -73,7 +73,8 @@ every page press.
 ## Checked
 
 `packages/server/test/own-browser.test.ts` (which programs are the owner's
-browser on each system), `packages/server/test/page-door.test.ts` (the header
+browser on each system, and that the file that runs counts; on a Mac only
+when run there), `packages/server/test/page-door.test.ts` (the header
 alone presses nothing, a ticket works once, a link is only to Kobble's own
 port) and `packages/dashboard/test/page-key.test.ts` (a refused press is sent
 once more).

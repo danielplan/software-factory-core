@@ -1,4 +1,7 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { realpathSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { test } from "node:test";
@@ -6,10 +9,12 @@ import { test } from "node:test";
 import {
   askedAgain,
   type Computer,
+  fileOf,
   holderIn,
   installed,
   isOwn,
   isOwnBrowser,
+  runningFileIn,
   sameView,
 } from "../src/app/own-browser.ts";
 import { holderInNetstat, programsIn } from "../src/app/own-browser-windows.ts";
@@ -191,6 +196,31 @@ test("Windows says which program holds a connection, in any language", () => {
     { pid: 30, parent: 4, command: "", file: "" },
   ]);
   assert.deepEqual(programsIn("Access denied"), []);
+});
+
+// Windows names the file with every program it lists.
+test(
+  "the file that runs counts, not the name a program was started under",
+  { skip: process.platform === "win32" },
+  async () => {
+    const child = spawn(process.execPath, ["-e", "setInterval(Date, 1000)"], {
+      argv0: macApp("Google Chrome"),
+      stdio: "ignore",
+    });
+    try {
+      await once(child, "spawn");
+      assert.ok(child.pid);
+      assert.equal(await fileOf(child.pid), realpathSync(process.execPath));
+    } finally {
+      child.kill();
+    }
+  },
+);
+
+test("of the files a Mac lists for a program, the first is the program", () => {
+  const said = "p30\nftxt\nn/usr/local/bin/node\nftxt\nn/usr/lib/dyld\n";
+  assert.equal(runningFileIn(said), "/usr/local/bin/node");
+  assert.equal(runningFileIn(""), "");
 });
 
 test("a look that could not tell is tried again, a yes or a no is not", async () => {
