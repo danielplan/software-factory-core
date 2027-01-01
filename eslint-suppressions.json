@@ -24,11 +24,6 @@
       "count": 2
     }
   },
-  "packages/server/src/cards/readiness.ts": {
-    "kobble/said-or-why": {
-      "count": 1
-    }
-  },
   "packages/server/src/disk-room.ts": {
     "kobble/said-or-why": {
       "count": 1

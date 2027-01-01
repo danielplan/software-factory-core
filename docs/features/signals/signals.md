@@ -85,7 +85,9 @@ beside it.
   while the board does not answer, sending is refused with why.
   When Sieve found an open card about the same thing, the signals are added to
   that card, which stays where it is; Kobble then says "added to", never "in
-  To do". Sprocket also names the other signals that went along.
+  To do". One that waits in To do is held when [a newer
+  decision overtook](../factory/cards/overtaken-cards.md)
+  what is added. Sprocket also names the other signals that went along.
 - **Fix:** hands it off at once: a card in To do on the team's board, through
   the `tasks` slot, with a bug's **How to reproduce** when a test recorded it
   ([testing](../testing/testing.md)) and the signal's id in a hidden mark. No plan is

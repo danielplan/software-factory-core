@@ -11,6 +11,7 @@ import type { KobbleStore } from "@software-factory/core";
 
 import type { Cards } from "../../cards/cards.ts";
 import { AUTO_FIX_LABEL, RECURRING_LABEL } from "../../cards/fix-labels.ts";
+import { writtenAt } from "../../cards/overtaken.ts";
 import { type ReadyCheck, toBuild } from "../../cards/readiness.ts";
 import { Refused } from "../../refused.ts";
 import { addToCard, fixSignals, handOffToIssue } from "./actions.ts";
@@ -98,16 +99,19 @@ async function sendGroup(group: SortGroup, on: On): Promise<HandedOff> {
 const titled = (
   title: string,
   ready: ReadyCheck | undefined,
-): ReadyCheck | undefined => ready && ((text) => ready(`${title}\n\n${text}`));
+): ReadyCheck | undefined =>
+  ready && ((text, asked) => ready(`${title}\n\n${text}`, asked));
 
-// The check, remembering whether it held anything. `pass` is what hands it on.
+// The check, remembering whether it held anything as Kobble's. `pass` is
+// what hands it on. A card a newer decision overtook is not said here: its
+// question is on the Factory page.
 export function watching(check: ReadyCheck | undefined) {
   const seen = { held: false };
   const ready: ReadyCheck | undefined =
     check &&
-    (async (text) => {
-      const why = await check(text);
-      seen.held ||= why !== null;
+    (async (text, asked) => {
+      const why = await check(text, asked);
+      seen.held ||= why !== null && "kobble" in why;
       return why;
     });
   return { pass: ready ? { ready } : {}, held: () => seen.held };
@@ -146,14 +150,17 @@ async function sendMarked(group: SortGroup, on: On): Promise<HandedOff> {
 async function addedToCard(
   group: SortGroup,
   card: number,
-  on: { store: KobbleStore; cards: () => Cards },
+  on: Pick<On, "store" | "cards" | "ready">,
   more: string,
 ): Promise<HandedOff> {
   const { store, cards } = on;
   const issues = issuesOf(
     group.signals.flatMap((one) => store.get("signals", one) ?? []),
   );
-  await addToCard(store, group.signals, cards, card, more);
+  await addToCard(store, group.signals, cards, card, {
+    more,
+    ...(on.ready ? { ready: on.ready } : {}),
+  });
   const { number, borrowed } = group.ticket ?? {};
   if (number && !borrowed)
     await closeTicket(cards(), number, `Moved into #${String(card)}`);
@@ -161,6 +168,17 @@ async function addedToCard(
     did: issues.length > 0 ? "moved" : "added",
     to: `#${String(card)}`,
   };
+}
+
+// Why the ticket may not go to To do (cards/readiness.ts).
+async function ticketHeld(
+  cards: Cards,
+  number: number,
+  text: string,
+  ready: ReadyCheck | undefined,
+) {
+  if (!ready) return null;
+  return await ready(text, { since: await writtenAt(cards, number) });
 }
 
 // The ticket goes to To do as it is; the issues it came from are closed as
@@ -177,7 +195,7 @@ async function handOffTicket(
   // A person's edit not on the issue yet: written before the card moves.
   await writeEdit(connected, group);
   const said = [group.title, ...signals.map((one) => one.text), more];
-  const held = on.ready ? await on.ready(said.join("\n\n")) : null;
+  const held = await ticketHeld(connected, number, said.join("\n\n"), on.ready);
   // All it needs is on it before it moves: Bolt may take it at once.
   if (group.type === "bug") await connected.setType?.(number, "bug");
   if (more) await connected.comment(number, more);

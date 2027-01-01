@@ -128,7 +128,7 @@ export async function handedOffCard(
   });
   const waits = await finishedCards(
     cards,
-    [{ number: card.number, text }],
+    [{ number: card.number, text, since: planWritten(exploration) }],
     more.ready,
   );
   return { card, waits, left: [...(card.left ? [card.left] : []), ...left] };
@@ -181,6 +181,11 @@ async function closedUnlessBuilt(
   return null;
 }
 
+// When the exploration's plan was written: when it was kept for later, or
+// else since the exploration began.
+export const planWritten = (exploration: Exploration): string =>
+  exploration.later?.since ?? exploration.created;
+
 // The hand-off of these cards is finished: each in To do, the mark off,
 // unless its plan still leaves a decision to the owner, or is Kobble's to fix
 // (readiness.ts): that card waits in the backlog, and is told here. A card the
@@ -190,13 +195,13 @@ async function closedUnlessBuilt(
 // built back in To do.
 export async function finishedCards(
   cards: Cards,
-  handed: { number: number; text: string }[],
+  handed: { number: number; text: string; since?: string }[],
   check?: ReadyCheck,
 ): Promise<Waiting> {
   const waits: Waiting = [];
-  for (const { number, text } of handed) {
+  for (const { number, text, since } of handed) {
     if (await taken(cards, number)) continue;
-    const held = await readyOrHold(cards, number, text, check);
+    const held = await readyOrHold(cards, number, text, check, since);
     if (held) waits.push({ number, ...held });
   }
   for (const { number } of handed)

@@ -8,6 +8,7 @@ import { type Card, type CardDetail, planOf } from "../../cards/cards.ts";
 
 export type IssueText = {
   body: string;
+  createdAt?: string;
   author?: { login: string } | null;
   comments: {
     // GitHub's id of the comment, which an edit names.
@@ -27,6 +28,7 @@ export function detailOf(
     ...card,
     body: read.body,
     ...(read.author?.login ? { author: read.author.login } : {}),
+    ...(read.createdAt ? { createdAt: read.createdAt } : {}),
     agreed: planOf(read.body) !== null,
     kept: keptIn(read.body),
     ...related,

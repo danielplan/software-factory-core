@@ -6,7 +6,7 @@ import { test } from "node:test";
 // The errors Kobble's server passed over without a word before the lint rule
 // refused it: the list may only get shorter. ESLint fails on an entry that no
 // longer occurs; this fails on one more. Lower the figure with the list.
-const LISTED = 79;
+const LISTED = 78;
 
 test("the list of errors passed over without a word only gets shorter", () => {
   const listed = JSON.parse(

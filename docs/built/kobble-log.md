@@ -47,7 +47,8 @@ Every kind of event and its words are in
 - updates: found, taken, installed, waiting (and for what), failed;
 - a card: a step begun and ended, waiting (also for a Kobble older than the
   project's), paused, picked up again, tried
-  again, given up, cut off; held before it was built, being Kobble's to fix;
+  again, given up, cut off; held before it was built, being Kobble's to fix or overtaken by a newer
+  decision;
 - a program or download that hung and was stopped;
 - an agent's browser that was restarted: it stopped answering, or had ended;
 - an agent's session begun and ended, with its exit code, and the programs it

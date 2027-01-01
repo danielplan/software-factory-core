@@ -46,6 +46,26 @@ export function kindOf(stuck: Stuck): StuckKind {
     : "cant";
 }
 
+// The ask as the page shows it: a card a newer decision overtook has its
+// ready answers in the reader's language.
+export function shownAsk(ask: Stuck["ask"], m: TFunction): Stuck["ask"] {
+  if (!ask?.overtaken) return ask;
+  const words = (key: string) =>
+    key === "match"
+      ? {
+          answer: m("builder.overtaken.match"),
+          means: m("builder.overtaken.matchMeans"),
+        }
+      : {
+          answer: m("builder.overtaken.written"),
+          means: m("builder.overtaken.writtenMeans"),
+        };
+  return {
+    ...ask,
+    answers: ask.answers.map((one) => ({ ...one, ...words(one.key) })),
+  };
+}
+
 // Whether this stop's problem went to Kobble: only then does the card say so.
 export function reported({ finish }: Stuck): boolean {
   return finish?.result === "factory_problem" && Boolean(finish.sent);
@@ -104,10 +124,17 @@ function commentReason(text: string, m: TFunction): string {
   return first.length > LONGEST ? `${first.slice(0, LONGEST - 1)}…` : first;
 }
 
+// A card held before it was built; none for any other.
+function heldReason(stuck: Stuck, m: TFunction): string | null {
+  if (heldForKobble(stuck)) return m("builder.why.kobbles");
+  return stuck.ask?.overtaken ? m("builder.why.overtaken") : null;
+}
+
 // Why the builder stopped, in one line: its question, or that it gave up.
 export function reasonOf(stuck: Stuck, m: TFunction = ENGLISH): string {
   if (stuck.halt) return haltTitle(stuck.halt, m);
-  if (heldForKobble(stuck)) return m("builder.why.kobbles");
+  const early = heldReason(stuck, m);
+  if (early !== null) return early;
   const said = finishReason(stuck, m);
   if (said !== null) return said;
   if (stuck.note === "checks-failed") return m("builder.why.checksFailed");

@@ -1,13 +1,21 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
+import { GIT } from "@software-factory/knowledge-base";
+
 import type { Cli } from "../src/github-cli.ts";
 import { STUCK_LABEL, type Cards } from "../src/cards/cards.ts";
 import { cardCommand } from "../src/cards/command.ts";
-import { type ReadyCheck, readyCheck } from "../src/cards/readiness.ts";
+import {
+  type ReadyCheck,
+  readyCheck,
+  readyOrHold,
+} from "../src/cards/readiness.ts";
+import { overtakenAsked } from "../src/cards/overtaken.ts";
 import type { ToKobble } from "../src/feedback/sender.ts";
 import {
   readAsk,
@@ -243,4 +251,123 @@ test("handing off an idea whose plan leaves a decision: the card is in the backl
       await factory.close();
     }
   }
+});
+
+// A project whose main got a decision on 2026-12-10.
+function decided(): string {
+  const folder = project();
+  const git = (...args: string[]) =>
+    execFileSync(GIT, ["-C", folder, ...args], {
+      stdio: "pipe",
+      env: {
+        ...process.env,
+        GIT_AUTHOR_DATE: "2026-12-10T12:00:00Z",
+        GIT_COMMITTER_DATE: "2026-12-10T12:00:00Z",
+      },
+    });
+  git("init", "--initial-branch=main");
+  git("config", "user.name", "Acme");
+  git("config", "user.email", "acme@example.com");
+  mkdirSync(join(folder, "shop"), { recursive: true });
+  writeFileSync(
+    join(folder, "shop", "BLUEPRINT.md"),
+    "## What must always work\n\n- A customer pays in euros only.\n",
+  );
+  writeFileSync(join(folder, "shop", "notes.md"), "Not a decision.\n");
+  git("add", "shop");
+  git("commit", "-m", "Only euros");
+  return folder;
+}
+
+const BEFORE = "2026-12-05T09:00:00Z";
+const OVERTAKES = `OVERTAKEN: ${JSON.stringify({
+  question: "Since 10 December only euros are taken. What should happen?",
+  why: "The card asks for dollars.",
+  more: "shop/BLUEPRINT.md",
+})}`;
+
+// A board with one card, made before the decision.
+function boardWithCard() {
+  const done: string[] = [];
+  const comments: { body: string; at: string }[] = [];
+  const cards = {
+    show: (number: number) =>
+      Promise.resolve({
+        number,
+        stage: "backlog",
+        createdAt: BEFORE,
+        comments,
+      }),
+    move: (number: number, stage: string) => {
+      done.push(`#${String(number)} to ${stage}`);
+      return Promise.resolve();
+    },
+    comment: (_number: number, body: string) => {
+      comments.push({ body, at: "2026-12-12T09:00:00Z" });
+      return Promise.resolve();
+    },
+    markStuck: () => Promise.resolve(),
+    removeLabels: () => Promise.resolve(),
+  } as unknown as Cards;
+  return { cards, done, comments };
+}
+
+test("a card a newer decision overtook waits in the backlog with the answers, and is not asked about it again", async () => {
+  const folder = decided();
+  const board = boardWithCard();
+  const { claude, seen } = standIn([OVERTAKES, "READY"]);
+  const check = ownerCheck(claude, folder);
+  const held = await readyOrHold(board.cards, 7, "Take dollars.", check);
+  assert.ok(held && "question" in held && held.overtaken);
+  assert.match(seen[0]?.prompt ?? "", /pays in euros only/);
+  assert.doesNotMatch(seen[0]?.prompt ?? "", /Not a decision/);
+  assert.deepEqual(board.done, ["#7 to backlog"]);
+  const note = board.comments[0]?.body ?? "";
+  assert.equal(readNote(note), "question");
+  const ask = readAsk(note);
+  assert.equal(ask?.overtaken, true);
+  assert.equal(ask.suggested, "match");
+  assert.deepEqual(
+    ask.answers.map((one) => one.key),
+    ["match", "written"],
+  );
+  // What Sprocket says of it: a question, not "in To do".
+  assert.equal(await overtakenAsked(board.cards, 7), ask.question);
+  // Sent again after the owner's answer: that decision is old news.
+  await readyOrHold(board.cards, 7, "Take dollars.", check);
+  assert.doesNotMatch(seen[1]?.prompt ?? "", /pays in euros only/);
+  assert.equal(board.done.at(-1), "#7 to todo");
+});
+
+test("nothing written since the card's text: no run for it; no answer: the card goes on", async () => {
+  const folder = decided();
+  const quiet = standIn([OVERTAKES]);
+  const sorting = readyCheck({
+    claude: quiet.claude,
+    cwd: folder,
+    toKobble: nothingSent,
+    owner: false,
+  });
+  // Added to a card: only the newer decision is asked about.
+  assert.equal(
+    await sorting("Take dollars.", {
+      since: "2026-12-11T00:00:00Z",
+      onlyOvertaken: true,
+    }),
+    null,
+  );
+  assert.equal(quiet.seen.length, 0);
+
+  const board = boardWithCard();
+  const { claude } = standIn([null]);
+  assert.equal(
+    await readyOrHold(
+      board.cards,
+      7,
+      "Take dollars.",
+      ownerCheck(claude, folder),
+    ),
+    null,
+  );
+  assert.deepEqual(board.done, ["#7 to todo"]);
 });

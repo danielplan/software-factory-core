@@ -19,6 +19,7 @@ import {
 } from "./hand-off-result.ts";
 import {
   finishedCards,
+  planWritten,
   replacedLeftovers,
   startedCard,
 } from "./hand-off-cards.ts";
@@ -88,7 +89,11 @@ async function handOffParts(
     );
   const waits = await finishedCards(
     cards,
-    made.map((card, at) => ({ number: card.number, text: texts[at] ?? "" })),
+    made.map((card, at) => ({
+      number: card.number,
+      text: texts[at] ?? "",
+      since: planWritten(exploration),
+    })),
     ready,
   );
   return { made, waits, left };

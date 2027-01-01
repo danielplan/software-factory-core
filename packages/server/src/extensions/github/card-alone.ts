@@ -34,7 +34,7 @@ export async function showAlone(
   on: Alone,
   number: number,
 ): Promise<CardDetail> {
-  const fields = `${ISSUE_FIELDS},updatedAt,body,author,comments`;
+  const fields = `${ISSUE_FIELDS},updatedAt,createdAt,body,author,comments`;
   const reading = on.issue(number, fields).catch((error: unknown) => {
     throw noSuchCard(number, error);
   });

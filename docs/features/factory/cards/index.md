@@ -18,8 +18,8 @@
 - [A card's steps, live](live-steps.md): how does a running card's line reach
   the page, and why does nothing else on the page draw again?
 - [Ready cards](ready-cards.md): when does a card go to Ready, and what happens
-  to a plan that still leaves a decision to the owner, or that only Kobble can
-  fix?
+  to one that a newer decision overtook, that still leaves a decision to the
+  owner, or that only Kobble can fix?
 - [Planned cards](planned-cards.md): what is a Planned card, who makes one, and
   how does Bolt come to build it?
 - [The order of To do](to-do-order.md): which card does Bolt take next, and how
@@ -34,3 +34,5 @@
 - [How a step waits](waiting.md): when does an agent's `wait_for` come back?
 - [Where a card goes on](where-a-card-goes-on.md): after a pause, a question or
   a fault, which step of the build line does a card go on at?
+- [Overtaken cards](overtaken-cards.md): what happens to a card that asks for
+  something you have since decided otherwise?

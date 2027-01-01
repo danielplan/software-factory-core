@@ -27,6 +27,8 @@ flowchart TD
 - The card's branch is open by hand in a folder that is not the factory's, also
   when it was opened after Bolt took the card.
 - Its [plan still leaves a decision to you](ready-cards.md).
+- [A newer decision overtook it](overtaken-cards.md):
+  held before Bolt takes it.
 - [Only Kobble can fix it](ready-cards.md#when-it-is-kobbles): held before Bolt
   takes it.
 

@@ -122,6 +122,7 @@ export class LocalCards {
       ...this.cardOf(record),
       // One made before authors were kept was made on this computer.
       author: record.author ?? whoIsHere(),
+      createdAt: record.at,
       body: record.body,
       agreed: planOf(record.body) !== null,
       kept: keptIn(record.body),

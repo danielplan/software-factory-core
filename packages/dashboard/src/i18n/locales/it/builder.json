@@ -45,7 +45,8 @@
     "willNotGuess": "Non indovina: {{question}}",
     "problem": "{{failed}} {{instead}}",
     "stalled": "Due sessioni di fila non hanno aggiunto nulla, quindi si è fermato.",
-    "kobbles": "Questo lo deve risolvere Kobble, non questo progetto."
+    "kobbles": "Questo lo deve risolvere Kobble, non questo progetto.",
+    "overtaken": "Questa è stata superata da una decisione più recente."
   },
   "since": {
     "justNow": "proprio ora",
@@ -61,5 +62,11 @@
     "cant": "Non è riuscito",
     "sessions": "Sessioni finite",
     "kobbles": "Tocca a Kobble"
+  },
+  "overtaken": {
+    "match": "Adeguala alla decisione",
+    "matchMeans": "Va in «Da fare» e Bolt segue la decisione più recente.",
+    "written": "Costruiscila com'è scritta",
+    "writtenMeans": "Vale la tua scheda."
   }
 }
