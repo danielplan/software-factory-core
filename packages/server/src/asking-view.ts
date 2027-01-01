@@ -20,6 +20,8 @@ export type Asking = {
     // Asked with `ask`: its kind, and what is behind Read more.
     kind?: "decide" | "need" | "cant";
     more?: string;
+    // A newer decision overtook the card (cards/readiness.ts).
+    overtaken?: true;
   } | null;
 };
 

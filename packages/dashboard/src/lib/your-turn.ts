@@ -59,7 +59,9 @@ export function turnsOf(view: FactoryView, t: TFunction): Turn[] {
     title: stuck.title,
     url: stuck.url,
     since: stuck.since,
-    headline: stuck.ask?.question ?? reasonOf(stuck, t),
+    headline: stuck.ask?.overtaken
+      ? t("factory.turn.overtaken")
+      : (stuck.ask?.question ?? reasonOf(stuck, t)),
     stuck,
   }));
   const halted = view.halted.map((one): Turn => ({

@@ -126,6 +126,7 @@ const toolsFor = (
   startStepTools({
     step,
     ...(needs?.report ? { report: needs.report } : {}),
+    ...(needs?.testProjects ? { testProjects: needs.testProjects } : {}),
     copy,
     card: card.number,
     onActivity,

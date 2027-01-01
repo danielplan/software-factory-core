@@ -1,6 +1,7 @@
 // The settings a product gets in its copy, added to its parts' own: its
 // stand-ins, its copy settings, what it is tried built with.
 
+import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 
 import type { Part, Product } from "@software-factory/core";
@@ -60,3 +61,25 @@ export function withEnv(
 // The copy's own data ("{data}": a product's database files), beside the
 // copy rather than in it, so its data is never committed with the work.
 const dataOf = (copy: string) => `${copy}-data`;
+
+// What a check's products are started with besides: the same fixture for a
+// restart within it (a later check starts fresh), and what each is given.
+export function withCheckEnv(
+  parts: Part[],
+  movable: (part: Part) => boolean,
+  more: (product: string) => Record<string, string>,
+): Part[] {
+  const fixture = randomUUID();
+  return parts.map((part) =>
+    movable(part)
+      ? {
+          ...part,
+          env: {
+            ...part.env,
+            ...more(part.id),
+            FACTORY_CHECK_FIXTURE: fixture,
+          },
+        }
+      : part,
+  );
+}

@@ -45,3 +45,5 @@
   and data?
 - [A check that did not finish](unfinished-check.md): what does a red check say
   when it found nothing, because it was stopped or could not start?
+- [The test data Mimic starts from](feature-check-test-data.md): how does a
+  check get a starting state, and what may it run to make it?

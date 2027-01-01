@@ -198,6 +198,9 @@ export type Ask = {
   needs?: "authority";
   // The question is what should be true, not how: it is explored.
   goal?: true;
+  // A newer decision overtook the card (cards/readiness.ts): the page says
+  // it, and its ready answers, in the reader's language.
+  overtaken?: true;
   // What kind of stop it is, as the asker said (ask.ts); none on a question
   // from before.
   kind?: "decide" | "need" | "cant";
@@ -257,7 +260,6 @@ export function readAsk(body: string): Ask | null {
       })),
       suggested: typeof read.suggested === "string" ? read.suggested : null,
       ...(read.needs === "authority" ? { needs: read.needs } : {}),
-      ...(read.goal === true ? { goal: read.goal } : {}),
       ...askExtras(read),
     };
   } catch {
@@ -265,8 +267,15 @@ export function readAsk(body: string): Ask | null {
   }
 }
 
-function askExtras({ kind, more }: Partial<Ask>): Partial<Ask> {
+function askExtras({
+  kind,
+  more,
+  goal,
+  overtaken,
+}: Partial<Ask>): Partial<Ask> {
   return {
+    ...(goal === true ? { goal } : {}),
+    ...(overtaken === true ? { overtaken } : {}),
     ...(kind === "decide" || kind === "need" || kind === "cant"
       ? { kind }
       : {}),

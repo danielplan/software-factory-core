@@ -15,6 +15,7 @@ import { detailOf } from "../../kobble/support-shown.ts";
 import type { IdeasPlug } from "../../plugs/ideas.ts";
 import { Refused } from "../../refused.ts";
 import { freshSignal } from "./actions.ts";
+import { overtakenAsked } from "../../cards/overtaken.ts";
 import { goingWith, sendToBuilder, sendToExplore } from "./send.ts";
 import type { Sorter } from "./sorter.ts";
 
@@ -131,6 +132,9 @@ async function fixedFor(
   on.changed("signals");
   const card = Number(signals[0]?.to?.slice(1));
   await on.placed(card).catch(() => undefined);
+  // Held for a newer decision: it is not in To do, its question says why.
+  const question = await overtakenAsked(on.cards(), card);
+  if (question) return { state: "question", card, question };
   return {
     state: held ? "kobbles" : "done",
     card,

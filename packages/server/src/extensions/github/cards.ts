@@ -137,7 +137,7 @@ class GitHubCards {
       return await limited(this.cli, this.budget, read);
     }
     const [read, related] = await Promise.all([
-      this.issue<IssueText>(number, "body,author,comments"),
+      this.issue<IssueText>(number, "body,createdAt,author,comments"),
       relationsOf(this.cli, this.board.repository, number),
     ]);
     return detailOf(card, read, related);

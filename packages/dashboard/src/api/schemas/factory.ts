@@ -103,6 +103,8 @@ const askingSchema = z.object({
       suggested: z.string().nullable(),
       kind: z.enum(["decide", "need", "cant"]).optional(),
       more: z.string().optional(),
+      // A newer decision overtook the card: its words are the page's.
+      overtaken: z.literal(true).optional(),
     })
     .nullable(),
 }) satisfies z.ZodType<ServedAsking>;

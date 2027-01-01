@@ -11,7 +11,9 @@ import {
 } from "@software-factory/core";
 
 import { type Cards } from "../../cards/cards.ts";
-import { type ReadyCheck, toBuild } from "../../cards/readiness.ts";
+import { type Held, type ReadyCheck, toBuild } from "../../cards/readiness.ts";
+import { writtenAt } from "../../cards/overtaken.ts";
+import { shownNow } from "../../cards/shown-now.ts";
 import type { IdeasPlug, Sketched } from "../../plugs/ideas.ts";
 import { Refused } from "../../refused.ts";
 import { cardSource, cardWords } from "./card-words.ts";
@@ -86,10 +88,15 @@ async function labelBug(cards: Cards, number: number): Promise<void> {
 // there is made in the backlog and held with why. Answers its number.
 async function madeCard(
   cards: () => Cards,
-  { title, text, bug }: { title: string; text: string; bug: boolean },
+  {
+    title,
+    text,
+    bug,
+    since,
+  }: { title: string; text: string; bug: boolean; since: string },
   ready: ReadyCheck | undefined,
 ): Promise<number> {
-  const held = ready ? await ready(`${title}\n\n${text}`) : null;
+  const held = ready ? await ready(`${title}\n\n${text}`, { since }) : null;
   const card = await cards().create(title, text, held ? "backlog" : "todo");
   if (bug) await labelBug(cards(), card.number);
   if (held) await toBuild(cards(), card.number, held);
@@ -127,6 +134,7 @@ export async function fixSignals(
         title: title ?? first.title ?? titleOf(cardWords(first)),
         text: [toldAll(signals), more].filter(Boolean).join("\n\n"),
         bug,
+        since: firstSaid(signals),
       },
       ready,
     );
@@ -150,10 +158,11 @@ export async function addToCard(
   ids: string[],
   cards: () => Cards,
   card: number,
-  more = "",
+  { more = "", ready }: Omit<Fixing, "title"> = {},
 ): Promise<KobbleSignal[]> {
   const signals = ids.map((id) => freshSignal(store, id));
   const connected = cards();
+  const held = ready && (await overtakenAdded(connected, card, signals, ready));
   await connected.comment(
     card,
     [`More of the same, from Signals:\n\n${toldAll(signals)}`, more]
@@ -168,7 +177,34 @@ export async function addToCard(
     }),
   );
   await movedInto(connected, issuesOf(signals), card);
+  if (held) await toBuild(connected, card, held);
   return added;
+}
+
+// When the first of the signals was said: their words are that old.
+const firstSaid = (signals: KobbleSignal[]): string =>
+  signals.map((one) => one.at).sort((a, b) => a.localeCompare(b))[0] ?? "";
+
+// Only a newer decision holds a card that is there already.
+const onlyNewer = (held: Held | null) =>
+  held && "question" in held ? held : null;
+
+// Whether a newer decision overtook what is added to a card that waits in To
+// do; a card anywhere else is not being sent there.
+async function overtakenAdded(
+  cards: Cards,
+  card: number,
+  signals: KobbleSignal[],
+  ready: ReadyCheck,
+) {
+  const now = await shownNow(cards, card)
+    // The board's failure shows where the card is commented on next.
+    .catch(() => null);
+  if (now?.stage !== "todo") return null;
+  const since = await writtenAt(cards, card, firstSaid(signals));
+  return onlyNewer(
+    await ready(toldAll(signals), { since, onlyOvertaken: true }),
+  );
 }
 
 // Hand off with issues in it: the oldest issue itself becomes the card, in
@@ -186,15 +222,26 @@ export async function handOffToIssue(
     throw new Refused(`A card for signal ${busy} is being made already.`);
   for (const id of ids) fixing.add(id);
   try {
-    const held = ready
-      ? await ready([toldAll(signals), more].filter(Boolean).join("\n\n"))
-      : null;
+    const text = [toldAll(signals), more].filter(Boolean).join("\n\n");
+    const held = ready ? await issueHeld(cards, signals, text, ready) : null;
     const handed = await handOffIssues(store, signals, cards, toldAll, held);
     if (more) await cards().comment(handed.card, more);
     return handed;
   } finally {
     for (const id of ids) fixing.delete(id);
   }
+}
+
+// The check of the oldest issue among the signals, which becomes the card.
+async function issueHeld(
+  cards: () => Cards,
+  signals: KobbleSignal[],
+  text: string,
+  ready: ReadyCheck,
+): Promise<Held | null> {
+  const [first] = issuesOf(signals);
+  const since = first && (await writtenAt(cards(), first.issue.number));
+  return await ready(text, { since });
 }
 
 export function dismissSignal(store: KobbleStore, id: string): KobbleSignal {

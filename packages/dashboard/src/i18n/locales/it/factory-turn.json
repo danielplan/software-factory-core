@@ -22,5 +22,6 @@
   "more_other": "Altre {{count}}",
   "details": "Dettagli",
   "back": "Rimanda indietro",
-  "pullRequest": "Apri la pull request"
+  "pullRequest": "Apri la pull request",
+  "overtaken": "Una decisione più recente l'ha superata"
 }

@@ -9,7 +9,6 @@
 // stops the step: it may run another card's code (#802). A start that does
 // not work is tried once more (#620).
 
-import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 
 import {
@@ -25,7 +24,12 @@ import { Launcher, type PartView } from "@software-factory/launcher";
 import { closedParts } from "../../../outside/closed-copy.ts";
 import { type Apps, writtenBy } from "./app-lines.ts";
 import { placeOf } from "./copy-env.ts";
-import { withCopyEnv, withEnv, withStandIns } from "./copy-part-env.ts";
+import {
+  withCheckEnv,
+  withCopyEnv,
+  withEnv,
+  withStandIns,
+} from "./copy-part-env.ts";
 import { withTrialValues } from "./copy-trying.ts";
 import { isScreen, isStartable, movable, onOwnPorts } from "./copy-ports.ts";
 import { stopLeftoversIn } from "./leftovers.ts";
@@ -90,21 +94,24 @@ export async function withCopyProducts<T>(
   return await withScreens(join(copy, FACTORY_FOLDER), parts, onActivity, work);
 }
 
+type CheckStart = {
+  built?: Product[];
+  more?: (product: string) => Record<string, string>;
+};
+
 export async function withRestartableCopyProducts<T>(
   copy: string,
   available: Available,
   onActivity: (line: string) => void,
   work: (open: OpenScreens) => Promise<T>,
-  built: Product[] = [],
+  // The products tried built, and what each start is given besides.
+  { built = [], more = () => ({}) }: CheckStart = {},
 ): Promise<T> {
   const root = join(copy, FACTORY_FOLDER);
-  // A restart uses the same fixture, while a later check starts fresh.
-  const fixture = randomUUID();
-  const parts = copyParts(copy, available, { standIns: true, built }).map(
-    (part) =>
-      movable(part)
-        ? { ...part, env: { ...part.env, FACTORY_CHECK_FIXTURE: fixture } }
-        : part,
+  const parts = withCheckEnv(
+    copyParts(copy, available, { standIns: true, built }),
+    movable,
+    more,
   );
   await stopLeftoversIn(copy, onActivity);
   const open = await openOwnedScreens(root, parts, onActivity);

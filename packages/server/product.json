@@ -20,11 +20,21 @@
   },
   "realAi": {
     "about": "The demo project uses the real `claude` of this computer, as the owner is signed in to it: Doodle, the Expert and the builder answer for real, and every run counts against the owner's Claude usage. It needs no key in the copy. Everything stays in the demo project (`{copy}-demo-server`, beside your copy): its own board, its local git (`origin` is a folder inside it) and the demo's own home folder; feedback, also what an AI there sends, goes to a made-up board on this computer and can be tried; nothing reaches the owner's projects or GitHub through Kobble. The demo's cards are made up: its build line works on a copy of the demo, never on your copy. A card with a branch and pull request comes from `npm run demo:case -- <name>`, never from branches you push yourself.",
-    "how": "Doodle: open Explorations in the page, open or start an exploration (X-1 already has an idea on its board) and write a first message as a person would; the answer comes within a couple of minutes, read it in the page. A promise about how Doodle answers (a technical idea, a question back) is tried with two or three different messages, and the Proof quotes what was said. The builder: make one small card in the demo project (for example \"Add a closing line to the README\"), by running the command with the demo project as its working folder: `env -C {copy}-demo-server node --experimental-strip-types {copy}/packages/server/bin/software-factory.ts card new \"<title>\" --body-file <file>`, then the same with `card move <number> ready`; first move the demo's own cards that wait in To do (`card move <number> backlog`) so that the builder takes yours alone, then press the builder's switch on the Factory page. The made-up cards in In progress are held by another computer, so the builder leaves them. A small card passes Build within minutes; watch the card on the Factory page (its Live tab) while it does, or wait for its column with `wait_for` (`card`, `column` and `demo`: `{copy}-demo-server`). Switch the builder off again on the page before your turn ends. Say in the Result what you made in the demo project."
+    "how": "Doodle: open Explorations in the page, open or start an exploration (X-1 already has an idea on its board) and write a first message as a person would; the answer comes within a couple of minutes, read it in the page. A promise about how Doodle answers (a technical idea, a question back) is tried with two or three different messages, and the Proof quotes what was said. The builder: make one small card in the demo project (for example \"Add a closing line to the README\"), by running the command with the demo project as its working folder (in a check, with `set_up_test_data`; else `env -C {copy}-demo-server npx software-factory card new \"<title>\" --body-file <file>`), then the same with `card move <number> ready`; first move the demo's own cards that wait in To do (`card move <number> backlog`) so that the builder takes yours alone, then press the builder's switch on the Factory page. The made-up cards in In progress are held by another computer, so the builder leaves them. A small card passes Build within minutes; watch the card on the Factory page (its Live tab) while it does, or wait for its column with `wait_for` (`card`, `column` and `demo`: `{copy}-demo-server`). Switch the builder off again on the page before your turn ends. Say in the Result what you made in the demo project."
   },
   "tryIt": {
     "about": "Where the check's copy runs a feature on an exploration (Doodle), write `set_up` as: an exploration with the idea \"<the idea, in quotes>\". The copy then makes that exploration in its demo project, ready for Doodle, and opens its page. Say nothing else in `set_up`: the copy makes nothing else.",
     "situation": "node ../../scripts/kobble-try-situation.mjs"
+  },
+  "testProject": {
+    "name": "server",
+    "about": "Kobble's demo project (Acme, made by scripts/make-environment.ts), which this product's start makes there, with `portal` and `notes` beside it. It is the one the page shows. A state is made with its card commands (`card new` with a title and `--body-file <file>`, `card move <number> ready`) and, for a card with real code, with `npm run demo:case -- <name>` in your copy.",
+    "commands": [
+      "npx software-factory card new",
+      "npx software-factory card move",
+      "npx software-factory card list",
+      "npx software-factory card show"
+    ]
   },
   "setup": [
     {

@@ -21,5 +21,6 @@
   "more_other": "{{count}} weitere",
   "details": "Details",
   "back": "Zurückschicken",
-  "pullRequest": "Pull Request öffnen"
+  "pullRequest": "Pull Request öffnen",
+  "overtaken": "Eine neuere Entscheidung hat das überholt"
 }

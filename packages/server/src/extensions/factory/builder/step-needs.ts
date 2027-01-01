@@ -4,10 +4,13 @@
 import type { Apps } from "./app-lines.ts";
 import type { PhoneNeed } from "../phone/step.ts";
 import type { During } from "./step-parts.ts";
+import type { TestProject } from "./test-project.ts";
 import type { LineReport } from "./page-tools.ts";
 
 export type StepNeeds = {
   browser: boolean;
+  // The test project a step that tries the product sets up (test-project.ts).
+  testProjects?: TestProject[];
   env?: Record<string, string>;
   // The phone app the step tries (phone/step.ts).
   phone?: PhoneNeed;

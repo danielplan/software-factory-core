@@ -17,6 +17,7 @@ import {
   reasonOf,
   reported,
   saidOf,
+  shownAsk,
   type Stuck,
   type StuckKind,
 } from "@/lib/stuck-view";
@@ -167,7 +168,7 @@ function Answering({
       {held ? <StuckKobbles held={held} /> : <Why one={one} />}
       {answers.length > 0 && (
         <Answers
-          ask={one.ask}
+          ask={shownAsk(one.ask, t)}
           sending={sending?.key ?? null}
           busy={sending !== null}
           onPick={send}

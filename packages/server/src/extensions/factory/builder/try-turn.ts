@@ -27,6 +27,14 @@ import { stepMessage } from "./step-message.ts";
 import type { StepNeeds } from "./step-needs.ts";
 import type { StepKind } from "./step-tools.ts";
 import {
+  makeTestProjects,
+  removeTestProjects,
+  type TestProject,
+  testProjectEnv,
+  testProjectSection,
+  testProjectsOf,
+} from "./test-project.ts";
+import {
   builtSection,
   builtToTry,
   checkBuilt,
@@ -144,6 +152,35 @@ type OpenProducts = Parameters<
   Parameters<typeof withRestartableCopyProducts>[3]
 >[0];
 
+// The test project of a step that tries the product: made before the copy's
+// products start, and removed after the turn however it ends.
+async function withTestProjects(
+  { shell, available, onActivity }: LineTools,
+  { step }: OwnTurn,
+  copy: string,
+  work: (data: {
+    projects: TestProject[];
+    section: string;
+    needs: Pick<StepNeeds, "testProjects">;
+  }) => Promise<Answer>,
+): Promise<Answer> {
+  const projects = step === "build" ? [] : testProjectsOf(copy, available);
+  try {
+    const failed = await makeTestProjects(
+      projects,
+      shell ?? realShell,
+      onActivity,
+    );
+    return await work({
+      projects,
+      section: testProjectSection(projects, failed),
+      needs: projects.length > 0 ? { testProjects: projects } : {},
+    });
+  } finally {
+    await removeTestProjects(projects, onActivity);
+  }
+}
+
 // The turn with its copy's products running: told which they are, and able
 // to restart them and to have one started that is off.
 async function withProducts(
@@ -153,7 +190,13 @@ async function withProducts(
     built,
     outside,
     take,
-  }: { built: Product[]; outside: string; take: ReturnType<typeof taker> },
+    data,
+  }: {
+    built: Product[];
+    outside: string;
+    take: ReturnType<typeof taker>;
+    data: { section: string; needs: Pick<StepNeeds, "testProjects"> };
+  },
 ): Promise<Answer> {
   const { available } = tools;
   const trying = own.step !== "build";
@@ -169,6 +212,7 @@ async function withProducts(
     ),
     builtSection(built),
     outside,
+    data.section,
     control ?? "",
   ];
   try {
@@ -179,6 +223,7 @@ async function withProducts(
           browser: open.started.some((one) => one.screen),
           apps: open.written,
           ...own.extra,
+          ...data.needs,
           ...(control ? { env: control.env } : {}),
           ...(phone ? { phone } : {}),
         }),
@@ -187,6 +232,32 @@ async function withProducts(
   } finally {
     for (const one of open.started) own.change?.ran.add(one.id);
   }
+}
+
+// The products did not start: a build that fails keeps them from starting,
+// and the check says so; else trying goes on without them.
+async function withoutProducts(
+  { tools, own, copy }: { tools: LineTools; own: OwnTurn; copy: string },
+  output: string,
+  {
+    built,
+    take,
+    data,
+  }: {
+    built: Product[];
+    take: ReturnType<typeof taker>;
+    data: { section: string; needs: Pick<StepNeeds, "testProjects"> };
+  },
+): Promise<Answer> {
+  const { failed, outside } = await builtCheck(tools, own, copy, built, false);
+  if (failed) return failed;
+  tools.onActivity("The copy's products did not start; trying goes on");
+  const changed = changedSection(own.change, []);
+  return await take([changed, outside, data.section, notStarted(output)], {
+    browser: false,
+    ...own.extra,
+    ...data.needs,
+  });
 }
 
 export async function ownTurn(
@@ -198,52 +269,46 @@ export async function ownTurn(
   const take = taker(tools, own, copy, conversation);
   const built = await builtOf(tools, own, copy);
   const products = { started: false };
-  try {
-    const run = () =>
-      untilGoing(tools.during ?? notKept, "products", (going) =>
-        withRestartableCopyProducts(
-          copy,
-          tools.available,
-          tools.onActivity,
-          async (open) => {
-            going();
-            products.started = true;
-            const { failed, outside } = await builtCheck(
-              tools,
-              own,
-              copy,
-              built,
-              true,
-            );
-            return (
-              failed ??
-              (await withProducts({ tools, own, copy }, open, {
+  return await withTestProjects(tools, own, copy, async (data) => {
+    try {
+      const run = () =>
+        untilGoing(tools.during ?? notKept, "products", (going) =>
+          withRestartableCopyProducts(
+            copy,
+            tools.available,
+            tools.onActivity,
+            async (open) => {
+              going();
+              products.started = true;
+              const { failed, outside } = await builtCheck(
+                tools,
+                own,
+                copy,
                 built,
-                outside,
-                take,
-              }))
-            );
-          },
-          built,
-        ),
-      );
-    return await withSettingsOf(own, copy, tools.available, run);
-  } catch (error) {
-    if (products.started || !(error instanceof ScreensDidNotStart)) throw error;
-    // A build that fails keeps the product from starting: the check says so.
-    const { failed, outside } = await builtCheck(
-      tools,
-      own,
-      copy,
-      built,
-      false,
-    );
-    if (failed) return failed;
-    tools.onActivity("The copy's products did not start; trying goes on");
-    const changed = changedSection(own.change, []);
-    return await take([changed, outside, notStarted(error.output)], {
-      browser: false,
-      ...own.extra,
-    });
-  }
+                true,
+              );
+              return (
+                failed ??
+                (await withProducts({ tools, own, copy }, open, {
+                  built,
+                  outside,
+                  take,
+                  data,
+                }))
+              );
+            },
+            { built, more: (id) => testProjectEnv(data.projects, id) },
+          ),
+        );
+      return await withSettingsOf(own, copy, tools.available, run);
+    } catch (error) {
+      if (products.started || !(error instanceof ScreensDidNotStart))
+        throw error;
+      return await withoutProducts({ tools, own, copy }, error.output, {
+        built,
+        take,
+        data,
+      });
+    }
+  });
 }

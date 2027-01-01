@@ -154,10 +154,19 @@ test("the step is told what is set up, never its value, and may add one", () => 
     }),
   );
   const started = [{ id: "shop", address: "http://localhost:1", screen: true }];
-  const told = () =>
-    trialSection(copy, { extensions: [], kits: allKits }, started, home);
+  const told = (trying = false) =>
+    trialSection(
+      copy,
+      { extensions: [], kits: allKits },
+      started,
+      trying,
+      home,
+    );
   assert.match(told(), /Not set up: the made-up twin stands in/);
   assert.match(told(), /"for": "trying"/);
+  // Only the check is told that a card that needs the service waits.
+  assert.doesNotMatch(told(), /waits in Review/);
+  assert.match(told(true), /Needs setup[\s\S]*waits in Review/);
   saveTrialValue(
     {
       id: "shop",

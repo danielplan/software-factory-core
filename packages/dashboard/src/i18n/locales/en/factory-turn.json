@@ -21,5 +21,6 @@
   "more_other": "{{count}} more",
   "details": "Details",
   "back": "Send back",
-  "pullRequest": "Open pull request"
+  "pullRequest": "Open pull request",
+  "overtaken": "A newer decision overtook this"
 }

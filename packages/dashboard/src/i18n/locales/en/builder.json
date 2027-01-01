@@ -44,7 +44,8 @@
     "willNotGuess": "It will not guess: {{question}}",
     "problem": "{{failed}} {{instead}}",
     "stalled": "Two sessions in a row added nothing, so it stopped.",
-    "kobbles": "This one is Kobble's to fix, not this project's."
+    "kobbles": "This one is Kobble's to fix, not this project's.",
+    "overtaken": "A newer decision overtook this one."
   },
   "since": {
     "justNow": "just now",
@@ -59,5 +60,11 @@
     "cant": "Could not finish",
     "sessions": "Out of sessions",
     "kobbles": "Kobble's to fix"
+  },
+  "overtaken": {
+    "match": "Change it to match",
+    "matchMeans": "It goes to To do, and Bolt follows the newer decision.",
+    "written": "Build it as written",
+    "writtenMeans": "Your card wins."
   }
 }

@@ -89,7 +89,7 @@ export function startedSections(
 ): string {
   return [
     standInsSection(copy, available, started),
-    trialSection(copy, available, started),
+    trialSection(copy, available, started, trying),
     aiSection(copy, available, started),
     trying ? tryItSection(copy, available, started) : "",
   ].join("");

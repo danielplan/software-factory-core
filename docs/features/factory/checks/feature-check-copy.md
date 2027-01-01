@@ -46,6 +46,11 @@ An AI feature answers for real, as for a user
 Kobble's own server declares it for its demo project
 ([trying the AI in a copy](../../../lessons/working-on-kobble/trying-the-ai-in-a-copy.md)).
 
+## Test data
+
+A product may name a throwaway test project, made for each check and removed
+after it ([the check's test data](feature-check-test-data.md)).
+
 ## A product with a built version
 
 What users get is often built: a release build shortens names, and what breaks
@@ -112,7 +117,7 @@ A product may also say how a situation is made for the **Try it** button
 
 - The fields are in a product's `product.json`: `standIns` (`about`, `env` with
   `{copy}` filled in, `signIn` with `user` and `password`), `realAi` (`about`,
-  `how`), `tryIt` and `tryBuilt` (`when`: folders from the project's top, the
+  `how`), `testProject` ([test data](feature-check-test-data.md)), `tryIt` and `tryBuilt` (`when`: folders from the project's top, the
   product's code when none; `env`; `check`, run in the product's folder once
   the copy runs, with `FACTORY_PRODUCTS_BUILT=1` when it did start; `about`,
   told to Mimic). All are optional, so nothing is migrated.

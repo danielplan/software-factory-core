@@ -19,6 +19,10 @@ built-in rules). So writing a script, chaining commands, listing packages,
 running and committing a test, restarting a product and stopping a demo it
 started go through.
 
+In a check, a product's test project is set up with the
+[`set_up_test_data` tool](checks/feature-check-test-data.md), not with the
+shell.
+
 ## What stays refused
 
 The agent's instructions name each with what to do instead

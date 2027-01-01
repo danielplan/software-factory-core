@@ -1,12 +1,14 @@
 // A card is Ready only when the builder can finish it. Before it goes to To
 // do (a hand-off, `card agree`, Signals' hand-off), a small judgement reads
-// its plan for two things. Whose it is: a problem only Kobble itself can fix
+// its plan for three things. Whether a newer decision has overtaken it: what
+// main got since the card's text was written, in the places where decisions
+// are written down (written-since.ts). Whose it is: a problem only Kobble itself can fix
 // (its steps, tools, checks or pages) is not the project's to build, so it is
 // reported to Kobble (feedback/sender.ts) and never enters the line. And,
 // where a plan was agreed, what is still the owner's to decide: a step that
 // says the owner decides, open points that block the build, a question to the
 // owner. It reads the meaning, never words, and ends with `READY`,
-// `OWNER: <question>` or `KOBBLE: <words>`. A card held waits in the backlog,
+// `OVERTAKEN: <words>`, `OWNER: <question>` or `KOBBLE: <words>`. A card held waits in the backlog,
 // stuck, as a card the builder asks about does (the owner's answer on the
 // Factory page, or a comment and a move to To do, hands it back). A check that
 // cannot answer lets the card through: the builder still stops at the start
@@ -20,7 +22,17 @@ import { finishBlock } from "./finish-mark.ts";
 import type { ToKobble } from "../feedback/sender.ts";
 import { inLanguage } from "../language.ts";
 import { isKobbleSource } from "../updates/running-kobble.ts";
+import { after, askedMarks, jsonAfter } from "./answer-line.ts";
 import type { Cards } from "./cards.ts";
+import {
+  holdOvertaken,
+  type Overtaken,
+  OVERTAKEN,
+  OVERTAKEN_RULE,
+  overtakenIn,
+  writtenAt,
+} from "./overtaken.ts";
+import { writtenSince } from "./written-since.ts";
 
 // What Kobble's board is told: in general words, nothing of the team's.
 type KobbleWords = { title: string; what: string; expected: string };
@@ -34,10 +46,19 @@ export type KobbleStop = KobbleWords & {
 };
 
 // Why a card may not go to To do.
-export type Held = { question: string } | { kobble: KobbleStop };
+export type Held =
+  { question: string; overtaken?: Overtaken } | { kobble: KobbleStop };
+
+// `since`: when the card's text was written; only what was decided since
+// counts, and without it a newer decision is not asked about.
+// `onlyOvertaken`: only that, for text added to a card that is there already.
+export type Asked = Partial<{
+  since: string | undefined;
+  onlyOvertaken: boolean;
+}>;
 
 // Null: it may (also when the check could not tell).
-export type ReadyCheck = (plan: string) => Promise<Held | null>;
+export type ReadyCheck = (plan: string, asked?: Asked) => Promise<Held | null>;
 
 // The cards held, each with why.
 export type Waiting = ({ number: number } & Held)[];
@@ -74,19 +95,7 @@ const OWNER_RULE = [
   `When something is left to the owner, your last line is ${OWNER} followed by the one question the owner has to answer, in plain everyday words.`,
 ];
 
-function rule(kobble: boolean, owner: boolean): string {
-  return [
-    INTRO,
-    ...(kobble ? KOBBLE_RULE : []),
-    ...(owner ? OWNER_RULE : []),
-    "Judge by what the plan means, not by which words it uses. You may write a short reason first.",
-    `Otherwise your last line is exactly READY. Keep READY, ${OWNER} and ${KOBBLE} as written, in English.`,
-  ].join("\n");
-}
-
-// The check, asked of Claude with no tools. In Kobble's own repository its
-// problems are the work, so whose it is is not asked there.
-export function readyCheck(options: {
+type Checking = {
   claude: Claude;
   cwd: string;
   // Reports what is Kobble's; answers where the post is, null when the team
@@ -94,57 +103,90 @@ export function readyCheck(options: {
   toKobble: ToKobble;
   // Also asked what is left to the owner: where a plan was agreed.
   owner?: boolean;
-}): ReadyCheck {
-  const { claude, cwd, toKobble } = options;
-  return async (plan) => {
-    const owner = options.owner !== false && !plan.includes(LEFT_TO_BOLT);
-    const kobble = !isKobbleSource(cwd);
-    if (!owner && !kobble) return null;
-    const result = await claude
+};
+
+// What one run is asked; `changed`: what was written down since, empty when
+// a newer decision is not asked about.
+type Questions = { owner: boolean; kobble: boolean; changed: string };
+
+function rule({ kobble, owner, changed }: Questions): string {
+  return [
+    INTRO,
+    ...(kobble ? KOBBLE_RULE : []),
+    ...(changed ? OVERTAKEN_RULE : []),
+    ...(owner ? OWNER_RULE : []),
+    "Judge by what the plan means, not by which words it uses. You may write a short reason first.",
+    `Otherwise your last line is exactly READY. Keep READY, ${OWNER}, ${OVERTAKEN} and ${KOBBLE} as written, in English.`,
+  ].join("\n");
+}
+
+// The check, asked of Claude with no tools. In Kobble's own repository its
+// problems are the work, so whose it is is not asked there.
+export function readyCheck(options: Checking): ReadyCheck {
+  return async (plan, asked = {}) => {
+    const questions = await questionsOf(options, plan, asked);
+    if (!questions) return null;
+    const result = await options.claude
       .run({
         agent: "support",
-        cwd,
-        prompt: `The plan:\n\n${plan}`,
+        cwd: options.cwd,
+        prompt: promptOf(plan, asked.since, questions.changed),
         readOnly: true,
         tools: [],
-        instructions: inLanguage(rule(kobble, owner)),
+        instructions: inLanguage(rule(questions)),
         session: { id: randomUUID(), resume: false },
         once: true,
         timeLimitMs: TIME_LIMIT_MS,
         onActivity: () => {},
       })
+      // A run that fails lets the card through (above).
       .catch(() => null);
     if (!result?.ok) return null;
-    const last = result.text.trim().split(/\r?\n/).at(-1)?.trim() ?? "";
-    const words = kobble ? kobbleWords(last) : null;
-    if (words) return { kobble: await reported(words, toKobble, cwd) };
-    const question = owner ? questionIn(last) : null;
-    return question ? { question } : null;
+    return await heldBy(result.text, questions, options);
   };
 }
 
-// What the answer's last line says after its word; null when it does not
-// start with it.
-function after(line: string, word: string): string | null {
-  return line.toUpperCase().startsWith(word)
-    ? line.slice(word.length).trim()
-    : null;
+// Which of the three are asked; null when none is.
+async function questionsOf(
+  { cwd, owner: agreed }: Checking,
+  plan: string,
+  { since, onlyOvertaken = false }: Asked,
+): Promise<Questions | null> {
+  const owner =
+    !onlyOvertaken && agreed !== false && !plan.includes(LEFT_TO_BOLT);
+  const kobble = !onlyOvertaken && !isKobbleSource(cwd);
+  const changed = since ? await writtenSince(cwd, since) : "";
+  return owner || kobble || changed ? { owner, kobble, changed } : null;
 }
 
-const questionIn = (line: string): string | null => after(line, OWNER) || null;
+// What the answer's last line holds the card for.
+async function heldBy(
+  text: string,
+  { owner, kobble, changed }: Questions,
+  { cwd, toKobble }: Checking,
+): Promise<Held | null> {
+  const last = text.trim().split(/\r?\n/).at(-1)?.trim() ?? "";
+  const words = kobble ? kobbleWords(last) : null;
+  if (words) return { kobble: await reported(words, toKobble, cwd) };
+  const newer = changed ? overtakenIn(last, cwd) : null;
+  if (newer) return newer;
+  const question = owner ? after(last, OWNER) : null;
+  return question ? { question } : null;
+}
+
+function promptOf(plan: string, since = "", changed = ""): string {
+  const card = `The plan:\n\n${plan}`;
+  if (!changed) return card;
+  return `${card}\n\nWritten down on main since the card's text was written (${since.slice(0, 10)}), the newest first:\n\n${changed}`;
+}
 
 function kobbleWords(line: string): KobbleWords | null {
-  const json = after(line, KOBBLE);
-  if (!json) return null;
-  try {
-    const read = JSON.parse(json) as Record<string, unknown>;
-    const [title, what, expected] = [read.title, read.what, read.expected].map(
-      (one) => (typeof one === "string" ? one.trim() : ""),
-    );
-    return title && what ? { title, what, expected: expected ?? "" } : null;
-  } catch {
-    return null;
-  }
+  const [title, what, expected = ""] = jsonAfter(line, KOBBLE, [
+    "title",
+    "what",
+    "expected",
+  ]);
+  return title && what ? { title, what, expected } : null;
 }
 
 // Sent to Kobble, or why not: a board that does not answer must not lose the
@@ -177,13 +219,6 @@ export async function holdForOwner(
 }
 
 function questionNote(question: string): string {
-  const ask = {
-    about: "A decision the plan leaves to you",
-    where: "Before the build: the card is not in To do yet",
-    question,
-    answers: [],
-    suggested: null,
-  };
   return [
     "The plan still leaves a decision to you, so the card is not ready to build yet:",
     "",
@@ -191,9 +226,13 @@ function questionNote(question: string): string {
     "",
     "Answer here or on the Factory page, then the card goes to To do.",
     "",
-    `<!-- software-factory:ask\n${JSON.stringify(ask)}\n-->`,
-    "",
-    "<!-- software-factory:question -->",
+    ...askedMarks({
+      about: "A decision the plan leaves to you",
+      where: "Before the build: the card is not in To do yet",
+      question,
+      answers: [],
+      suggested: null,
+    }),
   ].join("\n");
 }
 
@@ -259,17 +298,21 @@ export async function toBuild(
 ): Promise<void> {
   if (!held) await cards.move(number, "todo");
   else if ("kobble" in held) await holdForKobble(cards, number, held.kobble);
+  else if (held.overtaken)
+    await holdOvertaken(cards, number, held.question, held.overtaken);
   else await holdForOwner(cards, number, held.question);
 }
 
-// Ready, or held: why when held.
+// Ready, or held: why when held. `written`: when the card's text was.
 export async function readyOrHold(
   cards: Cards,
   number: number,
   plan: string,
   check: ReadyCheck | undefined,
+  written?: string,
 ): Promise<Held | null> {
-  const held = check ? await check(plan) : null;
+  const since = check && (await writtenAt(cards, number, written));
+  const held = check ? await check(plan, { since }) : null;
   await toBuild(cards, number, held);
   return held;
 }
@@ -280,10 +323,15 @@ export function agreedSaid(number: number, held: Held | null): string {
   if (!held)
     return `${card} and is ready: the factory's builder takes it from there.`;
   if ("question" in held)
-    return `${card} but is not ready: it leaves a decision to the owner. The question is on the card, which waits in the backlog for the answer:\n${held.question}`;
+    return `${card} but is not ready: ${whyAsked(held.overtaken)}. The question is on the card, which waits in the backlog for the answer:\n${held.question}`;
   const { sent } = held.kobble;
   const told = sent
     ? `reported to Kobble: ${sent}`
     : "with the words to send to Kobble on it";
   return `${card} but is not ready: it is Kobble's to fix, not this project's. It waits in the backlog, ${told}.`;
 }
+
+const whyAsked = (overtaken: Overtaken | undefined): string =>
+  overtaken
+    ? "a newer decision overtook it"
+    : "it leaves a decision to the owner";

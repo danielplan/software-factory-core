@@ -38,8 +38,9 @@ export type Related = { number: number; title: string; closed: boolean };
 
 export type CardDetail = Card & {
   body: string;
-  // Who opened it, where the tracker says so.
+  // Who opened it, and when, where the tracker says so.
   author?: string;
+  createdAt?: string;
   // Whether the card carries an agreed plan.
   agreed: boolean;
   comments: { author: string; body: string; at: string }[];
