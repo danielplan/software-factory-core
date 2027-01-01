@@ -56,8 +56,8 @@ and so keeps moving. A test or lint already running is finished, never stopped.
 - A tool that takes no turns is only partly held back: Vitest is told fewer
   workers when its check starts beside a merge run.
 - A check that waits says so in its output. A card whose checks Kobble runs
-  says so in its line on the board, and Kobble's log has it
-  (`checks.held-back`).
+  says so in its line on the board for as long as they are held back, then
+  shows its step again. Kobble's log has it (`checks.held-back`).
 - It does not make a run shorter on a quiet computer.
 
 The agents, with all they run, and the checks give way to the person at the

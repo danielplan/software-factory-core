@@ -21,7 +21,7 @@ import {
   mocksReport,
 } from "./check-reports.ts";
 import { buildShared } from "./shared-builds.ts";
-import { firstShell, goingFirst, sayingWhenHeld } from "./goes-first.ts";
+import { inTurn } from "./goes-first.ts";
 import { reportOf } from "./check-report.ts";
 import { readFailures } from "../../../checks/test-marks.ts";
 import { waitForNewerKobble } from "./older-kobble.ts";
@@ -126,10 +126,9 @@ type CheckOptions = {
 // pushed through the repository's own git hooks); what the hooks refuse is
 // one more red check.
 export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
-  const shell = firstShell(options.shell ?? realShell);
-  const checked = options.first
-    ? await goingFirst(() => checkedOnce({ ...options, shell }))
-    : await sayingWhenHeld(options, () => checkedOnce(options));
+  const checked = await inTurn(options, options.shell ?? realShell, (shell) =>
+    checkedOnce({ ...options, shell }),
+  );
   if (!checked.passed) return { ...checked, timedOut: onlyOutOfTime(checked) };
   // Published with the mark given back: what a push's hooks run is not held
   // back by this card's own.

@@ -26,6 +26,7 @@ import {
 import { headOf } from "../../../push.ts";
 import { fileHeavy, heavierReport, weighToCard } from "./heavy-check.ts";
 import { withRoom } from "./disk-pause.ts";
+import { inTurn } from "./goes-first.ts";
 import type { CodeHostCall } from "../../../code-host-calls.ts";
 import { installIfStale } from "./install.ts";
 import { installReport, installStop } from "./install-stop.ts";
@@ -244,9 +245,19 @@ export class ChecksStep {
   // keeps its first lines.
   private async named(copy: string, outcome: CheckOutcome): Promise<string> {
     const { available, shell } = this.tools;
-    const failed = await whatFailed(
-      { copy, available, runIn: (at, own) => runChecks(at, own, shell) },
-      outcome.results ?? [],
+    // What failed runs again alone: still checks of this card, in its turn.
+    const failed = await inTurn(
+      {
+        first: this.tools.goesFirst === true,
+        card: this.tools.card.number,
+        onActivity: this.tools.onActivity,
+      },
+      shell ?? realShell,
+      (turn) =>
+        whatFailed(
+          { copy, available, runIn: (at, own) => runChecks(at, own, turn) },
+          outcome.results ?? [],
+        ),
     );
     const report = [failed.what.join("\n"), outcome.report]
       .filter(Boolean)

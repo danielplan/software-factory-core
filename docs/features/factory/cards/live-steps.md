@@ -22,6 +22,10 @@ flowchart TD
   the board is read again. The card's column, sign and stage line then follow by
   themselves, without **Read it again**.
 
+While a card's checks are held back by a [merge that goes
+first](../checks/near-tests-and-cores.md#the-merge-run-goes-first), its line
+says so instead of the latest step. The list below keeps every step.
+
 ## For agents
 
 | What                        | Where                                                                                         |

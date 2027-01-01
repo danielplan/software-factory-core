@@ -1,5 +1,7 @@
 // A job under way on a card, and how the Factory page shows it.
 
+import { MERGE_GOES_FIRST, MERGE_HOLD_OVER } from "@software-factory/core";
+
 import type {
   ActivityView,
   BuilderView,
@@ -14,6 +16,8 @@ export type Running = {
   steps: string[];
   // The step it is on is the one that tries the card (Mimic).
   trying?: boolean;
+  // Its checks are held back by a card being merged: the card says so.
+  heldBack?: boolean;
 };
 
 const WHAT: Record<Job["kind"], string> = {
@@ -41,16 +45,24 @@ export function startJob(
 
 // A job wrote a line: it joins its steps, and its card's line is as now.
 export function addStep(one: Running, line: string): ActivityView {
+  if (line === MERGE_HOLD_OVER) {
+    one.heldBack = false;
+    return activityOf(one);
+  }
+  if (line === MERGE_GOES_FIRST) one.heldBack = true;
   one.steps = [...one.steps, line].slice(-STEPS);
   return activityOf(one);
 }
 
-// A job's latest step and its last steps: what the page takes on its own
-// while the job runs.
+// A job's line and its last steps: what the page takes on its own while the
+// job runs. The line is the latest step, or while its checks are held back,
+// that they are.
 function activityOf(one: Running): ActivityView {
   return {
     number: one.job.number,
-    activity: one.steps.at(-1) ?? null,
+    activity: one.heldBack
+      ? MERGE_GOES_FIRST
+      : (one.steps.findLast((line) => line !== MERGE_GOES_FIRST) ?? null),
     steps: [...one.steps],
   };
 }
@@ -93,7 +105,7 @@ export function builderViewOf(
     ...now,
     working: building ? workingOf(building) : null,
     also: also.map(workingOf),
-    activity: building?.steps.at(-1) ?? null,
+    activity: building ? activityOf(building).activity : null,
     steps: building?.steps ?? [],
   };
 }

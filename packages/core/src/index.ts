@@ -148,6 +148,7 @@ export { refusedCommand } from "./agents/command-rules.ts";
 export {
   CLAUDE_UNREACHABLE,
   MERGE_GOES_FIRST,
+  MERGE_HOLD_OVER,
   describeEvent,
   formatDuration,
   TOOL_FAILED,

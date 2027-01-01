@@ -93,17 +93,17 @@ function marks(folder: string, kind: string): number {
   }
 }
 
-// Says so once each time a run that goes first comes, while this one goes on
-// beside it; returns how to stop looking.
+// Tells when a run that goes first starts to hold this one back, and when it
+// no longer does; returns how to stop looking.
 export function whenHeldBack(
-  say: () => void,
+  changed: (held: boolean) => void,
   folder = coresFolder(),
   everyMs = 2000,
 ): () => void {
   let held = false;
   const look = () => {
     const now = coreShare() < coreSlots() && firstGoing(folder);
-    if (now && !held) say();
+    if (now !== held) changed(now);
     held = now;
   };
   look();

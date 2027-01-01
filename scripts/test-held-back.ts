@@ -9,9 +9,10 @@ import {
 // Says it once while the run goes on; returns how to stop looking.
 export function sayHeldBack(env = process.env): () => void {
   if (env[GOES_FIRST] === "1") return () => undefined;
-  return whenHeldBack(() => {
-    console.log(
-      "A card being merged goes first: these tests get a small share of this computer until it is through.",
-    );
+  return whenHeldBack((held) => {
+    if (held)
+      console.log(
+        "A card being merged goes first: these tests get a small share of this computer until it is through.",
+      );
   });
 }

@@ -137,9 +137,12 @@ function commandWords(description: string, command: string): string {
 export const CLAUDE_UNREACHABLE = "Claude could not be reached: trying again";
 
 // The card's line while its checks get only a small share of the computer,
-// as a card is being merged (cores.ts).
+// as a card is being merged (cores.ts). It stays until MERGE_HOLD_OVER,
+// whatever lines come in between (server: running.ts).
 export const MERGE_GOES_FIRST =
   "A card being merged goes first: these checks take longer until it is through";
+export const MERGE_HOLD_OVER =
+  "These checks are no longer held back by a merge";
 
 // The first try that got no answer at all (Claude Code then tries for some
 // minutes without another word). One line, not one for each try.

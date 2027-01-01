@@ -6,7 +6,7 @@
 // a folder installed apart (a lockfile of its own: a kit's starter) needs that
 // folder's own packages and runner: it is left out, and named.
 
-import { spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { existsSync, globSync, statSync } from "node:fs";
 import { dirname, join, resolve, sep } from "node:path";
 
@@ -78,9 +78,9 @@ const isolation =
     ? ["--test-isolation=none"]
     : [`--test-concurrency=${String(coreSlots())}`];
 const verdict = testVerdict(args);
-// Said at the start only: the run below keeps this process until it ends.
-if (files > 1) sayHeldBack()();
-const run = spawnSync(
+// One file takes no turn, so it waits for nobody.
+const heldBack = files > 1 ? sayHeldBack() : () => undefined;
+const run = spawn(
   process.execPath,
   [...TEST_FLAGS, ...verdict.flags, ...isolation, "--test", ...args],
   {
@@ -88,4 +88,7 @@ const run = spawnSync(
     env: verdict.env,
   },
 );
-verdict.end(run.status);
+run.on("close", (status) => {
+  heldBack();
+  verdict.end(status);
+});
