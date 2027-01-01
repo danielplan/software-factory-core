@@ -2,6 +2,8 @@
 // path or the end of its path, and the changed tests themselves. `software-factory verify --near` runs these while a card
 // is built; all tests come right after (decision 1163). Near, not everything
 // a change can reach: by all it is built on, a change reaches most tests.
+// Code the tests share (a stage, a browser helper) is not the behaviour a card
+// changes: one test that uses it shows it still works, not every one (#1379).
 //
 // Imports are found by their words, not by a parser: a project's sources are
 // TypeScript, TSX and plain JavaScript, and a word taken for an import that
@@ -37,9 +39,18 @@ const EXPORTED =
 
 export const isTestFile = (file: string) => TEST_NAME.test(file);
 
+// A test, or what only tests run: anything in a test folder. A `test` folder
+// among the sources is a part of the product ("src/features/test/").
+const TEST_FOLDER =
+  /(?:^|\/)(?:__tests__|e2e)\/|^(?:(?!src\/)[^/]+\/)*(?:test|tests)\//;
+export const isTestCode = (file: string) =>
+  isTestFile(file) || TEST_FOLDER.test(file);
+
 // The test files near the changed ones, sorted: the changed tests, those that
 // name a changed file or the folder it is in, and those that import one, also through a file that passes it on when they
 // use a name it exports. When no test imports one, those one import further away.
+// For changed code the tests share, one test that uses it, unless one of those
+// already does.
 export function nearTests(tree: Tree, changed: string[]): string[] {
   const resolve = resolver(tree);
   const known = new Map<string, FileFacts>();
@@ -56,9 +67,11 @@ export function nearTests(tree: Tree, changed: string[]): string[] {
   // it. An index file only passes on: a change to it says nothing about which
   // tests are near (the type check sees it).
   const present = new Set(tree.files);
-  const wanted = new Set(
-    changed.filter((file) => present.has(file) && !look(file).passes),
+  const live = changed.filter(
+    (file) => present.has(file) && !look(file).passes,
   );
+  const shared = live.filter((file) => isTestCode(file) && !isTestFile(file));
+  const wanted = new Set(live.filter((file) => !shared.includes(file)));
   // What a file imports, and what those pass on whose names the test
   // mentions; a file that only passes on is left out itself.
   const used = (test: string, file: string): string[] =>
@@ -91,7 +104,42 @@ export function nearTests(tree: Tree, changed: string[]): string[] {
         used(test, file).some((one) => wanted.has(one)),
       ),
     );
-  return [...new Set([...own, ...near])].sort((a, b) => a.localeCompare(b));
+  const picked = new Set([...own, ...near]);
+  // What a test imports, through further code the tests share too.
+  const reached = (test: string) => {
+    const seen = new Set([test]);
+    for (const file of seen)
+      if (file === test || isTestCode(file))
+        for (const next of used(test, file)) seen.add(next);
+    return seen;
+  };
+  oneUserEach(
+    picked,
+    shared,
+    () => tests.map((test) => [test, reached(test)] as const),
+    (test) => look(test).text.length,
+  );
+  return [...picked].sort((a, b) => a.localeCompare(b));
+}
+
+// Adds to `picked` one test for each shared file that none of them uses: the
+// smallest, the likeliest to be quick.
+function oneUserEach(
+  picked: Set<string>,
+  shared: string[],
+  reaches: () => (readonly [string, Set<string>])[],
+  size: (test: string) => number,
+): void {
+  if (shared.length === 0) return;
+  const all = reaches();
+  for (const file of shared) {
+    const users = all.flatMap(([test, uses]) => (uses.has(file) ? [test] : []));
+    if (users.some((test) => picked.has(test))) continue;
+    const [first] = users.toSorted(
+      (a, b) => size(a) - size(b) || a.localeCompare(b),
+    );
+    if (first !== undefined) picked.add(first);
+  }
 }
 
 type FileFacts = {

@@ -109,3 +109,41 @@ test("a test that names the end of a changed file's path is near it", () => {
   ]);
   assert.deepEqual(near(["package.json"], more), []);
 });
+
+test("code the tests share picks one test that uses it, not every one", () => {
+  const more = {
+    "packages/web/test/browser.ts": `export function open() {}`,
+    "packages/web/test/stage.ts": `import { open } from "./browser.ts";
+export function stage() { open(); }`,
+    "packages/web/test/long.test.ts": `import { stage } from "./stage.ts";
+stage(); // and much more that takes its time`,
+    "packages/web/test/short.test.ts": `import { stage } from "./stage.ts";
+stage();`,
+  };
+  assert.deepEqual(near(["packages/web/test/stage.ts"], more), [
+    "packages/web/test/short.test.ts",
+  ]);
+  // Through another helper too, and none more when a picked one uses it.
+  assert.deepEqual(near(["packages/web/test/browser.ts"], more), [
+    "packages/web/test/short.test.ts",
+  ]);
+  assert.deepEqual(
+    near(
+      ["packages/web/test/stage.ts", "packages/web/test/long.test.ts"],
+      more,
+    ),
+    ["packages/web/test/long.test.ts"],
+  );
+});
+
+test("a test folder among the sources is the product's own", () => {
+  const more = {
+    "packages/web/src/test/run.ts": `export function run() {}`,
+    "packages/web/test/a.test.ts": `import "../src/test/run.ts";`,
+    "packages/web/test/b.test.ts": `import "../src/test/run.ts";`,
+  };
+  assert.deepEqual(near(["packages/web/src/test/run.ts"], more), [
+    "packages/web/test/a.test.ts",
+    "packages/web/test/b.test.ts",
+  ]);
+});

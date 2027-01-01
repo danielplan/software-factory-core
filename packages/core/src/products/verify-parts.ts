@@ -11,7 +11,7 @@ import { z } from "zod";
 export { coresFolder, holdCheck, sharedWorkers, takeCore } from "./cores.ts";
 export { coreSlots } from "./cores.ts";
 export { availableMemory, macAvailable } from "./free-memory.ts";
-export { isTestFile, nearTests, type Tree } from "./near-tests.ts";
+export { isTestCode, isTestFile, nearTests, type Tree } from "./near-tests.ts";
 export { productReads, type Read, readOf } from "./product-reads.ts";
 
 const partSchema = z.object({

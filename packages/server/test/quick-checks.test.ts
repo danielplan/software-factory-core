@@ -58,6 +58,19 @@ test("code no test imports: all tests", async () => {
   assert.equal(quick(path, ["app/alone.ts"]), null);
 });
 
+test("only a click-through's helper: not every test", async () => {
+  const path = await copyWith({
+    "app/package.json": PACKAGE,
+    "app/e2e/helpers.ts": "export const open = 1;\n",
+    "app/e2e/order.spec.ts": 'import "./helpers.ts";\n',
+  });
+  const checks = quick(path, ["app/e2e/helpers.ts"]);
+  assert.deepEqual(
+    checks?.map((one) => one.command),
+    ["npm run typecheck"],
+  );
+});
+
 test("only a text: no test is missed", async () => {
   const path = await copyWith({ "app/README.md": "Hello" });
   assert.deepEqual(quick(path, ["app/README.md"]), []);
