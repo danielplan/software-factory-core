@@ -4,8 +4,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { setTimeout as sleep } from "node:timers/promises";
-
 import { partSchema, type Part } from "@software-factory/core";
 
 import { Launcher } from "../src/index.ts";
@@ -188,6 +186,9 @@ test("a part already running elsewhere is shown as running, not started twice, a
     assert.equal(light("api")?.outside, true);
     await launcher.start("taken");
     assert.match(light("taken")?.problem?.title ?? "", /is used by/);
+    // The watch has seen it first: one slow answer to a start says "isn't
+    // running".
+    await until(() => light("checked")?.light === "running");
     await launcher.start("checked");
     assert.equal(light("checked")?.light, "running");
     assert.equal(light("checked")?.canStart, false);
@@ -197,13 +198,10 @@ test("a part already running elsewhere is shown as running, not started twice, a
     await until(() => light("api")?.light === "stopped");
     // The port can answer a moment longer than the program runs: checking
     // again until it has gone.
-    const missing = () =>
-      /isn't running/.test(light("checked")?.problem?.title ?? "");
-    for (let tries = 0; tries < 20 && !missing(); tries += 1) {
+    await until(async () => {
       await launcher.start("checked");
-      if (!missing()) await sleep(100);
-    }
-    assert.ok(missing(), light("checked")?.problem?.title);
+      return /isn't running/.test(light("checked")?.problem?.title ?? "");
+    });
   } finally {
     await launcher.stopAll();
     launcher.close();
