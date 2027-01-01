@@ -8,6 +8,7 @@
 import { keptOf } from "./check-report.ts";
 import { type CheckOutcome, checkOnce } from "./checks.ts";
 import type { BoardCard } from "./decide.ts";
+import { goingFirst } from "./goes-first.ts";
 import { checksOfParts, type Red, whatFailed } from "./failed-only.ts";
 import { combine } from "./group-copy.ts";
 import type { GroupRecords } from "./group-records.ts";
@@ -28,7 +29,11 @@ type Group = {
   stopIfAsked: () => void;
 };
 
-export async function findCulprits(group: Group): Promise<AtFault[] | null> {
+export function findCulprits(group: Group): Promise<AtFault[] | null> {
+  return goingFirst(() => eachAlone(group));
+}
+
+async function eachAlone(group: Group): Promise<AtFault[] | null> {
   const { options, copy, tested } = group;
   const { available } = options;
   const shell = keptShell(options, group.records.during(tested));
@@ -71,6 +76,7 @@ async function alone(
     onActivity,
     ...(options.now ? { now: options.now } : {}),
     only,
+    first: true,
   });
   if (ran.passed) {
     const none = parts.length > 0 && only.length === 0;

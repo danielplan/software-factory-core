@@ -103,6 +103,8 @@ export type LineTools = {
   // The card only takes in the newest main (catchUpFlow): the job builds
   // nothing, and tries only a product changed since it was tried.
   catchUp?: boolean;
+  // A job of the merge line: all its tests go first on this computer.
+  goesFirst?: boolean;
   // The job only hands the card over (only-pull-request.ts): the same.
   handingOnly?: boolean;
   // Hears that GitHub did not answer while the pull request was opened:

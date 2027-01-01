@@ -9,7 +9,8 @@ import { z } from "zod";
 // The rest of what runs a product's checks: the cores they share and the
 // tests near a change.
 export { coresFolder, holdCheck, sharedWorkers, takeCore } from "./cores.ts";
-export { coreSlots } from "./cores.ts";
+export { coreShare, coreSlots } from "./cores.ts";
+export { firstGoing, GOES_FIRST, holdFirst, whenHeldBack } from "./cores.ts";
 export { availableMemory, macAvailable } from "./free-memory.ts";
 export { isTestFile, nearTests, type Tree } from "./near-tests.ts";
 export { productReads, type Read, readOf } from "./product-reads.ts";

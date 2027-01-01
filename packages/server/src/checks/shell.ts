@@ -4,6 +4,7 @@
 import { spawn } from "node:child_process";
 
 import {
+  GOES_FIRST,
   runBehind,
   sharedWorkers,
   whyUnfinished,
@@ -47,7 +48,7 @@ export function shellWithin(limitMs: number): Shell {
         stdio: ["ignore", "pipe", "pipe"],
         env: {
           ...process.env,
-          ...workersShare(),
+          ...workersShare(env),
           ...env,
           FORCE_COLOR: "0",
           NO_COLOR: "1",
@@ -103,9 +104,10 @@ export function shellWithin(limitMs: number): Shell {
 
 // Vitest is told how many workers are this check's part while others run
 // (core: cores.ts), unless someone said already.
-function workersShare(): Record<string, string> {
+function workersShare(env: Record<string, string>): Record<string, string> {
   if (process.env.VITEST_MAX_WORKERS !== undefined) return {};
-  const workers = sharedWorkers();
+  const first = env[GOES_FIRST] === "1";
+  const workers = sharedWorkers(undefined, undefined, first);
   return workers === undefined ? {} : { VITEST_MAX_WORKERS: String(workers) };
 }
 

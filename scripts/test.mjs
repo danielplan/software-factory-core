@@ -7,6 +7,7 @@ import { spawn } from "node:child_process";
 import { coreSlots } from "../packages/core/src/products/cores.ts";
 import { TEST_FLAGS } from "./test-flags.mjs";
 import { onlyCoverageBroke } from "./test-coverage-broke.ts";
+import { sayHeldBack } from "./test-held-back.ts";
 import { keepTempOutsideFactories } from "./test-temp.ts";
 import { testVerdict } from "./test-verdict.ts";
 
@@ -36,6 +37,7 @@ const run = spawn(
   ],
   { stdio: ["inherit", "pipe", "inherit"], env: verdict.env },
 );
+const heldBack = sayHeldBack();
 // The end of what the run says, where its counts are.
 let end = "";
 run.stdout.on("data", (chunk) => {
@@ -43,6 +45,7 @@ run.stdout.on("data", (chunk) => {
   end = (end + chunk.toString()).slice(-20_000);
 });
 run.on("close", (status) => {
+  heldBack();
   if (status !== 0 && !verdict.leftRunning() && onlyCoverageBroke(end)) {
     console.log(
       "Every test passed, but Node could not read its coverage files: coverage was not checked this time.",

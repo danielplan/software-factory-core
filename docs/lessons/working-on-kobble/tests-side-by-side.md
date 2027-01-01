@@ -94,7 +94,8 @@
   project: 4 GB, or 7 on two threads. Three cards' lints at once, beside their
   tests, filled 32 GB and the swap; Linux ended one of them, and with it all of
   Kobble and four cards' work (28 December 2026). Keep: lint uses one thread
-  and takes turns when memory is short (`scripts/lint.mjs`). On Linux, a service
+  and takes turns when memory is short (`scripts/lint.mjs`), the merge run's
+  first. On Linux, a service
   with `OOMPolicy=continue` loses only the program that was ended.
 - **On a Mac, Node's free memory is not what a program can get.**
   `os.freemem()` leaves out what macOS gives back on demand: it said 1.1 GB

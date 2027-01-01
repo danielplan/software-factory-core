@@ -55,6 +55,7 @@ Every kind of event and its words are in
 - the temporary files a step left, which were removed, with their names;
 - an agent session refused on a step that has ended;
 - code that changed while a card's checks ran, so they run again;
+- a card's checks held back while another card is merged;
 - merges and releases, with their steps;
 - a wait that could no longer read its page or card, and why;
 - Run the checks on a card: asked for, ended (and how), and a line a person

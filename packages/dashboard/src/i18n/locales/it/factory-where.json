@@ -10,5 +10,6 @@
     "elsewhere": "Avviata su un altro computer"
   },
   "gettingStarted": "Sto iniziando",
-  "unreachable": "Claude non è raggiungibile: nuovo tentativo in corso"
+  "unreachable": "Claude non è raggiungibile: nuovo tentativo in corso",
+  "mergeFirst": "Prima si unisce un’altra scheda: questi controlli richiedono di più"
 }

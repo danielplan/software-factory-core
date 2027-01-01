@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { setTimeout } from "node:timers/promises";
 
-import { run } from "@software-factory/core";
+import { firstGoing, run } from "@software-factory/core";
 
 import { readRuns } from "../src/extensions/factory/builder/build-runs.ts";
 import { settled } from "./builder-stage.ts";
@@ -66,6 +66,9 @@ test("three waiting cards: one run of all tests, shown on each, all on main", as
   assert.deepEqual(stages(stage), ["done", "done", "done", "done"]);
   assert.equal(stage.trees.length, 2, "card 2, then the three together");
   assert.equal(await mainTree(stage.folder), stage.trees[1]);
+  // A merge's run of all tests goes first on the computer, and gives it back.
+  assert.deepEqual(stage.firsts, [true, true]);
+  assert.equal(firstGoing(), false);
   for (const n of [3, 4, 5]) {
     assert.ok(await has(stage.folder, n));
     assert.match(lastOf(stage.kept.get(n)), /Tested together with #/);

@@ -41,6 +41,25 @@ their part, and memory stays free. No core is kept back, so a full run can
 keep the computer busy. Kobble's test files each wait for a permit; Vitest is
 told its part (`VITEST_MAX_WORKERS`) when a check starts while others run.
 
+## The merge run goes first
+
+While cards are being merged, their run of all tests gets the computer first,
+so they wait less. Every other run keeps a small share, a quarter of the cores,
+and so keeps moving. A test or lint already running is finished, never stopped.
+
+- Kobble holds a mark for the merge line's checks (a file in
+  `~/.software-factory/cores`) and tells their commands with
+  `KOBBLE_GOES_FIRST=1`. The mark ends by itself if its process is gone.
+- The merge run takes the cores the others leave. While none of them waits, it
+  takes all of them.
+- Kobble's own lint takes turns too: the merge run's lint gets the next one.
+- A tool that takes no turns is only partly held back: Vitest is told fewer
+  workers when its check starts beside a merge run.
+- A check that waits says so in its output. A card whose checks Kobble runs
+  says so in its line on the board, and Kobble's log has it
+  (`checks.held-back`).
+- It does not make a run shorter on a quiet computer.
+
 The agents, with all they run, and the checks give way to the person at the
 computer (`run-behind.ts` in the core: a lower priority): they take what the
 person's own programs leave free. Kobble's own tests do the same when run by

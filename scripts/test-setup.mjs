@@ -11,7 +11,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after } from "node:test";
 
-import { coresFolder, takeCore } from "../packages/core/src/products/cores.ts";
+import {
+  coresFolder,
+  GOES_FIRST,
+  takeCore,
+} from "../packages/core/src/products/cores.ts";
 import { runBehind } from "../packages/core/src/run-behind.ts";
 import { lookedUp } from "../packages/server/src/program-folders.ts";
 import { holdPlaces } from "./test-ports.ts";
@@ -44,12 +48,18 @@ const computer = keepTempOutsideFactories();
 // One of the computer's cores for as long as this test file runs, so every
 // run on this computer together stays within them (core: cores.ts). Only in
 // a test file's own process, and not in one a test itself starts, which
-// would wait for the core its parent holds.
+// would wait for the core its parent holds. The tests of cards being merged go
+// first (KOBBLE_GOES_FIRST).
+const computerCores = (process.env.KOBBLE_TEST_COMPUTER_CORES ??=
+  coresFolder());
 if (process.env.NODE_TEST_CONTEXT && !process.env.KOBBLE_TEST_CORE) {
-  const giveBack = await takeCore(coresFolder());
+  const first = process.env[GOES_FIRST] === "1";
+  const giveBack = await takeCore(computerCores, { first });
   process.env.KOBBLE_TEST_CORE = "1";
   process.on("exit", giveBack);
 }
+// This process has its core: its tests do not see that their run goes first.
+if (process.env.NODE_TEST_CONTEXT) delete process.env[GOES_FIRST];
 const RUN_FOLDER = /^kobtest-(\d+)-\w{6}$/;
 const runFolder = mkdtempSync(
   join(computer, `kobtest-${String(process.pid)}-`),
@@ -119,6 +129,12 @@ if (!process.env.KOBBLE_TEST_PLACES) {
   process.env.KOBBLE_TEST_PLACES = places;
 }
 process.env.KOBBLE_COPY_PLACES = process.env.KOBBLE_TEST_PLACES;
+
+// Every other mark of a run (core: cores.ts) is in a folder of this run's
+// own: a test never holds back the computer's other runs.
+process.env.KOBBLE_CORES_FOLDER = mkdtempSync(
+  join(tmpdir(), "kobble-cores-test-"),
+);
 
 // The tests make small copies of made-up projects, and never depend on how
 // full this computer's disk is: Kobble takes this as the free space

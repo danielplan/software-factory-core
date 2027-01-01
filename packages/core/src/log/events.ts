@@ -32,6 +32,7 @@ export const LOG_WORDS = {
   "agent.leftovers": "Programs an agent left running were stopped",
   "step.temp-removed": "Files a step left in its temporary folder were removed",
   "checks.code-changed": "Code changed while the checks ran",
+  "checks.held-back": "Checks held back while a card is merged",
   "merge.asked": "Merge asked",
   "merge.step": "Merge step",
   "merge.ended": "Merge ended",

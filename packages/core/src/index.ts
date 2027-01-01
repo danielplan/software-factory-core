@@ -147,6 +147,7 @@ export { type OwnShell, shellHolds } from "./agents/own-shell.ts";
 export { refusedCommand } from "./agents/command-rules.ts";
 export {
   CLAUDE_UNREACHABLE,
+  MERGE_GOES_FIRST,
   describeEvent,
   formatDuration,
   TOOL_FAILED,

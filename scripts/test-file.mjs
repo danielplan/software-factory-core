@@ -12,6 +12,7 @@ import { dirname, join, resolve, sep } from "node:path";
 
 import { coreSlots } from "../packages/core/src/products/cores.ts";
 import { TEST_FLAGS } from "./test-flags.mjs";
+import { sayHeldBack } from "./test-held-back.ts";
 import { testVerdict } from "./test-verdict.ts";
 
 const LEFT_OUT = [
@@ -77,6 +78,8 @@ const isolation =
     ? ["--test-isolation=none"]
     : [`--test-concurrency=${String(coreSlots())}`];
 const verdict = testVerdict(args);
+// Said at the start only: the run below keeps this process until it ends.
+if (files > 1) sayHeldBack()();
 const run = spawnSync(
   process.execPath,
   [...TEST_FLAGS, ...verdict.flags, ...isolation, "--test", ...args],

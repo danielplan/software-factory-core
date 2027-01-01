@@ -4,7 +4,10 @@
 
 import type { TFunction } from "i18next";
 
-import { CLAUDE_UNREACHABLE } from "../../../../core/src/agents/activity.ts";
+import {
+  CLAUDE_UNREACHABLE,
+  MERGE_GOES_FIRST,
+} from "../../../../core/src/agents/activity.ts";
 import type { FactoryCard } from "../../api/schemas/factory.ts";
 import { whereBuilt } from "./sign-look.ts";
 
@@ -26,6 +29,7 @@ export function boltWords(
 ): string {
   const line = live ?? read ?? "";
   if (line === CLAUDE_UNREACHABLE) return t("factory.where.unreachable");
+  if (line === MERGE_GOES_FIRST) return t("factory.where.mergeFirst");
   return line || t("factory.where.gettingStarted");
 }
 

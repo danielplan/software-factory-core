@@ -64,6 +64,13 @@ as before.
   be looked at again when main's and a card's changes are small and apart, for
   example once the server's parts import each other less.
 
+- **The merge run goes first** (card 1311). Full runs beside other cards took
+  much longer than alone, and the card being merged is the one people wait
+  for. While the merge line's checks run, every other run keeps a quarter of
+  the permits and the next lint turn goes to the merge run. Nothing running is
+  stopped, and no test or lint rule changes. Making the full run itself
+  lighter was not chosen.
+
 ### Consequences
 
 - A fault far from the change shows in All tests, not while building.

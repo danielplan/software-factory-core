@@ -1,5 +1,6 @@
 // What log-events.test.ts stages to make some of its events happen.
 
+import { holdFirst } from "@software-factory/core";
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -19,6 +20,7 @@ import {
 } from "./builder-stage.ts";
 import { pretendDocker } from "./pretend-docker.ts";
 import type { Cards } from "../src/cards/cards.ts";
+import { sayingWhenHeld } from "../src/extensions/factory/builder/goes-first.ts";
 import { TestDatabases } from "../src/extensions/factory/builder/test-database.ts";
 import { toBuild } from "../src/cards/readiness.ts";
 import { MergeQueue } from "../src/extensions/factory/builder/merge-queue.ts";
@@ -190,6 +192,18 @@ export async function codeChanged(writes: (options: RunOptions) => string) {
   });
   work.switch("build", true, "by the test");
   await settled(work);
+}
+
+// A card's checks while a card is being merged, which goes first.
+export async function heldBack() {
+  const merge = holdFirst();
+  try {
+    await sayingWhenHeld({ card: 2, onActivity: () => undefined }, () =>
+      Promise.resolve(),
+    );
+  } finally {
+    merge();
+  }
 }
 
 // A test database started for a step, and removed when it ends.

@@ -5,8 +5,10 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import {
+  coreShare,
   coreSlots,
   holdCheck,
+  holdFirst,
   macAvailable,
   sharedWorkers,
   takeCore,
@@ -74,6 +76,75 @@ test("checks running at once each get their part; one alone is told nothing", ()
   first();
   second();
   assert.equal(sharedWorkers(join(where, "none"), 9), undefined);
+});
+
+test("while a run goes first, the others get a small share and it the rest", async () => {
+  const where = folder();
+  const turns = { ...plenty, slots: 4, share: 1 };
+  const done = holdFirst(where);
+  const other = await takeCore(where, turns);
+  const next = takeCore(where, turns);
+  assert.equal(await waits(next), true, "the others hold their share only");
+  const first = { ...turns, first: true };
+  const its = [
+    await takeCore(where, first),
+    await takeCore(where, first),
+    await takeCore(where, first),
+  ];
+  // The run that went first is over: everybody takes what is free.
+  done();
+  for (const giveBack of its) giveBack();
+  (await next)();
+  other();
+  assert.deepEqual(readdirSync(where), []);
+});
+
+test("the first run leaves the share only while one of the others waits", async () => {
+  const where = folder();
+  const turns = { ...plenty, slots: 2, share: 1 };
+  const first = { ...turns, first: true };
+  const done = holdFirst(where);
+  const alone = [await takeCore(where, first), await takeCore(where, first)];
+  const other = takeCore(where, turns);
+  assert.equal(await waits(other), true, "what is running is not stopped");
+  alone[1]?.();
+  (await other)();
+  alone[0]?.();
+  done();
+});
+
+test("with no share, nobody takes the next turn before the first run", async () => {
+  const where = folder();
+  const one = { ...plenty, slots: 1, share: 0 };
+  const running = await takeCore(where, one);
+  const done = holdFirst(where);
+  const other = takeCore(where, one);
+  const first = takeCore(where, { ...one, first: true });
+  running();
+  assert.equal(await waits(other), true);
+  (await first)();
+  done();
+  (await other)();
+});
+
+test("the mark of a run whose process is gone holds nobody back", async () => {
+  const where = folder();
+  writeFileSync(join(where, "first-999999999-x"), "999999999");
+  const taken = await takeCore(where, { ...plenty, slots: 2, share: 0 });
+  taken();
+  assert.deepEqual(readdirSync(where), []);
+});
+
+test("a tool that takes no turns gets the share while another goes first", () => {
+  const where = folder();
+  assert.equal(coreShare(12), 3);
+  assert.equal(coreShare(2), 1);
+  assert.equal(coreShare(1), 1);
+  const done = holdFirst(where);
+  assert.equal(sharedWorkers(where, 12), 3);
+  assert.equal(sharedWorkers(where, 12, true), undefined);
+  done();
+  assert.equal(sharedWorkers(where, 12), undefined);
 });
 
 test("counts what macOS gives back as free memory", () => {

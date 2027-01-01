@@ -5,7 +5,12 @@ import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { type Claude, run } from "@software-factory/core";
+import {
+  type Claude,
+  run,
+  firstGoing,
+  GOES_FIRST,
+} from "@software-factory/core";
 
 import { readRuns } from "../src/extensions/factory/builder/build-runs.ts";
 import { readNote } from "../src/extensions/factory/builder/protocol.ts";
@@ -192,13 +197,20 @@ async function stageOf(options: StageOptions, from: Built | null) {
   let armed = false;
   let runs = 0;
   const trees: string[] = [];
-  const shell = async (cwd: string, command: string) => {
+  // Of each of those runs: whether it went first on the computer.
+  const firsts: boolean[] = [];
+  const shell = async (
+    cwd: string,
+    command: string,
+    env?: Record<string, string>,
+  ) => {
     const said = armed ? (options.fails?.(cwd, command) ?? null) : null;
     if (said !== null) return { ok: false, output: said };
     if (command !== "npm test") return { ok: true, output: "" };
     if (!armed) return { ok: true, output: "" };
     const n = ++runs;
     trees.push(await treeOf(cwd, "HEAD"));
+    firsts.push(env?.[GOES_FIRST] === "1" && firstGoing());
     await options.during?.(n, folder);
     await gates.pass("tests");
     const failed = Boolean(options.red?.(n) || options.redIn?.(cwd));
@@ -251,7 +263,17 @@ async function stageOf(options: StageOptions, from: Built | null) {
     return work;
   };
 
-  return { ...stage, kept, folder, gates, prompts, host, trees, restart };
+  return {
+    ...stage,
+    kept,
+    folder,
+    gates,
+    prompts,
+    host,
+    trees,
+    firsts,
+    restart,
+  };
 }
 
 function copied(from: Built) {

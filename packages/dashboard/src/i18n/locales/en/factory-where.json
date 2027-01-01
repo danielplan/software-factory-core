@@ -10,5 +10,6 @@
     "elsewhere": "Started on another computer"
   },
   "gettingStarted": "Getting started",
-  "unreachable": "Claude could not be reached: trying again"
+  "unreachable": "Claude could not be reached: trying again",
+  "mergeFirst": "A merge goes first: these checks take longer"
 }

@@ -6,15 +6,18 @@ import { costsFor } from "./check-costs.ts";
 import { type CheckOutcome, checkOnce, type Shell } from "./checks.ts";
 import type { BoardCard } from "./decide.ts";
 import { withRoom } from "./disk-pause.ts";
+import { firstShell } from "./goes-first.ts";
 import { weighToCard } from "./heavy-check.ts";
 import type { JobsOptions } from "./jobs-options.ts";
 import type { During } from "./step-parts.ts";
 
-// The checks' commands, each kept in the runs of the cards they are for.
+// The checks' commands of cards being merged, each kept in the runs of the
+// cards they are for.
 export function keptShell(options: JobsOptions, during: During): Shell {
   const shell = options.shell ?? realShell;
-  return (folder, command, env) =>
-    during("command", command, () => shell(folder, command, env));
+  return firstShell((folder, command, env) =>
+    during("command", command, () => shell(folder, command, env)),
+  );
 }
 
 type Together = {
@@ -41,6 +44,7 @@ export async function testGroup(
       disk,
       now,
       shell: keptShell(options, during),
+      first: true,
       onActivity,
     });
   const outcome = await withRoom(disk, once, (one) => !one.passed);

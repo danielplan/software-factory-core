@@ -8,7 +8,10 @@ import { withBuilder } from "../../server/src/extensions/factory/builder/claim.t
 import type { BoardCard } from "../../server/src/extensions/factory/builder/decide.ts";
 import { markComment } from "../../server/src/extensions/factory/builder/protocol.ts";
 import { factoryView } from "../../server/src/extensions/factory/factory-view.ts";
-import { CLAUDE_UNREACHABLE } from "../../core/src/agents/activity.ts";
+import {
+  CLAUDE_UNREACHABLE,
+  MERGE_GOES_FIRST,
+} from "../../core/src/agents/activity.ts";
 import { factoryViewSchema } from "../src/api/schemas/factory.ts";
 import { chipOf } from "../src/extensions/factory/card-chip.ts";
 import {
@@ -222,5 +225,14 @@ test("Bolt says the newest line, and Claude out of reach in the page's words", (
     const said = boltWords(CLAUDE_UNREACHABLE, "Getting started", t);
     assert.equal(said, t("factory.where.unreachable"));
     assert.notEqual(said, "factory.where.unreachable");
+  }
+});
+
+test("Bolt says in the page's words that a merge goes first", () => {
+  for (const locale of LOCALES) {
+    const t = messagesIn(locale);
+    const said = boltWords(MERGE_GOES_FIRST, "Getting started", t);
+    assert.equal(said, t("factory.where.mergeFirst"));
+    assert.notEqual(said, "factory.where.mergeFirst");
   }
 });

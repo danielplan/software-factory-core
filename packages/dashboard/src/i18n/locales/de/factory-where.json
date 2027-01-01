@@ -10,5 +10,6 @@
     "elsewhere": "Auf einem anderen Computer begonnen"
   },
   "gettingStarted": "Geht los",
-  "unreachable": "Claude war nicht erreichbar: neuer Versuch läuft"
+  "unreachable": "Claude war nicht erreichbar: neuer Versuch läuft",
+  "mergeFirst": "Ein Zusammenführen geht vor: Diese Prüfungen dauern länger"
 }

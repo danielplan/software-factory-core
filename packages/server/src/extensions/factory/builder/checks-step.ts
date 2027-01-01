@@ -191,6 +191,8 @@ export class ChecksStep {
           return "The code changed while the checks ran.";
         },
         ...(only ? { only } : {}),
+        // All tests in the merge line go first.
+        first: this.tools.goesFirst === true && !only,
         ...(this.earlier && !only ? { earlier: this.earlier } : {}),
       });
     const outcome = await withRoom(this.tools, once, (one) => !one.passed);

@@ -50,6 +50,7 @@ import {
   browserRestarted,
   checksRun,
   codeChanged,
+  heldBack,
   noDatabase,
   testDatabase,
   gitFor,
@@ -194,6 +195,7 @@ const HAPPENS: Record<LogEvent, () => unknown> = {
   "update.waiting": waiting,
   "agent.leftovers": leftBehind,
   "checks.code-changed": () => codeChanged(writes),
+  "checks.held-back": heldBack,
   "step.temp-removed": () =>
     build((options) => {
       writeFileSync(join(options.tempFolder ?? "", "tmp.left"), "");

@@ -21,6 +21,7 @@ import {
   mocksReport,
 } from "./check-reports.ts";
 import { buildShared } from "./shared-builds.ts";
+import { firstShell, goingFirst, sayingWhenHeld } from "./goes-first.ts";
 import { reportOf } from "./check-report.ts";
 import { readFailures } from "../../../checks/test-marks.ts";
 import { waitForNewerKobble } from "./older-kobble.ts";
@@ -115,6 +116,8 @@ type CheckOptions = {
   earlier?: Earlier;
   // These instead of every check the change calls for (quick-checks.ts).
   only?: Check[];
+  // The checks of cards being merged: they go first on this computer.
+  first?: boolean;
   // The time a wait is counted from; none: now.
   now?: () => Date;
 };
@@ -123,6 +126,19 @@ type CheckOptions = {
 // pushed through the repository's own git hooks); what the hooks refuse is
 // one more red check.
 export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
+  const shell = firstShell(options.shell ?? realShell);
+  const checked = options.first
+    ? await goingFirst(() => checkedOnce({ ...options, shell }))
+    : await sayingWhenHeld(options, () => checkedOnce(options));
+  if (!checked.passed) return { ...checked, timedOut: onlyOutOfTime(checked) };
+  // Published with the mark given back: what a push's hooks run is not held
+  // back by this card's own.
+  if (!options.publish) return checked;
+  const refused = await options.publish(checked.results ?? []);
+  return refused === null ? checked : { passed: false, report: refused };
+}
+
+async function checkedOnce(options: CheckOptions): Promise<CheckOutcome> {
   const { copy, available, base, onActivity } = options;
   // Servers still running in the copy (an earlier round's, a turn's) would
   // hold the ports the checks start theirs on.
@@ -177,10 +193,7 @@ export async function checkOnce(options: CheckOptions): Promise<CheckOutcome> {
   // none of this Kobble's findings count, and nothing is pushed.
   await gitIn(copy)(["fetch", "--quiet", "origin", base]);
   await waitForNewerKobble(copy, base, options.now?.() ?? new Date());
-  if (!checked.passed) return { ...checked, timedOut: onlyOutOfTime(checked) };
-  if (!options.publish) return checked;
-  const refused = await options.publish(checked.results ?? []);
-  return refused === null ? checked : { passed: false, report: refused };
+  return checked;
 }
 
 // Whether the tests that ran out of time are all there is to the report:

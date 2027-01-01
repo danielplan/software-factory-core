@@ -65,6 +65,7 @@ export function mergeTools(
     ...passedOn(options, number),
     heavyToCard: true,
     catchUp: true,
+    goesFirst: true,
     ...(job.merge ? {} : { mergeOnGreen: () => false }),
   };
 }
