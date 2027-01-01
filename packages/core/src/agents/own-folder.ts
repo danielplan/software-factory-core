@@ -20,6 +20,7 @@ export function autoModeFor(folder: string, restartUrl: string | undefined) {
     allow: [
       "$defaults",
       `Everyday work inside the agent's own copy (${folder}): chained and piped commands, writing scripts and test files (also with heredocs), listing installed packages, trial copies under factory/scratch/, running tests and saving them with git add and git commit.`,
+      `Setting up test data in a throwaway test project beside the copy (a folder whose name starts with ${folder}-demo): running the project's own setup commands there (also with env -C) and writing files and scripts there.`,
       "Stopping a program the agent itself started in this session, by its process id.",
       "Pausing with sleep or Start-Sleep: the factory's own hook already refuses pauses longer than 10 seconds.",
       ...(restartUrl

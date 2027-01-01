@@ -52,6 +52,19 @@ const setupNeedSchema = setupNeedShape.refine(
   { message: "only an entry for trying reaches a service", path: ["reaches"] },
 );
 
+// A command that sets test data up in the throwaway test project: a program
+// and what it does (`npx shop seed`), with nothing a shell would chain,
+// expand or match. The check may run it there without being judged.
+const NOT_A_SETUP_PROGRAM =
+  /^(env|sh|bash|zsh|cd|git|gh|rm|sudo|curl|pwsh|powershell|cmd)$/i;
+const setupCommand = z
+  .string()
+  .regex(/^[\w@.+/:=-]+( [\w@.+/:=-]+)+$/, "plain words, at least two")
+  .refine((line) => {
+    const [program = "", first = ""] = line.split(" ");
+    return !NOT_A_SETUP_PROGRAM.test(program) && !first.startsWith("-");
+  }, "a program that sets data up, and what it is to do");
+
 export const productSchema = z.object({
   // Short and stable: used in branches, addresses and ids ("shop-app").
   id: z.string().regex(/^[a-z][a-z0-9-]*$/, "lowercase letters, digits and -"),
@@ -190,6 +203,25 @@ export const productSchema = z.object({
   // says what `set_up` can say, so the check writes it in words the
   // command understands.
   tryIt: z.object({ about: z.string().min(1), situation: command }).optional(),
+  // The throwaway test project the feature check gets its test data in: a
+  // folder of its own beside the card's copy (`<copy>-demo-<name>`), made
+  // for the check and removed after it. `make` is a command run in the
+  // product's folder before its copy starts, told the folder in
+  // FACTORY_TEST_PROJECT (left out when the product's own start makes it,
+  // from the same setting). `about` is told to the check: how a state is made
+  // there. `commands` are the setup commands it may run in that folder,
+  // each the start of a command.
+  testProject: z
+    .object({
+      name: z
+        .string()
+        .regex(/^[a-z][a-z0-9-]*$/, "lowercase letters, digits and -")
+        .default("check"),
+      make: command.optional(),
+      about: z.string().min(1),
+      commands: z.array(setupCommand).default([]),
+    })
+    .optional(),
   // For a product whose users get a built version (a page's release build),
   // which can break where its sources work. When a card changes a folder in
   // `when` (from the project's top, or a single file; the product's code when

@@ -9,10 +9,14 @@ import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { hostname } from "node:os";
 
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { logEvent, whereOf } from "@software-factory/core";
+
+import { z } from "zod";
 
 import { passedOver } from "../../../log/passed-over.ts";
 import { alive } from "../../../processes.ts";
+import { toolAnswer } from "../../../mcp.ts";
 import { DOCKER } from "../../../programs.ts";
 import { type Database, type Kind } from "./database-kind.ts";
 
@@ -269,5 +273,43 @@ export async function sweepTestDatabases(
 export function sweepLeftDatabases(): void {
   void sweepTestDatabases().catch(
     passedOver("Left-over test databases could not be removed"),
+  );
+}
+
+// The step's `test_database` tool, when the project uses a database.
+const DATABASE_ABOUT = [
+  "Starts a throwaway test database of the kind the project uses, for a check that needs one, and says how to reach it.",
+  "Kobble removes it when your step ends. Never start or remove a database container yourself.",
+  "When it cannot start one, test another way.",
+].join(" ");
+
+export function databases(
+  tools: McpServer,
+  {
+    databaseOf,
+  }: { databaseOf?: (product?: string) => Database | { problem: string } },
+  given: TestDatabases,
+): void {
+  if (!databaseOf) return;
+  tools.registerTool(
+    "test_database",
+    {
+      description: DATABASE_ABOUT,
+      inputSchema: {
+        product: z
+          .string()
+          .optional()
+          .describe(
+            "The product's id, when the project's products use different databases.",
+          ),
+      },
+    },
+    (args) =>
+      toolAnswer(async () => {
+        const got = await given.start(databaseOf(args.product));
+        return "problem" in got
+          ? `No test database could be started: ${got.problem}. Test another way, and say on the card's page what was checked without a database. Kobble adds the line that the database part was not tested.`
+          : `A new, empty ${got.image} database answers at ${got.address}\nGive that address to the command that needs it, in the environment variable the project reads (such as DATABASE_URL). Kobble removes the database when your step ends.`;
+      }),
   );
 }

@@ -47,11 +47,14 @@ export function trialSection(
   copy: string,
   available: Available,
   started: Started[],
+  // The step tries the product (not Build).
+  trying = false,
   home?: string,
 ): string {
   if (started.length === 0) return "";
   const loaded = loadFactory(join(copy, FACTORY_FOLDER), available);
   if ("problem" in loaded) return "";
+  const notSetUp = trying ? NOT_SET_UP + WAITS : NOT_SET_UP;
   const lines = loaded.products
     .filter((product) => started.some((one) => one.id === product.id))
     .flatMap((product) => {
@@ -61,7 +64,7 @@ export function trialSection(
         .map(
           (need) =>
             `- **${product.name}**: ${need.name} (\`${need.key}\`), ${need.why} ${
-              need.key in given.env ? SET_UP : NOT_SET_UP
+              need.key in given.env ? SET_UP : notSetUp
             }`,
         );
     });
@@ -76,5 +79,7 @@ const SET_UP =
   "Set up: the product has it and may reach that service only. Try it for real, then clear away what your trial made there, and only that. Never read or print the value.";
 const NOT_SET_UP =
   "Not set up: the made-up twin stands in. What that can't show stays an open line, and the card goes on.";
+const WAITS =
+  " Say on the card's page that it is not set up, and that it is set up under Needs setup (or Settings, Connections). When the card changes what only that service can show (such as how pull requests are merged), end with `needs you`, so it waits in Review.";
 const ADD_ONE =
   '- Lacking a test account or the like? Name it under `setup` in the product\'s `product.json` with `"for": "trying"` (the fields: build/docs/keys.md), and go on: the owner is asked under Needs setup.';
