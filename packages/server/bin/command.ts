@@ -87,6 +87,15 @@ else {
     crashed: (run, how) => {
       logEvent({ what: "kobble.crashed", why: `Kobble crashed: ${how}` }, run);
     },
+    told: (run, signal) => {
+      logEvent(
+        {
+          what: "kobble.told-to-stop",
+          why: `The process watching Kobble was told to stop (${signal})`,
+        },
+        run,
+      );
+    },
     program: process.execPath,
     args: [...process.execArgv, ...process.argv.slice(1)],
     next: [

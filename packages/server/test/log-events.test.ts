@@ -1,5 +1,11 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  utimesSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
@@ -13,6 +19,7 @@ import {
   KobbleStore,
   LOG_EVENTS,
   logEvent,
+  logFolderIn,
   type LogEvent,
   openLog,
   readLog,
@@ -182,6 +189,16 @@ const HAPPENS: Record<LogEvent, () => unknown> = {
   "kobble.stopped": process9,
   "kobble.crashed": process9,
   "kobble.ended-unknown": process9,
+  "kobble.told-to-stop": process9,
+  "kobble.switched-off": () => {
+    // What a Kobble leaves behind when its computer goes off.
+    const marker = join(logFolderIn(home), "alive", "gone-with-the-computer");
+    mkdirSync(join(logFolderIn(home), "alive"), { recursive: true });
+    writeFileSync(marker, "1");
+    utimesSync(marker, new Date(0), new Date(0));
+    startLife(home, "After a restart of the computer");
+    endLife("kobble.stopped", "The test is done");
+  },
   "kobble.restarting": () => {
     startLife(home, "A test");
     endLife("kobble.restarting", "A new version is installed");

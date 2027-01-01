@@ -13,6 +13,10 @@ and an error of Kobble's server that nobody caught. It says what stopped
 working, the error, the version and the page. In every other project nothing
 is kept; the sidebar still offers to report it.
 
+- **A Kobble that ended without saying why** comes in at the next start, with
+  what is known: how its watching process saw it crash, or that the computer
+  has not started again since. A switched-off or restarted computer is not an
+  error and does not come in ([Kobble's log](../../built/kobble-log.md)).
 - **The same one comes once.** It counts up on its signal and on the ticket
   that holds it ("12 times, last today, 0.16.8"). The same means the same
   words and place, whatever the version: short names a release build makes up

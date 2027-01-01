@@ -30,7 +30,8 @@ On this computer only, outside git: `logs/` in Kobble's home
 (`~/.software-factory/logs/`, or `SOFTWARE_FACTORY_HOME`), one file a day
 (`2026-12-27.jsonl`), one line of JSON for each event: `at`, `version`,
 `what`, `why`, and where it applies `project`, `card`, `step`, `outcome`,
-`exit`, and `run` (which start of Kobble). Nothing of it leaves the computer
+`exit`, `seen` (the last sign of life of a start that did not say why it
+ended), and `run` (which start of Kobble). Nothing of it leaves the computer
 by itself.
 
 Days older than 30 go by themselves; a day holds at most 10 MB and all days
@@ -43,7 +44,8 @@ Every kind of event and its words are in
 `packages/core/src/log/events.ts`:
 
 - Kobble started, stopped, starting again, crashed, ended without saying why,
-  and errors it caught and went on from;
+  errors it caught and went on from, that the computer was switched off, and
+  that its watching process was told to stop;
 - updates: found, taken, installed, waiting (and for what), failed;
 - a card: a step begun and ended, waiting (also for a Kobble older than the
   project's), paused, picked up again, tried
@@ -75,11 +77,26 @@ only in a window a person looks at, not in a service's log.
 
 ## When Kobble ends without a reason
 
-While Kobble runs, a small file in `logs/alive/` says so. A start that finds
-one whose process is gone writes "ended without saying why". The builder's
-runs that start left open are closed, "cut off", with when and why, and the
-card's page and its History say so. Where Kobble itself is worked on, it comes
-into Signals too.
+While Kobble runs, a small file in `logs/alive/` says so, and Kobble touches
+it every minute: its time is the last sign of life. A start that finds one
+whose process is gone notes what can still be known:
+
+- The watching process saw Kobble crash: "ended without saying why", with how
+  it ended.
+- Otherwise, the computer has started again since the last sign of life: "the
+  computer was switched off or restarted".
+- Otherwise: "ended without saying why".
+
+When the watching process is itself told to stop, it writes that down too, and
+the next start adds it to what is known.
+
+The builder's runs that start left open are closed, "cut off", with when and
+why, and the card's page and its History say so. Where Kobble itself is worked
+on, an end without a reason comes into Signals too, with what is known; a
+switched-off computer does not.
+
+A Kobble ended by force, on a computer that restarted before Kobble ran again,
+counts as switched off; so does a computer that crashed.
 
 ## Adding to it
 

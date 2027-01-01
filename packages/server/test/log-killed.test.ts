@@ -79,7 +79,7 @@ test(
       closeLog();
     });
     startLife(home, "The next start");
-    assert.equal(endedUnknown(), true);
+    assert.match(endedUnknown() ?? "", /SIGKILL/);
     closeRunsCutOff(project, copies, new Date(), home);
 
     const [cut, paused] = readRuns(runsFileIn(copies));

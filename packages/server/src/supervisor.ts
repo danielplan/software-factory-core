@@ -40,6 +40,8 @@ export type Supervising = {
   end?: (code: number) => void;
   // A worker ended neither to start again nor because it was told to stop.
   crashed?: (run: string, exit: string) => void;
+  // The supervisor itself was told to stop while a worker ran.
+  told?: (run: string, signal: string) => void;
 };
 
 // Tells once how a worker ended: whether it asked to start again, its exit
@@ -91,6 +93,7 @@ export function supervise(options: Supervising): void {
   let forced = false;
 
   let started = 0;
+  let current = "";
 
   const run = (args: string[], env: Record<string, string>) => {
     const id = `${String(process.pid)}-${String(Date.now())}-${String(++started)}`;
@@ -99,6 +102,7 @@ export function supervise(options: Supervising): void {
       env: { ...process.env, ...env, [WORKER]: "1", [RUN_ID]: id },
     });
     worker = child;
+    current = id;
     watch(child, (restart, exit, how) => {
       if (worker === child) worker = null;
       if (restart && !stopping) run(options.next ?? options.args, restart.env);
@@ -122,6 +126,7 @@ export function supervise(options: Supervising): void {
         worker.kill("SIGKILL");
       } else if (!stopping) {
         stopping = true;
+        options.told?.(current, signal);
         worker.kill("SIGTERM");
       }
     });

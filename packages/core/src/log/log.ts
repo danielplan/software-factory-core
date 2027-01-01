@@ -29,6 +29,8 @@ export type LogEntry = {
   outcome?: string;
   // An agent's or a worker's exit code; null: it was ended.
   exit?: number | null;
+  // The last sign of life of a start that ended without writing why.
+  seen?: string;
 };
 
 export type LogLine = LogEntry & {
@@ -93,6 +95,7 @@ export function logEvent(entry: LogEntry, of: string = run): void {
     ...(entry.step ? { step: blanked(entry.step) } : {}),
     ...(entry.outcome ? { outcome: blanked(entry.outcome) } : {}),
     ...(entry.exit === undefined ? {} : { exit: entry.exit }),
+    ...(entry.seen ? { seen: entry.seen } : {}),
     run: of,
   };
   open.print?.(plainLine(line));

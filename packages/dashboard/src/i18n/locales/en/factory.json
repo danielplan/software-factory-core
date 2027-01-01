@@ -70,6 +70,7 @@
     "stopped": "Cut off {{when}}: Kobble was stopped",
     "restarted": "Cut off {{when}}: Kobble started again",
     "crashed": "Cut off {{when}}: Kobble crashed",
+    "switched-off": "Cut off {{when}}: the computer was switched off or restarted",
     "unknown": "Cut off {{when}}: Kobble ended without saying why"
   },
   "panel": {

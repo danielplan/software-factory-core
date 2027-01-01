@@ -200,7 +200,7 @@ export const factoryViewSchema = z.object({
 
 export const cutOffSchema = z.object({
   at: z.string(),
-  cause: z.enum(["stopped", "restarted", "crashed", "unknown"]),
+  cause: z.enum(["stopped", "restarted", "crashed", "switched-off", "unknown"]),
 });
 
 export const cardPanelSchema = z.object({

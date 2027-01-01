@@ -232,11 +232,12 @@ function tellEndedUnknown(
   tell: (caught: Caught) => void,
   afterMs = 5000,
 ): NodeJS.Timeout | null {
-  if (!endedUnknown()) return null;
+  const known = endedUnknown();
+  if (known === null) return null;
   const timer = setTimeout(() => {
     tell({
       where: "server",
-      error: "Kobble ended without saying why",
+      error: `Kobble ended without saying why: ${known}`,
       page: null,
       version: CORE_VERSION,
       times: 1,

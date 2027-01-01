@@ -9,6 +9,8 @@ export const LOG_WORDS = {
   "kobble.restarting": "Kobble is starting again",
   "kobble.crashed": "Kobble crashed",
   "kobble.ended-unknown": "Kobble ended without saying why",
+  "kobble.switched-off": "The computer was switched off or restarted",
+  "kobble.told-to-stop": "Kobble was told to stop",
   "kobble.error": "An error was caught, Kobble went on",
   "update.found": "Update found",
   "update.taken": "Update taken",

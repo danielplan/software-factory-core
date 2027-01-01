@@ -73,6 +73,7 @@
     "stopped": "Interrotta il {{when}}: Kobble è stato fermato",
     "restarted": "Interrotta il {{when}}: Kobble si è riavviato",
     "crashed": "Interrotta il {{when}}: Kobble è andato in crash",
+    "switched-off": "Interrotta il {{when}}: il computer è stato spento o riavviato",
     "unknown": "Interrotta il {{when}}: Kobble si è chiuso senza dire perché"
   },
   "panel": {

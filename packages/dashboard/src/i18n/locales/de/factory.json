@@ -70,6 +70,7 @@
     "stopped": "Abgebrochen am {{when}}: Kobble wurde beendet",
     "restarted": "Abgebrochen am {{when}}: Kobble ist neu gestartet",
     "crashed": "Abgebrochen am {{when}}: Kobble ist abgestürzt",
+    "switched-off": "Abgebrochen am {{when}}: Der Computer wurde ausgeschaltet oder neu gestartet",
     "unknown": "Abgebrochen am {{when}}: Kobble endete, ohne zu sagen warum"
   },
   "panel": {
